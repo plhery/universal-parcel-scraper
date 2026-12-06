@@ -947,6 +947,37 @@ describe('Royal Mail lookup steps', () => {
     expect(fetchRoyalMailInBrowser).toHaveBeenCalledWith(DELIVERED_NUMBER, '', expect.any(AbortSignal), expect.any(Number), true, null, endpoint);
   });
 
+  it('reads each lookup through one of two services, headed or headless, and names its window and attempt', async () => {
+    const endpoint = 'ws://browser.invalid/synthetic-headless', headed = 'ws://browser.invalid/synthetic-headed';
+    const refused = new ChallengeError('Royal Mail', "Royal Mail's edge refused the tracking request", { reason: 'edge_refused' });
+    const result = parseRoyalMailTrackingResponse(DELIVERED, DELIVERED_NUMBER);
+    const step = vi.fn();
+    const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: { step, lookup: vi.fn() },
+      env: { ROYAL_MAIL_BROWSER_WS_ENDPOINT: endpoint, ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT: headed, ROYAL_MAIL_BROWSER_HEADED_PERCENT: '50' } });
+    vi.spyOn(Math, 'random').mockReturnValueOnce(0.2).mockReturnValueOnce(0.7);
+    vi.mocked(fetchRoyalMailInBrowser).mockRejectedValueOnce(refused).mockResolvedValueOnce(result).mockResolvedValueOnce(result);
+    await instance.track({ number: DELIVERED_NUMBER });
+    await instance.track({ number: DELIVERED_NUMBER });
+    expect(vi.mocked(fetchRoyalMailInBrowser).mock.calls.map(call => call[6])).toEqual([headed, headed, endpoint]);
+    expect(step.mock.calls.map(([record]) => [record.step, record.outcome, record.browserWindow, record.networkRoute,
+      record.networkAttempt, record.historyAvailable])).toEqual([
+      ['browser', 'challenge', 'headed', 'default', 'initial', false],
+      ['retry', 'ok', 'headed', 'default', 'retry', true],
+      ['browser', 'ok', 'headless', 'default', 'initial', true],
+    ]);
+  });
+
+  it('names no window and reads only the first service without a headed one', async () => {
+    const step = vi.fn();
+    vi.mocked(fetchRoyalMailInBrowser).mockResolvedValueOnce(parseRoyalMailTrackingResponse(DELIVERED, DELIVERED_NUMBER));
+    await new RoyalMailTracker({ browserWsEndpoint: 'ws://browser.invalid/synthetic-capability', headedShare: 1,
+      recorder: { step, lookup: vi.fn() } }).fetch(DELIVERED_NUMBER);
+    expect(vi.mocked(fetchRoyalMailInBrowser).mock.lastCall?.[6]).toBe('ws://browser.invalid/synthetic-capability');
+    expect(step.mock.lastCall?.[0]).not.toHaveProperty('browserWindow');
+    expect(step.mock.lastCall?.[0]).not.toHaveProperty('networkRoute');
+    expect(() => new RoyalMailTracker({ headedShare: 1.5 })).toThrow(TypeError);
+  });
+
   it('recovers a challenge with fresh full-history retrieval inside the original deadline', async () => {
     let now = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => now);

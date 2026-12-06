@@ -1,8 +1,10 @@
+import { envPercent } from '../../core/adapter/envChoice.js';
 import { recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { retryShare } from '../../core/transport/browserRouteTrial.js';
 import { cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { fetchRoyalMailInBrowser, royalMailDestination } from './browser.js';
@@ -29,6 +31,13 @@ const MAX_CAPTURED = 20;
 export interface RoyalMailTrackerOptions {
   /** Private Playwright WebSocket service; preferred when supplied. Keep its capability URL outside logs and Git. */
   browserWsEndpoint?: string | null;
+  /**
+   * A second private service whose Chrome has a window, to compare the edge's answers to each: a lookup picks one
+   * service for all its reads, and step telemetry names the window. Used only beside a first browser.
+   */
+  headedBrowserWsEndpoint?: string | null;
+  /** The share of lookups the headed service reads, from zero to one; half by default. */
+  headedShare?: number;
   /** Fresh local Chromium, used when no private browser endpoint is supplied. */
   executablePath?: string | null;
   /** An `http://` or `socks5://` proxy for the local Chromium's traffic. */
@@ -53,6 +62,8 @@ export class RoyalMailTracker {
   readonly #executablePath: string | null;
   readonly #browserProxy: string | null;
   readonly #browserWsEndpoint: string | null;
+  readonly #headedBrowserWsEndpoint: string | null;
+  readonly #headedShare: number;
   readonly #captchaVision: RoyalMailCaptchaOptions | undefined;
 
   constructor(options: RoyalMailTrackerOptions = {}) {
@@ -67,6 +78,8 @@ export class RoyalMailTracker {
     this.#executablePath = options.executablePath ?? null;
     this.#browserProxy = options.browserProxy?.trim() || null;
     this.#browserWsEndpoint = options.browserWsEndpoint?.trim() || null;
+    this.#headedBrowserWsEndpoint = options.headedBrowserWsEndpoint?.trim() || null;
+    this.#headedShare = retryShare(options.headedShare ?? 0.5);
     this.#captchaVision = options.captchaVision;
   }
 
@@ -80,11 +93,14 @@ export class RoyalMailTracker {
       const plainLeft = () => plainMs - (performance.now() - started);
       const vision: RoyalMailVisionContext | undefined = this.#captchaVision
         ? { options: this.#captchaVision, attempt: { used: false, solving: false }, plainMs: plainLeft } : undefined;
+      const browserWindow = this.#headedBrowserWsEndpoint === null ? undefined
+        : Math.random() < this.#headedShare ? 'headed' : 'headless';
+      const endpoint = browserWindow === 'headed' ? this.#headedBrowserWsEndpoint : this.#browserWsEndpoint;
       // One solving attempt per lookup, in the first context whose task it can read: a fresh
       // context seldom escapes an interactive CAPTCHA, though it often meets another task type.
-      const run = async ({ remainingMs, signal }: { remainingMs: number; signal: AbortSignal }) => {
+      const read = async ({ remainingMs, signal }: { remainingMs: number; signal: AbortSignal }) => {
         const args = [number, this.#executablePath ?? '', signal, remainingMs, this.#fullHistory,
-          this.#browserProxy, this.#browserWsEndpoint] as const;
+          this.#browserProxy, endpoint] as const;
         if (!vision) return fetchRoyalMailInBrowser(...args);
         // Past the plain cap, only a lookup whose CAPTCHA is being solved, or was solved, goes on.
         const plain = new AbortController();
@@ -94,14 +110,33 @@ export class RoyalMailTracker {
         signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
         try {
           return await fetchRoyalMailInBrowser(number, args[1], AbortSignal.any([signal, plain.signal]), remainingMs,
-            this.#fullHistory, this.#browserProxy, this.#browserWsEndpoint, vision);
+            this.#fullHistory, this.#browserProxy, endpoint, vision);
         } catch (error) {
           if (plain.signal.aborted && !signal.aborted) throw new BudgetExceededError('royal-mail', plainMs, { cause: error });
           throw error;
         } finally { clearTimeout(timer); }
       };
+      // While two services are compared, each read names its window and attempt, and whether it brought history.
+      let history = false;
+      let partial = false;
+      const run = async (step: { remainingMs: number; signal: AbortSignal }) => {
+        const result = await read(step);
+        history = Boolean(result.events?.some(event => event.time || event.local_time));
+        partial = result.history_truncated === true || result.summary_only === true;
+        return result;
+      };
+      const recorder: StepRecorder = browserWindow === undefined ? this.#recorder : {
+        step: record => {
+          const ok = record.outcome === 'ok';
+          this.#recorder.step({ ...record, networkRoute: 'default', networkAttempt: record.step === 'retry' ? 'retry' : 'initial',
+            historyAvailable: ok && history, historyPartial: ok && partial, browserWindow });
+          history = false;
+          partial = false;
+        },
+        lookup: record => this.#recorder.lookup(record),
+      };
       return runSteps<CarrierResult>({ carrier: 'royal-mail', budgetMs,
-        signal: context.signal, recorder: this.#recorder }, [
+        signal: context.signal, recorder }, [
         { id: 'browser', run },
         // Each call disposes its context before returning. A fresh session can
         // recover an intermittent edge refusal without retaining issued tokens.
@@ -231,7 +266,8 @@ export const adapter: AdapterFactory = environment => {
   const onVerification = environment.env.ROYAL_MAIL_GEMINI_LOG_VERIFICATION === '1'
     ? (record: RoyalMailVerificationRecord) => { console.warn(JSON.stringify({ event: 'royal_mail.verification', ...record })); } : undefined;
   const tracker = new RoyalMailTracker({ executablePath: environment.browserExecutablePath,
-    browserWsEndpoint: endpoint, browserProxy: environment.env.ROYAL_MAIL_BROWSER_PROXY, recorder: environment.recorder, fullHistory: true,
+    browserWsEndpoint: endpoint, headedBrowserWsEndpoint: environment.env.ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT,
+    headedShare: envPercent(environment.env, 'ROYAL_MAIL_BROWSER_HEADED_PERCENT', 50) / 100, browserProxy: environment.env.ROYAL_MAIL_BROWSER_PROXY, recorder: environment.recorder, fullHistory: true,
     ...(apiKey ? { captchaVision: { apiKey, fetcher: environment.fetcher, onVerification } } : {}) });
   return {
     id: 'royal-mail', recordsSteps: true, steps: ['browser', 'retry'],

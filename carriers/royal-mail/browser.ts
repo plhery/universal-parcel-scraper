@@ -80,7 +80,7 @@ export async function captureRoyalMailReply(page: Page, url: string, number: str
   const failed = (request: Request) => {
     if (!matches(request)) return;
     reject(request.failure()?.errorText === 'net::ERR_HTTP2_PROTOCOL_ERROR'
-      ? new ChallengeError(PROVIDER, "Royal Mail's edge refused the tracking request")
+      ? new ChallengeError(PROVIDER, "Royal Mail's edge refused the tracking request", { reason: 'edge_refused' })
       : new TransportError(PROVIDER, 'Royal Mail tracking request failed'));
   };
   const aborted = () => reject(signal.aborted ? signal.reason : interactive

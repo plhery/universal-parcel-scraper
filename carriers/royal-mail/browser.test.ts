@@ -168,7 +168,7 @@ describe('Royal Mail browser response capture', () => {
   it('reports the edge resetting the tracking request as a challenge', async () => {
     const h = harness();
     const result = h.capture(async () => { h.emitter.emit('requestfailed', h.request(URL, 'GET', true, 'net::ERR_HTTP2_PROTOCOL_ERROR')); });
-    await expect(result).rejects.toMatchObject({ kind: 'challenge', message: "Royal Mail's edge refused the tracking request" });
+    await expect(result).rejects.toMatchObject({ kind: 'challenge', reason: 'edge_refused', message: "Royal Mail's edge refused the tracking request" });
     expect(h.emitter.eventNames()).toEqual([]);
   });
 

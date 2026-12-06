@@ -148,6 +148,12 @@ loopback Host header through the tunnel. Both ends need the same
 `ROYAL_MAIL_BROWSER_HEADED=1` gives the worker's Chrome a window, for trackers that answer only
 such a browser. It needs a display, which can be a virtual one such as `xvfb-run`'s.
 
+To compare how the edge answers each, `ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT` names a second
+worker whose Chrome has a window. Each lookup picks one worker for its read and its retry,
+the headed one for `ROYAL_MAIL_BROWSER_HEADED_PERCENT` percent of lookups (50 by default).
+Step telemetry then names each read's window and attempt. Removing the variable returns every
+lookup to the first worker.
+
 The worker needs process supervision and an available host. If it is unavailable, tracking
 fails as transport and enabled providers follow their normal fallback route. The local browser
 remains available to installations without a dedicated endpoint.
@@ -202,7 +208,7 @@ puzzle content, credentials or parcel identifiers.
 Akamai or an interactive CAPTCHA can block anonymous retrieval. Browser build
 and network affect access; enabled universal providers can handle a failed
 direct lookup. The edge resetting the tracking request is reported as a
-challenge, and it also refuses lookups that follow each other closely, so the
+challenge with the reason `edge_refused`, and it also refuses lookups that follow each other closely, so the
 catalog asks for at most one refresh an hour. `ROYAL_MAIL_BROWSER_PROXY` applies
 an `http://` or `socks5://` proxy to local browser launches. With
 `ROYAL_MAIL_BROWSER_WS_ENDPOINT`, the remote worker controls its own network route;

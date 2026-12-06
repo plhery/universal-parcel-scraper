@@ -46,6 +46,8 @@ export interface StepRecord {
   historyAvailable?: boolean;
   /** The adapter marks the returned history as incomplete, leaving richer recovery eligible. */
   historyPartial?: boolean;
+  /** Whether the browser that served the attempt has a window, when an adapter compares the two. */
+  browserWindow?: 'headed' | 'headless';
 }
 
 export interface LookupRecord {
