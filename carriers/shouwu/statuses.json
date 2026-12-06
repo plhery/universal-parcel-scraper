@@ -1505,6 +1505,18 @@
     {"wording": "The electronic cargo information has been received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "货物电子信息已经收到 in English: the goods' electronic data, beside the order's own data row."},
     {"wording": "Arrival at the collection center", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "到达收货点 in English: the forwarder's receiving point has the parcel, its first scan after the data rows."},
     {"wording": "Package has left the operations center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Leaving the forwarder's operation centre in China, an hour after the collection centre's scan."},
-    {"wording": "Shipment in transit within the country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "On the road in China after leaving the operation centre."}
+    {"wording": "Shipment in transit within the country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "On the road in China after leaving the operation centre."},
+    {"wording": "货物已收到", "stage": "accepted", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Goods received: Shouwu's warehouse has the parcel, minutes after the order's data and label, before a partner collects it."},
+    {"wording": "Yanwen Pickup Scan", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Yanwen, the partner carrying the line to the United States, collecting the parcel: its acceptance, or the hand-over after Shouwu's own receipt."},
+    {"wording": "Processing information input", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Yanwen entering the parcel's data after its pickup, before the parcel leaves its facility, as Yanwen's own tracker reads it."},
+    {"wording": "Yanwen facility - Outbound", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel leaving Yanwen's facility."},
+    {"wording": "Arrived at domestic terminal station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel at the terminal in China it is exported from."},
+    {"wording": "International shipment release - Export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel cleared for export: it moves on."},
+    {"wording": "Port of departure - Received by carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The airline receiving the parcel at the port of departure."},
+    {"wording": "Port of departure - Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The flight leaving the port of departure."},
+    {"wording": "Port of destination - Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The flight landing at the port of destination."},
+    {"wording": "International shipment release - Import", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel cleared by the destination's customs: it moves on."},
+    {"wording": "Pick up by local carrier at destination port", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The last mile collecting the parcel at the port of destination, not the recipient."},
+    {"wording": "Batch delivery to carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The line handing its batch to the last mile, as USPS, which delivers the parcel later."}
   ]
 }

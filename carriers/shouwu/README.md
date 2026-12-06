@@ -38,7 +38,11 @@ numbers `shouwu-1` offers.
   or "null", as "FR, Votre envoi a été distribué.,签收成功", is shown and staged as the sentence
   alone; the code is the scan's place.
   Colis Privé's relayed notices that its partner has the parcel, or carries it there, come beside
-  that intake, before the parcel leaves the warehouse, and are accepted too. On
+  that intake, before the parcel leaves the warehouse, and are accepted too. On the line Yanwen
+  carries to the United States, Yanwen's pickup and its data entry are accepted as Yanwen's own
+  tracker reads them; Yanwen's label seconds after that entry repeats Shouwu's label word for word,
+  a notice on the stage the parcel had, on Yanwen's clock rather than the label USPS made before
+  the pickup. On
   some lines Shouwu writes its own rows in Chinese, through the flight and the clearance abroad;
   the delivering partner's "Your consignment has been picked up", or FedEx's "Picked up", after
   them is that partner collecting the parcel from Shouwu's depot, in transit, not a handover from

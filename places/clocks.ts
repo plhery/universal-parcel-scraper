@@ -151,10 +151,14 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   // A registration in a country where the carrier does not work, the parcel's destination when it is known, is the
   // carrier that delivers there recording the parcel ahead of it, as DHL's record of the sender's data that lines from
   // China copy before the parcel leaves: that office's clock, which the paperwork it files beside it shares (UPS's note
-  // minutes after its label), but no scan that handles the parcel. One in another country, such as Asendia's in Hong
-  // Kong for a parcel to Switzerland, is where the parcel starts.
+  // minutes after its label), but no scan that handles the parcel, nor paperwork such a scan separates from it, as the
+  // line's own label after its pickup. One in another country, such as Asendia's in Hong Kong for a parcel to
+  // Switzerland, is where the parcel starts.
   const serves = definition(carrier)?.countries ?? [];
   const paperwork = (at: number) => PAPERWORK.has(text(scans[at]!.stage));
+  const handles = (at: number) => Boolean(text(scans[at]!.stage)) && !paperwork(at);
+  const beside = (at: number, other: number) => paperwork(at)
+    && !scans.slice(Math.min(at, other) + 1, Math.max(at, other)).some((_, step) => handles(Math.min(at, other) + 1 + step));
   const ahead = places.map((place, at) => Boolean(place && serves.length > 0 && !serves.includes(place.country)
     && (!reading.destinationCountry || place.country === reading.destinationCountry)
     && text(scans[at]!.stage) === 'registered'));
@@ -172,7 +176,7 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   // makes of the last one. With none before, the next one, unless the parcel lands on the way there.
   const leg = (at: number, fits: (place: EventPlace | null) => boolean,
     landing: (zone: string | null) => Zoned | null = neighbour): Zoned | null => {
-    const lent = (other: number) => (ahead[other] && !paperwork(at) ? null : own[other]) ?? null;
+    const lent = (other: number) => (ahead[other] && !beside(at, other) ? null : own[other]) ?? null;
     const zoned = (other: number) => lent(other) && fits(places[other] ?? null);
     let before = at - 1;
     while (before >= 0 && !zoned(before)) before -= 1;

@@ -356,6 +356,19 @@ describe('dateLocalClocks', () => {
     // A carrier that works there keeps the parcel on that clock.
     expect(dated(dateLocalClocks('gls-de', { status: 'in_transit', destination_country: 'DE', events }).events![1]))
       .toEqual(['2030-03-03T11:30:00+01:00', 'Europe/Berlin', 'neighbour']);
+    // Paperwork beside it shares its clock; the line's own label after its pickup is on the line's.
+    const labels = dateLocalClocks('prd', { status: 'in_transit', destination_country: 'DE', events: [
+      { local_time: '2030-03-03T11:30:05', description: 'Label created', stage: 'registered' },
+      { local_time: '2030-03-03T11:30:00', description: 'Picked up', stage: 'accepted' },
+      { local_time: '2030-03-01T07:05:00', description: 'Label created', stage: 'registered' },
+      events[0]!,
+    ] });
+    expect(labels.events!.map(dated)).toEqual([
+      ['2030-03-03T11:30:05+08:00', 'Asia/Shanghai', 'carrier'],
+      ['2030-03-03T11:30:00+08:00', 'Asia/Shanghai', 'carrier'],
+      ['2030-03-01T07:05:00+01:00', 'Europe/Berlin', 'neighbour'],
+      ['2030-03-01T07:00:00+01:00', 'Europe/Berlin', 'place'],
+    ]);
     // A registration in another country than the destination is where the parcel starts, and lends its clock.
     const origin = dateLocalClocks('asendia', { status: 'delivered', destination_country: 'CH', events: [
       { local_time: '2026-08-29T11:42:00', description: 'Delivered', location: 'Zurich, CH', stage: 'delivered' },

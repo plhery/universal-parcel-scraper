@@ -523,6 +523,50 @@ describe('Shouwu International HTTP adapter', () => {
     ]);
   });
 
+  it("reads Yanwen's line to the United States, and dates Yanwen's label on Yanwen's clock, not the last mile's label before it", async () => {
+    // Live shape: Shouwu's receipt in Yiwu, USPS's label in the United States, then Yanwen's pickup and its own data
+    // and label rows, seconds apart, before its facility sends the parcel on.
+    const beijing = (wall: string) => DateTime.fromISO(wall, { zone: 'Asia/Shanghai' }).toSeconds();
+    const line = changed((traces, order) => {
+      order.countryCodeTwo = 'US';
+      order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';
+      traces.splice(0, traces.length, ...[
+        ['2026-04-10T17:01:00', 'Batch delivery to carrier'],
+        ['2026-04-10T11:47:00', 'International shipment release - Import'],
+        ['2026-04-10T11:37:00', 'Pick up by local carrier at destination port'],
+        ['2026-04-09T21:27:00', 'Port of destination - Arrival'],
+        ['2026-04-09T18:52:00', 'Port of departure - Departure'],
+        ['2026-04-08T17:20:35', 'Arrived at domestic terminal station'],
+        ['2026-04-08T16:33:44', 'Port of departure - Received by carrier'],
+        ['2026-04-08T16:33:43', 'International shipment release - Export'],
+        ['2026-04-08T12:33:16', 'Yanwen facility - Outbound'],
+        ['2026-04-08T01:25:29', 'shipping label created'],
+        ['2026-04-08T01:25:26', 'Processing information input'],
+        ['2026-04-07T15:30:03', 'Yanwen Pickup Scan'],
+        ['2026-04-07T13:25:00', 'Shipping Label Created, USPS Awaiting Item', 'Chicago, IL'],
+        ['2026-03-31T15:09:00', '货物已收到', 'Yi Wu'],
+        ['2026-03-31T15:05:52', 'shipping label created'],
+        ['2026-03-31T15:02:59', 'Shipment information received'],
+      ].map(([wall, wording, place]) => trace(beijing(wall!), wording, place ?? null)));
+    });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === SHOUWU_API
+      ? reply(JSON.stringify(line)) : new Response('', { status: 503 })));
+    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'shouwu' }, { budgetMs: 3000 });
+    const rows = answer.result.events.map((event) => [event.description, event.stage, event.stage_source, event.time_zone]);
+    expect(rows.slice(9)).toEqual([
+      // Yanwen's label, seconds after its data row, repeats Shouwu's word for word: a notice on the stage the parcel had.
+      ['shipping label created', 'accepted', 'none', 'Asia/Shanghai'],
+      ['Processing information input', 'accepted', 'carrier_map', 'Asia/Shanghai'],
+      ['Yanwen Pickup Scan', 'accepted', 'carrier_map', 'Asia/Shanghai'],
+      ['Shipping Label Created, USPS Awaiting Item', 'in_transit', 'carrier_map', 'America/Chicago'],
+      ['货物已收到', 'accepted', 'carrier_map', 'Asia/Shanghai'],
+      ['shipping label created', 'registered', 'carrier_map', 'Asia/Shanghai'],
+      ['Shipment information received', 'registered', 'carrier_map', 'Asia/Shanghai'],
+    ]);
+    expect(rows.slice(0, 9).every(([, stage, source]) => stage === 'in_transit' && source === 'carrier_map')).toBe(true);
+    expect(answer.result.current_stage).toBe('in_transit');
+  });
+
   it('reads a row under a code that names no country, as EU, against the destination\'s clock', async () => {
     // Live shape: customs and the flight's arrival under EU, written together three hours after the customs epoch;
     // read on Vienna's clock, customs would come three hours after it was written.
