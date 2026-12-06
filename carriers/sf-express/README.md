@@ -87,9 +87,12 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   "loaded at 【…】, prepare to send to 【…】"), or the place a remark waits at without them ("in
   transit at US,TX,TOWN, please wait"), read town first as `TOWN, TX, US` so its country ends it as
   elsewhere, or the operation centre an unbracketed departure (302) or
-  arrival (305) names: SF gives no other. A Chinese name stays as SF writes it. A remark about a courier or a signature
-  may name a person there, so it gets none, and neither does a delivered scan or a country code
-  given twice ("AU,AU").
+  arrival (305) names: SF gives no other. A flight's take-off, "on 【a flight from A to B, with a stopover at C】",
+  is placed at A, and nowhere when SF leaves A empty and gives only C's site code. A Chinese name stays as SF
+  writes it, apart from the airport cities and airports abroad its flight remarks name only in Chinese, such
+  as 安克雷奇 for Anchorage, which read in English in the remark and the place. A remark about a courier or a signature
+  may name a person there, so it gets none, and neither does a delivered scan, a country code
+  given twice ("AU,AU") or the time SF says it will next update the shipment ("at 【22日凌晨】").
 - SF words customs clearance the same at origin and at destination (`605`, `15`, `16`, `18`). One before
   the first flight, with a flight after it, is the export clearance and reads in transit; without a
   later flight it stays customs, since a shipment by road may be cleared on import before any flight.

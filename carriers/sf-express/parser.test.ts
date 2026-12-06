@@ -239,6 +239,22 @@ describe('SF Express public route parsing', () => {
     expect(plain[3]?.description).toBe('车辆正在长途运输中，请耐心等待');
   });
 
+  it('reads the airport cities abroad a flight remark names in Chinese in English, and places a take-off at its first airport', () => {
+    const value = copy(); const routes = value.result[0]!.routes;
+    routes[1]!.remark = 'The shipment flight temporary stopped in【安克雷奇】, and it will departure to 【罗克福德】 soon.';
+    routes[2]!.remark = 'The package is on 【a flight from to , with a stopover at ANC01R 】and has already taken off.';
+    routes[3]!.remark = 'The package is on 【a flight from 中国香港国际机场 to 迈阿密国际机场, with a stopover at 安克雷奇国际机场 】and has already taken off.';
+    routes[4]!.remark = 'Shipment loaded at 【安克雷奇样本店】, prepare to send to 【罗克福德】';
+    const events = parse(value, NUMBER).events!;
+    expect(events.slice(1, 5).map((event) => [event.description, event.location])).toEqual([
+      ['Shipment loaded at 【安克雷奇样本店】, prepare to send to 【Rockford】', '安克雷奇样本店'],
+      ['The package is on 【a flight from Hong Kong International Airport to Miami International Airport, with a stopover at '
+        + 'Anchorage International Airport 】and has already taken off.', 'Hong Kong International Airport'],
+      ['The package is on 【a flight from to , with a stopover at ANC01R 】and has already taken off.', undefined],
+      ['The shipment flight temporary stopped in【Anchorage】, and it will departure to 【Rockford】 soon.', 'Anchorage'],
+    ]);
+  });
+
   it("keeps a courier's name and number and a service point's address in the remark, and places it without them", () => {
     const value = copy(); const routes = value.result[0]!.routes;
     routes[2]!.remark = 'The shipment has arrived at【Sample Service Point，Address：样本区样本路1号A1-A9）】';
@@ -253,15 +269,18 @@ describe('SF Express public route parsing', () => {
     expect(events[4]).not.toHaveProperty('location');
   });
 
-  it('names no place for a remark about a person, a number in brackets or a delivery', () => {
+  it('names no place for a remark about a person, a number or a time in brackets or a delivery', () => {
     const value = copy(); const routes = value.result[0]!.routes;
     routes[2]!.remark = 'Out for delivery by courier 【Synthetic Person】';
     routes[3]!.remark = 'About 【120】 km to the next station';
     routes[1]!.remark = 'Shipment loaded at 【Sample Hub】, prepare to send to next station';
+    routes[0]!.remark = 'Due to long transportation distance, we will update your shipment status at 【22日凌晨】. Please rest assured.';
     const events = parse(value, NUMBER).events!;
     expect(events[3]).not.toHaveProperty('location');
     expect(events[2]).not.toHaveProperty('location');
     expect(events[4]?.location).toBe('Sample Hub');
+    expect(events[5]).toMatchObject({ description: routes[0]!.remark });
+    expect(events[5]).not.toHaveProperty('location');
     expect(events[0]).not.toHaveProperty('location');
   });
 

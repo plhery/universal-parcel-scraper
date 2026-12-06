@@ -54,6 +54,24 @@ function remarkText(raw: unknown): string {
 const BILINGUAL_SITE = /【([^【】（）()]*\p{Script=Han}[^【】（）()]*)[（(]([^【】（）()\p{Script=Han}]*\p{Script=Latin}[^【】（）()\p{Script=Han}]*)[）)]】/gu;
 const englishSites = (text: string): string => text.replace(BILINGUAL_SITE, (_, _chinese: string, english: string) => `【${english.trim()}】`);
 
+// The airport cities and airports abroad that SF's flight remarks name in Chinese only, even in English: "stopped
+// in 【安克雷奇】", "on 【a flight from 中国香港国际机场 to 迈阿密国际机场, with a stopover at 安克雷奇国际机场】".
+// They read in English, as a bracket's whole name or an airport of a flight. A mainland site keeps SF's name.
+const FLIGHT_PLACES: Readonly<Record<string, string>> = {
+  安克雷奇: 'Anchorage', 罗克福德: 'Rockford', 奇姆肯特: 'Shymkent',
+  安克雷奇国际机场: 'Anchorage International Airport', 中国香港国际机场: 'Hong Kong International Airport',
+  迈阿密国际机场: 'Miami International Airport', 阿姆斯特丹机场: 'Amsterdam Airport', 樟宜机场: 'Changi Airport',
+};
+const FLIGHT_AIRPORT = new RegExp(Object.keys(FLIGHT_PLACES).sort((a, b) => b.length - a.length).join('|'), 'gu');
+// A flight's take-off: "a flight from <airport> to <airport>, with a stopover at <airport>", where SF can leave the
+// airports empty and give only the stopover's site code ("a flight from to , with a stopover at ANC01R").
+const FLIGHT = /^a flight from\s*(.*?)\s+to\s*(.*?)\s*(?:[,，]\s*with a stopover at\s*(.*?))?\s*$/iu;
+const englishFlightPlaces = (text: string): string => text.replace(/【([^【】]*)】/gu, (whole, site: string) => {
+  const name = FLIGHT_PLACES[site.trim()];
+  if (name) return `【${name}】`;
+  return FLIGHT.test(site) ? `【${site.replace(FLIGHT_AIRPORT, (airport) => FLIGHT_PLACES[airport]!)}】` : whole;
+});
+
 // Some remarks come in Chinese whatever the reader's language, one template each: the flight SF put the shipment on
 // from an airport city near the planned one (105), a truck on a long-distance run near a city, with the distance to the
 // next station (310), and a departure for a site named without brackets (36). They read in English, the places as SF
@@ -103,6 +121,8 @@ const withoutContact = (text: string): string => CONTACT.test(text) ? text.repla
 // there instead, and a country code given twice, "AU,AU", is no place. The place waited in leads
 // with its country and ends with its town, "US,TX,TOWN"; it reads town first, "TOWN, TX, US".
 const PERSON = /courier|deliver(?:y|er) ?(?:man|person|staff)|sign(?:ed|er)|recipient|收派员|快递员|派件员|配送员|签收|簽收|联系|聯繫/iu;
+// A remark saying when SF will next update the shipment names that time in its brackets: "at 【22日凌晨】".
+const UPDATE_AT = /\bupdate your shipment status at\b/iu;
 const IN_TRANSIT_AT = /\bin transit at\s+([^【】]*?\p{L}[^【】]*?)\s*[,，]\s*please wait/iu;
 const CENTRE: ReadonlyMap<string, RegExp> = new Map([
   ['302', /\bdeparted from\s*([^【】,，]*?\p{L}[^【】,，]*?)\s*[,，]\s*has been sent to\b/iu],
@@ -114,8 +134,11 @@ function scanSite(remark: string, code: string): string | undefined {
   const bracketed = /【([^【】]*\p{L}[^【】]*)】/u.exec(remark);
   const waited = bracketed ? null : IN_TRANSIT_AT.exec(remark);
   const site = (bracketed ?? waited ?? CENTRE.get(code)?.exec(remark))?.[1]?.trim();
-  if (!site || site.length > 100 || COUNTRY_TWICE.test(site) || PERSON.test(remark)) return undefined;
-  return waited && COUNTRY_FIRST.test(site) ? site.split(/[,，]/u).map((part) => part.trim()).filter(Boolean).reverse().join(', ') : site;
+  // A flight took off from its first airport.
+  const flight = bracketed && site ? FLIGHT.exec(site) : null;
+  const place = flight ? flight[1] : site;
+  if (!place || place.length > 100 || COUNTRY_TWICE.test(place) || PERSON.test(remark) || UPDATE_AT.test(remark)) return undefined;
+  return waited && COUNTRY_FIRST.test(place) ? place.split(/[,，]/u).map((part) => part.trim()).filter(Boolean).reverse().join(', ') : place;
 }
 
 /** Parse the anonymous Taiwan routes endpoint, never a logged-in waybill detail. */
@@ -151,10 +174,10 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const reason = clean(raw.stayWhyCode, 64);
     if (!/^[A-Z0-9_-]{1,64}$/.test(code)) throw new SchemaError(PROVIDER, 'SF Express returned an invalid operation code');
     const status = sfExpressEventStatus(code, reason, text);
-    // The remark keeps SF's wording, with the English name of a site it also names in Chinese, and the English of a
-    // remark SF words in Chinese only.
-    const description = englishRemark(englishSites(text));
-    const site = status?.status === 'delivered' ? undefined : scanSite(withoutContact(englishSites(withoutAddresses(text))), code);
+    // The remark keeps SF's wording, with the English name of a site it also names in Chinese or of an airport city
+    // abroad, and the English of a remark SF words in Chinese only.
+    const description = englishRemark(englishFlightPlaces(englishSites(text)));
+    const site = status?.status === 'delivered' ? undefined : scanSite(withoutContact(englishFlightPlaces(englishSites(withoutAddresses(text)))), code);
     const event: CarrierEvent = { time, provider_code: code, description,
       ...(site ? { location: site } : {}),
       ...(status ? { stage: status.stage } : {}),
