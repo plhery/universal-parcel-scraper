@@ -10182,7 +10182,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "Algeria Post",
       "Algerie Poste",
       "EMS Champion Post Algérie",
-      "EMS Champion Post Algeria"
+      "EMS Champion Post Algeria",
+      "EMS Algeria Post"
     ],
     "countries": [
       "DZ"

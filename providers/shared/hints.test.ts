@@ -209,8 +209,15 @@ describe('carrier names reported by universal providers', () => {
     // An S10 number with a valid check digit.
     const finnish = 'RR123456785FI';
     expect(universalCarrierHints(['Finland Post'], finnish)).toEqual({ reported_carriers: ['Finland Post'], discovered_carrier: 'posti' });
-    // The feed is no carrier, but it still counts as a name: two names propose nothing.
-    expect(universalCarrierHints(['UPU', 'Finland Post'], finnish)).toEqual({ reported_carriers: ['UPU', 'Finland Post'] });
+    // The feed is no carrier and owns no number: beside it, the other names give the hint.
+    expect(universalCarrierHints(['UPU', 'Finland Post'], finnish)).toEqual({ reported_carriers: ['UPU', 'Finland Post'], discovered_carrier: 'posti' });
+    // An Algérie Poste EMS number without a valid S10 check digit, its journey's legs named beside the feed:
+    // the post whose rule fits the number.
+    const algerian = 'EY123456781DZ';
+    expect(universalCarrierHints(['Universal Postal Union', 'Swiss Post', 'EMS Algeria Post', 'Cainiao'], algerian))
+      .toEqual({ reported_carriers: ['Universal Postal Union', 'Swiss Post', 'EMS Algeria Post', 'Cainiao'], discovered_carrier: 'algerie-poste' });
+    // A name outside the catalog beside the feed still leaves no hint.
+    expect(universalCarrierHints(['UPU', 'Finland Post', 'Example Parcel Co'], finnish)).toEqual({ reported_carriers: ['UPU', 'Finland Post', 'Example Parcel Co'] });
     expect(universalCarrierHints(['Universal Postal Union'], finnish)).toEqual({ reported_carriers: ['Universal Postal Union'] });
   });
 

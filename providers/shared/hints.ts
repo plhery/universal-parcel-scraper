@@ -11,7 +11,7 @@ import { carrierTimezone } from '../../core/catalog/index.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { followsPartnerNumbers, partnerNumberOwner, tracksPartnerNumbers } from '../../core/catalog/partners.js';
-import { brandCarrierIds, brandNameCountry, brandTimeZones, carrierBrand, carrierIdFromName, carrierNameCountryZone, isAmbiguousBrandName } from '../../core/catalog/hints.js';
+import { brandCarrierIds, brandNameCountry, brandTimeZones, carrierBrand, carrierIdFromName, carrierNameCountryZone, isAmbiguousBrandName, isCarrierFeedName } from '../../core/catalog/hints.js';
 import { checksumFailures } from '../../core/detection/detect.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { fedexTrackedNumber } from '../../core/detection/fedex.js';
@@ -133,7 +133,8 @@ const CARRIER_NAME = /^(?!.*:\/\/)[\p{L}\p{M}\p{N} .,&'’‘()（）«»+!:/|@�
  * delivers at home. A bare brand none of whose networks fits the number names
  * a group, such as "DPD Group" beside BRT, its network in Italy, and so does one
  * with no network of its own, such as "Cirro" beside GOFO: beside a carrier
- * whose rule fits the number, it leaves that carrier's hint.
+ * whose rule fits the number, it leaves that carrier's hint. The postal union's feed ("UPU") is
+ * no carrier and owns no number: it is reported, and the hint is read from the other names.
  */
 export function universalCarrierHints(raw: unknown[], trackingNumber?: string): { reported_carriers: string[]; discovered_carrier?: string } {
   const names = [...new Set(raw.filter((value): value is string => typeof value === 'string'
@@ -152,6 +153,7 @@ export function universalCarrierHints(raw: unknown[], trackingNumber?: string): 
   let unmapped = false;
   let group = false;
   for (const name of names) {
+    if (isCarrierFeedName(name)) continue;
     const own = carrierIdFromName(name);
     const named = own ?? (trackingNumber ? brandCarrierForNumber(name, trackingNumber, leg)
       ?? countryBrandCarrierForNumber(name, trackingNumber, leg) : undefined);

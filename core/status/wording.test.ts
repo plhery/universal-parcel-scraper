@@ -406,6 +406,8 @@ describe('classifyWording', () => {
       'Le message de mise à disposition en point relais a été reçu par le destinataire.',
       '5 jours restants pour retirer le colis en Locker',
       'Delivered to an access point location and awaiting customer pickup.',
+      // Algérie Poste's agency holding an EMS item, as ParcelsApp relays it.
+      'Awaiting for you to pick-up',
       // A pick-up/drop-off point (PUDO) signing for the parcel, in Cainiao's last mile.
       'Delivered to PUDO',
       // The recipient told, or not told when the text failed, that the parcel waits in a Pickup point, as DPD France

@@ -176,7 +176,8 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   [shared/hints.ts](shared/hints.ts)), whatever other carriers' rules match it, because
   that adapter would refuse it as invalid input. Nor is FedEx for a number of any length
   its adapter refuses, such as an 18-digit SSCC a shipper prints. The postal union's feed, which an
-  aggregator lists as "UPU" or "Universal Postal Union", is not a carrier.
+  aggregator lists as "UPU" or "Universal Postal Union", is not a carrier: the hint comes from the
+  names beside it.
 - A carrier followed by its country, such as "BRT (IT)", names that carrier when the
   country keeps one clock and it is the carrier's clock or home. A brand followed by a
   country, such as "GLS (FR)", names the brand's one network there in the same way. A brand
