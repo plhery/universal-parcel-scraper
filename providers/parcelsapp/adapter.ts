@@ -793,8 +793,11 @@ function cttZone(payload: Record<string, unknown>, location: string, date: unkno
  * files as "Emirates Post Group", are Dubai's: its own tracker gives the same
  * scans at the same digits, on Dubai's clock where it names a UAE city, and
  * read as labeled they came four hours late, after the UPU's copies of them.
- * One naming a UAE city is placed there (`siteZone`). Their home clock is a guess,
- * which a location in another country rules out.
+ * One naming a UAE city is placed there (`siteZone`). SF Express's, which ParcelsApp
+ * files as "SF-Express" without a place, are China's: SF's own tracker states the
+ * same scans of a parcel within China +08:00, and read as labeled they came eight
+ * hours late, the newest after the read. Their home clock is a guess, which a
+ * location in another country rules out.
  */
 const HOME_COUNTRIES: Readonly<Record<string, string>> = {
   southkoreapost: 'Asia/Seoul', postennorgenorwaypost: 'Europe/Oslo', japanpost: 'Asia/Tokyo',
@@ -802,7 +805,7 @@ const HOME_COUNTRIES: Readonly<Record<string, string>> = {
   spl: 'Asia/Riyadh', saudipost: 'Asia/Riyadh', yanwenlogistics: 'Asia/Shanghai',
   brtbartolini: 'Europe/Rome', brtbartoliniparcelid: 'Europe/Rome', brtbartolinidpd: 'Europe/Rome',
   southafricapostoffice: 'Africa/Johannesburg', southafricapost: 'Africa/Johannesburg',
-  emiratespost: EMIRATES_POST_ZONE, emiratespostgroup: EMIRATES_POST_ZONE,
+  emiratespost: EMIRATES_POST_ZONE, emiratespostgroup: EMIRATES_POST_ZONE, sfexpress: 'Asia/Shanghai',
 };
 /**
  * Royal Mail relays its partners' scans abroad on a clock twice the UK's offset

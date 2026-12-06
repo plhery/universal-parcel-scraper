@@ -3240,6 +3240,8 @@ describe('ParcelsApp result parsing', () => {
       .toEqual(['2026-05-22T14:20:30.000Z', '2026-05-19T13:47:46.000Z']);
     // Yanwen's own row states its shipment information +08:00, at the minute ParcelsApp labels UTC.
     expect(times(['Yanwen Logistics'], [scan('2026-11-04T09:26:00Z')])).toEqual(['2026-11-04T01:26:00.000Z']);
+    // SF Express's own tracker states a collection in China at 10:43:08Z, the instant of ParcelsApp's China digits.
+    expect(times(['SF-Express'], [scan('2026-12-05T18:43:08+00:00')])).toEqual(['2026-12-05T10:43:08.000Z']);
     // Its copy of the delivering post's scan at an office no step locates is on the destination's clock:
     // Poczta Polska's "Doręczona" had the digits of Poland Post's own delivery, stated +01:00, and stays one scan with it.
     const relayed = parseParcelsAppResponse({ carriers: ['Yanwen Logistics', 'Poland Post'], destination: 'Poland', destinationCode: 'PL',

@@ -619,6 +619,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   scans at the same digits, on Dubai's clock where it names a UAE city, and read on the
   catalog's UTC they came four hours late, after the UPU's copies of them. One that names a
   UAE city is placed there.
+  So was "SF-Express", SF Express, on China time: its own tracker states the same scans of a
+  parcel within China +08:00, and read on the catalog's UTC, ParcelsApp's copies, which name
+  no place, came eight hours late, the newest after the read.
   Royal Mail's relays of its partners' scans abroad are on Central European time in summer
   and on UTC in winter, whatever the country's clock: in summer its receipt and departure at
   France's office of exchange have the digits of La Poste's own scans, and its "Item Received"
