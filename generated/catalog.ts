@@ -58402,7 +58402,13 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/(\\d{12,13})/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{12}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "interstate-express-messenger-service": {
     "displayName": "Interstate Express Messenger Service",
@@ -134999,7 +135005,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "internet-express": [],
   "interparcel-au": [],
   "interparcel-uk": ["interparcel-uk-1"],
-  "interrapidisimo": [],
+  "interrapidisimo": ["interrapidisimo-1"],
   "interstate-express-messenger-service": [],
   "intertown-transport": [],
   "intex-courier": [],

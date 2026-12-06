@@ -110,5 +110,12 @@
       "path": "^/(\\d{12,13})/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "interrapidisimo-1",
+      "pattern": "^\\d{12}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

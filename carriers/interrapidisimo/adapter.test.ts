@@ -10,6 +10,8 @@ import { interrapidisimoSession, normalizeInterrapidisimoNumber, parseInterrapid
 import { interrapidisimoStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 
 const DELIVERED = '700000000017';
 const IN_TRANSIT = '3000000000020';
@@ -249,6 +251,27 @@ describe('Inter Rapidísimo HTTP adapter', () => {
     await expect(createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'interrapidisimo' }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'interrapidisimo', source: 'interrapidisimo', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.some(([url]) => String(url).startsWith(INTERRAPIDISIMO_MILESTONES))).toBe(true);
+  });
+});
+
+describe('Inter Rapidísimo numbers', () => {
+  it('suggests twelve digits and is asked about them only for a lookup in Colombia', () => {
+    for (const number of ['700000000017', '750000000000', '760000000000', '240000000000']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+      expect(detectCarrierMatch(number).candidates, number).toContain('interrapidisimo');
+      expect(recognitionAskedCarriers(number, { countryHint: 'CO' })[0], number).toBe('interrapidisimo');
+      for (const countryHint of [undefined, 'US', 'ES', 'FR', 'MX', 'EC']) {
+        expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).not.toContain('interrapidisimo');
+      }
+    }
+    for (const other of ['70000000001', '7000000000170', 'A70000000001']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('interrapidisimo');
+    }
+  });
+
+  it('leaves a number passing FedEx\'s check digit to FedEx first', () => {
+    expect(detectCarrierMatch('123456789012').candidates?.[0]).toBe('fedex');
+    expect(recognitionAskedCarriers('123456789012', { countryHint: 'US' })).not.toContain('interrapidisimo');
   });
 });
 

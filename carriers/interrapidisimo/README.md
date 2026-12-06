@@ -54,10 +54,12 @@ Tracked through the requests its tracker at `siguetuenvio.interrapidisimo.com` m
 ## Numbers
 
 Inter Rapidísimo tracks a shipment by its guide number (número de guía), which its home page
-tracking field accepts as twelve or thirteen digits. Bare digit runs of these lengths are
-printed by many carriers and nothing in the number points to Inter Rapidísimo, so no rule
-claims them. The tracker's search takes any run of digits; the adapter takes guides of the
-home page's lengths.
+tracking field accepts as twelve or thirteen digits. Guides come in several series (700, 750,
+760, 240…) and nothing else in the number points to Inter Rapidísimo. Twelve digits are
+FedEx's and many other carriers' elsewhere, while in Colombia they are mostly Inter
+Rapidísimo's, so a low rule suggests every twelve-digit run and recognition asks Inter
+Rapidísimo about one only for a lookup from Colombia (`servedCountryLookupsOnly`). The
+tracker's search takes any run of digits; the adapter takes guides of the home page's lengths.
 
 ## Links
 

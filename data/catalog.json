@@ -58397,7 +58397,13 @@
         "path": "^/(\\d{12,13})/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{12}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "interstate-express-messenger-service": {
     "displayName": "Interstate Express Messenger Service",
