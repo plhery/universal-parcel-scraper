@@ -81,7 +81,12 @@ const REQUESTS: readonly (readonly [RegExp, ClassifiedStatus])[] = [
 const LOCKER_REMARK = /^The shipment has been delivered to HIVE ?BOX\s*\.?\s*Please pick up your shipment\b/i;
 const LOCKER: ClassifiedStatus = { stage: 'ready_for_pickup', status: 'out_for_delivery' };
 
-/** Codes 8000 and 70 are ambiguous without their reason, 70, 77, 99 and 517 without their remark; do not default them to signed. */
+// Code 657 is read by its remark when it says the parcel was handed over to an SF CVS, a partner store that
+// contacts the recipient to deliver it or to have it collected: it waits there, as ParcelsApp's English of the
+// same row says ("Please go to the partner pickup point to collect your package").
+const CVS_REMARK = /^The shipment has been handed over to SF CVS\b/i;
+
+/** Codes 8000 and 70 are ambiguous without their reason, 70, 77, 99, 517 and 657 without their remark; do not default them to signed. */
 export function sfExpressEventStatus(code: string, reason: string, remark = ''): ClassifiedStatus | undefined {
   if (code === '8000') {
     return REASONS.get(reason);
@@ -94,6 +99,7 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
   if (code === '77') return FLIGHT_WAITS.some((wording) => wording.test(remark.trim())) ? TRANSIT : undefined;
   if (code === '517') return REQUESTS.find(([wording]) => wording.test(remark.trim()))?.[1];
   if (code === '125' && LOCKER_REMARK.test(remark.trim())) return LOCKER;
+  if (code === '657') return CVS_REMARK.test(remark.trim()) ? LOCKER : undefined;
   return CODES.get(code);
 }
 

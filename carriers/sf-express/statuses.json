@@ -123,6 +123,15 @@
       "note": "Official Taiwan routes opCode 125 with this remark: the courier put the parcel in a Hive Box (丰巢) locker, where the recipient collects it with a pickup code."
     },
     {
+      "code": "657",
+      "wording": "The shipment has been handed over to SF CVS (…). The CVS will contact you for delivery or self-pickup. Please keep the phone available.",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-06",
+      "note": "Official routes opCode 657 with this remark, after the hand-over to the round: the parcel waits at an SF CVS partner store, which contacts the recipient to deliver it or to have it collected."
+    },
+    {
       "code": "204",
       "stage": "out_for_delivery",
       "confirmedBy": "live",

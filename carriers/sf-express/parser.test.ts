@@ -149,6 +149,10 @@ describe('SF Express public route parsing', () => {
     expect(sfExpressEventStatus('125', '', 'The shipment has been delivered to HIVE BOXPlease pick up your shipment at 【示例丰巢柜】 with the pickup code.'))
       .toEqual({ stage: 'ready_for_pickup', status: 'out_for_delivery' });
     expect(sfExpressEventStatus('125', '', 'Status updated')).toEqual({ stage: 'out_for_delivery', status: 'out_for_delivery' });
+    // Code 657 at an SF CVS partner store waits there for the recipient; another remark is left unread.
+    expect(sfExpressEventStatus('657', '', 'The shipment has been handed over to SF CVS (示例便利店). The CVS will contact you for delivery or '
+      + 'self-pickup. Please keep the phone available.')).toEqual({ stage: 'ready_for_pickup', status: 'out_for_delivery' });
+    expect(sfExpressEventStatus('657', '', 'Status updated')).toBeUndefined();
     expect(sfExpressEventStatus('77', '', 'Status updated')).toBeUndefined();
     // Code 70 with a reason it does not know is read by its remark.
     for (const remark of [
