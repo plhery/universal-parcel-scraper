@@ -418,6 +418,9 @@ describe('4PX result projection', () => {
     expect(statusMap.stage(null, 'shipment info received')).toBe('registered');
     expect(statusMap.stage(null, 'export customs clearance started')).toBe('in_transit');
     expect(statusMap.stage(null, '货物电子信息已经收到')).toBe('registered');
+    // Colissimo's label for the last mile, before the pickup, as 4PX writes it ("bient?t") and as Colissimo does.
+    expect(statusMap.stage(null, normalizeStatusWording('Votre Colissimo va bient?t nous être confié ! Il est en cours de préparation chez votre expéditeur.'))).toBe('registered');
+    expect(statusMap.stage(null, normalizeStatusWording('Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.'))).toBe('registered');
     // A partner's pre-advice, before the parcel reaches it; a code or other words leave it to the shared rules.
     expect(statusMap.stage(null, normalizeStatusWording('Shipment received in Example systems (not arrive in Sampleland)'))).toBe('registered');
     expect(statusMap.stage('FPX_NEW', normalizeStatusWording('Shipment received in Example systems (not arrive in Sampleland)'))).toBeUndefined();
