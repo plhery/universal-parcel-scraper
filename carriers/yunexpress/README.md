@@ -13,7 +13,9 @@ Its tracker also answers by the Aramex New Zealand `MX` label of a parcel YunExp
 Aramex there: the reply names YunExpress's own waybill and gives the label as the last mile's
 number. The adapter takes such a label a consumer routes to it, and binds it only to a reply
 that gives it as the last mile's number beside a YT or JM waybill bound for New Zealand.
-Detection keeps the label on Aramex New Zealand.
+Detection keeps the label on Aramex New Zealand, and the answer names Aramex New Zealand as the
+delivery partner under that label, so a parcel filed under Aramex New Zealand shows YunExpress's
+scans as the leg before its own rather than as another carrier's parcel.
 
 ETdropship, a dropshipping service, relabels YunExpress's waybills as ET and the same sixteen
 digits: its tracker asks for the YT number in their place. Detection names YunExpress for these

@@ -70,7 +70,11 @@ describe('YunExpress captured response projection', () => {
     payload.ResultList[0].Id = label;
     payload.ResultList[0].TrackInfo.TrackingNumber = label;
     payload.ResultList[0].TrackInfo.DestinationCountryCode = 'NZ';
-    expect(parse(payload, label).events).toHaveLength(14);
+    const handed = parse(payload, label);
+    expect(handed.events).toHaveLength(14);
+    // Aramex New Zealand delivers the parcel under the label, so YunExpress's answer is the leg before.
+    expect(normalizeCarrierResult(handed)).toMatchObject({ destination_country: 'NZ', delivery_carrier: 'aramex-nz', delivery_tracking_number: label });
+    expect(deliveryHandoff('yunexpress', label, handed)).toEqual({ carrier: 'aramex-nz', number: label, basis: 'partner' });
     payload.ResultList[0].TrackInfo.DestinationCountryCode = 'AU';
     expect(() => parse(payload, label)).toThrow('inconsistent parcel identity');
     payload.ResultList[0].TrackInfo.DestinationCountryCode = 'NZ';

@@ -378,8 +378,10 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   // the only place the reply gives it; it counts once a carrier owns it.
   const linked = declared ? undefined : contactReference(contents);
   const linkedCarrier = linked && linked !== number ? contactPartner(info.AdditionalNotes, linked, country) : undefined;
-  const handoff = declared || (linkedCarrier ? linked! : '');
-  const partner = declared ? linkedPartner(info.AdditionalNotes, declared) : linkedCarrier;
+  // Asked by Aramex New Zealand's label, the reply gives that label as the last mile's number: the parcel is Aramex
+  // New Zealand's to deliver under the number asked, and YunExpress's scans are the leg before.
+  const handoff = handedOver ? number : declared || (linkedCarrier ? linked! : '');
+  const partner = handedOver ? 'aramex-nz' : declared ? linkedPartner(info.AdditionalNotes, declared) : linkedCarrier;
   // The consignee, else the name the latest event carries.
   const consignee = isRecord(info.ConsigneeInfo) ? info.ConsigneeInfo : {};
   const receiverName = clean(consignee.name, 120) || clean(last.ConsigneeName, 120);
