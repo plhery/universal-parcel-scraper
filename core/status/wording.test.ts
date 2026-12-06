@@ -406,8 +406,9 @@ describe('classifyWording', () => {
       'Le message de mise à disposition en point relais a été reçu par le destinataire.',
       '5 jours restants pour retirer le colis en Locker',
       'Delivered to an access point location and awaiting customer pickup.',
-      // Algérie Poste's agency holding an EMS item, as ParcelsApp relays it.
+      // Algérie Poste's agency holding an EMS item, as ParcelsApp relays it, and a last mile's note.
       'Awaiting for you to pick-up',
+      'Waiting for you to pick up',
       // A pick-up/drop-off point (PUDO) signing for the parcel, in Cainiao's last mile.
       'Delivered to PUDO',
       // The recipient told, or not told when the text failed, that the parcel waits in a Pickup point, as DPD France
@@ -1476,6 +1477,8 @@ describe('classifyWording', () => {
       ['已投递至【示例智能快件箱】，请凭取件码取件', 'ready_for_pickup'], ['您的快件已存放至【示例驿站】，请您及时取件', 'ready_for_pickup'],
       ['已由【示例驿站】代收', 'ready_for_pickup'], ['已到达【示例自提点】', 'ready_for_pickup'], ['已放入丰巢柜', 'ready_for_pickup'],
       ['邮件已到达【示例营业部】，请您前往领取', 'ready_for_pickup'], ['等待客户网点取件', 'ready_for_pickup'], ['到达待取', 'ready_for_pickup'],
+      // China Post's delivery to a pickup point, naming its delivery office (揽投部) for questions.
+      ['您的快件已派送至【示例店】，自提点，请您凭取件码领取快件，如有疑问请电联快递员，揽投部（电话000-00000000），投诉电话。', 'ready_for_pickup'],
       ['已退回', 'returned'], ['已退回寄件人', 'returned'], ['退回寄件人', 'returned'], ['退回妥投', 'returned'], ['退件签收', 'returned'],
       ['【示例】签收人是寄件人', 'returned'], ['您的邮件已代签收，成功退回至寄件人', 'returned'], ['已签收，退回寄件人', 'returned'],
       ['快件已签收，退回至寄件人', 'returned'], ['派送失败，退回寄件人', 'failed_attempt'],
@@ -1508,6 +1511,8 @@ describe('classifyWording', () => {
     ] as const) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage, source: 'wording:language' });
     expect(classifyWording('如果包裹已取走', 'pending').stage).not.toBe('delivered');
     expect(classifyWording('取件码已失效', 'pending').stage).not.toBe('ready_for_pickup');
+    // A courier's collection from the sender is no pickup point, whatever code it names.
+    expect(classifyWording('快递员已揽件，取件码1234', 'pending').stage).not.toBe('ready_for_pickup');
     // A courier taking the parcel out of a station for a round or a return, and a warehouse sending it out.
     for (const wording of ['快递员已从示例驿站取出快件，正在派送', '小件员从示例驿站取出', '快件已从示例驿站出库，退回寄件人', '订单已出库，开始国际运输', '快件已出库', '正在派送至菜鸟驿站'])
       expect(classifyWording(wording, 'pending').stage, wording).not.toBe('delivered');
