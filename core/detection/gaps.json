@@ -1203,6 +1203,18 @@
     "reason": "Eleven-digit DER KURIER numbers share their shape with other carriers' numeric numbers, so the shape cannot name DER KURIER."
   },
   {
+    "carrier": "dex-i",
+    "pattern": "^WM\\d{11}$",
+    "kind": "open",
+    "reason": "A public DEX-I parcel is WM and eleven digits. Whether DEX-I numbers every parcel so is unknown, and La Poste numbers share the shape, so no rule offers DEX-I yet."
+  },
+  {
+    "carrier": "dex-i",
+    "pattern": "^\\d{11}$",
+    "kind": "collision",
+    "reason": "Eleven-digit DEX-I numbers share their shape with other carriers' numeric numbers, so the shape cannot name DEX-I."
+  },
+  {
     "carrier": "dhl",
     "pattern": "^JJS\\d{18}$",
     "kind": "open",

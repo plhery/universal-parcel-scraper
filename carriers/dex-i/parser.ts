@@ -6,15 +6,16 @@
  * `displayStatus`, `location`), newest first. A number it does not hold gets no row, so an unknown one alone
  * gets an empty array.
  *
- * The page shows a scan's time as it comes, so a time without an offset is a wall clock.
+ * The page shows a scan's time as it comes, so a time without an offset is a wall clock. The live replies
+ * state UTC with `Z`. Scans carry DEX-I's own Chinese wordings, staged by its map in `status.ts`.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { dexIStage, statusMap } from './status.js';
 
 export const PROVIDER = 'DEX-I';
 export const DEX_I_MAX_BYTES = 512 * 1024;
@@ -23,9 +24,6 @@ const MAX_EVENTS = 300;
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 // "2026-03-14 10:32:05" or an ISO time, with or without seconds, fractions and an offset.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
-
-/** DEX-I's scans are free text without codes: the shared rules stage them. */
-export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' ? String(value) : '');
 
@@ -52,7 +50,7 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
   return { local_time: wall };
 }
 
-/** The row for one number: its scans newest first, staged by their wording, and whether it is signed for. */
+/** The row for one number: its scans newest first, staged by DEX-I's map or the shared wording rules, and whether it is signed for. */
 export function parseDexIReply(body: string, raw: string): CarrierResult {
   const number = normalizeDexINumber(raw);
   let reply: unknown;
@@ -81,7 +79,8 @@ export function parseDexIReply(body: string, raw: string): CarrierResult {
     const key = JSON.stringify([when, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const worded = classifyWording(description, 'in_transit');
+    const mapped = dexIStage(description);
+    const worded = mapped ? { stage: mapped, source: 'carrier_map' as const } : classifyWording(description, 'in_transit');
     events.push({ ...when, description, ...(location ? { location } : {}),
       ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
   }

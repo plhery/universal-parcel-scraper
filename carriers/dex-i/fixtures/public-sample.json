@@ -1,0 +1,241 @@
+[
+  {
+    "trackingNumber": "WM13146287085",
+    "uid": "287732892",
+    "displayStatus": "派送完成",
+    "location": "CHX",
+    "isPickup": true,
+    "isInTransit": true,
+    "isDelivered": true,
+    "isSign": true,
+    "shippingMethod": 10,
+    "displayShippingMethodName": "空运",
+    "trackingItemList": [
+      {
+        "location": "CHX",
+        "actionTime": "2022-01-22T04:06:00Z",
+        "displayStatus": "派送完成",
+        "receivedBy": "",
+        "remark": "已签收，感谢您选择，期待再次为您服务！",
+        "step": 40
+      },
+      {
+        "location": "CHX",
+        "actionTime": "2022-01-22T00:30:00Z",
+        "displayStatus": "出外派送",
+        "receivedBy": "",
+        "remark": "",
+        "step": 30
+      },
+      {
+        "location": "CHX",
+        "actionTime": "2022-01-20T23:29:00Z",
+        "displayStatus": "到达中转站",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "SZB",
+        "actionTime": "2022-01-20T18:28:00Z",
+        "displayStatus": "到达中转站",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "SZB",
+        "actionTime": "2022-01-20T18:27:00Z",
+        "displayStatus": "到达中转站",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "PAH",
+        "actionTime": "2022-01-20T09:19:00Z",
+        "displayStatus": "到件扫描",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "PAH",
+        "actionTime": "2022-01-20T09:15:00Z",
+        "displayStatus": "到件扫描",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-20T07:21:00Z",
+        "displayStatus": "货物转交派送",
+        "receivedBy": "",
+        "remark": "",
+        "step": 30
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-17T05:19:00Z",
+        "displayStatus": "集装箱拆柜（配送接收）",
+        "receivedBy": "",
+        "remark": "",
+        "step": 30
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-14T07:30:00Z",
+        "displayStatus": "柜子到仓",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-06T01:00:00Z",
+        "displayStatus": "等待进仓",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-05T10:00:00Z",
+        "displayStatus": "完成清关手续",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-05T06:00:00Z",
+        "displayStatus": "正在清关中",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-05T02:00:00Z",
+        "displayStatus": "柜子下船",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-04T08:00:00Z",
+        "displayStatus": "等待下船",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-03T08:32:00Z",
+        "displayStatus": "预计到达",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2022-01-03T01:00:00Z",
+        "displayStatus": "等待下船",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "MALAYSIA",
+        "actionTime": "2021-12-31T00:00:00Z",
+        "displayStatus": "到港",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "CHINA",
+        "actionTime": "2021-12-19T07:00:00Z",
+        "displayStatus": "出口清关完成",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "CHINA",
+        "actionTime": "2021-12-19T01:00:00Z",
+        "displayStatus": "出口报关",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      },
+      {
+        "location": "GUANGZHOU, CHINA",
+        "actionTime": "2021-12-16T03:13:00Z",
+        "displayStatus": "装载完成",
+        "receivedBy": "",
+        "remark": "",
+        "step": 10
+      },
+      {
+        "location": "GUANGZHOU, CHINA",
+        "actionTime": "2021-12-16T03:13:00Z",
+        "displayStatus": "装载完成",
+        "receivedBy": "",
+        "remark": "",
+        "step": 10
+      },
+      {
+        "location": "GUANGZHOU, CHINA",
+        "actionTime": "2021-12-15T08:23:00Z",
+        "displayStatus": "货物上板",
+        "receivedBy": "",
+        "remark": "",
+        "step": 10
+      },
+      {
+        "location": "GUANGZHOU, CHINA",
+        "actionTime": "2021-12-15T08:23:00Z",
+        "displayStatus": "货物上板",
+        "receivedBy": "",
+        "remark": "",
+        "step": 10
+      },
+      {
+        "location": "GUANGZHOU, CHINA",
+        "actionTime": "2021-12-15T06:31:00Z",
+        "displayStatus": "货物装袋",
+        "receivedBy": "",
+        "remark": "",
+        "step": 10
+      },
+      {
+        "location": "GUANGZHOU, CHINA",
+        "actionTime": "2021-12-14T13:37:00Z",
+        "displayStatus": "货物到仓",
+        "receivedBy": "",
+        "remark": "",
+        "step": 10
+      },
+      {
+        "location": "GUANGZHOU, CHINA",
+        "actionTime": "2021-12-14T13:36:00Z",
+        "displayStatus": "货物到仓",
+        "receivedBy": "",
+        "remark": "",
+        "step": 10
+      },
+      {
+        "location": "GUANGZHOU, CHINA",
+        "actionTime": "2021-12-14T11:18:00Z",
+        "displayStatus": "退回发货人",
+        "receivedBy": "",
+        "remark": "",
+        "step": 20
+      }
+    ],
+    "apiType": 0
+  }
+]

@@ -1,5 +1,60 @@
 {
   "carrier": "dex-i",
-  "gap": "No public page shows a DEX-I number.",
-  "records": []
+  "records": [
+    {
+      "number": "WM13146287085",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trackingmore.com/review-dex-i.html",
+        "date": "2026-12-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "A customer's review of DEX-I on TrackingMore quotes this number. DEX-I's tracker shows it from its Guangzhou warehouse to delivery in Malaysia."
+    },
+    {
+      "number": "55504706751",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trackingmore.com/review-dex-i.html",
+        "date": "2026-12-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "ppl"
+        ]
+      },
+      "note": "A customer's review of DEX-I on TrackingMore quotes this number. DEX-I's tracker shows it shipped by sea from China and delivered in Malaysia."
+    }
+  ]
 }

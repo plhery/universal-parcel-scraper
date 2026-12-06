@@ -1,4 +1,145 @@
 {
   "carrier": "dex-i",
-  "entries": []
+  "entries": [
+    {
+      "wording": "货物到仓",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at DEX-I's warehouse in Guangzhou, its first scan of the parcel there."
+    },
+    {
+      "wording": "货物装袋",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Bagged at the origin warehouse."
+    },
+    {
+      "wording": "货物上板",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Put on a pallet at the origin warehouse."
+    },
+    {
+      "wording": "装载完成",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Loading finished at the origin warehouse, before the export declaration."
+    },
+    {
+      "wording": "出口报关",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The export declaration, a routine step before departure: no customs hold."
+    },
+    {
+      "wording": "出口清关完成",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Export clearance finished."
+    },
+    {
+      "wording": "离港",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Left the port of departure (sea line)."
+    },
+    {
+      "wording": "到港",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at the destination port."
+    },
+    {
+      "wording": "等待下船",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Waiting to be unloaded from the ship."
+    },
+    {
+      "wording": "柜子下船",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The container unloaded from the ship."
+    },
+    {
+      "wording": "正在清关中",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Import clearance under way."
+    },
+    {
+      "wording": "完成清关手续",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Import clearance finished."
+    },
+    {
+      "wording": "等待进仓",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Waiting to enter the destination warehouse."
+    },
+    {
+      "wording": "柜子到仓",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The container reached the destination warehouse."
+    },
+    {
+      "wording": "集装箱拆柜（配送接收）",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The container unpacked and the parcel received for delivery."
+    },
+    {
+      "wording": "货物转交派送",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Handed over for the last mile."
+    },
+    {
+      "wording": "到件扫描",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrival scan at a delivery hub, named by its code."
+    },
+    {
+      "wording": "到达中转站",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at a transfer hub, named by its code."
+    },
+    {
+      "wording": "出外派送",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Out for delivery."
+    },
+    {
+      "wording": "派送完成",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Delivered; the reply's signed-for flag is set."
+    }
+  ]
 }

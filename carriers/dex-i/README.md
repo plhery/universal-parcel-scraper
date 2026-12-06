@@ -9,7 +9,8 @@ orders to Singapore and Malaysia. 17TRACK lists it as DEX. It has no bare "DEX" 
 
 ## Numbers
 
-Its site gives no number layout and no public page shows a DEX-I number, so there is no rule.
+Its site gives no number layout. Customers' reviews on TrackingMore quote two numbers: WM and eleven digits,
+and eleven digits. La Poste and many other carriers share those shapes, so there is no rule.
 
 ## How it works
 
@@ -25,11 +26,15 @@ that fails to reach the tracker or hangs gets one more try.
 
 ## Notes
 
-- Scans carry no codes, so the shared wording rules stage them. The signed-for flag sets the parcel
-  delivered; the other flags leave the stage to the scans.
-- A scan's time without an offset is kept as a wall clock, as the page shows it.
-- No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads,
-  and no rule offers DEX-I.
+- Scans carry no codes, only DEX-I's own Chinese wordings. Its map stages the wordings its replies show and
+  the shared rules read the rest. The signed-for flag sets the parcel delivered; the other flags leave the
+  stage to the scans.
+- The map leaves two wordings without a stage. An estimated arrival (预计到达) is written while the container
+  is at sea or in port and moves nothing. "Returned to the sender" (退回发货人) appears at the Guangzhou
+  warehouse before its receipt scan on a parcel then shipped and delivered, so it does not show a return.
+- The replies state their times in UTC with `Z`, so they are instants. A time without an offset would be kept
+  as a wall clock, as the page shows it.
+- Hubs are named by codes such as CHX, SZB and PAH, kept as the scans' places.
 
 ## Links
 

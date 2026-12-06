@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDexIReply } from './parser.js';
+import { dexIStage, ESTIMATE_WORDING, RETURN_WORDING } from './status.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -29,6 +32,40 @@ describe('DEX-I', () => {
       { actionTime: '2026-03-06T01:20:00+08:00', displayStatus: '航班已起飞', location: 'Guangzhou' }] }), 'DX2026030200001');
     expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-03-14T09:30:00.000Z' });
     expect(moving.events![1]).toMatchObject({ time: '2026-03-05T17:20:00.000Z' });
+  });
+
+  it("reads a public parcel's reply: UTC instants, repeated scans once, and DEX-I's wordings staged by its map", () => {
+    const result = parseDexIReply(fixture('public-sample.json'), 'WM13146287085');
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '派送完成',
+      last_update: '2022-01-22T04:06:00.000Z', expected_delivery: null });
+    expect(result.events).toHaveLength(26);
+    const pick = (index: number) => {
+      const { time, local_time, description, location, stage, stage_source } = result.events!.at(index)!;
+      return [time, local_time, description, location, stage, stage_source];
+    };
+    expect([0, 1, 7, 12, 15, 20, -2, -1].map(pick)).toEqual([
+      ['2022-01-22T04:06:00.000Z', undefined, '派送完成', 'CHX', 'delivered', 'carrier_map'],
+      ['2022-01-22T00:30:00.000Z', undefined, '出外派送', 'CHX', 'out_for_delivery', 'carrier_map'],
+      ['2022-01-20T07:21:00.000Z', undefined, '货物转交派送', 'MALAYSIA', 'in_transit', 'carrier_map'],
+      ['2022-01-05T06:00:00.000Z', undefined, '正在清关中', 'MALAYSIA', 'customs', 'carrier_map'],
+      // An estimated arrival moves nothing.
+      ['2022-01-03T08:32:00.000Z', undefined, '预计到达', 'MALAYSIA', undefined, undefined],
+      ['2021-12-16T03:13:00.000Z', undefined, '装载完成', 'GUANGZHOU, CHINA', 'accepted', 'carrier_map'],
+      ['2021-12-14T13:36:00.000Z', undefined, '货物到仓', 'GUANGZHOU, CHINA', 'accepted', 'carrier_map'],
+      // "Returned to the sender" before the warehouse's receipt, on a parcel then shipped and delivered.
+      ['2021-12-14T11:18:00.000Z', undefined, '退回发货人', 'GUANGZHOU, CHINA', undefined, undefined],
+    ]);
+  });
+
+  it("stages every wording DEX-I's replies show, and leaves the estimate and the early return as gaps", () => {
+    for (const entry of statuses.entries) {
+      expect(dexIStage(entry.wording), entry.wording).toBe(entry.stage);
+      expect(statusMapAnswer({ carrier: 'dex-i', description: entry.wording }), entry.wording).toMatchObject({ kind: 'mapped', stage: entry.stage });
+    }
+    for (const wording of [ESTIMATE_WORDING, RETURN_WORDING]) {
+      expect(dexIStage(wording), wording).toBeUndefined();
+      expect(statusMapAnswer({ carrier: 'dex-i', description: wording }), wording).toMatchObject({ kind: 'intentional_gap' });
+    }
   });
 
   it('reads an empty array as not found, a row without scans as no history and a reply for another number as inconclusive', () => {
