@@ -226,6 +226,20 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Arrived at Terminal Location', { status: 'in_transit', stage: 'in_transit' }],
   ['Loaded on Truck', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Completed Unloading at Delivery Location', { status: 'delivered', stage: 'delivered' }],
+  // Canada Post's scans and the postal feed's rows before them, relayed in capitals for a parcel it delivers: the
+  // flight legs, the presentation to Canada's customs and its inspection, the release that hands the item to Canada
+  // Post, and Canada Post's own processing, transit, departures and arrivals. A release is past customs.
+  ['Uplifted from transshipment hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at destination airport', { status: 'in_transit', stage: 'in_transit' }],
+  ['Collected from airport terminal', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item has been presented to Canada Border Services Agency for customs review.', { status: 'in_transit', stage: 'customs' }],
+  ['Detained by local customs for inspection', { status: 'in_transit', stage: 'customs' }],
+  ['Item was released by customs and is now with Canada Post for processing', { status: 'in_transit', stage: 'in_transit' }],
+  ['Post customs examination - goods released', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item processed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item in transit', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item departed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item arrived', { status: 'in_transit', stage: 'in_transit' }],
   // DPD's missed round, the parcel back at its depot after it, and its return delivered to the sender.
   ['Unfortunately we have not been able to deliver your parcel.', FAILED_ATTEMPT],
   ['Back at parcel delivery centre after an unsuccessful delivery attempt.', FAILED_ATTEMPT],
@@ -338,6 +352,7 @@ export function withoutRepeatedParts(location: string): string {
 const NOTICES = new Map(([
   ['REMINDER EMAIL SENT FAILED', 'A reminder that failed to send, not a movement: the parcel keeps the stage it had.'],
   ['Scheduled delivery date', 'A note of the delivery day, not a movement: the parcel keeps the stage it had.'],
+  ['Expected delivery date updated', "Canada Post's note of a new delivery day, not a movement: the parcel keeps the stage it had."],
   ['POD available', "DPD's proof of the scan before it, a delivery or a failed attempt: the parcel keeps the stage it had."],
 ] as const).map(([wording, note]) => [normalizeStatusWording(wording), note] as const));
 

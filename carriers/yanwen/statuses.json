@@ -657,6 +657,22 @@
       "note": "The destination partner's arrival at its next depot, after its departure scan, as DPD Romania words it."
     },
     {
+      "wording": "Received in Office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-06",
+      "note": "The same partner's office taking the parcel in, hours after Yanwen's batch handover and minutes before its departure scan."
+    },
+    {
+      "wording": "Unsuccessful Delivery,Routed to office",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-06",
+      "note": "The same partner's missed delivery, minutes after its arrival scan: the parcel goes to one of its offices. Written without a space after the comma."
+    },
+    {
       "wording": "Incoming scan at facility",
       "language": "en",
       "stage": "in_transit",

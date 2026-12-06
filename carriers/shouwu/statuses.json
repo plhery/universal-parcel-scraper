@@ -1517,6 +1517,8 @@
     {"wording": "Port of destination - Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The flight landing at the port of destination."},
     {"wording": "International shipment release - Import", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel cleared by the destination's customs: it moves on."},
     {"wording": "Pick up by local carrier at destination port", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The last mile collecting the parcel at the port of destination, not the recipient."},
-    {"wording": "Batch delivery to carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The line handing its batch to the last mile, as USPS, which delivers the parcel later."}
+    {"wording": "Batch delivery to carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The line handing its batch to the last mile, as USPS, which delivers the parcel later."},
+    {"wording": "PRE-ADVICE", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A partner's advice of the parcel's data, a parcel's first line hours before Shouwu's own \"Shipment information received\": a data record, not a scan."},
+    {"wording": "Shipment delivered to customer", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The line's delivery milestone without the sentence it usually appends after a pipe."}
   ]
 }

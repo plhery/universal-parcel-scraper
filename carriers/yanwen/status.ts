@@ -101,6 +101,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // next depot, as DPD Romania words them.
   ['Departure Scan', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrival Scan', { status: 'in_transit', stage: 'in_transit' }],
+  // The same partner's office taking the parcel in from Yanwen's batch, and its missed round sending the parcel to
+  // an office, written without a space after the comma.
+  ['Received in Office', { status: 'in_transit', stage: 'in_transit' }],
+  ['Unsuccessful Delivery,Routed to office', { status: 'exception', stage: 'failed_attempt' }],
   // A Belgian partner's hub taking the batch in and sending it on, minutes after the handover.
   ['Incoming scan at facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Outgoing scan at facility', { status: 'in_transit', stage: 'in_transit' }],

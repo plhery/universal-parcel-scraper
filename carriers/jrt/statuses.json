@@ -1625,6 +1625,15 @@
       "note": "On JRT's road line to Europe: the region of Belarus the parcel has reached."
     },
     {
+      "wording": "俄罗斯莫斯科州",
+      "language": "zh",
+      "english": "Moscow region, Russia",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-06",
+      "note": "On JRT's road line to Europe, a day before the Vitebsk region of Belarus: the region of Russia the parcel has reached."
+    },
+    {
       "wording": "落地清关中",
       "language": "zh",
       "english": "Landed, customs clearance in progress",
