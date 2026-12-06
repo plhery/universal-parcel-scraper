@@ -209,6 +209,25 @@ describe('Ukrposhta status API projection', () => {
     expect(events[1]).not.toHaveProperty('location');
   });
 
+  it("dates the sending post's own acceptance and outward exchange on its clock, without its country as the parcel's place", () => {
+    // Live shape: Omniva's EMA, EMB and EMC under ESTONIA, on Tallinn's clock, while Omniva's own scans put the parcel in Budapest.
+    // The API lists the oldest first.
+    const rows = statuses().slice(0, 4);
+    Object.assign(rows[3], { event: '77600', eventName: 'Departure from outward office of exchange', name: '', country: 'ESTONIA', date: '2026-03-20T16:34:00' });
+    Object.assign(rows[2], { event: '27200', eventName: 'Arrival at outward office of exchange', name: '', country: 'ESTONIA', date: '2026-03-20T15:59:00' });
+    Object.assign(rows[1], { event: '17100', eventName: 'Acceptance', name: '', country: 'ESTONIA', date: '2026-03-20T15:53:00' });
+    // A post in a country of several clocks keeps its country, which its clock is read by.
+    Object.assign(rows[0], { event: '17100', eventName: 'Acceptance', name: '', country: 'UNITED STATES', date: '2026-03-19T09:00:00' });
+    const events = parseUkrposhtaStatuses(rows, NUMBER).events ?? [];
+    expect(events.map(event => [event.time ?? event.local_time, event.time_zone, event.time_zone_basis, event.location])).toEqual([
+      ['2026-03-20T16:34:00+02:00', 'Europe/Tallinn', 'carrier', undefined],
+      ['2026-03-20T15:59:00+02:00', 'Europe/Tallinn', 'carrier', undefined],
+      ['2026-03-20T15:53:00+02:00', 'Europe/Tallinn', 'carrier', undefined],
+      ['2026-03-19T09:00:00', undefined, undefined, 'UNITED STATES'],
+    ]);
+    expect(events.slice(0, 3).every(event => !('location' in event) && !('local_time' in event))).toBe(true);
+  });
+
   it("reads the flight's landing abroad as a move and a hold at the destination's customs as customs", () => {
     const rows = statuses().slice(0, 3);
     Object.assign(rows[0], { event: '4024', eventName: 'Consignment with your postal item has been sent from the airport' });

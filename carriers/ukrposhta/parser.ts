@@ -6,6 +6,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { countryZones } from '../../places/zones.js';
 import { ukrposhtaReturnCue, ukrposhtaStatus } from './status.js';
 
 const PROVIDER = 'ukrposhta';
@@ -45,9 +46,9 @@ export function ukrposhtaWallClock(value: string): string | null {
  * sources share, so the status API and the portal date one scan alike. A wall
  * clock the zone skips or repeats stays local.
  */
-function kyivTime(local: string): string | null {
+function minuteIn(local: string, zone: string): string | null {
   const minute = `${local.slice(0, 16)}:00`;
-  const parsed = firstOccurrence(DateTime.fromISO(minute, { zone: 'Europe/Kyiv' }));
+  const parsed = firstOccurrence(DateTime.fromISO(minute, { zone }));
   if (!parsed.isValid || parsed.toISO({ includeOffset: false, suppressMilliseconds: true }) !== minute
     || parsed.getPossibleOffsets().length !== 1) return null;
   return parsed.toISO({ suppressMilliseconds: true });
@@ -89,6 +90,20 @@ interface ScanRow { date: string; code: string; label: string; location: string;
  */
 const FACILITY_KIND = /^terminal$/i;
 
+/**
+ * The sending post's own UPU events, its acceptance (EMA) and its outward office of exchange's arrival (EMB) and
+ * departure (EMC), which Ukrposhta copies under that post's country. They are on that post's clock, but the post
+ * can handle the parcel in another country, as Omniva does in Budapest: the country is not the parcel's place.
+ */
+const SENDING_POST_EVENTS = new Set(['17100', '27200', '77600']);
+
+/** The clock of the post that sent the parcel, for its own event under a country of one zone other than Ukraine. */
+function sendingPostZone(row: ScanRow): string | undefined {
+  const country = SENDING_POST_EVENTS.has(row.code) ? countryCode(row.country) : undefined;
+  const zones = country && country !== 'UA' ? countryZones(country) : [];
+  return zones.length === 1 ? zones[0] : undefined;
+}
+
 /** One result from current-first scans, following a return decision into its own leg. */
 function project(rows: ScanRow[]): CarrierResult {
   const latest = rows[0]!;
@@ -104,12 +119,17 @@ function project(rows: ScanRow[]): CarrierResult {
     if (row.reason === '65' || row.reason === '66') classified = { status: 'exception', stage: 'exception' };
     if (classified?.stage === 'delivered' && returnLeg) classified = { status: 'exception', stage: 'returned' };
     const local = ukrposhtaWallClock(row.date);
-    const time = local && countryCode(row.country) === 'UA' ? kyivTime(local) : null;
+    const sender = sendingPostZone(row);
+    const zone = countryCode(row.country) === 'UA' ? 'Europe/Kyiv' : sender;
+    const time = local && zone ? minuteIn(local, zone) : null;
     const site = FACILITY_KIND.test(row.location) ? '' : row.location;
+    // The sending post's event dated on its clock names no place; one whose clock stays unread keeps its country for it.
+    const placed = !(sender && time) && (site || row.country);
     events[index] = {
       description: row.label, provider_code: row.code,
-      ...(site || row.country ? { location: [site, row.country].filter(Boolean).join(', ') } : {}),
-      ...(time ? { time } : local ? { local_time: local } : row.date ? { provider_time_text: row.date } : {}),
+      ...(placed ? { location: [site, row.country].filter(Boolean).join(', ') } : {}),
+      ...(time ? { time, ...(sender ? { time_zone: sender, time_zone_basis: 'carrier' } : {}) }
+        : local ? { local_time: local } : row.date ? { provider_time_text: row.date } : {}),
       ...(classified ? { stage: classified.stage } : {}), ...(returnLeg ? { provider_leg: 'return' } : {}),
     };
   }
