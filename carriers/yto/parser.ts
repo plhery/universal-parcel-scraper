@@ -13,6 +13,8 @@ const PROVIDER = 'YTO Express';
 // lookup does not require a separate configuration request.
 const NUMBER = /^(?:[68]\d{17}|(?:DD|G8|99|70|71|78|79)\d{16}|M\d{14}|YT\d{13}|YT[DG]\d{12}|(?:DD|DB|JY)\d{10}|[25678GVMBCDFHZ]\d{11}|DD\d{8}|YT[HZ]\d{12}|GD6\d{9})$/;
 const ZONE = 'Asia/Shanghai';
+// How many scans the feed gives a visitor who is not logged in: the newest ones of a history that can be longer.
+const GUEST_SCANS = 2;
 
 export function normalizeYtoNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
@@ -88,5 +90,5 @@ export function parseYto(payload: unknown, trackingNumber: string): CarrierResul
     ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, timezone: ZONE,
     ...(mapped?.stage === 'delivered' && !returned && latest.time ? { delivered_at: latest.time } : {}),
-    events: unique.slice(0, 100) };
+    events: unique.slice(0, 100), ...(history.length === GUEST_SCANS ? { history_truncated: true } : {}) };
 }

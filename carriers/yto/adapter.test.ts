@@ -33,6 +33,16 @@ describe('YTO domestic parser', () => {
     expect(() => parseYto(value, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it("marks the two newest scans a visitor gets as part of a longer history, and no other answer", () => {
+    const first = (count: number) => {
+      const value = fixture();
+      value[0].waybillProcessInfo = value[0].waybillProcessInfo.slice(0, count);
+      return parseYto(value, NUMBER);
+    };
+    expect(first(2)).toMatchObject({ history_truncated: true, events: [{ stage: 'delivered' }, { stage: 'ready_for_pickup' }] });
+    for (const count of [1, 3, 6]) expect(first(count)).not.toHaveProperty('history_truncated');
+  });
+
   it('keeps empty or archived replies indeterminate rather than inventing absence', () => {
     for (const value of [[], [{ waybillNo: NUMBER }], [{ waybillNo: NUMBER, waybillProcessInfo: [] }]]) {
       expect(() => parseYto(value, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

@@ -49,6 +49,12 @@ and a row that opens with a contact is left out.
 
 ## Limitations
 
+The feed gives a visitor who is not logged in the two newest scans; the website shows the
+rest after a login, which the adapter does not have. An answer of two scans is therefore
+marked `history_truncated`, so the fallbacks a consumer enabled are asked for the scans
+before them. A consumer that polls keeps the scans it saw; those between two reads, and
+those before its first, come only from a fallback.
+
 An echoed number with no scans, as YTO answers for a waybill not scanned yet, is no history
 (`NoHistoryError`): inconclusive, not a failure of the lookup. It has no `listed` reason: the feed
 echoes a number YTO never issued the same way. Archived histories, and a YTO Global
