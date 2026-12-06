@@ -1592,7 +1592,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   yoseus: ['TEST0000000001'],
   danniao: ['TEST0000000001'],
   'chic-express': ['TEST0000000001'],
-  'dex-i': ['TEST0000000001'],
   'eac-cn': ['TEST0000000001'],
   banling: ['TEST0000000001'],
   'quanmin-jiyun': ['HKZZ00000001'],
