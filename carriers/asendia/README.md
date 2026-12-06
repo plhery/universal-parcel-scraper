@@ -56,6 +56,9 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   Asendia parcel as not-found.
 - The A1 reply echoes nothing about the query. It is bound to the request through the three
   references its summary reports (carrier original, customer, vendor).
+- Asendia USA package ids are ten digits, a hyphen and the piece digit (`4000000000-0`). A1
+  knows them only with the hyphen, and number normalization drops it, so an 11-digit miss is
+  asked once more in the hyphenated form; the page link keeps the hyphen.
 - A1 scan codes mean different things per `eventSource` (USPS reuses `10` and `B1`, Broadreach
   uses `B8`), so codes are read only for Asendia's own sources:
   - `A1 … Data` sources: A1 codes (`1` to `1.2` registered, `2` accepted, `2.1` to `2.3` in

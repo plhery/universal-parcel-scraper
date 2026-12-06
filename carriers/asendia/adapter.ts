@@ -107,9 +107,23 @@ export function normalizeAsendiaA1TrackingNumber(raw: string): string {
 
 /** The official public page for one number. */
 export function asendiaA1TrackingUrl(rawTrackingNumber: string): string {
+  return pageLink(normalizeAsendiaA1TrackingNumber(rawTrackingNumber));
+}
+
+function pageLink(trackingNumber: string): string {
   const url = new URL(PAGE_URL);
-  url.searchParams.set('trackingnumber', normalizeAsendiaA1TrackingNumber(rawTrackingNumber));
+  url.searchParams.set('trackingnumber', trackingNumber);
   return url.toString();
+}
+
+/**
+ * An Asendia USA package id typed without its hyphen: ten digits, then the piece's digit. A1's
+ * links give these ids with the hyphen (`4012345678-0`), and A1 knows them only so; number
+ * normalization drops it.
+ */
+function packageIdOf(trackingNumber: string): string | null {
+  const piece = /^(\d{10})(\d)$/.exec(trackingNumber);
+  return piece ? `${piece[1]}-${piece[2]}` : null;
 }
 
 function scriptField(script: string, name: string): string {
@@ -355,8 +369,10 @@ export class AsendiaA1Tracker {
         config.keyCheckedAt = this.now();
       }
     }
+    const packageId = responseCode(payload) === 204 ? packageIdOf(trackingNumber) : null;
+    if (packageId) payload = await this.tracking(config.value, packageId, request);
     const result = parseAsendiaA1TrackingResponse(payload, trackingNumber);
-    result.tracking_url = asendiaA1TrackingUrl(trackingNumber);
+    result.tracking_url = packageId ? pageLink(packageId) : asendiaA1TrackingUrl(trackingNumber);
     result.tracking_source = 'structured-web-response';
     return result;
   }

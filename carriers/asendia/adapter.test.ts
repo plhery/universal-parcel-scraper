@@ -378,6 +378,27 @@ describe('Asendia A1 lookup flow', () => {
     expect(paths()).toEqual(['main.js', 'Customer', 'Tracking']);
   });
 
+  it('asks for an 11-digit miss again as a package id with its hyphen', async () => {
+    // Synthetic: A1 links give Asendia USA package ids as ten digits, a hyphen and the piece.
+    const reply = delivered();
+    reply.trackingBrandedSummary = { ...reply.trackingBrandedSummary, trackingNumberCustomer: '4000000000-0' };
+    const { fetcher, calls, paths } = upstream({
+      'main.js': [script()], Customer: [jsonReply(CUSTOMER)], Tracking: [jsonReply(NOT_FOUND), jsonReply(reply)],
+    });
+    const result = await new AsendiaA1Tracker({ fetcher }).fetch('4000000000 0');
+    expect(result).toMatchObject({ status: 'delivered', tracking_url: 'https://a1.asendiausa.com/tracking/?trackingnumber=4000000000-0' });
+    expect(paths()).toEqual(['main.js', 'Customer', 'Tracking', 'Tracking']);
+    expect(calls.map((call) => call.url.searchParams.get('trackingNumber'))).toEqual([null, null, '40000000000', '4000000000-0']);
+  });
+
+  it('asks once for a miss that is not an 11-digit package id', async () => {
+    const { fetcher, paths } = upstream({
+      'main.js': [script()], Customer: [jsonReply(CUSTOMER)], Tracking: [jsonReply(NOT_FOUND)],
+    });
+    await expect(new AsendiaA1Tracker({ fetcher }).fetch('400000000000')).rejects.toBeInstanceOf(NotFoundError);
+    expect(paths()).toEqual(['main.js', 'Customer', 'Tracking']);
+  });
+
   it('rechecks an older key before reporting not-found', async () => {
     let now = 1_000_000;
     const { fetcher, paths } = upstream({
