@@ -177,6 +177,14 @@
       "note": "Substring match on the accent-free wording; the result status becomes delivered."
     },
     {
+      "wording": "votre colis est livre en relais",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-10",
+      "note": "\"Votre colis est livré en relais Pickup\": the driver leaves the parcel at the Pickup point, minutes before the row saying it waits there; the recipient collects it later (\"Votre colis est livré . Colis retiré sur présentation du QR code\"). The result status becomes out_for_delivery."
+    },
+    {
       "wording": "disponible en relais",
       "language": "fr",
       "stage": "ready_for_pickup",

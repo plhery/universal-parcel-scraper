@@ -145,6 +145,10 @@ export function classifyStatus(description: string): ClassifiedStatus {
     'prise de rendez vous necessaire',
   ])) return { status: 'exception', stage: 'failed_attempt' };
 
+  // "Votre colis est livré en relais Pickup": the driver leaves the parcel at the Pickup point, minutes before the row
+  // saying it waits there. The recipient's collection reads "Votre colis est livré . Colis retiré sur présentation du QR code".
+  if (value.includes('votre colis est livre en relais')) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
+
   if (includesAny(value, [
     'votre colis est livre',
     'votre colis a ete livre',

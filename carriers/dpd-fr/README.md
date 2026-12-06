@@ -94,7 +94,9 @@ non-2xx statuses are indeterminate.
   reads `failed_attempt`; the Pickup point's own row follows. The notices that the parcel waits
   there ("… avisé par SMS de la disponibilité de son colis dans le relais Pickup", which DPD spells
   "disponibilté", and "… ne peut être avisé … car l'envoi de l'e-mail ou SMS a échoué") read
-  `ready_for_pickup`.
+  `ready_for_pickup`. So does the driver's drop there ("Votre colis est livré en relais Pickup"),
+  minutes before the row saying the parcel waits there: the recipient's collection is the delivery
+  ("Votre colis est livré . Colis retiré sur présentation du QR code").
 - A staged newest row, a notice included, gives the result's `current_stage`: the result status
   says `out_for_delivery` for a parcel waiting at a Pickup point too.
 - Unrecognized wording keeps the row with no `stage` and gives no `current_stage`; the result status comes
@@ -102,7 +104,9 @@ non-2xx statuses are indeterminate.
   review queue by the same wording.
 - The fourth cell is the depot or sorting centre. The delivered row puts "Livré au
   destinataire" there, which is no place, so that row has no location. A Pickup point's
-  row ends its "Relais Pickup" with a "Voir les détails >" link, which is left out. The app's
+  row ends its "Relais Pickup" with a "Voir les détails >" link, which is left out. The link opens
+  the relay tab, which gives `pickup_point`: the relay's name, its street, and its postcode and town,
+  without its "P" id. The app's
   scan-identity policy lets the row stored with it keep its identity, provided its
   instant, wording and known stage agree.
 - The depot tab names the delivering depot ("Etablissement 067") and carries its map marker.

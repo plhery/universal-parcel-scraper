@@ -35,6 +35,7 @@
     "history",
     "location",
     "eta",
+    "pickup_point",
     "delivered_at"
   ],
   "portal": {
@@ -48,6 +49,7 @@
       "location",
       "eta",
       "weight",
+      "pickup_point",
       "delivered_at",
       "recipient_name",
       "recipient_address",
@@ -60,6 +62,7 @@
       "location",
       "eta",
       "weight",
+      "pickup_point",
       "delivered_at"
     ],
     "discarded": [

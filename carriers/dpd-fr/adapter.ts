@@ -126,6 +126,21 @@ export function dpdFranceTrackingUrl(raw: string): string {
 }
 
 /**
+ * The Pickup point the "Voir les détails >" link of its rows opens, from the page's relay tab: its name before its id
+ * ("NAME - P12345"), then its street, town and postcode on lines of their own. Given as the name, the street and
+ * "postcode town".
+ */
+function pickupPoint($: ReturnType<typeof load>): string | undefined {
+  const block = $('#relais p.card-text').first();
+  const name = clean(block.children('strong').first().text(), 120);
+  const rest = (block.html() ?? '').split(/<br\s*\/?>/i).slice(1).map((part) => clean(load(part).text(), 200)).filter(Boolean);
+  if (!name || rest.length === 0) return undefined;
+  const postcode = rest.findIndex((line) => /^\d{5}$/.test(line));
+  if (postcode > 0) rest.splice(postcode - 1, 2, `${rest[postcode]} ${rest[postcode - 1]}`);
+  return [name, ...rest].join('\n');
+}
+
+/**
  * The delivering depot's number and map marker, from the page's depot tab
  * ("DPD France SAS Etablissement 067"). Scan rows name depots by the same
  * number: "Agence DPD de Strasbourg (67)". Its street address is never read.
@@ -283,6 +298,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
   const deliveredAt = status === 'delivered'
     ? events.find((event) => event.stage === 'delivered')?.time
     : undefined;
+  const relay = isReturn ? undefined : pickupPoint($);
 
   return {
     status,
@@ -291,6 +307,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     last_update: events[0]?.time ?? null,
     expected_delivery: ['delivered', 'exception'].includes(status) ? null : expectedDelivery,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...(relay ? { pickup_point: relay } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     timezone: TIMEZONE,
     ...(alias ? { canonical_tracking_number: alias } : {}),

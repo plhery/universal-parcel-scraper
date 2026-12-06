@@ -60,6 +60,8 @@ function trackingFixture(overrides: {
   outboundDetails?: Detail[];
   /** The number the page binds to its outbound tab, the one it was asked for. */
   tab?: string;
+  /** The relay tab's HTML, which the "Voir les détails >" link of a Pickup point's rows opens. */
+  relay?: string;
 } = {}): string {
   const outboundNumber = overrides.outboundNumber ?? TEST_TRACKING_NUMBER;
   const outboundDetails = (overrides.outboundDetails ?? FIXTURE.outboundDetails)
@@ -80,6 +82,7 @@ function trackingFixture(overrides: {
       ${traceRows('tabTraceColisRetour', FIXTURE.returnRows)}
     </table>
     ${privateSections}
+    ${overrides.relay ?? ''}
   </body></html>`;
 }
 
@@ -363,7 +366,7 @@ describe('DPD France rendered tracking', () => {
       outboundRows: FIXTURE.outboundRows.slice(1),
     }), TEST_TRACKING_NUMBER);
 
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'delivered_at']);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.expected_delivery).toBe('2026-01-24');
@@ -411,13 +414,31 @@ describe('DPD France rendered tracking', () => {
     ]);
   });
 
-  it('leaves the link to a Pickup point\'s details out of its place', () => {
-    const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
-      ['05/03/2026', '14:34', 'Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail',
-        'Relais Pickup <a href="#" class="detailsRelais">Voir les détails &gt;</a>'],
-      ['05/03/2026', '06:58', 'Votre colis est en cours de livraison', 'Agence DPD de Exemple (998)'],
-    ] }), TEST_TRACKING_NUMBER);
-    expect(result.events?.map((event) => event.location)).toEqual(['Relais Pickup', 'Agence DPD de Exemple (998)']);
+  it('reads the Pickup point its rows link to, and the parcel left there as waiting until it is collected', () => {
+    const relay = `<div id="relais" class="hide" style="display:none;"><div class="card mb-2"><div class="card-body">
+      <h4 class="card-title">Relais Pickup</h4><div class="row trace-relay-row"><div class="col-md-6 trace-relay-col">
+      <p class="card-text"><strong>TABAC DE L'EXEMPLE</strong> - P99999 <br> 1 RUE DE LA GARE<br> EXEMPLEVILLE<br> 99999 </p>
+      </div></div></div></div></div>`;
+    const link = 'Relais Pickup <br> <a href="javascript:void(0);" onclick="infosRelais();" style="font-size:95%"> Voir les détails &gt; </a>';
+    const rows: Row[] = [
+      ['03/12/2026', '12:09', 'Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail', link],
+      ['03/12/2026', '12:06', 'Votre colis est livré en relais Pickup', link],
+      ['03/12/2026', '08:27', 'Votre colis est en cours de livraison', 'Agence DPD de Exemple (998)'],
+    ];
+    const waiting = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows, relay }), TEST_TRACKING_NUMBER);
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    expect(waiting).not.toHaveProperty('delivered_at');
+    expect(waiting.events?.map((event) => [event.stage, event.location])).toEqual([
+      ['ready_for_pickup', 'Relais Pickup'], ['ready_for_pickup', 'Relais Pickup'], ['out_for_delivery', 'Agence DPD de Exemple (998)'],
+    ]);
+    expect(waiting.pickup_point).toBe("TABAC DE L'EXEMPLE\n1 RUE DE LA GARE\n99999 EXEMPLEVILLE");
+
+    const collected = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
+      ['05/12/2026', '17:40', 'Votre colis est livré . Colis retiré sur présentation du QR code', link], ...rows,
+    ], relay }), TEST_TRACKING_NUMBER);
+    expect(collected).toMatchObject({ status: 'delivered', delivered_at: '2026-12-05T17:40:00+01:00' });
+    expect(collected.pickup_point).toBe("TABAC DE L'EXEMPLE\n1 RUE DE LA GARE\n99999 EXEMPLEVILLE");
+    expect(parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows }), TEST_TRACKING_NUMBER)).not.toHaveProperty('pickup_point');
   });
 
   it('reads a parcel left at a Pickup point after the recipient was absent as waiting there', () => {
