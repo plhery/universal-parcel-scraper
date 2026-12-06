@@ -10,6 +10,8 @@ or a browser.
    The rows hold one shipment view whose `data` object carries the number and its events.
    An unknown number gets the same page with "No tracking information for {number} is
    available at this time" instead: not found, after one request.
+   Without a caller's budget the request gets 25 seconds: in the US evening the page can take
+   about 20 seconds to render a parcel it then answers in full.
 
 ## Notes
 

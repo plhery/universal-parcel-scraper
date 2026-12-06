@@ -7,13 +7,15 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { normalizeSpeedxNumber, parseSpeedx } from './parser.js';
 
 const PAGE = 'https://tracking.speedx.io/';
+// In the US evening the page can take about 20 seconds to render a parcel it answers in full.
+const DEFAULT_BUDGET_MS = 25_000;
 
 export class SpeedxTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeSpeedxNumber(raw);
-    return runSteps({ carrier: 'speedx', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    return runSteps({ carrier: 'speedx', budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
       let fetched: Awaited<ReturnType<typeof fetchBounded>>;
       try {

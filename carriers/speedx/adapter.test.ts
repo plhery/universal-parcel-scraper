@@ -351,6 +351,20 @@ describe('SpeedX adapter', () => {
     });
     await expect(new SpeedxTracker({ fetcher: slow }).fetch(NUMBER, { budgetMs: 20.5 })).rejects.toThrow();
     expect(slow).toHaveBeenCalledOnce();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const late = vi.fn<typeof fetch>(async (_url, init) => {
+        await new Promise<void>((resolve, reject) => {
+          const timer = setTimeout(resolve, 20_000);
+          init?.signal?.addEventListener('abort', () => { clearTimeout(timer); reject(init.signal!.reason); }, { once: true });
+        });
+        return rsc(DELIVERED);
+      });
+      // A slow evening render inside the default budget is still read.
+      const read = new SpeedxTracker({ fetcher: late }).fetch(NUMBER);
+      await vi.advanceTimersByTimeAsync(20_000);
+      await expect(read).resolves.toMatchObject({ status: 'delivered' });
+    } finally { vi.useRealTimers(); }
     const huge = vi.fn<typeof fetch>(async () => rsc('x'.repeat(1_000_001)));
     await expect(new SpeedxTracker({ fetcher: huge }).fetch(NUMBER)).rejects.toThrow('unexpectedly large');
   });
