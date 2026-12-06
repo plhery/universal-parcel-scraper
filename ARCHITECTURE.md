@@ -505,8 +505,10 @@ Every link of such an email, unsubscribing included, goes through it, so `shopTr
 takes one only with the link's words, its text or the words written before it, when they read
 like tracking and neither they nor the address read like unsubscribing; words that also follow
 a shop on social networks or offer free shipping don't count. The resolver follows its
-redirects with no cookie, referrer or body read, for at most four requests, and stops at the
-first address that is no mailing tool's without loading it: a carrier's link names its parcel by
+redirects with no cookie, referrer or body read, for at most four requests. It stops, without
+requesting it, at an address on the way that reads like unsubscribing or managing mail, as
+Salesforce's subscription centre does, and at the first address that is no mailing tool's
+without loading it: a carrier's link names its parcel by
 the link rules, or, on a page of the carrier's own host no rule reads, by a number only that
 carrier issues; a shop platform's link is resolved as above, any other page is unsupported.
 Amazon SES, the `/lnk/` links and parcelLab's counter write the address into the link, which is

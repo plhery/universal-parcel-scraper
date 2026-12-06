@@ -152,4 +152,18 @@ describe('mailing tools\' click redirects', () => {
     await expect(resolveShopTrackingLink({ platform: 'redirect', url: EMARSYS }, { fetcher: loop.fetcher })).resolves.toMatchObject({ reason: 'unsupported' });
     expect(loop.urls()).toHaveLength(4);
   });
+
+  it('stops at a redirect that reads like unsubscribing or managing mail, without requesting it', async () => {
+    const SALESFORCE = 'https://click.e.shop.example/?qs=0a1b2c3d4e';
+    expect(shopTrackingLink(SALESFORCE, 'Track your parcel')).toEqual({ platform: 'redirect', url: SALESFORCE });
+    for (const hop of ['https://view.s7.exct.net/subscription_center.aspx?qs=5f6a7b8c9d', 'https://click.e.shop.example/profile_center.aspx?qs=5f6a7b8c9d',
+      'https://link.shop.example/u/nrd.php?p=x&unsubscribe=1', `https://a.eu-west-1.awstrack.me/L0/${encodeURIComponent('https://www.shop.example/email/unsubscribe?id=1')}/1/x`]) {
+      const { urls, fetcher } = recording({ [SALESFORCE]: to(hop), [hop]: to(`https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#${HERMES}`) });
+      await expect(resolveShopTrackingLink({ platform: 'redirect', url: SALESFORCE }, { fetcher }), hop)
+        .resolves.toEqual({ platform: 'redirect', status: 'unresolved', reason: 'unsupported' });
+      expect(urls(), hop).toEqual([SALESFORCE]);
+    }
+    // The first link's own address is read the same way, as the words were.
+    expect(shopTrackingLink('https://click.e.shop.example/profile_center.aspx?qs=0a1b2c3d4e', 'Track your parcel')).toBeUndefined();
+  });
 });
