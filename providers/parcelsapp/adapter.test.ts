@@ -26,6 +26,22 @@ const row = (date: string, time: string, description: string) =>
 const carrierRow = (date: string, time: string, description: string, carrier: string) =>
   `<li class="event"><div class="event-time"><strong>${date}</strong><span>${time}</span></div><div class="event-content"><strong>${description}</strong><div class="carrier"><div class="courier-icon"></div> ${carrier} </div></div></li>`;
 
+it("reads Chronopost's scan at a partner depot on the depot's clock, by Chronopost's map, without the pickup point appended to its place", () => {
+  const depot = 'Agence Example Town - PT (depot 0001)';
+  const result = parseParcelsAppResponse({ carriers: ['Chronopost France'], states: [
+    { date: '2026-12-04T00:01:00Z', status: "Colis en cours d'acheminement", carrier: 0, location: `${depot} Commentaire : Chargement au départ du site` },
+    { date: '2026-12-03T11:05:00Z', status: 'Colis remis par le relais Pickup au chauffeur', carrier: 0,
+      location: `${depot} Point de proximité : Relais CHRONOPOST Point de retrait : EXAMPLE SHOP - 1 EXAMPLE STREET - 0000-000 - EXAMPLE TOWN - PT` },
+    { date: '2026-12-02T17:46:00Z', status: "Colis déposé par l'expéditeur", carrier: 0, location: 'Agence Example Ville - FR (depot 0002)' },
+  ] }, number, identity());
+  // Portugal is an hour behind Paris: the depot's wall clock is its instant there, as Chronopost's own answer dates it.
+  expect(result.events).toMatchObject([
+    { time: '2026-12-04T00:01:00.000Z', time_zone: 'Europe/Lisbon', stage: 'in_transit', location: depot },
+    { time: '2026-12-03T11:05:00.000Z', time_zone: 'Europe/Lisbon', stage: 'accepted', stage_source: 'carrier_map', location: depot },
+    { time: '2026-12-02T16:46:00.000Z', time_zone: 'Europe/Paris', stage: 'accepted', stage_source: 'carrier_map', location: 'Agence Example Ville - FR (depot 0002)' },
+  ]);
+});
+
 it('keeps scan locations from the API while excluding a delivery-service label and Posti\'s "abroad"', () => {
   const parse = (location: unknown) => parseParcelsAppResponse({
     carriers: ['Chronopost'], states: [{ date: '2026-07-12T10:15:00Z', status: 'In transit', carrier: 0, location }],

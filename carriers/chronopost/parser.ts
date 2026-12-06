@@ -10,6 +10,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, countryTimeZone, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
+import { CHRONOPOST_DEPOT } from './clock.js';
 import { isChronopostService } from './identity.js';
 import { chronopostStage, isChronopostNotification, isOtherPickupPoint, isPickupDropOff, isReturnToSender } from './status.js';
 
@@ -69,8 +70,8 @@ function clock(raw: string): { time?: string; local_time?: string; provider_time
   return raw ? { provider_time_text: clean(raw, 64) } : {};
 }
 
-/** A partner's depot, as the scan names it: "Example Town - PT (depot 0001)". */
-const DEPOT = / - ([A-Z]{2}) \(depot \d{1,6}\)$/;
+/** A partner's depot ending the scan's place: "Example Town - PT (depot 0001)". */
+const DEPOT = new RegExp(`${CHRONOPOST_DEPOT.source}$`);
 
 /**
  * A partner depot's scan carries the depot's wall clock under Paris's offset.

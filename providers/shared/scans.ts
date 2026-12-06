@@ -17,6 +17,7 @@ import { brtRelayedScan } from '../../carriers/brt/status.js';
 import { cdekScan } from '../../carriers/cdek/status.js';
 import { dpexScan } from '../../carriers/dpex/status.js';
 import { chunghwaPostScan } from '../../carriers/chunghwa-post/status.js';
+import { chronopostRelayedScan } from '../../carriers/chronopost/status.js';
 import { emileScan } from '../../carriers/emile/status.js';
 import { firstLineScan } from '../../carriers/first-line/status.js';
 import { gfsEstimate, gfsRelayedScan } from '../../carriers/gfs-express/status.js';
@@ -46,6 +47,7 @@ const VOCABULARIES: Readonly<Record<string, (label: string) => CarrierScan | und
   'barid-al-maghrib': baridAlMaghribScan,
   brt: brtRelayedScan,
   cdek: cdekScan,
+  chronopost: chronopostRelayedScan,
   dpex: dpexScan,
   'chunghwa-post': chunghwaPostScan,
   emile: emileScan,

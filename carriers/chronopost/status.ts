@@ -150,6 +150,22 @@ export function chronopostStage(code: string, label: string): ClassifiedWording 
   return stage ? { stage, source: 'carrier_map' } : classifyWording(label, 'pending');
 }
 
+// Each wording with its stage, where every code that carries it gives the same one.
+const WORDED = new Map<string, ChronopostStage | null>();
+for (const [, label, stage] of OBSERVED) {
+  const key = normalizeStatusWording(label);
+  WORDED.set(key, WORDED.has(key) && WORDED.get(key) !== stage ? null : stage);
+}
+
+/**
+ * A scan of Chronopost's as a universal provider relays it under Chronopost's name, without its
+ * code: its own wording, read by this map when every code that carries it agrees on the stage.
+ */
+export function chronopostRelayedScan(label: string): { stage: ChronopostStage; wording: string } | undefined {
+  const stage = WORDED.get(normalizeStatusWording(label));
+  return stage ? { stage, wording: label.trim() } : undefined;
+}
+
 /** What the map says about one scan: a code whose observed wording it carries. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {

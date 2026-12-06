@@ -957,6 +957,11 @@ Node alone is enough. The browser step exists for future protocol changes.
 - Chronopost's notice to the recipient arrives with its message type and medium appended
   ("… Type du message : …"). It is read as the notice alone, as Chronopost's own tracker
   lists it; the shared event builder does this for every provider.
+- Chronopost's scan at a partner's depot abroad ("… - PT (depot 0001)") has the depot's
+  wall clock, as in Chronopost's own answer, so the depot's country dates it rather than
+  Paris. The pickup point's name and address or the scan's comment, which ParcelsApp
+  appends to the place, are left out, and the French wordings take their stage from
+  Chronopost's map.
 - `carriers` and `services[].name` become `reported_carriers`. They include carriers
   ParcelsApp asked without an answer, so `discovered_carrier` comes from the one name
   they list, or else from the carrier every scan names (`states[].carrier`), when that

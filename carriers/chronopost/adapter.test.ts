@@ -16,7 +16,7 @@ import { createTracker } from '../../facade/index.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { adapter, ChronopostTracker } from './adapter.js';
 import { normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
-import { chronopostStage, statusMap } from './status.js';
+import { chronopostRelayedScan, chronopostStage, statusMap } from './status.js';
 
 const number = 'XT123456799TS';
 const fixture = readFileSync(new URL('./fixtures/international.xml', import.meta.url), 'utf8');
@@ -279,6 +279,12 @@ describe('Chronopost direct tracking', () => {
     expect(chronopostStage(code, label)).toEqual({ stage, source: 'carrier_map' });
     expect(chronopostStage(code, 'Unmapped carrier message')).toEqual({ stage: 'pending', source: 'none' });
     expect(statusMap.stage(code, normalizeStatusWording(label))).toBe(stage);
+  });
+
+  it('reads a wording a provider relays without its code', () => {
+    expect(chronopostRelayedScan(" Colis déposé par l'expéditeur ")).toEqual({ stage: 'accepted', wording: "Colis déposé par l'expéditeur" });
+    expect(chronopostRelayedScan('COLIS EN RETOUR EXPÉDITEUR')).toEqual({ stage: 'exception', wording: 'COLIS EN RETOUR EXPÉDITEUR' });
+    expect(chronopostRelayedScan('Unmapped carrier message')).toBeUndefined();
   });
 
   it('maps each wording a code carries on its own, and no other code\'s', () => {

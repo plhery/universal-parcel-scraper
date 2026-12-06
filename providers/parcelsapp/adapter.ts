@@ -40,6 +40,7 @@ import { morningGlobalOffset, morningGlobalPlace } from '../../carriers/morning-
 import { OMNIPARCEL_DEFAULT_CLOCK, OMNIPARCEL_NUMBER } from '../../carriers/seko/clock.js';
 import { muserTown, muserTrailingPlace } from '../../carriers/muser/parser.js';
 import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
+import { chronopostDepotZone, chronopostRelayedPlace } from '../../carriers/chronopost/clock.js';
 import { correosDeMexicoForeignClock } from '../../carriers/correos-de-mexico/clock.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
@@ -1142,7 +1143,9 @@ const FOUR_PX_SITES: ReadonlyMap<string, string> = new Map([
   ['USHOUA', 'Houston, TX, US'],
 ]);
 function scanLocation(name: unknown, location: unknown): string {
-  const text = typeof location === 'string' ? location.trim() : '';
+  const whole = typeof location === 'string' ? location.trim() : '';
+  // Chronopost's place comes with the pickup point's name and address, or the scan's comment, appended to it.
+  const text = typeof name === 'string' && carrierIdFromName(name) === 'chronopost' ? chronopostRelayedPlace(whole) : whole;
   const reported = reportedPlace(text);
   if (!countryCode(lastPlace(text)) && countryTimeZone(reported)) return reported;
   if (libSite(name, text)) return '';
@@ -1623,6 +1626,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   const key = nameKey(name);
   const carrier = typeof name === 'string' ? carrierIdFromName(name) : undefined;
   if (carrier === 'tnt' && /^\d{9}$/.test(number)) return null;
+  // Chronopost gives a partner depot's scan at the depot's wall clock, as its own tracker does (carriers/chronopost).
+  const depot = carrier === 'chronopost' ? chronopostDepotZone(scanLocation(name, state.location)) : undefined;
+  if (depot) return depot;
   // PostNL's customs stamps, whose own feed states a real UTC instant to the fraction of a second (carriers/spring-gds):
   // read on Dutch time, the clearance came an hour before Cainiao's copy of it, stated +01:00.
   if (postnlStampCopy(payload, name, state.date, status)) return null;
@@ -2984,7 +2990,8 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
     if (parsed && (guessedAhead(parsed, entry.location, zone, timezone, readAt) || uspsAhead(name, entry.location, zone, parsed, readAt))) continue;
     if (parsed) {
       // Some Chronopost rows put the service label in the location field.
-      const location = scan?.location ?? (libSite(name, raw.location) ? '' : reportedPlace(offsetLabel(raw.location)?.code ?? raw.location));
+      const location = scan?.location ?? (libSite(name, raw.location) ? '' : reportedPlace(offsetLabel(raw.location)?.code
+        ?? (carrierIdFromName(String(name)) === 'chronopost' && typeof raw.location === 'string' ? chronopostRelayedPlace(raw.location.trim()) : raw.location)));
       if (location && !/^Type de livraison\s*:/i.test(location)) parsed.location = location;
       // China Post words its labels in Chinese only, also those it gives the destination post's scans:
       // they show in English where it is known, staged as the Chinese was, with the place left to the
