@@ -11,8 +11,9 @@ describe('SkyPostal live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'skypostal', source: 'skypostal' });
     expect(answer.attempts[0]).toMatchObject({ source: 'skypostal', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan keeps its wall clock, without an offset, and its code.
-    expect(answer.result.events.every((event) => event.description && !event.time && event.provider_code
+    // Every scan keeps its wall clock, without an offset, and its code; an instant beside it is one the
+    // facade deduced from the scan's place, which names how its zone was chosen.
+    expect(answer.result.events.every((event) => event.description && (!event.time || event.time_zone_basis) && event.provider_code
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
   }, 30_000);
 
