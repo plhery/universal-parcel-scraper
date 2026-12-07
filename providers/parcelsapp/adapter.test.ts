@@ -278,6 +278,24 @@ describe('ParcelsApp YTO scans', () => {
       number, identity()).events?.[0]?.stage).not.toBe('in_transit');
   });
 
+  it("reads DPEX's rows as instants, at the minutes of the delivering courier's own scans", () => {
+    // Shape of ParcelsApp's copy of a parcel DPEX hands to Post Haste in New Zealand: DPEX's rows under the UTC label
+    // are instants, and Post Haste's are Auckland's wall clock.
+    const parsed = parseParcelsAppResponse({ carriers: ['DPEX', 'Post Haste'], destination: 'New Zealand', states: [
+      { date: '2026-11-30T13:50:00Z', status: 'Delivery. Delivered in area Example by Courier', carrier: 1 },
+      { date: '2026-11-30T00:51:00Z', status: 'Delivered', location: 'Example, New Zealand', carrier: 0 },
+      { date: '2026-11-29T22:51:00Z', status: 'Out for Delivery', location: 'Example, New Zealand', carrier: 0 },
+      { date: '2026-11-14T06:14:00Z', status: 'Collection', location: 'Singapore, Singapore', carrier: 0 },
+    ] }, number, identity());
+    const instant = (time: unknown) => (typeof time === 'string' ? new Date(time).toISOString() : time);
+    expect(parsed.events?.map((event) => [event.description, instant(event.time)])).toEqual([
+      ['Delivered', '2026-11-30T00:51:00.000Z'],
+      ['Delivery. Delivered in area Example by Courier', '2026-11-30T00:50:00.000Z'],
+      ['Out for Delivery', '2026-11-29T22:51:00.000Z'],
+      ['Collection', '2026-11-14T06:14:00.000Z'],
+    ]);
+  });
+
   it("dates Cainiao's linehaul steps on the partner line's clock when the line gives the same scan at its instant", () => {
     // Shape of ParcelsApp's copy of a parcel GFS Express flies to Saudi Arabia: Cainiao's tracker states its arrival at the
     // departure hub and its flight out on GMT+3, and GFS's own scans of them come at those digits on Riyadh's clock.

@@ -1753,6 +1753,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // So are GFS Express's: its departure from Hong Kong and arrival at the Saudi port came at the epoch seconds of GFS
   // Express's own feed. Read on Riyadh's clock, the catalog's, they came three hours early.
   if (carrier === 'gfs-express') return 'UTC';
+  // So are DPEX's, which the catalog puts on Singapore's clock: on a parcel a New Zealand courier delivered, DPEX's
+  // hub arrival, round and delivery came at the minutes of the courier's own pickup, loading and delivery read on
+  // Auckland's clock. Read on Singapore's, they came eight hours early, as a second round and delivery before the real ones.
+  if (carrier === 'dpex') return 'UTC';
   if (carrier === 'correios-br') return CORREIOS_BRAZIL_CLOCK;
   if (carrier === 'spx-br') return SHOPEE_BRAZIL_CLOCK;
   // FedEx International Connect's catalog clock, London's, is only its British hub's: its tracker writes each scan on
