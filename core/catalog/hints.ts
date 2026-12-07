@@ -45,11 +45,17 @@ const NAME_ALIASES: Readonly<Record<string, string>> = {
 };
 // The postal union's shared feed, which aggregators list among a parcel's carriers.
 const FEED_NAMES = ['upu', 'universalpostalunion'];
-const CATALOG_NAMES = new Set([
-  ...Object.entries(CARRIER_DEFINITIONS).filter(([id]) => id !== 'unknown')
-    .flatMap(([, definition]) => [definition.displayName, ...(definition.aliases ?? [])].map(key)),
-  ...Object.keys(NAME_ALIASES), ...AMBIGUOUS_BRANDS,
-]);
+// Each catalog name's key and the carriers it names, built once: providers name
+// a carrier on every scan they relay.
+const CARRIERS_BY_NAME = new Map<string, Set<string>>();
+for (const [id, definition] of Object.entries(CARRIER_DEFINITIONS)) {
+  if (id === 'unknown') continue;
+  for (const name of [definition.displayName, ...(definition.aliases ?? [])]) {
+    const named = CARRIERS_BY_NAME.get(key(name)) ?? new Set<string>();
+    CARRIERS_BY_NAME.set(key(name), named.add(id));
+  }
+}
+const CATALOG_NAMES = new Set([...CARRIERS_BY_NAME.keys(), ...Object.keys(NAME_ALIASES), ...AMBIGUOUS_BRANDS]);
 
 // Postal lookup candidates, not proof of which operator delivers a shipment.
 // Only operators whose dedicated adapter looks up mail from abroad by its S10
@@ -136,9 +142,8 @@ export function nationalPostCandidate(country: unknown): CarrierId | undefined {
 function catalogCarrier(normalized: string): string | undefined {
   if (AMBIGUOUS_BRANDS.includes(normalized)) return undefined;
   if (Object.hasOwn(NAME_ALIASES, normalized)) return NAME_ALIASES[normalized];
-  const matches = Object.entries(CARRIER_DEFINITIONS)
-    .filter(([id, definition]) => id !== 'unknown' && [definition.displayName, ...(definition.aliases ?? [])].some(name => key(name) === normalized));
-  return matches.length === 1 ? matches[0]![0] : undefined;
+  const matches = CARRIERS_BY_NAME.get(normalized);
+  return matches?.size === 1 ? [...matches][0] : undefined;
 }
 
 /** "Chronopost France", "Royal Mail (UK)": the name before a trailing country, and its ISO code. */
