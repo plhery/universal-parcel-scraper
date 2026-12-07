@@ -9276,7 +9276,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "domains": [
           "tracking.airmee.com"
         ],
-        "fragment": "^/shipment-track/([A-Za-z0-9]{4,40})(?:\\?.*)?$"
+        "fragment": "^/(?:shipment-)?track/([A-Za-z0-9]{4,40})(?:\\?.*)?$"
       }
     ],
     "detectionRules": [

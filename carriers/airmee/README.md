@@ -71,7 +71,8 @@ retailer booked, which goes back to it.
 
 ## Links
 
-The shipment page takes the id and the date range in its fragment.
+The shipment page takes the id and the date range in its fragment. A shop's email can link the shorter
+`#/track/<id>` instead; both read as Airmee.
 
 ## Testing
 

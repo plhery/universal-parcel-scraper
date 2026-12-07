@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { detectCarrierMatch } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, AIRMEE_LOOKUP, AirmeeTracker, airmeeLookupUrl } from './adapter.js';
 import { normalizeAirmeeNumber, parseAirmee } from './parser.js';
@@ -30,6 +30,14 @@ describe('Airmee numbers', () => {
     for (const other of ['', 'AM1', 'ABCDEF', 'AM0000!0000', `${'A'.repeat(40)}1`]) {
       expect(() => normalizeAirmeeNumber(other), other).toThrow('4 to 40 letters and digits');
     }
+  });
+
+  it("reads the id out of the tracking page's shipment and short track fragments", () => {
+    for (const fragment of ['shipment-track/E8855C?startDate=2018-01-01&endDate=2099-12-31', 'track/E8855C']) {
+      expect(parseTrackingInput(`https://tracking.airmee.com/#/${fragment}`), fragment)
+        .toMatchObject({ trackingNumber: 'E8855C', carrier: 'airmee', confidence: 'high', source: 'link' });
+    }
+    expect(parseTrackingInput('https://tracking.airmee.com/#/shipment-search')).toMatchObject({ carrier: 'unknown', source: 'none' });
   });
 });
 
