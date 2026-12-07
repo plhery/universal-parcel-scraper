@@ -10,14 +10,15 @@ import { statusMap, ywdStage } from './status.js';
 export const PROVIDER = 'YWD';
 export const CARRIER = 'ywd';
 export const YWD_MAX_BYTES = RTB56_MAX_BYTES;
-// YT, digits and YT; the public waybill has fourteen digits, the first four its year.
-const NUMBER = /^YT\d{10,16}YT$/;
+// YT, digits and YT; the public waybill has fourteen digits, the first four its year. Its other
+// waybills are YWD, twelve digits and HQ.
+const NUMBER = /^(?:YT\d{10,16}YT|YWD\d{12}HQ)$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
 
 /** A YWD waybill, without spaces or hyphens. Anything else is not a number it issues. */
 export function normalizeYwdNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'YWD waybills are YT, digits and YT');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'YWD waybills are YT, digits and YT, or YWD, twelve digits and HQ');
   return number;
 }
 

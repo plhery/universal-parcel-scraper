@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, YWD_API, YWD_CALLBACK, YWD_PAGE, YwdTracker, ywdLookupUrl } from './adapter.js';
@@ -89,7 +90,9 @@ describe('YWD tracking lookup', () => {
 
   it('accepts the waybill shape only, without a request', async () => {
     expect(normalizeYwdNumber('yt20260000014144yt')).toBe(NUMBER);
-    for (const number of ['YT2632100702521642', 'YT123456789YT', 'YT20260000014144', 'YX20260000014144YT', 'YT2026000001414AYT', 'LA123456789CN']) {
+    expect(normalizeYwdNumber('ywd 2099 9999 9999 hq')).toBe('YWD209999999999HQ');
+    for (const number of ['YT2632100702521642', 'YT123456789YT', 'YT20260000014144', 'YX20260000014144YT', 'YT2026000001414AYT', 'LA123456789CN',
+      'YWD20999999999HQ', 'YWD2099999999999HQ', 'YWD209999999999H', 'YWX209999999999HQ']) {
       expect(() => normalizeYwdNumber(number)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     const fetcher = vi.fn<typeof fetch>();
@@ -109,5 +112,12 @@ describe('YWD tracking lookup', () => {
     expect(ywdStage('Arrived at Import Airport')).toMatchObject({ stage: 'in_transit' });
     expect(ywdStage('仓库作业')).toBeNull();
     expect(statusMap.stage('DF', 'Start Site Transport Shipment')).toBe('in_transit');
+  });
+
+  it('claims YWD, twelve digits and HQ whole as YWD’s, and nothing shorter or longer', () => {
+    expect(detectCarrierMatch('YWD209999999999HQ')).toMatchObject({ carrier: 'ywd', confidence: 'high', candidates: ['ywd'] });
+    for (const number of ['YWD20999999999HQ', 'YWD2099999999999HQ', 'YWD209999999999H', 'XYWD209999999999HQ', 'YWD209999999999HQX']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('ywd');
+    }
   });
 });

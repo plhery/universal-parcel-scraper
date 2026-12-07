@@ -127280,6 +127280,10 @@
       {
         "pattern": "^YT\\d{14}YT$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^YWD\\d{12}HQ$",
+        "confidence": "high"
       }
     ]
   },

@@ -22,6 +22,25 @@
         ]
       },
       "note": "The example tracking number a tracking directory's YWD page shows. YWD's tracker answers it with a parcel for Switzerland, in customs there."
+    },
+    {
+      "number": "YWD202400361081HQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/ywd",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywd",
+        "confidence": "high"
+      },
+      "note": "The example tracking number a tracking directory's YWD page gave, as a search engine indexed it. YWD's tracker answers it with a parcel delivered in the United States."
     }
   ]
 }

@@ -37,7 +37,8 @@ of the rtb56 tracking platform.
 
 Waybills are YT, fourteen digits and YT. Other tenants of the shared platform could print the
 same layout, so the rule is low confidence and recognition asks YWD's tracker, which answers a
-number with no waybill as not found. 17TRACK names the carrier ESM. The sample and its source
+number with no waybill as not found. Its other waybills, YWD, twelve digits and HQ, carry YWD's
+own letters, so that rule is high confidence. 17TRACK names the carrier ESM. The sample and its source
 are in [`numbers.json`](numbers.json).
 
 ## Testing
