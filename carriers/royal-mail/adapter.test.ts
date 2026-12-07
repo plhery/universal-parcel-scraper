@@ -633,6 +633,30 @@ describe('Royal Mail structured response', () => {
     expect(result.last_update).toBe('2026-10-20T23:07:00+01:00');
   });
 
+  it('keeps one copy of a scan abroad told twice at one clock, the one that names the country after the office', () => {
+    const scan = { eventName: 'Your item is currently with Customs in the destination country.', eventDateTime: '2026-10-20T22:55:00+01:00' };
+    const result = parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: IN_TRANSIT_NUMBER,
+      summary: { statusCategory: 'In transit', statusDescription: 'In transit', lastEventCode: 'EVJIN',
+        lastEventDateTime: '2026-10-20T22:55:00+01:00', destinationCountryCode: 'ZA' },
+      events: [
+        { ...scan, eventCode: 'EVJIN', locationName: 'EXAMPLE EMS' },
+        { ...scan, eventCode: 'EVJIC', locationName: 'EXAMPLE EMS, South Africa' },
+        // Another office at the same clock, and the same office at another, are other scans.
+        { ...scan, eventCode: 'EVJIC', locationName: 'OTHER EMS' },
+        { ...scan, eventCode: 'EVJIN', eventDateTime: '2026-10-20T21:00:00+01:00', locationName: 'EXAMPLE EMS' },
+        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-10T03:31:09+01:00' },
+      ],
+    } }, IN_TRANSIT_NUMBER);
+    expect(result.events?.map(event => [event.provider_code, event.location, event.time])).toEqual([
+      ['EVJIC', 'EXAMPLE EMS, South Africa', '2026-10-20T22:55:00+01:00'],
+      ['EVJIC', 'OTHER EMS', '2026-10-20T22:55:00+01:00'],
+      ['EVJIN', 'EXAMPLE EMS', '2026-10-20T21:00:00+01:00'],
+      ['EVHOE', undefined, '2026-10-10T03:31:09+01:00'],
+    ]);
+    expect(result.current_stage).toBe('customs');
+  });
+
   it('keeps the wall clock of a scan placed in Australia, which Royal Mail labels with central Australia\'s offset', () => {
     // Shape of a parcel from Australia, whose post dates these scans at 14:01 and 00:22 in Sydney's summer (+11:00).
     const result = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER,

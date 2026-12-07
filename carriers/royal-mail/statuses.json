@@ -331,6 +331,15 @@
       "note": "Seen in the same minute as EVJIC, under the same wording, before the release; the destination post's own tracker shows one presentation to customs there."
     },
     {
+      "code": "EVJIN",
+      "wording": "Your item is currently with Customs in the destination country.",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-05",
+      "note": "Seen at the same clock as EVJIC, under the same wording, at the same office without its country: the parser keeps the copy that names the country."
+    },
+    {
       "code": "EVJIA",
       "wording": "Released from Customs",
       "language": "en",

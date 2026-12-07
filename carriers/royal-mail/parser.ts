@@ -256,6 +256,13 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
     seen.add(identity);
     events.push(event);
   }
+  // Royal Mail can tell one scan abroad twice at one clock, under two codes and the same wording, one copy
+  // naming the country after the office ("OFFICE" and "OFFICE, Country"): the copy with the shorter place is left out.
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const { time, local_time: local, description, location } = events[index]!;
+    if (location && (time ?? local) && events.some(other => other.time === time && other.local_time === local
+      && other.description === description && other.location?.startsWith(`${location}, `))) events.splice(index, 1);
+  }
   // Royal Mail also sorts the history; upstream order is not guaranteed.
   // A partial comparator can move resolved scans across unresolved overseas
   // clocks. Preserve provider order unless every scan denotes an instant.
