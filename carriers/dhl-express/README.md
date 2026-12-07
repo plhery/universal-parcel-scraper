@@ -32,6 +32,10 @@ Italy, so the link names DHL Express only for an Express waybill or piece.
 The adapter refuses other numbers without a request, so a hand-off never asks
 it about another carrier's number.
 
+The tracking link it gives opens the Express tracking page on www.dhl.com.
+MyDHL+'s own results page stays empty in a browser, because its tracking API
+blocks the request.
+
 ## Retrieval
 
 `direct` asks the mobile guest API for one waybill. Before it reads an empty

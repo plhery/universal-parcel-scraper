@@ -43,7 +43,7 @@ function isPieceId(raw: string): boolean {
 }
 
 export function trackingUrl(raw: string): string {
-  return `https://mydhl.express.dhl/gb/en/tracking.html#/results?id=${normalizeNumber(raw)}`;
+  return `https://www.dhl.com/gb-en/home/tracking/tracking-express.html?submit=1&tracking-id=${normalizeNumber(raw)}`;
 }
 
 const CLOCK_FORMAT = 'cccc, MMMM dd, yyyy HH:mm';

@@ -31618,7 +31618,7 @@
       "browser": true
     },
     "canaryUrl": "https://mydhl.express.dhl/gb/en/tracking.html",
-    "trackingUrlTemplate": "https://mydhl.express.dhl/gb/en/tracking.html#/results?id={trackingNumber}",
+    "trackingUrlTemplate": "https://www.dhl.com/gb-en/home/tracking/tracking-express.html?submit=1&tracking-id={trackingNumber}",
     "trackingSearchUrl": "https://www.dhl.com/gb-en/home/tracking.html",
     "helpUrl": "https://mydhl.express.dhl/gb/en/help-and-support.html",
     "linkRules": [
