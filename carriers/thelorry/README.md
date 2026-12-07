@@ -10,7 +10,8 @@ thelorry.com.
 
 `thelorry-1` suggests `TLZ` and seven digits at low confidence, the layout its tracker shows as
 its input example; no public parcel number is known. Australia Post's ten-character consignment
-rule shares the shape.
+rule shares the shape. A lorry booking's number, `MY`, the year and month and six digits, is kept
+quarantined: the bookings tracker answers it, but it is a vehicle hire rather than a parcel.
 
 ## Why there is no adapter
 

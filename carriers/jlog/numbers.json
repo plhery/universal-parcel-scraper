@@ -1,5 +1,58 @@
 {
   "carrier": "jlog",
-  "gap": "No public page shows a JLog reference, and its tracker also takes partners' waybills.",
-  "records": []
+  "records": [
+    {
+      "number": "UAFQRMZKB",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://jlog.co.za/tracking/",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "JLog's tracking page gives it as an input example; its tracker answers it with a shipment collected and delivered in Cape Town."
+    },
+    {
+      "number": "870450257844",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://jlog.co.za/tracking/",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "fedex",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "JLog's tracking page gives it as its other input example; its tracker answers it with a test shipment awaiting collection."
+    }
+  ]
 }

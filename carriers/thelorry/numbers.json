@@ -23,6 +23,32 @@
         ]
       },
       "note": "The parcel number TheLorry's own tracker shows as its input example."
+    },
+    {
+      "number": "MY-2604-000109",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/gibranmkyn/cs_agent/blob/main/scripts/golden_pull.py",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "TheLorry lorry bookings",
+        "assessment": "scope_review"
+      },
+      "quarantine": true,
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "A public customer-service evaluation script quotes this booking number. TheLorry's bookings tracker answers it with a lorry booking awaiting a driver, not a Bulky Express parcel."
     }
   ]
 }

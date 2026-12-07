@@ -7,13 +7,14 @@ worldcourier.com.
 
 ## Numbers
 
-Its tracking form takes a shipment number of up to 15 digits. Digits alone match many other
-carriers' numbers, so there is no rule.
+Its tracking form takes a shipment number of up to 15 digits with the pick-up date, and finds
+nothing without that date. The corpus holds a nine-digit air waybill from a public notebook. Digits
+alone match many other carriers' numbers, so there is no rule.
 
 ## Why there is no adapter
 
-Its tracking page finds a shipment by its number and pickup date. With no public number to check its
-replies against, there is no adapter.
+Its tracking page finds a shipment only by its number and pick-up date together, and the catalog
+has no pick-up date input to ask for, so there is no adapter.
 
 ## Links
 

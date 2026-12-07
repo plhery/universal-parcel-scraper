@@ -1,5 +1,28 @@
 {
   "carrier": "world-courier",
-  "gap": "No public page shows a World Courier shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "713775188",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/immune-tolerance-network/jupyter-notebooks/blob/main/webscraper/webscraper%20jupyternb.ipynb",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie",
+          "jadlog"
+        ]
+      },
+      "note": "A public notebook's scraper output lists this World Courier air waybill with its pick-up and delivery dates. World Courier's FastTrack page answers it, asked with that pick-up date, as delivered the next day."
+    }
+  ]
 }

@@ -8151,5 +8151,35 @@
     "pattern": "^(?:EE\\d{7}|REM\\d{6})$",
     "kind": "open",
     "reason": "Estelar Express's guides on public pages are EE and seven digits or REM and six, but the firm publishes no format. A rule waits for one; the adapter answers explicit selection."
+  },
+  {
+    "carrier": "jlog",
+    "pattern": "^[A-Z]{9}$",
+    "kind": "by_design",
+    "reason": "JLog's tracker gives nine letters as one of its two input examples; a run of letters is no carrier's shape, so no rule claims it."
+  },
+  {
+    "carrier": "jlog",
+    "pattern": "^\\d{12}$",
+    "kind": "collision",
+    "reason": "JLog's tracker also takes partners' twelve-digit waybills, a shape many carriers' numeric waybills share, so the shape cannot name JLog."
+  },
+  {
+    "carrier": "juding-international",
+    "pattern": "^D\\d{19}$",
+    "kind": "by_design",
+    "reason": "The only sample is the waybill Kuaidi100's carrier list gives, which cannot show that D and nineteen digits belong to Juding alone, so no rule claims it."
+  },
+  {
+    "carrier": "penguin-box",
+    "pattern": "^\\d{5}$",
+    "kind": "by_design",
+    "reason": "Penguin Box's shipment IDs in its app are short runs of digits, which name no carrier; recognition would have to ask the tracker."
+  },
+  {
+    "carrier": "world-courier",
+    "pattern": "^\\d{9}$",
+    "kind": "collision",
+    "reason": "World Courier's nine-digit air waybills share their shape with other carriers' numeric numbers, and its tracker also needs the pick-up date, so the shape cannot name World Courier."
   }
 ]

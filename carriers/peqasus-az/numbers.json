@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Peqasus prints this code as the example in its own tracking field and empty-state card on its search page, in the Azerbaijani, English and Russian versions."
+      "note": "Peqasus prints this code as the example in its own tracking field and empty-state card on its search page, in the Azerbaijani, English and Russian versions. Its tracker answers it with a registered parcel."
     }
   ]
 }

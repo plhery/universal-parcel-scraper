@@ -1,5 +1,43 @@
 {
   "carrier": "penguin-box",
-  "gap": "No public page shows a Penguin Box shipment ID.",
-  "records": []
+  "records": [
+    {
+      "number": "83168",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/cz/app/penguin-box/id1597446823",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A screenshot of Penguin Box's app on its App Store listing shows this order number; Penguin Box's tracker answers it with a parcel collected from its box."
+    },
+    {
+      "number": "72184",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/cz/app/penguin-box/id1597446823",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A screenshot of Penguin Box's app on its App Store listing shows this order number; Penguin Box's tracker answers it with a reservation cancelled after the courier set out."
+    }
+  ]
 }

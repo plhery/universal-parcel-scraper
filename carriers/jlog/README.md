@@ -10,7 +10,8 @@ and its domestic ones partly through Bob Go, MDS Collivery and EMIT. Its site is
 ## Numbers
 
 Its tracker takes JLog references and FedEx, DHL, Bob Go, MDS Collivery and EMIT waybills,
-usually seven to fourteen letters and digits. No public page shows a JLog reference, so there is
+usually seven to fourteen letters and digits. The corpus holds the tracker's two input examples, a
+JLog reference of nine letters and a twelve-digit waybill. Neither shape is JLog's alone, so there is
 no rule.
 
 ## Why there is no adapter
