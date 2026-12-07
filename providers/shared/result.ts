@@ -422,6 +422,17 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   }
   if (/instruction data.*provided.*electronically|instruction data transmitted\b|electronic information|information (?:received|submitted)|label (?:created|printed)|pre.?advice|shipment announced/i.test(description)) return 'registered';
   if (/will be transported to the destination country/i.test(description)) return 'in_transit';
+  // ParcelsApp's whole rows for parcels under no carrier map. The shipment's data, before the parcel enters the network.
+  if (/^pending entry into network\.?$/i.test(description)) return 'registered';
+  // LX Pantos's export warehouse in and out and its flight, and a line's waits at origin for its export declaration and flight: on the way, no hold.
+  if (/^(?:origin distribution center (?:in|out)|origin onboard|package waiting for export declaration|the package is waiting for the flight to load)\.?$/i
+    .test(description)) return 'in_transit';
+  // An airline's receipt of the freight and its arrival notice to the forwarder, naming the flight: an air leg, no acceptance or pickup.
+  if (/^(?:freight on hand|consignee notified\. flight [a-z0-9]{2}\d{1,4}[a-z]?)\.?$/i.test(description)) return 'in_transit';
+  // A site's scan (FedEx International Connect's 217), a hub's storage (Pactic's 15) and a last mile's registration of the parcel: on the way.
+  if (/^(?:site scan|hub storage|registered by last mile carrier)\.?$/i.test(description)) return 'in_transit';
+  // A parcel shop or locker holding the parcel for the recipient, as Pactic's 30 and WanbExpress's partner read it.
+  if (/^placed in parcelshop\/parcel locker\.?$/i.test(description)) return 'ready_for_pickup';
   if (!includeBroadMovement) return undefined;
   const providerStage = providerWordingStage(description);
   if (providerStage) return providerStage;

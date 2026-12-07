@@ -80,6 +80,25 @@ describe('shared provider result', () => {
     }
   });
 
+  it('reads whole rows ParcelsApp relays for parcels under no carrier map, and leaves a near miss of each unread', () => {
+    for (const [wording, stage] of [
+      ['PENDING ENTRY INTO NETWORK', 'registered'],
+      ['Origin Distribution Center In', 'in_transit'], ['Origin Distribution Center Out', 'in_transit'], ['Origin Onboard', 'in_transit'],
+      ['Package waiting for export declaration', 'in_transit'], ['The package is waiting for the flight to load.', 'in_transit'],
+      ['Freight on Hand', 'in_transit'], ['Consignee Notified. Flight KE0313', 'in_transit'],
+      ['Site scan', 'in_transit'], ['site scan.', 'in_transit'], ['HUB Storage', 'in_transit'], ['Registered by last mile carrier', 'in_transit'],
+      ['Placed in Parcelshop/Parcel locker', 'ready_for_pickup'],
+    ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
+    // The bare arrival notice names no flight, and the other rows seen beside these say too little to read: a pickup
+    // completed can be the recipient's as well as the courier's.
+    for (const wording of ['Entry into network', 'Pickup completed', 'Pickup completed by recipient', 'Origin Distribution Center', 'Destination Distribution Center Out',
+      'Destination Onboard', 'Package waiting for import declaration', 'The package is waiting for the flight', 'Freight on Hand at destination',
+      'Consignee Notified', 'Consignee Notified. Flight', 'Site scan pending', 'HUB Storage fee', 'Registered by carrier', 'Placed in Parcelshop',
+      'Waiting for pick up', 'Shipment picked', 'Order Shipped', 'Last mile label is printed', 'Booked. Flight KE0313']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });
+    }
+  });
+
   it('reads the destination post taking the item over as a hand-over on the way, not the acceptance', () => {
     // Australia Post's INT-2185, as Ship24 relays it without its code, days after the item left Australia.
     expect(classifyEvent('Item handed over to the local postal authority')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
