@@ -7,6 +7,8 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'ARRIVED_AT_CUSTOMS': { status: 'in_transit', stage: 'customs' },
   'Package Received': { status: 'in_transit', stage: 'accepted' },
   'Arrived at Regional Distribution Center': { status: 'in_transit', stage: 'in_transit' },
+  // GOFO's last-mile hub taking the parcel in, relayed in GOFO's words.
+  'Arrived at GOFO Regional Hub': { status: 'in_transit', stage: 'in_transit' },
   'Departed from Regional Distribution Center': { status: 'in_transit', stage: 'in_transit' },
   'Export Customs Declaration Completed': { status: 'in_transit', stage: 'in_transit' },
   'Departed from Origin Country': { status: 'in_transit', stage: 'in_transit' },

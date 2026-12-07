@@ -416,6 +416,7 @@
       "note": "The label beside DHL Express's scans (eventDescCn) on the parcels DHL carries all the way."
     },
     {"wording": "ARRIVED_AT_CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A partner's code relayed as it is for the parcel reaching customs, before the import clearance is completed."},
-    {"wording": "Shipment is on hold", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A hold on the shipment, with no reason given and nothing saying it moves on: an exception."}
+    {"wording": "Shipment is on hold", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A hold on the shipment, with no reason given and nothing saying it moves on: an exception."},
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "GOFO's last-mile hub taking the parcel in: on the way."}
   ]
 }

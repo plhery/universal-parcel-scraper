@@ -150,6 +150,8 @@
     { "wording": "Manifest Upload", "language": "en", "stage": "pending", "confirmedBy": "prior-art", "firstSeen": "2026-09-12", "note": "" },
     { "wording": "Shipment Ready for UPS", "language": "en", "stage": "pending", "confirmedBy": "prior-art", "firstSeen": "2026-09-12", "note": "" },
     { "wording": "Delivered to UPS Access Point™ location and awaiting customer pickup.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Checked before the delivered wording, which the sentence also contains." },
-    {"code": "E4", "wording": "Your package has been delayed due to a Government Agency hold.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A government agency holding the package at the border."}
+    {"code": "E4", "wording": "Your package has been delayed due to a Government Agency hold.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A government agency holding the package at the border."},
+    {"code": "SX", "wording": "Your package is in transit. We're updating plans to schedule your delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The package on its way while UPS schedules its delivery."},
+    {"code": "G9", "wording": "Your package may be delayed due to a required x-ray inspection.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A possible delay for a security screening, not customs: the package is still on its way."}
   ]
 }

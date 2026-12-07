@@ -26,6 +26,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   // JD's warehouse there, which holds it until it departs.
   ['FMPU', { status: 'in_transit', stage: 'accepted' }],
   ['ECWHRC', IN_WAREHOUSE],
+  // The same arrival at the warehouse, "Arrived at Warehouse", under another code.
+  ['1020', IN_WAREHOUSE],
   ['CXWHRC', IN_WAREHOUSE],
   ['CXWHSP', IN_WAREHOUSE],
   ['CXWHSO', MOVING],

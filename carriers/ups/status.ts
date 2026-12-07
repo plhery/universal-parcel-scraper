@@ -93,9 +93,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // A cross-border feed's milestones, in three digits on a parcel from abroad: received into UPS possession at the
   // origin, then its departure, its customs clearance and its confirmed arrival in the destination country.
   ['002', 'accepted'], ['005', 'in_transit'], ['009', 'in_transit'], ['007', 'in_transit'],
-  // A notice that the package is on its way, without a facility, and UPS planning the delivery or forwarding the
-  // parcel to its facility in the destination city (I8).
-  ['DA', 'in_transit'], ['I8', 'in_transit'],
+  // A notice that the package is on its way, without a facility, UPS planning the delivery or forwarding the
+  // parcel to its facility in the destination city (I8), and the package in transit while UPS schedules its delivery (SX).
+  ['DA', 'in_transit'], ['I8', 'in_transit'], ['SX', 'in_transit'],
   // Delays and new delivery plans: a late flight, a possible delay, a new
   // plan, a delivery a day early, a Saturday delivery requested, a day's delay for weather
   // or for a labor dispute outside UPS, a delivery a business day later than expected, and
@@ -103,12 +103,13 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // wording; 2Y adds a business day's delay), a business day's delay given without a reason (08, C6), a late UPS trailer's arrival delaying the delivery (17),
   // delays in transit (DU), a package that did not reach the next UPS facility as expected (6E), a delivery
   // rescheduled for holiday closures (AZ), which can end a round without an attempt, a trailer UPS could not
-  // dispatch on time (4K, its departure scan next, and 2Z with a business day's delay), and a railroad's mechanical
-  // failure delaying the delivery (23).
+  // dispatch on time (4K, its departure scan next, and 2Z with a business day's delay), a railroad's mechanical
+  // failure delaying the delivery (23), and a possible delay for a required x-ray inspection, a security screening
+  // rather than customs (G9).
   ['18', 'in_transit'], ['Q5', 'in_transit'], ['E3', 'in_transit'], ['2U', 'in_transit'], ['RF', 'in_transit'],
   ['DJ', 'in_transit'], ['RY', 'in_transit'], ['8Y', 'in_transit'], ['C5', 'in_transit'], ['3C', 'in_transit'], ['UK', 'in_transit'], ['2Y', 'in_transit'],
   ['08', 'in_transit'], ['C6', 'in_transit'], ['17', 'in_transit'], ['DU', 'in_transit'], ['6E', 'in_transit'], ['AZ', 'in_transit'],
-  ['4K', 'in_transit'], ['2Z', 'in_transit'], ['23', 'in_transit'],
+  ['4K', 'in_transit'], ['2Z', 'in_transit'], ['23', 'in_transit'], ['G9', 'in_transit'],
   // Address corrections, redirects and receiver requests, including a
   // delivery to an access point that is still pending or only confirmed, and
   // one to the receiver's address instead of the access point, the receiver's request for another day, and the parcel

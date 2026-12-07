@@ -86,6 +86,7 @@
     {"wording": "【…】Flight departure scan", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The network's airport port, named in 【】 and read as an ellipsis, sending the parcel off on its flight after it loaded it there."},
     {"wording": "【…】Flight arrival scan", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The airfreight team at the destination airport, named in 【】 and read as an ellipsis, taking the parcel in off its flight."},
     {"wording": "Operation center Weighing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The network's operation centre weighing the parcel on its way to the forwarder."},
-    {"wording": "Being processed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The network's operation centre handling the parcel on its way to the forwarder."}
+    {"wording": "Being processed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The network's operation centre handling the parcel on its way to the forwarder."},
+    {"wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A line's bare transit scan: the parcel is on its way."}
   ]
 }

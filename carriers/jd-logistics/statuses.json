@@ -80,6 +80,15 @@
       "note": "Received at JD's warehouse in China, which holds it until it departs."
     },
     {
+      "code": "1020",
+      "wording": "Arrived at Warehouse",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The arrival at JD's warehouse, worded as ECWHRC's: the warehouse holds the goods until they depart."
+    },
+    {
       "code": "CXWHRC",
       "wording": "Weighed at Warehouse",
       "language": "en",

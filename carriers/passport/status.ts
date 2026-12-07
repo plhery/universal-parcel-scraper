@@ -34,6 +34,22 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['delivered', 'delivered'],
   // On its way to Passport's processing centre, between the label and the centre's departure scan, with no place.
   ['on the way to processing center', 'in_transit'],
+  // A line's rows as "<milestone>. <step>": the origin warehouse's receipt, an acceptance as at Passport's origin
+  // processing centre, then its processing, an intermediate warehouse, the way to the airport, the destination's
+  // customs, which ends with its release or its hand-over to the last mile, the destination office and a delivery
+  // office's branch, all on the way.
+  ['origin warehouse. received at origin warehouse', 'accepted'],
+  ['origin warehouse. processed', 'in_transit'],
+  ['wi – intermediate warehouse. package reception at intermediate warehouse', 'in_transit'],
+  ['wi – intermediate warehouse. processed', 'in_transit'],
+  ['in transit to destination country. in transit to the airport', 'in_transit'],
+  ['destination customs. received by destination customs', 'customs'],
+  ['destination customs. released', 'in_transit'],
+  ['destination customs. hand over to last mile provider', 'in_transit'],
+  ['received in destination office. transit to the destination office', 'in_transit'],
+  ['received in destination office. sorting center', 'in_transit'],
+  ['received in destination office. received by last mile provider', 'in_transit'],
+  ['delivery office. received at branch', 'in_transit'],
 ]);
 
 // The page writes its apostrophes curly; a straight one reads the same.

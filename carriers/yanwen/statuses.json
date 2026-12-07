@@ -1466,6 +1466,7 @@
     {"wording": "Warehouse handover, awaiting scanning, extraction, and internet access", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A warehouse taking the parcel over before its scans: on the way."},
     {"wording": "Your package has been handed over to the courier supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The hand-over to the last-mile courier, whose own scans on the way follow: no delivery round yet."},
     {"wording": "On the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last-mile courier's scan on the way."},
-    {"wording": "Scan receipt", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A facility's receipt scan on the way."}
+    {"wording": "Scan receipt", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A facility's receipt scan on the way."},
+    {"wording": "Parcel is on the way to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A line's transit to the destination country: on the way."}
   ]
 }

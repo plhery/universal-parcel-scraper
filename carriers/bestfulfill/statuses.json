@@ -156,6 +156,7 @@
       "confirmedBy": "live"
     },
     {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The shipment's data, before the facility takes the parcel in."},
-    {"code": "InTransit_Other", "wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The facility sending the parcel on, under the generic transit sub-status."}
+    {"code": "InTransit_Other", "wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The facility sending the parcel on, under the generic transit sub-status."},
+    {"code": "InTransit_Other", "wording": "The shipment is in domestic transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel moving within the country, under the generic transit sub-status: on its way."}
   ]
 }

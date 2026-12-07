@@ -11,8 +11,9 @@ const ROW_STAGES: ReadonlyMap<string, Stage | null> = new Map(ROWS.map((entry) =
 
 // The consolidation names its master air waybill: "Add Hawb to Mawb 999-12345675". It is listed as "…".
 const MAWB = /^(add hawb to mawb) \S.*$/;
-// The pickup point's arrival names the point and its address: "Arrived at Pudo or collection point ( PUDO INFO: … )".
-const PUDO = /^(arrived at pudo or collection point) ?\( ?pudo info: ?\S.*\)$/;
+// The pickup point's arrival, and the notice that the parcel waits there, name the point and its address:
+// "Arrived at Pudo or collection point ( PUDO INFO: … )", "Notification sent, parcel available in Pudo or collection point ( PUDO INFO: … )".
+const PUDO = /^((?:arrived at|notification sent, parcel available in) pudo or collection point) ?\( ?pudo info: ?\S.*\)$/;
 
 /** The wording a scan is listed under, in `normalizeStatusWording` form. */
 const key = (wording: string): string => normalizeStatusWording(wording).replace(MAWB, '$1 …').replace(PUDO, '$1 ( pudo info: … )');

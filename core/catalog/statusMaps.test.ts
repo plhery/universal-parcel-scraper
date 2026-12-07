@@ -2364,6 +2364,38 @@ describe('declared status maps', () => {
     expect(answer('dpd-de', null, 'Parcel handed to DPD Pickup station by consignor.')).toEqual(mapped('accepted'));
   });
 
+  it("answers the wordings 13 carriers showed without a map entry, among them SPS's delivery left where agreed, Passport's customs hand-over, UPS's x-ray delay and DPD China's pickup-point notice", () => {
+    for (const [carrier, code, wording, stage] of [
+      ['bestfulfill', 'InTransit_Other', 'The shipment is in domestic transit', 'in_transit'],
+      ['cj-packet', null, 'In transit', 'in_transit'],
+      ['correios-br', 'FC/08', 'Sua entrega ou retirada nos Correios pode levar mais tempo do que o previsto', 'in_transit'],
+      ['dpd-cn', null, 'Notification sent, parcel available in Pudo or collection point ( PUDO INFO: RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA )', 'ready_for_pickup'],
+      ['dpd-pt', '712', 'ENTREGA ANTECIPADA', 'in_transit'], ['dpd-pt', '526', 'REENCAMINHAMENTO PICKUP', 'in_transit'],
+      ['jcex', null, 'Notified customs broker for pickup.', 'customs'], ['jcex', null, 'Receipt of goods at the cargo terminal.', 'in_transit'],
+      ['jd-logistics', '1020', 'Arrived at Warehouse', 'accepted'],
+      ['passport', null, 'Origin warehouse. received at origin warehouse', 'accepted'], ['passport', null, 'Origin warehouse. processed', 'in_transit'],
+      ['passport', null, 'Wi – intermediate warehouse. package reception at intermediate warehouse', 'in_transit'],
+      ['passport', null, 'Wi – intermediate warehouse. processed', 'in_transit'],
+      ['passport', null, 'In transit to destination country. in transit to the airport', 'in_transit'],
+      ['passport', null, 'Destination customs. received by destination customs', 'customs'], ['passport', null, 'Destination customs. released', 'in_transit'],
+      ['passport', null, 'Destination customs. hand over to last mile provider', 'in_transit'],
+      ['passport', null, 'Received in destination office. transit to the destination office', 'in_transit'],
+      ['passport', null, 'Received in destination office. sorting center', 'in_transit'],
+      ['passport', null, 'Received in destination office. received by last mile provider', 'in_transit'],
+      ['passport', null, 'Delivery office. received at branch', 'in_transit'],
+      ['shouwu', null, 'The instruction data for this shipment have been provided by the sender to DHL electronically.', 'registered'],
+      ['shouwu', null, 'The shipment is in transit to DHL.', 'in_transit'],
+      ['slovak-parcel-service', '70', 'Doručený (Odloženie)', 'delivered'], ['slovak-parcel-service', '443', 'prevzatie z PT', 'in_transit'],
+      ['speedpak', null, 'Arrived at GOFO Regional Hub', 'in_transit'],
+      ['ups', 'SX', "Your package is in transit. We're updating plans to schedule your delivery.", 'in_transit'],
+      ['ups', 'G9', 'Your package may be delayed due to a required x-ray inspection.', 'in_transit'],
+      ['yanwen', null, 'Parcel is on the way to destination country', 'in_transit'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
+    // Passport's map reads its wordings whatever their case; without its pickup point DPD China's notice stays unread.
+    expect(answer('passport', null, 'DESTINATION CUSTOMS. HAND OVER TO LAST MILE PROVIDER')).toEqual(mapped('in_transit'));
+    expect(answer('dpd-cn', null, 'Notification sent, parcel available in Pudo or collection point ( PUDO INFO: )')).toEqual({ kind: 'unknown' });
+  });
+
   it("answers the wordings 13 carriers showed without a map entry, among them Yanwen's courier handover, GOFO's line haul, SEUR's refusal and APC's left as instructed, and passes over forecasts", () => {
     for (const [carrier, code, wording, stage] of [
       ['apc-overnight', null, 'Left As Instructed', 'delivered'],

@@ -283,6 +283,10 @@ describe('DPD China replies', () => {
     expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Arrived at Pudo or collection point ( PUDO INFO: RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA )' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Arrived at Pudo or collection point' })).toEqual({ kind: 'unknown' });
+    const available = 'Notification sent, parcel available in Pudo or collection point ( PUDO INFO: RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA )';
+    expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: available })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Notification sent, parcel available in Pudo or collection point' }))
+      .toEqual({ kind: 'unknown' });
     expect(statusMap.stage(null, 'synthetic note')).toBeUndefined();
   });
 });

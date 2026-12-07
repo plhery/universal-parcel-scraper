@@ -19,6 +19,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['410', 'in_transit'], // Held at the depot.
   ['723', 'in_transit'], // The sender corrected the address after a failed attempt.
   ['509', 'in_transit'], // The delivery moved to another day after the round went out.
+  ['712', 'in_transit'], // The delivery brought forward; the delivery window message follows.
+  ['526', 'in_transit'], // Rerouted to a pickup point after the recipient was not in.
   ['OFD', 'out_for_delivery'],
   // The driver left the parcel at a pickup point or locker, and the point took it in.
   ['001', 'ready_for_pickup'],
