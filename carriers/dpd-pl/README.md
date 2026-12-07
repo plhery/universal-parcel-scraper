@@ -19,6 +19,11 @@ and the United Kingdom have separate carrier ids.
    of, and names the waybill whole as the parcel. Fourteen-digit parcel numbers
    are not asked there.
 
+A fourteen-digit parcel whose newest scan is "Sent outside Poland" is then
+asked of [Chronopost](../chronopost/README.md) under the same number, within
+the `direct` step's budget. When Chronopost returns history, the result names
+it as the delivery carrier, so the parcel is handed to Chronopost.
+
 ## Notes
 
 - Thirteen digits and a letter is DPD Poland's own waybill, so detection
@@ -78,6 +83,12 @@ and the United Kingdom have separate carrier ids.
 - The guest service gives each milestone once, at its newest date and without
   a place, so its answer is a truncated history. DPD Poland's map reads its
   codes as DPD's map does, with the same milestones left unmapped on purpose.
+- DPD Poland's page goes on after "Sent outside Poland" with the destination
+  network's scans for most parcels. For a parcel Chronopost delivers in
+  France, the page can end at that scan while Chronopost holds later ones.
+  The other DPD units hold none of them, and Chronopost has no record of a
+  parcel it does not deliver, so its history is the evidence. Its failures
+  and misses leave DPD Poland's result as it is.
 - Recognition asks DPD Poland's tracker alone and knows a number when it
   returns history.
 
@@ -86,8 +97,7 @@ and the United Kingdom have separate carrier ids.
 Reference, dispatch code and order number searches are not supported. Depot
 codes are not places, so events carry no location. The recipient, the pickup
 point and the parcel's other packages are not read, and the page shows no
-estimate, sender or weight. After "Sent outside Poland" the page goes on
-with the destination network's scans up to delivery; the destination
+estimate, sender or weight. Apart from Chronopost, the destination
 country's own DPD tracker is not asked.
 
 ## Testing

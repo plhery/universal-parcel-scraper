@@ -98,6 +98,13 @@ const english = (wording: string) => {
   return ENGLISH.get(key) ?? key;
 };
 
+const EXPORT = normalizeStatusWording('Sent outside Poland');
+
+/** The scan, English or Polish, that hands the parcel to another country's network. */
+export function isDpdPlExport(wording: string): boolean {
+  return english(wording) === EXPORT;
+}
+
 /** The stage the wording alone, English or Polish, gives a scan, if any. */
 export function dpdPlScanStage(wording: string): Stage | undefined {
   return SCANS.get(english(wording));

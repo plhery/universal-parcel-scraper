@@ -3,12 +3,13 @@ import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { detectCarrierMatch, isValidDpdParcelNumber, parseTrackingInput } from '../../core/detection/index.js';
-import { InvalidInputError } from '../../core/errors/index.js';
+import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
-import { DpdPlTracker, adapter } from './adapter.js';
+import { DpdPlTracker, adapter, type DpdPlOnwardLookup } from './adapter.js';
 import { normalizeDpdPlNumber, parseDpdPl, validateDpdPlBootstrap } from './parser.js';
 import { DPD_PL_POLISH, dpdPlScanStage, isDpdPlCollection, isDpdPlNotice } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -473,5 +474,72 @@ describe('DPD Poland in Polish', () => {
     // At one instant, a notice and a movement stay apart.
     expect(policy.matches!(fromPolish[0]!, fromEnglish[1]!)).toBe(false);
     expect(policy.matches!({ ...fromPolish[1]!, description: 'Zwrot przesyłki' }, fromEnglish[1]!)).toBe(false);
+  });
+});
+
+describe('DPD Poland exports that Chronopost delivers', () => {
+  const PARCEL = '13000000000001';
+  // A parcel's scans up to the export, newest first, as each page words them.
+  const EXPORTED: [string, string, string, string, string][] = [
+    ['2026-07-04', '02:00:00', 'Sent outside Poland', 'Przekazano za granicę', 'ZZ2'],
+    ['2026-07-03', '18:00:00', 'Parcel received by DPD depot', 'Przyjęcie przesyłki w oddziale DPD', 'ZZ2'],
+    ['2026-07-03', '17:00:00', 'Parcel collected by courier', 'Przesyłka odebrana przez Kuriera', ''],
+  ];
+  const exported = (number: string, rows = EXPORTED, polish = false) => {
+    const body = history(...rows.map(([day, time, en, pl, depot]) => [day, time, polish ? pl : en, depot] as [string, string, string, string]))
+      .replaceAll(NUMBER, number);
+    return polish ? inPolish(body) : body;
+  };
+  const dpdPl = (body: string) => vi.fn<typeof fetch>(async (url) => new URL(String(url)).pathname.endsWith('/findParcel') ? page() : reply(body));
+  const held: CarrierResult = { status: 'in_transit', events: [{ time: '2026-07-05T00:05:00+02:00', description: 'Synthetic Chronopost scan' }] };
+
+  it('names Chronopost for a parcel it holds once DPD Poland\'s page ends at the export', async () => {
+    for (const polish of [false, true]) {
+      const onward = vi.fn<DpdPlOnwardLookup>(async () => held);
+      const result = await new DpdPlTracker({ fetcher: dpdPl(exported(PARCEL, EXPORTED, polish)), onward }).fetch(PARCEL, {}, polish ? 'pl' : 'en');
+      expect(result).toEqual({ ...parseDpdPl(exported(PARCEL, EXPORTED, polish), PARCEL), delivery_carrier: 'chronopost', delivery_tracking_number: PARCEL });
+      expect(onward).toHaveBeenCalledWith(PARCEL, { signal: expect.any(AbortSignal), budgetMs: expect.any(Number) });
+      expect(deliveryHandoff('dpd-pl', PARCEL, result)).toEqual({ carrier: 'chronopost', number: PARCEL, basis: 'partner' });
+    }
+  });
+
+  it('names no one when Chronopost has no record of the parcel or fails', async () => {
+    for (const answer of [async () => { throw new NotFoundError('Chronopost'); }, async () => { throw new Error('synthetic outage'); },
+      async () => ({ ...held, events: [] })]) {
+      const result = await new DpdPlTracker({ fetcher: dpdPl(exported(PARCEL)), onward: vi.fn<DpdPlOnwardLookup>(answer) }).fetch(PARCEL);
+      expect(result).toEqual(parseDpdPl(exported(PARCEL), PARCEL));
+    }
+  });
+
+  it('asks Chronopost only about a fourteen-digit parcel whose newest scan is the export', async () => {
+    const onward = vi.fn<DpdPlOnwardLookup>(async () => held);
+    // The page went on with the destination network's scans.
+    const abroad: [string, string, string, string, string] = ['2026-07-05', '16:00:00', 'Parcel received by DPD depot', 'Przeładunek w sortowni za granicą', ''];
+    expect(await new DpdPlTracker({ fetcher: dpdPl(exported(PARCEL, [abroad, ...EXPORTED])), onward }).fetch(PARCEL))
+      .not.toHaveProperty('delivery_carrier');
+    // DPD Poland's own waybill.
+    expect(await new DpdPlTracker({ fetcher: dpdPl(exported(NUMBER)), onward }).fetch(NUMBER)).not.toHaveProperty('delivery_carrier');
+    // Recognition reads DPD Poland's tracker alone.
+    const fetcher = dpdPl(exported(PARCEL));
+    expect(await adapter(environment(fetcher)).recognize!(PARCEL)).toMatchObject({ known: true });
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual(['tracktrace.dpd.com.pl', 'tracktrace.dpd.com.pl']);
+    expect(onward).not.toHaveBeenCalled();
+  });
+
+  it('asks Chronopost\'s tracker under the same number, and lets a cancellation through', async () => {
+    const chronopost = '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><t:trackSkybillV2Response xmlns:t="http://cxf.tracking.soap.chronopost.fr/">'
+      + '<return><errorCode>0</errorCode><listEventInfoComp><events><code>SC</code><eventDate>2026-07-05T00:05:00+02:00</eventDate>'
+      + `<eventLabel>Tri effectué dans l'agence de départ</eventLabel><officeLabel>EXAMPLE HUB</officeLabel></events><skybillNumber>${PARCEL}</skybillNumber>`
+      + '</listEventInfoComp></return></t:trackSkybillV2Response></s:Body></s:Envelope>';
+    const fetcher = vi.fn<typeof fetch>(async (url) => {
+      const { hostname, pathname } = new URL(String(url));
+      if (hostname === 'ws.chronopost.fr') return new Response(chronopost, { headers: { 'Content-Type': 'text/xml' } });
+      return pathname.endsWith('/findParcel') ? page() : reply(exported(PARCEL));
+    });
+    expect(await adapter(environment(fetcher)).track({ number: PARCEL })).toMatchObject({ delivery_carrier: 'chronopost', delivery_tracking_number: PARCEL });
+    expect(String(fetcher.mock.calls.at(-1)![1]!.body)).toContain(`<skybillNumber>${PARCEL}</skybillNumber>`);
+    const controller = new AbortController();
+    const onward = vi.fn<DpdPlOnwardLookup>(async () => { controller.abort(); throw new Error('synthetic cancellation'); });
+    await expect(new DpdPlTracker({ fetcher: dpdPl(exported(PARCEL)), onward }).fetch(PARCEL, { signal: controller.signal })).rejects.toThrow();
   });
 });
