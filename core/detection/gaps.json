@@ -3974,6 +3974,18 @@
     "reason": "Eleven-digit Pullman Cargo ODT numbers share their shape with many carriers' numeric waybills, so the shape cannot name Pullman Cargo."
   },
   {
+    "carrier": "purolator-international",
+    "pattern": "^\\d{16}$",
+    "kind": "by_design",
+    "reason": "PuroPost numbers are Canada Post's sixteen-digit numbers, which Canada Post's own rules offer; Purolator International names Canada Post as their delivery partner."
+  },
+  {
+    "carrier": "purolator-international",
+    "pattern": "^[A-Z]{3}\\d{9}$",
+    "kind": "by_design",
+    "reason": "Courier shipments carry Purolator PINs, which Purolator's rule offers and Purolator tracks under the same PIN."
+  },
+  {
     "carrier": "pushpak-courier",
     "pattern": "^\\d{5}$",
     "kind": "by_design",

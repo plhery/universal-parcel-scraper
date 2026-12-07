@@ -1,0 +1,105 @@
+{
+  "carrier": "purolator-international",
+  "records": [
+    {
+      "number": "2009198010442141",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260311194256/https://purolator.ts2000.net/login/quicktrack/2009198010442141/3",
+        "date": "2026-03-11",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "PuroPost"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "An archived link to Purolator International's quick-track page as a PuroPost search; the quick-track service answers the number with a PuroPost shipment delivered by Canada Post, whose tracking link carries the same number."
+    },
+    {
+      "number": "FSV003306475",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260708000843/https://purolator.ts2000.net/login/quicktrack/FSV003306475/3",
+        "date": "2026-07-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Courier"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "An archived link to Purolator International's quick-track page; the quick-track service answers the number with a courier shipment from Pennsylvania delivered in Ontario, whose tracking link is Purolator's tracker under the same PIN."
+    },
+    {
+      "number": "FSV002991710",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260301191733/https://purolator.ts2000.net/login/quicktrack/FSV002991710/3",
+        "date": "2026-03-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Courier"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "An archived link to Purolator International's quick-track page; the quick-track service answers the number with a courier shipment from Pennsylvania delivered in Ontario, whose tracking link is Purolator's tracker under the same PIN."
+    },
+    {
+      "number": "FSV003562386",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260923135213/https://purolator.ts2000.net/login/quicktrack/FSV003562386/3",
+        "date": "2026-09-23",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Courier"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "An archived link to Purolator International's quick-track page; the quick-track service answers the number with a courier shipment from Pennsylvania delivered in Ontario, whose tracking link is Purolator's tracker under the same PIN."
+    }
+  ]
+}

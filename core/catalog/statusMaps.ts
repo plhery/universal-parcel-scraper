@@ -1675,6 +1675,7 @@ import { statusMap as binchengInternational } from '../../carriers/bincheng-inte
 import { statusMap as mygoInternational } from '../../carriers/mygo-international/status.js';
 import { statusMap as yesSpeed } from '../../carriers/yes-speed/status.js';
 import { statusMap as jetCargoService } from '../../carriers/jet-cargo-service/status.js';
+import { statusMap as purolatorInternational } from '../../carriers/purolator-international/status.js';
 import { statusMap as milesExpress } from '../../carriers/miles-express/status.js';
 import { statusMap as dpdAr } from '../../carriers/dpd-ar/status.js';
 import { statusMap as doordash } from '../../carriers/doordash/status.js';
@@ -2535,6 +2536,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'mygo-international': mygoInternational,
   'yes-speed': yesSpeed,
   'jet-cargo-service': jetCargoService,
+  'purolator-international': purolatorInternational,
   'miles-express': milesExpress,
   'dpd-ar': dpdAr,
   doordash,

@@ -1,0 +1,26 @@
+{
+  "carrier": "purolator-international",
+  "entries": [
+    {"code": "created", "wording": "Created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's shipment status before any movement; its status bar lights only the first step."},
+    {"code": "web created", "wording": "Web created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A shipment entered on the web; the status bar treats it as created."},
+    {"code": "pickedup", "wording": "Picked up", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The status bar lights its second step for a picked-up shipment."},
+    {"code": "in transit", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The status bar's second step."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The status bar lights every step."},
+    {"wording": "Electronic information submitted by shipper", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The first scan of a PuroPost shipment: the shipper's data, before Purolator International has the parcel."},
+    {"wording": "Shipment Data Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Canada Post's first scan of a PuroPost parcel, which can arrive after its delivery."},
+    {"wording": "Label information electronically submitted", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The shipper's label data, before Purolator International has the parcel."},
+    {"wording": "Picked Up at Shipper's Origin Location", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "Picked up by Purolator", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "In Transit Canada", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Arrived at Terminal Location", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Departed Terminal Location", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Arrived at sort facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Cleared Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Item being processed at the sortation plant", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Arrived at Destination Terminal", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"wording": "On vehicle for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A scan, beside the shipment status of the same name."}
+  ]
+}

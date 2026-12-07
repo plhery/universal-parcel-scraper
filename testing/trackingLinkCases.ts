@@ -6753,6 +6753,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   cathedis: 'The tracking page reads the number from its code parameter and draws the steps in the browser from the reply the adapter reads, and no public number is known to check the page against.',
   makesend: 'The page fetches a signed header and draws the parcel with its script, so a plain fetch of the link shows only the form, and no public number is known to check the page against.',
   senpex: 'The Nuxt page renders an empty shell and its script asks the tracking service for the delivery in its path, and no public id is known to check the page against.',
+  'purolator-international': 'The quick-track page is an Angular app whose script asks the tracking service for the number in its SearchFor parameter, so a plain fetch shows only its shell.',
   'kanga-services': 'The Pegasus Hermes search takes the voucher from its r18p01 parameter and loads the list the adapter reads, and no public voucher finds a shipment.',
   'yongma-logis': "The tracking window writes the number from its ordno parameter into the page and draws the rows in the browser from the task service's reply the adapter reads, and no public number is known to check the page against.",
   'fps-australia': 'The tracking page reads no reference from its address: it posts the one typed in its form, so the catalog has no tracking link.',

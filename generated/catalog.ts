@@ -89277,6 +89277,45 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "purolator-international": {
+    "displayName": "Purolator International",
+    "color": "#da291c",
+    "aliases": [
+      "Purolator International Inc."
+    ],
+    "countries": [
+      "US",
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "purolator-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.purolatorinternational.com/track-shipment/",
+    "trackingUrlTemplate": "https://purolator.ts2000.net/Login/QuickTrack/?iframe=1&SearchOn=Multi&SearchFor={trackingNumber}",
+    "trackingSearchUrl": "https://www.purolatorinternational.com/track-shipment/",
+    "linkRules": [
+      {
+        "domains": [
+          "purolator.ts2000.net"
+        ],
+        "params": [
+          "SearchFor",
+          "searchFor"
+        ]
+      },
+      {
+        "domains": [
+          "purolator.ts2000.net"
+        ],
+        "path": "^/[Ll]ogin/[Qq]uick[Tt]rack/([A-Za-z0-9-]{6,40})/\\d/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "pushpak-courier": {
     "displayName": "Pushpak Courier",
     "color": "#f62c2c",
@@ -132056,6 +132095,7 @@ export const CARRIER_IDS = [
   "pullman-cargo",
   "puntopost",
   "purolator-freight",
+  "purolator-international",
   "pushpak-courier",
   "pwb",
   "pxc-pacific",
@@ -135953,6 +135993,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pullman-cargo": [],
   "puntopost": [],
   "purolator-freight": [],
+  "purolator-international": [],
   "pushpak-courier": [],
   "pwb": ["pwb-1"],
   "pxc-pacific": [],

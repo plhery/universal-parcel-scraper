@@ -1,0 +1,84 @@
+{
+  "id": "purolator-international",
+  "displayName": "Purolator International",
+  "aliases": [
+    "Purolator International Inc."
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#da291c"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "purolator-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
+  "portal": {
+    "url": "https://purolator.ts2000.net/Login/QuickTrack/?iframe=1&SearchOn=Multi&SearchFor={trackingNumber}",
+    "searchUrl": "https://www.purolatorinternational.com/track-shipment/",
+    "canaryUrl": "https://www.purolatorinternational.com/track-shipment/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "estimated_delivery",
+      "destination",
+      "receiver",
+      "receiver_address",
+      "signatory",
+      "parcel_count",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "estimated_delivery",
+      "destination",
+      "signatory"
+    ],
+    "discarded": [
+      "receiver",
+      "receiver_address",
+      "parcel_count",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "purolator.ts2000.net"
+      ],
+      "params": [
+        "SearchFor",
+        "searchFor"
+      ]
+    },
+    {
+      "domains": [
+        "purolator.ts2000.net"
+      ],
+      "path": "^/[Ll]ogin/[Qq]uick[Tt]rack/([A-Za-z0-9-]{6,40})/\\d/?$"
+    }
+  ],
+  "detection": []
+}
