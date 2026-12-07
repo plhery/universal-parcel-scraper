@@ -173,6 +173,14 @@
       "note": "YWE's depot sending the parcel on, relayed after YWE received it, coded 2 (Shipping); YWE's own map reads it in transit."
     },
     {
+      "wording": "A Packstation was selected as the new delivery address.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "DHL's notice that the recipient redirected the parcel to a Packstation: the parcel travels on to it."
+    },
+    {
       "wording": "Pendiente de recepción en CTT Express",
       "language": "es",
       "stage": "registered",

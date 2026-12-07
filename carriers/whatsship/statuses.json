@@ -312,6 +312,15 @@
       "note": "The same feed: the flight's departure, after the arrival at the customs declaration group at the port of export (31) that the row names in brackets: the parcel on its way, not a clearance."
     },
     {
+      "code": "G34",
+      "wording": "Customs Declaration Begins",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The feed numbered G26 and 950: the parcel's customs declaration under way."
+    },
+    {
       "wording": "scanned in Warehouse",
       "language": "en",
       "stage": "accepted",

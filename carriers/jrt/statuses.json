@@ -727,6 +727,14 @@
       "note": "The flight the parcel is loaded for, its day as month-day in Chinese and as the month's name and day in English, each read as an ellipsis; JRT leaves the outer bracket open. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
     },
     {
+      "wording": "Estimated flight departure time (ETD:…)",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The English half of that row alone, its month and day read as an ellipsis: a forecast, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
       "wording": "货物发往机场",
       "language": "zh",
       "english": "Goods sent to the airport",

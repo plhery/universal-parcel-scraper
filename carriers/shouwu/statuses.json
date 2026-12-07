@@ -1530,6 +1530,7 @@
     {"wording": "Parcel in transit to UniUni delivery facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "UniUni carrying the parcel from its hub to the facility that delivers it."},
     {"wording": "Parcel scanned and in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "UniUni's scan of a parcel moving between its facilities."},
     {"wording": "Parcel scanned at checkpoint", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "UniUni's checkpoint scan between its hub and its delivery facility."},
-    {"wording": "Carrier attempted delivery, but unable to deliver the customer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A last mile's round that could not deliver, after its \"Parcel out for delivery\"."}
+    {"wording": "Carrier attempted delivery, but unable to deliver the customer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A last mile's round that could not deliver, after its \"Parcel out for delivery\"."},
+    {"wording": "The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.,运输途中", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "DHL's round in English with Shouwu's Chinese for in transit after it: the van has the parcel for delivery today."}
   ]
 }

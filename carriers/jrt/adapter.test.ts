@@ -748,6 +748,9 @@ describe('JRT tracking adapter', () => {
     // Its wording with the day as month-day and by the month's name, the outer bracket left open or closed.
     expect(answer('预计配载11-26航班（Estimated flight departure time (ETD:November 26)')).toEqual(notice);
     expect(answer('预计配载1-3航班（Estimated flight departure time (ETD:January 3)）')).toEqual(notice);
+    // Its English half alone, a space before the bracket closes.
+    expect(answer('Estimated flight departure time (ETD:December 5 )')).toEqual(notice);
+    expect(answer('Estimated flight departure time (ETD:November 12 )')).toEqual(notice);
     // The way to the airport of departure and the arrival there, shown in English.
     expect(answer('货物发往机场')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer('货物到达机场')).toEqual({ kind: 'mapped', stage: 'in_transit' });

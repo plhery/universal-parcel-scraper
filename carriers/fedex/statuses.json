@@ -47,6 +47,7 @@
     { "wording": "Local delivery restriction - Delivery not attempted", "language": "en", "stage": "failed_attempt", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: exception." },
     { "wording": "Shipment exception", "language": "en", "stage": "exception", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "" },
     { "wording": "Unable to deliver", "language": "en", "stage": "exception", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "" },
-    { "wording": "Returning to shipper", "language": "en", "stage": "returned", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: exception." }
+    { "wording": "Returning to shipper", "language": "en", "stage": "returned", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: exception." },
+    { "code": "US", "wording": "Scheduled delivery updated — We have worked with the shipper to schedule your delivery", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A notice that the delivery day moved, with no scan of its own: the parcel keeps the stage of the scan before it, as under the page's \"Delivery updated\"." }
   ]
 }

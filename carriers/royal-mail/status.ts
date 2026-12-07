@@ -64,6 +64,8 @@ const EVENT_STAGES = new Map<string, Stage>([
   ['EVKAI', 'failed_attempt'],
   ['EVNDA', 'ready_for_pickup'],
   ['EVNAE', 'ready_for_pickup'],
+  // A round that could not attempt the delivery: a missed delivery, as EVKAI's.
+  ['EVNDN', 'failed_attempt'],
   // A delivery office's own delivery, to a business or a box that collects there: the summary
   // turns delivered with this scan as the last event.
   ['EVNFS', 'delivered'],

@@ -294,6 +294,7 @@
     {"code": "OIT", "wording": "The parcel has been collected and is in transit.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The line's collection of the parcel, relayed in English under OIT."},
     {"code": "OIT", "wording": "The shipment has arrived at the export terminal.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel at the export terminal before its clearance."},
     {"code": "OIT", "wording": "The shipment has been sent from origin country.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel leaving the origin country."},
-    {"code": "DCF", "wording": "The shipment has cleared export customs.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The export clearance done, relayed under DCF after the clearance row."}
+    {"code": "DCF", "wording": "The shipment has cleared export customs.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The export clearance done, relayed under DCF after the clearance row."},
+    {"code": "OIT", "wording": "Picked up by the driver", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The driver taking the parcel out of the locker it waited in, before a return: it moves again, and the recipient has not collected it."}
   ]
 }

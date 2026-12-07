@@ -165,5 +165,10 @@ export const statusMap: CarrierStatusMap = {
   gaps: [{
     wording: 'we have your package',
     note: "FedEx's package summary, which a host can store as a row without a code: its code stages it, in transit under IT, else the newest scan, In FedEx possession or the pickup.",
+  }, {
+    // A delivery day FedEx moved with the shipper, as the page's "Delivery updated" notes one: no scan of its own.
+    code: 'US',
+    wording: 'scheduled delivery updated — we have worked with the shipper to schedule your delivery',
+    note: 'A notice that the delivery day moved, with no scan of its own: the parcel keeps the stage of the scan before it.',
   }],
 };

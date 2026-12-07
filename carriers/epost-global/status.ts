@@ -84,6 +84,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['duty &/or tax fees requested', 'customs'],
   ['received payment', 'in_transit'],
   ['the item is available at the pickuppoint', 'ready_for_pickup'],
+  // A delivering partner's round, under its own code POFD.
+  ['out for delivery', 'out_for_delivery'],
 ]);
 
 // The handover a minute after shipping: "In transit to {service} tracking #: {number}".

@@ -90,6 +90,9 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['wrong address', 'failed_attempt'],
   // The same reason with iMile's detail in brackets, after the round out for delivery.
   ['wrong address(insufficient address details)', 'failed_attempt'],
+  // Its wrong-address reasons opening with "WA-": the postal code or the house number is wrong.
+  ['wa-incorrect postal code', 'failed_attempt'],
+  ['wa-incorrect house number', 'failed_attempt'],
   ['<bad address>', 'failed_attempt'],
   // The recipient refused the parcel at the door.
   ['refuse to accept', 'failed_attempt'],

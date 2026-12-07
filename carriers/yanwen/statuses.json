@@ -1452,6 +1452,7 @@
     {"wording": "Can be collected at", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A destination post's notice that the item waits for collection, after its arrival at the delivery office; the office it names is the scan's place."},
     {"wording": "In Processing at Local Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A last mile's processing at one of its facilities, between its transit scans."},
     {"wording": "LABEL CREATED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "USPS's label relayed in capitals after Yanwen's pickup and data entry: it moves nothing, so the parcel keeps the stage it had."},
-    {"wording": "PROCESSED THROUGH USPS SORT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "USPS's sort facility processing the parcel, relayed in capitals."}
+    {"wording": "PROCESSED THROUGH USPS SORT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "USPS's sort facility processing the parcel, relayed in capitals."},
+    {"wording": "Oversea Warehouse - Inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's warehouse abroad taking the parcel in: the parcel is on its way."}
   ]
 }

@@ -367,6 +367,15 @@
       "note": "A post abroad's round could not deliver to the address it was given and sends the item back to its sender, as the summary's Returned to Sender later says."
     },
     {
+      "code": "EVNDN",
+      "wording": "Unable to Attempt Delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The round could not attempt the delivery: a missed delivery, as EVKAI's."
+    },
+    {
       "code": "EVNDA",
       "wording": "Available for Redelivery or Collection",
       "language": "en",

@@ -146,8 +146,9 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   is a line's agent taking the parcel on, in transit, and under a code that settles the stage, the code reads it.
   A row worded with a bare number is a partner's code without its words: under `OIT` it names no step.
   USPS's "Accepted at USPS Facility" under `OIT` is the last mile taking over a parcel already on
-  its way, so it stays in transit rather than stepping back to accepted. Any other pickup worded as an
-  acceptance after the parcel has moved, as the driver's from the parcelshop it waited in, is in transit too.
+  its way, so it stays in transit rather than stepping back to accepted. So does the driver's "Picked up by
+  the driver", as from the parcelshop the parcel waited in, and any other pickup worded as an acceptance after
+  the parcel has moved.
 - The delivering depot's receipt comes before each round and again after a missed delivery. It is a
   notice that keeps the stage of the scan before it with no source of its own: in transit before a
   round, and after a missed delivery the miss, as the parcel waits for the next round or the

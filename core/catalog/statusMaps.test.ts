@@ -2358,6 +2358,7 @@ describe('declared status maps', () => {
     expect(answer('epost-global', 'AD01', 'Synthetic unrecognized partner wording')).toEqual({ kind: 'unknown' });
     expect(answer('shengao', null, 'Package being sent to the airport for flight arrangement.')).toEqual(mapped('in_transit'));
     expect(answer('shengao', null, 'Expected flight date is 1-8.')).toEqual(gap);
+    for (const wording of ['预计2号航班【Expect flight 2th.】', '预计21号航班【Expect flight 21st.】']) expect(answer('shengao', null, wording), wording).toEqual(gap);
     expect(answer('shouwu', null, 'The package has arrived at the airport and is waiting to be loaded for takeoff')).toEqual(mapped('in_transit'));
     expect(answer('ups', '2Y', 'Due to operating conditions, your package may be delayed. / Delivery will be delayed by one business day.')).toEqual(mapped('in_transit'));
     expect(answer('dpd-de', null, 'Parcel handed to DPD Pickup station by consignor.')).toEqual(mapped('accepted'));

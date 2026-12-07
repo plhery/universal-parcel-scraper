@@ -115,6 +115,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['PROCESSED THROUGH USPS SORT FACILITY', { status: 'in_transit', stage: 'in_transit' }],
   ['In Processing at Local Facility.', { status: 'in_transit', stage: 'in_transit' }],
   ['Can be collected at', { status: 'in_transit', stage: 'ready_for_pickup' }],
+  // A partner's warehouse abroad taking the parcel in: the parcel is on its way.
+  ['Oversea Warehouse - Inbound', { status: 'in_transit', stage: 'in_transit' }],
   // A Belgian partner's hub taking the batch in and sending it on, minutes after the handover.
   ['Incoming scan at facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Outgoing scan at facility', { status: 'in_transit', stage: 'in_transit' }],
