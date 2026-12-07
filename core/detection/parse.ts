@@ -249,7 +249,10 @@ function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): Tracking
         // network here serves, leaves its number to the number's own detection.
         if (firstRule.carrier === 'unknown') return trackingMatch(trackingNumber, 'link');
         const detected = detectCarrierMatch(trackingNumber);
-        const suggestedRules = rules.filter((candidate) => detected.candidates.includes(candidate.carrier));
+        // Only a rule that reads this link can name its carrier: GETOnline's page is SkyNet's under one member id
+        // and DPEX's under another.
+        const suggestedRules = rules.filter((candidate) => detected.candidates.includes(candidate.carrier)
+          && numberFromRule(url, candidate) !== undefined);
         const suggestedCarriers = new Set(suggestedRules.map((candidate) => candidate.carrier));
         // A group-wide link leaves a shared number to detection, as when its number prefers
         // another network with links of its own on this host. When that network is the only

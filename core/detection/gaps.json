@@ -1424,12 +1424,6 @@
     "reason": "ODO is the shop OneDayOnly's waybill prefix, which also reaches Pargo, so it names the shop rather than DPD South Africa."
   },
   {
-    "carrier": "dpex",
-    "pattern": "^\\d{12}$",
-    "kind": "collision",
-    "reason": "DPEX air waybills are twelve digits with a modulo-7 check digit, the same layout and check as Yamato, Sagawa and Japan Post domestic numbers, so the shape cannot name DPEX."
-  },
-  {
     "carrier": "dragon-star-curier",
     "pattern": "^\\d{7}$",
     "kind": "by_design",

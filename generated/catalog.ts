@@ -34743,7 +34743,14 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?:200|218|220|226|247|555)\\d{9}$",
+        "confidence": "low",
+        "checksum": "mod7",
+        "lastResort": true
+      }
+    ]
   },
   "dps-logistics": {
     "displayName": "DPS Logistics",
@@ -134897,7 +134904,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dpd-za": [],
   "dpdex": ["dpdex-1"],
   "dpe-express": [],
-  "dpex": [],
+  "dpex": ["dpex-awb"],
   "dps-logistics": [],
   "dpx-express": [],
   "dpx-logistics": [],

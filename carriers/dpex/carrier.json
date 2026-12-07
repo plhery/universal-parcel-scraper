@@ -109,5 +109,13 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "dpex-awb",
+      "pattern": "^(?:200|218|220|226|247|555)\\d{9}$",
+      "confidence": "low",
+      "checksum": "mod7",
+      "lastResort": true
+    }
+  ]
 }

@@ -274,12 +274,13 @@ describe('DPEX Worldwide HTTP adapter', () => {
 });
 
 describe('DPEX Worldwide numbers and links', () => {
-  it('claims no bare twelve digits: Yamato, Sagawa and Japan Post use the same check', () => {
+  it('names no carrier for its twelve digits, which Yamato, Sagawa and Japan Post share, and offers DPEX its prefixes as a last resort', () => {
     for (const number of [DELIVERED, IN_TRANSIT]) {
       const match = detectCarrierMatch(number);
-      expect(match.carrier).not.toBe('dpex');
-      expect(match.candidates).not.toContain('dpex');
+      expect(match).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+      expect(match.candidates).toContain('dpex');
     }
+    expect(detectCarrierMatch('300000000005').candidates).not.toContain('dpex');
   });
 
   it('reads the number from DPEX’s own links and from the GETOnline page only under its member id', () => {

@@ -3872,10 +3872,55 @@
       "zto",
       "sending",
       "paquetexpress",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
       "smsa-express",
       "interrapidisimo"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "smsa-express",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting 311 that pass the mod 7 check",
@@ -3920,6 +3965,29 @@
       "interrapidisimo"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. interrapidisimo takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the mod 7 check",
@@ -4086,10 +4154,67 @@
       "gls-pl",
       "paquetexpress",
       "gls-nl",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the GLS and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
       "smsa-express",
       "interrapidisimo"
     ],
     "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the GLS and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "smsa-express",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits that pass the GLS, mod 7 and Poste Italiane checks",
@@ -4140,6 +4265,29 @@
       "interrapidisimo"
     ],
     "reason": "Passing check digits add Purolator, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "purolator",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "Passing check digits add Purolator, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits that pass the Purolator and mod 7 checks",
@@ -5093,6 +5241,29 @@
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting with 20 that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "j-and-t-cargo",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
+  },
+  {
     "shape": "Twelve digits that pass the GLS and Purolator checks",
     "carriers": [
       "brt",
@@ -5895,6 +6066,30 @@
       "interrapidisimo"
     ],
     "reason": "A passing Identcode check digit adds DHL, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the Identcode and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "smsa-express",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "A passing Identcode check digit adds DHL, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits that pass the Identcode, mod 7 and Poste Italiane checks",
@@ -8602,9 +8797,10 @@
       "zto",
       "sending",
       "paquetexpress",
-      "interrapidisimo"
+      "interrapidisimo",
+      "dpex"
     ],
-    "reason": "airpak-express numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. interrapidisimo takes numbers of this shape too."
+    "reason": "airpak-express numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
   },
   {
     "shape": "^\\d{12}$",
@@ -8625,9 +8821,10 @@
       "zto",
       "sending",
       "paquetexpress",
-      "interrapidisimo"
+      "interrapidisimo",
+      "dpex"
     ],
-    "reason": "airpak-express numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. interrapidisimo takes numbers of this shape too."
+    "reason": "airpak-express numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
   },
   {
     "shape": "^\\d{14}$",
@@ -8707,6 +8904,35 @@
       "interrapidisimo"
     ],
     "reason": "dpex numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. interrapidisimo takes numbers of this shape too."
+  },
+  {
+    "shape": "^\\d{12}$",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "fedex",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "interrapidisimo",
+      "dpex"
+    ],
+    "reason": "dpex numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. interrapidisimo takes numbers of this shape too. dpex takes numbers of this shape too."
   },
   {
     "shape": "^\\d{10}$",

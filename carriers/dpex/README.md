@@ -64,10 +64,13 @@ trace-and-track system of its own. Tracked through both.
 
 ## Numbers
 
-DPEX air waybills are twelve digits whose last digit is the first eleven modulo 7. No rule
-claims them: Yamato, Sagawa and Japan Post print twelve-digit numbers with the same check
-digit, so preflight does not ask DPEX. A number reaches the adapter when the user, a link or a
-provider names the carrier. The samples and their sources are in [`numbers.json`](numbers.json).
+DPEX air waybills are twelve digits whose last digit is the first eleven modulo 7. Yamato,
+Sagawa and Japan Post print twelve-digit numbers with the same check digit, and Airpak Express
+prints some with the same first digits, so the shape cannot name DPEX. A low rule offers DPEX
+the prefixes its public air waybills begin with, as a last resort: recognition asks it with one
+lookup only once every other candidate, such as FedEx or GLS, has missed the number. Other
+numbers reach the adapter when the user, a link or a provider names the carrier. The samples
+and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
