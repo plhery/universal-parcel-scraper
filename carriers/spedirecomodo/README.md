@@ -6,12 +6,13 @@ SpedireComodo, run by METAXY in Milan, is a shipping service for businesses and 
 
 ## Numbers
 
-Its search page describes its order number as seven digits and a letter. No public page shows one, so there is no
-rule.
+Its search page describes its order number as seven digits and a letter, eight letters and digits as GLS's track ids
+are, so there is no rule.
 
 ## Why there is no adapter
 
-The search is a plain GET form. With no public number to check the tracker's replies against, there is no adapter.
+The search is a plain GET form. One public number, from a demo shipment in its App Store screenshots, is known; no
+adapter reads the tracker yet.
 
 ## Links
 

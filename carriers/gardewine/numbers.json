@@ -1,5 +1,29 @@
 {
   "carrier": "gardewine",
-  "gap": "No public page shows an Gardewine PRO number.",
-  "records": []
+  "records": [
+    {
+      "number": "67395947",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.seacargotracking.com/gardewine-freight-tracking/",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "A freight tracking guide cites it as a Gardewine PRO number, and a search engine indexes Gardewine's PRO page for it. Gardewine's tracker answers it as a shipment from Winnipeg delivered in Manitoba."
+    }
+  ]
 }

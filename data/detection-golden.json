@@ -31735,6 +31735,22 @@
     ]
   },
   {
+    "input": "2013964D",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "gls-nl"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch"
+    ]
+  },
+  {
     "input": "2014348-19",
     "carrier": "unknown",
     "confidence": "low",
@@ -69335,6 +69351,16 @@
   },
   {
     "input": "67178481",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colisweb",
+      "heppner"
+    ]
+  },
+  {
+    "input": "67395947",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
@@ -109741,6 +109767,17 @@
     "confidence": "high",
     "candidates": [
       "poste-italiane"
+    ]
+  },
+  {
+    "input": "LF800003835",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-it"
+    ],
+    "asked": [
+      "gls-it"
     ]
   },
   {

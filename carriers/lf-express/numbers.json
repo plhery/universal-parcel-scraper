@@ -1,5 +1,27 @@
 {
   "carrier": "lf-express",
-  "gap": "No public page shows a LF Express tracking number.",
-  "records": []
+  "records": [
+    {
+      "number": "LF800003835",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 龙枫国际快递. LF Express's tracker answers it as a parcel collected at its Canadian shop and delivered in China."
+    }
+  ]
 }

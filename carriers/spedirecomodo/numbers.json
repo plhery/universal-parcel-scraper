@@ -1,5 +1,30 @@
 {
   "carrier": "spedirecomodo",
-  "gap": "No public page shows a SpedireComodo shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "2013964D",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/it/app/spedirecomodo/id1532058758",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "gls-nl"
+        ]
+      },
+      "note": "A screenshot of SpedireComodo's app in the App Store shows it on a demo shipment. SpedireComodo's tracker answers it as a delivered domestic express shipment."
+    }
+  ]
 }

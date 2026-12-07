@@ -8229,5 +8229,23 @@
     "pattern": "^00\\d{18}$",
     "kind": "by_design",
     "reason": "ONLINE Systemlogistik's tracker finds a colli by its SSCC with the 00 identifier, and an SSCC carries the GS1 company prefix of whoever issued it, usually the shipper, so no rule can name ONLINE Systemlogistik from it."
+  },
+  {
+    "carrier": "gardewine",
+    "pattern": "^\\d{8}$",
+    "kind": "collision",
+    "reason": "Gardewine's PRO numbers are eight digits, a shape many carriers' numeric references share, so the shape cannot name Gardewine."
+  },
+  {
+    "carrier": "lf-express",
+    "pattern": "^LF\\d{9}$",
+    "kind": "collision",
+    "reason": "LF Express's test number is LF and nine digits, two letters and nine digits as GLS Italy's are, and one test number is all that shows the shape, so it cannot name LF Express."
+  },
+  {
+    "carrier": "spedirecomodo",
+    "pattern": "^\\d{7}[A-Z]$",
+    "kind": "collision",
+    "reason": "SpedireComodo's shipment number is seven digits and a letter, eight letters and digits as GLS's track ids are, so the shape cannot name SpedireComodo."
   }
 ]
