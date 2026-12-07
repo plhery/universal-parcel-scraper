@@ -36,7 +36,8 @@ China, with more scans than GFS's own leg. J&T Express Mexico's `JMX` waybills l
 `origins` as well: Cainiao's tracker follows the AliExpress parcels J&T delivers in Mexico from
 China, before J&T lists them. Detection also
 suggests AliExpress for `HRBC` and ten digits, numbers universal providers file under YFH and Cainiao: Cainiao's tracker answered
-one, YFH's did not know it and Ekart's knew neither. It suggests AliExpress for `SK0SCZD`, ten
+one, YFH's did not know it and Ekart's knew neither. The forwarder's `HRBZ` series gets the same suggestion: Cainiao's
+tracker followed one to its delivery. It suggests AliExpress for `SK0SCZD`, ten
 digits and N as well: Cainiao's tracker followed such a number from its warehouse in China. So does `RN` or `RS`, ten digits and `Y`: Cainiao's
 tracker followed such numbers to Israel and South Africa, and Israel Post did not know one yet.
 So is `SH`, twelve digits and `PE`: Cainiao's tracker followed such a number from its warehouse

@@ -107,10 +107,12 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
-  it('suggests Cainiao alone for HRBC and ten digits, which its tracker answered and Ekart\'s did not know', () => {
-    expect(detectCarrierMatch('HRBC9999999980')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress'] });
-    expect(recognitionCandidates('HRBC9999999980')[0]!.carrier).toBe('aliexpress');
-    for (const number of ['HRBC012345678', 'HRBC01234567890', 'HRBX0123456789']) {
+  it('suggests Cainiao alone for HRBC and HRBZ and ten digits, which its tracker answered and Ekart\'s did not know', () => {
+    for (const number of ['HRBC9999999980', 'HRBZ9999999990']) {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress'] });
+      expect(recognitionCandidates(number)[0]!.carrier).toBe('aliexpress');
+    }
+    for (const number of ['HRBC012345678', 'HRBC01234567890', 'HRBX0123456789', 'HRBZ012345678', 'HRBZ01234567890', 'HRBZ012345678X']) {
       expect(detectCarrierMatch(number).candidates ?? []).not.toContain('aliexpress');
     }
   });
