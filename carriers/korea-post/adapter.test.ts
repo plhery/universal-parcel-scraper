@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, KoreaPostTracker, parse } from './adapter.js';
@@ -217,6 +218,27 @@ describe('Korea Post retrieval', () => {
     expect(init?.body).toBeUndefined();
     expect(new Headers(init?.headers).get('Accept')).toContain('text/html');
     expect(new Headers(init?.headers).has('Cookie')).toBe(false);
+  });
+
+  it('recognizes a domestic parcel its domestic page lists, and none it does not', async () => {
+    const instance = (body: string, status = 200) => adapter({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(new Response(body, { status })),
+      trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    await expect(instance(fixture('domestic')).recognize!(DOMESTIC)).resolves.toMatchObject({ known: true });
+    await expect(instance(fixture('domestic-not-found')).recognize!(DOMESTIC)).resolves.toEqual({ known: false });
+    await expect(instance('failure', 429).recognize!(DOMESTIC)).rejects.toMatchObject({ kind: 'rate_limited' });
+    const unused = vi.fn<typeof fetch>();
+    await expect(adapter({ fetcher: unused, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER }).recognize!('600000000000'))
+      .resolves.toEqual({ known: false });
+    expect(unused).not.toHaveBeenCalled();
+  });
+
+  it('is asked about thirteen digits from 6 with the others in Korea and as a last resort elsewhere', () => {
+    expect(recognitionAskedCarriers(DOMESTIC, { countryHint: 'KR' })).toContain('korea-post');
+    expect(recognitionAskedCarriers(DOMESTIC, { countryHint: 'FR' })).not.toContain('korea-post');
+    expect(recognitionCandidates(DOMESTIC, { countryHint: 'FR' }).find(({ carrier }) => carrier === 'korea-post')).toMatchObject({ lastResort: true });
+    for (const other of ['1000000000000', '600000000000', '60000000000000']) {
+      expect(recognitionCandidates(other, { countryHint: 'KR' }).map(({ carrier }) => carrier), other).not.toContain('korea-post');
+    }
   });
 
   it('rejects other inputs before I/O, preserves cancellation and caps response size', async () => {

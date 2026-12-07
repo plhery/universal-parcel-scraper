@@ -5021,6 +5021,9 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "korea-post",
+      "recognitionRank": 405,
+      "recognitionPattern": "^6\\d{12}$",
+      "recognitionServedCountriesOnly": true,
       "localClocks": true
     },
     "canaryUrl": "https://trace.epost.go.kr/xtts/tt/epost/ems/ems_eng.jsp",

@@ -2,7 +2,7 @@
 import { load, type Cheerio, type CheerioAPI } from 'cheerio';
 import type { Element } from 'domhandler';
 import { DateTime } from 'luxon';
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -225,5 +225,7 @@ export const adapter: AdapterFactory = (environment) => {
     normalizeKoreaPostNumber(input.number);
     return runSteps({ carrier: 'korea-post', budgetMs: context.budgetMs ?? 15_000, signal: context.signal, recorder: environment.recorder },
       [{ id: 'direct', run: ({ signal, remainingMs }) => tracker.fetch(input.number, { signal, budgetMs: remainingMs }) }]);
-  } };
+  },
+  // The catalog asks only about domestic parcels, thirteen digits from 6, which the domestic route answers.
+  recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeKoreaPostNumber(number))) };
 };

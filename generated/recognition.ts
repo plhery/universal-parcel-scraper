@@ -309,6 +309,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "kex-express-hk": 771,
   "kit-tk": 567,
   "komon-express": 76,
+  "korea-post": 405,
   "kuayuan-express": 714,
   "kuehne-nagel": 435,
   "kunyoung": 622,

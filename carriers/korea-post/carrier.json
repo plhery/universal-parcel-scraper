@@ -22,6 +22,11 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 405,
+      "pattern": "^6\\d{12}$",
+      "servedCountriesOnly": true
+    },
     "localClocks": true
   },
   "capabilities": [

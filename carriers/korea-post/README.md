@@ -35,5 +35,7 @@ parcel.
 
 Detection suggests Korea Post for thirteen digits that start with 1 to 6:
 domestic parcels start with 6 and registered letters with 1 to 5. Other carriers
-share that length, so the number stays a suggestion, and Korea Post has no
-recognition step to confirm it. Callers select Korea Post explicitly.
+share that length, so the number stays a suggestion. Recognition asks Korea Post
+about a domestic parcel's number, with the other candidates for a caller in Korea
+and as a last resort elsewhere. A registered letter's number is left to callers
+who select Korea Post.
