@@ -93,7 +93,7 @@ const HANDED_OVER = /^in transit (?:to|via) \S.* tracking ?#:/;
 // A row relayed from OSM Worldwide, under its code.
 const OSM_CODE = /^OSM\d{2}$/;
 // A row relayed from MailAmericas, under its code: the leg's family and a number.
-const MAILAMERICAS_CODE = /^(?:OC|WH|HB|TD|AR|AD|WI|RC|LM|PF|RT)-\d{1,2}$/;
+const MAILAMERICAS_CODE = /^(?:OC|WH|HB|TD|AR|AD|WI|RC|LM|DV|PF|RT)-\d{1,2}$/;
 // MailAmericas' label for its leg, relayed when ePost Global ships the parcel to it: data, not a scan.
 const MAILAMERICAS_LABEL = 'OC-1';
 
