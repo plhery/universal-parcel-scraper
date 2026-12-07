@@ -20,6 +20,8 @@ const EVENT_STATUS: Record<number, ClassifiedStatus> = {
   1: { status: 'pending', stage: 'registered' },
   2: { status: 'in_transit', stage: 'accepted' },
   5: { status: 'exception', stage: 'returned' },
+  // The return under way ("O envio está em devolução."), before state 5 hands the item back.
+  6: { status: 'exception', stage: 'exception' },
   7: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   8: { status: 'in_transit', stage: 'in_transit' },
   10: { status: 'in_transit', stage: 'customs' },
@@ -29,20 +31,27 @@ const EVENT_STATUS: Record<number, ClassifiedStatus> = {
   14: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
 };
 
-/** The stage and status for a CTT `StateId`, or undefined when the id is not mapped. */
-export function classifyCttStatus(stateId: unknown): ClassifiedStatus | undefined {
+// State 3 ("Cancelado") on an item for abroad whose export was refused: the return follows days later under state 6.
+const EXPORT_REFUSED = normalizeStatusWording('A exportação do envio não foi autorizada.');
+
+/**
+ * The stage and status for a CTT `StateId`, or undefined when the id is not mapped. State 3 is read by its
+ * wording: only the refused export is mapped.
+ */
+export function classifyCttStatus(stateId: unknown, wording = ''): ClassifiedStatus | undefined {
+  if (stateId === 3 && normalizeStatusWording(wording) === EXPORT_REFUSED) return { status: 'exception', stage: 'exception' };
   return typeof stateId === 'number' && Number.isSafeInteger(stateId) ? EVENT_STATUS[stateId] : undefined;
 }
 
 /**
  * What the map says about one scan: its `StateId`, as the adapter writes it.
  * Every scan carries one, so wording alone gets nothing; an id the map does not
- * know stays open for review. State 3 ("Cancelado") is left out: its import
+ * know stays open for review. State 3 ("Cancelado") is left out but for a refused export: its import
  * cancellation (UPU EDX) voids an arrival scan CTT recorded a second earlier at
  * a second office, so it moves nothing. So is state 4, a change to the shipment's details.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => code !== null && /^[1-9]\d{0,3}$/.test(code) ? EVENT_STATUS[Number(code)]?.stage : undefined,
+  stage: (code, wording) => code !== null && /^[1-9]\d{0,3}$/.test(code) ? classifyCttStatus(Number(code), wording)?.stage : undefined,
   gaps: [{
     code: '3',
     wording: normalizeStatusWording('Importação cancelada.'),

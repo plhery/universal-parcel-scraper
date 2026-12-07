@@ -200,7 +200,7 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
     const identity = `${clock.time ?? clock.local_time}\u0000${description}\u0000${Number.isSafeInteger(stateId) ? stateId : ''}`;
     if (seen.has(identity)) return;
     seen.add(identity);
-    const classified = classifyCttStatus(stateId);
+    const classified = classifyCttStatus(stateId, description);
     parsed.push({
       // Local mixes depot codes and point names (operational locations, kept
       // coarse). A bare number, such as the Spanish post office code on the

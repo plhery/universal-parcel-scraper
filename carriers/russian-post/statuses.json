@@ -213,6 +213,24 @@
       "note": "Label the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) gives this operation; the tracking page's English wording was not seen. Received by the destination country's designated postal operator."
     },
     {
+      "code": "31.24",
+      "wording": "Transportation",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The carrier's leg abroad, told twice over two days between the release from Russia and the arrival in the destination country."
+    },
+    {
+      "code": "31.21",
+      "wording": "Arrived to …",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The arrival in the destination country, which the wording names, half an hour before the hand-over to its post."
+    },
+    {
       "code": "33.3",
       "wording": "Обработка назначенным оператором",
       "stage": "in_transit",

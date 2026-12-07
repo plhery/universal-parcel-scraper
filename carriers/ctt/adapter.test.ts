@@ -287,6 +287,7 @@ describe('CTT response parsing', () => {
       [1, 'pending', 'registered'],
       [2, 'in_transit', 'accepted'],
       [5, 'exception', 'returned'],
+      [6, 'exception', 'exception'],
       [7, 'out_for_delivery', 'out_for_delivery'],
       [8, 'in_transit', 'in_transit'],
       [10, 'in_transit', 'customs'],
@@ -303,6 +304,9 @@ describe('CTT response parsing', () => {
       expect(result).toMatchObject({ status, current_stage: stage });
     }
     expect(classifyCttStatus(99)).toBeUndefined();
+    // State 3 voids a scan and stays unmapped, but for the export CTT refused.
+    expect(classifyCttStatus(3, 'Importação cancelada.')).toBeUndefined();
+    expect(classifyCttStatus(3, 'A exportação do envio não foi autorizada.')).toEqual({ status: 'exception', stage: 'exception' });
     const unknown = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({
       Events: { List: [{ DateTime: '2026-01-04T14:46:00+00:00', State: 'X', StateId: 99, Event: 'New wording', EventCode: 'EXX', Local: '' }] },
     }) } }, TRACKING_NUMBER);

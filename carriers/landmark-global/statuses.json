@@ -231,6 +231,22 @@
       "note": "The arrival in the destination country, days after the departure to it, at the minute of the destination post's own row saying the same."
     },
     {
+      "wording": "Item sorted at sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The destination post's sorting centre sorting the item, two minutes after its arrival from abroad."
+    },
+    {
+      "wording": "Departure to distribution network",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The item leaving the destination post's sorting centre for the delivery network, a minute after its arrival from abroad."
+    },
+    {
       "wording": "Data upload, shipments not yet arrived at HUB",
       "language": "en",
       "stage": "registered",

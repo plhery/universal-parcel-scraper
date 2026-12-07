@@ -47,6 +47,9 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Departure from office of exchange',
     // The arrival in the destination country from the crossing, beside the destination post's own row.
     'Arrival from abroad',
+    // The destination post's sorting centre in the two minutes after that arrival: the item sorted, and its departure
+    // to the delivery network.
+    'Item sorted at sorting center', 'Departure to distribution network',
     // Landmark's facility, or a partner's, grouping the parcel after its processing, then the partner's hub and depot
     // before its round.
     'Grouped at Landmark facility', 'Grouped at partner facility', 'Arrived last mile HUB', 'Arrived at Final Depot',

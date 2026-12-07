@@ -14,6 +14,7 @@
     {"wording": "Package in transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under IN TRANSIT."},
     {"wording": "Reception of consolidated cargo at a station.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under IN WAREHOUSE: the load reached the destination station."},
     {"wording": "Package received in warehouse.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under IN WAREHOUSE."},
+    {"wording": "Shipment in warehouse.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The parcel in the station's warehouse, a minute after customs cleared it."},
     {"wording": "Applies to cargo that may experience delivery delays due to disturbances or protests", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under SHIPPING WITH DELIVERY ISSUE: a notice of possible delay, after which the parcel moved on."},
     {"wording": "Shipment left to local route for final delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under OUT FOR DISTRIBUTION."},
     {"wording": "Shipment delivered in perfect condition", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under DELIVERED."},
