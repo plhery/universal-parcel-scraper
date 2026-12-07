@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { PantosTracker } from './adapter.js';
 import { normalizePantosNumber, pantosBody, pantosDetailRequest, pantosShipment, parsePantos } from './parser.js';
@@ -137,6 +138,13 @@ describe('LX Pantos tracker', () => {
     await expect(new PantosTracker({ fetcher }).fetch('PJP1,PJP2')).rejects.toMatchObject({ kind: 'invalid_input' });
     expect(() => normalizePantosNumber('../x')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('suggests LX Pantos, beside the carriers sharing the shape, for an express house bill', () => {
+    expect(detectCarrierMatch('pkr 2699 90017')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['purolator', 'lx-pantos', 'tnt-au'] });
+    for (const number of ['PKR169990017', 'PKR26999001', 'PKR2699900170', 'PHC299999998', 'XKR269990017', 'P1R269990017']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('lx-pantos');
+    }
   });
 
   it('maps every code in statuses.json', () => {

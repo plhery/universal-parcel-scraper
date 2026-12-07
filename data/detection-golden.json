@@ -116411,6 +116411,7 @@
     "confidence": "low",
     "candidates": [
       "purolator",
+      "lx-pantos",
       "tnt-au"
     ],
     "asked": [
@@ -116780,6 +116781,20 @@
     ],
     "preferred": [
       "magyar-posta"
+    ]
+  },
+  {
+    "input": "PKR269990017",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "purolator",
+      "lx-pantos",
+      "tnt-au"
+    ],
+    "asked": [
+      "tnt-au",
+      "purolator"
     ]
   },
   {

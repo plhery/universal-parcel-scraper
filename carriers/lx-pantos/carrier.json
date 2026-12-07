@@ -5,7 +5,8 @@
     "LX판토스",
     "LX PANTOS Co., Ltd.",
     "Pantos Logistics",
-    "범한판토스"
+    "범한판토스",
+    "LX Pantos / ePantos"
   ],
   "region": {
     "countries": [
@@ -85,5 +86,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "lx-pantos-1",
+      "pattern": "^P(?!HC)[A-Z]{2}2\\d{8}$",
+      "confidence": "low"
+    }
+  ]
 }

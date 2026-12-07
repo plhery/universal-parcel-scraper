@@ -72774,7 +72774,8 @@
       "LX판토스",
       "LX PANTOS Co., Ltd.",
       "Pantos Logistics",
-      "범한판토스"
+      "범한판토스",
+      "LX Pantos / ePantos"
     ],
     "countries": [
       "KR"
@@ -72801,7 +72802,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^P(?!HC)[A-Z]{2}2\\d{8}$",
+        "confidence": "low"
+      }
+    ]
   },
   "lymans": {
     "displayName": "LYMANS Courier Logistic",
