@@ -1,4 +1,19 @@
 {
   "carrier": "cn-express-za",
-  "entries": []
+  "entries": [
+    { "code": null, "wording": "Order Created - We have been notified of your order", "stage": "registered", "language": "en",
+      "confirmedBy": "live", "note": "The shop's order reached CN Express; it does not hold the parcel yet." },
+    { "code": null, "wording": "Released", "stage": "in_transit", "language": "en", "confirmedBy": "live",
+      "note": "The release before the parcel reaches the destination cargo terminal; it moves on." },
+    { "code": null, "wording": "Arrive at Destination Cargo Terminal", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
+    { "code": null, "wording": "Pickup from Destination Cargo Terminal", "stage": "in_transit", "language": "en", "confirmedBy": "live",
+      "note": "CN Express collects the parcel from the cargo terminal in South Africa." },
+    { "code": null, "wording": "Hand Over to Last Mile", "stage": "in_transit", "language": "en", "confirmedBy": "live",
+      "note": "CN Express hands the parcel to the South African courier that delivers it." },
+    { "code": null, "wording": "Picked up by Last Mile", "stage": "in_transit", "language": "en", "confirmedBy": "live",
+      "note": "The delivering courier collects the parcel from CN Express, days after the shop sent it: not its acceptance." },
+    { "code": null, "wording": "Parcel under Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live",
+      "note": "Its detail says the parcel is on the courier's vehicle." },
+    { "code": null, "wording": "Delivery Success", "stage": "delivered", "language": "en", "confirmedBy": "live" }
+  ]
 }

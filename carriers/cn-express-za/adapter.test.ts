@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -16,6 +17,8 @@ const FOUND = answer([
   scan('2026-11-20 09:05:12', 'In transit', 'Arrived at the destination hub', 'Johannesburg'),
   scan('2026-11-12 18:30:00', 'Shipment info received'),
 ]);
+// The public sample's reply, looked up by the transfer number it went on under in South Africa.
+const DELIVERED = readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8');
 const reply = (body: string, init: ResponseInit = {}) => new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' }, ...init });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
@@ -34,7 +37,7 @@ describe('CN Express', () => {
     await expect(adapter(environment(fetcher)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
-  it('reads the scans newest first on the page’s GMT +08:00, with their places', async () => {
+  it('reads the scans newest first on the page’s GMT +08:00 when their rows name no offset, with their places', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(FOUND));
     const result = await adapter(environment(fetcher)).track({ number: UNKNOWN });
     expect(result.events!.map((event) => [event.time, event.location, event.description])).toEqual([
@@ -45,6 +48,35 @@ describe('CN Express', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-11-24T15:10:00+08:00',
       last_status_text: 'Delivered: Parcel delivered' });
     for (const event of result.events!) expect(event).not.toHaveProperty('local_time');
+  });
+
+  it('reads a parcel by its transfer number, each scan on the offset its row names and staged by its status', () => {
+    const result = parseCnExpressReply(DELIVERED, 'D60012157810');
+    expect(result.events!.map((event) => [event.time, event.stage])).toEqual([
+      ['2026-11-17T18:37:26+02:00', 'delivered'],
+      ['2026-11-16T06:08:40+02:00', 'out_for_delivery'],
+      ['2026-11-14T19:21:38+02:00', 'in_transit'],
+      ['2026-11-14T19:20:23+02:00', 'in_transit'],
+      ['2026-11-14T19:19:38+02:00', 'in_transit'],
+      ['2026-11-14T19:19:18+02:00', 'in_transit'],
+      ['2026-11-14T19:18:03+02:00', 'in_transit'],
+      ['2026-11-14T19:18:03+02:00', 'in_transit'],
+      ['2026-11-14T19:16:53+02:00', 'in_transit'],
+      ['2026-11-14T18:20:23+02:00', 'in_transit'],
+      ['2026-11-12T14:40:34+02:00', 'in_transit'],
+      ['2026-11-11T08:43:16+02:00', 'registered'],
+    ]);
+    expect(result.events!.filter((event) => event.stage_source === 'carrier_map').map((event) => event.description)).toEqual([
+      'Delivery Success: Your parcel has been delivered', 'Parcel under Delivery: Onboard - the parcel is onboard the Courier vehicle.',
+      'Picked up by Last Mile: Your parcel was picked up.', 'Hand Over to Last Mile: Parcel Collected',
+      'Pickup from Destination Cargo Terminal: Your parcel has been received at the distribution depot.',
+      'Arrive at Destination Cargo Terminal: Arrived at destination depot', 'Released', 'Order Created - We have been notified of your order',
+    ]);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-11-17T18:37:26+02:00',
+      last_status_text: 'Delivery Success: Your parcel has been delivered' });
+    expect(result.events![0]).toMatchObject({ location: 'Johannesburg' });
+    expect(parseCnExpressReply(DELIVERED, 'CN261107024285').events).toEqual(result.events);
+    expect(() => parseCnExpressReply(DELIVERED, 'D60012157811')).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it('orders scans that come oldest first and drops repeats and empty rows', () => {
@@ -60,6 +92,7 @@ describe('CN Express', () => {
     expect(read(answer([scan('2026-11-12 18:30', 'Received')], { order_no: 'CN0000000000002' }))).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(read(answer([scan('1763600000', 'Received')]))).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(read(answer([scan('2026-02-30 10:00', 'Received')]))).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(read(answer([{ ...scan('2026-11-12 18:30', 'Received'), times: 'Africa/Johannesburg' }]))).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(read(answer([]))).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(read('<html><title>Just a moment...</title></html>')).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(read('<html>error</html>')).toThrow(expect.objectContaining({ kind: 'schema' }));

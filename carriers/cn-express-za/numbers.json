@@ -1,5 +1,28 @@
 {
   "carrier": "cn-express-za",
-  "gap": "No public page shows a CN Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "D60012157810",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261116072856/https://www.cnexpressintl.com/service-support/track?order_no=D60012157810",
+        "date": "2026-11-16",
+        "dateKind": "capture"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "yto",
+          "fastway-za"
+        ]
+      },
+      "note": "The Wayback Machine archived CN Express's tracking page for this number; the page draws its result in the browser, so the capture shows none. CN Express's tracker answers for it with a parcel delivered in Johannesburg: its reply gives the parcel's own order number, and this one as the transfer number the parcel went to the South African courier under."
+    }
+  ]
 }

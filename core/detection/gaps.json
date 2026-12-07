@@ -952,6 +952,12 @@
     "reason": "Closer Logistics' twelve-digit numbers share their length with many carriers and carry no known check, so no rule claims them."
   },
   {
+    "carrier": "cn-express-za",
+    "pattern": "^D\\d{11}$",
+    "kind": "open",
+    "reason": "The one public CN Express number is the transfer number its reply gives for a parcel a South African courier delivered, D and eleven digits. One sample does not show whether CN Express or the courier issues the series, so no rule claims it."
+  },
+  {
     "carrier": "comone-express",
     "pattern": "^\\d{9}$",
     "kind": "by_design",

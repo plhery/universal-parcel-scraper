@@ -1,9 +1,9 @@
 /**
  * CN Express's tracking page, `cnexpressintl.com/service-support/track`, posts `{order_no}` as JSON to
  * `portal.cnexpressintl.com/api/Official_Website/getShipTrail`. Its reply is `{code, msg, data}`: `code` 1 with
- * `data.trailList`, the scans newest first, each with `admin_status`, `content`, `address` and `createtime`, or `code`
- * 0 with the message 运单不存在 ("the waybill does not exist") for a number it does not hold. The page shows every scan
- * time under one label, GMT +08:00.
+ * `data.trailList`, the scans newest first, each with `admin_status`, `content`, `address`, `createtime` and the offset
+ * `times` it is on, or `code` 0 with the message 运单不存在 ("the waybill does not exist") for a number it does not hold.
+ * `data` names the parcel's `order_no` and the `transfer_no` it went on under; a lookup by the transfer number answers too.
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
@@ -12,7 +12,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { statusMap } from './status.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -25,12 +25,12 @@ const MAX_BYTES = 512 * 1024;
 const MAX_ROWS = 300;
 // The page sends what is typed; its example is CN and thirteen digits. Taken here as 6 to 40 letters and digits.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
-// The scan time as the page's date library reads it: a date and a time, on the page's GMT +08:00.
+// The scan time as the page's date library reads it: a date and a time, on the offset its row names.
 const WALL = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
+// A row's offset, as `GMT+02:00` for a scan in Johannesburg.
+const OFFSET = /^GMT\s*([+-])(\d{1,2})(?::?(\d{2}))?$/i;
 const NOT_FOUND = /运单不存在|not\s+exist/i;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf/i;
-// No wording of the firm's own has been seen: rows take the shared wording rules alone.
-const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
@@ -42,8 +42,17 @@ export function normalizeCnExpressNumber(raw: string): string {
   return number;
 }
 
-/** A scan's time on the page's GMT +08:00. */
-function scanTime(value: unknown): string {
+/** A row's offset; a row that names none is on the page's GMT +08:00. */
+function scanOffset(value: unknown): string {
+  const zone = text(value, 32);
+  if (!zone) return '+08:00';
+  const match = OFFSET.exec(zone);
+  if (!match || Number(match[2]) > 14 || Number(match[3] ?? 0) > 59) throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid scan offset`);
+  return `${match[1]}${match[2]!.padStart(2, '0')}:${match[3] ?? '00'}`;
+}
+
+/** A scan's time on its row's offset. */
+function scanTime(value: unknown, offset: string): string {
   const match = WALL.exec(text(value, 32));
   if (!match) throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid scan time`);
   const [, year, month, day, hour, minute, second = '00'] = match;
@@ -52,13 +61,13 @@ function scanTime(value: unknown): string {
     || date.getUTCMinutes() !== Number(minute) || Number(second) > 59) {
     throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid scan time`);
   }
-  return `${year}-${month}-${day}T${hour}:${minute}:${second}+08:00`;
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}${offset}`;
 }
 
 /**
  * The reply for one number. `code` 0 with the not-found message is a number the firm does not hold; any other refusal
  * is not read as not found. A known number with no scans has no history. Each scan keeps its status as its
- * description with the detail after it, its place, and its time on the page's GMT +08:00.
+ * description with the detail after it, its place, and its time on the offset its row names.
  */
 export function parseCnExpressReply(body: string, raw: string): CarrierResult {
   const number = normalizeCnExpressNumber(raw);
@@ -79,15 +88,16 @@ export function parseCnExpressReply(body: string, raw: string): CarrierResult {
   if (!isRecord(data) || !Array.isArray(data.trailList) || data.trailList.length > MAX_ROWS) {
     throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid reply`);
   }
-  // The reply repeats the number it answers for; another number is never this parcel's.
-  const answered = text(data.order_no, 64).toUpperCase();
-  if (answered && answered !== number) throw new SchemaError(CARRIER, `${PROVIDER} answered for another number`);
+  // The reply repeats the parcel's order number and the transfer number it went on under; a lookup by either answers.
+  // A reply that names neither as the number asked is never this parcel's.
+  const answered = [data.order_no, data.transfer_no].map((value) => text(value, 64).toUpperCase()).filter(Boolean);
+  if (answered.length && !answered.includes(number)) throw new SchemaError(CARRIER, `${PROVIDER} answered for another number`);
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const row of data.trailList) {
     if (!isRecord(row)) throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid scan`);
-    const time = scanTime(row.createtime);
+    const time = scanTime(row.createtime, scanOffset(row.times));
     const status = text(row.admin_status, 200);
     const detail = text(row.content, 500);
     const location = text(row.address, 160);
@@ -96,14 +106,16 @@ export function parseCnExpressReply(body: string, raw: string): CarrierResult {
     const key = JSON.stringify([time, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const worded = classifyWording(description, 'in_transit');
+    const mapped = statusMap.stage(null, description);
+    const worded = mapped ? undefined : classifyWording(description, 'in_transit');
     events.push({ time, description, ...(location ? { location } : {}),
-      ...(worded.source === 'none' ? {} : { stage: worded.stage, stage_source: worded.source }) });
+      ...(mapped ? { stage: mapped, stage_source: 'carrier_map' }
+        : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
   }
   if (!events.length) throw new NoHistoryError(CARRIER);
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   const latest = events[0]!;
-  const lead = leadingScan(events, STATUS_MAP);
+  const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

@@ -1,0 +1,107 @@
+{
+  "code": 1,
+  "msg": "请求成功",
+  "time": "1796658350",
+  "data": {
+    "order_no": "CN261107024285",
+    "transfer_no": "D60012157810",
+    "trailList": [
+      {
+        "address": "Johannesburg",
+        "content": "Your parcel has been delivered",
+        "createtime": "2026-11-17 18:37:26",
+        "times": "GMT+02:00",
+        "admin_status": "Delivery Success",
+        "cn_datetime": "2026-11-18 00:37:26"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Onboard - the parcel is onboard the Courier vehicle.",
+        "createtime": "2026-11-16 06:08:40",
+        "times": "GMT+02:00",
+        "admin_status": "Parcel under Delivery",
+        "cn_datetime": "2026-11-16 12:08:40"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Parcel has been pre-sorted by the conveyor.",
+        "createtime": "2026-11-14 19:21:38",
+        "times": "GMT+02:00",
+        "admin_status": "",
+        "cn_datetime": "2026-11-15 01:21:38"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Parcel has been pre-sorted by the conveyor.",
+        "createtime": "2026-11-14 19:20:23",
+        "times": "GMT+02:00",
+        "admin_status": "",
+        "cn_datetime": "2026-11-15 01:20:23"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Your parcel is currently at our Sorting HUB in Johannesburg and will depart to the delivery destination on the next available linehaul.",
+        "createtime": "2026-11-14 19:19:38",
+        "times": "GMT+02:00",
+        "admin_status": "",
+        "cn_datetime": "2026-11-15 01:19:38"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Your parcel was picked up.",
+        "createtime": "2026-11-14 19:19:18",
+        "times": "GMT+02:00",
+        "admin_status": "Picked up by Last Mile",
+        "cn_datetime": "2026-11-15 01:19:18"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Parcel Collected",
+        "createtime": "2026-11-14 19:18:03",
+        "times": "GMT+02:00",
+        "admin_status": "Hand Over to Last Mile",
+        "cn_datetime": "2026-11-15 01:18:03"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Parcel has been pre-sorted by the conveyor.",
+        "createtime": "2026-11-14 19:18:03",
+        "times": "GMT+02:00",
+        "admin_status": "",
+        "cn_datetime": "2026-11-15 01:18:03"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Your parcel has been received at the distribution depot.",
+        "createtime": "2026-11-14 19:16:53",
+        "times": "GMT+02:00",
+        "admin_status": "Pickup from Destination Cargo Terminal",
+        "cn_datetime": "2026-11-15 01:16:53"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Arrived at destination depot",
+        "createtime": "2026-11-14 18:20:23",
+        "times": "GMT+02:00",
+        "admin_status": "Arrive at Destination Cargo Terminal",
+        "cn_datetime": "2026-11-15 00:20:23"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Released",
+        "createtime": "2026-11-12 14:40:34",
+        "times": "GMT+02:00",
+        "admin_status": "Released",
+        "cn_datetime": "2026-11-12 20:40:34"
+      },
+      {
+        "address": "Johannesburg",
+        "content": "Order Created - We have been notified of your order",
+        "createtime": "2026-11-11 08:43:16",
+        "times": "GMT+02:00",
+        "admin_status": "",
+        "cn_datetime": "2026-11-11 14:43:16"
+      }
+    ]
+  }
+}
