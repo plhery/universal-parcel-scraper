@@ -134,6 +134,15 @@ polls. Images are tagged with stable release versions only, and `npm view` print
 one. The image ships Chromium. Routes are in the [OpenAPI file](server/openapi.json) and
 settings, such as `SCRAPER_TOKEN` and `SCRAPER_TRUSTED_PROXIES`, in [.env.example](.env.example).
 
+### A browser that runs elsewhere
+
+Set `TRACKING_CHROMIUM_CDP_URL`, or pass `chromiumCdpUrl`, to the DevTools address of a Chromium
+that runs elsewhere, such as `http://127.0.0.1:9222` or a `ws://` URL. Browser lookups then
+connect to it instead of launching the bundled one, one at a time. It is your browser with your
+flags, not covered by our checks: carriers that check for robots may refuse it more often, and the
+headed browser mode (`ROYAL_MAIL_BROWSER_HEADED`) and browser proxies cannot be used with it. An
+open debugging port gives full control of that browser, so it must not be reachable from outside.
+
 ## What you can build with it
 
 - A parcel-tracking app, like [Peek](https://github.com/plhery/peek-delivery-tracker).

@@ -21,7 +21,8 @@ const help = `Universal Parcel Scraper
 SCRAPER_PROVIDERS selects comma-separated providers; default: UPU. --source asks one alone,
 without the carrier: Ship24, ParcelsApp, 17TRACK, Ordertracker (the --carrier's feeds),
 Postal Ninja, Track718 (Juxi only), Track123 (the --carrier's courier page) or UPU.
-FLARESOLVERR_URL and TRACKING_CHROMIUM_PATH enable browser transports.
+FLARESOLVERR_URL and TRACKING_CHROMIUM_PATH enable browser transports; TRACKING_CHROMIUM_CDP_URL
+connects to a Chromium that runs elsewhere instead of launching one.
 SCRAPER_USER_AGENT replaces the client name adapters send to carriers.
 SCRAPER_TOKEN protects the HTTP API. SCRAPER_DEMO_PAGE=true enables its one-off page.
 SCRAPER_RATE_LIMIT, SCRAPER_MAX_CONCURRENT, SCRAPER_CACHE_MS and SCRAPER_FAILURE_CACHE_MS
@@ -68,6 +69,7 @@ export async function main(argv = process.argv.slice(2), env = process.env): Pro
   const providers = source !== undefined ? [source] : env.SCRAPER_PROVIDERS === undefined ? undefined
     : env.SCRAPER_PROVIDERS.split(',').map(value => value.trim()).filter(Boolean) as UniversalSource[];
   const options = { providers, trawlUrl: env.FLARESOLVERR_URL, chromiumPath: env.TRACKING_CHROMIUM_PATH,
+    chromiumCdpUrl: env.TRACKING_CHROMIUM_CDP_URL,
     userAgent: env.SCRAPER_USER_AGENT?.trim() || undefined, env };
   if (command === 'serve') {
     const port = Number(values.port ?? env.PORT ?? 8080);

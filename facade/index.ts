@@ -12,6 +12,7 @@ import { MAX_RECOGNITIONS, recognitionCandidates, recognizeAll, settleRecognitio
 import { fillPartialAnswer, isPartialAnswer, withoutWrittenAhead } from '../core/result/partial.js';
 import { resolveResult, resultHasUpdate, type ResolvedResult } from '../core/result/resolve.js';
 import { NOOP_RECORDER, type StepRecorder } from '../core/telemetry/index.js';
+import { devToolsAddress } from '../core/transport/localBrowser.js';
 import { TrawlClient } from '../core/transport/trawl.js';
 import { sendsThrough } from '../core/transport/transportOf.js';
 import { userAgentOf } from '../core/transport/userAgent.js';
@@ -24,6 +25,11 @@ import { checkParcelFields } from './input.js';
 export interface TrackerOptions {
   trawlUrl?: string;
   chromiumPath?: string;
+  /**
+   * The DevTools address (`http://host:9222` or a `ws://` URL) of a Chromium that runs elsewhere, which browser lookups
+   * connect to instead of launching `chromiumPath`'s.
+   */
+  chromiumCdpUrl?: string;
   /** Commercial providers are used only when included here. UPU is the default. */
   providers?: readonly UniversalSource[];
   recorder?: StepRecorder;
@@ -148,6 +154,7 @@ export function createTracker(options: TrackerOptions = {}) {
   if (enabled.some(source => !sources.includes(source))) throw new TypeError('Unknown universal provider');
   const spacing = options.providerSpacingMs ?? 0;
   if (!Number.isFinite(spacing) || spacing < 0 || spacing > 60_000) throw new TypeError('Invalid provider spacing');
+  const devtools = options.chromiumCdpUrl?.trim() ? devToolsAddress(options.chromiumCdpUrl, true) : null;
   const lookupSignals = new AsyncLocalStorage<AbortSignal>();
   const baseFetcher = options.fetcher ?? fetch;
   const fetcher: typeof fetch = sendsThrough((url, init) => {
@@ -166,7 +173,7 @@ export function createTracker(options: TrackerOptions = {}) {
       ...(residentialUrl ? { 'fedex-residential': new TrawlClient(residentialUrl, fetcher) } : {}),
       ...(datacenterUrl ? { 'fedex-datacenter': new TrawlClient(datacenterUrl, fetcher) } : {}),
     } : undefined,
-    browserExecutablePath: options.chromiumPath || null,
+    browserExecutablePath: devtools ?? (options.chromiumPath || null),
     recorder: options.recorder ?? NOOP_RECORDER,
     env: options.env ?? {},
     ...(options.retryTrialStores ? { retryTrialStores: options.retryTrialStores } : {}),

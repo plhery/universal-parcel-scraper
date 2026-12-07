@@ -11,6 +11,10 @@ import { loadChromium } from './optional.js';
 export interface LocalBrowserOptions {
   /** Named in errors and telemetry. */
   provider: string;
+  /**
+   * Chromium's executable, or the DevTools address (`http(s)://` or `ws(s)://`) of a Chromium that runs elsewhere
+   * (`chromiumCdpUrl`), which a lookup connects to instead of launching one.
+   */
   executablePath: string;
   /** Covers the wait for the browser, its launch and the work done with it. */
   timeoutMs: number;
@@ -42,6 +46,20 @@ function proxyServer(value: string): string {
     throw new TypeError('Browser proxy must be an http:// or socks5:// host and port');
   }
   return `${url.protocol}//${url.host}`;
+}
+
+/**
+ * The DevTools address of a Chromium that runs elsewhere, when the browser setting is one rather than an executable;
+ * `required` refuses anything else. The message never repeats the value, which may hold a token.
+ */
+export function devToolsAddress(value: string, required = false): string | null {
+  const trimmed = value.trim();
+  let url: URL | undefined;
+  if (/^(?:https?|wss?):\/\//i.test(trimmed)) {
+    try { url = new URL(trimmed); } catch { /* Reported below. */ }
+  } else if (!required) return null;
+  if (!url?.hostname || url.hash) throw new TypeError('Browser DevTools address must be an http(s):// or ws(s):// URL');
+  return url.href;
 }
 
 export async function withLocalBrowser<T>(options: LocalBrowserOptions, run: (session: LocalBrowserSession) => Promise<T>): Promise<T> {
@@ -85,6 +103,9 @@ async function withBrowser<T>(options: LocalBrowserOptions, run: (session: Local
     throw new TypeError('Browser tracking timeout must be between 1 and 60000 ms');
   }
   const proxy = options.proxy ? proxyServer(options.proxy) : null;
+  const devtools = endpoint ? null : devToolsAddress(options.executablePath);
+  // A proxy, like the flags, is set when Chromium starts: one that runs elsewhere has its own.
+  if (devtools && proxy) throw new TypeError('A browser reached over CDP cannot take a proxy');
   options.signal?.throwIfAborted();
   const deadline = performance.now() + timeoutMs;
   const expiry = AbortSignal.timeout(Math.max(1, Math.floor(timeoutMs)));
@@ -129,10 +150,18 @@ async function withBrowser<T>(options: LocalBrowserOptions, run: (session: Local
     // Do not pass the application environment (database or API secrets) to Chromium.
     // The private service binds to loopback; its Host check must survive a tunnel's different address.
     launching = endpoint ? chromium.connect(endpoint, { timeout: Math.min(remainingMs(), 10_000), headers: { Host: 'localhost' } })
+      : devtools ? chromium.connectOverCDP(devtools, { timeout: Math.min(remainingMs(), 10_000) })
       : chromium.launch({ executablePath: options.executablePath, headless: true, args: [...(options.args ?? [])],
       timeout: Math.min(remainingMs(), 10_000), ...(proxy ? { proxy: { server: proxy } } : {}),
       env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '/tmp', LANG: 'en_US.UTF-8' } });
-    browser = await unlessStopped(launching);
+    try { browser = await unlessStopped(launching); }
+    catch (error) {
+      // A failed connection's diagnostics can repeat the address, and a token in it.
+      if (devtools && carrierErrorKind(error) === null && !signal.aborted && deadline - performance.now() >= DEADLINE_SLACK_MS) {
+        throw new TransportError(provider, `${provider} could not reach the browser at TRACKING_CHROMIUM_CDP_URL`);
+      }
+      throw error;
+    }
     return await unlessStopped(run({ browser, signal, remainingMs }));
   } catch (error) {
     // Playwright is handed the remaining budget as its own timeout, and its timer can fire a moment before this one:

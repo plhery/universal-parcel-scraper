@@ -142,7 +142,10 @@ export interface AdapterEnvironment {
   egressPools?: Readonly<Record<string, readonly Egress[]>>;
   /** Where a long-lived host keeps a bounded retry route trial, by trial kind (`fedex-retry`). */
   retryTrialStores?: Readonly<Record<string, RetryRouteTrialStore>>;
-  /** A Chromium executable for adapters that must run a browser locally, or null. */
+  /**
+   * A Chromium executable for adapters that must run a browser locally, or the DevTools address of a Chromium that runs
+   * elsewhere (`chromiumCdpUrl`), or null.
+   */
   browserExecutablePath: string | null;
   recorder: StepRecorder;
   /** Provider-specific configuration (feature flags, optional endpoints). */

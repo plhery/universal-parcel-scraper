@@ -4,7 +4,7 @@ import { carrierErrorKind, TransportError } from '../errors/index.js';
 import { withLocalBrowser, withRemoteBrowser } from './localBrowser.js';
 import { loadChromium } from './optional.js';
 
-vi.mock('playwright-core', () => ({ chromium: { launch: vi.fn(), connect: vi.fn() } }));
+vi.mock('playwright-core', () => ({ chromium: { launch: vi.fn(), connect: vi.fn(), connectOverCDP: vi.fn() } }));
 vi.mock(import('./optional.js'), async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, loadChromium: vi.fn(actual.loadChromium) };
@@ -18,7 +18,10 @@ function browser() {
 }
 /** Long enough for a lookup that is free to launch to have done so. */
 const turn = () => new Promise((resolve) => setTimeout(resolve, 10));
-afterEach(() => { vi.mocked(chromium.launch).mockReset(); vi.mocked(chromium.connect).mockReset(); vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.mocked(chromium.launch).mockReset(); vi.mocked(chromium.connect).mockReset(); vi.mocked(chromium.connectOverCDP).mockReset();
+  vi.restoreAllMocks();
+});
 
 describe('private remote browser', () => {
   const remote = { provider: 'Synthetic', endpoint: 'ws://browser.invalid/PRIVATE_CAPABILITY', timeoutMs: 5_000 };
@@ -142,6 +145,26 @@ describe('shared local browser', () => {
       expect(String(error)).not.toContain('PRIVATE');
     }
     expect(chromium.launch).toHaveBeenCalledTimes(2);
+  });
+
+  it('connects to a Chromium that runs elsewhere instead of launching one, and keeps its address out of errors', async () => {
+    const elsewhere = { ...options, executablePath: ' http://browser.invalid:9222/?token=PRIVATE ' };
+    const instance = { close: vi.fn(async () => {}) };
+    vi.mocked(chromium.connectOverCDP).mockResolvedValueOnce(instance as never);
+    await expect(withLocalBrowser(elsewhere, async ({ browser }) => { expect(browser).toBe(instance); return 'served'; })).resolves.toBe('served');
+    expect(chromium.connectOverCDP).toHaveBeenCalledWith('http://browser.invalid:9222/?token=PRIVATE', { timeout: expect.any(Number) });
+    expect(chromium.launch).not.toHaveBeenCalled();
+    expect(instance.close).toHaveBeenCalledOnce();
+    vi.mocked(chromium.connectOverCDP).mockRejectedValueOnce(new Error(elsewhere.executablePath));
+    const error = await withLocalBrowser(elsewhere, vi.fn()).catch((reason: unknown) => reason);
+    expect(error).toMatchObject({ kind: 'transport', message: 'Synthetic could not reach the browser at TRACKING_CHROMIUM_CDP_URL' });
+    expect(String(error)).not.toContain('PRIVATE');
+    for (const refused of [{ ...elsewhere, proxy: 'http://10.0.0.1:8080' }, { ...elsewhere, executablePath: 'ws://browser.invalid/#PRIVATE' }]) {
+      const reason = await withLocalBrowser(refused, vi.fn()).catch((cause: unknown) => cause);
+      expect(reason).toBeInstanceOf(TypeError);
+      expect(String(reason)).not.toContain('PRIVATE');
+    }
+    expect(chromium.connectOverCDP).toHaveBeenCalledTimes(2);
   });
 
   it('reports a browser timeout that lands on the deadline as the budget running out', async () => {
