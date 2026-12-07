@@ -2386,6 +2386,7 @@ describe('declared status maps', () => {
       ['techlink', 'InTransit_Other', 'In transport', 'in_transit'],
       ['whatsship', '649', '[UK] Express Transfer, Please Wait Patiently', 'in_transit'],
       ['yanwen', null, '出荷準備中', 'in_transit'],
+      ['shouwu', null, 'Depart from facility to service provider', 'in_transit'],
     ] as const) expect(answer(carrier, code, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
     // HuaHan's facility before USPS's event is letters and spaces, at most 60: a longer one, one with a digit, another
     // event after it or USPS's event inside a sentence stays unread.

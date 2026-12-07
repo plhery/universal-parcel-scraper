@@ -911,6 +911,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // TNT Italy's departure from the origin depot, and the US Postal Service's hand-off to the international
   // gateway after customs.
   if (/^la spedizione (?:e'|e) regolarmente partita$|^tendered to (?:the )?international gateway$/.test(text)) return 'in_transit';
+  // A cross-border line handing the parcel to the destination's courier, as ParcelsApp relays SkyPostal's row: the
+  // delivering carrier's scans follow.
+  if (/^tendered to (?:the )?local carrier$/.test(text)) return 'in_transit';
   // Singapore Post's despatch abroad (DO), as ParcelsApp relays it with the destination's country code.
   if (/^despatched to overseas(?: \(country code: [a-z]{2}\))?$/.test(text)) return 'in_transit';
   // Landmark Global's hub abroad receiving the parcel after it crossed the border, as providers relay it:

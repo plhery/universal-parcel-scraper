@@ -663,6 +663,14 @@
       "note": "A delayed flight with its new day, month/day and month name day, in both halves; the map reads each day as an ellipsis. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
     },
     {
+      "wording": "货机故障临时取消，航班延误至…补运，给您带来不便，敬请谅解！The cargo flight was temporarily cancelled due to aircraft malfunction. Shipment will be rescheduled for transport on …. We apologize for any inconvenience caused!",
+      "language": "zh",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "A cargo flight cancelled for a fault, the goods moved to a later flight whose day, month/day, the map reads as an ellipsis in both halves. A delay, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
       "wording": "Parcel Information Received",
       "language": "en",
       "stage": "registered",

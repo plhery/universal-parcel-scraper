@@ -75,6 +75,10 @@ const STATION_ARRIVAL = /^(delivery, your order has arrived at ?【)[^【】]{1,
 // A delayed flight names its new day in both halves: "航班延误，预计11/1号飞出 Flight delayed, estimated departure on Nov 1.",
 // sometimes with the month's full stop for the space ("Oct.24.").
 const DELAYED_FLIGHT = /^(航班延误[，,] ?预计)\d{1,2}\/\d{1,2}(号飞出 flight delayed, estimated departure on )[a-z]{3,9}(?:\. ?| )\d{1,2}(?:st|nd|rd|th)?\.?$/;
+// A cancelled cargo flight names the day of the one the goods are moved to, month/day, in both halves: "货机故障临时取消，
+// 航班延误至12/7补运，… The cargo flight was temporarily cancelled due to aircraft malfunction. Shipment will be rescheduled
+// for transport on 12/7. …".
+const CANCELLED_FLIGHT = /^(货机故障临时取消，航班延误至)\d{1,2}\/\d{1,2}(补运，给您带来不便，敬请谅解！ ?the cargo flight was temporarily cancelled due to aircraft malfunction\. shipment will be rescheduled for transport on )\d{1,2}\/\d{1,2}(\. we apologize for any inconvenience caused!)$/;
 
 /** Whether a row is one J&T Express Mexico wrote that the tracker copies, on J&T's clock in Mexico. */
 export const isJrtJtMexicoRow = isJtMexicoRow;
@@ -85,7 +89,7 @@ export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).repl
   .replace(FLIGHT_DATES, '$1…$2…').replace(DEPARTURE_DATE, '$1…').replace(SCHEDULED_DEPARTURE, '$1…').replace(LANDING_DATE, '$1…$2').replace(BOOKED_FLIGHT, '…$1').replace(ESTIMATED_DAY, '$1…')
   .replace(PORT_FLIGHT_DAY, '货物到达口岸，预计…号航班起飞').replace(EXPECTED_FLIGHT_DAY, '$1…$2飞')
   .replace(SCHEDULED_FLIGHT, '$1…$2…').replace(LOADED_FLIGHT, '$1…月…日,$2…').replace(EXPECTED_FLIGHT, '$1…').replace(HANDED_TO_COURIER, '$1…').replace(NEW_ADDRESS, '$1…').replace(DELIVERY_WINDOW, '$1…').replace(SPANISH_FLIGHT, '$1…$2…').replace(FLIGHT_EN_ROUTE, '$1…')
-  .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…')
+  .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…').replace(CANCELLED_FLIGHT, '$1…$2…$3')
   .replace(ETD_FLIGHT, '预计配载…航班（estimated flight departure time (etd:…)').replace(ETD_ENGLISH, '$1…$2').replace(RELEASED_HANDOVER_DAY, '已清关放行，预计…号交仓')
   .replace(GOFO_SUPPORT, '$1 …');
 

@@ -654,6 +654,9 @@ describe('JRT tracking adapter', () => {
     expect(answer('航班延误，预计12/3号飞出 Flight delayed, estimated departure on Dec 3.')).toEqual(notice);
     expect(answer('航班延误，预计11/21号飞出 Flight delayed, estimated departure on November 21st')).toEqual(notice);
     expect(answer('航班延误，预计10/24号飞出 Flight delayed, estimated departure on Oct.24.')).toEqual(notice);
+    // So does a cancelled cargo flight, naming the day of the flight the goods are moved to.
+    expect(answer('货机故障临时取消，航班延误至1/5补运，给您带来不便，敬请谅解！The cargo flight was temporarily cancelled due to aircraft malfunction. Shipment will be rescheduled for transport on 1/5. We apologize for any inconvenience caused!')).toEqual(notice);
+    expect(answer('货机故障临时取消，航班延误至1/5补运，给您带来不便，敬请谅解！The cargo flight was temporarily cancelled due to aircraft malfunction. Shipment will be rescheduled for transport on 1/5.')).toEqual({ kind: 'unknown' });
     // The airport row that waits for the booked flight names its day in both halves.
     expect(answer('货物已交机场,等待23号的航班起飞 Goods have been delivered to the airport, pending departure on the flight on the 23rd.'))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
