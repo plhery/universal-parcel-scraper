@@ -28,7 +28,8 @@ export function parcelsAppTicket(html: string): string | undefined {
 // User-Agent that names no browser or an outdated Chrome, with a bare NO_DATA. The
 // checksum below binds the profile to each number. The ticket (pt) comes from the
 // tracking page; the detected-carrier field the page adds is not required. The API
-// refuses a request without the page's sensor (s2) with a bare NO_DATA as well.
+// refuses a request without the page's sensor (s2) with a bare NO_DATA as well, and
+// one without the fetch metadata Chrome adds to the page's own request.
 const CHROME_142_RELEASE = Date.UTC(2025, 9, 28);
 const CHROME_RELEASE_CYCLE_MS = 28 * 86_400_000;
 
@@ -59,6 +60,14 @@ export function parcelsAppClientHints(now = Date.now()): Record<string, string> 
   brands[chrome] = `"Google Chrome";v="${major}"`;
   return { 'Sec-CH-UA': brands.join(', '), 'Sec-CH-UA-Mobile': '?0', 'Sec-CH-UA-Platform': '"macOS"' };
 }
+
+/** The fetch metadata Chrome sends when the address bar opens the tracking page. */
+const PAGE_FETCH_METADATA = {
+  'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-User': '?1', 'Sec-Fetch-Dest': 'document', 'Upgrade-Insecure-Requests': '1',
+};
+
+/** The fetch metadata Chrome adds to the page's own request to the API. A request without it gets a bare NO_DATA. */
+export const PARCELSAPP_API_FETCH_METADATA = { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' };
 
 const TELEMETRY = '1470x832,1470x832,1470x709,no,MacIntel,Gecko,Mozilla,Netscape,Google Inc.,true,true,'
   + 'Google Inc. (Apple),ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version),true,true,'
@@ -180,7 +189,7 @@ export class ParcelsAppHttpClient {
   private async ticket(number: string, browser: Record<string, string>, fetcher: typeof fetch | undefined, timeoutMs: number,
     signal?: AbortSignal): Promise<string | undefined> {
     const page = await fetchBounded(parcelsAppPage(number), {
-      signal, headers: { ...browser, 'Accept-Language': 'en-US,en;q=0.9', Accept: 'text/html,application/xhtml+xml' },
+      signal, headers: { ...browser, 'Accept-Language': 'en-US,en;q=0.9', Accept: 'text/html,application/xhtml+xml', ...PAGE_FETCH_METADATA },
     }, { provider: 'ParcelsApp', fetcher, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: 1_000_000 });
     return parcelsAppTicket(decodeText(page.bytes));
   }
@@ -193,7 +202,7 @@ export class ParcelsAppHttpClient {
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
         Origin: 'https://parcelsapp.com', Referer: parcelsAppPage(number),
         ...browser, 'Accept-Language': 'en-US,en;q=0.9', 'X-Requested-With': 'XMLHttpRequest',
-        Accept: 'application/json, text/javascript, */*; q=0.01',
+        Accept: 'application/json, text/javascript, */*; q=0.01', ...PARCELSAPP_API_FETCH_METADATA,
       },
       body: parcelsAppRequest(number, postcode, ticket),
     }, { provider: 'ParcelsApp', fetcher: this.fetcher, timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), maxBytes: 2_000_000 });

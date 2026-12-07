@@ -99,7 +99,12 @@ describe('ParcelsApp public request protocol', () => {
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('User-Agent')).toBe(parcelsAppUserAgent());
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('Sec-CH-UA')).toBe(parcelsAppClientHints()['Sec-CH-UA']);
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).has('cookie')).toBe(false);
+    // Chrome's fetch metadata: a navigation for the page, the page's own request for the API.
+    expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('Sec-Fetch-Mode')).toBe('navigate');
+    expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('Sec-Fetch-Dest')).toBe('document');
     const headers = new Headers(fetcher.mock.calls[1]![1]!.headers);
+    expect(Object.fromEntries(['Sec-Fetch-Site', 'Sec-Fetch-Mode', 'Sec-Fetch-Dest'].map((name) => [name, headers.get(name)])))
+      .toEqual({ 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' });
     expect(headers.get('Content-Type')).toContain('application/x-www-form-urlencoded');
     expect(headers.get('User-Agent')).toMatch(/^Mozilla\/5\.0 \(Macintosh;.* Chrome\/\d/);
     expect(headers.get('User-Agent')).toBe(parcelsAppUserAgent());
