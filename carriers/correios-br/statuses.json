@@ -25,6 +25,7 @@
     { "code": "BDR/70", "wording": "Objeto entregue ao destinatário", "language": "pt", "stage": "delivered", "confirmedBy": "live", "note": "The delivery, recorded by another unit; seen at the same minute as a withdrawn attempt (BDI/39, then EST/11)." },
     { "code": "BDE/10", "wording": "Objeto não entregue - cliente mudou-se", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live" },
     { "code": "BDE/20", "wording": "Objeto não entregue - carteiro não atendido", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live" },
+    { "code": "BDR/20", "wording": "Objeto não entregue - carteiro não atendido", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The same missed delivery as BDE/20, recorded by another unit." },
     { "code": "BDE/02", "wording": "Objeto não entregue - carteiro não atendido", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The postman found nobody to take the item." },
     { "code": "BDE/25", "wording": "Objeto não entregue - carteiro não atendido", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The same wording as BDE/02, recorded by another unit." },
     { "code": "PAR/19", "wording": "Fiscalização aduaneira finalizada no país de destino", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "Customs in Brazil finished its inspection; the item goes on to delivery." },

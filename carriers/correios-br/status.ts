@@ -10,6 +10,7 @@ const codes: Record<string, ClassifiedStatus> = {
   'BDR/70': { status: 'delivered', stage: 'delivered' },
   'BDE/10': { status: 'exception', stage: 'failed_attempt' },
   'BDE/20': { status: 'exception', stage: 'failed_attempt' },
+  'BDR/20': { status: 'exception', stage: 'failed_attempt' },
   // The postman found nobody to take the item on the delivery run ("carteiro não atendido").
   'BDE/02': { status: 'exception', stage: 'failed_attempt' },
   'BDE/25': { status: 'exception', stage: 'failed_attempt' },
