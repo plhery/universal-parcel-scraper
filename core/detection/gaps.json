@@ -339,6 +339,12 @@
     "reason": "Ten digits are shared by several carriers and nothing in the number points to APC Postal Logistics."
   },
   {
+    "carrier": "aramex",
+    "pattern": "^\\d{10}$",
+    "kind": "by_design",
+    "reason": "Aramex's ten-digit waybills end in a mod-7 check digit, so a ten-digit number that fails it is not offered for Aramex; one a review attributes to Aramex fails it, and Aramex's tracker does not find it."
+  },
+  {
     "carrier": "apc-postal-logistics",
     "pattern": "^PF\\d{13}$",
     "kind": "open",
@@ -355,12 +361,6 @@
     "pattern": "^HF[0-9A-F]{8}$",
     "kind": "open",
     "reason": "Only AQX's own tracking page shows its HF- references, as examples; AQX documents no format."
-  },
-  {
-    "carrier": "aramex",
-    "pattern": "^\\d{10}$",
-    "kind": "by_design",
-    "reason": "Ten digits are shared by several carriers and nothing in the number points to Aramex."
   },
   {
     "carrier": "aramex-au",

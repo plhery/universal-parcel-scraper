@@ -388,6 +388,8 @@ describe('evidence-backed tracking formats', () => {
       carrier: 'unknown', confidence: 'low', candidates: ['gls-de', 'gls-ch', 'gls-fr', 'gls-nl', 'loggi'],
     });
     expect(recognitionAskedCarriers('ABCDEFGH', { countryHint: 'DE' })[0]).toBe('gls-de');
-    expect(detectCarrierMatch('9680123456').candidates).not.toContain('aramex');
+    // Ten digits passing the modulo-7 check suggest Aramex among the carriers sharing it, never select it.
+    expect(detectCarrierMatch('9680123456')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(detectCarrierMatch('9680123457').candidates).not.toContain('aramex');
   });
 });

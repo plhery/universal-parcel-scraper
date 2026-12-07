@@ -1706,9 +1706,10 @@
       "geniki-taxydromiki",
       "box-now",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "aramex"
     ],
-    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills."
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's."
   },
   {
     "shape": "Ten digits from 30, 33 or 34 that pass the modulo-7 check",
@@ -1725,9 +1726,10 @@
       "box-now",
       "dhl-freight",
       "dpd-ie",
-      "gls-hu"
+      "gls-hu",
+      "aramex"
     ],
-    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. GLS Hungary numbers its national parcels from 30, 33 and 34, and is asked only once the others have missed the number."
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. GLS Hungary numbers its national parcels from 30, 33 and 34, and is asked only once the others have missed the number. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's."
   },
   {
     "shape": "Ten plain digits starting 0 that pass the modulo-7 check",
@@ -1742,9 +1744,10 @@
       "geniki-taxydromiki",
       "box-now",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "aramex"
     ],
-    "reason": "ACS Courier and Geniki Taxydromiki numbers are ten plain digits that pass the same check as DHL Express waybills. Packeta prints no leading zero. The number stays a low-confidence suggestion."
+    "reason": "ACS Courier and Geniki Taxydromiki numbers are ten plain digits that pass the same check as DHL Express waybills. Packeta prints no leading zero. The number stays a low-confidence suggestion. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's."
   },
   {
     "shape": "Ten digits starting 0 that pass the DHL Express waybill check",
@@ -1757,9 +1760,10 @@
       "dhl-ecommerce-es",
       "box-now",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "aramex"
     ],
-    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. Packeta's packet ID never starts with 0."
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. Packeta's packet ID never starts with 0. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's."
   },
   {
     "shape": "9{11} starting 2 to 9 that passes the mod 7 and Luhn checks, failing DHL eCommerce Poland's check",
@@ -8345,9 +8349,10 @@
       "box-now",
       "cargus",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "aramex"
     ],
-    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing modulo-7 check prioritizes DHL Express, ACS Courier and Geniki Taxydromiki but does not establish any of them; direct tracking must confirm the carrier."
+    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing modulo-7 check prioritizes DHL Express, ACS Courier and Geniki Taxydromiki but does not establish any of them; direct tracking must confirm the carrier. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's."
   },
   {
     "shape": "Ten digits starting 1, with separators Packeta does not print, that fail the DHL Express waybill check",
@@ -8378,9 +8383,10 @@
       "box-now",
       "cargus",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "aramex"
     ],
-    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing waybill check prioritizes DHL Express but does not establish it; direct tracking must confirm the carrier."
+    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing waybill check prioritizes DHL Express but does not establish it; direct tracking must confirm the carrier. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's."
   },
   {
     "shape": "Nine digits starting 85 or 86",
@@ -9063,9 +9069,10 @@
       "relais-colis",
       "box-now",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "aramex"
     ],
-    "reason": "orian numbers of this shape fall in each of these carriers' rules; recognition asks them in turn."
+    "reason": "orian numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's."
   },
   {
     "shape": "QR and eight digits",

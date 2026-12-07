@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { AramexTracker } from './adapter.js';
 import { aramexDetailUrl, parseAramex } from './parser.js';
@@ -150,6 +151,18 @@ describe('Aramex direct tracking', () => {
         request: { url: expect.stringMatching(/^https:\/\/www\.aramex\.com\/track\/details\?q=[^&[]+$/) },
       });
       expect(fetcher).toHaveBeenCalledTimes(2);
+    }
+  });
+});
+
+describe('Aramex numbers', () => {
+  it('suggests Aramex for ten digits only when the first nine, divided by seven, leave the last', () => {
+    // 999999999 leaves 5 after division by seven.
+    expect(detectCarrierMatch('9999999995')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(detectCarrierMatch('9999999995').candidates).toContain('aramex');
+    expect(detectCarrierMatch('9999999995').candidates[0]).toBe('dhl-express');
+    for (const other of ['9999999994', '999999995', '99999999995']) {
+      expect(detectCarrierMatch(other).candidates, other).not.toContain('aramex');
     }
   });
 });

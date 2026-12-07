@@ -1,8 +1,9 @@
 # Aramex
 
 Reads domestic and international shipment histories from the official tracking portal.
-Detection offers an 11-digit number only when the first ten digits, divided by seven,
-leave the last digit. Blue Dart waybills pass the same check, so the shape stays shared.
+Detection offers a number of 10 or 11 digits only when the digits before the last, divided by
+seven, leave the last digit. DHL Express and Blue Dart waybills pass the same check, so the shape
+stays shared.
 
 ## How it works
 
