@@ -99,6 +99,17 @@ describe('shared provider result', () => {
     }
   });
 
+  it("reads An Post's drop-off point, a courier sent to the sender and a hub's receipt as providers relay them whole, and leaves a near miss of each unread", () => {
+    for (const [wording, stage] of [
+      ['Received at drop-off point', 'accepted'], ['received at drop-off point.', 'accepted'],
+      ['A car was sent for pickup', 'registered'], ['A car was sent for pickup.', 'registered'],
+      ['Received at HUB', 'in_transit'], ['Received at hub.', 'in_transit'],
+    ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
+    for (const wording of ['Received at drop-off', 'A car was sent', 'Received at HUB of origin']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });
+    }
+  });
+
   it('reads the destination post taking the item over as a hand-over on the way, not the acceptance', () => {
     // Australia Post's INT-2185, as Ship24 relays it without its code, days after the item left Australia.
     expect(classifyEvent('Item handed over to the local postal authority')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });

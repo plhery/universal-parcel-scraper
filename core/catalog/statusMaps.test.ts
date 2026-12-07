@@ -2163,7 +2163,7 @@ describe("universal providers' answers", () => {
       'Concertación entrega flexible', 'Waiting for carrier to collect the order from the warehouse', 'Depositado en punto MRW de origen',
       'Order Closed', 'Center', 'Dispatch task assigned', 'Received at origin warehouse pending', 'Confirmation of preparation', 'Expecting your parcel back', 'Parcel received by relay point',
       'Item posted at the counter', 'Item in transfer', 'Item received by the Brazilian Post at the counter', "Need to inform recipient's address",
-      'Ready for delivery', 'Shipment received from retailer', 'Received at hub', 'Shipment despatched to transshipment hub of Example',
+      'Ready for delivery', 'Shipment received from retailer', 'Received at hub: in', 'Shipment despatched to transshipment hub of Example',
       'Delivery has been made at the destination port of Example', '目的港已提货待清关', 'Received by our network partner in Example', 'Checked in at origin hub of Example', 'Parcel shipped to Example', 'The shipment was left at a drop-off location for the courier', 'Order information has been sent',
       'Received. Your order has been received by the store', 'Package finished at the store',
       'Package is ready for shipping from the warehouse to the store', 'Package shipped from the warehouse to Example',

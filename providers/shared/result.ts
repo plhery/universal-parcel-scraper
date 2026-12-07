@@ -433,6 +433,12 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/^(?:site scan|hub storage|registered by last mile carrier)\.?$/i.test(description)) return 'in_transit';
   // A parcel shop or locker holding the parcel for the recipient, as Pactic's 30 and WanbExpress's partner read it.
   if (/^placed in parcelshop\/parcel locker\.?$/i.test(description)) return 'ready_for_pickup';
+  // An Post's sender handing the parcel in at a drop-off point, as ParcelsApp relays it: the acceptance.
+  if (/^received at drop-off point\.?$/i.test(description)) return 'accepted';
+  // A courier sent to collect the parcel from the sender, as Ship24 relays it: the parcel is not with the carrier yet.
+  if (/^a car was sent for pickup\.?$/i.test(description)) return 'registered';
+  // A hub's receipt of the parcel, relayed whole: on the way.
+  if (/^received at hub\.?$/i.test(description)) return 'in_transit';
   if (!includeBroadMovement) return undefined;
   const providerStage = providerWordingStage(description);
   if (providerStage) return providerStage;
