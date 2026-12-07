@@ -54,6 +54,14 @@ describe('AAIEX', () => {
     await expect(adapter(environment(other)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'schema' });
   });
 
+  it('reads the same record answered in UTF-8, as some GInfo servers that serve GB pages answer', async () => {
+    const utf8 = Buffer.from(new TextDecoder('gb18030').decode(bytes('found.txt')), 'utf8');
+    const track = (body: BodyInit) => adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body)))).track({ number: NUMBER });
+    const unicode = await track(utf8);
+    expect(unicode).toEqual(await track(bytes('found.txt')));
+    expect(unicode.events!.at(-1)).toMatchObject({ location: '湖州', description: '快件已揽收' });
+  });
+
   it('reads anything else as a failure, never as not found', async () => {
     const lookup = (body: BodyInit, init?: ResponseInit) => adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body, init))))
       .track({ number: UNKNOWN });

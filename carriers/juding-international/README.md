@@ -16,26 +16,26 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 
 ## Notes
 
-- No Juding International parcel has been seen. The server answers an unknown number with the platform's own
-  reply, and a found record is read in the layout the platform's other servers give. Its own
-  wordings have not been seen, so the status map holds none: the shared wording rules stage the
-  rows they read, and the rest keep no stage.
-- The server's pages are GB2312, so its replies are read as GB.
+- Its pages are GB2312, but the tracking server answers in UTF-8. The shared client reads a reply as
+  UTF-8 whenever its bytes are, so a tenant whose server answers in GB keeps its own encoding.
+- The rows up to the transfer centre are the line's own; the rest are T-CAT's scans with its office,
+  in Traditional Chinese. The page shows `STATE` 3 as delivered, which the record follows.
 - Rows keep their wall clocks with no instant, as the record names no zone.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
   instead of probing it.
 
 ## Limitations
 
-- No number shape is known, so any waybill of eight to thirty letters and digits with a digit is
-  asked, and no delivery carrier is named.
+- A single public waybill establishes no shape, so any waybill of eight to thirty letters and digits
+  with a digit is asked. T-CAT's number in the record is not named as the delivery carrier's, since detection does
+  not offer T-CAT for it.
 - No delivery estimate.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and the corpus holds no sample.
-Detection never offers the carrier: parcels reach it by an explicit carrier or a universal
-provider's carrier name.
+The corpus holds the waybill Kuaidi100's carrier list gives as Juding's sample, whose reply is the
+parser fixture. A single waybill establishes no shape, so there is no rule: detection never offers the carrier,
+and parcels reach it by an explicit carrier or a universal provider's carrier name.
 
 ## Links
 

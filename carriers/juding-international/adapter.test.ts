@@ -7,8 +7,11 @@ import { adapter, JUDING_INTERNATIONAL, JUDING_INTERNATIONAL_API, JUDING_INTERNA
 
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'JUDING99000025';
+// The waybill Kuaidi100's carrier list gives as Juding's sample; found.txt is the tracker's reply for it.
+const NUMBER = 'D3920200507094921617';
 const notFound = () => readFileSync(new URL('./fixtures/not-found.txt', import.meta.url), 'utf8');
-const response = (body: string, init: ResponseInit = {}) => new Response(body, { status: 200, headers: { 'content-type': 'text/html' }, ...init });
+const found = () => readFileSync(new URL('./fixtures/found.txt', import.meta.url));
+const response = (body: BodyInit, init: ResponseInit = {}) => new Response(body, { status: 200, headers: { 'content-type': 'text/html' }, ...init });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Juding International', () => {
@@ -41,8 +44,26 @@ describe('Juding International', () => {
     await expect(lookup(notFound(), { status: 302, headers: { location: '/' } })).rejects.toMatchObject({ kind: 'transport' });
   });
 
-  it('decodes the server’s GB replies, holds no wording of its own and sends nothing for a number it cannot be asked for', async () => {
-    expect(JUDING_INTERNATIONAL.encoding).toBe('gb18030');
+  it('reads the server’s UTF-8 record newest first on its wall clocks, delivered as its page shows STATE 3', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(found()));
+    const result = await adapter(environment(fetcher)).track({ number: NUMBER });
+    expect(result.events!.map(({ local_time: local, location, description, stage }) => [local, location, description, stage])).toEqual([
+      ['2020-05-12T17:01', '樹林營業所', '順利送達', 'delivered'],
+      ['2020-05-12T06:00', '樹林營業所', '配送中', 'out_for_delivery'],
+      ['2020-05-11T09:59', '北二特販三所', '已集貨', 'in_transit'],
+      ['2020-05-07T16:07', undefined, '快件離開轉運中心發往目的地', 'in_transit'],
+      ['2020-05-07T16:07', undefined, '快件已打包', 'accepted'],
+      ['2020-05-07T11:32', undefined, '订单信息已收入', 'registered'],
+    ]);
+    expect(result.events!.every((event) => !event.time)).toBe(true);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '順利送達',
+      last_update_local: '2020-05-12T17:01', weight_kg: 0.22 });
+    // T-CAT delivers it, but detection does not offer T-CAT for its number, so no delivery carrier is named.
+    expect(result.delivery_carrier).toBeUndefined();
+  });
+
+  it('holds no encoding of its own and sends nothing for a number it cannot be asked for', async () => {
+    expect(JUDING_INTERNATIONAL.encoding).toBeUndefined();
     expect(JUDING_INTERNATIONAL.statusMap.gaps).toEqual([]);
     expect(normalizeJudingInternationalNumber('judi-NG99000025')).toBe(UNKNOWN);
     const fetcher = vi.fn<typeof fetch>();

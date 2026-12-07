@@ -1,4 +1,11 @@
 {
   "carrier": "juding-international",
-  "entries": []
+  "entries": [
+    {"wording": "订单信息已收入", "stage": "registered", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "Order information received: the waybill's first row, before the forwarder holds the parcel."},
+    {"wording": "快件已打包", "stage": "accepted", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel packed at the forwarder's warehouse, its first custody."},
+    {"wording": "快件離開轉運中心發往目的地", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel leaving the transfer centre for its destination."},
+    {"wording": "已集貨", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "T-CAT's collection scan, relayed with its office: the Taiwanese carrier takes the parcel over from the line, a step on the way."},
+    {"wording": "配送中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "T-CAT's delivery round, relayed with its office."},
+    {"wording": "順利送達", "stage": "delivered", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "T-CAT's delivery to the recipient, relayed with its office; the page then shows the waybill as 送达！"}
+  ]
 }

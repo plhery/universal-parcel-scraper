@@ -84,7 +84,7 @@ export interface GinfoTenant {
    * time: the record then reads as delivered whatever its rows say.
    */
   readonly deliveredState?: true;
-  /** The encoding the tenant's server answers in, for one that does not answer in UTF-8. */
+  /** The encoding the tenant's server answers in, for one whose replies are not UTF-8. */
   readonly encoding?: string;
 }
 
@@ -272,6 +272,16 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
   };
 }
 
+/** A reply as text: UTF-8 when its bytes are, else the tenant's encoding. */
+export function ginfoText(bytes: Uint8Array, encoding?: string): string {
+  if (!encoding) return decodeText(bytes);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return decodeText(bytes, encoding);
+  }
+}
+
 export class GinfoTracker {
   constructor(private readonly tenant: GinfoTenant,
     private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
@@ -288,8 +298,8 @@ export class GinfoTracker {
         timeoutMs: Math.max(1, Math.floor(timeoutMs)), redirect: 'manual', allowHttpStatuses: [...GINFO_REDIRECTS, 400, 404, 410] });
       // An unknown number is HTTP 200 too; anything else is a moved route.
       if (response.status !== 200) throw new TransportError(tenant.provider, `${tenant.provider} tracking lookup is unavailable`, { status: response.status });
-      // The servers answer in UTF-8, unless the tenant names another encoding.
-      return parseGinfo(tenant, decodeText(bytes, tenant.encoding), number);
+      // The servers answer in UTF-8, or in the encoding the tenant names; some that serve GB pages answer in UTF-8.
+      return parseGinfo(tenant, ginfoText(bytes, tenant.encoding), number);
     };
     // A request that fails to reach the server, or hangs, gets one more try: the
     // first gets half of the budget, so the retry fits in the rest.
