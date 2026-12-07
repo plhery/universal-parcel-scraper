@@ -135,6 +135,19 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment was loaded into the delivery vehicle and is expected to be delivered today.": ["out_for_delivery_today","en"],
     },
   },
+  "huaya-express": {
+    wordings: {
+      "到达收货点": ["received_by_carrier","zh"],
+      "国内清关完成": ["export_customs_cleared","zh"],
+      "已交仓": ["handed_to_local_carrier","zh"],
+      "已入库,到达收货点": ["received_by_carrier","zh"],
+      "已出库,货物离开操作中心": ["departed_facility","zh"],
+      "清关完成": ["import_customs_cleared","zh"],
+      "航班落地，清关中": ["import_customs_started","zh"],
+      "货物到达机场": ["arrived_origin_airport","zh"],
+      "货物发往机场途中": ["to_next_facility","zh"],
+    },
+  },
   "imile": {
     wordings: {
       "order submitted, pending to receive.": ["shipment_info_received","en"],

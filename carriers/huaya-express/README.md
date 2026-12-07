@@ -26,6 +26,12 @@ browser is needed.
   its wording, which is read without it. The tracker writes the warehouse receipt in Chinese,
   "到达收货点", which the map lists too. The tracker can write an accented letter as "?",
   as in its Swedish Early Bird row, and the map reads either spelling.
+- The tracker's Chinese rows carry a scan template, so readers outside China get them in their
+  language. Two have none: the wait for a flight, which no template describes, and the flight
+  row, whose landing day a template cannot carry.
+- The warehouse entry and exit after the receipt ("已入库,…", "已出库,…") are rows of the
+  platform's custom track product (kind CO_C_CR), written with their own Beijing clock before
+  it comes. They stay planned steps, never scans, even once that clock has passed.
 - On the line into Germany the tracker writes its own steps in Chinese, from the airport to the
   hand-over to DHL's warehouse ("已交仓"), and then copies DHL's English sentences. A flight row
   names the day it is due to land, which the map reads as an ellipsis.

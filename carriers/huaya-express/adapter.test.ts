@@ -115,6 +115,30 @@ describe('Huaya Express tracking adapter', () => {
     expect(policy.matches?.({ ...handed, description: 'Package handed over to airline', location: 'SHENZHEN' }, handed)).toBe(false);
   });
 
+  it('holds back the warehouse rows of its custom track script as planned steps, staged by its map, even once their time has come', () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const row = (date: string, content: string, kind: string) =>
+      ({ ...template, track_date: date, track_createdate: date, track_content: content, track_location: '广州', track_kind: kind });
+    record.trackDetails = [
+      row('2026-11-11 02:57:05', '已出库,货物离开操作中心', 'CO_C_CR'),
+      row('2026-11-11 02:30:05', '已入库,到达收货点', 'CO_C_CR'),
+      row('2026-11-10 19:19:29', '到达收货点', 'ARRIVAL'),
+    ];
+    const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-11-10T20:00:00Z'))!;
+    // The platform's custom track product (CO_C_CR) writes a timeline to a script: forecasts, not scans.
+    expect(result.events!.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      ['到达收货点', 'accepted', 'carrier_map'],
+    ]);
+    expect(result.written_ahead).toEqual(['2026-11-11T02:57:05+08:00', '2026-11-11T02:30:05+08:00']);
+    expect(result.planned_events!.map(({ description, stage }) => [description, stage])).toEqual([
+      ['已入库,到达收货点', 'accepted'],
+      ['已出库,货物离开操作中心', 'in_transit'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'accepted' });
+  });
+
   it('dates the rows it copies from DHL on DHL’s clock and reads the way back after a return as returned', () => {
     const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
     const record = reply[0].data[0];
