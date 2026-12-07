@@ -15,6 +15,7 @@
     {"code": "卡车到达哈萨克斯坦", "wording": "Arrived in Kazakhstan", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-04"},
     {"code": "卡车到达俄罗斯", "wording": "Arrived in Russia", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-04"},
     {"code": "卡车到达白俄", "wording": "Arrived in Belarus", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-04"},
+    {"code": "卡车到达欧盟边境，排队入欧中，预计入欧时间", "wording": "Arrived at EU border, queuing for entry; estimated entry on: …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The truck waiting in line at the EU's border; the date in its wording is an estimate, not the row's time."},
     {"code": "卡车进入欧盟境内", "wording": "Entered the EU.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-04", "note": "The truck crossing into the EU, before import customs."},
     {"code": "卡车到达波兰", "wording": "Arrived in Poland", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-05"},
     {"code": "进入英国境内", "wording": "Entry into the United Kingdom.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "Entering the United Kingdom by road after Poland, before import clearance."},

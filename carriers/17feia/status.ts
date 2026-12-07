@@ -33,6 +33,8 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   ['卡车到达哈萨克斯坦', 'in_transit'],
   ['卡车到达俄罗斯', 'in_transit'],
   ['卡车到达白俄', 'in_transit'],
+  // The truck waiting in line at the EU's border: its wording carries an estimated entry, not the row's time.
+  ['卡车到达欧盟边境，排队入欧中，预计入欧时间', 'in_transit'],
   ['卡车进入欧盟境内', 'in_transit'],
   ['卡车到达波兰', 'in_transit'],
   // Into the United Kingdom on the same road, after Poland and before import clearance; this label names no truck.
