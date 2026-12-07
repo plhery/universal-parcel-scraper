@@ -677,8 +677,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "fedex",
           "dpd-uk",
+          "fedex",
           "dpd",
           "dpd-fr",
           "chronopost",

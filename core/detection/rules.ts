@@ -33,8 +33,11 @@ export function ruleFits(rule: DetectionRule, normalized: string, printed: strin
   return compiledRuleFits(compiledRule(rule), normalized, printed);
 }
 
-/** A pattern that is a bare run of digits: only its check digit points to its carrier. */
-const BARE_DIGITS = /^\^(?:\\d|\[0-9\])\{\d+\}\$$/;
+/**
+ * A pattern that is a bare run of digits, perhaps behind lookaheads that only rule out some
+ * prefixes, as FedEx's fifteen digits rule out 8880: only its check digit points to its carrier.
+ */
+const BARE_DIGITS = /^\^(?:\(\?![^()]*\))*(?:\\d|\[0-9\])\{\d+\}\$$/;
 
 /** The rule takes any run of digits of its length, and only its check digit backs its carrier. */
 export function restsOnCheckDigit(rule: DetectionRule): boolean {

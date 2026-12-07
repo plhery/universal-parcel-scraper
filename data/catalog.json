@@ -3493,6 +3493,11 @@
         "servedCountriesOnly": true
       },
       {
+        "pattern": "^089\\d{12}$",
+        "confidence": "low",
+        "preferred": true
+      },
+      {
         "pattern": "^\\d{15}$",
         "confidence": "low"
       },

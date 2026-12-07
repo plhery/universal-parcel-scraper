@@ -614,6 +614,107 @@
         ]
       },
       "note": "Made-up number in the shape of the EOB customer parcel IDs BRT's parcel search finds. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "089045802611602",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20220719083615/https://vas.brt.it/vas/sped_det_show.hsm?chisono=089045802611602&ksu=0891921&lang=it",
+        "date": "2022-07-19",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "dpd-fr",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A BRT parcel-ID link archived by the Wayback Machine. BRT's page returns the history of the shipment the parcel belongs to."
+    },
+    {
+      "number": "089191804398563",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250110051126/https://vas.brt.it/vas/sped_det_show.hsm?chisono=089191804398563&ksu=0891921&lang=de",
+        "date": "2025-01-10",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "dpd-fr",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A BRT parcel-ID link archived by the Wayback Machine. BRT's page returns the history of the shipment the parcel belongs to."
+    },
+    {
+      "number": "089194100285995",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240306145201/https://vas.brt.it/vas/sped_det_show.hsm?chisono=089194100285995",
+        "date": "2024-03-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "dpd-fr",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A BRT parcel-ID link archived by the Wayback Machine. BRT's page returns the history of the shipment the parcel belongs to."
+    },
+    {
+      "number": "089287802914965",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20241008095707/https://vas.brt.it/vas/sped_det_show.hsm?chisono=089287802914965&ksu=0891921&lang=fr",
+        "date": "2024-10-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "fedex",
+          "dpd-fr",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A BRT parcel-ID link archived by the Wayback Machine. BRT's page returns the history of the shipment the parcel belongs to."
     }
   ]
 }

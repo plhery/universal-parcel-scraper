@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
-import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { BrtTracker, adapter, type BrtOriginLookup, type BrtRelabelLookup } from './adapter.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
@@ -498,6 +499,19 @@ describe('BRT recognition', () => {
   it('still asks BRT about fourteen and fifteen digits from abroad beside the others, which it often delivers for DPD', () => {
     expect(asked('08999999999999', 'DE')).not.toHaveProperty('lastResort');
     expect(asked('089999999999999', 'DE')).not.toHaveProperty('lastResort');
+  });
+
+  it('puts BRT first for its parcel IDs of fifteen digits opening 089, though one in ten passes FedEx\'s check digit', () => {
+    // Synthetic: 089999999999990 and 179999999999992 pass the GS1 check digit FedEx's fifteen digits carry.
+    expect(detectCarrierMatch('089999999999990')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['brt'] });
+    expect(detectCarrierMatch('089999999999990').candidates.slice(0, 2)).toEqual(['brt', 'fedex']);
+    expect(recognitionAskedCarriers('089999999999990', { countryHint: 'CH' })[0]).toBe('brt');
+    expect(detectCarrierMatch('089999999999984')).toMatchObject({ preferred: ['brt'] });
+    expect(detectCarrierMatch('089999999999984').candidates).not.toContain('fedex');
+    // Elsewhere FedEx's check digit still leads, and fifteen digits that fail it leave BRT's in catalog order.
+    expect(detectCarrierMatch('179999999999992')).toMatchObject({ preferred: ['fedex'] });
+    expect(detectCarrierMatch('179999999999992').candidates[0]).toBe('fedex');
+    expect(detectCarrierMatch('179999999999990').preferred).toEqual([]);
   });
 });
 

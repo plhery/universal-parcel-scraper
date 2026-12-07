@@ -12869,6 +12869,75 @@
     ]
   },
   {
+    "input": "089045802611602",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "dpd-fr",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "preferred": [
+      "brt"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
+    "input": "089191804398563",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "dpd-fr",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "preferred": [
+      "brt"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
+    "input": "089194100285995",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "dpd-fr",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "preferred": [
+      "brt"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
+    "input": "089287802914965",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "fedex",
+      "dpd-fr",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "preferred": [
+      "brt"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
     "input": "08978922954",
     "carrier": "unknown",
     "confidence": "low",
@@ -24405,8 +24474,8 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "fedex",
       "dpd-uk",
+      "fedex",
       "dpd",
       "dpd-fr",
       "chronopost",
@@ -24418,7 +24487,6 @@
       "ozon-logistics"
     ],
     "preferred": [
-      "fedex",
       "dpd-uk"
     ],
     "asked": [
@@ -75102,14 +75170,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "fedex",
       "sto",
+      "fedex",
       "brt",
       "yunda",
       "ozon-logistics"
     ],
     "preferred": [
-      "fedex",
       "sto"
     ],
     "asked": [
@@ -75140,14 +75207,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "fedex",
       "sto",
+      "fedex",
       "brt",
       "yunda",
       "ozon-logistics"
     ],
     "preferred": [
-      "fedex",
       "sto"
     ],
     "asked": [

@@ -100,6 +100,12 @@
       "servedCountriesOnly": true
     },
     {
+      "id": "brt-parcel-id-089",
+      "pattern": "^089\\d{12}$",
+      "confidence": "low",
+      "preferred": true
+    },
+    {
       "id": "brt-parcel-id",
       "pattern": "^\\d{15}$",
       "confidence": "low"
