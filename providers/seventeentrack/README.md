@@ -112,7 +112,8 @@ carrier.
   `OutForDelivery_Other` yields to a customs step or release in the wording, such as China
   Post's "Import allowed by destination customs" filed under the round, and to a leg between
   offices, such as Poczta Polska's "In transport" and "Arrival at inward office of exchange" on
-  a parcel's way back, and to a Chinese parcel kept at a station or locker for collection, such
+  a parcel's way back or Qiaojie International Logistics's "Parcel received by Transit Facility."
+  at its US hubs, and to a Chinese parcel kept at a station or locker for collection, such
   as J&T China's "快件已由…快递员…送达菜鸟驿站暂存", which reads as waiting for pickup under
   `Delivered_Other` too. `Delivered_Other` also yields to such a leg and to the delivering office's
   arrival, as HuaHan files its copies of USPS's "Arrived at USPS Facility" and "Arrived at Post

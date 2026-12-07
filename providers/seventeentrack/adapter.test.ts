@@ -146,6 +146,20 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ stage: 'out_for_delivery' });
   });
 
+  it("reads Qiaojie International Logistics's facility scans filed under the delivery round's code in transit", () => {
+    for (const description of ['Parcel received by Transit Facility.', 'Parcel departed from Transit Facility.',
+      'Parcel received by Destination Facility.', 'Parcel departed from Facility.']) {
+      expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
+        .toMatchObject({ description, stage: 'in_transit', stage_source: 'wording:language' });
+    }
+    // Its round and a delivery stay as 17TRACK files them, and so does a scan worded as the round from a facility.
+    for (const [description, code, stage] of [['Parcel is out for delivery', 'OutForDelivery_Other', 'out_for_delivery'],
+      ['Parcel departed from facility for delivery', 'OutForDelivery_Other', 'out_for_delivery'],
+      ['Parcel has been delivered.(Other secured locations)', 'Delivered_Other', 'delivered']] as const) {
+      expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description).toMatchObject({ stage });
+    }
+  });
+
   it("reads a leg after the return began, which 17TRACK files under the return's code, in transit once a scan told the return", () => {
     const scan = (utc: string, description: string) => ({ time_iso: utc.replace('Z', '+00:00'), time_utc: utc,
       time_raw: { date: utc.slice(0, 10), time: utc.slice(11, 19), timezone: '+00:00' }, description, stage: null, sub_status: 'Exception_Returning' });
