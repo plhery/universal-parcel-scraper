@@ -15,7 +15,7 @@ export const adapter: AdapterFactory = (environment) => {
     id: 'dpd-be', recordsSteps: true, steps: ['direct'],
     // The reader's optional postcode unlocks verified scans with their places; without one DPD answers unverified.
     track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context),
-    // The business unit that sent the parcel, or a parcel the guest service holds that no DPD unit claims.
+    // The business unit that sent the parcel; a parcel no DPD unit claims is the group's (`dpd-group`).
     recognize: async (number, context) => ({ known: await tracker.recognizes(number, context) }),
   };
 };

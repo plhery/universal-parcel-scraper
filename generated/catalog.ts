@@ -34086,6 +34086,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "dpd-group": {
+    "displayName": "DPD",
+    "color": "#dc0032",
+    "selectable": false,
+    "timezone": "Europe/Brussels",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dpd-group",
+      "requirements": [
+        {
+          "field": "postcode",
+          "validator": "internationalPostcode",
+          "optional": true,
+          "showsMore": true,
+          "label": "Delivery postcode",
+          "type": "text",
+          "help": "Optional. DPD uses it to unlock verified scans.",
+          "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+          "maxLength": 12,
+          "inputMode": "text",
+          "autoComplete": "postal-code"
+        }
+      ],
+      "recognitionRank": 804
+    },
+    "canaryUrl": "https://www.dpd.com/be/en/receiving/track-trace/",
+    "trackingUrlTemplate": "https://www.dpdgroup.com/be/mydpd/my-parcels/track?lang=en&parcelNumber={trackingNumber}",
+    "trackingSearchUrl": "https://www.dpd.com/be/en/receiving/track-trace/",
+    "helpUrl": "https://www.dpd.com/be/en/contact/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^\\d{14}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "dpd-hk": {
     "displayName": "DPD Hong Kong",
     "color": "#dc0032",
@@ -34130,7 +34167,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "dpd-hu",
-      "recognitionRank": 804
+      "recognitionRank": 145
     },
     "canaryUrl": "https://www.dpd.com/hu/hu/",
     "trackingUrlTemplate": "https://www.dpdgroup.com/hu/mydpd/my-parcels/search?lang=en&parcelNumber={trackingNumber}",
@@ -130981,6 +131018,7 @@ export const CARRIER_IDS = [
   "dpd-cn",
   "dpd-de",
   "dpd-gr",
+  "dpd-group",
   "dpd-hk",
   "dpd-hu",
   "dpd-ie",
@@ -134897,6 +134935,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dpd-cn": ["dpd-cn-1"],
   "dpd-de": ["dpd-de-3","dpd-de-4","dpd-de-1","dpd-de-2"],
   "dpd-gr": [],
+  "dpd-group": ["dpd-group-1"],
   "dpd-hk": [],
   "dpd-hu": ["dpd-hu-1"],
   "dpd-ie": ["dpd-ie-1"],

@@ -6,7 +6,7 @@ import {
 
 describe('brand networks', () => {
   it('lists the catalog networks of a bare or group brand name', () => {
-    expect(new Set(brandCarrierIds('DPD Group'))).toEqual(new Set(['dpd', 'dpd-fr', 'dpd-de', 'dpd-uk', 'dpd-pl', 'dpd-ie', 'dpd-za', 'dpd-be', 'dpd-nl', 'dpd-pt', 'dpd-at', 'dpd-ro', 'dpd-hu', 'dpd-gr', 'dpd-hk', 'dpd-cn', 'dpd-ru', 'dpd-by', 'dpd-ar']));
+    expect(new Set(brandCarrierIds('DPD Group'))).toEqual(new Set(['dpd', 'dpd-fr', 'dpd-de', 'dpd-uk', 'dpd-pl', 'dpd-ie', 'dpd-za', 'dpd-be', 'dpd-nl', 'dpd-pt', 'dpd-at', 'dpd-ro', 'dpd-hu', 'dpd-gr', 'dpd-hk', 'dpd-cn', 'dpd-ru', 'dpd-by', 'dpd-ar', 'dpd-group']));
     expect(brandCarrierIds('gls')).toEqual(expect.arrayContaining(['gls-ch', 'gls-de', 'gls-fr']));
     expect(brandCarrierIds('GOFO')).toEqual(expect.arrayContaining(['gofo', 'gofo-fr', 'gofo-it', 'gofo-nl', 'gofo-es']));
     expect(carrierIdFromName('GOFO')).toBeUndefined();

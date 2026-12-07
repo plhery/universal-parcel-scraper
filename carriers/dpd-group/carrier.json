@@ -1,0 +1,73 @@
+{
+  "id": "dpd-group",
+  "displayName": "DPD",
+  "aliases": [],
+  "region": {
+    "countries": []
+  },
+  "brand": {
+    "color": "#dc0032"
+  },
+  "selectable": false,
+  "timezone": "Europe/Brussels",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "dpd-group",
+    "steps": [
+      "direct"
+    ],
+    "recognition": {
+      "rank": 804
+    },
+    "requirements": [
+      {
+        "field": "postcode",
+        "validator": "internationalPostcode",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "help": "Optional. DPD uses it to unlock verified scans.",
+        "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+        "maxLength": 12,
+        "inputMode": "text",
+        "autoComplete": "postal-code"
+      }
+    ]
+  },
+  "capabilities": [
+    "history",
+    "eta",
+    "delivered_at",
+    "provider_code",
+    "delivery_partner"
+  ],
+  "portal": {
+    "url": "https://www.dpdgroup.com/be/mydpd/my-parcels/track?lang=en&parcelNumber={trackingNumber}",
+    "searchUrl": "https://www.dpd.com/be/en/receiving/track-trace/",
+    "helpUrl": "https://www.dpd.com/be/en/contact/",
+    "canaryUrl": "https://www.dpd.com/be/en/receiving/track-trace/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "eta",
+      "delivered_at",
+      "provider_code",
+      "delivery_partner"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "dpd-group-1",
+      "pattern": "^\\d{14}$",
+      "confidence": "low"
+    }
+  ]
+}

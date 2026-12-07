@@ -71,15 +71,16 @@ export type DPDCountry = 'CH' | 'DE' | 'BE' | 'NL' | 'HU' | 'IT' | 'BR' | 'AR';
  * `sender`, for a unit whose recognition reads where a parcel was sent from, is the business
  * unit DPD names as the shipment's. DPD Belux's GeoData guide sets `034` before every Belgian
  * customer's depot, where GeoRouting puts the business unit. `selector` replaces `DPD-<country>`.
- * `unclaimed` marks the unit whose recognition also knows a parcel no unit claims.
+ * `unclaimed` marks the group's own entry, whose recognition knows only a parcel no unit claims.
  */
-const UNITS: Readonly<Record<DPDCountry, {
+interface DPDUnit {
   carrier: string; name: string; adjective: string; zone: string; sender?: string; selector?: string; unclaimed?: true;
-}>> = {
+}
+const UNITS: Readonly<Record<DPDCountry, DPDUnit>> = {
   CH: { carrier: 'dpd', name: 'DPD Switzerland', adjective: 'Swiss', zone: TIMEZONE },
   DE: { carrier: 'dpd-de', name: 'DPD Germany', adjective: 'German', zone: TIMEZONE },
   // The selector the other units' group lookups use, and one that reads a parcel wherever DPD places it.
-  BE: { carrier: 'dpd-be', name: 'DPD Belgium', adjective: 'Belgian', zone: 'Europe/Brussels', sender: '034', unclaimed: true },
+  BE: { carrier: 'dpd-be', name: 'DPD Belgium', adjective: 'Belgian', zone: 'Europe/Brussels', sender: '034' },
   NL: { carrier: 'dpd-nl', name: 'DPD Netherlands', adjective: 'Dutch', zone: 'Europe/Amsterdam' },
   HU: { carrier: 'dpd-hu', name: 'DPD Hungary', adjective: 'Hungarian', zone: 'Europe/Budapest' },
   // The group's network in Italy is BRT's, whose BRTcodes the guest service reads.
@@ -89,6 +90,12 @@ const UNITS: Readonly<Record<DPDCountry, {
   // The guest service reads DPD Argentina's unit apart: it does not find European parcels under it.
   AR: { carrier: 'dpd-ar', name: 'DPD Argentina', adjective: 'Argentine', zone: 'America/Argentina/Buenos_Aires' },
 };
+/**
+ * The group's own name for a parcel the guest service holds that no unit claims, read under
+ * Belgium's selector, which reads a parcel wherever DPD places it. A clock DPD names no zone for
+ * is read in Belgian time, as under that selector.
+ */
+const GROUP: DPDUnit = { carrier: 'dpd-group', name: 'DPD', adjective: 'DPD', zone: 'Europe/Brussels', unclaimed: true };
 /** Units read through the guest API alone, with no page or app tier after it. */
 const GUEST_ONLY: ReadonlySet<DPDCountry> = new Set(['BE', 'NL', 'HU', 'IT', 'BR', 'AR']);
 /** The business unit code Geopost's replies give Jadlog's parcels. */
@@ -107,7 +114,7 @@ export const DPD_DELIVERY_UNITS: Readonly<Record<string, string>> = {
 /**
  * Countries where a DPD unit, or the group's network there, answers recognition for a parcel DPD
  * places in it: the guest units', the delivery units', South Africa's and China's. Belgium's is
- * left out, as its unit claims a parcel DPD places there that no other unit claims.
+ * left out: its unit claims only what it sent, so a parcel from abroad DPD places there is the group's.
  */
 const ANSWERING_COUNTRIES: ReadonlySet<string> = new Set([...Object.keys(UNITS), ...Object.keys(DPD_DELIVERY_UNITS), 'ZA', 'CN']
   .filter((country) => country !== 'BE'));
@@ -823,6 +830,11 @@ async function whileLive<T>(shared: Promise<T>, signal: AbortSignal): Promise<T>
 export interface DPDTrackerOptions {
   /** Guest service country; the existing Swiss adapter remains the default. */
   country?: DPDCountry;
+  /**
+   * Files lookups under the DPD group's own name, read under Belgium's selector, and recognizes
+   * only a parcel no unit claims. It takes the place of `country`.
+   */
+  group?: boolean;
   timeoutMs?: number;
   /** Whole-lookup budget; defaults to both tiers plus the solver's own allowance. */
   budgetMs?: number;
@@ -865,6 +877,7 @@ export interface DPDAppTier {
 
 export class DPDTracker {
   readonly country: DPDCountry;
+  private readonly unit: DPDUnit;
   readonly timeoutMs: number;
   readonly budgetMs: number;
   private readonly fetcher?: typeof fetch;
@@ -885,7 +898,8 @@ export class DPDTracker {
   #tokenFailure: { error: unknown; until: number } | null = null;
 
   constructor(options: DPDTrackerOptions = {}) {
-    this.country = options.country ?? 'CH';
+    this.country = options.group ? 'BE' : options.country ?? 'CH';
+    this.unit = options.group ? GROUP : UNITS[this.country];
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.budgetMs = options.budgetMs ?? this.timeoutMs * 2 + SOLVER_ALLOWANCE_MS;
     this.fetcher = options.fetcher;
@@ -903,7 +917,7 @@ export class DPDTracker {
     const trackingNumber = dpdParcelNumber(raw) ?? dpdShipmentParcel(raw);
     if (!trackingNumber) {
       // Named after the unit, as Jadlog and BRT print their own names on the parcels the group carries.
-      const { name } = UNITS[this.country];
+      const { name } = this.unit;
       throw new InvalidInputError('DPD', `${name.startsWith('DPD') ? 'DPD' : name} tracking numbers must contain 14 digits, with or without their check character`);
     }
     // DPD checks the postcode against the recipient's, and the service this
@@ -917,7 +931,7 @@ export class DPDTracker {
         : 'DPD postcode must be 3 to 12 letters and digits with a digit, in groups joined by a space or hyphen');
     }
     // One signal and one clock for both tiers and the guest login they share with `recognizes`.
-    const { carrier } = UNITS[this.country];
+    const { carrier } = this.unit;
     const lookup = lookupBudget(context, this.budgetMs, carrier);
     const pageRecovers = (error: unknown): boolean => {
       const kind = carrierErrorKind(error);
@@ -1029,7 +1043,7 @@ export class DPDTracker {
    * page, app or step abroad, and no link, which the caller's tracker sets.
    */
   async guest(number: string, context: TrackingContext = {}): Promise<CarrierResult> {
-    const lookup = lookupBudget(context, this.budgetMs, UNITS[this.country].carrier);
+    const lookup = lookupBudget(context, this.budgetMs, this.unit.carrier);
     try {
       return await this.apiFetch(number, '', lookup);
     } catch (error) {
@@ -1042,8 +1056,8 @@ export class DPDTracker {
    * a 14-digit number, or for Belgium that its business unit sent the parcel.
    * The group-wide identity match alone must not promote another country's
    * parcel to this carrier id. Missing evidence is inconclusive.
-   * The `unclaimed` unit also knows a parcel no unit claims, so the group's answer
-   * does not leave it with none (`unclaimed()`).
+   * The group's own entry knows only a parcel no unit claims (`unclaimed()`), so the
+   * group's answer does not leave it with none.
    * Guest API only, never the page tier. A positive not-found (a details 404,
    * or a 400 typed `PARCEL_NOT_FOUND`) is false; any other failure, another
    * 400 included, stays a failure.
@@ -1051,18 +1065,18 @@ export class DPDTracker {
   async recognizes(raw: string, context: TrackingContext = {}): Promise<boolean> {
     const trackingNumber = dpdParcelNumber(raw);
     if (!trackingNumber) return false;
-    const unit = UNITS[this.country];
+    const { unit } = this;
     const lookup = lookupBudget(context, this.budgetMs, unit.carrier);
     try {
       const payload = await this.detailsWithFreshToken(trackingNumber, undefined, lookup);
       if (clean(payload.parcelNumber ?? payload.shipmentId) !== trackingNumber) return false;
-      if (unit.sender) {
+      if (unit.sender || unit.unclaimed) {
         // A parcel sent from elsewhere is placed in Belgium on its way to a Belgian recipient:
         // Belgium is no evidence of who sent it.
         const sender = known(payload.shipmentBUCode);
         const named = /^\d{3}$/.test(sender) && sender !== '000';
         if (!named) throw new IndeterminateError(unit.name, 'DPD named no business unit for the parcel');
-        if (sender !== unit.sender && !(unit.unclaimed && unclaimed(payload, sender))) return false;
+        if (unit.unclaimed ? !unclaimed(payload, sender) : sender !== unit.sender) return false;
       } else {
         const current = isRecord(payload.status) ? payload.status : {};
         const country = known(current.countryCode).toUpperCase();
@@ -1126,7 +1140,7 @@ export class DPDTracker {
   async originalCodeParcel(raw: string, context: TrackingContext = {}): Promise<string | null> {
     const code = dpdParcelNumber(raw);
     if (!code) return null;
-    const lookup = lookupBudget(context, this.budgetMs, UNITS[this.country].carrier);
+    const lookup = lookupBudget(context, this.budgetMs, this.unit.carrier);
     try {
       return dpdOriginalCodeParcel(await this.detailsWithFreshToken(code, undefined, lookup), code, this.country);
     } catch (error) {
@@ -1161,7 +1175,7 @@ export class DPDTracker {
       payload = await this.detailsWithFreshToken(trackingNumber, undefined, lookup);
       postcodeVerified = false;
     }
-    const result = parseDPDTrackingApi(payload, trackingNumber, postcodeVerified, UNITS[this.country].zone);
+    const result = parseDPDTrackingApi(payload, trackingNumber, postcodeVerified, this.unit.zone);
     const shopId = this.shops && result.current_stage === 'ready_for_pickup' ? pickupShopId(payload) : '';
     if (shopId) {
       // The reply names the shop, if at all, without its address: the shop's own
@@ -1240,7 +1254,7 @@ export class DPDTracker {
   ): Promise<JsonObject> {
     const url = new URL(`${DETAILS_BASE}/${encodeURIComponent(trackingNumber)}`);
     url.searchParams.set('parcelType', 'INCOMING');
-    url.searchParams.set('businessUnit', UNITS[this.country].selector ?? `DPD-${this.country}`);
+    url.searchParams.set('businessUnit', this.unit.selector ?? `DPD-${this.country}`);
     url.searchParams.set('lang', 'en');
     url.searchParams.set('continueWithoutVerification', postcode ? 'false' : 'true');
     if (postcode) url.searchParams.set('dataForVerification', postcode);

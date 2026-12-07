@@ -756,8 +756,8 @@ describe('the detection engine', () => {
     // DPD Switzerland, 10xx DPD France. Other 14-digit carriers stay candidates.
     expect(detectCarrierMatch('06080000000002')).toMatchObject({
       carrier: 'unknown', confidence: 'low', preferred: ['dpd'],
-      candidates: ['dpd', 'dpd-fr', 'chronopost', 'ciblex', 'seur', 'brt', 'dhl-ecommerce-uk', 'dpd-at', 'dpd-be', 'dpd-de', 'dpd-hu', 'dpd-nl', 'dpd-pl',
-        'dpd-pt', 'dpd-uk', 'gls-nl', 'jadlog'],
+      candidates: ['dpd', 'dpd-fr', 'chronopost', 'ciblex', 'seur', 'brt', 'dhl-ecommerce-uk', 'dpd-at', 'dpd-be', 'dpd-de', 'dpd-group', 'dpd-hu', 'dpd-nl',
+        'dpd-pl', 'dpd-pt', 'dpd-uk', 'gls-nl', 'jadlog'],
     });
     // DPD Switzerland's forms ask for numbers starting with 060.
     for (const number of ['06000000000003', '06030000000002', '06190000000001']) {

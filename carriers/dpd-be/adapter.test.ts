@@ -212,44 +212,12 @@ describe('DPD Belgium recognition', () => {
     expect(new URL(String(fetcher.mock.calls[3]![0])).searchParams.get('businessUnit')).toBe('DPD-BE');
   });
 
-  it.each(['001', '010', '036'])('knows a parcel business unit %s sent that DPD places in Belgium, which no other unit claims', async (unit) => {
-    const fetcher = guest(sent(unit));
-    await expect(recognize(fetcher)).resolves.toEqual({ known: true });
-    // The same single details request as any recognition: the login chain, then one reply.
-    expect(fetcher).toHaveBeenCalledTimes(4);
-  });
-
-  it.each([['SK', '016'], ['RO', '001'], ['SE', '010'], ['LT', '032'], ['LU', '001']])(
-    'knows a parcel DPD places in %s, where no unit answers for it, from business unit %s',
+  it.each([['BE', '001'], ['BE', '036'], ['SK', '016'], ['RO', '001'], ['DE', '016']])(
+    'leaves a parcel DPD places in %s that business unit %s sent, which the group or its own unit claims',
     async (countryCode, unit) => {
-      await expect(recognize(guest(sent(unit, countryCode)))).resolves.toEqual({ known: true });
-      const reply = fixture('delivered.json');
-      reply.status = { ...reply.status, description: 'IN_TRANSIT', countryCode };
-      reply.parcelHistory = reply.parcelHistory.filter((row) => ['PARCEL_HANDED', 'IN_TRANSIT'].includes(String(row.description)));
-      await expect(recognize(guest(Response.json({ ...reply, shipmentBUCode: unit })))).resolves.toEqual({ known: true });
+      await expect(recognize(guest(sent(unit, countryCode)))).resolves.toEqual({ known: false });
     },
   );
-
-  it.each(['CH', 'DE', 'NL', 'HU', 'IT', 'BR', 'AR', 'AT', 'GB', 'IE', 'PL', 'PT', 'FR', 'ES', 'ZA', 'CN'])(
-    'leaves a parcel another unit sent that DPD places in %s to the unit that answers there',
-    async (countryCode) => {
-      await expect(recognize(guest(sent('016', countryCode)))).resolves.toEqual({ known: false });
-    },
-  );
-
-  it("leaves a parcel DPD France sent to DPD France's claim wherever DPD places it", async () => {
-    await expect(recognize(guest(sent('038', 'SK')))).resolves.toEqual({ known: false });
-    await expect(recognize(guest(sent('038')))).resolves.toEqual({ known: false });
-  });
-
-  it('does not take a parcel no unit claims without a country or without activity', async () => {
-    const placedNowhere = { ...fixture('delivered.json'), shipmentBUCode: '016' };
-    placedNowhere.status = { ...placedNowhere.status, countryCode: null };
-    await expect(recognize(guest(Response.json(placedNowhere)))).resolves.toEqual({ known: false });
-    const reply = { ...fixture('delivered.json'), shipmentBUCode: '016', parcelHistory: [] };
-    reply.status = { ...reply.status, countryCode: 'SK' };
-    await expect(recognize(guest(Response.json(reply)))).rejects.toMatchObject({ kind: 'indeterminate' });
-  });
 
   it('leaves a reply without a business unit inconclusive and does not know a missing parcel', async () => {
     await expect(recognize(guest(sent(undefined)))).rejects.toMatchObject({ kind: 'indeterminate' });
