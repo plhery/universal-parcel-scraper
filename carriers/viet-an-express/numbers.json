@@ -1,5 +1,49 @@
 {
   "carrier": "viet-an-express",
-  "gap": "No public page shows a Viet An Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "6165957",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/CaoDinh-cnd04/VietanExpress/blob/main/web/src/features/landing/lib/tracking-detail.test.ts",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "A public rebuild of Viet An Express's portal uses this air waybill in its tracking-path test. Viet An's tracking page answers it as a shipment from Ho Chi Minh City to London, with the London courier's rows through delivery."
+    },
+    {
+      "number": "6177728",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/CaoDinh-cnd04/VietanExpress/blob/main/backend/tests/VietAnExpress.Shipments.Tests/Application/Code128Tests.cs",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "A public rebuild of Viet An Express's portal uses this air waybill in its barcode test. Viet An's tracking page answers it as a shipment from Ho Chi Minh City to Australia, with the Australian courier's rows through delivery."
+    }
+  ]
 }

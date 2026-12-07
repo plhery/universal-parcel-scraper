@@ -5223,6 +5223,12 @@
     "reason": "Twelve digits starting 999 also occur in deprisa, pecom and sending corpus numbers, so the prefix does not point to Via Cargo alone."
   },
   {
+    "carrier": "viet-an-express",
+    "pattern": "^\\d{7}$",
+    "kind": "collision",
+    "reason": "Viet An Express air waybills are seven digits given in sequence, a shape many carriers' numbers share, so the shape cannot name Viet An Express."
+  },
+  {
     "carrier": "viettel-post",
     "pattern": "^\\d{9}$",
     "kind": "by_design",

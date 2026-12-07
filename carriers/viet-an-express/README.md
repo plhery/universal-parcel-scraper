@@ -12,8 +12,10 @@ Its own numbers are seven digits, given in sequence, so there is no rule.
 
 ## Why there is no adapter
 
-The tracking page answers almost any seven-digit number with a shipment, so an answer does not
-show that a number is the reader's parcel.
+No adapter reads the tracking page yet. The page is rendered on the server. A known air waybill
+gets Viet An's own rows followed by the destination courier's rows. An unknown number gets a
+single placeholder line, "Shipment information received", in a result block marked
+`data-trk-status="not_found"`, so that line is no shipment.
 
 ## Links
 
