@@ -12,7 +12,10 @@ Correos de Chile (`correos-chile`) are separate carriers.
    French, `EN` for any other. No cookies, token or account. The HTTP status is always 200;
    the envelope decides:
    - The body is a single-element array, or a bare object for some error bodies. The echoed
-     `codEnvio` must match.
+     `codEnvio` must match. The localizador also finds a shipment by a sender's reference
+     (`numReferencia1`–`3`) and answers with that shipment's own code. A short reference
+     such as four digits belongs to many senders, so a code found only that way is
+     `invalid_input` with the reason `sender_reference`, and its shipment is never read.
    - `error.codError` `0` is a real answer. Any other code (e.g. `3`, "Sin Trazabilidad en
      Minerva", with `eventos: null`) means unknown or not yet scanned: `NotFoundError`.
    - `codError` `0` with no events is `unknown`, with `resumen_ultimo` as the status text.

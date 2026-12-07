@@ -136,7 +136,15 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
   if (!isRecord(envelope)) throw new SchemaError('Correos', 'Correos returned an invalid tracking response');
   const returned = code(envelope.codEnvio);
   if (!returned) throw new SchemaError('Correos', 'Correos did not return a shipment identifier');
-  if (returned !== requested) throw new SchemaError('Correos', 'Correos returned a different shipment');
+  if (returned !== requested) {
+    // The localizador also finds a shipment by a reference its sender gave it, and answers with
+    // that shipment's own code. A short reference, four digits say, is any number of strangers'.
+    if ([envelope.numReferencia1, envelope.numReferencia2, envelope.numReferencia3].some((reference) => code(reference) === requested)) {
+      throw new InvalidInputError('Correos', 'Correos knows the code only as a sender\'s reference for another shipment code',
+        { reason: 'sender_reference' });
+    }
+    throw new SchemaError('Correos', 'Correos returned a different shipment');
+  }
   if (expeditionCode !== undefined && code(envelope.codExpedicion) !== normalizeCorreosSpainTrackingNumber(expeditionCode)) {
     throw new SchemaError('Correos', 'Correos returned a parcel of a different expedition');
   }

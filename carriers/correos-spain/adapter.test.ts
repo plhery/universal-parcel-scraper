@@ -264,6 +264,17 @@ describe('Correos Spain response parsing', () => {
     expect(correosOriginZone('RR123456785IN', { code: 'C010000V' })).toBeUndefined();
   });
 
+  it('refuses a code the localizador finds only as the sender reference of another shipment', () => {
+    // A made-up four-digit reference, answered as the localizador answers one: with the shipment's own code.
+    const found = (reference: Record<string, unknown>) => [envelope({ codEnvio: '1000000000000001', ...reference })];
+    for (const field of ['numReferencia1', 'numReferencia2', 'numReferencia3']) {
+      expect(() => parseCorreosSpainTrackingResponse(found({ [field]: '0042' }), '0042'))
+        .toThrow(expect.objectContaining({ kind: 'invalid_input', reason: 'sender_reference' }));
+    }
+    // Another code, without the requested one among its references, stays a changed reply.
+    expect(() => parseCorreosSpainTrackingResponse(found({ numReferencia1: '0043' }), '0042')).toThrow(SchemaError);
+  });
+
   it('binds the envelope codEnvio and honors the codError result', () => {
     expect(() => parseCorreosSpainTrackingResponse([envelope({ codEnvio: 'PR123456789012346C' })], TRACKING_NUMBER))
       .toThrow(SchemaError);
