@@ -5,6 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { correoUruguayoStage, summaryStage } from './status.js';
@@ -15,6 +16,9 @@ export const CORREO_URUGUAYO_MAX_BYTES = 256 * 1024;
 
 const MAX_SCANS = 500;
 const CLOCK = /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/;
+// The post's own track and trace, whose offices are all in Uruguay, as against the international exchange's scans.
+const OWN_SOURCE = 'TYT';
+const ZONE = 'America/Montevideo';
 
 /**
  * Correo Uruguayo's tracker takes S10 item codes only: its own, ending UY,
@@ -80,7 +84,7 @@ const DELIVERED_TO = /^ENTREGADO A:\s*(.*?)(?:\s+[\d.]+-\d)?$/i;
 
 /**
  * A scan's clock, office, wording and code, and who took a delivered item; its office code,
- * source, operator, round and delivery note are left out.
+ * source, operator, round and delivery note are left out. A scan of the post's own offices also gets its instant.
  */
 function scanOf(row: unknown): { event: CarrierEvent; signatory: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Correo Uruguayo returned an invalid scan');
@@ -91,7 +95,11 @@ function scanOf(row: unknown): { event: CarrierEvent; signatory: string } {
   const location = office(text(row, 'ubicacion', 160));
   const provider = code(row);
   const staged = correoUruguayoStage(staging);
+  // An office of the post's own is on Uruguay's clock. Its place names a town and no country, and a town can share
+  // its name with a place abroad (Pando, in Bolivia too), so the instant is given here rather than left to the place.
+  const instant = text(row, 'fuenteevento', 16) === OWN_SOURCE ? firstOccurrence(DateTime.fromISO(local, { zone: ZONE })) : null;
   const event: CarrierEvent = {
+    ...(instant?.isValid ? { time: instant.toISO({ suppressMilliseconds: true }), time_zone: ZONE, time_zone_basis: 'carrier' } : {}),
     local_time: local,
     ...(location ? { location } : {}),
     description,
@@ -175,7 +183,7 @@ export function parseCorreoUruguayo(payload: unknown, rawNumber: string): Carrie
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: latest.description!,
-    last_update: null,
+    last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(signatory ? { signed_by: signatory } : {}),

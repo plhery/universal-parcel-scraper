@@ -47,7 +47,7 @@ describe('Correo Uruguayo tracking adapter', () => {
   it('reads a domestic delivery newest first, with each scan’s wall clock, office and code, and who took it', () => {
     const result = parseCorreoUruguayo(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'ENTREGADO A: MARIA EJEMPLO MUESTRA 0.000.000-0', last_update: null, last_update_local: '2026-04-09T11:05:00',
+      last_status_text: 'ENTREGADO A: MARIA EJEMPLO MUESTRA 0.000.000-0', last_update: '2026-04-09T11:05:00-03:00', last_update_local: '2026-04-09T11:05:00',
       expected_delivery: null, signed_by: 'MARIA EJEMPLO MUESTRA' });
     // The international exchange's copy of the delivery, in the same minute, is kept once.
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
@@ -57,10 +57,12 @@ describe('Correo Uruguayo tracking adapter', () => {
       ['2026-04-08T10:02:00', 'Oficina Ejemplo, PUEBLO MUESTRA', 'EN TRANSITO A DESTINO', '1', 'in_transit'],
       ['2026-04-07T15:09:00', 'Oficina Ejemplo, PUEBLO MUESTRA', 'INGRESO A CORREO URUGUAYO', '15', 'accepted'],
     ]);
-    // The reply names no zone, so no scan gets an instant.
-    expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
+    // The reply names no zone. The post's own offices are in Uruguay, so their scans get an instant on its clock, whatever
+    // their town is called: the place alone would put one named like a place abroad on that country's clock.
+    expect(result.events!.every((event) => event.time === `${event.local_time}-03:00` && event.time_zone === 'America/Montevideo'
+      && event.time_zone_basis === 'carrier' && event.stage_source === 'carrier_map')).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/SAMPLE|RUTA|XX|TYT|IPS/);
-    const kept = new Set(['local_time', 'location', 'description', 'provider_code', 'stage', 'stage_source']);
+    const kept = new Set(['time', 'time_zone', 'time_zone_basis', 'local_time', 'location', 'description', 'provider_code', 'stage', 'stage_source']);
     expect(result.events!.flatMap((event) => Object.keys(event)).filter((key) => !kept.has(key))).toEqual([]);
     expect(result).not.toHaveProperty('international_tracking_number');
     const attempt = parseCorreoUruguayo(edited('delivered', (item) => {
@@ -215,8 +217,8 @@ describe('Correo Uruguayo tracking adapter', () => {
 
   it('recognizes a known item and an unknown code from plain HTTP', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(text('delivered'))).mockResolvedValueOnce(reply(text('not-found')));
-    // A local clock dates the last activity without an instant.
-    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-04-09T11:05:00', finished: true });
+    // The post's own office dates the last activity on Uruguay's clock.
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-04-09T14:05:00.000Z', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });

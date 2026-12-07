@@ -28,7 +28,9 @@ lookup its tracking page makes.
 - The history joins the post's own offices' scans with those of the international exchange,
   which also relays the sending or receiving post's scans. A scan's `fecha` is a wall clock to
   the minute with no zone, and a relayed scan keeps the other country's clock, so the clocks
-  stay `local_time`.
+  stay `local_time`. A scan of the post's own offices also gets its instant on Uruguay's clock:
+  its place names a town and no country, and a town named like a place abroad would be dated
+  on that country's clock.
 - The two systems number their scans apart: one code can carry two wordings, and one wording
   two codes. The wording sets the stage, unknown wording goes to the shared rules, and the code
   is kept. A delivery both report in the same minute is kept once.
