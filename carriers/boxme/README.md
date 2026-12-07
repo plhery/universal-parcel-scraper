@@ -6,8 +6,8 @@ Boxme runs e-commerce fulfilment, last-mile delivery and cross-border shipping f
 
 ## Numbers
 
-The tracking form's placeholder is an example, not a shipment, and no public page shows one of its numbers,
-so there is no rule.
+The tracking form's placeholder and the Open API's request examples are examples, not shipments, and no public
+page shows one of its numbers, so there is no rule. The corpus keeps the API's example quarantined.
 
 ## Why there is no adapter
 

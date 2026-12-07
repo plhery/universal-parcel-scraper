@@ -1,5 +1,26 @@
 {
   "carrier": "boxme",
   "gap": "No public page shows a Boxme shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "BM889493738484",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://developers.boxme.asia/api-5231045",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The tracking_number of the Order Pack request example in Boxme's Open API, beside a made-up courier code: an example, not a shipment. The tracker sits behind a Cloudflare check.",
+      "quarantine": true
+    }
+  ]
 }
