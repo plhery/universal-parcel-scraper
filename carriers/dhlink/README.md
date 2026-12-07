@@ -130,7 +130,8 @@ page makes.
   fourteen digits with theirs is GOFO Netherlands, and `1XL` and eleven digits is Sameday, as
   lines to the US, the Netherlands and Bulgaria give them. Sixteen digits with a GS1 check digit
   are Canada Post's PIN only on a parcel bound for Canada, since other carriers share the
-  length. Other numbers give no hand-off. A post's parcels, and USPS's on
+  length. A digit (1, 3 or 9), `C`, four digits, a letter and six digits is Poste Italiane's own
+  code only on a parcel bound for Italy. Other numbers give no hand-off. A post's parcels, and USPS's on
   DHLink's own line, give no last-leg number. The partner is named under its number even when that is the number asked,
   so a host that filed the parcel under the partner reads DHLink's answer as an earlier leg.
   A parcel with no last-leg number whose tracking number has a partner's layout names that
@@ -171,7 +172,9 @@ too. `dhlink-1` suggests DHLink for it at
 low confidence, since a two-letter prefix and a digit run can come from other systems. Other
 parcels travel under the international number of the line DHLink books: a China Post number,
 which postal detection handles, or a line provider's number in the same layout whose check
-digit fails, which no rule claims. The tracker also gives the last-mile partner's number.
+digit fails, which no rule claims. The tracker also gives the last-mile partner's number. On a
+line to Italy the tracking number can be Poste Italiane's own `9C` code, which DHLink's tracker
+follows to import customs, so `dhlink-9c-j` suggests DHLink for it beside Poste.
 
 ## Testing
 

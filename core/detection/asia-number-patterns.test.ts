@@ -299,6 +299,15 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('asks DHLink, beside Poste Italiane, about Poste\'s 9C and J codes its line to Italy carries', () => {
+    expect(detectCarrierMatch('9C9999J999990')).toMatchObject({ carrier: 'unknown', confidence: 'low',
+      candidates: ['aliexpress', 'poste-italiane', 'dhlink', 'sengi-express'] });
+    expect(recognitionAskedCarriers('9C9999J999990')).toContain('dhlink');
+    for (const number of ['9C9999A999990', '3C9999J999990', '9C999J999990', '9C9999J99999', '9C9999J9999900', 'X9C9999J999990']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
+    }
+  });
+
   it('names DHLink at once for YLUS tracking numbers on its GOFO line', () => {
     expect(detectCarrierMatch('YLUS9999999980')).toMatchObject({ carrier: 'dhlink', confidence: 'high', candidates: ['dhlink'] });
     expect(detectCarrierMatch('ylus 0000 0000 01')).toMatchObject({ carrier: 'dhlink', confidence: 'high', candidates: ['dhlink'] });

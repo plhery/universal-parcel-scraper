@@ -88854,9 +88854,11 @@
     "candidates": [
       "aliexpress",
       "poste-italiane",
+      "dhlink",
       "sengi-express"
     ],
     "asked": [
+      "dhlink",
       "poste-italiane",
       "aliexpress",
       "sengi-express"
@@ -88882,9 +88884,11 @@
     "candidates": [
       "aliexpress",
       "poste-italiane",
+      "dhlink",
       "sengi-express"
     ],
     "asked": [
+      "dhlink",
       "poste-italiane",
       "aliexpress",
       "sengi-express"
@@ -88930,6 +88934,23 @@
       "sengi-express"
     ],
     "asked": [
+      "poste-italiane",
+      "aliexpress",
+      "sengi-express"
+    ]
+  },
+  {
+    "input": "9C9999J999990",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "aliexpress",
+      "poste-italiane",
+      "dhlink",
+      "sengi-express"
+    ],
+    "asked": [
+      "dhlink",
       "poste-italiane",
       "aliexpress",
       "sengi-express"
@@ -130353,6 +130374,14 @@
     "confidence": "high",
     "candidates": [
       "ywbz"
+    ]
+  },
+  {
+    "input": "YWD202400361081HQ",
+    "carrier": "ywd",
+    "confidence": "high",
+    "candidates": [
+      "ywd"
     ]
   },
   {

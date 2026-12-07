@@ -99,6 +99,8 @@ export const DHLINK_LAST_LEGS: readonly {
   { carrier: 'sameday', number: /^1XL\d{11}$/ },
   // Canada Post's sixteen-digit parcel PINs with their GS1 digit, a length other carriers share, on a parcel bound for Canada.
   { carrier: 'canada-post', number: /^\d{16}$/, valid: hasGs1CheckDigit, countries: ['CA'] },
+  // Poste Italiane's domestic codes, the layout `poste-italiane-sda-domestic` claims, on a parcel bound for Italy.
+  { carrier: 'poste-italiane', number: /^[139]C\d{4}[A-Z]\d{6}$/, countries: ['IT'] },
 ];
 
 /** A number DHLink's tracker can be asked for; anything else is not sent. */

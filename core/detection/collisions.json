@@ -3609,6 +3609,16 @@
   {
     "shape": "9A9{4}A9{6}",
     "carriers": [
+      "aliexpress",
+      "poste-italiane",
+      "sengi-express",
+      "dhlink"
+    ],
+    "reason": "SDA numbers its parcels in this shape, and AliExpress shows the buyer such a number while the parcel is still on Cainiao's leg, before Poste Italiane knows it. Sengi Express gives parcels for Italy such a waybill, which only its tracker knows until SDA takes the parcel, and DHLink's line to Italy carries Poste's 9C and J codes, which its tracker follows to import customs. No rule is preferred; the one that knows the number confirms it."
+  },
+  {
+    "shape": "9A9{4}A9{6}",
+    "carriers": [
       "poste-italiane",
       "sengi-express"
     ],
