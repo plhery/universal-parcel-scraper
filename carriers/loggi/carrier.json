@@ -39,11 +39,12 @@
       "domains": [
         "app.loggi.com"
       ],
-      "path": "^/rastreador/([A-Za-z0-9]{8}|[A-Za-z]{4}[0-9][A-Za-z]{7}[0-9])/?$"
+      "path": "^/rastreador/([A-Za-z0-9]{8}|(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{13,23})/?$"
     }
   ],
   "detection": [
     { "id": "loggi-1", "pattern": "^(?=[A-Z0-9]*[A-Z])(?![A-Z0-9]*\\d{5})[A-Z0-9]{8}$", "confidence": "low", "servedCountriesOnly": true },
-    { "id": "loggi-2", "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$", "confidence": "low" }
+    { "id": "loggi-2", "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$", "confidence": "low" },
+    { "id": "loggi-3", "pattern": "^NE[0-9A-F]{14}LG$", "confidence": "low" }
   ]
 }

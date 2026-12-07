@@ -2974,6 +2974,12 @@
     "reason": "Eleven digits with a mod-7 check digit are shared with Japan Post and several other carriers, and nothing in the number points to Logen."
   },
   {
+    "carrier": "loggi",
+    "pattern": "^(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\\d)[A-Z0-9]{13,23}$",
+    "kind": "by_design",
+    "reason": "Shippers print their own label codes of 13 to 23 letters and digits, which Loggi's tracker keeps as the parcel's own code; a shipper's scheme does not name Loggi."
+  },
+  {
     "carrier": "logisimple",
     "pattern": "^\\d{12}$",
     "kind": "by_design",

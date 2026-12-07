@@ -71353,7 +71353,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "domains": [
           "app.loggi.com"
         ],
-        "path": "^/rastreador/([A-Za-z0-9]{8}|[A-Za-z]{4}[0-9][A-Za-z]{7}[0-9])/?$"
+        "path": "^/rastreador/([A-Za-z0-9]{8}|(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{13,23})/?$"
       }
     ],
     "detectionRules": [
@@ -71364,6 +71364,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       },
       {
         "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^NE[0-9A-F]{14}LG$",
         "confidence": "low"
       }
     ]
@@ -136073,7 +136077,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "locqar": [],
   "logbox": [],
   "logen": [],
-  "loggi": ["loggi-1","loggi-2"],
+  "loggi": ["loggi-1","loggi-2","loggi-3"],
   "logisimple": [],
   "logista-parcel": [],
   "logistica-alatec": [],

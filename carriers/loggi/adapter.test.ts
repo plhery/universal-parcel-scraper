@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { detectCarrierMatch, validTrackingNumber } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput, validTrackingNumber } from '../../core/detection/index.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -122,9 +122,32 @@ describe('Loggi routing and transport', () => {
     // A run of five digits or more reads as a shop's order number, not a Loggi code.
     for (const number of ['TE123456', 'T1234567', '12345TES']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('loggi');
     expect(detectCarrierMatch('TE12S345').candidates).toContain('loggi');
-    for (const number of ['TEST123', 'TEST12345', 'TEST/123', 'TEST1234'.repeat(20), 'TEST9EXAMPL99', 'TES99EXAMPLE9', 'TEST9EXAMPLE']) {
+    for (const number of ['TEST123', 'TEST12345', 'TEST/123', 'TEST1234'.repeat(20), 'TEST9EXAMPLE', 'TESTEXAMPLECODE',
+      '1234567890123456789012', 'EXAMPLE12345678901234567', '12345678901234567890123456789012345678901234']) {
       expect(() => normalizeLoggiNumber(number)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
+  });
+
+  it('tracks label codes of 13 to 23 mixed letters and digits, offering Loggi only for its known layouts', () => {
+    const code = 'NE000000000000FFLG';
+    for (const label of [code, 'MZ000000000000PC', 'TEST9EXAMPL99', 'TES99EXAMPLE9', 'SMB0000000000000000001']) {
+      expect(normalizeLoggiNumber(label.toLowerCase())).toBe(label);
+      expect(loggiTrackingUrl(label)).toBe(`https://app.loggi.com/rastreador/${label}`);
+    }
+    expect(detectCarrierMatch(code)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['loggi'] });
+    expect(recognitionCandidates(code, { phase: 'browser', countryHint: 'BR' })).toMatchObject([{ carrier: 'loggi' }]);
+    // A shipper's own label scheme, with no Loggi layout, is tracked only when Loggi is chosen.
+    for (const label of ['SMB0000000000000000001', 'NE000000000000FGLG', 'NE00000000000000FFLG', 'XE000000000000FFLG']) {
+      expect(detectCarrierMatch(label).candidates ?? [], label).not.toContain('loggi');
+    }
+    // Loggi's own tracking link names it for any label code it takes.
+    for (const label of [code, 'SMB0000000000000000001']) {
+      expect(parseTrackingInput(`https://app.loggi.com/rastreador/${label}`)).toMatchObject({ trackingNumber: label, carrier: 'loggi' });
+    }
+    expect(parseTrackingInput('https://app.loggi.com/rastreador/12345678901234567890').carrier).not.toBe('loggi');
+    const data = { ...shipment(), trackingCode: { loggi: code, correios: '$undefined' } };
+    expect(parseLoggi(html(data, { number: code }), code)).toMatchObject({ status: 'delivered' });
+    expect(() => parseLoggi(html(data, { number: code }), 'NE000000000000FELG')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
   it('accepts and binds the thirteen-character code of four letters, a digit, seven letters and a digit', () => {

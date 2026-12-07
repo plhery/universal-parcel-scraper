@@ -12,9 +12,9 @@ export const PROVIDER = 'Loggi';
 export const LOGGI_MAX_BYTES = 2_000_000;
 const MAX_ROWS = 500;
 
-// The tracker answers eight-character codes and thirteen-character ones of four letters, a digit,
-// seven letters and a digit, which it keeps as the parcel's own code.
-const LOGGI_CODE = /^(?:[A-Z0-9]{8}|[A-Z]{4}\d[A-Z]{7}\d)$/;
+// The tracker answers eight-character codes and the label codes shippers print, which it keeps as
+// the parcel's own code. Loggi's integration guide asks for 13 to 23 letters and digits, mixed.
+const LOGGI_CODE = /^(?:[A-Z0-9]{8}|(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{13,23})$/;
 
 export function normalizeLoggiNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
