@@ -678,6 +678,7 @@ describe('Chronopost direct tracking', () => {
     expect(normalizeChronopostNumber('xr 99999 99999 97a')).toBe('XR999999999997A');
     expect(normalizeChronopostNumber('xw 99999 99999 960')).toBe('XW9999999999960');
     expect(normalizeChronopostNumber('xu 99999 99999 99p')).toBe('XU999999999999P');
+    expect(normalizeChronopostNumber('xm 99999 99999 97b')).toBe('XM999999999997B');
     for (const invalid of ['12345678901234A', '6A00000000000', '1234567890123', 'XN24681357902', 'XN99999999999999', 'XM246813579024',
       'XR999999999998', 'XR99999999999980', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A', 'XW999999999996',
       'XW99999999999960', 'XU99999999999P', 'XU999999999999PP', number + '<tag>']) {
@@ -702,6 +703,9 @@ describe('Chronopost direct tracking', () => {
     expect(detectCarrierMatch('XU999999999999P')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('XU999999999999P')[0]).toBe('chronopost');
     for (const other of ['XU99999999999P', 'XU999999999999PP']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
+    // XM too: Chronopost's tracker answered such a parcel, dropped at a relay point, with its own scans.
+    expect(detectCarrierMatch('XM999999999997B')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
+    expect(recognitionAskedCarriers('XM999999999997B')[0]).toBe('chronopost');
     for (const other of ['XN24681357902', 'XN99999999999999', 'XM246813579024', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A']) {
       expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
     }

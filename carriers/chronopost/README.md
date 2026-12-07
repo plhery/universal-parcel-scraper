@@ -40,7 +40,7 @@ France's. These shapes suggest a lookup, not carrier ownership. For a lookup fro
 recognition asks Chronopost about another post's code or DPD's fourteen digits only once the other
 carriers miss it (`servedCountriesOnly`): such a number is most often the destination's or another
 DPD unit's.
-XN and twelve digits, with or without a check character, and XR, XU or XW,
+XN and twelve digits, with or without a check character, and XM, XR, XU or XW,
 twelve digits and a check character, suggest Chronopost alone: its tracker answers those
 shapes, which no public source documents. The check character can be a letter: it
 follows ISO 7064 Mod 37,36 over the whole number, as in the DPD parcel number,
