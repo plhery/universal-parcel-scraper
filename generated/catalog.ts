@@ -34745,7 +34745,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
-        "pattern": "^(?:200|218|220|226|247|555)\\d{9}$",
+        "pattern": "^(?:200|218|220|226|247|500|555)\\d{9}$",
         "confidence": "low",
         "checksum": "mod7",
         "lastResort": true

@@ -1888,7 +1888,7 @@ describe('Xinghe Freight waybills typed without their last letter or a digit off
 
 describe('DPEX air waybills', () => {
   it('offers DPEX the prefixes of its public air waybills with a passing check digit, after every other candidate', () => {
-    for (const number of ['226123456786', '555000000015']) {
+    for (const number of ['226123456786', '500123456781', '555000000015']) {
       const candidates = recognitionCandidates(number);
       const dpex = candidates.findIndex(({ carrier }) => carrier === 'dpex');
       expect(candidates[dpex], number).toMatchObject({ lastResort: true });
@@ -1896,7 +1896,7 @@ describe('DPEX air waybills', () => {
       expect(candidates.filter(({ carrier }) => ['fedex', 'gls-de'].includes(carrier)).every(({ lastResort }) => !lastResort), number).toBe(true);
       expect(recognitionAskedCarriers(number), number).not.toContain('dpex');
     }
-    for (const number of ['226123456780', '555000000016', '300123456780']) {
+    for (const number of ['226123456780', '500123456780', '555000000016', '300123456780']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dpex');
     }
   });
