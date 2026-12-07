@@ -2234,8 +2234,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
-        "pattern": "^ASE[A-Z0-9]{8,37}$",
+        "pattern": "^ASE\\d{8}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^ASE[A-Z0-9]{8,37}$",
+        "confidence": "low"
       },
       {
         "pattern": "^AS\\d{9}US$",
@@ -133392,7 +133396,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "heppner": ["heppner-1"],
   "ciblex": ["ciblex-1","ciblex-full-barcode"],
   "paack": ["paack-1","paack-5340","paack-eci","paack-94501369","paack-nike","paack-shein"],
-  "asendia": ["asendia-1","asendia-2","asendia-3","asendia-5","asendia-6"],
+  "asendia": ["asendia-1","asendia-7","asendia-2","asendia-3","asendia-5","asendia-6"],
   "shipup": [],
   "india-post": ["india-post-1"],
   "hermes-de": ["hermes-de-1","hermes-de-022","hermes-de-2","hermes-de-padded","hermes-de-3"],

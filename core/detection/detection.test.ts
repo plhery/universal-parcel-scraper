@@ -1154,6 +1154,38 @@ describe('the detection engine', () => {
     expect(detectCarrierMatch('ES1012345678901AB1234567890C')).toMatchObject({ carrier: 'speedpak', confidence: 'high' });
   });
 
+  it('reads a click redirect that carries its address through that address, never through its own values', () => {
+    // Synthetic: a redirect's hash in UPS's shape, beside the address the redirect leads to.
+    const hash = '1Z999AA10123456784';
+    const shop = encodeURIComponent('https://shop.example/orders');
+    for (const link of [
+      `https://www.amazon.co.uk/gp/r.html?C=2KQ7W3M9XB4TE&M=urn:rtn:msg:20261207000000&U=${shop}&H=${hash}&ref_=pe_12345_67890`,
+      `https://click.example.test/r?u=${shop}&h=${hash}`,
+    ]) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: '', source: 'none' });
+      // Set aside, the hash is no number of the email around the link either.
+      expect(parseTrackingInput(`Your order has been placed.\n${link}\nThank you.`), link).toMatchObject({ trackingNumber: '', source: 'none' });
+    }
+    // The address it carries is read as a link of its own, by its carrier's rule.
+    const dhl = encodeURIComponent('https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=00340434161094042557');
+    expect(parseTrackingInput(`https://click.example.test/r?u=${dhl}&h=${hash}`))
+      .toMatchObject({ trackingNumber: '00340434161094042557', carrier: 'dhl', source: 'link' });
+    // A link that carries no address still gives the number in its query, and the redirect's path is still read.
+    expect(parseTrackingInput(`https://shop.example/track?h=${hash}`)).toMatchObject({ trackingNumber: hash, carrier: 'ups', source: 'link' });
+    expect(parseTrackingInput(`https://shop.example/track/${hash}?return=${shop}`)).toMatchObject({ trackingNumber: hash, carrier: 'ups', source: 'link' });
+  });
+
+  it('is sure of an Asendia number with ASE only in the shape of Asendia\'s own example', () => {
+    // Synthetic: a click hash starting ASE, as Amazon's order emails print under a one-letter key.
+    const hash = 'ASEQ7K2M9TB4WX8N3PL5RV6YJ2DC';
+    expect(detectCarrierMatch(hash)).toMatchObject({ confidence: 'low', candidates: ['asendia'] });
+    expect(parseTrackingInput(`https://click.example.test/r?H=${hash}`)).toMatchObject({ trackingNumber: '', source: 'none' });
+    expect(parseTrackingInput(`Order confirmed: https://click.example.test/r?H=${hash}`)).toMatchObject({ trackingNumber: '', source: 'none' });
+    // Asendia's own link still names Asendia, and ASE with eight digits is still sure.
+    expect(parseTrackingInput(`https://track.asendia.com/track/${hash}`)).toMatchObject({ trackingNumber: hash, carrier: 'asendia', source: 'link' });
+    expect(detectCarrierMatch('ASE12345678')).toMatchObject({ carrier: 'asendia', confidence: 'high' });
+  });
+
   it('reads the number "package" introduces as it reads one after "parcel"', () => {
     // Synthetic number in the shape of a marketplace's "arrived in your country" notice: three letters, 16 digits.
     const number = 'ABC1234567890123456';

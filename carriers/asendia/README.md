@@ -86,6 +86,8 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
 - An A1 scan without an explicit offset is dropped.
 - `AS` + 9 digits + `US` needs no S10 checksum: a real A1 number fails it. The generic postal
   rule excludes this shape.
+- `ASE` + 8 digits, the shape of Asendia's own example, is sure. Any other `ASE` run is a
+  low suggestion: no public sample shows one, and a click link's hash can start with `ASE`.
 - A1 also accepts customer references, merchant references and last-mile numbers. They are
   not specific to Asendia, so there is no detection rule for them. S10 numbers issued by a
   partner post stay with that post.

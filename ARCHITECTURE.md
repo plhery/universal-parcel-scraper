@@ -474,6 +474,9 @@ is detected on its own. A link printed without its scheme, as text messages give
 them, is read as a link only on a host a link rule names. In a link no rule reads, a run
 mixing lower- and upper-case letters is a piece of a longer token, as a shop's
 click-tracking links hold, and never a number: a carrier prints a number's letters in one case.
+A link that carries the address it leads to in a query value, as a click redirect does, is read
+through that address; its other query values are the redirect's own hashes and ids, set aside so
+the text around the link does not read them either.
 In prose, a number its label introduces ("Tracking number:", "Sendungsnummer") keeps the
 carrier or brand the label names, by the words before it, between it and the number or as the
 label itself ("DPD tracking number:", "N° de suivi DPD :", "FedEx:"), and so does a number that

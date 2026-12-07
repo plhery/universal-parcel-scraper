@@ -104,8 +104,13 @@
   "detection": [
     {
       "id": "asendia-1",
-      "pattern": "^ASE[A-Z0-9]{8,37}$",
+      "pattern": "^ASE\\d{8}$",
       "confidence": "high"
+    },
+    {
+      "id": "asendia-7",
+      "pattern": "^ASE[A-Z0-9]{8,37}$",
+      "confidence": "low"
     },
     {
       "id": "asendia-2",

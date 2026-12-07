@@ -48,9 +48,10 @@ const mixesCase = (candidate: string) => /[a-z]/.test(candidate) && /[A-Z]/.test
  * carriers' shapes also fit a word, "additional" for one, and a word of a
  * message or a link is no number. A number typed alone is read whole, digits
  * or not. Read out of a link, a candidate mixing letter cases is skipped and
- * counted as asked, so a later reading of the same text skips it too.
+ * counted as asked, so a later reading of the same text skips it too. Set
+ * aside, every candidate is counted as asked and none is read.
  */
-export function recognizedNumberInScan(raw: string, scan: CandidateScan, options: { link?: boolean } = {}): string | undefined {
+export function recognizedNumberInScan(raw: string, scan: CandidateScan, options: { link?: boolean; setAside?: boolean } = {}): string | undefined {
   for (const pattern of TRACKING_CANDIDATE_PATTERNS) {
     pattern.lastIndex = 0;
     for (const match of raw.matchAll(pattern)) {
@@ -64,7 +65,7 @@ export function recognizedNumberInScan(raw: string, scan: CandidateScan, options
       if (scan.asked.has(key)) continue;
       if (scan.asked.size >= MOST_TEXT_CANDIDATES) return undefined;
       scan.asked.add(key);
-      if (options.link && mixesCase(candidate)) continue;
+      if (options.setAside || (options.link && mixesCase(candidate))) continue;
       if (detectCarrierMatch(candidate).confidence === 'high') return candidate;
     }
   }

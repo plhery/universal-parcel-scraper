@@ -10,7 +10,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { TRACKING_LINK_RULES, matchesDomain, type TrackingLinkRule } from '../catalog/linkRules.js';
-import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberMatchInText, recognizedNumberInScan } from './candidates.js';
+import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberMatchInText, recognizedNumberInScan, type CandidateScan } from './candidates.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
 import { ruleFits } from './rules.js';
@@ -198,60 +198,8 @@ export function parseTrackingInput(raw: string): TrackingInputMatch {
   const pastedUrls = [...new Set([...input.match(/https?:\/\/[^\s<>"']+/gi) ?? [], ...bareTrackingLinks(input)])].slice(0, MOST_PASTED_URLS);
   const scan = candidateScan();
   for (const pastedUrl of pastedUrls) {
-    const trackingUrl = trimPastedUrl(pastedUrl);
-    try {
-      const url = new URL(trackingUrl);
-      const hostRules = linkRulesForHost(url.hostname.toLowerCase());
-      const rules = hostRules.filter((candidate) => !candidate.pathPattern || candidate.pathPattern.test(url.pathname));
-      // The longer matching domain comes first, then a rule bound to a path on it.
-      const specificity = (rule: TrackingLinkRule) => Math.max(...rule.domains.filter((domain) => matchesDomain(url.hostname.toLowerCase(), domain)).map((domain) => domain.length));
-      rules.sort((a, b) => specificity(b) - specificity(a) || Number(Boolean(b.pathPattern)) - Number(Boolean(a.pathPattern)));
-      for (const firstRule of rules) {
-        const trackingNumber = numberFromRule(url, firstRule);
-        if (trackingNumber) {
-          // A link no carrier owns, an aggregator's or the DPD group site's for a country no
-          // network here serves, leaves its number to the number's own detection.
-          if (firstRule.carrier === 'unknown') return trackingMatch(trackingNumber, 'link');
-          const detected = detectCarrierMatch(trackingNumber);
-          const suggestedRules = rules.filter((candidate) => detected.candidates.includes(candidate.carrier));
-          const suggestedCarriers = new Set(suggestedRules.map((candidate) => candidate.carrier));
-          // A group-wide link leaves a shared number to detection, as when its number prefers
-          // another network with links of its own on this host. When that network is the only
-          // one of the number's carriers with links here, and has one for this page, the link names it.
-          const hostCarriers = new Set(hostRules.filter((candidate) => detected.candidates.includes(candidate.carrier)).map((candidate) => candidate.carrier));
-          const named = suggestedCarriers.size === 1 && hostCarriers.size === 1;
-          if (firstRule.detectFromNumber && (detected.confidence === 'high'
-            || (detected.confidence === 'low' && (suggestedCarriers.size > 1 || (!named && detected.preferred.some((carrier) =>
-              carrier !== firstRule.carrier && hostRules.some((candidate) => candidate.carrier === carrier))))))) {
-            return { trackingNumber, ...detected, source: 'link' };
-          }
-          const rule = detected.confidence === 'high'
-            ? rules.find((candidate) => candidate.carrier === detected.carrier) ?? firstRule
-            : suggestedCarriers.size === 1 ? suggestedRules[0]! : firstRule;
-          if (rule.ownNumbersOnly && !detected.candidates.includes(rule.carrier)) {
-            return { trackingNumber, ...detected, source: 'link' };
-          }
-          // A host that is also the number's carrier's tracking page, as Royal Mail's is Parcelforce's, names that carrier.
-          const carrier = detected.confidence === 'high' && coversTrackingPage(rule, detected.carrier)
-            ? detected.carrier
-            : rule.carrier;
-          return {
-            trackingNumber,
-            carrier,
-            confidence: 'high',
-            candidates: [carrier],
-            preferred: [],
-            trackingUrl: rule.keepsCapabilityUrl ? trackingUrl : undefined,
-            source: 'link',
-          };
-        }
-      }
-
-      const trackingNumber = recognizedNumberInScan(decodeURIComponent(url.href), scan, { link: true });
-      if (trackingNumber) return trackingMatch(trackingNumber, 'link');
-    } catch {
-      // Keep looking: pasted prose can contain a truncated or malformed URL.
-    }
+    const match = linkMatch(trimPastedUrl(pastedUrl), scan);
+    if (match) return match;
   }
 
   // A link was read decoded above. Read raw, a percent escape would run into what follows it,
@@ -276,4 +224,83 @@ export function parseTrackingInput(raw: string): TrackingInputMatch {
     preferred: [],
     source: 'none',
   };
+}
+
+/** How deep carried addresses are read: a redirect's own, and one that address carries in turn. */
+const MOST_CARRIED_HOPS = 2;
+
+/**
+ * The number one link names, by its host's link rules or else by the candidates it holds. A link that carries the
+ * address it leads to in a query value, as a click redirect does (`/gp/r.html?…&U=<address>&H=<hash>`), is read
+ * through that address: its other values are the redirect's own hashes and ids, which no carrier issued.
+ */
+function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): TrackingInputMatch | undefined {
+  try {
+    const url = new URL(trackingUrl);
+    const hostRules = linkRulesForHost(url.hostname.toLowerCase());
+    const rules = hostRules.filter((candidate) => !candidate.pathPattern || candidate.pathPattern.test(url.pathname));
+    // The longer matching domain comes first, then a rule bound to a path on it.
+    const specificity = (rule: TrackingLinkRule) => Math.max(...rule.domains.filter((domain) => matchesDomain(url.hostname.toLowerCase(), domain)).map((domain) => domain.length));
+    rules.sort((a, b) => specificity(b) - specificity(a) || Number(Boolean(b.pathPattern)) - Number(Boolean(a.pathPattern)));
+    for (const firstRule of rules) {
+      const trackingNumber = numberFromRule(url, firstRule);
+      if (trackingNumber) {
+        // A link no carrier owns, an aggregator's or the DPD group site's for a country no
+        // network here serves, leaves its number to the number's own detection.
+        if (firstRule.carrier === 'unknown') return trackingMatch(trackingNumber, 'link');
+        const detected = detectCarrierMatch(trackingNumber);
+        const suggestedRules = rules.filter((candidate) => detected.candidates.includes(candidate.carrier));
+        const suggestedCarriers = new Set(suggestedRules.map((candidate) => candidate.carrier));
+        // A group-wide link leaves a shared number to detection, as when its number prefers
+        // another network with links of its own on this host. When that network is the only
+        // one of the number's carriers with links here, and has one for this page, the link names it.
+        const hostCarriers = new Set(hostRules.filter((candidate) => detected.candidates.includes(candidate.carrier)).map((candidate) => candidate.carrier));
+        const named = suggestedCarriers.size === 1 && hostCarriers.size === 1;
+        if (firstRule.detectFromNumber && (detected.confidence === 'high'
+          || (detected.confidence === 'low' && (suggestedCarriers.size > 1 || (!named && detected.preferred.some((carrier) =>
+            carrier !== firstRule.carrier && hostRules.some((candidate) => candidate.carrier === carrier))))))) {
+          return { trackingNumber, ...detected, source: 'link' };
+        }
+        const rule = detected.confidence === 'high'
+          ? rules.find((candidate) => candidate.carrier === detected.carrier) ?? firstRule
+          : suggestedCarriers.size === 1 ? suggestedRules[0]! : firstRule;
+        if (rule.ownNumbersOnly && !detected.candidates.includes(rule.carrier)) {
+          return { trackingNumber, ...detected, source: 'link' };
+        }
+        // A host that is also the number's carrier's tracking page, as Royal Mail's is Parcelforce's, names that carrier.
+        const carrier = detected.confidence === 'high' && coversTrackingPage(rule, detected.carrier)
+          ? detected.carrier
+          : rule.carrier;
+        return {
+          trackingNumber,
+          carrier,
+          confidence: 'high',
+          candidates: [carrier],
+          preferred: [],
+          trackingUrl: rule.keepsCapabilityUrl ? trackingUrl : undefined,
+          source: 'link',
+        };
+      }
+    }
+
+    const isAddress = (value: string) => /^https?:\/\/\S+$/i.test(value);
+    const carried = [...url.searchParams.values()].filter(isAddress);
+    if (carried.length === 0) {
+      const trackingNumber = recognizedNumberInScan(decodeURIComponent(url.href), scan, { link: true });
+      return trackingNumber ? trackingMatch(trackingNumber, 'link') : undefined;
+    }
+    for (const address of hops < MOST_CARRIED_HOPS ? carried : []) {
+      const match = linkMatch(trimPastedUrl(address), scan, hops + 1);
+      if (match) return match;
+    }
+    // The redirect's own values are set aside, so the paste read as text skips them too; its path is still read.
+    for (const value of url.searchParams.values()) {
+      if (!isAddress(value)) recognizedNumberInScan(value, scan, { link: true, setAside: true });
+    }
+    const trackingNumber = recognizedNumberInScan(decodeURIComponent(`${url.origin}${url.pathname}${url.hash}`), scan, { link: true });
+    return trackingNumber ? trackingMatch(trackingNumber, 'link') : undefined;
+  } catch {
+    // Keep looking: pasted prose can contain a truncated or malformed URL.
+    return undefined;
+  }
 }
