@@ -78,6 +78,39 @@ export function validateTruskTrackingUrl(rawUrl: string, trackingNumber: string)
   return `https://track.trusk.com/${match[1]}`;
 }
 
+/** The host of 7 Hours Express's tracking page and of the service it asks. */
+export const SEVEN_HOURS_HOST = 'api.7hoursexpress.com';
+// The tracking page reads the order from its objectId parameter and its language from language.
+const SEVEN_HOURS_PATH = /^\/tracking\/?$/;
+const SEVEN_HOURS_ORDER = /^[A-Za-z0-9]{6,32}$/;
+const SEVEN_HOURS_LANGUAGES = new Set(['en', 'cn', 'tw']);
+
+/**
+ * A 7 Hours Express tracking link, bound to its whole order id, as
+ * `https://api.7hoursexpress.com/tracking/?objectId=<order>`. The id is case-sensitive and the
+ * tracking number keeps it only in capitals, so the link carries it.
+ */
+export function validateSevenHoursTrackingUrl(rawUrl: string, trackingNumber: string): string {
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { throw new TypeError('Paste the complete 7 Hours Express tracking link'); }
+  if (rawUrl.length > 4096 || url.protocol !== 'https:' || url.hostname !== SEVEN_HOURS_HOST
+    || url.username || url.password || (url.port && url.port !== '443') || url.hash || !SEVEN_HOURS_PATH.test(url.pathname)) {
+    throw new TypeError(`7 Hours Express tracking links must open https://${SEVEN_HOURS_HOST}/tracking/`);
+  }
+  const orders = url.searchParams.getAll('objectId');
+  if (orders.length !== 1 || !SEVEN_HOURS_ORDER.test(orders[0]!)
+    || normalizeTrackingNumber(orders[0]!) !== normalizeTrackingNumber(trackingNumber)) {
+    throw new TypeError('The 7 Hours Express link must name this complete order');
+  }
+  for (const [key, value] of url.searchParams) {
+    if (key === 'objectId' || (key === 'language' && SEVEN_HOURS_LANGUAGES.has(value))) continue;
+    if (!/^utm_(?:source|medium|campaign|content|term)$/.test(key) || value.length > 256) {
+      throw new TypeError('The 7 Hours Express link contains an unsupported parameter');
+    }
+  }
+  return `https://${SEVEN_HOURS_HOST}/tracking/?objectId=${orders[0]}`;
+}
+
 // The Freightways networks' domains. Their receiver sites and older ITNG
 // servlet look a customer printed label up with the sender's account.
 const FREIGHTWAYS_DOMAINS: Readonly<Record<string, string>> = {

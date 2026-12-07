@@ -3,7 +3,7 @@
   "records": [
     {
       "number": "WsZUmERW8q",
-      "role": "quarantined",
+      "role": "shipment",
       "evidence": "public_shipment_report",
       "source": {
         "url": "https://api.7hoursexpress.com/tracking/?objectId=WsZUmERW8q",
@@ -12,14 +12,13 @@
       "context": {
         "service": "7 Hours Express public order tracking",
         "reportedRole": "public tracking URL object ID",
-        "assessment": "review"
+        "assessment": "confirmed"
       },
-      "quarantine": true,
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The carrier's search-indexed Track Order URL contains this case-sensitive object ID. The page exposed only a JavaScript shell, so the role of the value as a standalone tracking input remains unverified."
+      "note": "The carrier's search-indexed tracking link holds this case-sensitive order id. Its order lookup answers it as a known order without a status yet, and answers the same id in capitals as an invalid tracking number."
     }
   ]
 }

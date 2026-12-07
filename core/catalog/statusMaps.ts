@@ -145,6 +145,7 @@ import { statusMap as fourSeventyTwo } from '../../carriers/4-72/status.js';
 import { statusMap as fourAExpress } from '../../carriers/4a-express/status.js';
 import { statusMap as fourSides } from '../../carriers/4sides/status.js';
 import { statusMap as fivePost } from '../../carriers/5post/status.js';
+import { statusMap as sevenHoursExpress } from '../../carriers/7hours-express/status.js';
 import { statusMap as ninetynineMinutos } from '../../carriers/99minutos/status.js';
 import { statusMap as a1Post } from '../../carriers/a1-post/status.js';
 import { statusMap as aaaCooper } from '../../carriers/aaa-cooper/status.js';
@@ -1850,7 +1851,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
 
   'direct-freight-express': directFreightExpress, 'disu-logistics': disuLogistics,
   'qatar-post': qatarPost, qlgj, qqwy, qyun, 'nepal-post': nepalPost, 'wp-ground': wpGround, 'logistics-solution': logisticsSolution, 'quick-fort': quickFort, pasarex, 'russian-post': russianPost, 'surat-kargo': suratKargo,
-  '17feia': seventeenFeia, '2go': twoGo, '4-72': fourSeventyTwo, '4a-express': fourAExpress, '4sides': fourSides, '5post': fivePost, '99minutos': ninetynineMinutos,
+  '17feia': seventeenFeia, '2go': twoGo, '4-72': fourSeventyTwo, '4a-express': fourAExpress, '4sides': fourSides, '5post': fivePost, '7hours-express': sevenHoursExpress, '99minutos': ninetynineMinutos,
   'aaa-cooper': aaaCooper, 'a-duie-pyle': aDuiePyle, 'a-tu-hora-express': aTuHoraExpress, 'a1-post': a1Post, 'ab-courier': abCourier, 'abf-freight': abfFreight, accufrate, 'aci-express-kr': aciExpressKr,
   'acs-courier': acsCourier, 'aex-paraguay': aexParaguay, afimex, 'airpak-express': airpakExpress, airroad, 'latam-cargo': latamCargo, 'ait-worldwide': aitWorldwide, ajex,
   'algerie-poste': algeriePoste, aliexpress, 'allegro-one': allegroOne, alphastline, 'am-home-delivery': amHomeDelivery, 'amazon-shipping': amazonShipping, 'american-west-express': americanWestExpress, 'custom-companies': customCompanies, amerijet, ampm, 'an-post': anPost, 'anc-delivers': ancDelivers,

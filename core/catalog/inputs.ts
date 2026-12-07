@@ -6,6 +6,7 @@ import { validateDachserTrackingUrl } from './urls.js';
 import { validatePlanzerSharedUrl } from './urls.js';
 import { validateInstaboxTrackingUrl } from './urls.js';
 import { validateTruskTrackingUrl } from './urls.js';
+import { validateSevenHoursTrackingUrl } from './urls.js';
 import { validateFreightwaysTrackingUrl } from './urls.js';
 import { validateAmazonShareUrl } from './urls.js';
 import { validateMendrixTrackingUrl } from './urls.js';
@@ -52,6 +53,7 @@ function capabilityUrl(validator: CarrierInputValidator, value: string, tracking
     case 'dachserCapabilityUrl': return validateDachserTrackingUrl(value, trackingNumber);
     case 'instaboxCapabilityUrl': return validateInstaboxTrackingUrl(value, trackingNumber);
     case 'truskCapabilityUrl': return validateTruskTrackingUrl(value, trackingNumber);
+    case 'sevenHoursCapabilityUrl': return validateSevenHoursTrackingUrl(value, trackingNumber);
     case 'freightwaysCapabilityUrl': return validateFreightwaysTrackingUrl(value, trackingNumber, carrierId);
     case 'amazonShareUrl': return validateAmazonShareUrl(value, trackingNumber);
     case 'mendrixCapabilityUrl': return validateMendrixTrackingUrl(value, trackingNumber, carrierId);
@@ -136,6 +138,7 @@ export function normalizeCarrierInputs(
       case 'dachserCapabilityUrl':
       case 'instaboxCapabilityUrl':
       case 'truskCapabilityUrl':
+      case 'sevenHoursCapabilityUrl':
       case 'freightwaysCapabilityUrl':
       case 'amazonShareUrl':
       case 'mendrixCapabilityUrl':

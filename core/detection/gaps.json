@@ -36,6 +36,12 @@
     "reason": "A sender's order number family whose issuer is unknown, so it does not establish 5Post as the carrier."
   },
   {
+    "carrier": "7hours-express",
+    "pattern": "^[A-Z0-9]{6,32}$",
+    "kind": "by_design",
+    "reason": "A 7 Hours Express order id is a random run of letters and digits whose letter case the lookup needs, so the tracking link names the carrier, never the bare id."
+  },
+  {
     "carrier": "99minutos",
     "pattern": "^\\d{9}$",
     "kind": "by_design",

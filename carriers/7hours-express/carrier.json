@@ -16,19 +16,53 @@
   "timezone": "America/Los_Angeles",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "7hours-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "requirements": [
+      {
+        "field": "trackingUrl",
+        "validator": "sevenHoursCapabilityUrl",
+        "optional": true,
+        "label": "7 Hours Express tracking link",
+        "type": "url",
+        "placeholder": "https://api.7hoursexpress.com/tracking/?objectId=…",
+        "help": "The tracking link from 7 Hours Express's message keeps the letter case of your order id, which its tracker needs. Without it, other sources are asked."
+      }
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
-    "url": "https://api.7hoursexpress.com/tracking/?objectId={trackingNumber}&language=en",
     "searchUrl": "https://api.7hoursexpress.com/tracking/",
     "helpUrl": "https://7hoursexpress.com/contact.html",
     "canaryUrl": "https://api.7hoursexpress.com/tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "remarks",
+      "proof_of_delivery",
+      "coordinates"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "remarks",
+      "proof_of_delivery",
+      "coordinates"
+    ],
+    "unavailable": [
+      "location",
+      "eta"
+    ]
   },
   "links": [
     {
@@ -38,7 +72,8 @@
       "pathPattern": "^/tracking/?$",
       "params": [
         "objectId"
-      ]
+      ],
+      "keepsCapabilityUrl": true
     }
   ],
   "detection": []

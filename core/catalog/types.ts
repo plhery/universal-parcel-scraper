@@ -17,6 +17,7 @@ export type CarrierInputValidator =
   | 'dachserCapabilityUrl'
   | 'instaboxCapabilityUrl'
   | 'truskCapabilityUrl'
+  | 'sevenHoursCapabilityUrl'
   | 'freightwaysCapabilityUrl'
   | 'amazonShareUrl'
   | 'mendrixCapabilityUrl'

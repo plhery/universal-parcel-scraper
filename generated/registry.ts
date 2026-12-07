@@ -21,6 +21,7 @@ import { adapter as carrier4sides } from '../carriers/4sides/adapter.js';
 import { adapter as carrier5post } from '../carriers/5post/adapter.js';
 import { adapter as carrier5thDimensionLogistix } from '../carriers/5th-dimension-logistix/adapter.js';
 import { adapter as carrier615Scm } from '../carriers/615-scm/adapter.js';
+import { adapter as carrier7hoursExpress } from '../carriers/7hours-express/adapter.js';
 import { adapter as carrier99minutos } from '../carriers/99minutos/adapter.js';
 import { adapter as a1Delivery } from '../carriers/a-1-delivery/adapter.js';
 import { adapter as aDuiePyle } from '../carriers/a-duie-pyle/adapter.js';
@@ -3221,6 +3222,7 @@ export const REGISTRY: RegistryDefinition = {
     "5post": carrier5post,
     "5th-dimension-logistix": carrier5thDimensionLogistix,
     "615-scm": carrier615Scm,
+    "7hours-express": carrier7hoursExpress,
     "99minutos": carrier99minutos,
     "a-1-delivery": a1Delivery,
     "a-duie-pyle": aDuiePyle,
@@ -6426,7 +6428,7 @@ export const REGISTRY: RegistryDefinition = {
     "5th-dimension-logistix": "5th-dimension-logistix",
     "615-scm": "615-scm",
     "66post": "universal",
-    "7hours-express": "universal",
+    "7hours-express": "7hours-express",
     "99minutos": "99minutos",
     "a-1-delivery": "a-1-delivery",
     "a-duie-pyle": "a-duie-pyle",

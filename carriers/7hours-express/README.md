@@ -1,26 +1,51 @@
 # 7 Hours Express
 
-7 Hours Express parcels use enabled universal providers. There is no dedicated adapter.
+7 Hours Express, based in San Dimas, California, delivers parcels in the Los Angeles area the
+same day or the next with its own fleet. Its site is 7hoursexpress.com.
 
-7 Hours Express, founded in 2019 and based in San Dimas, California, delivers parcels in the Los
-Angeles area the same day or the next with its own fleet. Its site is 7hoursexpress.com.
+## Retrieval
+
+7 Hours Express's message to the recipient links its tracking page,
+`api.7hoursexpress.com/tracking/?objectId=<order>`. The page's script posts the order id and a
+language to the Parse cloud function `queryOrderV2` on the same host, with the application id
+the page gives every visitor and no session, token or CAPTCHA. The adapter sends the same
+request in English and reads the order's rows: a date, a time and a wording each.
+
+- The order id is a case-sensitive record id of letters and digits, and a tracking number keeps
+  it only in capitals, which the service answers as an invalid tracking number. So the adapter
+  needs the tracking link (`trackingUrl`) and reads the id from it. A pasted link gives both.
+  Without the link, other sources are asked.
+- The catalog has no tracking link template, since a link built from the tracking number names
+  the id in capitals. A saved tracking link opens the order.
+- The function answers an id it holds no order under, in any letter case, with HTTP 400,
+  code 141 and its own wording; that is not found. Any other refusal stays open.
+- A known order without rows is listed without history.
+- No public reply with rows is known, so the date and time are read only in a few explicit
+  forms, and any other is a changed reply. The page shows them without a zone, so each row keeps
+  its wall clock, dated on the carrier's Pacific clock.
+- The page appears to list the rows oldest first: it draws its map from the last row with
+  coordinates and keeps the last photo. Rows are ordered by their clocks, and rows of one clock
+  in the reverse of the reply's order.
+- A row's wording has a stage only once `statuses.json` records it.
+- The note beside a row, the delivery photos and the driver's and delivery address's coordinates
+  are never read.
+
+## Limitations
+
+- An order id without a digit does not pass as a tracking number, so such an order cannot be
+  added.
+- The service also words its rows in Chinese, which the adapter never asks for.
 
 ## Numbers
 
-Its tracking numbers are record ids of about ten letters and digits in mixed case, without
-structure, so there is no rule.
-
-## Why there is no adapter
-
-The tracker asks an open JSON service with an application id its page gives every visitor, and the
-service answers an unknown number with an error. No public number has shown a known parcel's reply
-yet. An adapter can follow.
-
-## Links
-
-Tracking links carry the number as `objectId` on the tracker.
+The order id is six to 32 letters and digits, ten in the one known. Nothing in it is
+7 Hours Express's own, so there is no detection rule; the link names the carrier.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+```sh
+npm run test:carriers:live -- carriers/7hours-express
+```
+
+`SEVEN_HOURS_TRACKING_URL` checks another tracking link, and `SEVEN_HOURS_UNKNOWN_ORDER` another
+unknown id.
