@@ -10,6 +10,7 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_D_DDRH', { status: 'exception', stage: 'failed_attempt' }], // The recipient was not in; a notice was left.
   // The partner could not deliver to the address given and is checking it, before 4PX's "Delivery failed".
   ['FPX_D_FDIA', { status: 'exception', stage: 'failed_attempt' }],
+  ['FPX_D_BH', { status: 'exception', stage: 'failed_attempt' }], // Outside the recipient's business hours.
   // The partner's decision to send the parcel back for that address: the return is under way, not yet with the sender.
   ['FPX_M_PRTS', { status: 'exception', stage: 'exception' }],
   // The returned parcel is back at 4PX in the country it left.
@@ -78,7 +79,7 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
 const WORDING: ReadonlyMap<string, Stage> = new Map([['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
   ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
-  ['shipping order created.', 'registered']]);
+  ['shipping order created.', 'registered'], ['shipment information received', 'registered']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
   ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move."],
@@ -87,6 +88,8 @@ const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
 const NOTICES: readonly IntentionalStatusGap[] = [
   { code: 'FPX_I_DRR', wording: 'customs data processed– shipment on route to destination country',
     note: "NZ Post's customs data processed for the import, before the release: administrative, so the parcel keeps the stage of the scan before it." },
+  { wording: 'necessita traducao',
+    note: "A partner's placeholder for a row it has not translated, beside the row it stands for: it names no step, so the parcel keeps the stage of the scan before it." },
   { wording: 'common pracel status',
     note: "A partner's placeholder relayed without a code, which names no step: the parcel keeps the stage of the scan before it." },  { wording: 'we are exchanging data internally',
     note: "A Swedish partner's notice relayed without a code that it is passing the parcel's data between its systems: the parcel keeps the stage of the scan before it." },

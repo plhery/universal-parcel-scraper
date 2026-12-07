@@ -469,6 +469,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "The same departure as EVHOE, named by the country rather than the office of exchange, minutes before it."
-    }
+    },
+    {"code": "AORXS", "wording": "Item due for Redelivery", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A redelivery booked after a failed attempt: a notice, not a scan of the parcel."}
   ]
 }

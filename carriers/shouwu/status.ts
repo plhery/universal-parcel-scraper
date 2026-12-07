@@ -154,6 +154,9 @@ export const statusMap: CarrierStatusMap = {
   // The last mile's rows after its failed delivery, minutes apart, while its station keeps the parcel, in English or Spanish.
   gaps: [...['stationed shipment', 'stationed located', 'envío estacionado', 'estacionado ubicado'].map((wording) => ({ wording,
     note: "The last mile's station keeping the parcel after a failed delivery: it says neither that the parcel waits for the recipient to collect nor that another round follows, so it names no stage." })),
+  // The last mile's detail lines beside its "Back To DS": that its round was not completed, and why.
+  ...['<route not completed>', '<traffic, strike, bad weather >'].map((wording) => ({ wording,
+    note: "A detail line the last mile writes beside its failed round, the remark that the round was not completed or its reason: no step of its own, so the parcel keeps the stage it had." })),
   // The same station days later, the parcel to be taken out of its stock.
   { wording: 'pendiente de extracción',
     note: "The last mile's station, days after it kept the parcel, to take it out of its stock: it says neither that another round follows nor that the parcel goes back, so it names no stage." },

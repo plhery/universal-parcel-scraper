@@ -155,6 +155,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "The warehouse preparing the order, under the broad status 1, before any pickup or outbound scan: the shipment is known, nothing has moved yet."
-    }
+    },
+    {"wording": "Customs Cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's clearance done, relayed after the line's own import release."}
   ]
 }

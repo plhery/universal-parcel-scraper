@@ -1445,6 +1445,13 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The delivering carrier's station scanning the parcel out, minutes before its out-for-delivery row."
-    }
+    },
+    {"wording": "Order received from the sender", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last mile's record of the order after the line's batch delivery to it: the parcel is already under way."},
+    {"wording": "preparing_customer_collection", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's code relayed as it is between Yanwen's outbound scan and the port of departure."},
+    {"wording": "ARRIVAL AT POST OFFICE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "USPS's arrival at the post office that delivers the parcel, relayed in capitals beside its \"Arrived at Post Office\"."},
+    {"wording": "Can be collected at", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A destination post's notice that the item waits for collection, after its arrival at the delivery office; the office it names is the scan's place."},
+    {"wording": "In Processing at Local Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A last mile's processing at one of its facilities, between its transit scans."},
+    {"wording": "LABEL CREATED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "USPS's label relayed in capitals after Yanwen's pickup and data entry: it moves nothing, so the parcel keeps the stage it had."},
+    {"wording": "PROCESSED THROUGH USPS SORT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "USPS's sort facility processing the parcel, relayed in capitals."}
   ]
 }

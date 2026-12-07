@@ -20,6 +20,8 @@ const wording: Record<string, ClassifiedStatus> = {
   'The shipment has been received at our Aramex origin office and will continue its journey to the destination country': { status: 'in_transit', stage: 'accepted' },
   // The same receipt, worded without the country.
   'The shipment has been received at our Aramex origin office and will continue its journey to the destination': { status: 'in_transit', stage: 'accepted' },
+  // The security scan at the origin facility, after it received the shipment.
+  'The shipment has been x-ray scanned at our Aramex origin facility': { status: 'in_transit', stage: 'in_transit' },
   // The departure from the origin office.
   'The shipment has left the Aramex origin office and is on its way to the destination office': { status: 'in_transit', stage: 'in_transit' },
   // The last-mile carrier's label, put on while the parcel moves between Aramex's offices.

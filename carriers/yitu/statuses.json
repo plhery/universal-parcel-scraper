@@ -62,6 +62,13 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
       "note": "The same sorting centre's processing, seconds after its receipt."
-    }
+    },
+    {"wording": "Customs Clearance and Release", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The import clearance done and the parcel released, after the row that says the clearance is in progress."},
+    {"wording": "Customs clearance completed; goods loaded onto the flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The export clearance done and the goods on the flight."},
+    {"wording": "Zending nog niet ontvangen of verwerkt", "language": "nl", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The Dutch last-mile carrier has the parcel's data and has not received or sorted it yet: a pre-advice, not a movement."},
+    {"wording": "Flight Departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight leaving with the parcel."},
+    {"wording": "Goods Outbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The goods leaving the forwarder's warehouse."},
+    {"wording": "Sent to the service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The handover to the delivering partner after the import clearance."},
+    {"wording": "The shipment has been unloaded upon arrival and stored in the warehouse; customs clearance is in progress.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel unloaded at the destination and stored while its import clearance runs."}
   ]
 }

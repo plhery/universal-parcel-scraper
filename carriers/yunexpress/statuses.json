@@ -1334,6 +1334,10 @@
     {"wording": "ITEM IN TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post: the item between its facilities."},
     {"wording": "ITEM DEPARTED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post: a departure from one of its facilities."},
     {"wording": "ITEM ARRIVED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post: an arrival at one of its facilities."},
-    {"wording": "EXPECTED DELIVERY DATE UPDATED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post at the minute of the customs release: a note of a new delivery day, not a movement, so it has no stage and the parcel keeps the one it had."}
+    {"wording": "EXPECTED DELIVERY DATE UPDATED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post at the minute of the customs release: a note of a new delivery day, not a movement, so it has no stage and the parcel keeps the one it had."},
+    {"wording": "Pick up at shipper's warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A partner line's collection at the shipper's warehouse, its first scan."},
+    {"wording": "Package processed in operation hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The partner line's hub sorting the parcel after the collection."},
+    {"wording": "Ocean: Arrival at Port of Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel reaching the port of destination on the ocean line."},
+    {"wording": "Ocean: Departure from Port of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel leaving the port of origin on the ocean line."}
   ]
 }

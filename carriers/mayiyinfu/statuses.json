@@ -42,6 +42,9 @@
     {"wording": "Estimated departure is …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "A flight booked for the day it names, as \"已排航班\"; the departure itself is still to come."},
     {"wording": "Estimated arrival date is …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The day the booked flight is expected to land, after the hand-over to the airline; the landing is still to come."},
     {"wording": "The flight has taken off", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04"},
-    {"wording": "进仓时间：2026-11-14（计划：11-18）；Warehouse entry time:2026-11-14（Plan: 11-18）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The intake into the warehouse before export, on a day already past when the row came, with the planned flight day; any dates. Read by its English."}
+    {"wording": "进仓时间：2026-11-14（计划：11-18）；Warehouse entry time:2026-11-14（Plan: 11-18）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The intake into the warehouse before export, on a day already past when the row came, with the planned flight day; any dates. Read by its English."},
+    {"wording": "Arrived at customs clearance warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel at the clearance warehouse after the flight landed."},
+    {"wording": "Arrived at Destinated Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The flight landing at the destination airport, in the tracker's spelling."},
+    {"wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The import clearance done after the clearance warehouse."}
   ]
 }

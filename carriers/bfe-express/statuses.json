@@ -26,6 +26,7 @@
     {"wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "Delivered; BFE's own status for the parcel says Delivered beside it."},
     {"wording": "…, El paquete está en el centro de distribución a la espera de ser recogido.", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "BFE's own row in Argentina, the country first: an hour after the round, the parcel waits at the distribution centre for the recipient to collect it."},
     {"wording": "Customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The destination's import clearance, without a place, before BFE's transport to the next facility and its declaration completed."},
-    {"wording": "EN POSESION DEL REMITENTE", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The last mile's record that the sender still has the parcel, its first row, days before the flight lands: the order's data, not a scan."}
+    {"wording": "EN POSESION DEL REMITENTE", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The last mile's record that the sender still has the parcel, its first row, days before the flight lands: the order's data, not a scan."},
+    {"wording": "listo para ruteo", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The depot's parcel ready to be put on a route, the only scan some parcels show."}
   ]
 }

@@ -22,6 +22,8 @@ export const DPD_IE_SCANS: Readonly<Record<string, Stage>> = {
   // The security scan as the parcel leaves a depot, before its round.
   'Security Outbound': 'in_transit',
   'Parcel going through Customs process': 'customs',
+  // A round's scan withdrawn before the van's own out-for-delivery scan: it moves nothing.
+  'Cancelled OFD scan': 'pending',
   // The delivery depot's word that the parcel is on the day's round, which comes before the van's scan.
   'Your parcel is due for delivery later today': 'in_transit',
   // The page cuts the delivery window after this wording; the parser removes it.

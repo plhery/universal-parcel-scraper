@@ -69,6 +69,12 @@
     {"wording": "Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "USPS's customs scan at its international service centre, as USPS's own map reads it."},
     {"wording": "Returned to Sender", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The return to the sender starting, after USPS's international service centre sent the parcel on: the rows after it are the way back."},
     {"wording": "Return to Sender Processed", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "USPS processing the return, hours after the return started; its later facility scans carry the parcel back."},
-    {"wording": "Delivered, To Original Sender", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The return delivered to the sender, relayed with USPS's sentence after an arrow: the parcel's end, back where it started, not a delivery to the recipient."}
+    {"wording": "Delivered, To Original Sender", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The return delivered to the sender, relayed with USPS's sentence after an arrow: the parcel's end, back where it started, not a delivery to the recipient."},
+    {"wording": "Arrived at USPS Regional Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "USPS's arrival at a regional facility."},
+    {"wording": "Departed USPS Regional Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "USPS's departure from a regional facility."},
+    {"wording": "Label Created", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A label made for the parcel beside the other data rows, before the shipping partner's pickup."},
+    {"wording": "Parcel Information Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The parcel's data, before the shipping partner's pickup."},
+    {"wording": "Shipment arrived at facility(中文:快件到达作业中心)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The line's arrival at a facility, with its Chinese in brackets, after the export clearance."},
+    {"wording": "Shipment departed from facility(中文:快件离开作业中心)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The line's departure from a facility, with its Chinese in brackets."}
   ]
 }

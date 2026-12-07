@@ -414,6 +414,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "note": "The label beside DHL Express's scans (eventDescCn) on the parcels DHL carries all the way."
-    }
+    },
+    {"wording": "ARRIVED_AT_CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A partner's code relayed as it is for the parcel reaching customs, before the import clearance is completed."}
   ]
 }

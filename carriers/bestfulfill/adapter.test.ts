@@ -141,7 +141,7 @@ describe('BestFulfill Packet tracking', () => {
 
 describe('BestFulfill Packet status map', () => {
   it('stages every row it lists, and the app reads it', () => {
-    for (const { code, wording, stage } of statuses.entries) expect(statusMap.stage(code, wording), wording).toBe(stage);
+    for (const { code, wording, stage } of statuses.entries) expect(statusMap.stage(code ?? null, wording), wording).toBe(stage);
     expect(statusMapAnswer({ carrier: 'bestfulfill', providerCode: 'OutForDelivery_Other', description: 'Out for Delivery' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });

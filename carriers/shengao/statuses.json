@@ -40,6 +40,14 @@
     {"wording": "Shipment Received in Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The last-mile partner's depot in the destination country taking the parcel in, after the import clearance."},
     {"wording": "Shipment Data Processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The last-mile partner's record of the parcel's data, a second after its depot's receipt: the journey goes on."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The last-mile partner's round, after its depot took the parcel in again."},
-    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The last-mile partner's delivery, hours after the round."}
+    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The last-mile partner's delivery, hours after the round."},
+    {"wording": "送往航司途中【On the way to the airline company】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel on the road to the airline, after the warehouse packed it."},
+    {"wording": "Parcel are scanned in Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's facility scan between two of the line's own, in its spelling."},
+    {"wording": "Parcel departed Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's facility letting the parcel go."},
+    {"wording": "已完成国内报关手续【Domestic customs clearance procedures have been completed.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The export clearance done in China before the flight."},
+    {"wording": "航班已起飞【The flight has taken off.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight leaving with the parcel."},
+    {"wording": "订单已拣货完成【The picking of your order has been completed.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The warehouse's picking, after the parcel reached it from the receiving point: it has already moved."},
+    {"wording": "您的订单已开始处理，请您耐心等待【Your order has started to be processed. Please be patient.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The warehouse starting on the order, after the parcel reached it from the receiving point: it has already moved."},
+    {"wording": "打包完成【The order is packed.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The warehouse's packing, after the parcel reached it from the receiving point: it has already moved."}
   ]
 }

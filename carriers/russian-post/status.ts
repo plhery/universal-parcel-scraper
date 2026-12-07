@@ -33,7 +33,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // A hand-over to the sender, at the counter, through a parcel locker, by the postman or by courier, ends a return.
   ['2.2', 'returned'], ['2.4', 'returned'], ['2.7', 'returned'], ['2.9', 'returned'],
 ]);
-const DELIVERY = new Set(['2.6', '2.25', '2.32']);
+// 2.0 is the hand-over with no attribute, worded "Delivered".
+const DELIVERY = new Set(['2.0', '2.6', '2.25', '2.32']);
 // The office allowing the hand-over ("Вручение разрешено"), which the English feed leaves in Russian: not a movement,
 // so it keeps the stage of the scan before it, and the item's arrival for collection or its round follows.
 const NEUTRAL = new Set(['8.52']);

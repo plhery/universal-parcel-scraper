@@ -105,6 +105,16 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // an office, written without a space after the comma.
   ['Received in Office', { status: 'in_transit', stage: 'in_transit' }],
   ['Unsuccessful Delivery,Routed to office', { status: 'exception', stage: 'failed_attempt' }],
+  // The last mile's record of the order after the batch reached it, and a partner's code relayed as it is between
+  // Yanwen's outbound scan and the port of departure: the parcel is under way in both.
+  ['Order received from the sender', { status: 'in_transit', stage: 'in_transit' }],
+  ['preparing_customer_collection', { status: 'in_transit', stage: 'in_transit' }],
+  // USPS's scans relayed in capitals, a last mile's processing between its transit scans, and a destination post's
+  // notice that the item waits at the office its place names.
+  ['ARRIVAL AT POST OFFICE', { status: 'in_transit', stage: 'in_transit' }],
+  ['PROCESSED THROUGH USPS SORT FACILITY', { status: 'in_transit', stage: 'in_transit' }],
+  ['In Processing at Local Facility.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Can be collected at', { status: 'in_transit', stage: 'ready_for_pickup' }],
   // A Belgian partner's hub taking the batch in and sending it on, minutes after the handover.
   ['Incoming scan at facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Outgoing scan at facility', { status: 'in_transit', stage: 'in_transit' }],
@@ -303,6 +313,7 @@ const STAGE_BY_WORDING = new Map([...STATUS_BY_WORDING].map(([wording, { stage }
 // the sender's data and of the recipient's delivery choice, and a delivering post's records of the
 // item's data and of its new delivery estimate: notices that move nothing and name no place the parcel has been.
 const NOTICES = new Map([
+  ['LABEL CREATED', "USPS's label relayed in capitals after Yanwen's pickup and data entry: not a scan, so it keeps the stage the parcel already had."],
   ['Shipping Label Created, USPS Awaiting Item', "USPS's record of the label Yanwen made for it, relayed while Yanwen still has the parcel: not a scan, so it keeps the stage the parcel already had."],
   ['The recipient has selected a Packstation as the new delivery address.', "DHL's record of the recipient's choice of a Packstation, relayed while the parcel can still be in China: not a scan, so it keeps the stage the parcel already had."],
   ['Pre-shipment Info sent to carrier', "InPost's record of the sender's data reaching it, relayed while Yanwen still has the parcel: not a scan, so it keeps the stage the parcel already had."],

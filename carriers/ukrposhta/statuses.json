@@ -372,6 +372,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-22",
       "note": "Ukrposhta's arrival at a sorting depot after leaving a logistics centre, relayed by universal providers without the code."
-    }
+    },
+    {"code": "24100", "wording": "Item held by outward office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The item waiting at the outward office of exchange after customs returned it."},
+    {"code": "29300", "wording": "Item out of sorting centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The item leaving a sorting centre in the destination country."}
   ]
 }

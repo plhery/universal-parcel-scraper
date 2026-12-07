@@ -105,6 +105,8 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   // The pickup point's holding time ran out with the parcel uncollected: it is no longer there to collect,
   // and the return to the sender (R) follows.
   ['FI', "Fin d'instance", 'exception'],
+  // The round found the recipient closed: the delivery is planned again for its next opening day.
+  ['BL', "Destinataire fermé, livraison programmée au prochain jour d'ouverture", 'failed_attempt'],
   // The sender called off the hand-over: Chronopost never had the parcel. A new preparation scan can follow.
   ['AN', "Remise du colis annulée par l'expéditeur", 'exception'],
 ];

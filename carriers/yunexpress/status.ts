@@ -240,6 +240,12 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Item in transit', { status: 'in_transit', stage: 'in_transit' }],
   ['Item departed', { status: 'in_transit', stage: 'in_transit' }],
   ['Item arrived', { status: 'in_transit', stage: 'in_transit' }],
+  // The ocean line's vessel leaving the port of origin and reaching the port of destination.
+  ['Ocean: Departure from port of origin', { status: 'in_transit', stage: 'in_transit' }],
+  ['Ocean: Arrival at port of destination', { status: 'in_transit', stage: 'in_transit' }],
+  // A partner line's collection at the shipper's warehouse and its hub's sort.
+  ["Pick up at shipper's warehouse", { status: 'in_transit', stage: 'accepted' }],
+  ['Package processed in operation hub', { status: 'in_transit', stage: 'in_transit' }],
   // DPD's missed round, the parcel back at its depot after it, and its return delivered to the sender.
   ['Unfortunately we have not been able to deliver your parcel.', FAILED_ATTEMPT],
   ['Back at parcel delivery centre after an unsuccessful delivery attempt.', FAILED_ATTEMPT],

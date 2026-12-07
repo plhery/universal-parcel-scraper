@@ -566,6 +566,9 @@
     {"code": "FPX_D_FAD", "wording": "Your parcel is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A Swedish partner's delivery round in English, under the code of Sagawa's round in Japan."},
     {"wording": "Your parcel is on our premises", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed without a code: the same Swedish partner has the parcel at its facility."},
     {"wording": "Your parcel arrived at our delivery depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed without a code: the same partner's depot, before its round (FPX_D_FAD)."},
-    {"wording": "Common pracel status", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "A partner's placeholder relayed without a code, in its spelling, which names no step: the parcel keeps the stage of the scan before it."}
+    {"wording": "Common pracel status", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "A partner's placeholder relayed without a code, in its spelling, which names no step: the parcel keeps the stage of the scan before it."},
+    {"wording": "Necessita traducao", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A partner's placeholder for a row it has not translated, beside the row it stands for: it names no step, so the parcel keeps the stage it had."},
+    {"code": "FPX_O_IR", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The shipment's data, before the pickup."},
+    {"code": "FPX_D_BH", "wording": "Your shipment delivery attempt failed [parcel cannot be delivered outside business hours]", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A delivery attempt outside the recipient's business hours, between two rounds."}
   ]
 }

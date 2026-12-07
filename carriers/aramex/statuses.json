@@ -144,6 +144,7 @@
       "language": "en",
       "stage": "exception",
       "confirmedBy": "live"
-    }
+    },
+    {"wording": "The shipment has been x-ray scanned at our Aramex origin facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The security scan at Aramex's origin facility after it received the shipment."}
   ]
 }

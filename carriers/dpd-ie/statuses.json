@@ -22,6 +22,7 @@
     {"wording": "Delivered Consignee", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Handed to the recipient."},
     {"wording": "Delivered Recipient", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Handed to the recipient, after the van's scan."},
     {"wording": "Delivered Letterbox", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Left in the letterbox."},
-    {"wording": "Delivered Safe Place", "stage": "delivered", "language": "en", "confirmedBy": "portal", "firstSeen": "2026-10-11", "note": "Left in the recipient's safe place. Seen in archived replies of the tracker."}
+    {"wording": "Delivered Safe Place", "stage": "delivered", "language": "en", "confirmedBy": "portal", "firstSeen": "2026-10-11", "note": "Left in the recipient's safe place. Seen in archived replies of the tracker."},
+    {"wording": "Cancelled OFD scan", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A round's scan withdrawn before the van's own out-for-delivery scan: it moves nothing."}
   ]
 }

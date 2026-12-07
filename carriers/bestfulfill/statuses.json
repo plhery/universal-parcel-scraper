@@ -154,6 +154,7 @@
       "stage": "delivered",
       "language": "en",
       "confirmedBy": "live"
-    }
+    },
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The shipment's data, before the facility takes the parcel in."}
   ]
 }

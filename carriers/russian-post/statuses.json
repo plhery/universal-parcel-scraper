@@ -322,6 +322,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
       "note": "Operation type 14, \"Таможенное оформление\" (customs clearance), without an attribute, between the item sent to customs and its return from customs. Its attributes in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) are the clearance's outcomes; 14.1, released, reads as transit."
-    }
+    },
+    {"code": "2.0", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The delivery, as the English tracker words operation 2."}
   ]
 }

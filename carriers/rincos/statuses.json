@@ -23,6 +23,8 @@
     { "wording": "At destination sort facility", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "wording": "At local FedEx facility", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "wording": "On FedEx vehicle for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live" },
-    { "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live" }
+    { "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live" },
+    {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel at the airport it flies from."},
+    {"wording": "Shipment is in transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel between two facilities in the origin country."}
   ]
 }

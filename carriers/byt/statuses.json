@@ -37,6 +37,10 @@
     {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "The parcel depart the processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Between the flight's legs, before its landing."},
     {"wording": "Arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "After the flight's landing, with the airport's code as its place."},
-    {"wording": "Customs import clearance completed, awaiting pickup by local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Cleared and waiting for the last-mile carrier to collect it."}
+    {"wording": "Customs import clearance completed, awaiting pickup by local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Cleared and waiting for the last-mile carrier to collect it."},
+    {"wording": "Arrived at GOFO Regional Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "GOFO, the last mile, taking the parcel in at its regional facility in the destination country."},
+    {"wording": "Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "GOFO France's delivery to the letterbox, with its note that no PIN or door number was used and its contact line."},
+    {"wording": "The driver is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "GOFO's driver on the round."},
+    {"wording": "Export declaration has been completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The export declaration done, after the handover to the airline."}
   ]
 }

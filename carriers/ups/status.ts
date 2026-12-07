@@ -123,8 +123,8 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Prepared for clearance, duties or taxes due, the parcel held until the
   // receiver pays them, the importer's identification number awaited for clearance, a government agency's hold
   // pending its release (ER, which unlike VK has not been seen releasing), and the sender's commodity classification
-  // awaited for the international documents (XV).
-  ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'], ['XV', 'customs'],
+  // awaited for the international documents (XV), and a delay for a government agency's hold (E4).
+  ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'], ['XV', 'customs'], ['E4', 'customs'],
   // The import charges collected from the receiver at the door instead, seconds after 7F: the parcel
   // goes on, and nothing is asked of the receiver before it moves. Those charges paid or billed: the parcel goes on.
   ['1C', 'in_transit'], ['1D', 'in_transit'],

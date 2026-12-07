@@ -280,6 +280,10 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
       "note": "The origin hub sending the parcel on to the hub that gathers it for its flight."
-    }
+    },
+    {"wording": "FLIGHT DEPARTURE TO DESTINATION", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The flight leaving for the destination country."},
+    {"wording": "READY FOR DEPARTURE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel ready for its flight, after it left for overseas."},
+    {"wording": "Shipment despatched to overseas", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel sent overseas from the transshipment hub."},
+    {"wording": "Shipment received at transshipment hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The transshipment hub taking the parcel in after the origin hub sent it there: already under way, not the first handover."}
   ]
 }

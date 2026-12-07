@@ -579,6 +579,7 @@
       "wording": "Colis remis au destinataire au point de retrait",
       "language": "fr",
       "template": "collected_by_recipient"
-    }
+    },
+    {"code": "BL", "wording": "Destinataire fermé, livraison programmée au prochain jour d'ouverture", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The round found the recipient closed; the delivery is planned again for its next opening day."}
   ]
 }

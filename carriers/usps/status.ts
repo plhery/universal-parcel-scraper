@@ -117,7 +117,8 @@ const REMINDER_NOTE = "USPS's reminder to book a redelivery, sent days after its
 /** What the map says about one scan: USPS's scans carry no code, and their wording alone stages them. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => uspsStage(wording) ?? undefined,
-  gaps: [{ wording: 'reminder to schedule redelivery of your item', note: REMINDER_NOTE }],
+  gaps: [{ wording: 'reminder to schedule redelivery of your item', note: REMINDER_NOTE },
+    { wording: 'delivery delay, local weather issue', note: "A notice that local weather delays the delivery, after the round began: not a scan, so the item keeps the stage of the scan before it." }],
   returnTrip: "After Return to Sender Processed or Refused, USPS's facility, out-for-delivery and delivery scans are "
     + 'the item on its way back to the sender, as the adapter reads them.',
 };

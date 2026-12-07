@@ -31,6 +31,7 @@
     {"wording":"Arrived at hub in …","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-12-05","note":"The hub in the destination country after the flight. The row names the country, read as \"…\"."},
     {"wording":"Departed Hong Kong by air","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-12-05","note":"The flight's departure from Hong Kong."},
     {"wording":"Arrived at Hong Kong sorting center","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-12-05","note":"The Hong Kong sorting centre, before the flight."},
-    {"wording":"Departed Shenzhen, transporting to Hong Kong sorting hub","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-12-05","note":"Leaving Shenzhen for the Hong Kong sorting hub, the leg before the flight."}
+    {"wording":"Departed Shenzhen, transporting to Hong Kong sorting hub","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-12-05","note":"Leaving Shenzhen for the Hong Kong sorting hub, the leg before the flight."},
+    {"wording": "Package in transit. Flight containing package has departe", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The flight leaving with the package, as the tracker cuts the sentence."}
   ]
 }

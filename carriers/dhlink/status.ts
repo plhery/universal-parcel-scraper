@@ -162,6 +162,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrived at sorting center', 'in_transit'],
   ['the package left sorting center', 'in_transit'],
   ['package departed from sorting center', 'in_transit'],
+  // The parcel back at the sorting center after a round that failed, with the promise of another delivery: the
+  // failed attempt has its own row before it.
+  ['your package has been back to the sorting center, type: other reason. we will arrange delivery again asap. please be patient and keep in touch.', 'in_transit'],
   // GOFO's last mile getting the parcel ready for its round, hours or days before the round itself.
   ['preparing for delivery', 'in_transit'],
   // Then GOFO's round itself.

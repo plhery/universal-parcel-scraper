@@ -13,6 +13,8 @@ const CODES: Record<string, ClassifiedStatus> = {
   '24300': { status: 'in_transit', stage: 'customs' },
   '27900': { status: 'in_transit', stage: 'in_transit' },
   '29200': { status: 'in_transit', stage: 'in_transit' },
+  '29300': { status: 'in_transit', stage: 'in_transit' }, // Out of a sorting centre in the destination country.
+  '24100': { status: 'in_transit', stage: 'in_transit' }, // Held at the outward office of exchange after customs returned it.
   '29500': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   '31200': { status: 'exception', stage: 'exception' },
   // Sent on to another branch at the recipient's request, between logistics centres.

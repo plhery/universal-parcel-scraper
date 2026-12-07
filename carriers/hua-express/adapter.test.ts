@@ -61,7 +61,7 @@ describe('HUA Express tracking adapter', () => {
       ['2026-11-10T21:33:57', 'Goods leaving the operation center', 'SHENZHEN', 'SHIPMENT', 'in_transit', 'carrier_map'],
       ['2026-11-10T21:32:33', 'Arrived at the receiving point', 'SHENZHEN', 'ARRIVAL', 'accepted', 'carrier_map'],
       ['2026-11-10T08:32:34', 'Shipping Order Created.', 'US, NJ', undefined, 'registered', 'wording:language'],
-      ['2026-11-09T11:49:33', 'Parcel Data Received', undefined, undefined, 'registered', 'wording:language'],
+      ['2026-11-09T11:49:33', 'Parcel Data Received', undefined, undefined, 'registered', 'carrier_map'],
     ]);
     // Rows the tracker wrote ahead of their clocks are named, not kept as scans.
     expect(result.written_ahead).toHaveLength(1);
