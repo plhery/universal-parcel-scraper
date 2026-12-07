@@ -13,10 +13,12 @@ Its tracking numbers have no published layout, and no public page shows one, so 
 ## How it works
 
 The Quick Track page posts the number as a JSON string to RapidShip's `v2/Shipments/Summaries` with the search
-type `TRACKING` and a window of order dates, without a session. The adapter asks the same for the last 60 days and
-tomorrow, and reads the order the reply lists: an on-demand order's times ordered, picked up and delivered, or a
-route stop's (a pickup or a delivery) times the driver arrived and completed it, with the city and state of the
-order's origin or destination. A lookup that fails to reach the tracker or hangs gets one more try.
+type `TRACKING` and a window of order dates, without a session. Other couriers run tenants of the same portal, so
+the request and the parser live in [rapidship.ts](rapidship.ts), which each takes with its own host, name and clock.
+The adapter asks the same for the last 60 days and tomorrow, and reads the order the reply lists: an on-demand
+order's times ordered, picked up and delivered, or a route stop's (a pickup or a delivery) times the driver arrived
+and completed it, with the city and state of the order's origin or destination. A lookup that fails to reach the
+tracker or hangs gets one more try.
 
 - No rows is a number the tracker does not hold in the window: not found.
 - An order without any of those times has no history yet.
