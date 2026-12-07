@@ -22,11 +22,26 @@ describe('Penguin Box', () => {
       ['2026-03-10T15:02:47.000Z', 'Zásilka byla vložena do Penguin Boxu', undefined],
       ['2026-03-10T08:14:22.000Z', 'Zásilka byla zaplacena a čeká na předání', undefined],
     ]);
-    // The titles carry no code and the shared rules do not read Czech, so the parcel has no stage.
+    // States without a code, whose titles the shared rules do not read, give the parcel no stage.
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Rezervace byla prodloužena o 1 den a 2 hodiny',
       last_update: '2026-03-12T09:05:00.000Z', expected_delivery: null });
     expect(result).not.toHaveProperty('current_stage');
     expect(result.events!.every((event) => !event.location && !event.provider_code)).toBe(true);
+  });
+
+  it('stages the states of the shipments its app shows by their codes, newest first on their stated offsets', () => {
+    const collected = parsePenguinBoxReply(fixture('picked-up.json'), '83168');
+    expect(collected.events!.map(({ time, description, provider_code: code, stage }) => [time, description, code, stage])).toEqual([
+      ['2021-07-16T16:35:08.000Z', 'Vyzvednuto', 'PickUp', 'delivered'],
+      ['2021-07-16T15:28:40.000Z', 'Připraveno k vyzvednutí', 'Prepared', 'ready_for_pickup'],
+      ['2021-07-16T05:18:14.000Z', 'Čeká na doručení', 'WaitForDelivery', 'registered'],
+    ]);
+    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    const cancelled = parsePenguinBoxReply(fixture('cancelled.json'), '72184');
+    expect(cancelled.events!.map(({ description, stage }) => [description, stage])).toEqual([
+      ['Zrušeno', 'exception'], ['Kurýr na cestě', 'in_transit'], ['Čeká na doručení', 'registered'],
+    ]);
+    expect(cancelled).toMatchObject({ current_stage: 'exception', last_update: '2021-07-13T07:25:48.000Z' });
   });
 
   it('words an extension in Czech plurals, keeps a wall clock without an offset, and lists a state once', () => {

@@ -1,7 +1,8 @@
 /**
  * Penguin Box's tracker. The tracking page at penguinbox.cz asks `app.penguinbox.cz/api/trace?shipment=` for one
  * shipment ID, which answers the ID (`reservation_id`), its states oldest first (`history`: a Czech `title`, its
- * time `created_at` and, for an extended reservation, the time added in `renewal.minutes`) and, while the
+ * code `external_status`, its time `created_at` and, for an extended reservation, the time added in
+ * `renewal.minutes`) and, while the
  * reservation can be extended, its terms (`renewal_data`). An ID it does not know gets HTTP 404 and the type
  * `NotFound`; a numeric one it holds nothing for gets its own ID back with no states, which the page also shows
  * as "Zásilka nebyla nalezena", "shipment not found".
@@ -15,6 +16,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 export const PROVIDER = 'Penguin Box';
 // A shipment's reply is a few kilobytes.
@@ -25,8 +27,13 @@ const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{4,30}$/;
 // "2026-03-10T13:21:37.000000Z", "2026-03-10 14:21:37" or another ISO time, seconds and offset optional.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
 
-/** Penguin Box's states are Czech titles without codes: the shared rules stage those they read. */
-export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
+// A state's code: "WaitForDelivery", "PickUp".
+const CODE = /^[A-Za-z]{2,40}$/;
+/** The stage of each state code, as statuses.json records them. */
+const CODES: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) => [entry.code, entry.stage as Stage]));
+
+/** Penguin Box's state codes, read by statuses.json; a state without a known code is staged by the shared rules. */
+export const statusMap: CarrierStatusMap = { stage: (code) => (code ? CODES.get(code) : undefined), gaps: [] };
 
 const squeeze = (value: string) => value.toUpperCase().replace(/\s+/gu, '');
 // The tracker writes an ID as "Y-" and digits; one typed without the hyphen names the same shipment.
@@ -115,8 +122,12 @@ export function parsePenguinBoxReply(body: string, raw: string, status = 200): C
     const key = JSON.stringify([when, description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const worded = classifyWording(description, 'in_transit');
-    events.push({ ...when, description, ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
+    const code = text(state.external_status, 40);
+    const known = CODE.test(code) ? code : undefined;
+    const mapped = known ? CODES.get(known) : undefined;
+    const worded = mapped ? { stage: mapped, source: 'carrier_map' as const } : classifyWording(description, 'in_transit');
+    events.push({ ...when, description, ...(known ? { provider_code: known } : {}),
+      ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 

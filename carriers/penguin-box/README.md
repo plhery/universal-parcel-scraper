@@ -9,12 +9,13 @@ Genesis online shop. Its site is penguinbox.cz.
 ## Numbers
 
 Penguin Box gives each shipment an ID when the sender pays, which the sender writes or prints on the
-parcel. No public page shows one or states its layout, so there is no rule.
+parcel. The corpus holds the two its iOS app's screenshots show, whose replies are parser fixtures. No
+page states the layout, so there is no rule.
 
 ## How it works
 
 The tracking page asks `app.penguinbox.cz/api/trace?shipment=` for one ID without a session or CAPTCHA. The reply
-echoes the ID and lists the shipment's states oldest first, each a Czech title and its time, with the time an
+echoes the ID and lists the shipment's states oldest first, each a Czech title, its code and its time, with the time an
 extension of the reservation added, and the terms for extending it again while that is possible. The adapter
 keeps the states newest first in the page's wording, which adds the extension's days and hours to its title. A
 lookup that fails to reach the tracker or hangs gets one more try.
@@ -28,12 +29,13 @@ lookup that fails to reach the tracker or hangs gets one more try.
 
 ## Notes
 
-- The titles are free Czech text without a code, and the page has no table of them. The shared wording rules
-  do not read Czech, so the states keep no stage and the status stays unknown until real replies show the
-  titles.
+- Each state's code (`external_status`) gives its stage through the status map; the page shows only the title.
+  A cancelled reservation is an exception. A state without a known code is staged by the shared wording rules,
+  which do not read Czech.
 - A state's time without an offset is kept as a wall clock.
 - The tracker writes its IDs with a `Y-` prefix; the adapter compares the echoed ID without hyphens.
-- No public ID is known, so the found reply is synthetic, in the layout the tracking page's script reads.
+- The found reply with an extension is synthetic, in the layout the tracking page's script reads; no public
+  shipment shows one.
 
 ## Links
 

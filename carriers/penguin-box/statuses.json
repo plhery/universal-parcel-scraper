@@ -1,4 +1,10 @@
 {
   "carrier": "penguin-box",
-  "entries": []
+  "entries": [
+    {"code": "WaitForDelivery", "wording": "Čeká na doručení", "stage": "registered", "language": "cs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The reservation waits for the parcel to be put in the box: the shipment's data, before Penguin Box holds it."},
+    {"code": "AddedToRoute", "wording": "Kurýr na cestě", "stage": "in_transit", "language": "cs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The courier on the way with the parcel to the destination box."},
+    {"code": "Prepared", "wording": "Připraveno k vyzvednutí", "stage": "ready_for_pickup", "language": "cs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel in the destination box, ready to be collected."},
+    {"code": "PickUp", "wording": "Vyzvednuto", "stage": "delivered", "language": "cs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The recipient collected the parcel from the box."},
+    {"code": "Discard", "wording": "Zrušeno", "stage": "exception", "language": "cs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The reservation cancelled, as the shared rules read a cancelled shipment."}
+  ]
 }
