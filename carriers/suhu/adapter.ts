@@ -4,6 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { trustingExpiredCertificate } from '../../core/transport/expiredCertificate.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { normalizeSuhuNumber, parseSuhu, parseSuhuNonce, PROVIDER, SUHU_MAX_BYTES, SUHU_PAGE_MAX_BYTES } from './parser.js';
 
@@ -26,15 +27,28 @@ function json(body: string): unknown {
   }
 }
 
+/**
+ * The certificate www.suhusupplychain.com still sends past its expiry, DigiCert's for the host, by its SHA-256
+ * fingerprint. A renewed certificate verifies as usual and needs no change here.
+ */
+const SERVED_CERTIFICATE = { host: 'www.suhusupplychain.com',
+  fingerprint256: 'A4:67:12:59:9F:F2:EE:7A:8C:FF:96:E4:57:54:3A:75:D2:DC:5A:B0:DE:F2:D8:9A:54:D5:25:97:65:A7:DC:54' };
+const trustingServed = trustingExpiredCertificate(SERVED_CERTIFICATE);
+
 export class SuhuTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  readonly #fetcher: typeof fetch;
+
+  /** The site is read trusting the certificate it still serves past its expiry, over the global fetch or a host's own fetcher. */
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
+    this.#fetcher = trustingServed(options.fetcher);
+  }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeSuhuNumber(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const deadline = performance.now() + timeoutMs;
       const options = (maxBytes: number, allowed: readonly number[]) => ({ provider: PROVIDER, maxBytes, redirect: 'manual' as const,
-        timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, ...allowed] });
+        timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), fetcher: this.#fetcher, allowHttpStatuses: [...REDIRECTS, ...allowed] });
       const userAgent = userAgentOf(this.options.userAgent);
       // The home page carries the nonce the form sends. It is read fresh for every lookup.
       const page = await fetchBounded(SUHU_PAGE, { method: 'GET', signal, headers: {

@@ -42,6 +42,7 @@ export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'pullman-cargo': 'pullmancargo.cl does not answer the runner\'s network; Chilean, American and German networks get its tracking page',
   saee: 'www.saee.sa and its sister sites answer HTTP 503 on every network, and Saee\'s apps have left the stores',
   slgtrax: 'sonic.pk drops connections from the runner\'s network and some others; European and other American networks get its tracking page',
+  suhu: 'www.suhusupplychain.com still sends a certificate that has expired, which its adapter trusts by its fingerprint and the probe does not',
   't-cat': 'www.t-cat.com.tw answers only Taiwanese networks',
   tdn: 'www.tdn.es answers the United States with HTTP 503; Spanish and German networks get its tracking page',
   topest: 'www.topestexpress.com\'s CDN answers with its own certificate instead of TOPEST\'s, and HTTP 418 over plain HTTP, on European and American networks; the server behind it has no tracker',

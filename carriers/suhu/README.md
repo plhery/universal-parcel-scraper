@@ -23,6 +23,17 @@ suhusupplychain.com. Tracked through the waybill form on its home page.
   challenge, and any other reply that is not the expected JSON is a schema failure.
 - The form's results page shows the same reply after a redirect; the adapter does not open it.
 
+## Certificate
+
+www.suhusupplychain.com still sends a certificate that has expired, which Node refuses. The adapter
+reads the site through
+[trustingExpiredCertificate](../../core/transport/expiredCertificate.ts) with that certificate's
+SHA-256 fingerprint: it is trusted past its expiry for this host only, and only while its chain
+otherwise reaches one of Node's roots. A renewed certificate verifies as usual. A different expired
+certificate fails as a transport error until its fingerprint replaces the one in
+[adapter.ts](adapter.ts). The canary cannot read the site, so it lists the carrier without probing
+it.
+
 ## Notes
 
 - The map stages scans by their code. The first digit is the leg: 1 in China, 2 the export and
@@ -33,6 +44,8 @@ suhusupplychain.com. Tracked through the waybill form on its home page.
 - The reply does not name the line. Its number names it when one carrier's high-confidence
   rule claims it, such as J&T Express Germany's `JTDE` numbers.
 - Proof-of-delivery links (`podUrls`) are not kept.
+- The site, in mainland China, sometimes drops connections from Europe; such a lookup fails as a
+  transport error.
 - 17TRACK names the carrier "suhu supply chain".
 
 ## Numbers

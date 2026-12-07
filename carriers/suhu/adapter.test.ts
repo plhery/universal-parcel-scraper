@@ -54,6 +54,9 @@ describe('Suhu Express HTTP adapter', () => {
     expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal), headers: {
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest', 'User-Agent': 'SyntheticHost/1.0' } });
     expect(Object.fromEntries(new URLSearchParams(String(init.body)))).toEqual({ action: SUHU_ACTION, tracking_numbers: IN_TRANSIT, language: 'en', nonce: NONCE });
+    // The host's fetcher reads the site through a dispatcher that trusts its expired certificate.
+    expect((pageInit as { dispatcher?: unknown }).dispatcher).toBeDefined();
+    expect((init as { dispatcher?: unknown }).dispatcher).toBeDefined();
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'suhu', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
