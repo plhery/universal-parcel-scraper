@@ -486,6 +486,10 @@ describe('HuaHan status map', () => {
       ['ND', 'Arrived at USPS Facility, EXAMPLE CITY, CA 90000', 'in_transit'],
       ['ND', 'In Transit to Next Facility, ', 'in_transit'],
       ['ND', 'In Transit, Arriving On Time, ', 'in_transit'],
+      // The facility first, in USPS's capitals, and USPS's category before the event with its sentence after an arrow.
+      ['IA', 'EXAMPLE CITY IL DISTRIBUTION CENTER, Accepted at USPS Facility', 'in_transit'],
+      ['IA', 'EXAMPLE CITY CA DISTRIBUTION CENTER, On the Way, Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLE CITY CA DISTRIBUTION CENTER.', 'in_transit'],
+      ['ND', 'On the Way, In Transit to Next Facility -> Your package is moving within the USPS network.', 'in_transit'],
       // HuaHan puts its out-for-delivery code on USPS's departure from a distribution centre.
       ['CB', 'Departed USPS Facility, EXAMPLE CITY IL DISTRIBUTION CENTER', 'in_transit'],
       ['CB', 'Out for Delivery', 'out_for_delivery'],

@@ -2364,6 +2364,38 @@ describe('declared status maps', () => {
     expect(answer('dpd-de', null, 'Parcel handed to DPD Pickup station by consignor.')).toEqual(mapped('accepted'));
   });
 
+  it("answers the wordings 10 carriers showed without a map entry, among them HuaHan's USPS relays with the facility first, Hong Kong Post's customs data sent ahead and Correios's collection round", () => {
+    for (const [carrier, code, wording, stage] of [
+      // USPS taking over a parcel HuaHan accepted in China: on the way, with the facility before the event or not.
+      ['huahan', 'IA', 'EXAMPLE IL DISTRIBUTION CENTER, Accepted at USPS Facility', 'in_transit'],
+      ['huahan', 'IA', 'EXAMPLE IL DISTRIBUTION CENTER, Arrived at USPS Facility', 'in_transit'],
+      ['huahan', 'IA', 'EXAMPLE CA DISTRIBUTION CENTER, On the Way, Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLE CA DISTRIBUTION CENTER on January 1, 2026 at 8:00 pm. The item is currently in transit to the destination.', 'in_transit'],
+      ['huahan', 'ND', 'On the Way, In Transit to Next Facility -> Your package is moving within the USPS network and is on track to be delivered to its final destination. As of January 1, 2026 at 7:00 am, it is currently in transit to the next facility.', 'in_transit'],
+      ['huahan', 'CB', 'EXAMPLE IL DISTRIBUTION CENTER, Departed USPS Facility', 'in_transit'],
+      ['huahan', 'IA', 'In transito, la spedizione è in transito', 'in_transit'],
+      ['hongkong-post', null, 'Customs clearance information submitted to the destination customs', 'in_transit'],
+      ['hongkong-post', null, 'Arrived at processing centre', 'in_transit'],
+      ['ceska-posta', '-K', 'The consignment is being transported to Balikovna.', 'in_transit'],
+      ['correios-br', 'CO/03', 'Carteiro saiu para coleta do objeto', 'in_transit'],
+      ['correios-br', null, 'Carteiro saiu para coleta do objeto', 'in_transit'],
+      ['fsqh', null, '航班起飞，预计航班落地时间（12.4）', 'in_transit'],
+      ['fsqh', null, '航班起飞，预计航班落地时间（1.24）', 'in_transit'],
+      ['shouwu', null, 'iMile Example DC Center,Received,【iMile Example DC Center】Your order has been received.', 'in_transit'],
+      ['skypostal', 'OUC', 'OUT OF CONTAINER', 'in_transit'],
+      ['skypostal', 'DBC', 'DELAY BEYOND OUR CONTROL', 'in_transit'],
+      ['techlink', 'InTransit_Other', 'In transport', 'in_transit'],
+      ['whatsship', '649', '[UK] Express Transfer, Please Wait Patiently', 'in_transit'],
+      ['yanwen', null, '出荷準備中', 'in_transit'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
+    // HuaHan's facility before USPS's event is letters and spaces, at most 60: a longer one, one with a digit, another
+    // event after it or USPS's event inside a sentence stays unread.
+    for (const wording of ['EXAMPLE IL DISTRIBUTION CENTER, Synthetic wording', `${'EXAMPLE '.repeat(9)}CENTER, Arrived at USPS Facility`,
+      'Example 01, Accepted at USPS Facility', 'Not accepted at USPS Facility']) expect(answer('huahan', 'IA', wording), wording).toEqual(unknown);
+    // FSQH's flight row with mismatched brackets and Shouwu's depot row with another sentence stay unread.
+    expect(answer('fsqh', null, '航班起飞，预计航班落地时间（12.4)')).toEqual(unknown);
+    expect(answer('shouwu', null, 'Example DC Center,Received,【Example DC Center】Synthetic wording.')).toEqual(unknown);
+  });
+
   it("answers the wordings 10 carriers showed without a map entry, among them MailAmericas's last-mile return, UPS's access point reattempt, Yanwen's round with its hour and Shouwu's rows after the country and its code", () => {
     for (const [carrier, code, wording, stage] of [
       ['yanwen', null, 'Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery'],

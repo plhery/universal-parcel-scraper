@@ -59,6 +59,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'PAR/16': { status: 'in_transit', stage: 'in_transit' },
   'PO/01': { status: 'in_transit', stage: 'accepted' },
   'PO/09': { status: 'in_transit', stage: 'accepted' },
+  // A postman's collection round after the item was posted: it moves on.
+  'CO/03': { status: 'in_transit', stage: 'in_transit' },
   'PAR/07': { status: 'in_transit', stage: 'in_transit' },
   'PAR/21': { status: 'in_transit', stage: 'customs' },
   // Customs selected the item for inspection; PAR/19 or PAR/17 follows once it is done.

@@ -5,10 +5,11 @@ import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
 
-// Rows the line copies from abroad name the airport or warehouse, and the flight row its landing day.
+// Rows the line copies from abroad name the airport or warehouse, and the flight row its landing day, in half-width or
+// full-width brackets, each listed apart.
 const AIRPORT = /^(arrived at us )[a-z]{2} .{1,80}( airport)$/;
 const WAREHOUSE = /^(your item arrived at us )[a-z]{2} .{1,80}( warehouse)$/;
-const FLIGHT = /^(航班起飞，预计航班落地时间)\((\d{1,2}\.\d{1,2})\)$/;
+const FLIGHT = /^(航班起飞，预计航班落地时间)(?:\((\d{1,2}\.\d{1,2})\)|（(\d{1,2}\.\d{1,2})）)$/;
 // The air agent's English flight rows name their day too: "Flight ETD Nov 24.", "The flight has departed Nov 24.".
 const FLIGHT_DAY = /^(flight et[ad]|the flight has departed) [a-z]{3,9}\.? \d{1,2}\.?$/;
 // The same agent's customs row opens with the destination airport's code, as ZXSY's does.
@@ -24,7 +25,8 @@ const listed = (key: string): boolean => WORDINGS.stage(key) !== undefined || WO
 
 /** The wording a row is listed under: the place or the day a row names stands as "…". */
 export const fsqhKey = (wording: string): string => {
-  const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2').replace(FLIGHT, '$1(…)').replace(FLIGHT_DAY, '$1 …')
+  const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2')
+    .replace(FLIGHT, (_row, flight: string, halfWidth?: string) => (halfWidth ? `${flight}(…)` : `${flight}（…）`)).replace(FLIGHT_DAY, '$1 …')
     .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2');
   if (listed(key)) return key;
   const planned = key.replace(PLAN_DAY, '…');
@@ -38,7 +40,8 @@ export function fsqhStage(_code: string | null, wording: string): Stage | undefi
 
 /** The English the adapter shows for a row the line words only in Chinese, the flight row with its landing day. */
 export function fsqhEnglish(_code: string | null, wording: string): string | undefined {
-  const day = FLIGHT.exec(wording)?.[2];
+  const flight = FLIGHT.exec(wording);
+  const day = flight?.[2] ?? flight?.[3];
   return day ? `Flight departed, expected to land on ${day}` : WORDINGS.english(fsqhKey(wording));
 }
 

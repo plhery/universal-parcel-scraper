@@ -312,6 +312,15 @@
       "note": "The same feed: the flight's departure, after the arrival at the customs declaration group at the port of export (31) that the row names in brackets: the parcel on its way, not a clearance."
     },
     {
+      "code": "649",
+      "wording": "[…] Express Transfer, Please Wait Patiently",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The same feed: the parcel transferred on the way, with the destination country's code in brackets."
+    },
+    {
       "code": "G34",
       "wording": "Customs Declaration Begins",
       "language": "en",

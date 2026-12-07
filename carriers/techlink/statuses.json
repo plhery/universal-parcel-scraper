@@ -58,6 +58,7 @@
     {"code": "InTransit_Other", "wording": "Sorted for delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Swiss Post's sorting for the round, at the office that delivers the parcel."},
     {"code": "AvailableForPickup", "wording": "Arrival at the collection/delivery point", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Swiss Post's arrival at the office that delivers the parcel, hours before a mailbox delivery: a step on the way, not a pickup. The code is read with its wording."},
     {"code": "Delivered_Other", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The delivering partner's delivery, SwiftX's in its words."},
-    {"code": "Exception_Delayed", "wording": "Delay in transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A delay on the way: the parcel stays in transit."}
+    {"code": "Exception_Delayed", "wording": "Delay in transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A delay on the way: the parcel stays in transit."},
+    {"code": "InTransit_Other", "wording": "In transport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's transport scan on the way, under the in-transit family's code."}
   ]
 }

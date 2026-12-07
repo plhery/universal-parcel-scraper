@@ -1537,6 +1537,7 @@
     {"wording": "Customs export clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "China's export clearance done before the flight: the parcel is not held."},
     {"wording": "Export declaration has been completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "China's export declaration done before the flight: the parcel is not held."},
     {"wording": "Package arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel reaching the destination country: on the way."},
-    {"wording": "Package handed over to airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The hand-over to the airline before the flight: on the way."}
+    {"wording": "Package handed over to airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The hand-over to the airline before the flight: on the way."},
+    {"wording": "…,Received,【…】Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The destination courier's depot receiving the parcel after the flight; its pattern covers any depot it names."}
   ]
 }

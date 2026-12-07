@@ -16,6 +16,7 @@
     {"code": "G3", "wording": "The consignment is ready for pickup in the destination country.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live"},
     {"code": "I1", "wording": "The consignment was delivered in the destination country.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The destination post's delivery, as it reports the item back."},
     {"code": "-B", "wording": "The consignment is being transported to the delivering post office.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "-K", "wording": "The consignment is being transported to Balikovna.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "On its way to the Balíkovna pickup point that will hold it, not there yet."},
     {"code": "51", "wording": "The consignment is being prepared for delivery.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Reached the delivery office or depot. Also seen at the sender's depot on the way back."},
     {"code": "53", "wording": "The consignment is being delivered.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "82", "wording": "The consignment was deposited - addressee not at home.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The courier found nobody; the row names the post office the item waits at."},

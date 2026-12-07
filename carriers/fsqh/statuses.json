@@ -58,6 +58,7 @@
     {"wording": "Votre colis est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "note": "Colissimo's transit row, which the line copies a day after handing the parcel to the destination's warehouse."},
     {"wording": "清关完成，交仓中;Customs clearance completed,In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The clearance done and the parcel on its way to the last mile's warehouse."},
     {"wording": "已提货，安排清关中；Delivery has been made and customs clearance is being arranged", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The goods collected from the flight and their clearance being arranged."},
-    {"wording": "货物已交仓，留意扫描； Pay attention to scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The goods handed to the last mile's warehouse, whose scans follow."}
+    {"wording": "货物已交仓，留意扫描； Pay attention to scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The goods handed to the last mile's warehouse, whose scans follow."},
+    {"wording": "航班起飞，预计航班落地时间（…）", "language": "zh", "english": "Flight departed, expected to land on …", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The same flight row with its expected landing day, month first, in full-width brackets."}
   ]
 }

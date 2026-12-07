@@ -250,6 +250,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['In Transit', { status: 'in_transit', stage: 'in_transit' }],
+  // A Japanese partner preparing to ship, after Yanwen's outbound scan and before the domestic terminal's arrival.
+  ['出荷準備中', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:

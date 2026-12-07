@@ -1468,6 +1468,7 @@
     {"wording": "On the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last-mile courier's scan on the way."},
     {"wording": "Scan receipt", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A facility's receipt scan on the way."},
     {"wording": "Parcel is on the way to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A line's transit to the destination country: on the way."},
-    {"wording": "Out for Delivery, Expected Delivery by …", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The courier's round naming the hour it expects to deliver by, read as an ellipsis: the parcel is out for delivery."}
+    {"wording": "Out for Delivery, Expected Delivery by …", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The courier's round naming the hour it expects to deliver by, read as an ellipsis: the parcel is out for delivery."},
+    {"wording": "出荷準備中", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A Japanese partner preparing to ship, after Yanwen's outbound scan and before the domestic terminal's arrival: on the way."}
   ]
 }

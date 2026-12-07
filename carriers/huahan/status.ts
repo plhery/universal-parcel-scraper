@@ -150,7 +150,16 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['carrier received the shipment', 'in_transit'],
   // Its departure from the operations centre in capitals, after that receipt.
   ['goods leave the operations center', 'in_transit'],
+  // An Italian courier's transit scan after the hand-off, under IA.
+  ['in transito, la spedizione è in transito', 'in_transit'],
 ]);
+
+// USPS's scan as HuaHan relays it: the event first and the facility after a comma, or the facility first in USPS's
+// capitals ("EXAMPLE IL DISTRIBUTION CENTER, Accepted at USPS Facility"), USPS's category before the event ("On the
+// Way, …") and its long sentence after an arrow ("… -> Your item arrived at our USPS facility in …"). The facility
+// before is letters and spaces, at most 60, so no other wording's opening reads as one.
+const uspsRelay = (event: string): RegExp => new RegExp(`^(?:[a-z][a-z ]{0,59}, )?(?:on the way, )?${event}\\b`);
+
 // Milestones in Chinese with the English after them, and lines with a day, a flight, a time or a place.
 const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   // On the way to the airport with the export declaration under way, a routine step before the flight.
@@ -161,16 +170,16 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   // The pallet broken down after the flight's arrival.
   [/^拆板中/, 'in_transit'],
   [/^departed shipping partner facility\b/, 'in_transit'],
-  // USPS's facility scans, the facility after a comma: USPS takes the parcel over from HuaHan,
-  // which accepted it in China, and moves it on. Its pre-advice comes while HuaHan still has it.
-  [/^accepted at usps facility\b/, 'in_transit'],
-  [/^arrived at usps facility\b/, 'in_transit'],
-  [/^departed usps facility\b/, 'in_transit'],
+  // USPS's facility scans, the facility after a comma or before it: USPS takes the parcel over from
+  // HuaHan, which accepted it in China, and moves it on. Its pre-advice comes while HuaHan still has it.
+  [uspsRelay('accepted at usps facility'), 'in_transit'],
+  [uspsRelay('arrived at usps facility'), 'in_transit'],
+  [uspsRelay('departed usps facility'), 'in_transit'],
   [/^pre-shipment info sent to usps\b/, 'registered'],
   // USPS's label for its leg, relayed without a code like its pre-advice: a record of data, not a movement.
   [/^shipping label created\b/, 'registered'],
   // USPS moving the parcel between its facilities, relayed with the facility after the comma left empty.
-  [/^in transit to next facility\b/, 'in_transit'],
+  [uspsRelay('in transit to next facility'), 'in_transit'],
   // The American courier's facility taking the parcel in, named by its code.
   [/^parcel received by [a-z]{2,6}\d{1,3}\.?$/, 'in_transit'],
   [/^in transit, arriving on time\b/, 'in_transit'],

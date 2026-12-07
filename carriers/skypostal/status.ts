@@ -30,6 +30,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // parcel reaches customs with CUSTOMS ENTRY after it lands.
   ['PCN', 'in_transit'],
   ['DLY', 'in_transit'], // DELAYED at the Miami hub, before its flight: the parcel moves on by itself.
+  ['DBC', 'in_transit'], // DELAY BEYOND OUR CONTROL: a delay notice while the parcel moves on.
+  ['OUC', 'in_transit'], // OUT OF CONTAINER: taken out of its receptacle on the way.
   ['CEN', 'customs'], // CUSTOMS ENTRY.
   ['CHE', 'customs'], // CUSTOMS HOLD AT CONTROL ENTITY: waiting for the airport's bonded warehouse to release it.
   ['HTI', 'exception'], // HOLD FOR PROBLEMATIC TAX ID: customs wait for the buyer to correct their tax ID.

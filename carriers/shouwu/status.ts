@@ -64,6 +64,9 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // A last mile's delivery with where it left the parcel in brackets, and its receipt naming its depot's code.
   [/^parcel has been delivered\.\s*\([^)]{1,60}\)$/, 'delivered'],
   [/^parcel received by in [a-z0-9]{2,12}$/, 'in_transit'],
+  // iMile's depot receiving the parcel after the flight, its name before iMile's step and again in 【】 before iMile's
+  // sentence: "Example DC Center,Received,【Example DC Center】Your order has been received.".
+  [/^[^,【】]{1,60},received,【[^【】]{1,60}】your order has been received\.?$/, 'in_transit'],
   // A last mile in France naming its town, the milestone and a sentence for it ("Mions, Sorting Center Inbound, Your
   // shipment has arrived at sorting center"); its delivery opens with Shouwu's 签收. The delivery carrier accepting
   // the parcel from the sorting center moves it on: in transit.
