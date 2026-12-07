@@ -112,6 +112,12 @@ describe('Atlas Air replies', () => {
     expect(parseAtlasReply(changed((reply) => { reply.AirwyBill = '12345675'; }), WAYBILL)).toMatchObject({ current_stage: 'delivered' });
   });
 
+  it('reads the public waybill, which the service holds with its booking alone, as no history', () => {
+    expect(() => parseAtlasReply(fixture('public-booked.json'), '369-90364621'))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
+    expect(() => parseAtlasReply(fixture('public-booked.json'), '403-90364621')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
   it('refuses a changed reply', () => {
     expect(() => parseAtlasReply('<html><title>Just a moment...</title></html>', WAYBILL)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     const row = (change: Row) => changed((reply) => { Object.assign(rows(reply, 'RCS')[0]!, change); });

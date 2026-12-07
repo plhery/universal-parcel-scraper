@@ -7,11 +7,15 @@ separate carriers.
 
 ## Numbers
 
-The tracker takes the colli's barcode and the destination postcode. No public page shows one, so there is no rule.
+The tracker takes the colli's barcode, an SSCC with its 00 identifier, and the destination postcode, and answers
+with the consignment's network number. The corpus holds a barcode from an archived lookup on the tracker. An SSCC
+names whoever issued it, not the carrier, so there is no rule.
 
 ## Why there is no adapter
 
-The site refuses plain HTTP clients with a 403 and answers a browser. With no public number to check the tracker's replies against, there is no adapter.
+The site refuses plain HTTP clients with a 403. A browser that opens the tracking page and submits its form gets
+the result, though one that opens the result's address first is refused too. One public barcode is known. An adapter
+can follow.
 
 ## Links
 

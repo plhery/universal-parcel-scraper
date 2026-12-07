@@ -10,8 +10,8 @@ uses this adapter.
 
 An air waybill is a prefix, 369 for Atlas Air or 403 for Polar Air Cargo, and an eight-digit serial whose last
 digit is the first seven's remainder by seven. The adapter takes either prefix, since the tracker answers both,
-and refuses a bare serial or another airline's prefix. No public page shows a waybill with history, so there is
-no rule.
+and refuses a bare serial or another airline's prefix. The corpus holds a master air waybill from public code,
+which the tracker holds with its booking alone. Every airline's waybills share the format, so there is no rule.
 
 ## How it works
 
@@ -42,8 +42,8 @@ Cargo-IMP code, each with its flight or truck, leg, pieces and time.
   pieces stays in its wording.
 - The trucking companies, their addresses and remarks, weights, unit load devices and house waybill counts
   are not read.
-- No public waybill with history is known, so the found reply is synthetic, in the layout and field order of
-  the service's replies.
+- The public waybill has no status, so the found reply is synthetic, in the layout and field order of the
+  service's replies.
 
 ## Links
 

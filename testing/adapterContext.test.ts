@@ -176,7 +176,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'magnum-transportation': ['MAG0000001'],
   'international-bridge': ['IB0000000001'],
   'aloha-freight': ['TEST0000000001'],
-  'atlas-air-cargo': ['403-98765435'],
   'polar-air-cargo': ['403-98765435'],
   movicarga: ['TEST0000000001'],
   'peru-box-air': ['TEST0000000001'],

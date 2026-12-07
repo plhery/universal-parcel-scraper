@@ -8211,5 +8211,17 @@
     "pattern": "^Z\\d{10}$",
     "kind": "collision",
     "reason": "An HRX E-com order a partner delivers carries the partner's barcode; the public sample is Packeta's Z and ten digits, which Packeta's high-confidence rule takes, so the shape cannot name HRX."
+  },
+  {
+    "carrier": "atlas-air-cargo",
+    "pattern": "^369\\d{8}$",
+    "kind": "by_design",
+    "reason": "Atlas Air's air waybills are its prefix 369, or 403 for Polar Air Cargo, and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
+  },
+  {
+    "carrier": "online-systemlogistik",
+    "pattern": "^00\\d{18}$",
+    "kind": "by_design",
+    "reason": "ONLINE Systemlogistik's tracker finds a colli by its SSCC with the 00 identifier, and an SSCC carries the GS1 company prefix of whoever issued it, usually the shipper, so no rule can name ONLINE Systemlogistik from it."
   }
 ]
