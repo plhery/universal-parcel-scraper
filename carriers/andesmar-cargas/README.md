@@ -8,12 +8,15 @@ Andesmar Cargas is the parcel and freight arm of the Andesmar bus group from Men
 ## Numbers
 
 Its receipts print a fifteen-digit tracking number beside the guide number, a branch code and a
-letter. No public page shows a real Andesmar number, and fifteen digits are a shape many carriers
-share, so there is no rule.
+letter. The corpus holds a guide number from Andesmar's API documentation, which the tracker's
+guide search finds. One guide cannot show the shape is Andesmar's alone, and fifteen digits are a
+shape many carriers share, so there is no rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+Its tracking page posts the number to
+`/PaginaAE/WebServices/SeguimientoOnline.asmx/SeguimientoOnline` without a login or CAPTCHA. One
+public guide is known. An adapter can follow.
 
 ## Links
 

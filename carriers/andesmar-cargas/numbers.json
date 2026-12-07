@@ -1,5 +1,28 @@
 {
   "carrier": "andesmar-cargas",
-  "gap": "No public page shows an Andesmar number.",
-  "records": []
+  "records": [
+    {
+      "number": "R-5308-2371963",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://andesmarcargas.com/apiandesmarcargas.html",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "guide number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "Andesmar's API documentation gives it as the guide number in the example reply of its order lookup. The public tracker's guide search answers it, with the letter last, as a door-to-door parcel within Buenos Aires province, delivered the day after it was sent."
+    }
+  ]
 }

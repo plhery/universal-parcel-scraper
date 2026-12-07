@@ -1,5 +1,29 @@
 {
   "carrier": "annto",
-  "gap": "No public page shows an ANNTO number.",
-  "records": []
+  "records": [
+    {
+      "number": "15024859",
+      "role": "order_reference",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/annto.shtml",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "Kuaidi100's 安得物流 page gives it as the number to try. ANNTO's waybill query answers it as a customer order number: one ANNTO order whose YTO waybill the recipient collected at a pickup station."
+    }
+  ]
 }

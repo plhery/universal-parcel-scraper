@@ -40,6 +40,15 @@ describe('ANNTO replies', () => {
       .toEqual([{ local_time: '2026-03-03T10:00:00', description: '排车调度', provider_code: 'DISPATCH', stage: 'in_transit', stage_source: 'carrier_map' }]);
   });
 
+  it('reads the public customer order number as the order of its one waybill', () => {
+    const result = parseAnntoReply(fixture('public-order.json').toString('utf8'), '15024859');
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '签收',
+      last_update: null, last_update_local: '2026-11-01T18:55:43' });
+    expect(result.events!.map(({ local_time, provider_code, stage }) => [local_time, provider_code, stage]))
+      .toEqual([['2026-11-01T18:55:43', 'SIGN', 'delivered']]);
+    expect(result.events![0]!.description).toMatch(/^您的快件已领取/);
+  });
+
   it('reads the unknown answer, a request for a picture code and errors as the page does', () => {
     expect(() => parseAnntoReply(missing, WAYBILL)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseAnntoReply(asks, WAYBILL)).toThrow(expect.objectContaining({ kind: 'challenge' }));

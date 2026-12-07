@@ -7,7 +7,9 @@ including last-mile delivery and installation of appliances. Its site is annto.c
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule.
+Its waybill query takes ANNTO order numbers, waybills and its customers' order numbers. The corpus
+holds an eight-digit customer order number from Kuaidi100's ANNTO page. Digits alone match many
+other carriers' numbers, so there is no rule.
 
 ## How it works
 
@@ -28,7 +30,8 @@ without a login, and the adapter does the same.
 
 - The rows' times have no offset and are kept as wall clocks.
 - With one waybill, its status is the status, as the page shows it; with several, the latest row.
-- No public number finds an order, so the found reply is synthetic, in the layout the page's script draws.
+- The public number's order has one waybill with one row, so a synthetic reply in the layout the page's script
+  draws covers several orders, waybills and rows.
 
 ## Links
 

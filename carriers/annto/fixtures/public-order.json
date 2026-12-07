@@ -1,0 +1,29 @@
+{
+  "code" : "0",
+  "msg" : "Success",
+  "errMsg" : null,
+  "timestamp" : "2026-12-08 04:00:46:802",
+  "data" : [ {
+    "customerOrderNo" : "15024859",
+    "anntoOrderNo" : "AN32610290748256918",
+    "waybills" : [ {
+      "anntoOrderNo" : "AN32610290748256918",
+      "orderStatus" : "签收",
+      "expressCode" : "YTO",
+      "expressName" : "圆通速递",
+      "expressNo" : "YT0722091818199",
+      "acceptTime" : "2026-11-01 18:55:43",
+      "trackings" : [ {
+        "anntoOrderNo" : "AN32610290748256918",
+        "expressCode" : "YTO",
+        "nodeAction" : "SIGN_ACCEPT",
+        "nodeDesc" : "签收",
+        "remark" : "您的快件已领取，收件人在[溪鸟](北祝村公共服务站)取件，如有疑问请联系站点：13400266874，如遇物流问题，请联系快递员:13315287614，或致电专属客服95554，处理更快捷！",
+        "acceptTime" : "2026-11-01 18:55:43",
+        "stage" : "SIGN",
+        "nodeMeta" : "[{\"name\":\"upperOrderType\",\"value\":\"JYCK\"},{\"name\":\"upperCustomerCode\",\"value\":\"A2511040168\"},{\"name\":\"goods\",\"value\":\"鸿创提分冲刺全优卷1上语文;鸿创提...\"},{\"name\":\"sendFromTownCode\",\"value\":\"1430112003\"},{\"name\":\"sendFromTownName\",\"value\":\"丁字湾街道\"}]"
+      } ],
+      "dotList" : [ ]
+    } ]
+  } ]
+}

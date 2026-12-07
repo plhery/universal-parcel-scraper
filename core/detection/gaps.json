@@ -8193,5 +8193,17 @@
     "pattern": "^\\d{9}$",
     "kind": "collision",
     "reason": "World Courier's nine-digit air waybills share their shape with other carriers' numeric numbers, and its tracker also needs the pick-up date, so the shape cannot name World Courier."
+  },
+  {
+    "carrier": "andesmar-cargas",
+    "pattern": "^R\\d{11}$",
+    "kind": "by_design",
+    "reason": "The only sample is the guide in Andesmar's API documentation, a letter, a branch code and the guide's digits; one example cannot show that the shape belongs to Andesmar alone, so no rule claims it."
+  },
+  {
+    "carrier": "annto",
+    "pattern": "^\\d{8}$",
+    "kind": "collision",
+    "reason": "ANNTO's tracker takes its customers' order numbers, and the eight digits of the one public sample share their shape with many carriers' numeric numbers, so the shape cannot name ANNTO."
   }
 ]
