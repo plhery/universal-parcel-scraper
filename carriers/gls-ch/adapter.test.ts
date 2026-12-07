@@ -389,6 +389,11 @@ describe('GLS Switzerland response normalization', () => {
     const collected = read([{ date: '2026-06-19', time: '16:27:51', evtDscr: 'The parcel has been delivered.' }, dropped, note, shop, round], 'DELIVERED');
     expect(collected.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'ready_for_pickup', 'ready_for_pickup', 'out_for_delivery']);
     expect(collected.delivered_at).toBe(collected.events?.[0]!.time);
+    // A drop into a parcel locker waits for its recipient like the shop's, under GLS's ParcelShop heading.
+    const locker = read([{ ...dropped, evtDscr: 'The parcel has been delivered into the Parcellocker.' }, round], 'DELIVEREDPS');
+    expect(locker).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    expect(locker.events?.map((event) => event.stage)).toEqual(['ready_for_pickup', 'out_for_delivery']);
+    expect(statusMap.stage(null, 'the parcel has been delivered into the parcellocker.')).toBe('ready_for_pickup');
     // At the door, the note keeps the round's stage beside the delivery's own row.
     const door = read([{ ...dropped, evtDscr: 'The parcel has been delivered.' }, note, round], 'DELIVERED');
     expect(door.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'out_for_delivery']);

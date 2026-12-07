@@ -66,6 +66,7 @@ export const STORED = /^(?:the )?parcel is stored in the parcel cent(?:er|re)\.?
 export const VEHICLE_NOTE = /^(?:your|the) parcel was delivered with an electric vehicle[.!]?$/i;
 const VEHICLE_NOTE_GAP = "GLS's note on the vehicle that made a drop, beside the row of that drop: not a movement, so the parcel keeps the stage it had.";
 
+const LOCKER_DROP = /^(?:the )?parcel has been delivered (?:in|into|to|at) the parcel ?locker\b[^.!]{0,80}[.!]?$/i;
 const PICKUP_ORDER = /^(?:the )?(?:parcel label for the pickup has been produced|driver has received the order to pick up the parcel\b.*)[.!]?$/i;
 
 /** Classify a history row that carries no status code, from its wording alone. */
@@ -87,6 +88,9 @@ export function classifyDescription(description: string): ClassifiedStatus {
   if (/^(?:the )?parcel is expected to be delivered during the day[.!]?$/i.test(description.trim())) {
     return { status: 'out_for_delivery', stage: 'out_for_delivery' };
   }
+  // A drop into a parcel locker, where the parcel waits for its recipient: GLS's heading reads it as its ParcelShop
+  // arrival, not as the delivery the wording's first words say.
+  if (LOCKER_DROP.test(description.trim())) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
   const translated = trackingLanguageStage(description);
   if (translated) return { status: languageStageStatus(translated), stage: translated };
   // A delivery notice ("will be delivered tomorrow") is no movement either.
