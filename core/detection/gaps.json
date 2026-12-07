@@ -8247,5 +8247,11 @@
     "pattern": "^\\d{7}[A-Z]$",
     "kind": "collision",
     "reason": "SpedireComodo's shipment number is seven digits and a letter, eight letters and digits as GLS's track ids are, so the shape cannot name SpedireComodo."
+  },
+  {
+    "carrier": "bsp-trans",
+    "pattern": "^\\d{9}$",
+    "kind": "collision",
+    "reason": "BSP Trans's PRO number is nine digits, a shape TNT's, TForce Freight's and XPO's numbers share, and one sample is all that shows it, so the shape cannot name BSP Trans."
   }
 ]

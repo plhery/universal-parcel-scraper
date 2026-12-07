@@ -526,7 +526,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'minimax-express': ['TEST0000000001'],
   'myles-transportation': ['TEST0000000001'],
   'way-services': ['TEST0000000001'],
-  'bsp-trans': ['TEST0000000001'],
   'best-yet-express': ['TEST0000000001'],
   'titan-freight-systems': ['TEST0000000001'],
   'double-d-express': ['TEST0000000001'],

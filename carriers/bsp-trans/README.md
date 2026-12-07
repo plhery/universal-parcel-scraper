@@ -21,10 +21,10 @@ browser is needed.
 
 ## Notes
 
-- No BSP Trans shipment has been seen. The tenant answers an unknown number with the platform's
-  absence message, which the shared reader reads unchanged; a found trace is read in the layout
-  Moran Transportation's gives. Its own row wordings have not been seen, so the shared wording rules
-  stage the rows they read, and the rest keep no stage. The trace's delivery flag settles delivery.
+- The tenant answers an unknown number with the platform's absence message, which the shared reader
+  reads unchanged, and a shipment's trace in the layout Moran Transportation's gives. Its status map
+  holds no wordings, so the shared wording rules stage the rows they read, and the rest keep no stage.
+  The trace's delivery flag settles delivery.
 - The trace states no time zone, so every row keeps its wall clock.
 
 ## Limitations
@@ -34,9 +34,9 @@ browser is needed.
 
 ## Numbers
 
-No public page shows one of its PRO numbers, so there is no rule and the corpus holds no sample.
-Detection never offers the carrier: parcels reach it by an explicit carrier or a universal provider's
-carrier name.
+A search engine indexes the tracker's shipment page for one of its PRO numbers, which the corpus
+holds. One sample shows no rule, so detection never offers the carrier: parcels reach it by an
+explicit carrier or a universal provider's carrier name.
 
 ## Links
 

@@ -1,5 +1,31 @@
 {
   "carrier": "bsp-trans",
-  "gap": "No public page shows an BSP Trans PRO number.",
-  "records": []
+  "records": [
+    {
+      "number": "100239731",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://tracking.carrierlogistics.com/scripts/bspt.pol/boldetail.htm?wbtn=PRO&wpro1=100239731&nav=top",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "jadlog",
+          "tforce-freight",
+          "xpo-ltl"
+        ]
+      },
+      "note": "A search engine indexes BSP Trans's shipment page for it. The tracker answers it as a shipment picked up in Maine, sent on a trailer for Manchester and delivered in Peabody, Massachusetts."
+    }
+  ]
 }
