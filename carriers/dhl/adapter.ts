@@ -43,7 +43,7 @@ import {
 } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { withoutPartnerLink } from './identity.js';
-import { announcesRound, BOOKED_OPTION, bookedDay, keepsStage, movedParcel, preAdvice, RECIPIENT_ORDER, returnTrip, stageForText, statusForStage } from './status.js';
+import { announcesRound, BOOKED_OPTION, bookedDay, keepsStage, missedRound, movedParcel, preAdvice, RECIPIENT_ORDER, returnTrip, stageForText, statusForStage } from './status.js';
 
 const PROVIDER = 'DHL';
 const TIMEZONE = 'Europe/Berlin';
@@ -120,6 +120,16 @@ function deliveryWindow(delivery: Record<string, unknown>): Pick<CarrierResult, 
   const last = to.slice(0, 10);
   if (first && last && first < last) return { expected_delivery_from: first, expected_delivery: last };
   return first ? { expected_delivery: first } : {};
+}
+
+/**
+ * The first German working day after a day: Monday to Saturday, as DHL delivers parcels. Public holidays are not
+ * known, so they count as working days.
+ */
+function nextWorkingDay(day: string): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  do date.setUTCDate(date.getUTCDate() + 1); while (date.getUTCDay() === 0);
+  return date.toISOString().slice(0, 10);
 }
 
 function millis(value: unknown): number {
@@ -353,6 +363,13 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const window = finished ? {} : deliveryWindow(delivery);
   const stated = date(timeline.datumAktuellerStatus);
   const newest = events[0];
+  // A round DHL missed for its own reasons as the newest scan puts the delivery off to the next working day: the day
+  // DHL planned no longer stands, though its reply can still carry that day's window, unless DHL or the recipient
+  // names a later one.
+  const missedAt = !finished && newest && missedRound(newest.description ?? '') ? millis(kept[0]?.time) : 0;
+  const missedOn = missedAt ? DateTime.fromMillis(missedAt, { zone: TIMEZONE }).toISODate() : null;
+  const planned = window.expected_delivery ?? (finished ? null : booked);
+  const putOff = missedOn && !(planned && planned.slice(0, 10) > missedOn) ? nextWorkingDay(missedOn) : null;
   // The status DHL dates as its newest scan abroad keeps that scan's wall clock, and in a history dated
   // by the day, that scan's day.
   const local = newest?.local_time && (!stated || clock(stated, countries[0]).local_time === newest.local_time
@@ -363,8 +380,8 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     last_status_text: currentText,
     last_update: local ? null : stated || newest?.time || null,
     ...(local ? { last_update_local: local } : {}),
-    expected_delivery: window.expected_delivery ?? (finished ? null : booked),
-    ...(window.expected_delivery_from ? { expected_delivery_from: window.expected_delivery_from } : {}),
+    expected_delivery: putOff ?? planned,
+    ...(!putOff && window.expected_delivery_from ? { expected_delivery_from: window.expected_delivery_from } : {}),
     timezone: TIMEZONE, events,
     ...(deliveryCarrier ? { delivery_carrier: deliveryCarrier } : {}),
     ...destination(details),

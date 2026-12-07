@@ -63,6 +63,17 @@ export function keepsStage(text: string): boolean {
 }
 
 /**
+ * A round that did not reach the parcel for DHL's own reasons ("Ihre Sendung konnte heute leider wegen unerwarteter
+ * Umstände wie z.B. Krankheit, Unfall, Arbeitszeitüberschreitung nicht zugestellt werden. Ein neuer Zustellversuch
+ * erfolgt am nächsten Werktag.", "… due to unexpected circumstances such as illness, accident, or overtime. A new
+ * delivery attempt will be made on the next business day."): nobody came to the door, and a new round follows the next
+ * working day.
+ */
+export function missedRound(text: string): boolean {
+  return /\bwegen unerwarteter umstände\b|\bdue to unexpected circumstances\b/i.test(text);
+}
+
+/**
  * DHL's summary of the next round, "Zustellversuch am nächsten Werktag": it follows a failed attempt at the
  * door and a round DHL did not complete for its own reasons alike, so the newest scan says which.
  */
@@ -116,10 +127,8 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   if (nonterminalEnglishReturn(text) || /\bwill be (?:returned|sent back)\b|\bnot (?:been )?picked up\b|\bwird\b[^.]*\bzurück|auf dem weg zurück|\bnicht\b[^.]*\babgeholt\b/.test(value)) return 'exception';
   // "Shipment returned - storage period exceeded.": the return after an uncollected parcel's storage period started.
   if (/returned to (?:the )?sender|^shipment returned\b|zurück.*absender|rücksendung|retour/.test(value)) return 'returned';
-  // A round that did not reach the parcel for DHL's own reasons ("wegen unerwarteter Umstände wie z.B. Krankheit,
-  // Unfall, Arbeitszeitüberschreitung", "due to unexpected circumstances such as illness, accident, or overtime"): a
-  // delay, not an attempt at the door, and a new round follows the next working day.
-  if (/\bwegen unerwarteter umstände\b|\bdue to unexpected circumstances\b/.test(value)) return 'in_transit';
+  // A round DHL missed for its own reasons (`missedRound`): a delay, not an attempt at the door.
+  if (missedRound(value)) return 'in_transit';
   // A parcel sorted to the wrong place, which DHL readdresses and sends on: "The shipment was misrouted and could not be
   // delivered. The shipment will be readdressed and forwarded to the recipient." In German it only says the delivery may
   // be late ("wurde leider fehlgeleitet"). A delay on the way, not an attempt at the door. DHL heads such a history

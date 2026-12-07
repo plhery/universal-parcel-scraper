@@ -506,6 +506,33 @@ describe('DHL public tracking normalization', () => {
     expect(read(delay, 'Zustellversuch am 10.08. nicht erfolgreich').current_stage).toBe('failed_attempt');
   });
 
+  it('puts the expected delivery off to the next working day after a round DHL missed for its own reasons', () => {
+    const delay = 'Ihre Sendung konnte heute leider wegen unerwarteter Umstände wie z.B. Krankheit, Unfall, Arbeitszeitüberschreitung nicht zugestellt werden. Ein neuer Zustellversuch erfolgt am nächsten Werktag.';
+    const english = 'Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.';
+    const loaded = 'Die Sendung wurde in das Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.';
+    const morning = { zustellzeitfensterVon: '2026-12-07T13:10:00+01:00', zustellzeitfensterBis: '2026-12-07T14:40:00+01:00' };
+    const read = (events: { status: string, datum: string }[], zustellung: Record<string, unknown> = {}) => parseDHLTrackingResponse(shipment({
+      sendungsverlauf: { status: 'Zustellversuch am nächsten Werktag', fortschritt: 4, events }, zustellung,
+    }), NUMBER);
+    const missed = (datum: string, zustellung?: Record<string, unknown>) => read([{ status: delay, datum }], zustellung);
+    // Missed on a Monday with the morning's window still in the reply: the Tuesday, without the window.
+    const monday = read([{ status: loaded, datum: '2026-12-07T07:09:00+01:00' }, { status: delay, datum: '2026-12-07T15:15:00+01:00' }], morning);
+    expect(monday).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-12-08' });
+    expect(monday).not.toHaveProperty('expected_delivery_from');
+    // German counts Saturday a working day and Sunday not; the day is Germany's.
+    expect(missed('2026-12-04T15:15:00+01:00').expected_delivery).toBe('2026-12-05');
+    expect(missed('2026-12-05T15:15:00+01:00').expected_delivery).toBe('2026-12-07');
+    expect(missed('2026-12-07T23:30:00Z').expected_delivery).toBe('2026-12-09');
+    expect(read([{ status: english, datum: '2026-12-07T15:15:00+01:00' }]).expected_delivery).toBe('2026-12-08');
+    // A window DHL names for a later day stands.
+    expect(missed('2026-12-07T15:15:00+01:00', { zustellzeitfensterVon: '2026-12-09T10:00:00+01:00', zustellzeitfensterBis: '2026-12-09T12:00:00+01:00' }))
+      .toMatchObject({ expected_delivery_from: '2026-12-09T10:00:00+01:00', expected_delivery: '2026-12-09T12:00:00+01:00' });
+    // Once a later scan follows the miss, DHL's window is the expected delivery again.
+    expect(read([{ status: delay, datum: '2026-12-07T15:15:00+01:00' }, { status: loaded, datum: '2026-12-08T07:05:00+01:00' }],
+      { zustellzeitfensterVon: '2026-12-08T10:00:00+01:00', zustellzeitfensterBis: '2026-12-08T12:00:00+01:00' }))
+      .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-12-08T12:00:00+01:00' });
+  });
+
   it.each([
     ['Germany', { destination_country: 'DE' }],
     ['United Kingdom', { destination_country: 'GB' }],
