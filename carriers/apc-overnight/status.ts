@@ -15,6 +15,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // Nobody was in, and the driver left a "Sorry we missed you" card.
   ['carded', 'failed_attempt'],
   ['delivered', 'delivered'],
+  // A delivery record: the driver left the consignment where the recipient asked.
+  ['left as instructed', 'delivered'],
   ['returned to sender', 'returned'],
 ]);
 

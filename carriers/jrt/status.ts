@@ -49,6 +49,9 @@ const EXPECTED_FLIGHT = /^(expected flight on )[a-z]{3,9}\.? ?\d{1,2}(?:st|nd|rd
 const ETD_FLIGHT = /^预计配载\d{1,2}-\d{1,2}航班[（(] ?estimated flight departure time \(etd: ?[a-z]{3,9}\.? ?\d{1,2}(?:st|nd|rd|th)?\)[）)]?$/;
 // Its English half also comes alone, with a space before the bracket closes: "Estimated flight departure time (ETD:December 5 )".
 const ETD_ENGLISH = /^(estimated flight departure time \(etd: ?)[a-z]{3,9}\.? ?\d{1,2}(?:st|nd|rd|th)? ?(\))$/;
+// GOFO's delivery on the line into the United States can carry its support line, which names a phone number:
+// "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at …".
+const GOFO_SUPPORT = /^(delivered, door\/yard\. for delivery issues & tracking support, contact gofo at)(?: .*)?$/;
 // The destination's customs release names the day of the expected hand-over to the warehouse: "已清关放行，预计11/27号交仓".
 const RELEASED_HANDOVER_DAY = /^已清关放行[，,] ?预计(?:\d{4}\/)?\d{1,2}[./]\d{1,2}号交仓$/;
 // On the line into Canada the hand-over to the delivering courier names it: "Your package has been handed over to the courier Example".
@@ -83,7 +86,8 @@ export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).repl
   .replace(PORT_FLIGHT_DAY, '货物到达口岸，预计…号航班起飞').replace(EXPECTED_FLIGHT_DAY, '$1…$2飞')
   .replace(SCHEDULED_FLIGHT, '$1…$2…').replace(LOADED_FLIGHT, '$1…月…日,$2…').replace(EXPECTED_FLIGHT, '$1…').replace(HANDED_TO_COURIER, '$1…').replace(NEW_ADDRESS, '$1…').replace(DELIVERY_WINDOW, '$1…').replace(SPANISH_FLIGHT, '$1…$2…').replace(FLIGHT_EN_ROUTE, '$1…')
   .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…')
-  .replace(ETD_FLIGHT, '预计配载…航班（estimated flight departure time (etd:…)').replace(ETD_ENGLISH, '$1…$2').replace(RELEASED_HANDOVER_DAY, '已清关放行，预计…号交仓');
+  .replace(ETD_FLIGHT, '预计配载…航班（estimated flight departure time (etd:…)').replace(ETD_ENGLISH, '$1…$2').replace(RELEASED_HANDOVER_DAY, '已清关放行，预计…号交仓')
+  .replace(GOFO_SUPPORT, '$1 …');
 
 // USPS's status followed by its sentence, which names the time, day and town: "Departed Shipping Partner Facility -> Your
 // item departed a shipping partner facility at … in …". The status before the arrow takes its own entry, keyed as it is alone.

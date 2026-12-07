@@ -751,6 +751,14 @@ describe('JRT tracking adapter', () => {
     // Its English half alone, a space before the bracket closes.
     expect(answer('Estimated flight departure time (ETD:December 5 )')).toEqual(notice);
     expect(answer('Estimated flight departure time (ETD:November 12 )')).toEqual(notice);
+    // GOFO's rows on the line into the United States, with their kind code or without, and its delivery with its support line.
+    for (const [code, description, stage] of [['200', 'Loaded on Vehicle', 'in_transit'], ['202', 'Arrived at GOFO Regional Hub', 'in_transit'],
+      ['201', 'Arrived at GOFO Delivery Station', 'in_transit'], ['205', 'Delivered, Door/Yard.', 'delivered'],
+      ['205', 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at 1-800-555-0100', 'delivered'],
+      ['205', 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at 1-80', 'delivered']] as const) {
+      for (const providerCode of [code, null]) expect(statusMapAnswer({ carrier: 'jrt', providerCode, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    expect(answer('Delivered, Door/Yard. For Delivery Issues')).toEqual({ kind: 'unknown' });
     // The way to the airport of departure and the arrival there, shown in English.
     expect(answer('货物发往机场')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer('货物到达机场')).toEqual({ kind: 'mapped', stage: 'in_transit' });

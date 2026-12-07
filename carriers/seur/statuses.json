@@ -443,6 +443,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "Group ENTREGA EN TIENDA: the parcel in the Citibox locker for its recipient, minutes after LI589."
+    },
+    {
+      "code": "LI542",
+      "wording": "RECHAZADO POR EL RECEPTOR. PUEDES REPROGRAMAR LA ENTREGA. PARA EXPORTACIÓN VE AL ÁREA DE SOPORTE.",
+      "language": "es",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The recipient refused the parcel; the delivery can still be rescheduled, and a refusal reads as an exception."
     }
   ]
 }

@@ -38,6 +38,8 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   // The recipient has to act: pick another point, or send customs the invoice.
   LI573: { group: 'EN INCIDENCIA', wording: 'EL ENVÍO NO HA SIDO DEPOSITADO EN EL LOCKER SELECCIONADO. SE DEBE ELEGIR OTRO PUNTO SEUR PICKUP.', mapped: exception },
   LI717: { group: 'EN INCIDENCIA', wording: 'INCIDENCIA EN ADUANAS: FALTA FACTURA. CONTACTA CON SEUR DESDE EL ÁREA DE SOPORTE.', mapped: exception },
+  // The recipient refused the parcel; the delivery can still be rescheduled.
+  LI542: { group: 'EN INCIDENCIA', wording: 'RECHAZADO POR EL RECEPTOR. PUEDES REPROGRAMAR LA ENTREGA. PARA EXPORTACIÓN VE AL ÁREA DE SOPORTE.', mapped: exception },
   LI530: { group: 'ENTREGA EN TIENDA', wording: 'EL ENVÍO ESTÁ DISPONIBLE PARA RECOGER EN EL PUNTO SEUR PICKUP.', mapped: { status: 'in_transit', stage: 'ready_for_pickup' } },
   // The shop's notice that the parcel can soon be collected, its details still to come, then its release, worded as LI530.
   LI569: { group: 'ENTREGA EN TIENDA', wording: 'EN BREVE PODRÁS RECOGER TU ENVÍO. RECIBIRÁS UNA NOTIFICACIÓN CON LOS DETALLES', mapped: inTransit },

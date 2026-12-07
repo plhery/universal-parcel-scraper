@@ -51,7 +51,9 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // before its round.
     'Grouped at Landmark facility', 'Grouped at partner facility', 'Arrived last mile HUB', 'Arrived at Final Depot',
     // The parcel sent on to the delivery facility nearest the recipient.
-    'Redirected to Local Delivery Facility'].map(wording => [wording, { status: 'in_transit', stage: 'in_transit' }] as [string, ClassifiedStatus]),
+    'Redirected to Local Delivery Facility',
+    // The hand-over to the international gateway that carries the parcel abroad.
+    'Tendered to International Gateway.'].map(wording => [wording, { status: 'in_transit', stage: 'in_transit' }] as [string, ClassifiedStatus]),
 ]);
 
 export function landmarkStatus(wording: string): ClassifiedStatus | undefined { return WORDINGS.get(palletKey(wording)); }

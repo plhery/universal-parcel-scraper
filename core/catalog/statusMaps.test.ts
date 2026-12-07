@@ -2364,6 +2364,45 @@ describe('declared status maps', () => {
     expect(answer('dpd-de', null, 'Parcel handed to DPD Pickup station by consignor.')).toEqual(mapped('accepted'));
   });
 
+  it("answers the wordings 13 carriers showed without a map entry, among them Yanwen's courier handover, GOFO's line haul, SEUR's refusal and APC's left as instructed, and passes over forecasts", () => {
+    for (const [carrier, code, wording, stage] of [
+      ['apc-overnight', null, 'Left As Instructed', 'delivered'],
+      ['cdek', 'PARTNER_DELIVERS', 'Доставляется партнёром', 'in_transit'], ['cdek', 'TRANSFERRED_TO_PARTNER', 'Передан партнёру', 'in_transit'],
+      ['cdek', 'CUSTOM_CLEARANCE_COMPLETED', 'Таможенное оформление завершено', 'in_transit'],
+      ['cdek', 'RECEIVER_COUNTRY_CUSTOM_CLEARANCE', 'Таможенное оформление в стране назначения', 'customs'],
+      ['chronopost', 'A1', "Colis retardé durant l'acheminement", 'in_transit'],
+      ['dpd-cn', null, 'Arrived at Pudo or collection point ( PUDO INFO: RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA )', 'ready_for_pickup'],
+      ['jrt', '200', 'Loaded on Vehicle', 'in_transit'], ['jrt', null, 'Arrived at GOFO Regional Hub', 'in_transit'],
+      ['jrt', '201', 'Arrived at GOFO Delivery Station', 'in_transit'], ['jrt', '205', 'Delivered, Door/Yard.', 'delivered'],
+      ['jrt', null, 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at 1-800-555-01', 'delivered'],
+      ['landmark-global', null, 'Tendered to International Gateway.', 'in_transit'],
+      ['seur', 'LI542', 'RECHAZADO POR EL RECEPTOR. PUEDES REPROGRAMAR LA ENTREGA. PARA EXPORTACIÓN VE AL ÁREA DE SOPORTE.', 'exception'],
+      ['shengao', null, '航班抵达【Flight arrival】', 'in_transit'],
+      ['shengao', null, '拆板作业中，等待取货通知【Under destuffing, waiting for pickup instructions.】', 'in_transit'],
+      ['speedpak', null, 'Shipment is on hold', 'exception'],
+      ['takesend', null, 'Next stop, airport of destination', 'in_transit'],
+      ['tsjy', null, '【美国】安排投递', 'out_for_delivery'], ['tsjy', null, '到达寄达地处理中心', 'in_transit'],
+      ['xinshi-tongda', null, 'Registered by last mile carrier', 'in_transit'], ['xinshi-tongda', null, 'Customs export clearance completed', 'in_transit'],
+      ['xinshi-tongda', null, 'Package in transit to destination country', 'in_transit'], ['xinshi-tongda', null, 'Package arrived at destination country', 'in_transit'],
+      ['xinshi-tongda', null, 'Package picked up by last-mile carrier', 'in_transit'],
+      ['yanwen', null, 'Time at which your consignment was mailed', 'accepted'], ['yanwen', null, 'Closure posting list', 'in_transit'],
+      ['yanwen', null, 'Depart from facility to service provider', 'in_transit'], ['yanwen', null, 'Arrived at the International airport', 'in_transit'],
+      ['yanwen', null, 'begin cleance', 'customs'], ['yanwen', 'LH30', 'Airport shipment pickup', 'in_transit'],
+      ['yanwen', null, 'Customs Clearance Completed', 'in_transit'],
+      ['yanwen', null, 'Warehouse handover, awaiting scanning, extraction, and internet access', 'in_transit'],
+      ['yanwen', null, 'Your package has been handed over to the courier supplier', 'in_transit'],
+      ['yanwen', null, 'On the way', 'in_transit'], ['yanwen', null, 'Scan receipt', 'in_transit'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
+    for (const [carrier, wording] of [
+      ['xinshi-tongda', 'Last mile label is printed'], ['xinshi-tongda', '预计配载航班12月3日,Expected flight on December 3th'],
+      ['yanwen', 'Estimated Time of Departure11/30 03:35'], ['yanwen', 'Estimated Time of Arrival11/30 09:05'], ['yanwen', 'Estimated Time of Arrival 1/2 21:40'],
+    ] as const) expect(answer(carrier, null, wording), `${carrier}: ${wording}`).toEqual(gap);
+    // Without its pickup point, its day or its time, a row stays unread.
+    expect(answer('dpd-cn', null, 'Arrived at Pudo or collection point ( PUDO INFO: )')).toEqual({ kind: 'unknown' });
+    expect(answer('yanwen', null, 'Estimated Time of Departure')).toEqual({ kind: 'unknown' });
+    expect(answer('tsjy', null, '安排投递【美国】')).toEqual({ kind: 'unknown' });
+  });
+
   it("answers Chronopost's failed delivery under PA as under RC, and leaves JS Express's preferred-place notice without a stage", () => {
     const failed = "Echec de livraison, en attente d'instructions pour nouvelle livraison";
     expect(answer('chronopost', 'PA', failed)).toEqual(mapped('failed_attempt'));

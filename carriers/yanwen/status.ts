@@ -117,6 +117,21 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Can be collected at', { status: 'in_transit', stage: 'ready_for_pickup' }],
   // A partner's warehouse abroad taking the parcel in: the parcel is on its way.
   ['Oversea Warehouse - Inbound', { status: 'in_transit', stage: 'in_transit' }],
+  // A line's rows from the posting to the last mile: the parcel mailed, the posting list closed, the facility's
+  // departure to the line, the international airport's arrival and the airport's pickup after the flight, the
+  // destination's clearance begun (in the line's own spelling) and completed, the warehouse's handover, the hand-over to
+  // the delivering courier, which is no round yet, and the courier's own scans on the way.
+  ['Time at which your consignment was mailed', { status: 'in_transit', stage: 'accepted' }],
+  ['Closure posting list', { status: 'in_transit', stage: 'in_transit' }],
+  ['Depart from facility to service provider', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at the International airport', { status: 'in_transit', stage: 'in_transit' }],
+  ['Airport shipment pickup', { status: 'in_transit', stage: 'in_transit' }],
+  ['begin cleance', { status: 'in_transit', stage: 'customs' }],
+  ['Customs Clearance Completed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Warehouse handover, awaiting scanning, extraction, and internet access', { status: 'in_transit', stage: 'in_transit' }],
+  ['Your package has been handed over to the courier supplier', { status: 'in_transit', stage: 'in_transit' }],
+  ['On the way', { status: 'in_transit', stage: 'in_transit' }],
+  ['Scan receipt', { status: 'in_transit', stage: 'in_transit' }],
   // A Belgian partner's hub taking the batch in and sending it on, minutes after the handover.
   ['Incoming scan at facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Outgoing scan at facility', { status: 'in_transit', stage: 'in_transit' }],
@@ -333,11 +348,15 @@ export const yanwenCodeOnly = (description: string): boolean => /^[a-z]{2}\.$/i.
 // iMile's delivery day booked, between its centre's scans, with the day in angle brackets: "Scheduled to <2026-11-27> .".
 const SCHEDULED_DAY = /^scheduled to <\d{4}-\d{2}-\d{2}> ?\.$/;
 const SCHEDULED_NOTE = "iMile's delivery day booked, between its delivery centre's scans: it moves nothing, so it keeps the stage the parcel already had.";
+// A line's estimated departure or arrival, its day and time glued to the label: "Estimated Time of Departure11/30 03:35".
+// The map lists it as "…".
+const ESTIMATED_TIME = /^estimated time of (?:departure|arrival) ?(?:…|\d{1,2}\/\d{1,2} \d{1,2}:\d{2})$/;
+const ESTIMATED_NOTE = "A line's estimated departure or arrival, a forecast rather than a movement: it keeps the stage the parcel already had.";
 
 /** Whether a scan is a notice: it keeps the stage of the scan before it and names no place. */
 export const yanwenNotice = (description: string): boolean => {
   const normalized = normalizeStatusWording(withoutPrefix(description));
-  return NOTICES.has(normalized) || SCHEDULED_DAY.test(normalized);
+  return NOTICES.has(normalized) || SCHEDULED_DAY.test(normalized) || ESTIMATED_TIME.test(normalized);
 };
 
 /** What the map says about one scan by its milestone icon, the only code it keeps, else its wording. */
@@ -348,7 +367,10 @@ export const statusMap: CarrierStatusMap = {
     { wording: 'ua.', note: "A partner's scan in Ukraine that Yanwen relays as its country's code alone, without words: it names no stage." },
     ...[...NOTICES].map(([wording, note]) => ({ wording, note })),
   ],
-  gapNote: (_code, wording) => (SCHEDULED_DAY.test(normalizeStatusWording(withoutPrefix(wording))) ? SCHEDULED_NOTE : undefined),
+  gapNote: (_code, wording) => {
+    const normalized = normalizeStatusWording(withoutPrefix(wording));
+    return SCHEDULED_DAY.test(normalized) ? SCHEDULED_NOTE : ESTIMATED_TIME.test(normalized) ? ESTIMATED_NOTE : undefined;
+  },
 };
 
 /** The parcel's status from the category on its identity field, for scans the map does not know. */

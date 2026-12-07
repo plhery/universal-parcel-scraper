@@ -1743,6 +1743,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-06",
       "note": "iMile's order record, its Order Creation step with its wording, relayed a second after another receipt of the parcel's data while JRT still has the parcel at origin: data, not a step back."
+    },
+    {
+      "wording": "Loaded on Vehicle",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "GOFO's line haul on the line into the United States: loaded for the trip between its hubs, before its departure from the regional hub; its round comes as its own row."
+    },
+    {
+      "wording": "Arrived at GOFO Regional Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "GOFO's regional hub on the line into the United States receives the parcel on its way."
+    },
+    {
+      "wording": "Arrived at GOFO Delivery Station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "GOFO's delivery station receives the parcel, before its round."
+    },
+    {
+      "wording": "Delivered, Door/Yard.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "GOFO's delivery on the line into the United States, left at the door or in the yard."
+    },
+    {
+      "wording": "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at …",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The same delivery followed by GOFO's support line, whose phone number is read as an ellipsis."
     }
   ]
 }

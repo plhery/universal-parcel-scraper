@@ -28,6 +28,12 @@ const CODES: Readonly<Record<string, Stage>> = {
   // An international order: cleared through the sending country's customs, then sent to the destination country.
   SENDER_COUNTRY_CUSTOM_CLEARANCE: 'customs',
   SENT_TO_RECEIVER_COUNTRY: 'in_transit',
+  // Then cleared through the destination country's customs; a clearance completed is a step on the way.
+  RECEIVER_COUNTRY_CUSTOM_CLEARANCE: 'customs',
+  CUSTOM_CLEARANCE_COMPLETED: 'in_transit',
+  // A partner carrier takes the last leg: handed to it, then delivering.
+  TRANSFERRED_TO_PARTNER: 'in_transit',
+  PARTNER_DELIVERS: 'in_transit',
   // An order from abroad entered CDEK's Russian network.
   ACCEPTED_AT_RUSSIA: 'in_transit',
   SENT_TO_SORTING_CENTER: 'in_transit',

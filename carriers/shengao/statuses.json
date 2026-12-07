@@ -49,6 +49,8 @@
     {"wording": "订单已拣货完成【The picking of your order has been completed.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The warehouse's picking, after the parcel reached it from the receiving point: it has already moved."},
     {"wording": "您的订单已开始处理，请您耐心等待【Your order has started to be processed. Please be patient.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The warehouse starting on the order, after the parcel reached it from the receiving point: it has already moved."},
     {"wording": "打包完成【The order is packed.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The warehouse's packing, after the parcel reached it from the receiving point: it has already moved."},
-    {"wording": "预计…号航班【Expect flight ….】", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "Names the booked flight's day in both halves, each read as an ellipsis: a forecast, not a movement, so the parcel keeps the stage of the scan before it."}
+    {"wording": "预计…号航班【Expect flight ….】", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "Names the booked flight's day in both halves, each read as an ellipsis: a forecast, not a movement, so the parcel keeps the stage of the scan before it."},
+    {"wording": "航班抵达【Flight arrival】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight carrying the parcel landed: on the way."},
+    {"wording": "拆板作业中，等待取货通知【Under destuffing, waiting for pickup instructions.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The air cargo broken down at the destination airport, the agent waiting to be told it can collect it: not the recipient's pickup."}
   ]
 }

@@ -8,6 +8,7 @@
     {"wording": "Delivery Rearranged By Customer", "language": "en", "confirmedBy": "live", "note": "A delivery record: the recipient moved the delivery to another day or option. Not a movement, so it has no stage of its own and the consignment keeps the one it had."},
     {"wording": "Carded", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "A delivery record: nobody was in and the driver left a card."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A delivery record. Once the consignment was sent back, the adapter reads a delivery as returned."},
-    {"wording": "Returned To Sender", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "A delivery record."}
+    {"wording": "Returned To Sender", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "A delivery record."},
+    {"wording": "Left As Instructed", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A delivery record: the driver left the consignment where the recipient asked, so it is delivered."}
   ]
 }

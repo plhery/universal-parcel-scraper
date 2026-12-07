@@ -34,6 +34,8 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'Attempted Delivery: No access': { status: 'exception', stage: 'failed_attempt' },
   // PF Logistics' driver has the parcel on board, relayed in quotes under the label 尝试派送.
   '"Onboard ready for delivery"': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  // A hold on the shipment, with no reason given and nothing saying it moves on.
+  'Shipment is on hold': { status: 'exception', stage: 'exception' },
 };
 
 const MOVING: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };

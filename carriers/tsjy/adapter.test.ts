@@ -136,6 +136,13 @@ describe('TSJY HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'tsjy', description: wording })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it('reads China Post\'s destination scans relayed in Chinese, the country in the round\'s brackets keyed out', () => {
+    for (const [wording, stage] of [['到达寄达地处理中心', 'in_transit'], ['【美国】安排投递', 'out_for_delivery'], ['【英国】安排投递', 'out_for_delivery']] as const) {
+      expect(statusMapAnswer({ carrier: 'tsjy', description: wording }), wording).toEqual({ kind: 'mapped', stage });
+      expect(tsjyStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+    }
+  });
+
   it('reads a line reaching the port it flies from, and drops its estimated take-off in Chinese', () => {
     const wording = '到达始发口岸 Arrived Origin Hub';
     const arrived = parseTsjy(changed('relayed-journey', (order) => { order.trackList[0]!.event = wording; }), JOURNEY, LATER);

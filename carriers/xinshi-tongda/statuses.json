@@ -3,6 +3,13 @@
   "entries": [
     {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The platform's order row: the shipment's data received, a day before the warehouse's scan. The English is the platform's own, as its other tenants write it."},
     {"wording": "Package received and scanned at warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The warehouse's first scan of the parcel in China, as DHLink, whose rows the record shares at the same clocks, reads it."},
-    {"wording": "货物离开操作中心", "language": "zh", "english": "Goods left the operation center", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel leaves the operation centre in China."}
+    {"wording": "货物离开操作中心", "language": "zh", "english": "Goods left the operation center", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel leaves the operation centre in China."},
+    {"wording": "Customs export clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "China's export clearance done, as DHLink reads it: the parcel is not held."},
+    {"wording": "预计配载航班…月…日,Expected flight on …", "language": "zh", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight the parcel is loaded for, its day in both halves read as an ellipsis: a forecast, not a movement, so the parcel keeps the stage of the scan before it."},
+    {"wording": "Package in transit to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight to the destination country."},
+    {"wording": "Package arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight landed in the destination country, before the import clearance."},
+    {"wording": "Registered by last mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last-mile carrier registering the parcel it takes over, as DHLink reads it: on the way."},
+    {"wording": "Last mile label is printed", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last-mile carrier's label printed: it moves nothing, so the parcel keeps the stage of the scan before it."},
+    {"wording": "Package picked up by last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last-mile carrier taking the parcel over: on the way."}
   ]
 }

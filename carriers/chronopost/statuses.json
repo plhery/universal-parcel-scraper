@@ -277,6 +277,7 @@
       "wording": "Colis retardé durant l'acheminement",
       "language": "fr"
     },
+    {"code": "A1", "wording": "Colis retardé durant l'acheminement", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The same delay on the way under a third code, as CR and AT: the parcel moves on by itself."},
     {
       "code": "IS",
       "stage": "in_transit",

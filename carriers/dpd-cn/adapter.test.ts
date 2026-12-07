@@ -280,6 +280,9 @@ describe('DPD China replies', () => {
         .toEqual(entry.stage ? { kind: 'mapped', stage: entry.stage as Stage } : { kind: 'intentional_gap', note: entry.note });
     }
     expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Add Hawb to Mawb 999-12345675' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Arrived at Pudo or collection point ( PUDO INFO: RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA )' }))
+      .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Arrived at Pudo or collection point' })).toEqual({ kind: 'unknown' });
     expect(statusMap.stage(null, 'synthetic note')).toBeUndefined();
   });
 });

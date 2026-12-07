@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -38,6 +39,14 @@ describe('Xinshi Tongda International', () => {
     expect(TENANT.stage(null, normalizeStatusWording('货物离开操作中心'))).toBe('in_transit');
     expect(TENANT.english?.(null, normalizeStatusWording('货物离开操作中心'), '货物离开操作中心')).toBe('Goods left the operation center');
     expect(TENANT.stage(null, normalizeStatusWording('Last mile label is created'))).toBeUndefined();
+    // The last mile's label and a flight booked, any day, keep the stage of the scan before them.
+    for (const wording of ['Last mile label is printed', '预计配载航班12月3日,Expected flight on December 3th', '预计配载航班1月21日，Expected flight on January 21st']) {
+      expect(TENANT.stage(null, normalizeStatusWording(wording)), wording).toBeUndefined();
+      expect(TENANT.notice?.(null, normalizeStatusWording(wording)), wording).toBe(true);
+      expect(statusMapAnswer({ carrier: 'xinshi-tongda', providerCode: null, description: wording }), wording)
+        .toEqual({ kind: 'intentional_gap', note: expect.any(String) });
+    }
+    expect(TENANT.notice?.(null, normalizeStatusWording('预计配载航班'))).toBe(false);
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {
