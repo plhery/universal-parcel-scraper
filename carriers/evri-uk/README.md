@@ -64,7 +64,11 @@ caller's deadline and cancellation signal.
 ## Notes
 
 - The reference or search must identify one Evri parcel with the requested
-  barcode. International redirects are inconclusive and are never followed.
+  barcode. A reference that sends the parcel to Evri International's tracker
+  under the same barcode fails without history and names that service as
+  `deliveryCarrier`, so the host asks [evri](../evri/README.md) for its scans
+  (`noHistoryHandoff`). Other redirects, and the page's, stay inconclusive and
+  are never followed.
 - A reference the guest API rejects is inconclusive. One that holds no parcel
   is inconclusive as `portal_not_found`, the carrier not knowing the barcode
   yet, rather than as an unconfirmed parcel: Evri lists a label only once it is

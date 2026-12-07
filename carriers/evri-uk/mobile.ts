@@ -1,4 +1,4 @@
-import { CarrierError, ChallengeError, IndeterminateError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { CarrierError, ChallengeError, IndeterminateError, NoHistoryError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { Recognition } from '../../core/adapter/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -13,6 +13,9 @@ export const EVRI_UK_UNCONFIRMED = 'parcel_unconfirmed';
  * or dropped the parcel as old, so the answer does not make it absent. The page asks the same service.
  */
 export const EVRI_UK_UNKNOWN = 'portal_not_found';
+/** Evri International's tracker, where the reference lookup sends the parcels that service carries. */
+const EVRI_INTERNATIONAL_TRACKER = 'https://globaleco.app/track/';
+const INTERNATIONAL_MESSAGE = 'Evri UK sends the parcel to Evri International\'s tracker';
 const MAX_BYTES = 2_000_000;
 // Shared guest-tracking application key, distributed with the maintainer's approval.
 const APPLICATION_KEY = 'NpxtibhIgliySB4JRfjAQq2vytmiWGUQ';
@@ -50,6 +53,9 @@ async function guarded<T>(options: MobileOptions, run: () => Promise<T>): Promis
     return await run();
   } catch (error) {
     options.signal.throwIfAborted();
+    if (error instanceof NoHistoryError && error.deliveryCarrier === 'evri') {
+      throw new NoHistoryError('Evri UK', INTERNATIONAL_MESSAGE, { reason: error.reason, deliveryCarrier: 'evri' });
+    }
     // Transport diagnostics include the key, the barcode and recipient fields.
     // Preserve the failure contract without forwarding request or body data.
     if (error instanceof CarrierError) throw new CarrierError(error.kind, 'Evri UK', `Evri UK tracking failed (${error.kind})`, {
@@ -83,7 +89,15 @@ export function readEvriUkMobile(raw: string, options: MobileOptions): Promise<C
     if (!identifiers.length) unknown();
     // Several parcels or an international redirect do not settle one domestic parcel.
     const identifier: unknown = identifiers.length === 1 ? identifiers[0] : undefined;
-    if (identifiers.length !== 1 || (isRecord(identifier) && identifier.redirectUrl)) unconfirmed();
+    if (identifiers.length !== 1) unconfirmed();
+    const redirect = isRecord(identifier) ? identifier.redirectUrl : undefined;
+    if (redirect) {
+      // A parcel Evri International carries is sent to that service's tracker under the same
+      // barcode: the reference names it as the service to ask. Any other address settles nothing.
+      if (redirect !== `${EVRI_INTERNATIONAL_TRACKER}${number}`) unconfirmed();
+      boundUrn(identifier, number);
+      throw new NoHistoryError('Evri UK', INTERNATIONAL_MESSAGE, { reason: EVRI_UK_UNCONFIRMED, deliveryCarrier: 'evri' });
+    }
     const urn = boundUrn(identifier, number);
     const endpoint = new URL(`${EVRI_UK_MOBILE_API}/parcels/`);
     endpoint.searchParams.set('uniqueIds', urn);

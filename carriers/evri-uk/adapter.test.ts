@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { noHistoryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { NoHistoryError } from '../../core/errors/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -275,6 +277,23 @@ describe('Evri UK guest API', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('names Evri International for a parcel the reference sends to its tracker under the barcode', async () => {
+    const { calls, fetcher } = service([reference([{ urn: URN, redirectUrl: `https://globaleco.app/track/${NUMBER}` }])]);
+    const failure = await read(fetcher).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(NoHistoryError);
+    expect(failure).toMatchObject({ kind: 'indeterminate', reason: 'parcel_unconfirmed', deliveryCarrier: 'evri' });
+    expect((failure as NoHistoryError).deliveryTrackingNumber).toBeUndefined();
+    expect(calls).toHaveLength(1);
+    expect(noHistoryHandoff('evri-uk', NUMBER, failure)).toMatchObject({ carrier: 'evri', number: NUMBER });
+    // The tracker's address for another barcode, or a reference to another one, names nobody.
+    for (const identifier of [{ urn: URN, redirectUrl: 'https://globaleco.app/track/H000000000000002' },
+      { urn: URN.replace(NUMBER, 'H000000000000002'), redirectUrl: `https://globaleco.app/track/${NUMBER}` }]) {
+      const other = await read(service([reference([identifier])]).fetcher).catch((error: unknown) => error);
+      expect(other).not.toBeInstanceOf(NoHistoryError);
+      expect(other).toMatchObject({ kind: expect.stringMatching(/^(?:indeterminate|schema)$/) });
+    }
+  });
+
   it.each(['another barcode', 'another shape', 'a missing handle'])('rejects %s before asking for history', async kind => {
     const urn = kind === 'another barcode' ? URN.replace(NUMBER, 'H000000000000002') : kind === 'another shape' ? `${URN}&x=1` : undefined;
     const { calls, fetcher } = service([reference([{ urn, redirectUrl: null }])]);
@@ -388,6 +407,14 @@ describe('Evri UK tiers', () => {
       await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason });
       expect(seen).toEqual([{ step: 'direct', outcome: 'indeterminate' }]);
     }
+  });
+
+  it('does not open the page for a parcel the guest API sends to Evri International', async () => {
+    const { seen, recorder } = steps();
+    const tracker = new EvriUkTracker({ recorder, executablePath: '/nonexistent/chromium',
+      fetcher: (() => Promise.resolve(Response.json({ parcelIdentifiers: [{ urn: URN, redirectUrl: `https://globaleco.app/track/${NUMBER}` }] }))) });
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', deliveryCarrier: 'evri' });
+    expect(seen).toEqual([{ step: 'direct', outcome: 'indeterminate' }]);
   });
 
   it('lets the page recover a refused key', async () => {
