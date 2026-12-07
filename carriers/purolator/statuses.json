@@ -5,6 +5,7 @@
     { "code": "2300", "wording": "Picked up by Purolator", "language": "en", "stage": "accepted", "confirmedBy": "live" },
     { "code": "2380", "wording": "Picked up by Purolator", "language": "en", "stage": "accepted", "confirmedBy": "live" },
     { "code": "2385", "wording": "Picking up from shipper location - pending arrival and induction at Purolator", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The driver's collection at the shipper's site; the terminal's pickup scan (2380) follows." },
+    { "code": "2500", "wording": "Picked up by Purolator", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "Another pickup scan worded as 2300 and 2380: Purolator collected the parcel, its first custody." },
     { "code": "0300", "wording": "Arrived at sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "4060", "wording": "Arrived at sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "7220", "wording": "Arrived at sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },

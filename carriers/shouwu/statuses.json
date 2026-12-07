@@ -1533,6 +1533,10 @@
     {"wording": "Carrier attempted delivery, but unable to deliver the customer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A last mile's round that could not deliver, after its \"Parcel out for delivery\"."},
     {"wording": "The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.,运输途中", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "DHL's round in English with Shouwu's Chinese for in transit after it: the van has the parcel for delivery today."},
     {"wording": "The instruction data for this shipment have been provided by the sender to DHL electronically.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "DHL has the sender's data for the shipment, not the parcel yet."},
-    {"wording": "The shipment is in transit to DHL.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel on its way to DHL, which takes it over."}
+    {"wording": "The shipment is in transit to DHL.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel on its way to DHL, which takes it over."},
+    {"wording": "Customs export clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "China's export clearance done before the flight: the parcel is not held."},
+    {"wording": "Export declaration has been completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "China's export declaration done before the flight: the parcel is not held."},
+    {"wording": "Package arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel reaching the destination country: on the way."},
+    {"wording": "Package handed over to airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The hand-over to the airline before the flight: on the way."}
   ]
 }

@@ -1338,6 +1338,9 @@
     {"wording": "Pick up at shipper's warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A partner line's collection at the shipper's warehouse, its first scan."},
     {"wording": "Package processed in operation hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The partner line's hub sorting the parcel after the collection."},
     {"wording": "Ocean: Arrival at Port of Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel reaching the port of destination on the ocean line."},
-    {"wording": "Ocean: Departure from Port of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel leaving the port of origin on the ocean line."}
+    {"wording": "Ocean: Departure from Port of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel leaving the port of origin on the ocean line."},
+    {"wording": "Outward Mail Centre Automation Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A post's outward mail centre taking the parcel in on its machines: on the way."},
+    {"wording": "Inward MC - Automation Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A destination post's inward mail centre taking the parcel in on its machines: on the way."},
+    {"wording": "Indoor Sorting - Ready For Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The sort that readies the parcel for its round, before the round leaves: still in transit."}
   ]
 }

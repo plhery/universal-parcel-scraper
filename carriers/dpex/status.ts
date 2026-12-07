@@ -13,6 +13,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['4', 'in_transit'], // Arrived Hub.
   ['10', 'customs'], // Customs processing.
   ['15', 'out_for_delivery'],
+  ['23', 'in_transit'], // Sorted to Destination: sorted for the destination it travels on to.
   ['37', 'in_transit'], // Released from Customs.
   ['40', 'in_transit'], // Arrived Depot, at the delivering station.
   ['82', 'failed_attempt'], // Attempted Delivery - Rescheduled Delivery: the parcel went out again days later.

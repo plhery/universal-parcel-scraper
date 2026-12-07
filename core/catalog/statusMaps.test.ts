@@ -2364,6 +2364,39 @@ describe('declared status maps', () => {
     expect(answer('dpd-de', null, 'Parcel handed to DPD Pickup station by consignor.')).toEqual(mapped('accepted'));
   });
 
+  it("answers the wordings 10 carriers showed without a map entry, among them MailAmericas's last-mile return, UPS's access point reattempt, Yanwen's round with its hour and Shouwu's rows after the country and its code", () => {
+    for (const [carrier, code, wording, stage] of [
+      ['yanwen', null, 'Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery'],
+      ['yanwen', null, 'Out for Delivery, Expected Delivery by 10:30am', 'out_for_delivery'],
+      ['purolator', '2500', 'Picked up by Purolator', 'accepted'],
+      ['correios-br', 'PAR/21', 'Informações enviadas para análise da autoridade aduaneira/órgãos anuentes', 'customs'],
+      ['dpex', '23', 'Sorted to Destination', 'in_transit'],
+      ['ups', '7A', 'Unable to deliver to UPS Access Point™; will reattempt delivery to UPS Access Point™ the next business day', 'failed_attempt'],
+      ['ups', '02', 'Your delivery will be rescheduled.', 'in_transit'],
+      ['mailamericas', 'DV-1', 'Last Mile Return: Dropped off at Branch', 'returned'],
+      ['shengao', null, "Arrived at XX Example O'Example International Airport", 'in_transit'],
+      ['shengao', null, 'Package in transit', 'in_transit'],
+      ['shengao', null, '您的物品已到达华东仓', 'accepted'], ['shengao', null, '您的物品已离开华东仓', 'in_transit'],
+      ['shengao', null, '出口申报完成', 'in_transit'], ['shengao', null, '抵达机场', 'in_transit'], ['shengao', null, '起飞', 'in_transit'],
+      ['shouwu', null, 'Mainland China, CN, Arrived at origin facility', 'in_transit'],
+      ['shouwu', null, 'Mainland China CN Departed from sort facility', 'in_transit'],
+      ['shouwu', null, 'Customs export clearance completed', 'in_transit'],
+      ['shouwu', null, 'Export declaration has been completed', 'in_transit'],
+      ['shouwu', null, 'Package arrived at destination country', 'in_transit'],
+      ['shouwu', null, 'Package handed over to airline', 'in_transit'],
+      ['yunexpress', null, 'Arrived at the warehouse of Customs Broker', 'customs'],
+      ['yunexpress', null, 'Indoor Sorting - Ready For Delivery', 'in_transit'],
+      ['yunexpress', null, 'Inward MC - Automation Acceptance', 'in_transit'],
+      ['yunexpress', null, 'Outward Mail Centre Automation Acceptance', 'in_transit'],
+      ['imile', '1003', 'Delivery attempt finished,return to Local logistics company warehouse.', 'failed_attempt'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
+    // Yanwen's round without an hour on the clock it gives, an arrival SHENGAO names at no airport and a wording
+    // Shouwu's map does not know after the country and its code stay unread.
+    expect(answer('yanwen', null, 'Out for Delivery, Expected Delivery by 21:00')).toEqual(unknown);
+    expect(answer('shengao', null, 'Arrived at Example pickup point')).toEqual(unknown);
+    expect(answer('shouwu', null, 'Mainland China, CN, Synthetic wording')).toEqual(unknown);
+  });
+
   it("answers the wordings 13 carriers showed without a map entry, among them SPS's delivery left where agreed, Passport's customs hand-over, UPS's x-ray delay and DPD China's pickup-point notice", () => {
     for (const [carrier, code, wording, stage] of [
       ['bestfulfill', 'InTransit_Other', 'The shipment is in domestic transit', 'in_transit'],

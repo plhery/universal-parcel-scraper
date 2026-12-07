@@ -17,14 +17,17 @@ const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is )[a-z]+ \d{1,2}
 const EXPECTED_FLIGHT = /^(expected flight date is )\d{1,2}-\d{1,2}\.?$/;
 // The booked flight's day in both halves: "预计2号航班【Expect flight 2th.】".
 const FLIGHT_DAY = /^(预计)\d{1,2}(号航班【expect flight )\d{1,2}(?:st|nd|rd|th)(\.】)$/;
+// The airport a line's arrival names: "Arrived at XX Example International Airport".
+const AIRPORT = /^(arrived at )[^,;:…]{1,80}( airport)$/;
 
-/** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name becomes an ellipsis. */
+/** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name, or an airport, becomes an ellipsis. */
 const scanKey = (wording: string): string => wording
   .replace(BOOKED_TAKE_OFF, '航空排航，预计…号起飞: flight scheduled, expected to take off on the …')
   .replace(STOPOVER, '航班二程中转，预计当地时间…号到达目的地：the flight has a stopover on the second leg and is expected to arrive at the destination on the … local time.')
   .replace(ESTIMATED_DAY, '$1…')
   .replace(EXPECTED_FLIGHT, '$1…')
-  .replace(FLIGHT_DAY, '$1…$2…$3');
+  .replace(FLIGHT_DAY, '$1…$2…$3')
+  .replace(AIRPORT, '$1…$2');
 
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,

@@ -10,6 +10,8 @@ const codes: Record<string, ClassifiedStatus> = {
   '2380': { status: 'in_transit', stage: 'accepted' },
   // The driver's collection at the shipper's site, before the terminal records the pickup (2380).
   '2385': { status: 'in_transit', stage: 'accepted' },
+  // Another pickup scan worded as 2300 and 2380: Purolator collected the parcel, its first custody.
+  '2500': { status: 'in_transit', stage: 'accepted' },
   '0200': { status: 'in_transit', stage: 'in_transit' },
   '0300': { status: 'in_transit', stage: 'in_transit' },
   // Delays from a missed connection or a late train; the parcel keeps moving.

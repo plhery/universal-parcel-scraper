@@ -267,6 +267,11 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Die Sendung ist im Umschlagzentrum eingetroffen und wird für den Weitertransport zur nächsten Station vorbereitet', { status: 'in_transit', stage: 'in_transit' }],
   ['Die Sendung wird vom Umschlagzentrum an den nächsten Bestimmungsort versandt', { status: 'in_transit', stage: 'in_transit' }],
   ['Die Sendung ist verladen und wird Ihnen in Kürze zugestellt', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // A destination post's mail centres: the outward and inward centres' automated acceptance, and the indoor sort that
+  // readies the parcel for its round, which has not left yet.
+  ['Outward Mail Centre Automation Acceptance', { status: 'in_transit', stage: 'in_transit' }],
+  ['Inward MC - Automation Acceptance', { status: 'in_transit', stage: 'in_transit' }],
+  ['Indoor Sorting - Ready For Delivery', { status: 'in_transit', stage: 'in_transit' }],
 ];
 
 /**

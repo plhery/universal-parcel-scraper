@@ -110,9 +110,10 @@ const CARRIER_NOTE = /, carrier note: .*$/;
 // label: "FR, Votre envoi a été distribué dans la boîte à lettres.,签收…". The sentence alone is in the map.
 const RELAYED_SENTENCE = /^[a-z]{2}, (.+?)(?:,[^,]*)?$/;
 
-// Another line writes its place before the map's wording: the airport's code ("HKG, Flight departure"), or the town and
-// country either way round ("China-Shenzhen, …", "Shenzhen, China, …").
-const PLACE_BEFORE = /^(?:[a-z]{3}|[a-z]+-[a-z]+|[a-z]+, [a-z]+), (.+)$/;
+// Another line writes its place before the map's wording: the airport's code ("HKG, Flight departure"), the town and
+// country either way round ("China-Shenzhen, …", "Shenzhen, China, …"), or the country and its code, with commas or
+// without ("Mainland China, CN, …", "Mainland China CN …").
+const PLACE_BEFORE = /^(?:(?:[a-z]{3}|[a-z]+-[a-z]+|[a-z]+, [a-z]+),|mainland china,? cn,?) (.+)$/;
 
 function relayedSentence(wording: string): Stage | undefined {
   const sentence = RELAYED_SENTENCE.exec(wording)?.[1];

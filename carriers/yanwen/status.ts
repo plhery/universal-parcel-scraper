@@ -221,6 +221,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at the next Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at GOFO Delivery Station', { status: 'in_transit', stage: 'in_transit' }],
   ['Out for Delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // The same round naming the hour the courier expects to deliver by, listed as "…".
+  ['Out for Delivery, Expected Delivery by …', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // A destination courier's transit hub, its delivery task and its sorting, after the import release and the pickup at
   // the destination port, and Poste Italiane's first scan after Yanwen's batch handover: the journey going on.
   ['ARRIVE TRANSITHUB', { status: 'in_transit', stage: 'in_transit' }],
@@ -311,6 +313,11 @@ function relayedStatus(description: string): ClassifiedStatus | undefined {
   return stage ? { status: languageStageStatus(stage), stage } : undefined;
 }
 
+// A courier's round can name the hour it expects to deliver by: "Out for Delivery, Expected Delivery by 9:00pm". The map
+// lists it as "…".
+const DELIVERY_BY = /^(out for delivery, expected delivery by )(?:…|\d{1,2}:\d{2} ?[ap]m)$/;
+const keyed = (normalized: string): string => normalized.replace(DELIVERY_BY, '$1…');
+
 // GOFO's European delivery scans say whether a PIN was used and give a door
 // number. The wording keeps both; the stage is read without them.
 const DELIVERY_DETAIL = /\s*,?\s*\b(?:PIN|Door NO):[^,.]*/gi;
@@ -320,7 +327,7 @@ export function yanwenStatus(description: string, code?: string): ClassifiedStat
   if (code === DELIVERY_ICON) return { status: 'delivered', stage: 'delivered' };
   // A notice takes the stage of the scan before it (the adapter's `withNotices`).
   if (yanwenNotice(description)) return undefined;
-  return STATUS_BY_WORDING.get(normalizeStatusWording(bare(staged(description)))) ?? relayedStatus(staged(description));
+  return STATUS_BY_WORDING.get(keyed(normalizeStatusWording(bare(staged(description))))) ?? relayedStatus(staged(description));
 }
 
 // The partners write the same wording in capitals or not: the map reads it in `normalizeStatusWording` form.
@@ -364,7 +371,7 @@ export const yanwenNotice = (description: string): boolean => {
 /** What the map says about one scan by its milestone icon, the only code it keeps, else its wording. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code === DELIVERY_ICON ? 'delivered'
-    : yanwenNotice(wording) ? undefined : STAGE_BY_WORDING.get(bare(staged(wording))) ?? relayedStage(staged(wording))),
+    : yanwenNotice(wording) ? undefined : STAGE_BY_WORDING.get(keyed(bare(staged(wording)))) ?? relayedStage(staged(wording))),
   gaps: [
     { wording: 'ua.', note: "A partner's scan in Ukraine that Yanwen relays as its country's code alone, without words: it names no stage." },
     ...[...NOTICES].map(([wording, note]) => ({ wording, note })),

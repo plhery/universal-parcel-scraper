@@ -178,10 +178,11 @@ it('leaves a relayed sentence the map has not seen to the shared wording rules',
   expect(parseShouwu(payload, DELIVERED).events?.[0]?.stage_source).not.toBe('carrier_map');
 });
 
-it('reads a wording the map knows after an airport\'s code or a town and country', () => {
+it('reads a wording the map knows after an airport\'s code, a town and country, or the country and its code', () => {
   expect(['HKG, Flight departure', 'China-Example, Parcel departed from facility', 'Example, China, Export customs declaration completed',
-    'China-Example, parcel arrived at facility'].map((wording) => shouwuStage(wording)))
-    .toEqual(Array(4).fill({ stage: 'in_transit', source: 'carrier_map' }));
+    'China-Example, parcel arrived at facility', 'Mainland China, CN, Arrived at origin facility', 'Mainland China CN Departed from sort facility']
+    .map((wording) => shouwuStage(wording)))
+    .toEqual(Array(6).fill({ stage: 'in_transit', source: 'carrier_map' }));
   // The forwarder's first scan, after the order data, at the airport's code.
   expect(shouwuStage('SZX, Shipment arrived at facility')).toEqual({ stage: 'accepted', source: 'carrier_map' });
   expect(shouwuStage('HKG, Synthetic wording')?.source).not.toBe('carrier_map');

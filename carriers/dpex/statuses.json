@@ -39,6 +39,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "23",
+      "wording": "Sorted to Destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "A sort that sends the parcel on to its destination: on the way."
+    },
+    {
       "code": "10",
       "wording": "Customs processing",
       "language": "en",

@@ -94,8 +94,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // origin, then its departure, its customs clearance and its confirmed arrival in the destination country.
   ['002', 'accepted'], ['005', 'in_transit'], ['009', 'in_transit'], ['007', 'in_transit'],
   // A notice that the package is on its way, without a facility, UPS planning the delivery or forwarding the
-  // parcel to its facility in the destination city (I8), and the package in transit while UPS schedules its delivery (SX).
-  ['DA', 'in_transit'], ['I8', 'in_transit'], ['SX', 'in_transit'],
+  // parcel to its facility in the destination city (I8), the package in transit while UPS schedules its delivery (SX),
+  // and its delivery to be rescheduled (02).
+  ['DA', 'in_transit'], ['I8', 'in_transit'], ['SX', 'in_transit'], ['02', 'in_transit'],
   // Delays and new delivery plans: a late flight, a possible delay, a new
   // plan, a delivery a day early, a Saturday delivery requested, a day's delay for weather
   // or for a labor dispute outside UPS, a delivery a business day later than expected, and
@@ -135,8 +136,10 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Loaded on the delivery vehicle (OF, and OD before OT), and out for delivery.
   ['OF', 'out_for_delivery'], ['OD', 'out_for_delivery'], ['OT', 'out_for_delivery'],
   // Receiver absent, absent again at the final attempt, business closed, the payment due at the door not
-  // received (51, a second attempt the next business day), or diverted to an access point after a failed attempt.
+  // received (51, a second attempt the next business day), diverted to an access point after a failed attempt, or
+  // an access point that could not take the parcel, tried again the next business day (7A).
   ['48', 'failed_attempt'], ['49', 'failed_attempt'], ['G3', 'failed_attempt'], ['51', 'failed_attempt'], ['5R', 'failed_attempt'],
+  ['7A', 'failed_attempt'],
   // The receiver's or company's name is wrong, the receiver has moved, or the driver needs directions to the address
   // (A9), which holds the delivery until UPS has the right name, the new address or the directions (A7's later wording,
   // once it has the address, is in transit).

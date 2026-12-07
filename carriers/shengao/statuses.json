@@ -51,6 +51,13 @@
     {"wording": "打包完成【The order is packed.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The warehouse's packing, after the parcel reached it from the receiving point: it has already moved."},
     {"wording": "预计…号航班【Expect flight ….】", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "Names the booked flight's day in both halves, each read as an ellipsis: a forecast, not a movement, so the parcel keeps the stage of the scan before it."},
     {"wording": "航班抵达【Flight arrival】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight carrying the parcel landed: on the way."},
-    {"wording": "拆板作业中，等待取货通知【Under destuffing, waiting for pickup instructions.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The air cargo broken down at the destination airport, the agent waiting to be told it can collect it: not the recipient's pickup."}
+    {"wording": "拆板作业中，等待取货通知【Under destuffing, waiting for pickup instructions.】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The air cargo broken down at the destination airport, the agent waiting to be told it can collect it: not the recipient's pickup."},
+    {"wording": "您的物品已到达华东仓", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The line's East China warehouse taking the parcel in, its first custody."},
+    {"wording": "您的物品已离开华东仓", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The East China warehouse sending the parcel on."},
+    {"wording": "出口申报完成", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "China's export declaration completed before the flight: the parcel is not held."},
+    {"wording": "抵达机场", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel reaching the airport for its flight."},
+    {"wording": "起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight taking off with the parcel."},
+    {"wording": "Package in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The line's row for the parcel on its way."},
+    {"wording": "Arrived at … Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "An arrival at the airport it names, read as an ellipsis: on the way."}
   ]
 }
