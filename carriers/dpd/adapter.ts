@@ -71,13 +71,15 @@ export type DPDCountry = 'CH' | 'DE' | 'BE' | 'NL' | 'HU' | 'IT' | 'BR' | 'AR';
  * `sender`, for a unit whose recognition reads where a parcel was sent from, is the business
  * unit DPD names as the shipment's. DPD Belux's GeoData guide sets `034` before every Belgian
  * customer's depot, where GeoRouting puts the business unit. `selector` replaces `DPD-<country>`.
+ * `unclaimed` marks the unit whose recognition also knows a parcel no unit claims.
  */
 const UNITS: Readonly<Record<DPDCountry, {
-  carrier: string; name: string; adjective: string; zone: string; sender?: string; selector?: string;
+  carrier: string; name: string; adjective: string; zone: string; sender?: string; selector?: string; unclaimed?: true;
 }>> = {
   CH: { carrier: 'dpd', name: 'DPD Switzerland', adjective: 'Swiss', zone: TIMEZONE },
   DE: { carrier: 'dpd-de', name: 'DPD Germany', adjective: 'German', zone: TIMEZONE },
-  BE: { carrier: 'dpd-be', name: 'DPD Belgium', adjective: 'Belgian', zone: 'Europe/Brussels', sender: '034' },
+  // The selector the other units' group lookups use, and one that reads a parcel wherever DPD places it.
+  BE: { carrier: 'dpd-be', name: 'DPD Belgium', adjective: 'Belgian', zone: 'Europe/Brussels', sender: '034', unclaimed: true },
   NL: { carrier: 'dpd-nl', name: 'DPD Netherlands', adjective: 'Dutch', zone: 'Europe/Amsterdam' },
   HU: { carrier: 'dpd-hu', name: 'DPD Hungary', adjective: 'Hungarian', zone: 'Europe/Budapest' },
   // The group's network in Italy is BRT's, whose BRTcodes the guest service reads.
@@ -102,6 +104,15 @@ const DELIVERY_SIDE: ReadonlySet<string> = new Set([
 export const DPD_DELIVERY_UNITS: Readonly<Record<string, string>> = {
   CH: 'dpd', DE: 'dpd-de', AT: 'dpd-at', GB: 'dpd-uk', IE: 'dpd-ie', PL: 'dpd-pl', PT: 'dpd-pt', FR: 'dpd-fr', ES: 'seur', IT: 'brt',
 };
+/**
+ * Countries where a DPD unit, or the group's network there, answers recognition for a parcel DPD
+ * places in it: the guest units', the delivery units', South Africa's and China's. Belgium's is
+ * left out, as its unit claims a parcel DPD places there that no other unit claims.
+ */
+const ANSWERING_COUNTRIES: ReadonlySet<string> = new Set([...Object.keys(UNITS), ...Object.keys(DPD_DELIVERY_UNITS), 'ZA', 'CN']
+  .filter((country) => country !== 'BE'));
+/** Business units whose network claims a parcel they sent wherever DPD places it: DPD Belux's and DPD France's. */
+const CLAIMING_SENDERS: ReadonlySet<string> = new Set(['034', '038']);
 const DEFAULT_TIMEOUT_MS = 90_000;
 /** How long a failed guest login answers new lookups before the next attempt. */
 const TOKEN_FAILURE_MEMORY_MS = 30_000;
@@ -663,6 +674,18 @@ function requireGuestActivity(payload: JsonObject, result: CarrierResult): void 
 }
 
 /**
+ * Whether no DPD unit claims a parcel the guest service holds: its business unit is not one whose
+ * network claims what it sent, and DPD places it in Belgium or in a country without a unit that
+ * answers for it. Without the recipient's postcode the reply names no destination, so a parcel
+ * not yet at its delivery depot sits in the sender's country, as a domestic parcel always does.
+ */
+function unclaimed(payload: JsonObject, sender: string): boolean {
+  if (CLAIMING_SENDERS.has(sender)) return false;
+  const country = known(isRecord(payload.status) ? payload.status.countryCode : undefined).toUpperCase();
+  return /^[A-Z]{2}$/.test(country) && !ANSWERING_COUNTRIES.has(country);
+}
+
+/**
  * Whether the text shows the requested parcel number as a whole number: its fourteen digits
  * alone or followed by their check character, never inside a longer number.
  */
@@ -1019,6 +1042,8 @@ export class DPDTracker {
    * a 14-digit number, or for Belgium that its business unit sent the parcel.
    * The group-wide identity match alone must not promote another country's
    * parcel to this carrier id. Missing evidence is inconclusive.
+   * The `unclaimed` unit also knows a parcel no unit claims, so the group's answer
+   * does not leave it with none (`unclaimed()`).
    * Guest API only, never the page tier. A positive not-found (a details 404,
    * or a 400 typed `PARCEL_NOT_FOUND`) is false; any other failure, another
    * 400 included, stays a failure.
@@ -1032,11 +1057,12 @@ export class DPDTracker {
       const payload = await this.detailsWithFreshToken(trackingNumber, undefined, lookup);
       if (clean(payload.parcelNumber ?? payload.shipmentId) !== trackingNumber) return false;
       if (unit.sender) {
-        // A parcel sent from elsewhere is placed in Belgium on its way to a Belgian recipient.
+        // A parcel sent from elsewhere is placed in Belgium on its way to a Belgian recipient:
+        // Belgium is no evidence of who sent it.
         const sender = known(payload.shipmentBUCode);
         const named = /^\d{3}$/.test(sender) && sender !== '000';
-        if (named && sender !== unit.sender) return false;
         if (!named) throw new IndeterminateError(unit.name, 'DPD named no business unit for the parcel');
+        if (sender !== unit.sender && !(unit.unclaimed && unclaimed(payload, sender))) return false;
       } else {
         const current = isRecord(payload.status) ? payload.status : {};
         const country = known(current.countryCode).toUpperCase();

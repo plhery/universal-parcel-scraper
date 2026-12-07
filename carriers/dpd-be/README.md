@@ -15,9 +15,15 @@ through the myDPD guest service with Belgium's business unit.
   inconclusive, and malformed milestones are a schema error.
 - Cloudflare's challenge page, whatever its HTTP status, is a challenge, and HTTP 429 a rate
   limit. No tier follows: the Swiss consignee page is not read.
-- Recognition makes the same request and knows a number only when the reply's
-  `shipmentBUCode` names DPD Belux, `034`, as the business unit that sent the parcel. Another
-  unit's code is unknown, and a reply without one, or with `000`, is inconclusive.
+- Recognition makes the same request and knows a number when the reply's `shipmentBUCode`
+  names DPD Belux, `034`, as the business unit that sent the parcel. A reply without one, or
+  with `000`, is inconclusive.
+- It also knows a parcel no other unit claims, so the group's answer still names a carrier: one
+  DPD places in Belgium, or in a country without a unit that answers for it, such as Slovakia or
+  Romania, unless DPD France's `038` sent it. Without the recipient's postcode the reply names
+  no destination, and before the delivery depot the parcel sits in the sender's country. In a
+  country whose unit answers, such as Germany, Spain or the United Kingdom, the parcel is left to
+  that unit.
 
 ## Notes
 
@@ -25,7 +31,7 @@ through the myDPD guest service with Belgium's business unit.
   with the same history, and the unit changes only the zone named for the current status. A
   matching number does not make a parcel Belgian, nor does a current country of Belgium: a
   parcel sent from abroad is placed there on its way to a Belgian recipient. Recognition reads
-  who sent it instead. DPD Belux's GeoData guide puts `034` before every Belgian customer's
+  who sent it first. DPD Belux's GeoData guide puts `034` before every Belgian customer's
   depot, where DPD's GeoRouting specification puts the business unit. A parcel filed under DPD
   Belgium is read wherever DPD places it.
 - A parcel DPD places in another country at its delivery depot or later names that country's
