@@ -88,6 +88,13 @@ describe('shared provider result', () => {
     expect(classifyEvent('Item handed over').stage).toBe('accepted');
   });
 
+  it("reads CTT's pickup point title relayed by a provider as ready for pickup, and not another carrier's delivery station", () => {
+    for (const wording of ['No ponto de entrega - Chegou ao ponto de entrega.', 'No ponto de entrega']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'ready_for_pickup', stage_source: 'wording:provider' });
+    }
+    expect(classifyEvent('Objeto chegou ao ponto de entrega').stage).toBe('in_transit');
+  });
+
   it("reads DHL's \"Available for pickup shortly\" relayed by a provider as on its way to the outlet, as DHL does", () => {
     expect(classifyEvent('Available for pickup shortly').stage).toBe('in_transit');
     expect(classifyEvent('Will be available for collection tomorrow').stage).toBe('in_transit');

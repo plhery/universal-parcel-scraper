@@ -278,6 +278,10 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // myBRT's progress bar, as ParcelsApp relays it: the shipment handed to BRT, which BRT's own page calls its collection
   // (RITIRATA). "Consegnata" names the hand-over to BRT, not the delivery.
   if (/^spedizione consegnata a brt[.!]?$/i.test(description)) return 'accepted';
+  // CTT's code 14, the parcel waiting at its pickup point, as CTT's own map reads it, which Ship24 relays with CTT's
+  // description after the title ("No ponto de entrega - Chegou ao ponto de entrega."). Other carriers' "chegou ao ponto
+  // de entrega" names the station their courier leaves from.
+  if (/^no ponto de entrega(?: - chegou ao ponto de entrega)?[.!]?$/.test(french)) return 'ready_for_pickup';
   // Posti's handling labels survive in aggregator histories. Registration is
   // a repeated physical scan here, and the reason can describe future customs
   // or delivery without making either the event's stage.
