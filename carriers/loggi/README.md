@@ -26,7 +26,7 @@ references and internal package ids are not supported.
 The eight-character code overlaps other carriers, and each label layout is one shipper's scheme,
 so all three rules are low-confidence suggestions. No cheap HTTP recognition is available; browser
 recognition makes the same lookup. GLS's TrackIDs take the eight characters too, so outside
-Brazil that rule offers Loggi only once the others have missed Brazil that rule offers Loggi only once the others have missed the code. Loggi's eight
+Brazil that rule offers Loggi only once the others have missed the code. Loggi's eight
 characters mix letters and digits throughout; a code with a run of five digits or more, as in a
 shop's order number of a letter prefix and digits, is not offered. Cloudflare can still refuse the browser; enabled universal
 providers remain the fallback. A reused code can require the recipient's postcode on the public
