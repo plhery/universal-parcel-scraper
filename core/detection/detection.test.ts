@@ -573,13 +573,15 @@ describe('normalization', () => {
     }
   });
 
-  it('reads a letter O among a Meiteshun waybill\'s digits as a zero', () => {
-    for (const [typed, waybill] of [['AMTSO99999999FS', 'AMTS099999999FS'], ['amts o9999 999o fs', 'AMTS099999990FS']] as const) {
+  it('reads a letter O among a Meiteshun waybill\'s digits as a zero, and gives one typed without FS its FS back', () => {
+    for (const [typed, waybill] of [['AMTSO99999999FS', 'AMTS099999999FS'], ['amts o9999 999o fs', 'AMTS099999990FS'],
+      ['AMTS099999999', 'AMTS099999999FS'], ['amts 0999 9999 9', 'AMTS099999999FS'], ['AMTSO99999999', 'AMTS099999999FS']] as const) {
       expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
       expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'mtscn', confidence: 'high' });
     }
     // The prefix keeps its letters, and anything off Meiteshun's length or ending stays as typed.
-    for (const typed of ['AMTSO9999999FS', 'AMTSO999999999FS', 'AMTSO99999999FX', 'AMTXO99999999FS']) {
+    for (const typed of ['AMTSO9999999FS', 'AMTSO999999999FS', 'AMTSO99999999FX', 'AMTXO99999999FS', 'AMTS09999999',
+      'AMTS0999999999', 'AMTX099999999', 'AMTS099999999F']) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });

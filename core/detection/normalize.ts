@@ -72,6 +72,8 @@ function hasCheckedShape(number: string): boolean {
  * zero. Meiteshun Logistics' AMTS waybills hold nine digits before FS, so a letter O
  * among them is a zero typed as a letter: no carrier issues AMTS, a letter O and eight
  * digits, and Meiteshun's tracker knows the number with the zero. Nor does any carrier
+ * issue AMTS and nine digits without FS: it is a Meiteshun waybill typed without its last
+ * two letters, which Meiteshun's tracker needs to find it. Nor does any carrier
  * issue SWENC, twelve digits and YQ: it is a Shouwu waybill, SWECN, twelve digits and YQ,
  * with its fourth and fifth letters swapped, and Shouwu's tracker knows it with SWECN. YWE's
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O
@@ -126,8 +128,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (jrtZero?.[1]!.includes('O')) return `JRT${jrtZero[1]!.replace(/O/g, '0')}MM`;
   const gofo = /^(GF(?:US|CA))O(\d{13})$/.exec(value);
   if (gofo) return `${gofo[1]}0${gofo[2]}`;
-  const meiteshun = /^AMTS([\dO]{9})FS$/.exec(value);
-  if (meiteshun?.[1]!.includes('O')) return `AMTS${meiteshun[1]!.replace(/O/g, '0')}FS`;
+  const meiteshun = /^AMTS([\dO]{9})(FS)?$/.exec(value);
+  if (meiteshun && (!meiteshun[2] || meiteshun[1]!.includes('O'))) return `AMTS${meiteshun[1]!.replace(/O/g, '0')}FS`;
   if (/^SWENC\d{12}YQ$/.test(value)) return `SWECN${value.slice(5)}`;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;
