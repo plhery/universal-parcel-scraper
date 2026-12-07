@@ -117,6 +117,19 @@ describe('shared provider result', () => {
     expect(classifyEvent('Delivery Delay, Local Weather')).toEqual({ stage: 'pending', stage_source: 'none' });
   });
 
+  it("reads Asendia's manifest as the shipment's data and DPD Germany's hub passage as a step on the way, as providers relay them whole, and leaves near misses unread", () => {
+    for (const wording of ['Manifest to Asendia created', 'manifest to asendia created.']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    }
+    expect(classifyEvent('Manifest to Example Post created')).toEqual({ stage: 'pending', stage_source: 'none' });
+    for (const wording of ['HUB PASSAGE', 'Hub passage.']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
+    expect(classifyEvent('HUB PASSAGE SCAN')).toEqual({ stage: 'pending', stage_source: 'none' });
+    // DPD Germany's estimate notice moves nothing.
+    expect(classifyEvent('ESTIMATED DELIVERY DATE')).toEqual({ stage: 'pending', stage_source: 'none' });
+  });
+
   it('reads the destination post taking the item over as a hand-over on the way, not the acceptance', () => {
     // Australia Post's INT-2185, as Ship24 relays it without its code, days after the item left Australia.
     expect(classifyEvent('Item handed over to the local postal authority')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });

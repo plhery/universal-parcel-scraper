@@ -441,6 +441,10 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/^received at hub\.?$/i.test(description)) return 'in_transit';
   // USPS's notice that local weather delays the delivery, relayed whole: the parcel is still on its way.
   if (/^delivery delay, local weather issue\.?$/i.test(description)) return 'in_transit';
+  // Asendia's manifest for a La Poste parcel, as ParcelsApp relays it whole: the shipment's data, before any scan.
+  if (/^manifest to asendia created\.?$/i.test(description)) return 'registered';
+  // DPD Germany's hub scan, as ParcelsApp relays it whole: on the way.
+  if (/^hub passage\.?$/i.test(description)) return 'in_transit';
   if (!includeBroadMovement) return undefined;
   const providerStage = providerWordingStage(description);
   if (providerStage) return providerStage;
