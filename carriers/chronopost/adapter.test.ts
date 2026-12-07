@@ -473,6 +473,20 @@ describe('Chronopost direct tracking', () => {
     }
   });
 
+  it('reads the carrier taking the parcel over again after a round as the parcel going on', () => {
+    const sorted = scan('SD', '2026-06-27T06:02:00+02:00', "Tri effectué dans l'agence de distribution");
+    const round = scan('TA', '2026-06-27T07:05:43+02:00', 'Colis en cours de livraison');
+    const again = scan('PC', '2026-07-02T11:33:00+02:00', 'Colis pris en charge par le transporteur');
+    const result = parseChronopostTrackingXml(history(prepared, sorted, round, again), number);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events?.slice(0, 2)).toMatchObject([
+      { provider_code: 'PC', stage: 'in_transit', stage_source: 'carrier_map' },
+      { provider_code: 'TA', stage: 'out_for_delivery', stage_source: 'carrier_map' }]);
+    // Before any movement it is the acceptance.
+    const first = parseChronopostTrackingXml(history(prepared, scan('PC', '2026-06-26T18:00:00+02:00', 'Colis pris en charge par le transporteur')), number);
+    expect(first).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
+  });
+
   it('stages the round, the courier on the way to a pickup point and its arrival there from the map', () => {
     const round = scan('TA', '2026-06-27T07:05:43+02:00', 'Colis en cours de livraison');
     const onTheWay = scan('RB', '2026-06-27T11:06:45+02:00', 'Colis en cours de livraison au point de retrait');

@@ -89,7 +89,7 @@
       "code": "PC",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The courier takes over a parcel dropped at a pickup point, right after the point hands it over.",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The courier takes over a parcel dropped at a pickup point, right after the point hands it over. After the parcel has moved, the same scan is the parcel going on (in_transit).",
       "wording": "Colis pris en charge par le transporteur",
       "language": "fr"
     },
