@@ -19,8 +19,8 @@ here.
      is `IndeterminateError`: a technical rejection does not prove the shipment is absent.
    - `contenu.noSuivi` must equal the requested number.
    - Events come from `listJoursSuivis[].suivis[]`, de-duplicated on time, location and
-     description, newest first, capped at 100. A delivered shipment's reply can come without
-     them, with only the timeline step; the result is then `summary_only`.
+     description, newest first, capped at 100. A reply can come without them, delivered or
+     not, with only the timeline step; the result is then `summary_only`.
 
 ## Notes
 
@@ -32,6 +32,10 @@ here.
   livré" contain the participle, so out-for-delivery and future-delivery rules run first, and
   delivered rules are anchored (sentence start, "a été livré", or a parcel noun before it).
 - Unmapped wording keeps its text and gets no stage, so the sync classifies it.
+- Most shipments show the steps "En préparation chez l'expéditeur", "En cours d'acheminement",
+  "Mise en livraison" and "Expédition livrée". Some show "Prise en charge" first, "Livraison
+  programmée" third or "Livré" last instead; "Livraison programmée" is a delivery still to
+  come, so it reads as in transit.
 - The active timeline step's label is the current status text and sets the current stage,
   falling back to the newest scan whose wording is mapped. The steps follow the delivery
   route, and the page only turns the current one red when the recipient has to act, so a

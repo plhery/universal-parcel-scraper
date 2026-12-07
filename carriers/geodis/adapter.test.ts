@@ -94,6 +94,11 @@ describe('GEODIS wording classifier', () => {
     ['En cours d’acheminement', 'in_transit', 'in_transit'],
     ['Mise en livraison', 'out_for_delivery', 'out_for_delivery'],
     ['Expédition livrée', 'delivered', 'delivered'],
+    // Step labels some consignments show instead.
+    ['Prise en charge', 'in_transit', 'in_transit'],
+    ['Livraison programmée', 'in_transit', 'in_transit'],
+    ['Livré', 'delivered', 'delivered'],
+    ['En attente de prise en charge', 'pending', 'registered'],
   ])('reads the timeline step "%s"', (label, status, stage) => {
     expect(classifyStatus(label)).toEqual({ status, stage });
   });
@@ -299,6 +304,22 @@ describe('GEODIS response normalization', () => {
     });
     expect(parseGeodisTrackingResponse(successPayload(), OFFICIAL_SYNTHETIC_NUMBER))
       .not.toHaveProperty('summary_only');
+  });
+
+  it('reads a scheduled delivery from its timeline step when the reply has no scans', () => {
+    const steps = ['Prise en charge', 'En cours d’acheminement', 'Livraison programmée', 'Livré']
+      .map((libelle, index) => ({ position: index + 1, libelle, actif: index === 2 }));
+    expect(parseGeodisTrackingResponse(successPayload({
+      etatLivre: false,
+      timeline: { listTimesteps: steps },
+      listJoursSuivis: [],
+    }), OFFICIAL_SYNTHETIC_NUMBER)).toMatchObject({
+      status: 'in_transit',
+      current_stage: 'in_transit',
+      last_status_text: 'Livraison programmée',
+      summary_only: true,
+      events: [],
+    });
   });
 
   it('does not treat delivery-driver or future-delivery wording as delivered', () => {

@@ -85,6 +85,7 @@ export const FUTURE_DELIVERY_PHRASES = [
   'sera livre',
   'doit etre livre',
   'pret a etre livre',
+  'livraison programmee',
 ] as const;
 
 export const DELIVERED_PHRASES = [
@@ -110,6 +111,7 @@ export const REGISTERED_PHRASES = [
 
 export const IN_TRANSIT_PHRASES = [
   'pris en charge',
+  'prise en charge',
   'acheminement',
   'en transit',
   'arrive',
