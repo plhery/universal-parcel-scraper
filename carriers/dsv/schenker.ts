@@ -191,7 +191,7 @@ export function parseDsvSchenkerShipment(payload: unknown, rawNumber: string, id
     const description = reasons.length ? `${wording}: ${reasons.join(', ')}` : wording;
     const location = locationOf(row.location);
     const event: CarrierEvent = { local_time: time, description, provider_code: code, ...(location ? { location } : {}) };
-    const classified = dsvStage(code, wording);
+    const classified = dsvStage(code, wording, reasons);
     if (classified) Object.assign(event, { stage: classified.stage, stage_source: classified.source });
     const identity = JSON.stringify(event);
     if (seen.has(identity)) return;

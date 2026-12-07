@@ -42,7 +42,7 @@
     { "code": "CCF", "wording": "Customs clearance finalised", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments. Cleared, and on its way again." },
     { "code": "DOT", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live" },
     { "code": "NDL", "wording": "Not delivered", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments." },
-    { "code": "DIS", "wording": "To consignee's disposal", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments. The shipment waits for the consignee to collect it." },
+    { "code": "DIS", "wording": "To consignee's disposal", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments. The shipment waits for the consignee to collect it. A reason naming a delivery date the consignee changed makes it a delivery still to come, read as in transit." },
     { "code": "DIF", "wording": "Ready for pick up", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments." },
     { "code": "DLV", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live" },
     { "code": "PUP", "wording": "Picked up by consignee", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments." },

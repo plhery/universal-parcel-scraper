@@ -521,6 +521,15 @@ describe('DSV former DB Schenker tracker', () => {
     const open = await carrier(former('schenker-search', unstaged)).track({ number: STT });
     expect(open).toMatchObject({ status: 'unknown', last_status_text: 'Documents checked' });
     expect(open.current_stage).toBeUndefined();
+    // A hold for a delivery day the consignee moved is a delivery still to come; a plain hold waits for a pickup.
+    const held = (reasons: unknown) => land(payload => {
+      payload.events.push({ ...payload.events[6], code: 'DIS', date: '2026-05-14T08:00:00Z', comment: 'To Consignee\'s Disposal', reasons });
+    });
+    await expect(carrier(former('schenker-search', held([{ code: 'ZZ', description: 'Changed Delivery Date by Consignee' }]))).track({ number: STT }))
+      .resolves.toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+        last_status_text: 'To Consignee\'s Disposal: Changed Delivery Date by Consignee' });
+    await expect(carrier(former('schenker-search', held([]))).track({ number: STT }))
+      .resolves.toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'To Consignee\'s Disposal' });
     const undated = land(payload => { for (const row of payload.events) row.date = null; });
     await expect(carrier(former('schenker-search', undated)).track({ number: STT }))
       .rejects.toMatchObject({ kind: 'indeterminate', reason: 'no_history' });
