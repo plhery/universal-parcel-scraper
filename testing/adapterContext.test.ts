@@ -190,7 +190,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'bermuda-post': ['RR000000005BM'],
   'somali-post': ['RR000000005SO'],
   'posta-uganda': ['RR000000005UG'],
-  hrx: ['TRK0000000001'],
   bypost: ['BYP000000001'],
   'night-star-express': ['NSE0000000001'],
   'qt-express': ['QTX0000000001'],

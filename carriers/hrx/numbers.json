@@ -1,5 +1,25 @@
 {
   "carrier": "hrx",
-  "gap": "No public page shows an HRX parcel number; its plugins' documentation shows only placeholders.",
-  "records": []
+  "records": [
+    {
+      "number": "Z3443225813",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69214dfed0eeb5294ffdb6cf",
+        "date": "2025-11-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "HRX E-com Parcel delivered by Packeta",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packeta",
+        "confidence": "high"
+      },
+      "note": "Lerochem's reply to a review links to this order on HRX's E-com Parcel tracker and on Packeta's. HRX's order service answers it: picked up by HRX, handed to the partner in Italy and returned, under the partner's Z barcode."
+    }
+  ]
 }

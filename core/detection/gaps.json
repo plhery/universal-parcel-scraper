@@ -8205,5 +8205,11 @@
     "pattern": "^\\d{8}$",
     "kind": "collision",
     "reason": "ANNTO's tracker takes its customers' order numbers, and the eight digits of the one public sample share their shape with many carriers' numeric numbers, so the shape cannot name ANNTO."
+  },
+  {
+    "carrier": "hrx",
+    "pattern": "^Z\\d{10}$",
+    "kind": "collision",
+    "reason": "An HRX E-com order a partner delivers carries the partner's barcode; the public sample is Packeta's Z and ten digits, which Packeta's high-confidence rule takes, so the shape cannot name HRX."
   }
 ]

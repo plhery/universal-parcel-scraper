@@ -25,9 +25,10 @@ recipient's door, or the locker or point the parcel goes to. Its dimensions are 
 
 ## Numbers
 
-No public parcel number has been found; HRX's plugins' documentation shows only
-placeholders. There is no rule, so HRX is asked when it is selected or when a tracking
-link names it.
+An order a partner delivers carries the partner's barcode. The corpus holds one from a
+shop's reply to a review, a Packeta barcode the order service answers with HRX's own scans
+and the partner's. Detection rightly names Packeta for that shape. There is no rule, so HRX
+is asked when it is selected or when a tracking link names it.
 
 ## Limitations
 

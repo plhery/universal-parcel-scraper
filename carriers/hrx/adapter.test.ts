@@ -47,6 +47,18 @@ describe('HRX guest adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/30\.0|20\.0|10\.0|length|width|height/);
   });
 
+  it('reads the public order under its partner\'s barcode, with HRX\'s scans and the partner\'s, returned', () => {
+    const body = readFileSync(new URL('./fixtures/public-order.json', import.meta.url), 'utf8');
+    const result = parseHrxReply(200, body, 'Z3443225813');
+    expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Returned', last_update: '2025-08-22T10:44:00Z',
+      destination_country: 'IT', weight_kg: 5.04 });
+    expect(result.delivered_at).toBeUndefined();
+    expect(result.events).toHaveLength(19);
+    expect(result.events!.slice(-5).map(event => [event.provider_code, event.stage])).toEqual([['delivered_to_partner', 'in_transit'],
+      ['hrx_terminal_out', 'in_transit'], ['hrx_terminal_in', 'in_transit'], ['hrx_picked_up', 'accepted'], ['created', 'registered']]);
+    expect(result.events!.at(-1)).toMatchObject({ time: '2025-05-29T06:39:50.293Z', location: 'Warehouse' });
+  });
+
   it('dates a delivery from its event and keeps a later unread event from hiding it', () => {
     const data = changed(d => {
       d.tracking_events.push({ event: 'delivered', location: 'Synthetic Locker 12', timestamp: '2026-03-05T08:00:00Z' },
