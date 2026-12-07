@@ -7,13 +7,15 @@ still reported from the UPS record.
 
 ## How it works
 
-The adapter accepts `1Z` numbers and the 18-digit sequence numbers UPS Mail Innovations and
-WorldShip assign, which UPS's tracker answers as Mail Innovations shipments, and rejects
-anything else before any request. Detection selects UPS only when the last digit matches the
-check digit over the 15 characters after `1Z` (a letter counts as its ASCII code minus 63,
-mod 10; weights 1, 2 from the left); a mismatch stays a suggestion. No other shape is offered
-for UPS: other carriers write eighteen digits too, so a sequence number reaches UPS when a
-provider names UPS for it. UPS's
+The adapter accepts `1Z` numbers, the 18-digit sequence numbers UPS Mail Innovations and
+WorldShip assign, and the 26-digit USPS package barcodes of the `9261` family whose USPS check
+digit passes, which Mail Innovations (Ground Saver) prints. UPS's tracker answers both kinds as
+Mail Innovations shipments. Anything else is rejected before any request. Detection selects UPS
+only when the last digit matches the check digit over the 15 characters after `1Z` (a letter
+counts as its ASCII code minus 63, mod 10; weights 1, 2 from the left); a mismatch stays a
+suggestion. A `9261` barcode suggests UPS after USPS, since other shippers' USPS parcels carry
+the family too. No other shape is offered for UPS: other carriers write eighteen digits too, so
+a sequence number reaches UPS when a provider names UPS for it. UPS's
 [list of formats](https://web.archive.org/web/20250204191042/https://www.ups.com/us/en/support/tracking-support.page)
 names the sequence numbers and puts no letter but `T` before ten digits, so the `H`, `J`, `K` and `V` waybills of an
 open-source list stay with the carriers whose rules take them.
@@ -22,7 +24,8 @@ open-source list stay with the carriers whose rules take them.
    ([api.ts](api.ts)), with the credentials of an app that has the Tracking API product.
    - Buy a token with `POST https://onlinetools.ups.com/security/v1/oauth/token` (client
      credentials over Basic auth) and keep it until a minute before it ends. Lookups share
-     one token request.
+     one token request, which ends with the lookup that started it; a lookup that waited on it
+     then asks again. Both calls send the host's User-Agent.
    - `GET /api/track/v1/details/{number}` with the token, a fresh `transId` and
      `transactionSrc`. It gets at most 15 s, and never more than half the lookup's time.
    - UPS's not-found answer (warning `TW0001`, alone or with HTTP 404) and a check-digit
@@ -51,6 +54,10 @@ open-source list stay with the carriers whose rules take them.
 In practice Akamai holds `GetStatus` open until the timeout (20 s direct) for any session a
 browser did not establish. A deployment without a browser service therefore gets only the
 rendered status, after that wait.
+
+Recognition, for `9261` barcodes only, asks the Track API alone: one request, whose not-found
+is UPS's answer, so it never opens the browser. Without the API's credentials it fails. USPS's
+recognition needs the browser, so for these barcodes UPS answers first, over HTTP.
 
 ## Notes
 
@@ -211,6 +218,8 @@ it can replace browser retrieval. Application configuration and tokens stay outs
 - No dimensions, and a delivery window only from the API. The weight field comes back empty.
 - No sender name: `senderShipperNumber` is the shipper's account number.
 - Without API credentials or a browser service there is no history.
+- Mail Innovations barcodes of other USPS families, and their routing barcodes after `420`, are not
+  accepted: no saved or public example shows UPS answering one.
 - The proof-of-delivery link and the access point's attention name, hours and coordinates are
   in the reply but never kept; a test asserts it.
 

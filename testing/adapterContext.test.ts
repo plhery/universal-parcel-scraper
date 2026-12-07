@@ -62,6 +62,10 @@ const RECOGNIZED: Readonly<Record<string, (number: string) => string>> = {
   'colis-prive': (number) => `${number}75001`,
   'dpd-fr': (number) => `06${number.replace(/\D/g, '').slice(-12).padStart(12, '0')}`,
 };
+/** Recognition that asks only a credentialed API gets synthetic credentials, so it reaches its transport. */
+const RECOGNITION_ENV: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  ups: { UPS_CLIENT_ID: 'synthetic-client', UPS_CLIENT_SECRET: 'synthetic-secret' },
+};
 /** The browsers a host can configure besides plain HTTP. */
 interface Browsers { service: boolean; chromium: boolean }
 const ENVIRONMENTS: Readonly<Record<string, Browsers>> = {
@@ -1820,9 +1824,10 @@ const SUBJECTS: Readonly<Record<string, Subject>> = {
 const refuse: typeof fetch = () => Promise.reject(new Error('The conformance test sends no request'));
 vi.stubGlobal('fetch', refuse);
 
-function environment(fetcher: typeof fetch, browsers: Browsers, recorder: StepRecorder = NOOP_RECORDER): AdapterEnvironment {
+function environment(fetcher: typeof fetch, browsers: Browsers, recorder: StepRecorder = NOOP_RECORDER,
+  env: Readonly<Record<string, string>> = {}): AdapterEnvironment {
   return {
-    fetcher, userAgent: HOST_USER_AGENT, recorder, env: {},
+    fetcher, userAgent: HOST_USER_AGENT, recorder, env,
     trawl: browsers.service ? new TrawlClient(BROWSER_SERVICE, fetcher) : null,
     browserExecutablePath: browsers.chromium ? '/synthetic/chromium' : null,
   };
@@ -1832,7 +1837,7 @@ function environment(fetcher: typeof fetch, browsers: Browsers, recorder: StepRe
  * A transport that answers nothing and ends each request only when its signal
  * aborts. The local browser launches, then never opens a page.
  */
-function harness(subject: string, browsers: Browsers) {
+function harness(subject: string, browsers: Browsers, operation: Operation = 'track') {
   const signals: AbortSignal[] = [];
   let requested!: () => void;
   const firstRequest = new Promise<void>((resolve) => { requested = resolve; });
@@ -1851,7 +1856,8 @@ function harness(subject: string, browsers: Browsers) {
     requested();
   }));
   vi.stubGlobal('fetch', fetcher);
-  return { adapter: SUBJECTS[subject]!.factory(environment(fetcher, browsers)), firstRequest,
+  return { adapter: SUBJECTS[subject]!.factory(environment(fetcher, browsers, undefined,
+    operation === 'recognize' ? RECOGNITION_ENV[subject] : undefined)), firstRequest,
     requests: () => fetcher.mock.calls.length + launch.mock.calls.length,
     /** The requests nothing has ended: those sent without a signal, or whose signal has not aborted. */
     running: () => fetcher.mock.calls.length - signals.filter((signal) => signal.aborted).length,
@@ -1909,7 +1915,7 @@ function samples(subject: string, operation: Operation): TrackingInput[] {
 async function reaching(subject: string, browsers: Browsers, operation: Operation): Promise<TrackingInput[]> {
   const reached: TrackingInput[] = [];
   for (const input of samples(subject, operation)) {
-    const { adapter, firstRequest } = harness(subject, browsers);
+    const { adapter, firstRequest } = harness(subject, browsers, operation);
     const controller = new AbortController();
     const pending = lookups[operation](adapter, input, { signal: controller.signal });
     const outcome = await Promise.race([settled(pending), firstRequest.then(() => 'requested' as const)]);
@@ -1938,7 +1944,7 @@ describe.each(Object.entries(ENVIRONMENTS))('%s', (_, browsers) => {
           const inputs = samples(subject, operation).filter(({ number }) => !HTTP_NUMBERS[subject]?.test(number));
           expect(inputs).not.toHaveLength(0);
           for (const sample of inputs) {
-            const { adapter, requests } = harness(subject, browsers);
+            const { adapter, requests } = harness(subject, browsers, operation);
             const controller = new AbortController();
             const pending = lookup(adapter, sample, { signal: controller.signal });
             const outcome = await within(pending, SETTLE_MS);
@@ -1955,7 +1961,7 @@ describe.each(Object.entries(ENVIRONMENTS))('%s', (_, browsers) => {
 
       it('fails a lookup whose signal is aborted, without a request', async () => {
         for (const sample of browserless ? samples(subject, operation) : await reached()) {
-          const { adapter, requests } = harness(subject, browsers);
+          const { adapter, requests } = harness(subject, browsers, operation);
           const pending = lookup(adapter, sample, { signal: AbortSignal.abort(new Error('caller cancelled')) });
           expect(await within(pending, SETTLE_MS), JSON.stringify(sample)).toBe('failed');
           expect(requests(), JSON.stringify(sample)).toBe(0);
@@ -1966,7 +1972,7 @@ describe.each(Object.entries(ENVIRONMENTS))('%s', (_, browsers) => {
 
       it("sends a carrier the host's User-Agent, a browser's or its app's", async () => {
         for (const sample of await reached()) {
-          const { adapter, firstRequest, userAgents } = harness(subject, browsers);
+          const { adapter, firstRequest, userAgents } = harness(subject, browsers, operation);
           const controller = new AbortController();
           const pending = lookup(adapter, sample, { signal: controller.signal });
           await firstRequest;
@@ -1978,7 +1984,7 @@ describe.each(Object.entries(ENVIRONMENTS))('%s', (_, browsers) => {
 
       it('aborts the requests in flight at once and starts no other', async () => {
         for (const sample of await reached()) {
-          const { adapter, firstRequest, requests, running } = harness(subject, browsers);
+          const { adapter, firstRequest, requests, running } = harness(subject, browsers, operation);
           const controller = new AbortController();
           const pending = lookup(adapter, sample, { signal: controller.signal });
           await firstRequest;
@@ -1995,7 +2001,7 @@ describe.each(Object.entries(ENVIRONMENTS))('%s', (_, browsers) => {
       it('ends the lookup and its requests when the budget is spent', async () => {
         const [sample] = await reached();
         if (!sample) return;
-        const { adapter, running } = harness(subject, browsers);
+        const { adapter, running } = harness(subject, browsers, operation);
         const controller = new AbortController();
         const pending = lookup(adapter, sample, { signal: controller.signal, budgetMs: BUDGET_MS });
         const outcome = await within(pending, BUDGET_SETTLE_MS);

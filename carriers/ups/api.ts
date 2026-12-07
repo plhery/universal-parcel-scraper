@@ -14,7 +14,7 @@ import {
   InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/errors/index.js';
 import { isValidUpsTrackingNumber } from '../../core/detection/ups.js';
-import { cleanScalar, decodeText, fetchBounded } from '../../core/transport/index.js';
+import { cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
@@ -25,7 +25,7 @@ const MAX_BYTES = 10_000_000;
 const RENEW_MS = 60_000;
 const DEFAULT_LIFETIME_S = 14_399;
 const MAX_LIFETIME_S = 86_400;
-// A token request is shared by the lookups waiting on it, so it runs on its own clock.
+// A token request runs at most this long, within the lookup that started it.
 const TOKEN_TIMEOUT_MS = 10_000;
 // Credentials UPS refused are not offered again for this long.
 const REFUSAL_MEMORY_MS = 10 * 60_000;
@@ -122,13 +122,15 @@ async function whileLive<T>(shared: Promise<T>, signal: AbortSignal): Promise<T>
 export class UPSApiClient {
   readonly #credentials: UPSApiCredentials;
   readonly #fetcher: typeof fetch | undefined;
+  readonly #userAgent: string;
   #token: { value: string; renewAt: number } | null = null;
-  #issuing: Promise<string> | null = null;
+  #issuing: { token: Promise<string>; owner: AbortSignal } | null = null;
   #refusal: { error: Error; until: number } | null = null;
 
-  constructor(credentials: UPSApiCredentials, fetcher?: typeof fetch) {
+  constructor(credentials: UPSApiCredentials, fetcher?: typeof fetch, userAgent?: string) {
     this.#credentials = credentials;
     this.#fetcher = fetcher;
+    this.#userAgent = userAgentOf(userAgent);
   }
 
   /** The Track API's reply for one number. Its not-found and check-digit answers are thrown as such. */
@@ -144,6 +146,7 @@ export class UPSApiClient {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
+          'User-Agent': this.#userAgent,
           transId: randomUUID().replaceAll('-', ''),
           transactionSrc: TRANSACTION_SOURCE,
         },
@@ -163,14 +166,37 @@ export class UPSApiClient {
     }
   }
 
+  /**
+   * Concurrent lookups share one token request and its outcome. It runs on the signal of the
+   * lookup that started it, so a cancelled lookup leaves no request behind; cut short that way it
+   * proves nothing about the credentials, and a lookup that waited on it asks for one itself.
+   */
   async #accessToken(signal: AbortSignal): Promise<string> {
-    if (this.#token && Date.now() < this.#token.renewAt) return this.#token.value;
-    if (this.#refusal && Date.now() < this.#refusal.until) throw this.#refusal.error;
-    this.#issuing ??= this.#issue().finally(() => { this.#issuing = null; });
-    return await whileLive(this.#issuing, signal);
+    for (;;) {
+      if (this.#token && Date.now() < this.#token.renewAt) return this.#token.value;
+      if (this.#refusal && Date.now() < this.#refusal.until) throw this.#refusal.error;
+      const shared = this.#issuing;
+      if (shared) {
+        try {
+          return await whileLive(shared.token, signal);
+        } catch (error) {
+          if (signal.aborted || !shared.owner.aborted) throw error;
+          continue;
+        }
+      }
+      signal.throwIfAborted();
+      const token = this.#issue(AbortSignal.any([signal, AbortSignal.timeout(TOKEN_TIMEOUT_MS)]));
+      const issuing = { token, owner: signal };
+      this.#issuing = issuing;
+      try {
+        return await token;
+      } finally {
+        if (this.#issuing === issuing) this.#issuing = null;
+      }
+    }
   }
 
-  async #issue(): Promise<string> {
+  async #issue(signal: AbortSignal): Promise<string> {
     const { id, secret } = this.#credentials;
     const { response, bytes } = await this.#request('/security/v1/oauth/token', {
       method: 'POST',
@@ -178,9 +204,10 @@ export class UPSApiClient {
         Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`,
         'Content-Type': 'application/x-www-form-urlencoded',
         Accept: 'application/json',
+        'User-Agent': this.#userAgent,
       },
       body: 'grant_type=client_credentials',
-    }, AbortSignal.timeout(TOKEN_TIMEOUT_MS), TOKEN_TIMEOUT_MS);
+    }, signal, TOKEN_TIMEOUT_MS);
     if (response.status !== 200) {
       // UPS answers credentials it does not know with 400 or 401, a blocked app with 403.
       if ([400, 401, 403].includes(response.status)) {

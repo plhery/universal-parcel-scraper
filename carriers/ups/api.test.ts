@@ -15,6 +15,8 @@ const TRACKING_NUMBER = '1Z999AA10123456784';
 const BAD_CHECK_DIGIT = '1Z999AA10123456785';
 // A made-up 26-digit USPS package number with a valid check digit.
 const POSTAL_PIC = '92612900000000000000123454';
+// A made-up Mail Innovations barcode: the USPS 9261 family, with a valid check digit.
+const MAIL_INNOVATIONS = '92612999999999999999999996';
 const CREDENTIALS: UPSApiCredentials = { id: 'test-client-id', secret: 'test-client-secret', url: UPS_API_URL };
 const TOKEN_URL = `${UPS_API_URL}/security/v1/oauth/token`;
 const TRACK_URL = `${UPS_API_URL}/api/track/v1/details/${TRACKING_NUMBER}`;
@@ -120,6 +122,86 @@ describe('UPS API credentials', () => {
     const environment = { recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null };
     expect(adapter({ ...environment, env: {} }).steps).toEqual(['direct', 'trawl']);
     expect(adapter({ ...environment, env: { UPS_CLIENT_ID: 'id', UPS_CLIENT_SECRET: 'secret' } }).steps).toEqual(['api', 'direct', 'trawl']);
+  });
+});
+
+/** UPS's reply for a Mail Innovations parcel: its scans, newest first, under the barcode asked. */
+function mailInnovationsReply(scans: Item[]): Record<string, unknown> {
+  const payload = apiFixture((item) => {
+    item.trackingNumber = MAIL_INNOVATIONS;
+    item.activity = scans;
+    item.service = { description: 'UPS Mail Innovations' };
+    delete item.alternateTrackingNumber;
+    delete item.currentStatus;
+  });
+  (payload.trackResponse as { shipment: Item[] }).shipment[0]!.inquiryNumber = MAIL_INNOVATIONS;
+  return payload;
+}
+
+const MAIL_INNOVATIONS_SCANS = [
+  activity('YC', 'Delivered', {}, 'D'),
+  activity('1A', 'Out for Delivery'),
+  activity('2O', 'Shipment Received, Package Acceptance Pending'),
+  activity('MY', 'In Transit'),
+  activity('ZU', 'Departed UPS Facility'),
+  activity('ZV', 'Arrived at UPS Facility'),
+  activity('ZT', 'Package processed'),
+  activity('MU', 'In Transit to UPS Mail Innovations'),
+  activity('MQ', 'Order Shipped'),
+  activity('MP', 'Order information received', {}, 'M'),
+];
+
+describe('UPS Mail Innovations barcodes', () => {
+  const api = (fetcher: typeof fetch, recorder: StepRecorder = NOOP_RECORDER) =>
+    new UPSTracker({ timeoutMs: 5_000, trawl: new TrawlClient(TRAWL_URL), fetcher, recorder, api: CREDENTIALS });
+
+  it('reads each scan Mail Innovations writes by its code', () => {
+    const result = parseUPSApiResponse(mailInnovationsReply(MAIL_INNOVATIONS_SCANS), MAIL_INNOVATIONS);
+    expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([
+      ['YC', 'delivered'], ['1A', 'out_for_delivery'], ['2O', 'in_transit'], ['MY', 'in_transit'], ['ZU', 'in_transit'],
+      ['ZV', 'in_transit'], ['ZT', 'in_transit'], ['MU', 'accepted'], ['MQ', 'accepted'], ['MP', 'registered'],
+    ]);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', service_name: 'UPS Mail Innovations' });
+    expect(result).not.toHaveProperty('delivery_tracking_number');
+  });
+
+  it('looks the barcode up through the API', async () => {
+    const { calls, fetcher } = fetchSequence(tokenReply(), Response.json(mailInnovationsReply(MAIL_INNOVATIONS_SCANS.slice(3))));
+    const { recorder, records } = stepRecorder();
+    await expect(api(fetcher, recorder).fetch(MAIL_INNOVATIONS)).resolves.toMatchObject({
+      status: 'in_transit', tracking_source: 'official-api-response', tracking_url: upsTrackingUrl(MAIL_INNOVATIONS),
+    });
+    expect(calls[1]?.url).toContain(`${UPS_API_URL}/api/track/v1/details/${MAIL_INNOVATIONS}?`);
+    expect(records).toEqual(['api:ok', 'lookup:api:ok']);
+  });
+
+  it('recognizes the barcode from the API alone, never the browser', async () => {
+    const known = fetchSequence(tokenReply(), Response.json(mailInnovationsReply(MAIL_INNOVATIONS_SCANS.slice(3))));
+    await expect(api(known.fetcher).recognize(MAIL_INNOVATIONS)).resolves.toMatchObject({ known: true });
+    const notFound = structuredClone(NOT_FOUND);
+    notFound.trackResponse.shipment[0]!.inquiryNumber = MAIL_INNOVATIONS;
+    const unknown = fetchSequence(tokenReply(), Response.json(notFound));
+    await expect(api(unknown.fetcher).recognize(MAIL_INNOVATIONS)).resolves.toEqual({ known: false });
+    // A failed API call fails recognition instead of opening the browser.
+    const down = fetchSequence(tokenReply(), new Response('{}', { status: 503 }));
+    const { recorder, records } = stepRecorder();
+    await expect(api(down.fetcher, recorder).recognize(MAIL_INNOVATIONS)).rejects.toMatchObject({ kind: 'maintenance' });
+    expect(records).toEqual(['api:maintenance', 'lookup:api:maintenance']);
+    for (const { calls } of [known, unknown, down]) expect(calls.map((call) => call.url)).toEqual([TOKEN_URL, expect.stringContaining('/api/track/v1/details/')]);
+  });
+
+  it('recognizes nothing without the API, and no number UPS does not issue', async () => {
+    const { calls, fetcher } = fetchSequence();
+    const browserOnly = new UPSTracker({ timeoutMs: 5_000, trawl: new TrawlClient(TRAWL_URL), fetcher });
+    await expect(browserOnly.recognize(MAIL_INNOVATIONS)).rejects.toMatchObject({ kind: 'indeterminate' });
+    // A check digit that fails, and the 22-digit family DHL eCommerce tracks.
+    for (const number of [`${MAIL_INNOVATIONS.slice(0, -1)}7`, '9261290000000012345677']) {
+      await expect(api(fetcher).recognize(number)).resolves.toEqual({ known: false });
+      await expect(api(fetcher).fetch(number)).rejects.toMatchObject({ kind: 'invalid_input' });
+    }
+    expect(calls).toEqual([]);
+    const environment = { recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null, env: {} };
+    expect(adapter(environment).recognize).toBeTypeOf('function');
   });
 });
 
@@ -395,6 +477,39 @@ describe('UPS API client', () => {
     expect(await answer(TRACKING_NUMBER, invalid)).toMatchObject({ kind: 'transport', message: 'UPS API returned HTTP 400 (TV0001)' });
     expect(await answer(TRACKING_NUMBER, new Response('{}', { status: 429, headers: { 'Retry-After': '30' } })))
       .toMatchObject({ kind: 'rate_limited', retryAfterMs: 30_000 });
+  });
+
+  it('shares one token request between concurrent lookups', async () => {
+    const { calls, fetcher } = fetchSequence(tokenReply(), Response.json(API_REPLY), Response.json(API_REPLY));
+    const client = new UPSApiClient(CREDENTIALS, fetcher);
+    await Promise.all([1, 2].map(() => client.track(TRACKING_NUMBER, AbortSignal.timeout(5_000), 5_000)));
+    expect(calls.map((call) => call.url.split('?')[0])).toEqual([TOKEN_URL, TRACK_URL, TRACK_URL]);
+  });
+
+  it("ends the token request with the lookup that started it, which another lookup then asks again, with the host's User-Agent", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    let issue!: (reply: Response) => void;
+    const fetcher = vi.fn(async (url: string | URL | Request, init: RequestInit = {}) => {
+      calls.push({ url: String(url), init });
+      if (!String(url).startsWith(TOKEN_URL)) return Response.json(API_REPLY);
+      return await new Promise<Response>((resolve, reject) => {
+        issue = resolve;
+        init.signal?.addEventListener('abort', () => reject(init.signal!.reason), { once: true });
+      });
+    });
+    const client = new UPSApiClient(CREDENTIALS, fetcher, 'host-agent/1.0');
+    const cancelled = new AbortController();
+    const first = client.track(TRACKING_NUMBER, cancelled.signal, 5_000);
+    const second = client.track(TRACKING_NUMBER, AbortSignal.timeout(5_000), 5_000);
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    cancelled.abort(new Error('caller cancelled'));
+    await expect(first).rejects.toThrow();
+    expect(calls[0]!.init.signal?.aborted).toBe(true);
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
+    issue(tokenReply());
+    await expect(second).resolves.toBeDefined();
+    expect(calls.map((call) => call.url.split('?')[0])).toEqual([TOKEN_URL, TOKEN_URL, TRACK_URL]);
+    expect(calls.map((call) => new Headers(call.init.headers).get('user-agent'))).toEqual(Array(3).fill('host-agent/1.0'));
   });
 });
 

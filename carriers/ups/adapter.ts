@@ -3,9 +3,9 @@ import { load } from 'cheerio';
 import { DateTime, FixedOffsetZone } from 'luxon';
 import makeFetchCookie from 'fetch-cookie';
 import { CookieJar } from 'tough-cookie';
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierErrorKind, ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
-import { isValidUpsTrackingNumber } from '../../core/detection/ups.js';
+import { isUpsMailInnovationsBarcode, isValidUpsTrackingNumber } from '../../core/detection/ups.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { runSteps, singleFlight, takeTurn } from '../../core/runner/index.js';
@@ -246,6 +246,19 @@ class UPSHttpSession {
 }
 
 /** An answer no other tier or rendered page may replace. */
+/**
+ * The number in capitals, refused before any request in a shape UPS's tracker does not answer.
+ * Besides `1Z` numbers, it answers the 18-digit sequence numbers UPS Mail Innovations and WorldShip
+ * assign, and the USPS barcodes Mail Innovations prints.
+ */
+function upsNumber(trackingNumber: string): string {
+  const number = trackingNumber.toUpperCase();
+  if (!/^(?:1Z[A-Z0-9]{16}|\d{18})$/.test(number) && !isUpsMailInnovationsBarcode(number)) {
+    throw new InvalidInputError('UPS', 'UPS tracking numbers start with 1Z and contain 18 characters, or are 18-digit sequence numbers or Mail Innovations barcodes');
+  }
+  return number;
+}
+
 function isFinalAnswer(error: unknown): boolean {
   return error instanceof InvalidInputError || error instanceof NotFoundError || error instanceof UPSUnavailableError
     || carrierErrorKind(error) === 'rate_limited';
@@ -885,6 +898,8 @@ export interface UPSTrackerOptions {
   recorder?: StepRecorder;
   /** The deployment's app on developer.ups.com, or null without one. */
   api?: UPSApiCredentials | null;
+  /** The host's User-Agent, which the official API is sent. */
+  userAgent?: string;
 }
 
 export class UPSTracker {
@@ -904,21 +919,35 @@ export class UPSTracker {
       options.directTimeoutMs ?? DEFAULT_DIRECT_TIMEOUT_MS,
     ));
     this.#trawl = options.trawl ?? null;
-    this.#api = options.api ? new UPSApiClient(options.api, options.fetcher) : null;
+    this.#api = options.api ? new UPSApiClient(options.api, options.fetcher, options.userAgent) : null;
     this.#fetcher = options.fetcher;
     this.#recorder = options.recorder ?? NOOP_RECORDER;
   }
 
   async fetch(trackingNumber: string, context: TrackingContext = {}): Promise<CarrierResult> {
-    // A number of another shape is refused before the lookup waits for its turn. UPS's tracker
-    // also answers the 18-digit sequence numbers UPS Mail Innovations and WorldShip assign.
-    const number = trackingNumber.toUpperCase();
-    if (!/^(?:1Z[A-Z0-9]{16}|\d{18})$/.test(number)) {
-      throw new InvalidInputError('UPS', 'UPS tracking numbers start with 1Z and contain 18 characters, or are 18-digit sequence numbers');
-    }
+    // A number of another shape is refused before the lookup waits for its turn.
+    const number = upsNumber(trackingNumber);
     // One lookup at a time: the cached session's cookies and XSRF token are
     // shared state and must never be refreshed by two lookups at once.
     return takeTurn(this.#serialize, 'UPS', context, (left) => this.#lookup(number, left));
+  }
+
+  /**
+   * Whether UPS knows the number, from the official Track API alone: recognition never opens the
+   * browser, and a deployment without the API's credentials fails it. UPS's not-found is unknown.
+   */
+  async recognize(trackingNumber: string, context: TrackingContext = {}): Promise<Recognition> {
+    const api = this.#api;
+    return recognizeFromLookup(async () => {
+      if (!api) throw new IndeterminateError('UPS', 'UPS recognition asks only the Track API; configure UPS_CLIENT_ID and UPS_CLIENT_SECRET');
+      const number = upsNumber(trackingNumber);
+      return runSteps<CarrierResult>({
+        carrier: 'ups',
+        budgetMs: Math.min(API_TIMEOUT_MS, context.budgetMs ?? API_TIMEOUT_MS),
+        signal: context.signal,
+        recorder: this.#recorder,
+      }, [{ id: 'api', run: ({ remainingMs, signal }) => this.#officialResult(api, number, remainingMs, signal) }]);
+    }, () => accepted(() => upsNumber(trackingNumber)));
   }
 
   async #lookup(number: string, context: TrackingContext): Promise<CarrierResult> {
@@ -1098,6 +1127,7 @@ export const adapter: AdapterFactory = (environment) => {
     trawl: environment.trawl,
     recorder: environment.recorder,
     api,
+    userAgent: environment.userAgent,
   });
   return {
     id: 'ups', plannedScans: true,
@@ -1106,5 +1136,6 @@ export const adapter: AdapterFactory = (environment) => {
     // service. `trawl` is the browser, which also reads the page's own status call.
     steps: [...(api ? ['api'] : []), 'direct', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => tracker.recognize(number, context),
   };
 };

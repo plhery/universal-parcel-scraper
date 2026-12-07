@@ -3632,6 +3632,14 @@
     "reason": "DHL eCommerce hands these US parcels to USPS under a USPS number and tracks them itself too, so USPS's PIC rule leaves these families out. Direct tracking must confirm the carrier."
   },
   {
+    "shape": "Twenty-six digits starting with 9261 that pass the USPS check",
+    "carriers": [
+      "ups",
+      "usps"
+    ],
+    "reason": "UPS Mail Innovations prints USPS package barcodes of the 9261 family, and UPS's Track API answers them as Mail Innovations shipments; other shippers' USPS parcels carry the family too. USPS stays listed first; recognition asks UPS's API over HTTP and USPS's page only in the browser phase."
+  },
+  {
     "shape": "L[AIEHNX], seven digits and a final zero",
     "carriers": [
       "dhl-ecommerce-es",

@@ -554,6 +554,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "united-delivery-service": 793,
   "uniuni": 770,
   "upaya": 562,
+  "ups": 671,
   "urvaam": 848,
   "usasd": 657,
   "uzbekistan-post": 906,

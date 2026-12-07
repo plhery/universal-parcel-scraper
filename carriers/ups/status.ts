@@ -85,6 +85,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Facility scans, export and import scans. OC is worded "Arrived at Facility" too, ZT "Package processed" and ZU
   // "Departed UPS Facility".
   ['ZT', 'in_transit'], ['ZU', 'in_transit'],
+  // UPS Mail Innovations: the order shipped, the parcel on its way to the Mail Innovations facility and its arrival at
+  // a UPS facility, in transit after the last one, the post office's receipt and its round.
+  ['MQ', 'accepted'], ['MU', 'accepted'], ['ZV', 'in_transit'], ['MY', 'in_transit'], ['2O', 'in_transit'], ['1A', 'out_for_delivery'],
   ['AR', 'in_transit'], ['OC', 'in_transit'], ['DP', 'in_transit'], ['DS', 'in_transit'], ['YP', 'in_transit'], ['HL', 'in_transit'],
   ['EP', 'in_transit'], ['IP', 'in_transit'],
   // A cross-border feed's milestones, in three digits on a parcel from abroad: received into UPS possession at the

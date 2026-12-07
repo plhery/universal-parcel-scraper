@@ -847,7 +847,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "usps"
+          "usps",
+          "ups"
         ]
       },
       "note": "A 26-digit USPS package number archived from a USPS tracking link."

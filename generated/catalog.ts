@@ -915,6 +915,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "ups",
+      "recognitionRank": 671,
+      "recognitionPattern": "^9261\\d{22}$",
       "browser": true
     },
     "canaryUrl": "https://www.ups.com/assets/resources/webcontent/en_US/terms_service.pdf",
@@ -941,6 +943,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^1Z[A-Z0-9]{16}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^9261\\d{22}$",
+        "confidence": "low",
+        "checksum": "usps"
       }
     ]
   },
@@ -133932,7 +133939,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dachser": [],
   "dhl": ["dhl-1","dhl-14","dhl-16","dhl-15","dhl-other-network-plate","dhl-8","dhl-9","dhl-10","dhl-3","dhl-13","dhl-12","dhl-17","dhl-7"],
   "dhl-ecommerce": ["dhl-ecommerce-1","dhl-ecommerce-8","dhl-ecommerce-2","dhl-ecommerce-4","dhl-ecommerce-5","dhl-ecommerce-9","dhl-ecommerce-7"],
-  "ups": ["ups-1","ups-3"],
+  "ups": ["ups-1","ups-3","ups-mail-innovations"],
   "amazon-logistics": ["amazon-logistics-1"],
   "amazon-shipping": [],
   "fedex": ["fedex-1","fedex-2","fedex-3","fedex-label-barcode","fedex-4","fedex-ground-economy"],

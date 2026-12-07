@@ -22,6 +22,10 @@
       "direct",
       "trawl"
     ],
+    "recognition": {
+      "rank": 671,
+      "pattern": "^9261\\d{22}$"
+    },
     "browser": true
   },
   "capabilities": [
@@ -95,6 +99,12 @@
       "id": "ups-3",
       "pattern": "^1Z[A-Z0-9]{16}$",
       "confidence": "low"
+    },
+    {
+      "id": "ups-mail-innovations",
+      "pattern": "^9261\\d{22}$",
+      "confidence": "low",
+      "checksum": "usps"
     }
   ]
 }

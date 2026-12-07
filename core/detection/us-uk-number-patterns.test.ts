@@ -75,8 +75,13 @@ describe('USPS whole package barcodes', () => {
     // Channel 93 at 26 digits has too few public examples, so it stays a suggestion.
     expect(detectCarrierMatch('93001000000001234567890125')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['usps'] });
     expect(detectCarrierMatch('92055900000000000123456787')).toMatchObject({ carrier: 'unknown', confidence: 'none' });
-    // The 9261 family stays a suggestion, as at 22 digits.
-    expect(detectCarrierMatch('92612900000000000123456781')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['usps'] });
+    // The 9261 family stays a suggestion, as at 22 digits. UPS Mail Innovations prints it at 26 digits too: UPS's
+    // API is asked over HTTP, after USPS in the candidates, while USPS's page waits for the browser.
+    const mailInnovations = '92612900000000000123456781';
+    expect(detectCarrierMatch(mailInnovations)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['usps'], candidates: ['usps', 'ups'] });
+    expect(recognitionCandidates(mailInnovations).map(({ carrier }) => carrier)).toEqual(['ups']);
+    expect(recognitionCandidates(mailInnovations, { phase: 'browser' }).map(({ carrier }) => carrier)).toEqual(['usps']);
+    expect(detectCarrierMatch(`${mailInnovations.slice(0, -1)}2`)).toMatchObject({ confidence: 'none' });
   });
 
   it('reads the retail and legacy channels only as 22-digit PICs', () => {

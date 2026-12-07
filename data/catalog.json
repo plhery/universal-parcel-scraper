@@ -910,6 +910,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "ups",
+      "recognitionRank": 671,
+      "recognitionPattern": "^9261\\d{22}$",
       "browser": true
     },
     "canaryUrl": "https://www.ups.com/assets/resources/webcontent/en_US/terms_service.pdf",
@@ -936,6 +938,11 @@
       {
         "pattern": "^1Z[A-Z0-9]{16}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^9261\\d{22}$",
+        "confidence": "low",
+        "checksum": "usps"
       }
     ]
   },
