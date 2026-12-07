@@ -110,6 +110,13 @@ describe('shared provider result', () => {
     }
   });
 
+  it("reads USPS's local weather delay as providers relay it whole as a step on the way, and leaves a near miss unread", () => {
+    for (const wording of ['Delivery Delay, Local Weather Issue', 'delivery delay, local weather issue.']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
+    expect(classifyEvent('Delivery Delay, Local Weather')).toEqual({ stage: 'pending', stage_source: 'none' });
+  });
+
   it('reads the destination post taking the item over as a hand-over on the way, not the acceptance', () => {
     // Australia Post's INT-2185, as Ship24 relays it without its code, days after the item left Australia.
     expect(classifyEvent('Item handed over to the local postal authority')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });

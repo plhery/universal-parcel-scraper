@@ -439,6 +439,8 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/^a car was sent for pickup\.?$/i.test(description)) return 'registered';
   // A hub's receipt of the parcel, relayed whole: on the way.
   if (/^received at hub\.?$/i.test(description)) return 'in_transit';
+  // USPS's notice that local weather delays the delivery, relayed whole: the parcel is still on its way.
+  if (/^delivery delay, local weather issue\.?$/i.test(description)) return 'in_transit';
   if (!includeBroadMovement) return undefined;
   const providerStage = providerWordingStage(description);
   if (providerStage) return providerStage;
