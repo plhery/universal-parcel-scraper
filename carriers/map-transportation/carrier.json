@@ -1,0 +1,77 @@
+{
+  "id": "map-transportation",
+  "displayName": "MAP Transportation",
+  "aliases": [
+    "MAP Delivers"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0a2240"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "map-transportation",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://04090.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "searchUrl": "https://04090.cxtsoftware.net/rapidship/#/track-order",
+    "canaryUrl": "https://04090.cxtsoftware.net/rapidship/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "04090.cxtsoftware.net"
+      ],
+      "pathPattern": "^/rapidship/?$",
+      "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+    }
+  ],
+  "detection": []
+}

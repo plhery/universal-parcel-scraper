@@ -4109,6 +4109,74 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'wpx', number: 'TEST0000000001',
     route: /^https:\/\/01000\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
     marker: /No tracking information found for your given request/ },
+  // MGC's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'mgc', number: 'TEST0000000001',
+    route: /^https:\/\/03290\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // BioTouch's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'biotouch', number: 'TEST0000000001',
+    route: /^https:\/\/03280\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // JES Courier's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'jes-courier', number: 'TEST0000000001',
+    route: /^https:\/\/02290\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // CFI Delivery's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'cfi-delivery', number: 'TEST0000000001',
+    route: /^https:\/\/03570\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // Falcon Express Transportation's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'falcon-express-transportation', number: 'TEST0000000001',
+    route: /^https:\/\/01250\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // One Hour Messenger's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'one-hour-messenger', number: 'TEST0000000001',
+    route: /^https:\/\/00890\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // MAP Transportation's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'map-transportation', number: 'TEST0000000001',
+    route: /^https:\/\/04090\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // Vital Delivery Solutions's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'vital-delivery-solutions', number: 'TEST0000000001',
+    route: /^https:\/\/01110\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // On Time Couriers's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'on-time-couriers', number: 'TEST0000000001',
+    route: /^https:\/\/ontimecouriers\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // Madden Corporation's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'madden-corporation', number: 'TEST0000000001',
+    route: /^https:\/\/01640\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // Delivery Solutions of America's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'delivery-solutions-of-america', number: 'TEST0000000001',
+    route: /^https:\/\/02600\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // Lux Medical Logistics's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'lux-medical-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/04480\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // ABC Delivery's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'abc-delivery', number: 'TEST0000000001',
+    route: /^https:\/\/05570\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // Pearl Transportation & Logistics's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'pearl-transportation', number: 'TEST0000000001',
+    route: /^https:\/\/pearltrans\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // RTD Logistics's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'rtd-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/02350\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // Clipper Courier Logistics's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'clipper-courier-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/03370\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
+  // Rush Expediting's tenant of the RapidShip portal, the same page as WPX's.
+  { carrier: 'rush-expediting', number: 'TEST0000000001',
+    route: /^https:\/\/02870\.cxtsoftware\.net\/rapidship\/#\/track-order;trackingId=TEST0000000001$/,
+    marker: /No tracking information found for your given request/ },
   { carrier: 'pegasus-logistics', number: '10234567',
     route: /^https:\/\/partners\.pegasuslogistics\.com\/Tracking\/ShipmentTrackingWithoutLogin\?ID=10234567$/,
     marker: /Invalid tracking no\./ },

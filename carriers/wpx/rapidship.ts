@@ -10,7 +10,8 @@
  *
  * Each time is an object whose `timeStamp` is the instant in milliseconds, beside the date, time and zone
  * abbreviation the page shows on the tenant's clock. A number the tracker does not hold gets no rows. Each carrier
- * keeps its host, name and clock; this module holds the request and the parser they share.
+ * keeps its host (or its hosts, for a courier that runs a tenant per market), name and clock; this module holds the
+ * request and the parser they share.
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import {
@@ -34,6 +35,11 @@ export interface RapidShipTenant {
   readonly provider: string;
   /** The tenant's host, as `https://01000.cxtsoftware.net`. */
   readonly origin: string;
+  /**
+   * The hosts of the courier's other tenants, for a courier that runs one per market: a number may be on any of
+   * them, so a lookup searches them all at once.
+   */
+  readonly others?: readonly string[];
   /** The zone of the tenant's clock, on which the searched order dates fall. */
   readonly zone: string;
 }
@@ -53,10 +59,10 @@ export const rapidShipStatusMap: CarrierStatusMap = { stage: () => undefined, ga
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
 
 /** The tenant's Quick Track page, sent as the Referer. */
-export const rapidShipPage = (tenant: RapidShipTenant) => `${tenant.origin}/rapidship/`;
+export const rapidShipPage = (tenant: RapidShipTenant, origin = tenant.origin) => `${origin}/rapidship/`;
 
 /** The search the Quick Track page posts to. */
-export const rapidShipLookup = (tenant: RapidShipTenant) => `${tenant.origin}/CxtWebService/CXTWCF.svc/v2/Shipments/Summaries`;
+export const rapidShipLookup = (tenant: RapidShipTenant, origin = tenant.origin) => `${origin}/CxtWebService/CXTWCF.svc/v2/Shipments/Summaries`;
 
 /** A number for a RapidShip tracker, upper case and without spaces. */
 export function normalizeRapidShipNumber(raw: string, provider: string): string {
@@ -189,21 +195,34 @@ export function parseRapidShipReply(body: string, raw: string, provider: string)
   };
 }
 
+/**
+ * The answer of a courier's tenants together: the order the one tenant that holds it gives, else the first failure
+ * other than an empty search, since a tenant that could not be read may hold the order, else not found.
+ */
+export function rapidShipAcross(provider: string, outcomes: readonly PromiseSettledResult<CarrierResult>[]): CarrierResult {
+  const found = outcomes.filter((outcome) => outcome.status === 'fulfilled');
+  if (found.length > 1) throw new IndeterminateError(provider, `${provider} answered orders for the number on several of its tenants`);
+  if (found.length === 1) return found[0]!.value;
+  const rejected = outcomes.filter((outcome) => outcome.status === 'rejected');
+  const failed = rejected.find((outcome) => !(outcome.reason instanceof NotFoundError)) ?? rejected[0];
+  throw failed ? failed.reason : new NotFoundError(provider);
+}
+
 export class RapidShipTracker {
   constructor(private readonly tenant: RapidShipTenant,
     private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  /** The number asked for as the Quick Track page asks, alone, over the last 60 days of orders. */
-  private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
-    const { tenant: { origin, provider, zone } } = this;
+  /** The number asked for as one tenant's Quick Track page asks, alone, over the last 60 days of orders. */
+  private async search(origin: string, number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+    const { tenant: { provider, zone } } = this;
     const query = new URLSearchParams({ trackingType: 'TRACKING', ...rapidShipSearchWindow(new Date(), zone),
       pageNum: '1', pageSize: String(RAPIDSHIP_PAGE_SIZE) });
-    const { response, bytes } = await fetchBounded(`${rapidShipLookup(this.tenant)}?${query}`, {
+    const { response, bytes } = await fetchBounded(`${rapidShipLookup(this.tenant, origin)}?${query}`, {
       method: 'POST',
       signal,
       headers: {
         Accept: 'application/json', 'Content-Type': 'application/json', CallingApplication: 'Rapidship',
-        Origin: origin, Referer: rapidShipPage(this.tenant), 'User-Agent': userAgentOf(this.options.userAgent),
+        Origin: origin, Referer: rapidShipPage(this.tenant, origin), 'User-Agent': userAgentOf(this.options.userAgent),
       },
       body: JSON.stringify(number),
     }, { provider, fetcher: this.options.fetcher, maxBytes: RAPIDSHIP_MAX_BYTES, timeoutMs, redirect: 'manual',
@@ -215,6 +234,14 @@ export class RapidShipTracker {
       throw new TransportError(provider, `${provider} tracker is unavailable`, { status: response.status });
     }
     return parseRapidShipReply(decodeText(bytes, 'utf-8'), number, provider);
+  }
+
+  /** The number searched on the courier's tenant, or on all of its tenants at once. */
+  private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+    const { origin, others = [], provider } = this.tenant;
+    if (!others.length) return this.search(origin, number, signal, timeoutMs);
+    const outcomes = await Promise.allSettled([origin, ...others].map((host) => this.search(host, number, signal, timeoutMs)));
+    return rapidShipAcross(provider, outcomes);
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {

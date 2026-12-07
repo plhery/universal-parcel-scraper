@@ -1,0 +1,79 @@
+{
+  "id": "vital-delivery-solutions",
+  "displayName": "Vital Delivery Solutions",
+  "aliases": [
+    "Vital Delivery Solutions LLC",
+    "Green Mountain Messenger",
+    "Green Mountain Messenger Service"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#51af55"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "vital-delivery-solutions",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://01110.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "searchUrl": "https://01110.cxtsoftware.net/rapidship/#/track-order",
+    "canaryUrl": "https://01110.cxtsoftware.net/rapidship/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "01110.cxtsoftware.net"
+      ],
+      "pathPattern": "^/rapidship/?$",
+      "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+    }
+  ],
+  "detection": []
+}

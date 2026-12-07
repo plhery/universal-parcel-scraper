@@ -1,0 +1,77 @@
+{
+  "id": "madden-corporation",
+  "displayName": "Madden Corporation",
+  "aliases": [
+    "Madden Corp"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "madden-corporation",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://01640.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "searchUrl": "https://01640.cxtsoftware.net/rapidship/#/track-order",
+    "canaryUrl": "https://01640.cxtsoftware.net/rapidship/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "01640.cxtsoftware.net"
+      ],
+      "pathPattern": "^/rapidship/?$",
+      "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+    }
+  ],
+  "detection": []
+}

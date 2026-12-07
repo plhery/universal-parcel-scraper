@@ -1,0 +1,31 @@
+{
+  "summaries": [
+    {
+      "id": 4480101.00,
+      "drivers": [],
+      "type": "ONDEMAND",
+      "typeDescription": "On Demand",
+      "status": null,
+      "statusDescription": null,
+      "statusTimestamp": null,
+      "arrivalTime": null,
+      "completedTime": null,
+      "ordered": {"timeStamp": 1796055120000, "formattedTime": "10:12 AM", "formattedDate": "2026-11-30", "standardizedTime": "10:12", "standardizedDate": "2026-11-30", "timeZone": "CST"},
+      "pickedUp": {"timeStamp": 1796061931000, "formattedTime": "12:05 PM", "formattedDate": "2026-11-30", "standardizedTime": "12:05", "standardizedDate": "2026-11-30", "timeZone": "CST"},
+      "delivered": {"timeStamp": 1796075229000, "formattedTime": "3:47 PM", "formattedDate": "2026-11-30", "standardizedTime": "15:47", "standardizedDate": "2026-11-30", "timeZone": "CST"},
+      "pickupEta": null,
+      "deliverEta": {"timeStamp": 1796083200000, "formattedTime": "6:00 PM", "formattedDate": "2026-11-30", "standardizedTime": "18:00", "standardizedDate": "2026-11-30", "timeZone": "CST"},
+      "pod": null,
+      "canceledBy": null,
+      "origin": {"id": null, "name": null, "city": "EXAMPLE CITY", "state": "TX", "zip": null, "plus4": null},
+      "destination": {"id": null, "name": null, "city": "EXAMPLE TOWN", "state": "TX", "zip": null, "plus4": null},
+      "reference1": null,
+      "exceptions": [],
+      "parcelCount": 1,
+      "isCancelable": false,
+      "isEditable": false,
+      "showStatusBar": true
+    }
+  ],
+  "totalResults": 1
+}

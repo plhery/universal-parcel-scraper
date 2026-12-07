@@ -7563,6 +7563,36 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "abc-delivery": {
+    "displayName": "ABC Delivery",
+    "color": "#8100f7",
+    "aliases": [
+      "ABC Delivery, Inc.",
+      "ABC Delivery Inc"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Denver",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "abc-delivery"
+    },
+    "canaryUrl": "https://05570.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://05570.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://05570.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "05570.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "abecargo-express": {
     "displayName": "Abecargo Express",
     "color": "#e1382e",
@@ -17631,6 +17661,36 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "biotouch": {
+    "displayName": "BioTouch",
+    "color": "#3e2b56",
+    "aliases": [
+      "Lab Logistics",
+      "BioTouch Global"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "biotouch"
+    },
+    "canaryUrl": "https://03280.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://03280.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://03280.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "03280.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "biotrans": {
     "displayName": "Biotrans",
     "color": "#f7a539",
@@ -22704,6 +22764,36 @@
     ],
     "detectionRules": []
   },
+  "cfi-delivery": {
+    "displayName": "CFI Delivery",
+    "color": "#05acd0",
+    "aliases": [
+      "C.F.I. Delivery, Ltd.",
+      "CFI Delivery Ltd"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cfi-delivery"
+    },
+    "canaryUrl": "https://03570.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://03570.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://03570.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "03570.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "changanda-international": {
     "displayName": "CAD International",
     "color": "#1565c0",
@@ -25529,6 +25619,36 @@
         "params": [
           "s"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "clipper-courier-logistics": {
+    "displayName": "Clipper Courier Logistics",
+    "color": "#2e3192",
+    "aliases": [
+      "Clipper Courier Logistics, Inc.",
+      "Clipper Courier"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "clipper-courier-logistics"
+    },
+    "canaryUrl": "https://03370.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://03370.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://03370.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "03370.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
       }
     ],
     "detectionRules": []
@@ -30643,6 +30763,36 @@
         "params": [
           "number"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "delivery-solutions-of-america": {
+    "displayName": "Delivery Solutions of America",
+    "color": "#39b54a",
+    "aliases": [
+      "Delivery Solutions of America LLC",
+      "4DSA"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "delivery-solutions-of-america"
+    },
+    "canaryUrl": "https://02600.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://02600.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://02600.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "02600.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
       }
     ],
     "detectionRules": []
@@ -40626,6 +40776,37 @@
     "trackingSearchUrl": "https://www.f2logistics.com/tnt/",
     "helpUrl": "https://www.f2logistics.com/contact/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "falcon-express-transportation": {
+    "displayName": "Falcon Express Transportation",
+    "color": "#0f2c52",
+    "aliases": [
+      "Falcon Express Transportation, Inc.",
+      "Falcon Express",
+      "FXT"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "falcon-express-transportation"
+    },
+    "canaryUrl": "https://01250.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://01250.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://01250.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "01250.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
     "detectionRules": []
   },
   "falklands-post": {
@@ -54107,6 +54288,36 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "hot-shot-final-mile": {
+    "displayName": "Hot Shot Final Mile",
+    "color": "#ed1c24",
+    "aliases": [
+      "HotShot Final Mile"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hot-shot-final-mile"
+    },
+    "canaryUrl": "https://00090.cxtsoftware.net/rapidship/",
+    "trackingSearchUrl": "https://hotshotfinalmile.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "00090.cxtsoftware.net",
+          "01100.cxtsoftware.net",
+          "01350.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "hotcheer": {
     "displayName": "Hotcheer International Freight",
     "color": "#333333",
@@ -60615,6 +60826,35 @@
         "preferred": true
       }
     ]
+  },
+  "jes-courier": {
+    "displayName": "JES Courier",
+    "color": "#a0191c",
+    "aliases": [
+      "JES Courier, Inc."
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jes-courier"
+    },
+    "canaryUrl": "https://02290.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://02290.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://02290.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "02290.cxtsoftware.net"
+        ],
+        "pathPattern": "^/(?:rapidship/?)?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
+    "detectionRules": []
   },
   "jet-cargo-service": {
     "displayName": "Jet Cargo Service",
@@ -72328,6 +72568,36 @@
     ],
     "detectionRules": []
   },
+  "lux-medical-logistics": {
+    "displayName": "Lux Medical Logistics",
+    "color": "#135238",
+    "aliases": [
+      "Lux Medical Logistics, Inc.",
+      "Lux Medical"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lux-medical-logistics"
+    },
+    "canaryUrl": "https://04480.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://04480.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://04480.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "04480.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "luyao-international": {
     "displayName": "Luyao International",
     "color": "#2e52a1",
@@ -72751,6 +73021,35 @@
     "canaryUrl": "https://www.macspeedys.com/",
     "trackingSearchUrl": "https://www.macspeedys.com/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "madden-corporation": {
+    "displayName": "Madden Corporation",
+    "color": "#000000",
+    "aliases": [
+      "Madden Corp"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "madden-corporation"
+    },
+    "canaryUrl": "https://01640.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://01640.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://01640.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "01640.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
     "detectionRules": []
   },
   "madhur-courier": {
@@ -73938,6 +74237,35 @@
         "params": [
           "track_number"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "map-transportation": {
+    "displayName": "MAP Transportation",
+    "color": "#0a2240",
+    "aliases": [
+      "MAP Delivers"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "map-transportation"
+    },
+    "canaryUrl": "https://04090.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://04090.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://04090.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "04090.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
       }
     ],
     "detectionRules": []
@@ -76095,6 +76423,36 @@
         "params": [
           "keyword"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "mgc": {
+    "displayName": "MGC",
+    "color": "#ec1c24",
+    "aliases": [
+      "MGC Inc",
+      "MGC Inc."
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mgc"
+    },
+    "canaryUrl": "https://03290.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://03290.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://03290.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "03290.cxtsoftware.net"
+        ],
+        "pathPattern": "^/(?:rapidship/?)?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
       }
     ],
     "detectionRules": []
@@ -81158,6 +81516,35 @@
     ],
     "detectionRules": []
   },
+  "on-time-couriers": {
+    "displayName": "On Time Couriers",
+    "color": "#05173b",
+    "aliases": [
+      "On Time Couriers & Process"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "on-time-couriers"
+    },
+    "canaryUrl": "https://ontimecouriers.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://ontimecouriers.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://ontimecouriers.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "ontimecouriers.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "on-time-messenger-service": {
     "displayName": "On Time Messenger Service",
     "color": "#0149a4",
@@ -81246,6 +81633,36 @@
         "params": [
           "awb"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "one-hour-messenger": {
+    "displayName": "One Hour Messenger",
+    "color": "#911024",
+    "aliases": [
+      "One Hour Messenger, Inc.",
+      "OneHourMessenger"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Phoenix",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "one-hour-messenger"
+    },
+    "canaryUrl": "https://00890.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://00890.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://00890.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "00890.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
       }
     ],
     "detectionRules": []
@@ -85001,6 +85418,36 @@
         "params": [
           "consign_note"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "pearl-transportation": {
+    "displayName": "Pearl Transportation & Logistics",
+    "color": "#a26fb1",
+    "aliases": [
+      "Pearl Transportation",
+      "Pearl Transportation and Logistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pearl-transportation"
+    },
+    "canaryUrl": "https://pearltrans.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://pearltrans.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://pearltrans.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "pearltrans.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
       }
     ],
     "detectionRules": []
@@ -94071,6 +94518,35 @@
     ],
     "detectionRules": []
   },
+  "rtd-logistics": {
+    "displayName": "RTD Logistics",
+    "color": "#004986",
+    "aliases": [
+      "RTD Logistics, LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rtd-logistics"
+    },
+    "canaryUrl": "https://02350.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://02350.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://02350.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "02350.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "rtt": {
     "displayName": "RTT",
     "color": "#d72429",
@@ -94460,6 +94936,37 @@
         "params": [
           "Tracking"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "rush-expediting": {
+    "displayName": "Rush Expediting",
+    "color": "#17ac49",
+    "aliases": [
+      "Rush Expediting Inc",
+      "Rush Transportation & Logistics",
+      "Rush Transportation and Logistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rush-expediting"
+    },
+    "canaryUrl": "https://02870.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://02870.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://02870.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "02870.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
       }
     ],
     "detectionRules": []
@@ -116000,6 +116507,37 @@
           "vipexparcel.com"
         ],
         "path": "^/(?:track|tracker|tracking)/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "vital-delivery-solutions": {
+    "displayName": "Vital Delivery Solutions",
+    "color": "#51af55",
+    "aliases": [
+      "Vital Delivery Solutions LLC",
+      "Green Mountain Messenger",
+      "Green Mountain Messenger Service"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "vital-delivery-solutions"
+    },
+    "canaryUrl": "https://01110.cxtsoftware.net/rapidship/",
+    "trackingUrlTemplate": "https://01110.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "trackingSearchUrl": "https://01110.cxtsoftware.net/rapidship/#/track-order",
+    "linkRules": [
+      {
+        "domains": [
+          "01110.cxtsoftware.net"
+        ],
+        "pathPattern": "^/rapidship/?$",
+        "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
       }
     ],
     "detectionRules": []

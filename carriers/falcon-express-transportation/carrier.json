@@ -1,0 +1,79 @@
+{
+  "id": "falcon-express-transportation",
+  "displayName": "Falcon Express Transportation",
+  "aliases": [
+    "Falcon Express Transportation, Inc.",
+    "Falcon Express",
+    "FXT"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0f2c52"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "falcon-express-transportation",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://01250.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
+    "searchUrl": "https://01250.cxtsoftware.net/rapidship/#/track-order",
+    "canaryUrl": "https://01250.cxtsoftware.net/rapidship/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "01250.cxtsoftware.net"
+      ],
+      "pathPattern": "^/rapidship/?$",
+      "fragment": "^/track-order;(?:[^;]*;)*trackingId=([^;/?&]+)"
+    }
+  ],
+  "detection": []
+}
