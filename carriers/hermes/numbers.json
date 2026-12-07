@@ -149,7 +149,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "A piece's SSCC looked up on myhes.de and listed in the Wayback Machine's capture index. myhes.de returned the delivered order the piece belongs to, under a different delivery-note number."

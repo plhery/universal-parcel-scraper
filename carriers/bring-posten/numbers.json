@@ -480,7 +480,8 @@
           "swiss-post-cargo",
           "postnord",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "The SSCC of a Bring parcel with its 00 identifier, in a tracking link archived by the Wayback Machine. Bring's tracker answers for the 18-digit parcel number."

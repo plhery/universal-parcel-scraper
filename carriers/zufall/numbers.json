@@ -21,7 +21,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "ZUFALL’s archived public tracker shows this package’s progress through arrival in the delivery region. It asks for a postcode for further details."
@@ -46,7 +47,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "ZUFALL’s archived public tracker recognizes this package and displays its shipment header and progress indicators. It asks for a postcode for further details."

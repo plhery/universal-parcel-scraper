@@ -25,7 +25,8 @@
           "swiss-post-cargo",
           "postnord",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "UBsend’s API documentation uses this barcode in a request and matching successful response and names PostNord as the source for the return shipment."

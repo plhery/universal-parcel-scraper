@@ -119,7 +119,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "An opened capture of TForce Logistics' own tracker shows this package with its scans delivered to the front door in Quebec; a retailer's twenty-digit package ID."
@@ -143,7 +144,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "An opened capture of TForce Logistics' own tracker shows this package with its scans received at an Ontario delivery facility; a shipper's twenty-digit package ID."

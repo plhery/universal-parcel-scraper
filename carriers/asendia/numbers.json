@@ -233,7 +233,8 @@
           "dai-post",
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "Asendia USA's tracking returned this parcel's history, flown from London and ready for pickup in Australia through DAI Post. A last-mile partner's label number, not an Asendia format."

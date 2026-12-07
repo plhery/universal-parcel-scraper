@@ -1967,9 +1967,10 @@
       "nz-post",
       "poczta-polska",
       "swiss-post-cargo",
+      "dsv",
       "usps"
     ],
-    "reason": "Poczta Polska's own SSCCs are SSCCs Swiss Post Cargo tracks too, and NZ Post and USPS accept any twenty digits. The passing check lists Poczta Polska first; anonymous recognition must establish the carrier."
+    "reason": "Poczta Polska's own SSCCs are SSCCs Swiss Post Cargo and DSV track too, and NZ Post and USPS accept any twenty digits. The passing check lists Poczta Polska first; anonymous recognition must establish the carrier."
   },
   {
     "shape": "9{24}",
@@ -4603,9 +4604,10 @@
       "dhl",
       "nz-post",
       "swiss-post-cargo",
+      "dsv",
       "usps"
     ],
-    "reason": "DHL's high-confidence range also reads as an SSCC behind the 00 identifier, which Swiss Post Cargo and the broad NZ Post and USPS 20-digit candidates accept; the specific DHL rule decides."
+    "reason": "DHL's high-confidence range also reads as an SSCC behind the 00 identifier, which Swiss Post Cargo, DSV and the broad NZ Post and USPS 20-digit candidates accept; the specific DHL rule decides."
   },
   {
     "shape": "9{16} that fails the GS1 check",
@@ -5591,9 +5593,10 @@
       "nz-post",
       "postnord",
       "swiss-post-cargo",
+      "dsv",
       "usps"
     ],
-    "reason": "Nordic SSCCs fit PostNord's rule, Swiss Post Cargo's SSCC candidate and the broad NZ Post and USPS 20-digit candidates. A Danish or Swedish prefix lists PostNord first, and the number stays a low-confidence suggestion."
+    "reason": "Nordic SSCCs fit PostNord's rule, Swiss Post Cargo's and DSV's SSCC candidates and the broad NZ Post and USPS 20-digit candidates. A Danish or Swedish prefix lists PostNord first, and the number stays a low-confidence suggestion."
   },
   {
     "shape": "9{20} SSCC with Sweden's GS1 prefix 73",
@@ -5601,10 +5604,11 @@
       "nz-post",
       "postnord",
       "swiss-post-cargo",
+      "dsv",
       "usps",
       "matkahuolto"
     ],
-    "reason": "A Swedish company's SSCC fits PostNord's rule, Matkahuolto's, which is asked since its tracker answers such SSCCs for parcels it delivers in Finland, Swiss Post Cargo's SSCC candidate and the broad NZ Post and USPS 20-digit candidates. PostNord is listed first, and the number stays a low-confidence suggestion."
+    "reason": "A Swedish company's SSCC fits PostNord's rule, Matkahuolto's, which is asked since its tracker answers such SSCCs for parcels it delivers in Finland, Swiss Post Cargo's and DSV's SSCC candidates and the broad NZ Post and USPS 20-digit candidates. PostNord is listed first, and the number stays a low-confidence suggestion."
   },
   {
     "shape": "9{20} SSCC with Finland's GS1 prefix 64",
@@ -5613,10 +5617,11 @@
       "posti",
       "postnord",
       "swiss-post-cargo",
+      "dsv",
       "usps",
       "matkahuolto"
     ],
-    "reason": "A Finnish SSCC suggests Posti, which tracks them, and Matkahuolto, whose tracker answers SSCCs of the parcels it carries, and also fits PostNord's Nordic SSCC rule, Swiss Post Cargo's SSCC candidate and the broad NZ Post and USPS 20-digit candidates. The passing check lists Posti first; anonymous recognition must establish the carrier."
+    "reason": "A Finnish SSCC suggests Posti, which tracks them, and Matkahuolto, whose tracker answers SSCCs of the parcels it carries, and also fits PostNord's Nordic SSCC rule, Swiss Post Cargo's and DSV's SSCC candidates and the broad NZ Post and USPS 20-digit candidates. The passing check lists Posti first; anonymous recognition must establish the carrier."
   },
   {
     "shape": "Twelve digits that pass the FedEx and Purolator checks",
@@ -5786,9 +5791,10 @@
     "carriers": [
       "nz-post",
       "swiss-post-cargo",
+      "dsv",
       "usps"
     ],
-    "reason": "An SSCC behind the 00 identifier names its shipper, not its carrier. Swiss Post Cargo tracks them, and the broad NZ Post and USPS 20-digit candidates accept them too; anonymous recognition must establish the carrier."
+    "reason": "An SSCC behind the 00 identifier names its shipper, not its carrier. Swiss Post Cargo and DSV track them, and the broad NZ Post and USPS 20-digit candidates accept them too; anonymous recognition must establish the carrier."
   },
   {
     "shape": "H and fifteen digits that pass the Evri check",
@@ -5847,9 +5853,10 @@
       "nz-post",
       "postnord",
       "swiss-post-cargo",
+      "dsv",
       "usps"
     ],
-    "reason": "A Bring parcel SSCC typed with its 00 identifier also fits PostNord's Nordic SSCC rule and the broad Swiss Post Cargo, NZ Post and USPS candidates; Bring's rule lists it first and the number stays a suggestion."
+    "reason": "A Bring parcel SSCC typed with its 00 identifier also fits PostNord's Nordic SSCC rule and the broad Swiss Post Cargo, DSV, NZ Post and USPS candidates; Bring's rule lists it first and the number stays a suggestion."
   },
   {
     "shape": "9{20} starting with 00373 that passes the SSCC check",
@@ -5858,10 +5865,11 @@
       "nz-post",
       "postnord",
       "swiss-post-cargo",
+      "dsv",
       "usps",
       "matkahuolto"
     ],
-    "reason": "A Bring parcel SSCC typed with its 00 identifier and a Swedish prefix also fits Matkahuolto's rule, since its tracker has answered such SSCCs, PostNord's Nordic SSCC rule and the broad Swiss Post Cargo, NZ Post and USPS candidates; Bring's rule lists it first and the number stays a suggestion."
+    "reason": "A Bring parcel SSCC typed with its 00 identifier and a Swedish prefix also fits Matkahuolto's rule, since its tracker has answered such SSCCs, PostNord's Nordic SSCC rule and the broad Swiss Post Cargo, DSV, NZ Post and USPS candidates; Bring's rule lists it first and the number stays a suggestion."
   },
   {
     "shape": "9{20} starting with 0037072476 that passes the SSCC check",
@@ -5871,9 +5879,10 @@
       "nz-post",
       "postnord",
       "swiss-post-cargo",
+      "dsv",
       "usps"
     ],
-    "reason": "Helthjem's own SSCCs typed with their 00 identifier also fit Bring's and PostNord's SSCC rules and the broad Swiss Post Cargo, NZ Post and USPS candidates. Helthjem issues every SSCC under its GS1 company prefix, so the prefix selects Helthjem."
+    "reason": "Helthjem's own SSCCs typed with their 00 identifier also fit Bring's and PostNord's SSCC rules and the broad Swiss Post Cargo, DSV, NZ Post and USPS candidates. Helthjem issues every SSCC under its GS1 company prefix, so the prefix selects Helthjem."
   },
   {
     "shape": "9{20} starting with 0005712696 or 0005715127 that passes the SSCC check",
@@ -5882,9 +5891,10 @@
       "nz-post",
       "postnord",
       "swiss-post-cargo",
+      "dsv",
       "usps"
     ],
-    "reason": "DAO's own SSCCs typed with their 00 identifier also fit PostNord's Danish SSCC rule and the broad Swiss Post Cargo, NZ Post and USPS candidates. PostNord and DAO are both listed first, and recognition asks DAO."
+    "reason": "DAO's own SSCCs typed with their 00 identifier also fit PostNord's Danish SSCC rule and the broad Swiss Post Cargo, DSV, NZ Post and USPS candidates. PostNord and DAO are both listed first, and recognition asks DAO."
   },
   {
     "shape": "9{20} starting with 00, an extension digit and 73402216, that passes the SSCC check",
@@ -5893,10 +5903,11 @@
       "nz-post",
       "postnord",
       "swiss-post-cargo",
+      "dsv",
       "usps",
       "matkahuolto"
     ],
-    "reason": "Early Bird's own SSCCs typed with their 00 identifier, under its GS1 company prefix, also fit PostNord's and Matkahuolto's SSCC rules and the broad Swiss Post Cargo, NZ Post and USPS candidates. Early Bird alone is listed first, as Bring's and PostNord's first-listed SSCC rules leave its prefix out, and recognition asks it."
+    "reason": "Early Bird's own SSCCs typed with their 00 identifier, under its GS1 company prefix, also fit PostNord's and Matkahuolto's SSCC rules and the broad Swiss Post Cargo, DSV, NZ Post and USPS candidates. Early Bird alone is listed first, as Bring's and PostNord's first-listed SSCC rules leave its prefix out, and recognition asks it."
   },
   {
     "shape": "9{20} starting with 0039358094 that passes the SSCC check",
@@ -5904,9 +5915,10 @@
       "dai-post",
       "nz-post",
       "swiss-post-cargo",
+      "dsv",
       "usps"
     ],
-    "reason": "DAI Post's own SSCCs typed with their 00 identifier and extension digit 3 also fit Swiss Post Cargo's SSCC candidate and the broad NZ Post and USPS 20-digit candidates. DAI Post's rule lists it first, and recognition asks DAI Post."
+    "reason": "DAI Post's own SSCCs typed with their 00 identifier and extension digit 3 also fit Swiss Post Cargo's and DSV's SSCC candidates and the broad NZ Post and USPS 20-digit candidates. DAI Post's rule lists it first, and recognition asks DAI Post."
   },
   {
     "shape": "PL followed by eight digits ending in 0",

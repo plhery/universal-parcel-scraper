@@ -368,7 +368,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "A DHL eCommerce Netherlands tracking page for this number listed in the Wayback Machine's capture index. DHL's Dutch tracking gateway returned this shipper SSCC's delivered history."

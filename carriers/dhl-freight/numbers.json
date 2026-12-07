@@ -253,7 +253,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "Looked up on DHL Freight's ActiveTracing as a package SSCC; the opened capture shows a road freight consignment waiting for collection."
@@ -349,7 +350,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "Looked up on DHL Freight's ActiveTracing as a package SSCC; the opened capture shows a road freight consignment waiting for collection."

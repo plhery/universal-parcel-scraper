@@ -35151,6 +35151,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^(?:AL|AT|BA|BE|BG|CH|CY|CZ|DE|DK|EE|ES|FI|FR|GB|GR|HR|HU|IE|IS|IT|LI|LT|LU|LV|MD|ME|MK|MT|NL|NO|PL|PT|RO|RS|SE|SI|SK|TR|UA)[A-Z]{3}\\d{9}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^00\\d{18}$",
+        "confidence": "low",
+        "checksum": "sscc"
       }
     ]
   },
@@ -134959,7 +134964,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dragonfly-nl": [],
   "drop2shop": ["drop2shop-1"],
   "dropp": [],
-  "dsv": ["dsv-stt"],
+  "dsv": ["dsv-stt","dsv-sscc"],
   "dt-solutions": [],
   "dtd-pk": [],
   "duartrans": [],

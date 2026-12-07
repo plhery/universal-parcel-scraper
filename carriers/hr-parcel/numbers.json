@@ -436,7 +436,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "A review on HR Parcel's Trustpilot page quotes this Mango parcel's number, and HR Parcel replied that its systems showed the parcel out for delivery that day. HR Parcel's tracker returns a delivered history for it under this number."

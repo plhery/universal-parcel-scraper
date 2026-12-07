@@ -13,7 +13,16 @@
         "reportedRole": "NVE/pack piece barcode published as the Artur Möller tracking form example",
         "assessment": "confirmed"
       },
-      "expect": { "carrier": "unknown", "confidence": "low", "candidates": ["swiss-post-cargo", "usps", "nz-post"] }
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      }
     }
   ]
 }

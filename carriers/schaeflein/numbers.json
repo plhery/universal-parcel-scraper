@@ -19,7 +19,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "A search engine indexes Schäflein's own tracking page for this colli number, an NVE (SSCC) with its 00 identifier, in English and German."

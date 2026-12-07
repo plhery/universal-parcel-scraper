@@ -71,7 +71,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "Looked up on Intereuropa's own tracker, as the opened capture shows: a pallet's SSCC barcode within a shipment, with its statuses."
@@ -108,7 +109,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "Intereuropa's own tracker lists this SSCC barcode as a piece of the shipment in the opened capture, with its own scans."
@@ -145,7 +147,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "Intereuropa's own tracker lists this SSCC barcode as another piece of the same shipment in the opened capture, with its own scans."

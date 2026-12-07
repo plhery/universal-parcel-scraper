@@ -104,9 +104,10 @@ XPRESS shipments; the adapter does not. A road shipment's history can hold only 
 
 Detection offers DSV, with low confidence, for a former DB Schenker STT of five letters and nine
 digits whose first two letters are a European country code, the layout DB Schenker's own tracking
-links name an STT. The shorter STTs share their layout with other carriers, and a package's SSCC
-carries the GS1 company prefix of whoever issued it, usually the shipper, so the user picks DSV
-for them. A link names DSV whatever the number: myDSV's search with `query`, and the former DB
+links name an STT. It also offers DSV among other carriers, with low confidence, for a package's
+SSCC behind its `00` with a valid check digit: the SSCC carries the GS1 company prefix of whoever
+issued it, usually the shipper, so it names no carrier, and the user picks DSV. The shorter STTs
+share their layout with other carriers and are not offered. A link names DSV whatever the number: myDSV's search with `query`, and the former DB
 Schenker tracker with `refNumber`, as DSV's header form and Self-services open it on
 `www.dsv.com/mydsv/tracking-public` and `mydsv.dsv.com/app/tracking-public`.
 

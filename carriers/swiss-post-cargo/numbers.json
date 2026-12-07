@@ -32,7 +32,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "Invented SSCC behind the 00 identifier, with a valid GS1 check digit, in the form eos tracks freight barcodes; not a known shipment. Its serial sits far beyond the range in use."
@@ -73,7 +74,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "A tracking link archived by the Wayback Machine. eos returns its history. An SSCC behind the 00 identifier."
@@ -97,7 +99,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "A tracking link archived by the Wayback Machine on the old PostLogistics tracker. eos returns its history. An SSCC behind the 00 identifier."

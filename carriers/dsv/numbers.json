@@ -188,7 +188,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "ParcelPanel lists it as an example on its DB Schenker page. DSV's former DB Schenker tracker knows it as the SSCC of a road shipment's package. Its GS1 company prefix, 4043366, is a German manufacturer's, whose products carry it, so the SSCC names the shipper."
@@ -210,7 +211,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "ParcelPanel lists it as an example on its DB Schenker page. DSV's former DB Schenker tracker finds two road shipments for it. Its GS1 company prefix, 4043366, is a German manufacturer's, so the SSCC names the shipper."

@@ -23,7 +23,8 @@
           "swiss-post-cargo",
           "postnord",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "Xpressen’s archived guest tracker names the whole package number in the page title and shows a delivery event for it."

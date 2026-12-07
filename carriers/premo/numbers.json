@@ -17,7 +17,15 @@
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
-        "candidates": ["early-bird", "swiss-post-cargo", "postnord", "usps", "nz-post", "matkahuolto"]
+        "candidates": [
+          "early-bird",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
       },
       "note": "ParcelPanel's Early Bird page offered it as a sample to try. Premo's tracking page answers it with the parcel booked, reloaded at Premo's terminal and delivered by Premo's newspaper carrier."
     },
@@ -37,7 +45,15 @@
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
-        "candidates": ["early-bird", "swiss-post-cargo", "postnord", "usps", "nz-post", "matkahuolto"]
+        "candidates": [
+          "early-bird",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
       },
       "note": "ParcelPanel's Early Bird page offered it as a sample to try. Premo's tracking page answers it with two failed delivery rounds, then a partner carrier it does not name delivering the parcel."
     },
@@ -57,7 +73,15 @@
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
-        "candidates": ["early-bird", "swiss-post-cargo", "postnord", "usps", "nz-post", "matkahuolto"]
+        "candidates": [
+          "early-bird",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
       },
       "note": "An archived lookup on Early Bird's tracker shows it. Premo's tracking page answers it with a delivery by Premo's newspaper carrier."
     },
@@ -77,7 +101,15 @@
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
-        "candidates": ["early-bird", "swiss-post-cargo", "postnord", "usps", "nz-post", "matkahuolto"]
+        "candidates": [
+          "early-bird",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
       },
       "note": "An archived lookup on Early Bird's tracker shows it. Premo's tracking page answers it with a delivery by Premo's newspaper carrier."
     },
@@ -97,7 +129,15 @@
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
-        "candidates": ["early-bird", "swiss-post-cargo", "postnord", "usps", "nz-post", "matkahuolto"]
+        "candidates": [
+          "early-bird",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
       },
       "note": "An archived lookup on Early Bird's tracker shows it. Premo's tracking page answers it with a delivery by Premo's newspaper carrier."
     },
@@ -117,7 +157,15 @@
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
-        "candidates": ["early-bird", "swiss-post-cargo", "postnord", "usps", "nz-post", "matkahuolto"]
+        "candidates": [
+          "early-bird",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
       },
       "note": "An archived lookup on Early Bird's tracker shows it. Premo's tracking page answers it with a delivery by Premo's newspaper carrier."
     }

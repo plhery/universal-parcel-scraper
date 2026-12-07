@@ -229,7 +229,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "An NZ Post tracking request archived by the Wayback Machine. A twenty-digit barcode; the history starts with shipment data and an air leg before delivery."
@@ -254,7 +255,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "An NZ Post tracking request archived by the Wayback Machine. A twenty-digit barcode NZ Post's tracker knows."

@@ -49,7 +49,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "The archived Hellmann search URL preserves this exact query. Its format matches an NVE shipping-unit barcode, whose issuer could be a shipper. The public HTML did not disclose a result."
@@ -75,7 +76,8 @@
         "candidates": [
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "The archived road-package query is public. The current anonymous road API matches this whole NVE in its package list and supplies a delivered summary with a last-change clock, without a scan history. The NVE issuer alone does not establish carrier ownership."

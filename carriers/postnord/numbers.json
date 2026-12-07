@@ -20,6 +20,7 @@
           "swiss-post-cargo",
           "usps",
           "nz-post",
+          "dsv",
           "matkahuolto"
         ]
       },
@@ -114,6 +115,7 @@
           "swiss-post-cargo",
           "usps",
           "nz-post",
+          "dsv",
           "matkahuolto"
         ]
       },
@@ -139,7 +141,8 @@
           "postnord",
           "swiss-post-cargo",
           "usps",
-          "nz-post"
+          "nz-post",
+          "dsv"
         ]
       },
       "note": "A PostNord tracking link archived by the Wayback Machine. PostNord's tracker returns its history. Twenty digits stay a suggestion; the Danish GS1 prefix lists PostNord first."
@@ -165,6 +168,7 @@
           "swiss-post-cargo",
           "usps",
           "nz-post",
+          "dsv",
           "matkahuolto"
         ]
       },
