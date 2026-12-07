@@ -101,6 +101,20 @@ it('reads a pickup point arrival whatever carrier note follows it', () => {
   }
 });
 
+it('keeps one copy of a scan the reply lists with its place and without', () => {
+  const rows = (...traces: Row[]) => parseShouwu(changed((list) => list.splice(0, list.length, ...traces)), DELIVERED).events
+    ?.map(({ description, location }) => [description, location]);
+  expect(rows(trace(1775990469, 'Shipment information received'), trace(1775990469, 'Shipment information received', 'SAMPLE TOWN')))
+    .toEqual([['Shipment information received', 'SAMPLE TOWN']]);
+  expect(rows(trace(1775990469, 'Shipment information received', 'SAMPLE TOWN'), trace(1775990469, 'Shipment information received')))
+    .toEqual([['Shipment information received', 'SAMPLE TOWN']]);
+  // Another instant, another wording or two places are scans of their own.
+  expect(rows(trace(1775990469, 'Shipment information received', 'SAMPLE TOWN'), trace(1775990409, 'Shipment information received')))
+    .toHaveLength(2);
+  expect(rows(trace(1775990469, 'Shipment information received', 'SAMPLE TOWN'), trace(1775990469, 'Shipment on the way'))).toHaveLength(2);
+  expect(rows(trace(1775990469, 'Shipment on the way', 'SAMPLE TOWN'), trace(1775990469, 'Shipment on the way', 'OTHER TOWN'))).toHaveLength(2);
+});
+
 it('reads a milestone title repeated as its description, and a note that repeats its scan, once', () => {
   for (const [twice, once, stage] of [
     ['Out for delivery Out for delivery', 'Out for delivery', 'out_for_delivery'],

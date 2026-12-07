@@ -179,15 +179,20 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Shouwu returned an oversized history');
   const seen = new Set<string>();
   const scans: { event: CarrierEvent; timestamp: number }[] = [];
-  for (const row of rows) {
+  const read = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Shouwu returned an invalid scan');
-    const clock = scanClock(row);
     // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's: the place is the
     // scan's own field, without the postcode. A wording said twice is kept once, and without the recipient's e-mail address.
-    const description = withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(text(row, 'traceDesc')))));
-    const location = place(row);
+    return { row, clock: scanClock(row), location: place(row),
+      description: withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(text(row, 'traceDesc'))))) };
+  });
+  // The reply can list one scan twice, with its place and without: the copy without a place is left out.
+  const placed = new Set(read.filter(({ clock, location }) => clock && location)
+    .map(({ clock, description }) => JSON.stringify([clock!.seconds, description])));
+  for (const { row, clock, description, location } of read) {
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;
+    if (!location && placed.has(JSON.stringify([clock.seconds, description]))) continue;
     const key = JSON.stringify([clock.seconds, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
