@@ -19,7 +19,7 @@ parser ([freightways.ts](../nz-couriers/freightways.ts)).
 - The reply's `shortConsignmentId` must be the number asked: the ticket's product code and
   number, the label alone, or a consignment number after the sender's account number.
 - Recognition asks Post Haste about four letters and seven digits, a New Zealand sender's
-  consignment number. The lookup answers for every Freightways network, and New Zealand Couriers
+  consignment number, and about PHC and nine digits. The lookup answers for every Freightways network, and New Zealand Couriers
   prints the same tickets and labels, so a found consignment counts as Post Haste's only when
   Post Haste's network made its first scan, the pickup.
 
@@ -66,7 +66,8 @@ answered, make Post Haste a low-confidence candidate in New Zealand, beside
 Recognition asks Post Haste about them, as above. A container number's layout, with `U`, `J` or
 `Z` as its fourth letter, is left out. PHC and nine digits, the layout of New Zealand parcels Post
 Haste's tracker followed to delivery, makes Post Haste a low-confidence candidate in New Zealand
-too (`post-haste-2`); Freightways Global's guest route does not take it.
+too (`post-haste-2`), and recognition asks Post Haste about it; Freightways Global's guest route
+does not take it.
 
 ## Links
 

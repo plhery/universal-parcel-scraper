@@ -24,7 +24,7 @@
     ],
     "recognition": {
       "rank": 692,
-      "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$"
+      "pattern": "^(?:[A-Z]{3}[A-IK-TV-Y]\\d{7}|PHC\\d{9})$"
     },
     "requirements": [
       {
@@ -33,7 +33,7 @@
         "optional": true,
         "label": "Post Haste tracking link",
         "type": "url",
-        "placeholder": "https://receiver.posthaste.co.nz/?consignmentid=CU..\u2026",
+        "placeholder": "https://receiver.posthaste.co.nz/?consignmentid=CU..…",
         "help": "The link in the shipping email names the sender's account, which some parcels need to be found."
       }
     ]

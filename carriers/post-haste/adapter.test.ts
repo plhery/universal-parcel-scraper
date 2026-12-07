@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer, STATUS_MAPS } from '../../core/catalog/statusMaps.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -241,6 +242,15 @@ describe('Post Haste numbers', () => {
     }
     for (const other of ['PHC99999999', 'PHC9999999988', 'PHX999999998', 'XPHC999999998']) {
       expect(detectCarrierMatch(other).candidates, other).not.toContain('post-haste');
+    }
+  });
+
+  it('asks Post Haste about PHC and nine digits, first in New Zealand and with no country', () => {
+    expect(recognitionAskedCarriers('PHC999999998')[0]).toBe('post-haste');
+    expect(recognitionAskedCarriers('PHC999999998', { countryHint: 'NZ' })[0]).toBe('post-haste');
+    expect(recognitionAskedCarriers('PHC999999998', { countryHint: 'CA' })[0]).toBe('purolator');
+    for (const other of ['PHC99999999', 'PHX999999998']) {
+      expect(recognitionAskedCarriers(other), other).not.toContain('post-haste');
     }
   });
 });

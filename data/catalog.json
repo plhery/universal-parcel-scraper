@@ -87671,7 +87671,7 @@
         }
       ],
       "recognitionRank": 692,
-      "recognitionPattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$"
+      "recognitionPattern": "^(?:[A-Z]{3}[A-IK-TV-Y]\\d{7}|PHC\\d{9})$"
     },
     "canaryUrl": "https://posthaste.co.nz/tools/track/",
     "trackingUrlTemplate": "https://posthaste.co.nz/track?query={trackingNumber}",
