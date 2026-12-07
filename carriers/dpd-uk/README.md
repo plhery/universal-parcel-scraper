@@ -57,6 +57,10 @@ on HTTP.
   the collection, which comes hours later.
 - A cancellation by the sender is an exception, and a missed round, which names
   the day of the next, a failed attempt.
+- Delivery notices, such as the day the recipient asked for, move nothing: the
+  parcel keeps the stage of the newest scan before them. The requested day is
+  the expected delivery until a round, a collection, a return or a cancellation
+  overtakes it; the hour the notice can add is left out.
 - A partner network abroad, as DPD France, words its own rows. Its Pickup point
   having the parcel, and the messages that it is ready there, read as ready for
   pickup. Its "The parcel has been collected" after that is the recipient's

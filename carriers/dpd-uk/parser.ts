@@ -137,6 +137,24 @@ const TO_DEPOT = "we have your parcel and it's on its way to our depot";
 // A round that missed the recipient, with the day of the next one.
 const MISSED = /^we missed you\. your driver won't be back today but we'll be back [a-z]{3} \d{1,2} [a-z]+ with your parcel$/;
 
+// The day the recipient chose, which a later round, collection, return or cancellation overtakes. The hour it can add
+// is left out: the day is what the parcel is expected on.
+const REQUESTED_DAY = /^as requested, your parcel will now be delivered on [a-z]{3} (\d{1,2}) ([a-z]+) (\d{4})(?: at (?:[01]?\d|2[0-3]):[0-5]\d)?$/;
+const OVERTAKING: ReadonlySet<string | undefined> = new Set(['delivered', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'exception', 'returned']);
+
+/** The day of the newest delivery request among scans newest first, unless a later scan overtook it. */
+function requestedDay(events: readonly CarrierEvent[]): string | null {
+  for (const event of events) {
+    const day = REQUESTED_DAY.exec(dpdUkWording(event.description!));
+    if (day) {
+      const date = DateTime.fromFormat(`${day[1]} ${day[2]} ${day[3]}`, 'd MMMM yyyy', { locale: 'en', zone: 'UTC' });
+      return date.isValid ? date.toISODate() : null;
+    }
+    if (OVERTAKING.has(event.stage)) return null;
+  }
+  return null;
+}
+
 /**
  * A scan's or the current summary's stage. The summary appends the time of its scan, and the
  * round's notice the hour it gives for the delivery.
@@ -253,12 +271,17 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   // says DPD has not received the parcel; the collection comes hours later. The scan's stage and words stand until then.
   // A summary that names a scan, such as the collection with its time, keeps its own reading.
   const ahead = latest.stage === 'registered' && /^in transit$/i.test(summary.trim());
-  const current = summary && !ahead ? summaryClassification
-    : latest.stage ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' } : classifyDpdUkWording(latest.description!);
+  const requested = requestedDay(retained);
+  // A notice, as the day the recipient chose, moves nothing: the parcel keeps the stage of the newest scan that has one.
+  const staged = retained.find(event => event.stage);
+  const kept = staged ? { stage: staged.stage as Stage, source: staged.stage_source ?? 'carrier_map' } : null;
+  const current = summary && !ahead && !(kept && summaryClassification.source === 'none' && isDpdUkNotice(summary)) ? summaryClassification
+    : latest.stage ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' } : kept ?? classifyDpdUkWording(latest.description!);
   return { status: current.source !== 'none' ? languageStageStatus(current.stage) : 'unknown',
     ...(current.source !== 'none' ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: (!ahead && summary) || latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(handedIn ? { sender_name: null } : sender ? { sender_name: sender } : {}),
+    ...(requested && current.stage !== 'delivered' ? { expected_delivery: requested } : {}),
     ...(current.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), events: retained };
 }

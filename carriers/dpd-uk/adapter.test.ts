@@ -195,6 +195,21 @@ describe('DPD UK public history projection', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
 
+  it('expects the parcel on the day the recipient asked for, until a later scan overtakes it', () => {
+    const payload = fixture();
+    const order = { eventDate: '2026-01-02 09:00:00', eventLocation: 'Sender', eventText: "We've received your order details, but have not yet received your parcel" };
+    const request = { eventDate: '2026-01-05 07:04:00', eventLocation: 'DPD', eventText: 'As requested, your parcel will now be delivered on Wed 07 January 2026' };
+    payload.history.data = [request, { ...request, eventDate: '2026-01-05 07:30:00', eventText: `${request.eventText} at 11:00` }, order];
+    payload.detail.data.trackingStatusCurrent = request.eventText;
+    expect(project(payload)).toMatchObject({ current_stage: 'registered', expected_delivery: '2026-01-07' });
+    const missed = { eventDate: '2026-01-07 15:00:00', eventLocation: 'DPD',
+      eventText: "We missed you. Your driver won't be back today but we'll be back Thu 08 January with your parcel" };
+    payload.history.data = [missed, request, order];
+    payload.detail.data.trackingStatusCurrent = missed.eventText;
+    expect(project(payload)).not.toHaveProperty('expected_delivery');
+    expect(project()).not.toHaveProperty('expected_delivery');
+  });
+
   it('leaves a delivery wording that names a day without a request open', () => {
     expect(statusMapAnswer({ carrier: 'dpd-uk', providerCode: null, description: 'Your parcel will now be delivered on Mon 2 November 2026' }).kind)
       .toBe('unknown');
