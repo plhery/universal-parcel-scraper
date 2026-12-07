@@ -121256,7 +121256,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^XSTD\\d{8}CN$",
+        "confidence": "high"
+      }
+    ]
   },
   "xinsu": {
     "displayName": "Xinsu International",

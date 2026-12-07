@@ -121261,7 +121261,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^XSTD\\d{8}CN$",
+        "confidence": "high"
+      }
+    ]
   },
   "xinsu": {
     "displayName": "Xinsu International",
@@ -137564,7 +137569,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xinjiada": [],
   "xinli-freight": [],
   "xinlian-logistics": [],
-  "xinshi-tongda": [],
+  "xinshi-tongda": ["xinshi-tongda-1"],
   "xinsu": [],
   "xintianyun": [],
   "xinyan": [],

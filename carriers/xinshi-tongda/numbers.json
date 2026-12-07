@@ -1,5 +1,17 @@
 {
   "carrier": "xinshi-tongda",
-  "gap": "No public page shows a Xinshi Tongda International tracking number.",
-  "records": []
+  "records": [
+    {
+      "number": "XSTD99999999CN",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-07",
+      "expect": {
+        "carrier": "xinshi-tongda",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of the forwarder's own numbers, which its tracker answered: XSTD, eight digits and CN. Its serial sits far beyond the range in use."
+    }
+  ]
 }

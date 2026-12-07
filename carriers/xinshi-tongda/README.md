@@ -16,10 +16,9 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Notes
 
-- No Xinshi Tongda International parcel has been seen. The tenant answers an unknown number with the platform's own
-  no-row reply and bare echo page, which the shared reader reads unchanged; a found record is read
-  in the layout the platform's other tenants give. Its own wordings have not been seen, so the
-  shared wording rules stage the rows they read, and the rest keep no stage.
+- Its records hold the rows [DHLink](../dhlink/README.md) shows for the same number, at the same clocks, after the
+  platform's own order row, so its rule names the forwarder rather than DHLink. The map stages the platform's rows as its other
+  tenants write them; the shared wording rules stage the rest, and a row naming the flight booked ahead keeps no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
@@ -27,15 +26,13 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Limitations
 
-- No number shape is known, so a delivery carrier's number in the record is not told from the
-  forwarder's own and no delivery carrier is named.
+- No delivery carrier is named.
 - No delivery estimate or weight.
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so there is no rule and the corpus
-holds no sample. Detection never offers the carrier: parcels reach it by an explicit carrier or a
-universal provider's carrier name.
+Its own numbers are `XSTD`, eight digits and `CN`, the forwarder's code as the prefix. A high rule names it for them.
+No public page shows one, so the corpus holds a made-up number in that shape.
 
 ## Links
 

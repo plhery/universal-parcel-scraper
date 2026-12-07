@@ -1292,6 +1292,7 @@ import { statusMap as lingxunLogistics } from '../../carriers/lingxun-logistics/
 import { statusMap as ljs } from '../../carriers/ljs/status.js';
 import { statusMap as tongxi } from '../../carriers/tongxi/status.js';
 import { statusMap as anhuaInternational } from '../../carriers/anhua-international/status.js';
+import { statusMap as xinshiTongda } from '../../carriers/xinshi-tongda/status.js';
 import { statusMap as dyjExpress } from '../../carriers/dyj-express/status.js';
 import { statusMap as jytwl } from '../../carriers/jytwl/status.js';
 import { statusMap as uSpeedExpress } from '../../carriers/u-speed-express/status.js';
@@ -1962,6 +1963,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   ljs,
   tongxi,
   'anhua-international': anhuaInternational,
+  'xinshi-tongda': xinshiTongda,
   'dyj-express': dyjExpress,
   jytwl,
   'u-speed-express': uSpeedExpress,

@@ -96,5 +96,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "xinshi-tongda-1",
+      "pattern": "^XSTD\\d{8}CN$",
+      "confidence": "high"
+    }
+  ]
 }

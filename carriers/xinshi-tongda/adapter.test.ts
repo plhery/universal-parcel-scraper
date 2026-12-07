@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter } from './adapter.js';
+import { TENANT, adapter } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'TEST0000000001';
@@ -14,9 +15,10 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
   .mockResolvedValueOnce(reply(shared('page-unknown.html').replaceAll('NOTFOUND000001', UNKNOWN)));
 
 describe('Xinshi Tongda International', () => {
-  it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
+  it('takes the forwarder’s names, names it for its own numbers and reads the number out of a link to its tracker', () => {
     for (const name of ['Xinshi Tongda International', '新时通达', '新时通达国际物流', '深圳市新时通达国际物流有限公司', 'XSTD']) expect(carrierIdFromName(name), name).toBe('xinshi-tongda');
-    expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('xinshi-tongda');
+    expect(parseTrackingInput('XSTD99999999CN')).toMatchObject({ carrier: 'xinshi-tongda', confidence: 'high' });
+    for (const number of [UNKNOWN, 'XSTD9999999CN', 'XSTD999999999CN', 'XSTD99999999US']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('xinshi-tongda');
     expect(parseTrackingInput(`http://xstd.hailei2018.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'xinshi-tongda' });
   });
@@ -28,6 +30,14 @@ describe('Xinshi Tongda International', () => {
       ['http://xstd.hailei2018.com:8082/selectTrack.htm?documentCode=TEST0000000001', 'GET'], ['http://xstd.hailei2018.com:8082/trackIndex.htm', 'POST'],
     ]);
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+  });
+
+  it('stages the platform’s own rows as its other tenants do, and shows the Chinese ones in its English', () => {
+    expect(TENANT.stage(null, normalizeStatusWording('货物电子信息已经收到'))).toBe('registered');
+    expect(TENANT.stage(null, normalizeStatusWording('Package received and scanned at warehouse'))).toBe('accepted');
+    expect(TENANT.stage(null, normalizeStatusWording('货物离开操作中心'))).toBe('in_transit');
+    expect(TENANT.english?.(null, normalizeStatusWording('货物离开操作中心'), '货物离开操作中心')).toBe('Goods left the operation center');
+    expect(TENANT.stage(null, normalizeStatusWording('Last mile label is created'))).toBeUndefined();
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

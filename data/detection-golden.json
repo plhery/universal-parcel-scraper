@@ -128415,6 +128415,14 @@
     "candidates": []
   },
   {
+    "input": "XSTD99999999CN",
+    "carrier": "xinshi-tongda",
+    "confidence": "high",
+    "candidates": [
+      "xinshi-tongda"
+    ]
+  },
+  {
     "input": "XT010847192TS",
     "carrier": "chronopost",
     "confidence": "high",
