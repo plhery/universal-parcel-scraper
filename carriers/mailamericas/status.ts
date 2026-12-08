@@ -56,7 +56,7 @@ export function mailamericasMappedStage(code: string): Stage | undefined {
 
 // Tax ID checks (SM), notices (AV), the record of a prepaid duty (AD-4,
 // seen while the parcel was still at the origin warehouse) and a delivery
-// moved to a later round (LM-11) move nothing.
+// moved to a later round (LM-11) move nothing: each keeps the stage of the scan before it.
 const NOTICE = /^(?:SM-|AV-|AD-4$|LM-11$)/i;
 
 /** A scan's stage: its code, else the shared wording rules, else nothing. */
@@ -71,15 +71,16 @@ export function mailamericasStage(code: string, wording: string): ClassifiedWord
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? mailamericasMappedStage(code) : undefined),
   gaps: [
-    { code: 'SM-1', note: 'A check of the buyer\'s tax ID at order creation; the parcel moves on whatever it says.' },
-    { code: 'SM-2', note: 'A check of the buyer\'s tax ID at order creation; the parcel moves on whatever it says.' },
-    { code: 'SM-4', note: 'A check of the buyer\'s tax ID; the parcel moves on whatever it says.' },
-    { code: 'SM-9', note: 'The buyer\'s details form received, logged again every half hour while the parcel moves on; it moves nothing.' },
-    { code: 'AD-4', note: 'The import duty recorded as paid, which can come while the parcel is still at the origin warehouse; it moves nothing.' },
-    { code: 'AV-1', note: 'A notice that adds information to the history; it moves nothing.' },
-    { code: 'LM-11', note: 'The delivery moved to a later round, logged after a round or beside the next one, which can deliver; it names no attempt and moves nothing.' },
+    { code: 'SM-1', note: 'A check of the buyer\'s tax ID at order creation; the parcel moves on whatever it says, so it keeps the stage of the scan before it.' },
+    { code: 'SM-2', note: 'A check of the buyer\'s tax ID at order creation; the parcel moves on whatever it says, so it keeps the stage of the scan before it.' },
+    { code: 'SM-4', note: 'A check of the buyer\'s tax ID; the parcel moves on whatever it says, so it keeps the stage of the scan before it.' },
+    { code: 'SM-9', note: 'The buyer\'s details form received, logged again every half hour while the parcel moves on; it moves nothing and keeps the stage of the scan before it.' },
+    { code: 'AD-4', note: 'The import duty recorded as paid, which can come while the parcel is still at the origin warehouse; it moves nothing and keeps the stage of the scan before it.' },
+    { code: 'AV-1', note: 'A notice that adds information to the history; it moves nothing and keeps the stage of the scan before it.' },
+    { code: 'LM-11', note: 'The delivery moved to a later round, logged after a round or beside the next one, which can deliver; it names no attempt, moves nothing and keeps the stage of the scan before it.' },
   ],
   // The buyer-details checks and notices under codes not listed yet, such as SM-7 on the buyer's address: the parcel
   // moved on after it as after the others.
-  gapNote: (code) => (code && /^(?:SM|AV)-/i.test(code) ? "A check of the buyer's details or a notice logged beside the scans; it moves nothing." : undefined),
+  gapNote: (code) => (code && /^(?:SM|AV)-/i.test(code)
+    ? "A check of the buyer's details or a notice logged beside the scans; it moves nothing and keeps the stage of the scan before it." : undefined),
 };

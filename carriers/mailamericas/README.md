@@ -62,7 +62,8 @@ Tracked through the lookup its tracking page makes.
 - A scan's description is its leg, as the page heads it, then its own line, such as
   `Destination customs: Released`. The `code` (`AD-3`) stages it; the code's letters name the
   leg. Tax ID checks and the buyer's details form, notices, a duty recorded as paid and a delivery
-  moved to a later round move nothing and have no stage.
+  moved to a later round move nothing and have no stage. Their status-map notes say they keep the
+  stage of the scan before them, so a consumer that reads those notes stores none as a movement.
 - The page swaps some codes' wording for friendlier labels from `/api/tracking-labels`. The
   adapter keeps the scan's own wording and makes no second request.
 - The summary's `status` decides a delivery, a return or a claim. A parcel retained at origin or
