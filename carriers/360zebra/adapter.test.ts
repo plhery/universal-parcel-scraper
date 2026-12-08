@@ -48,6 +48,8 @@ describe('360 Zebra replies', () => {
     expect(zebraWording('您的快件已派送成功（家门口），如有疑问请电联快递员【示例乙，电话：00000000000】。您的体验对于我们至关重要，我们一定用心倾听')).toBe('您的快件已派送成功');
     expect(zebraWording('快件到达【示例店】，快件交给【示例乙，联系电话：00000000000】，正在派送途中（如有任何问题可先联系我）')).toBe('快件到达【示例店】，正在派送途中');
     expect(zebraWording('快件到达 【示例店，地址：示例路1号一楼】')).toBe('快件到达【示例店】');
+    // A courier named outside brackets, as Deppon's rows name one, goes with the clause that hands the parcel over.
+    expect(zebraWording('快件交给示例甲（电话:00000000000），今日将为您派送')).toBe('今日将为您派送');
     expect(zebraWording('车辆正在长途运输中，车辆临近【荆州市】，距离下一站约【838】KM，请您放心')).toBe('车辆正在长途运输中，车辆临近【荆州市】，距离下一站约【838】KM');
     expect(zebraWording('我们正在为您的快件分配最合适的快递员，请您稍等。')).toBe('我们正在为您的快件分配最合适的快递员');
     expect(zebraStage(undefined, '快件到达【示例店】')).toMatchObject({ stage: 'in_transit' });

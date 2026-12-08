@@ -41,7 +41,7 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(\.\d
 const PLACE = /^\[([^[\]]{0,60})\]\s*/u;
 const CJK = /[一-鿿]/u;
 // A clause that names or reaches a person or a phone, or the last leg's number.
-const CONTACT = /电话|电联|手机|热线|投诉|联系|签收人|代收人|收件人|取件码|末段单号|(?:快递员|小哥|派件员|派送员|配送员|业务员|司机)\s*[【:：]|(?<!\d)\d{5,}|\d{3}\*{2,}\d{2,}/u;
+const CONTACT = /电话|电联|手机|热线|投诉|联系|交给|签收人|代收人|收件人|取件码|末段单号|(?:快递员|小哥|派件员|派送员|配送员|业务员|司机)\s*[【:：]|(?<!\d)\d{5,}|\d{3}\*{2,}\d{2,}/u;
 // A clause that only courts the recipient or advertises a site.
 const COURTESY = /体验|倾听|改进|信任|支持|放心|稍等|期待|守护|不负|光伏|低碳|零碳|绿色|动力|感谢|满意|评价/u;
 const ONWARD = /末段单号\s*[:：]\s*([A-Z0-9]{8,30})/u;
