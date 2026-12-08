@@ -10,6 +10,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, Tran
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { classifyWording } from '../../core/status/index.js';
+import { countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isYanwenPlaceholder } from './app.js';
 import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenStatus, yanwenWording } from './status.js';
@@ -107,6 +108,29 @@ function onFrenchUtcClock(event: CarrierEvent): CarrierEvent {
   const utc = DateTime.fromISO(shown.toISO({ includeOffset: false })!, { zone: 'utc' });
   if (utc.setZone('Europe/Paris').offset !== shown.offset) return event;
   return { ...event, time: utc.setZone(shown.zone).toISO({ suppressMilliseconds: true })! };
+}
+
+/**
+ * Yanwen states the last mile's scans in a country on winter time one hour
+ * ahead of that country's clock: Royal Mail's 01:48 UTC came as "01:48 [GMT+01]"
+ * and Helthjem's 12:06+01:00 as "12:06 [GMT+02]", each an hour before the
+ * last mile's own row of it. A placed scan after the batch's hand-over to the
+ * local carrier (LH40), under an offset an hour ahead of the destination's,
+ * keeps its wall clock on the destination's own. A country with several zones
+ * and a history without the hand-over stay as they come.
+ */
+function onDestinationClock(events: CarrierEvent[], country: string): CarrierEvent[] {
+  const zone = countryTimeZone(country);
+  const handOvers = events.flatMap((event) => event.provider_code === 'LH40' && !event.location && event.time ? [DateTime.fromISO(event.time).toMillis()] : []);
+  if (!zone || !handOvers.length) return events;
+  const from = Math.min(...handOvers);
+  return events.map((event) => {
+    if (!event.location || !event.time) return event;
+    const shown = DateTime.fromISO(event.time, { setZone: true });
+    const local = isoTime(shown.toISO({ includeOffset: false }), zone);
+    if (!local || shown.offset !== DateTime.fromISO(local.iso, { setZone: true }).offset + 60 || local.timestamp < from) return event;
+    return { ...event, time: local.iso };
+  });
 }
 
 /**
@@ -231,7 +255,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const country = clean(columns.eq(3).text(), 8).toUpperCase();
     const local = withoutUtcCopies(scanned);
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
-    const events = withNotices((country === 'FR' && local.length === scanned.length ? local.map(onFrenchUtcClock) : local).map(onDayAlone));
+    const clocked = country !== 'FR' ? onDestinationClock(local, country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
+    const events = withNotices(clocked.map(onDayAlone));
     const latest = events[0]!;
     // A notice moves nothing: the newest scan before it gives the parcel's status.
     const heading = events.find((event) => !yanwenNotice(event.description ?? '') && !yanwenCodeOnly(event.description ?? '')) ?? latest;

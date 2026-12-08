@@ -235,6 +235,32 @@ describe('Yanwen result projection', () => {
     ]).events?.map((event) => [event.time, event.location])).toEqual([['2026-03-03T10:00:00+08:00', 'Example facility']]);
   });
 
+  it("reads the last mile's scans stated an hour ahead of the destination's clock on that clock", () => {
+    const rows: Row[] = [
+      ['2026-12-09', '11:15:30 [GMT+01]', 'EXAMPLE TOWN', 'Delivered by', 'LM40'],
+      ['2026-12-09', '02:20:10 [GMT+01]', 'EXAMPLE CENTRE', 'Item Received'],
+      ['2026-12-06', '18:30:00 [GMT+00]', '', 'Batch delivery to carrier', 'LH40'],
+      ['2026-12-05', '12:00:00 [GMT+01]', 'EXAMPLE HUB', 'Arrived at transit hub'],
+      ['2026-12-01', '11:42:17 [GMT+08]', 'Example facility', 'Arrived at domestic terminal station'],
+    ];
+    const times = (country: string, scans = rows) => history(scans, undefined, country).events?.map((event) => event.time);
+    // The United Kingdom is on +00:00 in December: its last mile's scans keep their wall clock; a scan before the hand-over stays.
+    expect(times('GB')).toEqual(['2026-12-09T11:15:30+00:00', '2026-12-09T02:20:10+00:00', '2026-12-06T18:30:00Z', '2026-12-05T12:00:00+01:00', '2026-12-01T11:42:17+08:00']);
+    expect(history(rows, undefined, 'GB')).toMatchObject({ status: 'delivered', delivered_at: '2026-12-09T11:15:30+00:00' });
+    // The same stamps are Germany's own offset, and a country with several zones names none.
+    expect(times('DE')?.slice(0, 2)).toEqual(['2026-12-09T11:15:30+01:00', '2026-12-09T02:20:10+01:00']);
+    expect(times('US')?.slice(0, 2)).toEqual(['2026-12-09T11:15:30+01:00', '2026-12-09T02:20:10+01:00']);
+    // Norway under +02:00 in December, after a hand-over on its own offset.
+    expect(times('NO', [
+      ['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'],
+      ['2026-12-08', '14:00:00 [GMT+01]', '', 'Batch delivery to carrier', 'LH40'],
+    ])).toEqual(['2026-12-09T12:10:20+01:00', '2026-12-08T14:00:00+01:00']);
+    // In July +02:00 is Norway's own offset, and without the hand-over nothing says the scan is the last mile's.
+    expect(times('NO', [['2026-07-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'], ['2026-07-08', '14:00:00 [GMT+02]', '', 'Batch delivery to carrier', 'LH40']])?.[0])
+      .toBe('2026-07-09T12:10:20+02:00');
+    expect(times('NO', [['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received']])).toEqual(['2026-12-09T12:10:20+02:00']);
+  });
+
   it("reads La Poste's relayed scans of a parcel bound for France on UTC's wall clock", () => {
     const rows: Row[] = [
       ['2026-10-26', '18:40:00 [GMT+01]', 'EXAMPLE PLATFORM', 'Transport to delivery centre'],
