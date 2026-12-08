@@ -218,10 +218,10 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
       expect(recognitionCandidates(number).map((candidate) => candidate.carrier), number).toEqual(carrier === 'juxi-express' ? ['dhlink'] : []);
     }
     // BUFFALO's second layout keeps its prefix and the YQ ending, whatever its two letter codes.
-    for (const number of ['BUFZA1SK23456BUYQ', 'BUFZA1CL23456ABYQ']) {
+    for (const number of ['BUFZA1SK23456BUYQ', 'BUFZA1CL23456ABYQ', 'BUFZA1CL23456A1YQ']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'buffalo-ex', confidence: 'high', candidates: ['buffalo-ex'] });
     }
-    for (const number of ['BUFZA1C123456ABYQ', 'BUFZA1CL2345ABYQ', 'BUFZA1CL23456ABY']) {
+    for (const number of ['BUFZA1C123456ABYQ', 'BUFZA1CL2345ABYQ', 'BUFZA1CL23456ABY', 'BUFZA1CL234561AYQ', 'BUFZA1CL2345612YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('buffalo-ex');
     }
     // JS Express and WanbExpress never stand in for each other.

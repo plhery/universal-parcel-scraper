@@ -9,8 +9,10 @@ South African customs and delivers them from its own depots or hands them to a l
 
 BUFFALO's tracker calls its number the order number. Archived lookups on its tracker show
 BUFZA, ten digits and YQ; ParcelsApp names BUFFALO for BUFZA, a digit, two letters, five digits,
-two letters and YQ, with letter codes that vary (SK and BU, CL and another pair).
-The high-confidence rule claims both layouts: the BUFZA prefix and YQ suffix are BUFFALO's own. The former tracker used fifteen-digit order numbers; no rule claims
+two letters and YQ, with letter codes that vary (SK and BU, CL and another pair), and answers
+with BUFFALO's order confirmation when the last of those two is a digit.
+The high-confidence rule claims both layouts, the second with a letter or a digit last: the BUFZA
+prefix and YQ suffix are BUFFALO's own. The former tracker used fifteen-digit order numbers; no rule claims
 them, since many carriers print bare digit runs of that length. The customs reference the
 tracker shows next to the number is not a tracking number.
 
