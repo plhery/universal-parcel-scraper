@@ -123,7 +123,7 @@ describe('WanbExpress', () => {
       '2031-04-16T03:56:00Z', '2031-04-15T00:00:00Z', '2031-04-13T12:38:00Z', '2031-04-13T02:57:00Z']);
   });
 
-  it('reads Hermes Germany\'s uncoded copies back on the UTC clock Hermes hands WanbExpress, and keeps every other row\'s instant', () => {
+  it('reads Hermes Germany\'s copies back on the UTC clock Hermes hands WanbExpress, and keeps every other row\'s instant', () => {
     const rows = [
       { Time: '2031-04-13T08:00:00Z', TimeZone: null, Source: 'System', Content: 'Parcel Data Received', Status: 'DataReceived', Location: '' },
       { Time: '2031-04-14T10:33:05Z', TimeZone: 1, Source: 'Supplier', Content: 'Die Sendung wurde Hermes elektronisch angekündigt. Weitere Informationen folgen, sobald Hermes die Sendung erhalten hat.', Status: null, Location: '' },
@@ -131,18 +131,22 @@ describe('WanbExpress', () => {
       { Time: '2031-04-14T11:33:03Z', TimeZone: 8, Source: 'System', Content: 'Parcel received at Example Sorting Centre.', Status: 'OriginalWarehouseReceive', Location: 'Example' },
       { Time: '2031-04-14T11:33:05Z', TimeZone: 8, Source: 'System', Content: 'Parcel processed at Example Sorting Centre.', Status: 'OriginalWarehouseProcess', Location: 'Example' },
       { Time: '2031-04-20T09:00:00Z', TimeZone: 1, Source: 'Supplier', Content: 'Parcel handed over at Example hub', Status: null, Location: '' },
+      // Hermes's takeover comes under a code of WanbExpress's, an hour before Hermes's own tracker dates it; another partner's coded row keeps its instant.
+      { Time: '2031-04-21T20:34:14Z', TimeZone: 1, Source: 'Supplier', Content: 'Die Sendung wurde von Hermes in Example übernommen und wird für den Weitertransport vorbereitet.', Status: 'SupplierAndLastMileReceive', Location: '' },
+      { Time: '2031-04-21T20:31:40Z', TimeZone: 1, Source: 'Supplier', Content: 'Shipment processed', Status: 'SupplierAndLastMileReceive', Location: '' },
     ];
     const events = (courier: string) => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: null,
       Metadata: { OriginCountryCode: 'CN', DestinationCountryCode: 'DE', TrackingNumber: courier }, TrackPoints: rows } }, number).events!;
     // Hermes's own tracker dates its pre-advice at the second of the sorting centre's processing, and its forwarding after it.
     // The row stamped to the whole minute, as WanbExpress's agents enter theirs, keeps its instant.
     const hermes = events('H9990000000000000001');
-    expect(hermes.map(e => e.time)).toEqual(['2031-04-20T09:00:00Z', '2031-04-14T12:15:16Z', '2031-04-14T11:33:05Z',
-      '2031-04-14T11:33:05Z', '2031-04-14T11:33:03Z', '2031-04-13T08:00:00Z']);
+    expect(hermes.map(e => e.time)).toEqual(['2031-04-21T21:34:14Z', '2031-04-21T20:31:40Z', '2031-04-20T09:00:00Z', '2031-04-14T12:15:16Z',
+      '2031-04-14T11:33:05Z', '2031-04-14T11:33:05Z', '2031-04-14T11:33:03Z', '2031-04-13T08:00:00Z']);
     expect(hermes.filter(e => e.description!.includes('Hermes')).map(e => [e.time, e.stage, e.stage_source]))
-      .toEqual([['2031-04-14T12:15:16Z', 'in_transit', 'carrier'], ['2031-04-14T11:33:05Z', 'registered', 'carrier']]);
-    expect(events('XY987654321098765').map(e => e.time)).toEqual(['2031-04-20T09:00:00Z', '2031-04-14T11:33:05Z',
-      '2031-04-14T11:33:03Z', '2031-04-14T11:15:16Z', '2031-04-14T10:33:05Z', '2031-04-13T08:00:00Z']);
+      .toEqual([['2031-04-21T21:34:14Z', 'in_transit', 'carrier'], ['2031-04-14T12:15:16Z', 'in_transit', 'carrier'],
+        ['2031-04-14T11:33:05Z', 'registered', 'carrier']]);
+    expect(events('XY987654321098765').map(e => e.time)).toEqual(['2031-04-21T20:34:14Z', '2031-04-21T20:31:40Z', '2031-04-20T09:00:00Z',
+      '2031-04-14T11:33:05Z', '2031-04-14T11:33:03Z', '2031-04-14T11:15:16Z', '2031-04-14T10:33:05Z', '2031-04-13T08:00:00Z']);
   });
 
   it('finds a parcel under the Cainiao Express number it was relabelled with, bound as its courier number', async () => {

@@ -40,7 +40,8 @@ China clock (UTC+8) and Hermes on UTC, and WanbExpress dates that wall clock as 
 number is J&T Australia's, a partner's row in one of J&T's sentences is read back on the China
 clock, which matches J&T's own reply to the second. On one whose courier number is Hermes's, a
 partner's row without a code is read back on UTC, which matches Hermes's own tracker and puts its
-pre-advice at the second of the sorting centre's processing. The partners' scans carry seconds;
+pre-advice at the second of the sorting centre's processing. So is a row WanbExpress codes whose
+sentence names Hermes, such as its takeover at a depot. The partners' scans carry seconds;
 the rows WanbExpress's agents enter, in Australia, are stamped to the whole minute, even the
 handover in J&T's pickup sentence, which J&T's reply does not list, and keep their instant.
 A scan's place is left out when it names the linehaul agent, a role, the system that wrote the

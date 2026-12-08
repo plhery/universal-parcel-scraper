@@ -43,15 +43,19 @@ export function normalizeWanbLookup(raw: string): string {
   return number;
 }
 
+// A sentence of Hermes's own, which names it: its pre-advice, its forwarding note and its takeover at a depot.
+const HERMES_SENTENCE = /\bHermes\b/;
+
 /**
  * A scan's instant. Two couriers pass WanbExpress their scans on another clock than the row's,
  * and WanbExpress dates them as if that wall clock were the row's own zone, its `TimeZone`:
  * J&T Express Australia on J&T's China clock (UTC+8), so its copies come `TimeZone` − 8 hours
- * early (10 in Melbourne), and Hermes Germany on UTC, so its uncoded rows come `TimeZone` hours
+ * early (10 in Melbourne), and Hermes Germany on UTC, so its rows come `TimeZone` hours
  * early (1 in Germany), as Hermes's own tracker and the second of WanbExpress's processing that
  * Hermes's pre-advice follows show. On a parcel whose courier number is J&T Australia's, a
  * partner's row in one of J&T's sentences is read back on the China clock, and on one whose
- * courier number is Hermes's, a partner's row without a code on UTC. The partners' scans carry
+ * courier number is Hermes's, a partner's row without a code, or one WanbExpress codes whose
+ * sentence names Hermes, as its takeover does, on UTC. The partners' scans carry
  * seconds; the rows WanbExpress's agents enter, the flight, customs and handover rows in
  * Australia, are stamped to the whole minute, even the handover in J&T's pickup sentence, which
  * J&T's own reply does not list. Those, and every other row, keep the instant WanbExpress states.
@@ -60,7 +64,7 @@ function scanTime(row: Record<string, unknown>, content: string, courier: string
   const time = explicitOffsetTime(row.Time)?.iso;
   const zone = row.TimeZone;
   const clock = courier === 'j-and-t-au' ? (jAndTAuMappedStage(content.replace(/[\s,.]+$/u, '')) ? 8 : null)
-    : courier === 'hermes-de' && !row.Status ? 0 : null;
+    : courier === 'hermes-de' && (!row.Status || HERMES_SENTENCE.test(content)) ? 0 : null;
   if (!time || clock === null || row.Source !== 'Supplier' || typeof zone !== 'number' || !Number.isInteger(zone) || zone === clock
     || zone < -12 || zone > 14) return time;
   const instant = DateTime.fromISO(time, { setZone: true });
