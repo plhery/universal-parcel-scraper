@@ -90,7 +90,7 @@
     },
     {
       "id": "maltapost-sengi",
-      "pattern": "^[A-Z]{5}\\d{9}MT$",
+      "pattern": "^[A-Z]{5}\\d{8,9}MT$",
       "confidence": "low"
     }
   ]

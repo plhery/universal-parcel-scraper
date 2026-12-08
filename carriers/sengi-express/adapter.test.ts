@@ -79,6 +79,14 @@ describe('Sengi Express tracking', () => {
     }
   });
 
+  it('reads a clock given to the millisecond at the second, on the offset the row states', () => {
+    const result = parseSengiExpress({ [NUMBER]: rows().map((row) => ({ ...row, eventTime: '2026-04-02T16:45:00.475', timeZone: 8 })) }, NUMBER);
+    expect(result.events?.[0]).toMatchObject({ time: '2026-04-02T16:45:00+08:00' });
+    for (const eventTime of ['2026-04-02T16:45:00.', '2026-04-02T16:45:00.1234567890', '2026-04-02T16:45:00.4Z']) {
+      expect(() => parseSengiExpress({ [NUMBER]: [{ ...rows()[0], eventTime }] }, NUMBER), eventTime).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    }
+  });
+
   it('keeps the wall clock of a row without an offset', () => {
     const result = parseSengiExpress({ [NUMBER]: rows().map((row) => ({ ...row, timeZone: null })) }, NUMBER);
     expect(result).toMatchObject({ last_update: null, last_update_local: '2026-04-02T16:45:00' });

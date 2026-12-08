@@ -1253,17 +1253,18 @@ describe('Avis Logistics, Depo and e-Cargo links', () => {
 });
 
 describe('Sengi Express numbers for Malta', () => {
-  it('suggests MaltaPost and Sengi Express for five letters, nine digits and MT, and only that layout', () => {
-    for (const number of ['SNGXP199999980MT', 'sngxp 100000017 mt']) {
+  it('suggests MaltaPost and Sengi Express for five letters, eight or nine digits and MT, and only that layout', () => {
+    for (const number of ['SNGXP199999980MT', 'sngxp 100000017 mt', 'SNGXP99999980MT', 'SNGXP10000017MT']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['maltapost', 'sengi-express'] });
     }
-    for (const number of ['SNGX100000017MT', 'SNGXPQ100000017MT', 'SNGXP10000017MT', 'SNGXP1000000017MT', 'SNGXP100000017IT', 'SNGX1100000017MT']) {
+    for (const number of ['SNGX100000017MT', 'SNGXPQ100000017MT', 'SNGXP1000017MT', 'SNGXP1000000017MT', 'SNGXP100000017IT', 'SNGX1100000017MT']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('sengi-express');
     }
   });
 
   it('asks MaltaPost about the number and names Sengi Express from a provider', () => {
     expect(recognitionAskedCarriers('SNGXP199999980MT')).toEqual(['maltapost']);
+    expect(recognitionAskedCarriers('SNGXP99999980MT')).toEqual(['maltapost']);
     expect(carrierIdFromName('Sengi')).toBe('sengi-express');
     expect(carrierIdFromName('SENGI Express')).toBe('sengi-express');
   });

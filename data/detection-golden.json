@@ -125065,6 +125065,18 @@
     ]
   },
   {
+    "input": "SNGXP99999980MT",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "maltapost",
+      "sengi-express"
+    ],
+    "asked": [
+      "maltapost"
+    ]
+  },
+  {
     "input": "SNKO010190308832",
     "carrier": "unknown",
     "confidence": "none",

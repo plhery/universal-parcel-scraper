@@ -22,7 +22,8 @@ sengiexpress.com. Tracked through the tracker on its portal.
 
 - Each row has an English and a Chinese wording, an event code, a wall clock and the UTC offset
   in hours that the tracker shows beside it (`GMT+1`). The scans keep that offset; a row without
-  one keeps its wall clock.
+  one keeps its wall clock. A clock given to the millisecond is read to the second, as the page
+  shows it.
 - The place is the arrival airport's code, or `-` for none.
 - The rows hold Sengi's own leg: the order data, the arrival airport, import clearance and the
   handover to the last mile. Rows on Sengi's line to Poste Italiane (channel `PI`) name Poste
@@ -41,7 +42,7 @@ sengiexpress.com. Tracked through the tracker on its portal.
 
 ## Numbers
 
-Parcels for Malta carry five letters, nine digits and `MT`. ParcelsApp names
+Parcels for Malta carry five letters, eight or nine digits and `MT`. ParcelsApp names
 [MaltaPost](../maltapost/README.md) beside Sengi for one and relays MaltaPost's scans, so the
 rule is low confidence and shared with MaltaPost, the carrier recognition asks about it. Parcels
 for Italy are tracked under Poste Italiane's codes, which its own rules cover. Sengi's tracker
