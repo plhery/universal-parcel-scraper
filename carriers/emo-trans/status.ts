@@ -7,7 +7,7 @@ const BY_WORDING: ReadonlyMap<string, Stage> = new Map(statuses.entries
   .filter((entry): entry is typeof entry & { stage: string } => typeof entry.stage === 'string')
   .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
-const CARTAGE_NOTE = 'EMO tells the trucker who will deliver the shipment that it is coming; it says nothing of where the freight is, so the stage stays that of the event before.';
+const CARTAGE_NOTE = 'EMO tells the trucker who will deliver the shipment that it is coming; it says nothing of where the freight is, so it keeps the stage of the scan before it.';
 
 /** The stage of a milestone by its name, or undefined for a name EMO Trans's map does not know. */
 export const emoTransStage = (wording: string): Stage | undefined => BY_WORDING.get(normalizeStatusWording(wording));
