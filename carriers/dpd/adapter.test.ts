@@ -1173,6 +1173,18 @@ describe('DPDTracker steps', () => {
     expect(steps[1]).toMatchObject({ fallbackFrom: 'direct', fallbackReason: 'indeterminate' });
   });
 
+  it('recognizes a shipment id by the parcel number it holds, and only that parcel', async () => {
+    const known = mockGuestApi(Response.json(DELIVERED_UNVERIFIED));
+    const tracker = new DPDTracker({ timeoutMs: 1_000, trawl: null });
+    await expect(tracker.recognizes(`B2C${TRACKING_NUMBER}20260716`)).resolves.toBe(true);
+    expect(String(known.mock.calls[3]?.[0])).toContain(`/${TRACKING_NUMBER}?`);
+    known.mockResolvedValueOnce(Response.json({ ...DELIVERED_UNVERIFIED, parcelNumber: '06080000000009' }));
+    await expect(tracker.recognizes(`B2C${TRACKING_NUMBER}20260716`)).resolves.toBe(false);
+    const requests = known.mock.calls.length;
+    await expect(tracker.recognizes(`B2C${TRACKING_NUMBER}20261340`)).resolves.toBe(false);
+    expect(known).toHaveBeenCalledTimes(requests);
+  });
+
   it('recognizes a number only from the guest API and never tries the page', async () => {
     const known = mockGuestApi(Response.json(DELIVERED_UNVERIFIED));
     const tracker = new DPDTracker({ timeoutMs: 1_000, trawl: null });

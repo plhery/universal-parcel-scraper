@@ -39,8 +39,9 @@ signal.
   shipping day as `yyyyMMdd`, as DPD's
   [shipment service](https://it-integration.dpd.be/knowledgebase/shipment-service-all-products/)
   returns it, is looked up by the parcel number it holds. DPD's guest service
-  finds a parcel by a `B2C` id, but not by an `MPS` id. Detection does not offer
-  DPD for it.
+  finds a parcel by a `B2C` id, but not by an `MPS` id. Recognition reads the
+  parcel number too; detection suggests DPD Germany, whose readers track these
+  ids.
 - Fourteen digits is also the shape of other DPD networks and carriers. A
   number starts with the depot that printed the label, and detection suggests
   DPD Switzerland first from 0600 to 0619: DPD Switzerland's claim forms ask

@@ -135,6 +135,11 @@
       "preferred": true
     },
     {
+      "id": "dpd-de-5",
+      "pattern": "^(?:MPS|EXP|B2C)\\d{14}20\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])$",
+      "confidence": "low"
+    },
+    {
       "id": "dpd-de-1",
       "pattern": "^\\d{14}$",
       "confidence": "low"

@@ -1053,7 +1053,8 @@ export class DPDTracker {
 
   /**
    * Whether the guest reply establishes activity in this tracker's country for
-   * a 14-digit number, or for Belgium that its business unit sent the parcel.
+   * a 14-digit number, or the one a shipment id holds, or for Belgium that its
+   * business unit sent the parcel.
    * The group-wide identity match alone must not promote another country's
    * parcel to this carrier id. Missing evidence is inconclusive.
    * The group's own entry knows only a parcel no unit claims (`unclaimed()`), so the
@@ -1063,7 +1064,7 @@ export class DPDTracker {
    * 400 included, stays a failure.
    */
   async recognizes(raw: string, context: TrackingContext = {}): Promise<boolean> {
-    const trackingNumber = dpdParcelNumber(raw);
+    const trackingNumber = dpdParcelNumber(raw) ?? dpdShipmentParcel(raw);
     if (!trackingNumber) return false;
     const { unit } = this;
     const lookup = lookupBudget(context, this.budgetMs, unit.carrier);

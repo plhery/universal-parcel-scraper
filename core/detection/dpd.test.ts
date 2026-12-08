@@ -41,6 +41,17 @@ describe('DPD parcel number check character', () => {
     expect(recognitionAskedCarriers('04999999999980', { countryHint: 'ES' })[0]).toBe('seur');
   });
 
+  it('suggests DPD Germany for a shipment id, whose recognition reads the parcel number it holds', () => {
+    for (const id of ['B2C0123456789012320261208', 'MPS0123456789012320261231', 'EXP0123456789012320260101']) {
+      expect(detectCarrierMatch(id), id).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dpd-de'] });
+      expect(recognitionAskedCarriers(id, { countryHint: 'DE' })).toEqual(['dpd-de']);
+    }
+    for (const id of ['B2C0123456789012320261308', 'B2C0123456789012320261200', 'B2C0123456789012319991208',
+      'B2C012345678901232026120', 'B2C01234567890123202612081', 'MPX0123456789012320261208']) {
+      expect(detectCarrierMatch(id).candidates ?? [], id).not.toContain('dpd-de');
+    }
+  });
+
   it('keeps a mistyped character away from DPD', () => {
     expect(detectCarrierMatch('12345678901234Q').candidates).toEqual([]);
     for (const carrier of ['dpd', 'dpd-de', 'dpd-uk']) {

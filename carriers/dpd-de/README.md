@@ -68,6 +68,10 @@ country.
   and knows a number only when the parcel's current country is Germany. Another
   country is unknown, and a reply without a country is inconclusive. The app
   service is not asked: a cold session takes tens of seconds to open.
+- Detection suggests DPD Germany for a shipment id, `B2C`, `MPS` or `EXP`, the
+  parcel's fourteen digits and its shipping day, and both services and
+  recognition read the parcel number it holds, as [DPD](../dpd/README.md#notes)
+  describes. German readers track parcels by it.
 - Scan offsets take precedence over local clocks. Germany and Switzerland
   share the same civil-clock rules for the supported tracking history.
 - Each answer comes from one service, so a consumer can store one parcel's
