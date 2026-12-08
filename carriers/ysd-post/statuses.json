@@ -17,6 +17,7 @@
     {"wording": "ORDER SORTED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Sorted at the delivery network's station, before the round."},
     {"wording": "Out of Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The delivery network's wording for out for delivery."},
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live"},
-    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The shipment's data, before any scan."}
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The shipment's data, before any scan."},
+    {"wording": "The cargo is under transfer", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The first movement after the shipment's data, without a place."}
   ]
 }

@@ -473,6 +473,15 @@
       "note": ""
     },
     {
+      "code": "GTMS_OE_DEPART",
+      "wording": "Depart from transit country or district",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The delivery partner's leg leaving the country the parcel crosses, between its scans there and Cainiao's own departure from the transit country."
+    },
+    {
       "code": "LAST_MILE_HO_SUCCESS",
       "wording": "Shipment departed from facility",
       "language": "en",
