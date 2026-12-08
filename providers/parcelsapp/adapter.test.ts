@@ -2834,6 +2834,23 @@ describe('ParcelsApp result parsing', () => {
     expect(read('US', ...airport(''))?.slice(0, 4).map(([, , zone]) => zone)).toEqual(['UTC', 'UTC', 'UTC', 'UTC']);
   });
 
+  it("reads YunExpress's copies of Royal Mail's scans at Royal Mail's facilities on the UK's clock for a parcel bound there", () => {
+    // Live shape: the facility's bare name with its kind last, which read as a country's code put a delivery office
+    // ("DO") in the Dominican Republic, four hours after YunExpress's own row, and a mail centre ("MC") in Monaco.
+    const zones = (destinationCode: string, ...places: string[]) => parseParcelsAppResponse({
+      carriers: ['YunExpress'], originCode: 'CN', destinationCode, states: [
+        ...places.map((location, at) => ({ date: `2026-07-07T07:3${at}:36Z`, status: 'Indoor Sorting - Ready For Delivery', carrier: 0, location })),
+        { date: '2026-07-01T11:02:40Z', status: 'Arrived at the origin international airport', carrier: 0, location: 'Example City, People\'s Republic of China' },
+      ],
+    }, number, identity()).events?.slice(0, places.length).map((event) => [event.time, event.time_zone, event.time_zone_basis]);
+    expect(zones('GB', 'Exampleton DO', 'Exampleton MC', 'Example Returns DC', 'Exampleton Mail Centre')).toEqual([
+      ['2026-07-07T06:33:36.000Z', 'Europe/London', 'place'], ['2026-07-07T06:32:36.000Z', 'Europe/London', 'place'],
+      ['2026-07-07T06:31:36.000Z', 'Europe/London', 'place'], ['2026-07-07T06:30:36.000Z', 'Europe/London', 'place'],
+    ]);
+    // Bound elsewhere, the same letters are not Royal Mail's.
+    expect(zones('DO', 'Exampleton DO')?.[0]?.[1]).toBe('America/Santo_Domingo');
+  });
+
   it('reads YunExpress\'s origin facility arrival as the acceptance when no pick-up came before it, as its own adapter does', () => {
     const cn = 'Example City, People\'s Republic of China';
     const stages = (...first: { date: string; status: string; carrier: number; location?: string }[]) => parseParcelsAppResponse({

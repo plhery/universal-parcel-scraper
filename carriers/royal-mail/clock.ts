@@ -53,6 +53,11 @@ const IN_DESTINATION = /\bin the destination country\b/i;
 // Royal Mail's own facilities go by bare names: "Example MC", "Example DO", "LANGLEY HWDC".
 const HOME_FACILITY = /\b(?:MC|DO|HWDC|IMC|LC|DC|PFW|Mail Centre|Delivery Office|Hub|Depot)\b/i;
 
+// Such a name whole, the facility's kind last, as a line that copies Royal Mail's scans writes its place.
+const HOME_FACILITY_NAME = /^[^,]+\s(?:MC|DO|HWDC|IMC|LC|DC|PFW|Mail Centre|Delivery Office)$/;
+/** Whether a place is one of Royal Mail's own facilities by its bare name: "Example MC", "Example DO". */
+export const royalMailFacility = (location: string): boolean => HOME_FACILITY_NAME.test(location.trim());
+
 /** A European country other than the UK and the Crown Dependencies. */
 export const europeanAbroad = (country: string | null): boolean => Boolean(country && !ROYAL_MAIL_HOME.has(country)
   && countryTimeZone(country)?.startsWith('Europe/'));

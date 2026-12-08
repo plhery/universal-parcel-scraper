@@ -57,7 +57,9 @@ import { imileCountryClock } from '../../carriers/imile/clock.js';
 import { jsExpressChinaClock } from '../../carriers/js-express/clock.js';
 import { pitneyBowesPlatformClock, pitneyBowesPostalRelay } from '../../carriers/pitney-bowes/clock.js';
 import { pocztaPolskaPartnerClock } from '../../carriers/poczta-polska/clock.js';
-import { destinationRelay, europeanAbroad, royalMailPartnerCountry, royalMailPartnerWall, royalMailRelayClock } from '../../carriers/royal-mail/clock.js';
+import {
+  destinationRelay, europeanAbroad, ROYAL_MAIL_HOME, royalMailFacility, royalMailPartnerCountry, royalMailPartnerWall, royalMailRelayClock,
+} from '../../carriers/royal-mail/clock.js';
 import { USPS_FACILITY_KIND, uspsScanZone } from '../../carriers/usps/clock.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, yunExpressOriginLeg } from '../../carriers/yunexpress/clock.js';
 import { facilityZone, LatestScan, relaysFacilityClock } from '../shared/facilityClock.js';
@@ -1872,6 +1874,10 @@ function siteZone(payload: Record<string, unknown>, state: Record<string, unknow
   if (relaysFacilityClock(name)) return facilityZone(location);
   if (carrier === 'china-post' && inChina(location)) return CHINA_POST_ZONE;
   if (carrier === 'emirates-post' && UAE_PLACE.test(location)) return EMIRATES_POST_ZONE;
+  // YunExpress's copies of Royal Mail's scans name Royal Mail's facility as Royal Mail does, "Example DO" or "Example
+  // MC": on a parcel bound for the UK, a delivery office or a mail centre there, not a town in the Dominican Republic
+  // or in Monaco (`spacedCountry`), nor one in the District of Columbia.
+  if (key === 'yunexpress' && destination !== null && ROYAL_MAIL_HOME.has(destination) && royalMailFacility(location)) return 'Europe/London';
   const regional = key === 'yunexpress' ? yunExpressRegionZone(location, inNorthAmerica, distrusted) : null;
   if (regional) return regional;
   const place = (key === 'yunexpress' ? spacedCountry(location) : null) ?? lastPlace(location);
