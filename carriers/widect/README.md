@@ -14,7 +14,9 @@ parcel abroad. No public number is known, so there is no rule.
 
 ## Why there is no adapter
 
-Every lookup needs a CAPTCHA.
+Every lookup needs a CAPTCHA. The tracking page's script posts `{"trackId", "recaptchaToken"}` to
+`www.widect.com/api/getTrackData.json` once its reCAPTCHA v2 checkbox is solved; without a token
+the service answers HTTP 400.
 
 ## Links
 
