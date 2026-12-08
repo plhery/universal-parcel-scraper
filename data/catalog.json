@@ -5432,7 +5432,7 @@
       },
       {
         "pattern": "^ZA\\d{11}$",
-        "confidence": "high",
+        "confidence": "low",
         "checksum": "s10-serial"
       },
       {
@@ -13519,6 +13519,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "ark-express",
+      "recognitionRank": 297,
       "localClocks": true
     },
     "canaryUrl": "https://express.arkexpress.com.au/",
@@ -14530,6 +14531,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "auexpress",
+      "recognitionRank": 299,
       "localClocks": true
     },
     "canaryUrl": "https://www.auexpress.com/tracking",
@@ -14548,7 +14550,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^Z[AZ]\\d{11}$",
+        "confidence": "low"
+      }
+    ]
   },
   "auhawk": {
     "displayName": "Auhawk Logistics",
@@ -120122,6 +120129,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "xd-express",
+      "recognitionRank": 298,
       "localClocks": true
     },
     "canaryUrl": "https://www.xdexpress.com.au/",

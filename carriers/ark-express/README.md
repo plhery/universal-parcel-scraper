@@ -8,7 +8,8 @@ arkexpress.com.au.
 ## Numbers
 
 Its waybills read `AS` and thirteen digits on the example kuaidi100 gives, and `AP`, seven digits and `AU` on a
-lookup a search engine indexed. Detection suggests it for both layouts at low confidence, as each has one example.
+lookup a search engine indexed. Detection suggests it for both layouts at low confidence, as each has one example, and recognition asks the order
+search.
 Another indexed lookup carries `ARK`, eight digits and `AU`, but the tracker said no such order exists, so it is
 kept as quarantined evidence and no rule takes that shape. Neither layout is an S10 number. The number a parcel
 gets for its last leg belongs to that courier or post.

@@ -7,7 +7,7 @@ Its sister brand 迅雷速递 shares its tracker. Its site is xdexpress.com.au.
 ## Numbers
 
 Its waybills read `XD`, eight digits and `AU` on the public samples. Detection suggests it for that
-shape with low confidence.
+shape with low confidence, and recognition asks the query page.
 
 ## Retrieval
 

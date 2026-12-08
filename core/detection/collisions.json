@@ -9967,5 +9967,21 @@
       "saudi-post"
     ],
     "reason": "Ninja Van's prefix claims the number with high confidence. Saudi Post's low rule takes any six letters and ten digits, as SPL prints under several prefixes, and is asked before others only in Saudi Arabia."
+  },
+  {
+    "shape": "ZA9{11}",
+    "carriers": [
+      "auexpress",
+      "china-post"
+    ],
+    "reason": "AuExpress's waybills are ZA and eleven digits, and about one in eleven also closes China Post's S10 check digit; both stay low-confidence suggestions and recognition asks."
+  },
+  {
+    "shape": "ZZ9{11}",
+    "carriers": [
+      "auexpress",
+      "la-poste"
+    ],
+    "reason": "La Poste accepts any two characters followed by 11 digits, which also covers AuExpress's ZZ waybills; both stay low-confidence suggestions."
   }
 ]

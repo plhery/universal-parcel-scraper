@@ -107,7 +107,7 @@
     {
       "id": "china-post-za",
       "pattern": "^ZA\\d{11}$",
-      "confidence": "high",
+      "confidence": "low",
       "checksum": "s10-serial"
     },
     {

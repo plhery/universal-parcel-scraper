@@ -8,8 +8,9 @@ systems, with its own tracker and waybill numbers. Its site is danniao.com.
 
 ## Numbers
 
-The label example in its archived open-platform documentation shows a waybill number as 621 and
-twelve more characters. No public page shows a whole one, so there is no rule.
+Its waybill numbers are fifteen digits, as the label example in its archived open-platform documentation and
+the numbers kuaidi.com's Danniao page lists show. Many Chinese carriers print fifteen bare digits, so no rule
+offers Danniao.
 
 ## How it works
 
@@ -33,8 +34,7 @@ that fails to reach the tracker or hangs gets one more try.
   `SIGN` status sets it delivered.
 - Scan times are China wall clocks without an offset, read as `+08:00` times like the other Chinese domestic
   carriers.
-- No public number is known, so the found reply is synthetic, in the layout of a live reply, and no rule
-  offers Danniao.
+- The found reply in the tests is synthetic, in the layout of a live reply.
 
 ## Links
 

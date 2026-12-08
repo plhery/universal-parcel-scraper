@@ -8354,5 +8354,29 @@
     "pattern": "^\\d{9}$",
     "kind": "collision",
     "reason": "BSP Trans's PRO number is nine digits, a shape TNT's, TForce Freight's and XPO's numbers share, and one sample is all that shows it, so the shape cannot name BSP Trans."
+  },
+  {
+    "carrier": "danniao",
+    "pattern": "^\\d{15}$",
+    "kind": "by_design",
+    "reason": "Danniao's waybills are fifteen bare digits, a shape many Chinese carriers print, and nothing in the number points to Danniao."
+  },
+  {
+    "carrier": "jdiex",
+    "pattern": "^\\d{11}$",
+    "kind": "by_design",
+    "reason": "JDIEX's numbers are eleven bare digits, a shape many carriers print, and nothing in the number points to JDIEX."
+  },
+  {
+    "carrier": "rrs-logistics",
+    "pattern": "^\\d{10}$",
+    "kind": "by_design",
+    "reason": "RRS's order numbers are ten bare digits, a shape many carriers print, and nothing in the number points to RRS."
+  },
+  {
+    "carrier": "rrs-logistics",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "RRS's waybills are twelve bare digits, a shape many carriers print, and nothing in the number points to RRS."
   }
 ]

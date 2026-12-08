@@ -160,11 +160,16 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
-  it('selects China Post for ZS, ZC and ZA numbers with eleven digits, even when they close La Poste\'s key', () => {
+  it('selects China Post for ZS and ZC numbers with eleven digits, even when they close La Poste\'s key', () => {
     // The second set closes La Poste's GS1 key by chance; no La Poste number uses these prefixes.
-    for (const number of ['ZS00000000500', 'ZC00000000500', 'ZA00000000500', 'zs 0000 0000 500', 'ZS00000000505', 'ZC00000000505', 'ZA00000000505']) {
+    for (const number of ['ZS00000000500', 'ZC00000000500', 'zs 0000 0000 500', 'ZS00000000505', 'ZC00000000505']) {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'china-post', confidence: 'high', candidates: ['china-post'] });
       expect(recognitionAskedCarriers(number)).toEqual([]);
+    }
+    // AuExpress's waybills are ZA and eleven digits too, so a ZA number that passes the check is only suggested.
+    for (const number of ['ZA00000000500', 'ZA00000000505']) {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['china-post', 'auexpress'] });
+      expect(recognitionAskedCarriers(number)).toEqual(expect.arrayContaining(['china-post', 'auexpress']));
     }
     // Other Z prefixes and other lengths keep La Poste's broad rule alone, or nothing.
     for (const number of ['ZT00000000001', 'ZB00000000001', 'AZ00000000001', 'CZ00000000001']) {
@@ -175,9 +180,11 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
     // The first nine digits are an S10 serial with its check digit; a number that fails it is nobody's.
     for (const number of ['ZS00000000001', 'ZC00000000000', 'ZA00000000100']) {
-      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('china-post');
       expect(checksumRejections(number), number).toEqual([{ carrier: 'china-post', rule: `china-post-${number.slice(0, 2).toLowerCase()}`, checksum: 's10-serial' }]);
     }
+    expect(detectCarrierMatch('ZS00000000001')).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+    expect(detectCarrierMatch('ZA00000000100')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['auexpress'] });
   });
 
   it('suggests China Post for domestic parcel waybills of thirteen digits starting 98', () => {

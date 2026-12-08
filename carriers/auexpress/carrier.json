@@ -25,6 +25,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 299
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -82,5 +85,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "auexpress-z",
+      "pattern": "^Z[AZ]\\d{11}$",
+      "confidence": "low"
+    }
+  ]
 }

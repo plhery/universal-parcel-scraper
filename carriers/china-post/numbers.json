@@ -320,8 +320,12 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-10-18",
       "expect": {
-        "carrier": "china-post",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "china-post",
+          "auexpress"
+        ]
       },
       "note": "Made-up number in the shape of a ZA number, which China Post's app service knows behind a contact phone's last four digits. Its serial sits far beyond the range in use."
     },
@@ -332,10 +336,14 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-10-22",
       "expect": {
-        "carrier": "china-post",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "china-post",
+          "auexpress"
+        ]
       },
-      "note": "Made-up ZA number whose last digit happens to close La Poste's GS1 key, as about one China Post number in ten does; La Poste uses no Z prefix, so China Post is still selected. Its serial sits far beyond the range in use."
+      "note": "Made-up ZA number whose last digit happens to close La Poste's GS1 key, as about one China Post number in ten does; La Poste's broad rule leaves ZA out, so it is not offered. Its serial sits far beyond the range in use."
     },
     {
       "number": "ZS99999999980",

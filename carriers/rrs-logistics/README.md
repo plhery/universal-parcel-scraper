@@ -8,8 +8,8 @@ appliances and furniture across China. Its site is rrswl.com.
 ## Numbers
 
 Its order search takes order and waybill numbers; the page accepts several only when each is a B2C number of
-ten digits starting with 6, 7 or 8, or of twelve starting with 7. No public number finds an order, so there is
-no rule.
+ten digits starting with 6, 7 or 8, or of twelve starting with 7. The numbers kuaidi.com's RRS page lists are
+ten and twelve digits; many carriers print those shapes, so no rule offers RRS.
 
 ## How it works
 
@@ -29,7 +29,7 @@ picture with the shared text model.
 - The rows' times have no offset and are kept as wall clocks.
 - B2C rows carry a stage heading the page shows when it changes. The heading stands in for an empty message, and
   stages a row whose message the shared wording rules leave without one.
-- No public number finds an order, so the found reply is synthetic, in the layout the page's script draws.
+- The found reply in the tests is synthetic, in the layout the page's script draws.
 
 ## Links
 

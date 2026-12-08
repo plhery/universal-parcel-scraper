@@ -14,9 +14,11 @@ check digit, which detection asks for. The app asks for a contact phone's last f
 the optional TRAWL browser instead reads the anonymous web preview after
 character verification. No public sample is known, but every donated number with
 these prefixes was China Post's, by its own service and a universal provider, so
-detection selects China Post for them (`china-post-zs`, `china-post-zc`,
-`china-post-za`) without waiting for a recognition lookup. No La Poste number of
-that length uses these prefixes. The service
+detection selects China Post for `ZS` and `ZC` numbers (`china-post-zs`,
+`china-post-zc`) without waiting for a recognition lookup. AuExpress's own waybills
+are `ZA` and eleven digits too, and about one in eleven passes the check by chance,
+so `china-post-za` only suggests China Post beside AuExpress and recognition asks.
+No La Poste number of that length uses these prefixes. The service
 asks for the phone digits only about an item it holds, so that request makes the
 number known. Source selection is covered in
 [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md);

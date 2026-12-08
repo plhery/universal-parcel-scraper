@@ -29,9 +29,11 @@ parcels and freight between Australia and China. Its site is auexpress.com.
 
 ## Numbers
 
-No public number shows a shipment its tracker finds, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name. The adapter takes 5 to 40 letters,
-digits and hyphens.
+Its waybills read `ZA` or `ZZ` and eleven digits on the public samples, so detection suggests it for that layout at
+low confidence (`auexpress-z`). China Post's `ZA` numbers share the layout; China Post's rule asks for an S10 serial
+check that about one AuExpress waybill in eleven passes by chance, so it only suggests China Post beside AuExpress
+and recognition asks both: AuExpress through its tracking service. Other numbers reach it by an explicit carrier or a universal provider's carrier name. The
+adapter takes 5 to 40 letters, digits and hyphens.
 
 ## Links
 

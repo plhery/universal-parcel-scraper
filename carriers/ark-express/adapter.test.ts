@@ -95,6 +95,12 @@ describe('ARK Express tracker', () => {
     await expect(adapter(environment(fetcher)).track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
   });
 
+  it('recognizes an order the search shows rows for and not one it reports missing', async () => {
+    await expect(adapter(environment(tracker(html(waiting)).fetcher)).recognize!(NUMBER)).resolves.toMatchObject({ known: true });
+    const missed = tracker(html(missing.replaceAll('AS0000000000000', NUMBER))).fetcher;
+    await expect(adapter(environment(missed)).recognize!(NUMBER)).resolves.toEqual({ known: false });
+  });
+
   it('reads refusals, limits and other statuses as such', async () => {
     await expect(tracker(html('', 429)).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });
     await expect(tracker(html('', 403)).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });

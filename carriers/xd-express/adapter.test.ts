@@ -109,6 +109,16 @@ describe('XD Express tracker', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it('recognizes a waybill the page shows rows for and not one it has no rows for', async () => {
+    const known = tracker([() => html(FORM), () => html(delivered)]).fetcher;
+    await expect(adapter(environment(known)).recognize!(NUMBER)).resolves.toMatchObject({ known: true });
+    const unknown = tracker([() => html(FORM), () => html(missing.replaceAll('XD00000000AU', NUMBER))]).fetcher;
+    await expect(adapter(environment(unknown)).recognize!(NUMBER)).resolves.toEqual({ known: false });
+    const other = tracker([() => html(FORM)]).fetcher;
+    await expect(adapter(environment(other)).recognize!('XD91')).resolves.toEqual({ known: false });
+    expect(other).not.toHaveBeenCalled();
+  });
+
   it('reads refusals, limits, other statuses and a page without its form as such', async () => {
     await expect(tracker([() => html('', 429)]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });
     await expect(tracker([() => html(FORM), () => html('', 403)]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });

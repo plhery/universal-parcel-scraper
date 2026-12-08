@@ -23,13 +23,12 @@ texts and the hand-off to a courier in China are the system's, in [`flowlink.ts`
 
 ## Limitations
 
-- No parcel of this firm has been seen found, and its own wordings have not been seen: rows are staged by the
-  shared wording rules. The live check covers the route and its not-found answer.
+- Its own wordings are not mapped: rows are staged by the shared wording rules.
 - No delivery estimate, weight, service name, sender or recipient.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule.
+The numbers kuaidi.com's JDIEX page lists are eleven digits, a shape many carriers print, so no rule offers JDIEX.
 
 ## Links
 

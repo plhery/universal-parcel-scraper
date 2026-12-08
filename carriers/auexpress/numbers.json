@@ -3,6 +3,123 @@
   "gap": "No public number shows a shipment AuExpress's tracker finds.",
   "records": [
     {
+      "number": "ZA08254019390",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/auexpress.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed AuExpress query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "auexpress"
+        ]
+      },
+      "note": "A number kuaidi.com's AuExpress page lists. AuExpress's tracker answers it with a parcel flown from Australia and in transit in China."
+    },
+    {
+      "number": "ZZ02378007090",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/auexpress.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed AuExpress query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste",
+          "auexpress"
+        ]
+      },
+      "note": "A number kuaidi.com's AuExpress page lists. AuExpress's tracker answers it with a parcel flown from Australia and waiting at a pickup point in China."
+    },
+    {
+      "number": "ZA09350022285",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/auexpress.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed AuExpress query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "china-post",
+          "auexpress"
+        ]
+      },
+      "note": "A number kuaidi.com's AuExpress page lists. AuExpress's tracker answers it with a parcel flown from Australia and delivered in China. Its serial passes China Post's S10 check by chance; China Post's service has no information for it."
+    },
+    {
+      "number": "ZA02745014169",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/auexpress.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed AuExpress query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "auexpress"
+        ]
+      },
+      "note": "A number kuaidi.com's AuExpress page lists. AuExpress's tracker answers it with a parcel flown from Australia and waiting at a pickup point in China."
+    },
+    {
+      "number": "ZA01167056172",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/auexpress.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed AuExpress query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "auexpress"
+        ]
+      },
+      "note": "A number kuaidi.com's AuExpress page lists. AuExpress's tracker answers it with a parcel flown from Australia and delivered in China."
+    },
+    {
       "number": "ZH02774006529",
       "role": "shipment",
       "evidence": "public_shipment_report",
@@ -141,7 +258,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "la-poste"
+          "la-poste",
+          "auexpress"
         ]
       },
       "note": "TrackingMore's AuExpress page gives it as a tracking number example. AuExpress's tracker answers that no shipment order exists under it."
