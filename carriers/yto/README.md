@@ -57,7 +57,10 @@ those before its first, come only from a fallback.
 
 An echoed number with no scans, as YTO answers for a waybill not scanned yet, is no history
 (`NoHistoryError`): inconclusive, not a failure of the lookup. It has no `listed` reason: the feed
-echoes a number YTO never issued the same way. Archived histories, and a YTO Global
+echoes a number YTO never issued the same way. Recognition therefore knows a waybill only
+once YTO has scanned it, and that echo leaves the check unanswered rather than ruling YTO
+out. The G and D waybills that detection leaves to recognition, a letter and eleven digits
+that Colis Privé's numbers share, are asked this way. Archived histories, and a YTO Global
 shipment's legs before an overseas centre scans it, use separate website flows and are
 outside this adapter's scope.
 

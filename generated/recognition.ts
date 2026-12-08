@@ -592,6 +592,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "ycs-logistics": 718,
   "yitu": 54,
   "youbang-express": 39,
+  "yto": 539,
   "yunda": 541,
   "yurtici-kargo": 430,
   "ywd": 107,

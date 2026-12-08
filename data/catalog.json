@@ -4856,6 +4856,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "yto",
+      "recognitionRank": 539,
       "localClocks": true
     },
     "canaryUrl": "https://www.yto.net.cn/ytoExpress/waybill/search",
