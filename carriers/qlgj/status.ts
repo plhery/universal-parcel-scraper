@@ -5,9 +5,9 @@ import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
 
-// Its notes on the booked flight name the day by month and ordinal: "Estimated departure is November 22nd". The day
-// becomes an ellipsis.
-const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
+// Its notes on the booked flight name the day by month and ordinal: "Estimated departure is November 22nd", or on
+// another line "Expected flight on Nov. 26th". The day becomes an ellipsis.
+const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is |expected flight on )[a-z]+\.? \d{1,2}(?:st|nd|rd|th)$/;
 // The flight's landing names the airport: "Arrived at Sample Airport". The name becomes an ellipsis.
 const AIRPORT = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
 

@@ -175,6 +175,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "A French partner's pre-advice, copied before the Shenzhen sorting centre's first scan."
+    },
+    {
+      "wording": "Arrived At The Port Of Origin",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Another line's arrival at the airport in China, after the domestic clearance."
+    },
+    {
+      "wording": "Expected flight on …",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Names the booked flight's day, read as an ellipsis, before the departure from the port of origin. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "wording": "Departed from Port of Origin",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The flight's departure on that line."
+    },
+    {
+      "wording": "In transit to last mile operator",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "On the way to the delivering carrier after the flight's arrival."
+    },
+    {
+      "wording": "Delivery to last mile operator",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The hand-over to the delivering carrier, after the import clearance."
     }
   ]
 }

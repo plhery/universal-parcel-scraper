@@ -123,7 +123,7 @@ describe('Qilin International tracking adapter', () => {
     // The booked flight's day and the airport it lands at are read as an ellipsis. The booked flight is a forecast: it
     // keeps the stage of the scan before it.
     expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description: 'Arrived at Sample Town Airport' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
-    for (const description of ['Estimated departure is March 5th', 'Estimated arrival date is March 22nd']) {
+    for (const description of ['Estimated departure is March 5th', 'Estimated arrival date is March 22nd', 'Expected flight on Mar. 5th']) {
       expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     }
