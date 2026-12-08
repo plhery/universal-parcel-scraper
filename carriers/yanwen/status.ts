@@ -364,10 +364,15 @@ const SCHEDULED_NOTE = "iMile's delivery day booked, between its delivery centre
 const ESTIMATED_TIME = /^estimated time of (?:departure|arrival) ?(?:…|\d{1,2}\/\d{1,2} \d{1,2}:\d{2})$/;
 const ESTIMATED_NOTE = "A line's estimated departure or arrival, a forecast rather than a movement: it keeps the stage the parcel already had.";
 
+// A partner's record, in Chinese, of the minute the parcel's electronic pre-advice reached it, written between Yanwen's
+// own record of the order and its pickup: "于 2026-12-05 14:22:10 收到预录单电子信息。".
+const PRE_ADVICE = /^于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} 收到预录单电子信息。?$/;
+const PRE_ADVICE_NOTE = "A partner's record of the parcel's electronic pre-advice reaching it, before Yanwen's pickup: it moves nothing, so it keeps the stage the parcel already had.";
+
 /** Whether a scan is a notice: it keeps the stage of the scan before it and names no place. */
 export const yanwenNotice = (description: string): boolean => {
   const normalized = normalizeStatusWording(withoutPrefix(description));
-  return NOTICES.has(normalized) || SCHEDULED_DAY.test(normalized) || ESTIMATED_TIME.test(normalized);
+  return NOTICES.has(normalized) || SCHEDULED_DAY.test(normalized) || ESTIMATED_TIME.test(normalized) || PRE_ADVICE.test(normalized);
 };
 
 /** What the map says about one scan by its milestone icon, the only code it keeps, else its wording. */
@@ -380,7 +385,8 @@ export const statusMap: CarrierStatusMap = {
   ],
   gapNote: (_code, wording) => {
     const normalized = normalizeStatusWording(withoutPrefix(wording));
-    return SCHEDULED_DAY.test(normalized) ? SCHEDULED_NOTE : ESTIMATED_TIME.test(normalized) ? ESTIMATED_NOTE : undefined;
+    return SCHEDULED_DAY.test(normalized) ? SCHEDULED_NOTE : ESTIMATED_TIME.test(normalized) ? ESTIMATED_NOTE
+      : PRE_ADVICE.test(normalized) ? PRE_ADVICE_NOTE : undefined;
   },
 };
 

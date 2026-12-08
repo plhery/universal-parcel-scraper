@@ -383,6 +383,14 @@ describe('Yanwen result projection', () => {
     expect(history([['2026-03-07', '07:29:00 [GMT-08]', '', 'In Transit to Next Facility']]).events?.[0]?.time).toBe('2026-03-07T07:29:00-08:00');
   });
 
+  it("keeps a partner's record of the pre-advice reaching it, with its minute, on the stage before it", () => {
+    const notice = '于 2026-03-06 14:22:10 收到预录单电子信息。';
+    expect(yanwenStatus(notice)).toBeUndefined();
+    expect(statusMap.stage(null, normalizeStatusWording(notice))).toBeUndefined();
+    expect(statusMap.gapNote?.(null, normalizeStatusWording(notice))).toMatch(/moves nothing/);
+    expect(statusMap.gapNote?.(null, normalizeStatusWording('于 2026-03-06 14:22:10 收到邮件'))).toBeUndefined();
+  });
+
   it("keeps iMile's booked delivery day, with its day in angle brackets, on the stage before it", () => {
     const result = history([
       ['2026-03-07', '08:54:00 [GMT+01]', 'Example07', '【Example07】Dispatch task assigned to DA.'],
