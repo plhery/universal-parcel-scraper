@@ -16,7 +16,7 @@ import unknown from './fixtures/not-found.json' with { type: 'json' };
 const NUMBER = sample.status[0]!.code;
 const MISSED = missed.status[0]!.code;
 // Invented: the page's token and the cookies it sets, in the shapes the page uses.
-const TOKEN = 'synthetic_form_token_for_tests==';
+const TOKEN = 'synthetic/form+token_for-tests==';
 const PAGE = `<!DOCTYPE html><html><head><meta name="csrf-param" content="_csrf"><meta name="csrf-token" content="${TOKEN}"></head>`
   + `<body><form id="form-tracking"><input type="hidden" name="_csrf" value="${TOKEN}"></form></body></html>`;
 const COOKIES = ['PHPSESSID=synthetic0session; path=/; HttpOnly', '_csrf=synthetic0cookie; path=/; HttpOnly'];
