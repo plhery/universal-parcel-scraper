@@ -79470,7 +79470,6 @@
     "asked": [
       "dhl-express",
       "acs-courier",
-      "geniki-taxydromiki",
       "packeta"
     ]
   },
@@ -79499,7 +79498,6 @@
     "asked": [
       "dhl-express",
       "acs-courier",
-      "geniki-taxydromiki",
       "packeta"
     ]
   },
@@ -89523,8 +89521,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-uk",
-      "dpd-pt"
+      "brt"
     ]
   },
   {
