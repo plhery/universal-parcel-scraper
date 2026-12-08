@@ -2802,6 +2802,7 @@ import { adapter as vestovoy } from '../carriers/vestovoy/adapter.js';
 import { adapter as viaCargo } from '../carriers/via-cargo/adapter.js';
 import { adapter as viadireta } from '../carriers/viadireta/adapter.js';
 import { adapter as viapost } from '../carriers/viapost/adapter.js';
+import { adapter as vietAnExpress } from '../carriers/viet-an-express/adapter.js';
 import { adapter as viettelPost } from '../carriers/viettel-post/adapter.js';
 import { adapter as vikargo } from '../carriers/vikargo/adapter.js';
 import { adapter as vilaolimpica } from '../carriers/vilaolimpica/adapter.js';
@@ -6006,6 +6007,7 @@ export const REGISTRY: RegistryDefinition = {
     "via-cargo": viaCargo,
     "viadireta": viadireta,
     "viapost": viapost,
+    "viet-an-express": vietAnExpress,
     "viettel-post": viettelPost,
     "vikargo": vikargo,
     "vilaolimpica": vilaolimpica,
@@ -9875,7 +9877,7 @@ export const REGISTRY: RegistryDefinition = {
     "viaxpress": "universal",
     "vichare": "universal",
     "victorian-freight-specialists": "universal",
-    "viet-an-express": "universal",
+    "viet-an-express": "viet-an-express",
     "viettel-post": "viettel-post",
     "vikargo": "vikargo",
     "vilaolimpica": "vilaolimpica",

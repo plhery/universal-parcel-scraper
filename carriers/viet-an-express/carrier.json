@@ -18,19 +18,53 @@
   "timezone": "Asia/Ho_Chi_Minh",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "viet-an-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://vietanexpress.com/tracking-2?tracking_num={trackingNumber}",
     "searchUrl": "https://vietanexpress.com/tracking-2",
     "helpUrl": "https://vietanexpress.com/ho-tro-khach-hang",
     "canaryUrl": "https://vietanexpress.com/tracking-2",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "origin",
+      "destination",
+      "destination_country",
+      "ship_date",
+      "eta"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "ship_date",
+      "eta"
+    ],
+    "unavailable": [
+      "delivered_at",
+      "service_name",
+      "provider_code",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

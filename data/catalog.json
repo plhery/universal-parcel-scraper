@@ -116287,7 +116287,8 @@
     "timezone": "Asia/Ho_Chi_Minh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "viet-an-express",
+      "localClocks": true
     },
     "canaryUrl": "https://vietanexpress.com/tracking-2",
     "trackingUrlTemplate": "https://vietanexpress.com/tracking-2?tracking_num={trackingNumber}",

@@ -1,4 +1,35 @@
 {
   "carrier": "viet-an-express",
-  "entries": []
+  "entries": [
+    {"wording": "Label Created", "stage": "registered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Package received", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "Shipment picked up", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "Shipment Checked Into Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At Viet An's warehouse in Vietnam."},
+    {"wording": "Processed at Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Processed in Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Origin customs processing", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Export clearance in Vietnam."},
+    {"wording": "Custom Update", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "A customs update in Vietnam, before departure."},
+    {"wording": "Customs clearance progress", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Viet An writes it for export clearance in Vietnam and import clearance at the destination."},
+    {"wording": "Departed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Arrived Airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At a transit airport."},
+    {"wording": "Waiting for next schedule flight", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Arrived Destination Airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Manifest Update", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Manifest submited", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The manifest filed in the destination country."},
+    {"wording": "Customs update", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance at the destination."},
+    {"wording": "Customs status updated", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance at the destination; it can follow the courier's delivery."},
+    {"wording": "Information submitted to local courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Viet An handed the parcel's details to the destination courier."},
+    {"wording": "Booking arranged", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The destination courier's booking, written before Viet An takes the parcel in."},
+    {"wording": "Documentation prepared", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The destination courier's paperwork, written with its booking."},
+    {"wording": "Arrived at hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A destination courier's row."},
+    {"wording": "In transit to destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A destination courier's row."},
+    {"wording": "Sorted to chute", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A destination courier's row."},
+    {"wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A destination courier's row."},
+    {"wording": "Received into depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A destination courier's row."},
+    {"wording": "On for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "A destination courier's row, beside its \"Out for delivery\"."},
+    {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "A destination courier's row."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A destination courier's row."},
+    {"wording": "Freight delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A destination courier's row, beside its \"Delivered\"."}
+  ]
 }
