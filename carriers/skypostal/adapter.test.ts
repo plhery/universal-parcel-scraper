@@ -150,6 +150,16 @@ describe('SkyPostal sealed lookup', () => {
     expect(readSkypostal(late('ICA', 'INCORRECT / INCOMPLETE ADDRESS'), DELIVERED).result).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
+  it('reads a parcel nobody collected from the pickup point as a problem, not a missed delivery', () => {
+    const { result } = readSkypostal(changed('in-transit', (rows) => {
+      rows.unshift({ ...structuredClone(rows[0]!), track_cdg: 'UCL', track_description: 'CUSTOMER FAILED TO PICK UP PACKAGE', entry_date_str: '2026-06-16 11:00:00' },
+        { ...structuredClone(rows[0]!), track_cdg: 'PIK', track_description: 'AVAILABLE FOR PICKUP', entry_date_str: '2026-06-05 10:00:00' });
+    }), IN_TRANSIT);
+    expect(result.events!.slice(0, 2).map((event) => [event.provider_code, event.stage, event.stage_source]))
+      .toEqual([['UCL', 'exception', 'carrier_map'], ['PIK', 'ready_for_pickup', 'carrier_map']]);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'CUSTOMER FAILED TO PICK UP PACKAGE' });
+  });
+
   it('keeps an unknown code to the wording rules, billing without a stage and a repeated scan once', () => {
     const { result } = readSkypostal(changed('in-transit', (rows) => {
       rows.unshift({ ...structuredClone(rows[0]!), track_cdg: 'ZZZ', track_description: 'AVAILABLE FOR PICKUP', entry_date_str: '2026-06-05 10:00:00' },

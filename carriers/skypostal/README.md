@@ -35,8 +35,10 @@ on its tracker. Tracked through the lookup its tracking page makes.
   problem or return stands over the delivery.
 - The description is SkyPostal's English wording and the code stages it. `DTP`, the airline's
   handover to the ground operator at the destination airport, and `PRH`, a partner's transfer
-  hub, read as a delivery and an acceptance by wording, so their codes decide. Billing steps, the
-  fuel surcharge and `OTH`, seen as a hold's release, have no stage.
+  hub, read as a delivery and an acceptance by wording, so their codes decide. So does `UCL`, the
+  pickup point's hold ending with nobody collecting the parcel: a problem, not the missed delivery
+  its wording reads as, since no attempt follows. Billing steps, the fuel surcharge and `OTH`,
+  seen as a hold's release, have no stage.
 - The location is the partner's town when the scan gives one, otherwise SkyPostal's station code,
   such as `MIA`, in capitals as the reply writes places: a town a partner wrote in lower case, an
   airport code for one, is put in capitals.
