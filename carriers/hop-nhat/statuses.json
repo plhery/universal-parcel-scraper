@@ -1,4 +1,9 @@
 {
   "carrier": "hop-nhat",
-  "entries": []
+  "entries": [
+    {"wording": "Nhận vào …", "stage": "accepted", "language": "vi", "confirmedBy": "live", "note": "Received into an HNC office abroad, such as HNC AU - Sydney or HNC US - Texas: the first update."},
+    {"wording": "Đã chuyển ra khỏi … tới …", "stage": "in_transit", "language": "vi", "confirmedBy": "live", "note": "Moved out of one office to the next; the last before delivery names the post office that delivers it."},
+    {"wording": "… đã nhận được", "stage": "in_transit", "language": "vi", "confirmedBy": "live", "note": "Received by an office in Vietnam, such as HNC's e-commerce team in Ho Chi Minh City."},
+    {"wording": "Đã chuyển tới ông(bà) … vào lúc …", "stage": "delivered", "language": "vi", "confirmedBy": "live", "note": "Handed to the named recipient at the time it states."}
+  ]
 }

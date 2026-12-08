@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <base href="/">
+    <link rel="shortcut icon" type="image/x-icon" href="_content/Fastlink.AppBase.Web.Share/favicon.ico" />
+    <link href="_content/BootstrapBlazor.FontAwesome/css/font-awesome.min.css?v=10.4.2" rel="stylesheet" />
+    <link href="_content/BootstrapBlazor/css/bootstrap.blazor.bundle.min.css?v=10.4.2" rel="stylesheet" />
+
+    <link href="Fastlink.Portal.Web.styles.css?v=Tn-NcMA22vPmN-teGLMiFY8r6kkBzKwgiw_FIUprbjw" rel="stylesheet" />
+
+    <link href="_content/Fastlink.AppBase.Web.Share/css/app_base_share.css" rel="stylesheet" />
+    <link href="_content/Fastlink.AppBase.Web.Server/css/app_base_server.css" rel="stylesheet" />
+    <link href="css/site.css?v=7s358YmutoVHbFl_IkBEWQ6Mvq3FL9KjI6TQzi8vSV0" rel="stylesheet" />
+    <title>HNC - Track And Trace</title><meta name="robots" content="noindex,nofollow" b-7a5nd8gp2h></head>
+<body>
+
+<div class="loading-panel-container">
+
+<div class="outside" b-7a5nd8gp2h><!--Blazor:{"type":"server","prerenderId":"00000000000000000000000000000000","key":{"locationHash":"B732D09858FF2C3EC77A7A28CEE054AF7A519453C08E6BD2A964E7BA6A5326E7:7","formattedComponentKey":""},"sequence":0,"descriptor":""}--><style b-d6l8g9lc2a>
+    .modal-change-password .modal-content .modal-header {
+        padding: .5rem 1rem;
+        background-color: var(--bs-modal-bg);
+    }
+
+    .position-relative .form-control.is-invalid,
+    .position-relative .form-control.is-valid {
+        background-image: none
+    }
+
+    /*Ẩn icon eye mặc định của browser: Edge/Chrome*/
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-webkit-password-toggle-button {
+        display: none;
+    }
+</style>
+
+<div id="header-wrap" b-d6l8g9lc2a><div class="container d-flex align-items-center header justify-content-between" b-d6l8g9lc2a><div class="d-flex align-items-center gap-4" b-d6l8g9lc2a><button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" style="font-size: 18px;" b-d6l8g9lc2a><i class="fas fa-bars text-default" style="font-size: 20px;" b-d6l8g9lc2a></i></button>
+            <a href="/" b-d6l8g9lc2a><img src="./images/logo-header-vn.png" alt="Logo" class="header-logo" b-d6l8g9lc2a></a></div>
+        <div class="d-flex align-items-center" b-d6l8g9lc2a><div class="header-menu" b-d6l8g9lc2a><div class="d-flex justify-content-end gap-5 me-5" b-d6l8g9lc2a><div class="menu-item" b-d6l8g9lc2a><a class href="#" b-d6l8g9lc2a>Trang ch&#x1EE7;</a></div>
+                        <div class="menu-item dropdown" b-d6l8g9lc2a><a class b-d6l8g9lc2a>D&#x1ECB;ch v&#x1EE5;</a>
+                            <div class="dropdown-content rounded-1" b-d6l8g9lc2a><div class="d-flex" b-d6l8g9lc2a><div class="d-flex flex-column px-5" b-d6l8g9lc2a><span class="text-default border-2 border-bottom border-default mb-2" style="font-weight: 600;" b-d6l8g9lc2a><a class="header-nav-express" href="/dich-vu/hnc-express" b-d6l8g9lc2a>HNC Express</a></span>
+                                        <a class="mb-2" href="/dich-vu/hnc-ocs-japan-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n OCS Japan</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-ocs-china-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n OCS China</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-ocs-taiwan-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n OCS Taiwan</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-ocs-hong-kong-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n OCS Hong Kong</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-aramex-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n Aramex</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-delivery-express" b-d6l8g9lc2a>D&#x1ECB;ch v&#x1EE5;: DHL, FedEx, UPS</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-shipping-express" b-d6l8g9lc2a>H&#xE0;ng xu&#x1EA5;t Ecommerce</a></div>
+                                    <div class="d-flex flex-column border-2 border-start border-end px-5" b-d6l8g9lc2a><span class="text-default border-2 border-bottom border-default mb-2" style="font-weight: 600;" b-d6l8g9lc2a><a class="header-nav-logistics" href="/dich-vu/hnc-global-logistics" b-d6l8g9lc2a>HNC Logistic</a></span>
+                                        <a class="mb-2" href="/dich-vu/hnc-logistics-forwarding" b-d6l8g9lc2a>V&#x1EAD;n chuy&#x1EC3;n &#x111;&#x1B0;&#x1EDD;ng bi&#x1EC3;n</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-logistics-aircargo" b-d6l8g9lc2a>V&#x1EAD;n chuy&#x1EC3;n h&#xE0;ng kh&#xF4;ng</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-logistics-domestic-delivery" b-d6l8g9lc2a>V&#x1EAD;n chuy&#x1EC3;n n&#x1ED9;i &#x111;&#x1ECB;a</a>
+                                        <a class="mb-2" href="/dich-vu/hnc-logistic-customs-declaration-service" b-d6l8g9lc2a>D&#x1ECB;ch v&#x1EE5; khai b&#xE1;o h&#x1EA3;i quan</a></div>
+                                    <div class="d-flex flex-column px-5" b-d6l8g9lc2a><span class="text-default border-2 border-bottom border-default mb-2" style="font-weight: 600;" b-d6l8g9lc2a>HNC Ecommerce</span>
+                                        <a class="mb-2" href="/dich-vu/hnc-shipping-to-vietnam" b-d6l8g9lc2a>V&#x1EAD;n chuy&#x1EC3;n h&#xE0;ng qu&#x1ED1;c t&#x1EBF; v&#x1EC1; Vi&#x1EC7;t Nam</a></div></div></div></div>
+                        <div class="menu-item dropdown" b-d6l8g9lc2a><a class b-d6l8g9lc2a>Tin t&#x1EE9;c</a>
+                            <div class="dropdown-content rounded-1" b-d6l8g9lc2a><div class="d-flex flex-column" b-d6l8g9lc2a><div class="dropdown-submenu" b-d6l8g9lc2a><a href="gioi-thieu-cong-ty-co-phan-hop-nhat-quoc-te" b-d6l8g9lc2a>V&#x1EC1; ch&#xFA;ng t&#xF4;i</a>
+                                        <div class="submenu d-flex flex-column ps-3 mt-1" b-d6l8g9lc2a><a class="mb-2" href="lich-su-hinh-thanh-va-phat-trien" b-d6l8g9lc2a>L&#x1ECB;ch s&#x1EED; h&#xEC;nh th&#xE0;nh v&#xE0; ph&#xE1;t tri&#x1EC3;n</a>
+                                            <a class="mb-2" href="triet-ly-cong-ty" b-d6l8g9lc2a>Tri&#x1EBF;t l&#xFD; c&#xF4;ng ty</a></div></div><a class="mb-2" href="/articles/ban-tin-hop-nhat" b-d6l8g9lc2a>B&#x1EA3;n tin H&#x1EE3;p Nh&#x1EA5;t</a><a class="mb-2" href="/articles/hero-of-month" b-d6l8g9lc2a>Hero of month</a></div></div></div>
+
+                        <div class="menu-item dropdown" b-d6l8g9lc2a><a class b-d6l8g9lc2a>H&#x1ED7; tr&#x1EE3; kh&#xE1;ch h&#xE0;ng</a>
+                            <div class="dropdown-content rounded-1" b-d6l8g9lc2a><div class="d-flex flex-column" b-d6l8g9lc2a><a class="mb-2" href="huong-dan-dong-goi" b-d6l8g9lc2a>H&#x1B0;&#x1EDB;ng d&#x1EAB;n &#x111;&#xF3;ng g&#xF3;i</a>
+                                    <a class="mb-2" href="chinh-sach-pick-up-hang-hoa" b-d6l8g9lc2a>Ch&#xED;nh s&#xE1;ch Pickup h&#xE0;ng h&#xF3;a</a>
+                                    <a class="mb-2" b-d6l8g9lc2a>Khi&#x1EBF;u n&#x1EA1;i</a>
+                                    <a class="mb-2" b-d6l8g9lc2a>&#x110;&#x1EC1;n b&#xF9;</a>
+                                    <a class="mb-2" href="/contact" b-d6l8g9lc2a>Li&#xEA;n h&#x1EC7;</a>
+                                    <a class="mb-2" href="/faq" b-d6l8g9lc2a>C&#xE2;u h&#x1ECF;i th&#x1B0;&#x1EDD;ng g&#x1EB7;p</a></div></div></div>
+                        <div class="menu-item dropdown" b-d6l8g9lc2a><a class href="/recruitment" b-d6l8g9lc2a>Tuy&#x1EC3;n d&#x1EE5;ng</a></div></div></div>
+
+            <div class="header-user" b-d6l8g9lc2a><div class="header-search d-flex position-relative" id="searchWrapper" b-d6l8g9lc2a><div class="search-btn" style="cursor: pointer;" b-d6l8g9lc2a><i class="fa-solid fa-magnifying-glass mb-1" b-d6l8g9lc2a></i></div></div><button style="background:none; border:none; padding:0;" b-d6l8g9lc2a><img src="images/user.png" alt="User" style="width:22px" b-d6l8g9lc2a></button><div class="language-selector" style="position: relative; display: inline-block;" b-d6l8g9lc2a><div class="dropdown menu-item" b-d6l8g9lc2a><a style="cursor: pointer;" b-d6l8g9lc2a><img src="https://portal-api.hopnhat.com/Files/fda5f89d-87f6-4b5d-9ef0-399196f1738a.svg" alt="Language" style="width:34px; height:23px;object-fit:cover; border: solid 0.5px #D5D5D5;" b-d6l8g9lc2a /></a>
+                        <div class="dropdown-content position-right rounded-1" b-d6l8g9lc2a><li style="cursor: pointer; padding: 5px; display: flex; align-items: center; gap: 6px; margin-bottom: 8px;" b-d6l8g9lc2a><img src="https://portal-api.hopnhat.com/Files/fda5f89d-87f6-4b5d-9ef0-399196f1738a.svg" alt="Ti&#x1EBF;ng Vi&#x1EC7;t" style="width: 27px; height:18px; object-fit:cover; border: solid 0.5px #D5D5D5;" b-d6l8g9lc2a />
+                                    <span class="ms-1" b-d6l8g9lc2a>Ti&#x1EBF;ng Vi&#x1EC7;t</span></li><li style="cursor: pointer; padding: 5px; display: flex; align-items: center; gap: 6px; margin-bottom: 8px;" b-d6l8g9lc2a><img src="https://portal-api.hopnhat.com/Files/82dc695d-f098-47b8-901c-f0d5063247d7.png" alt="English" style="width: 27px; height:18px; object-fit:cover; border: solid 0.5px #D5D5D5;" b-d6l8g9lc2a />
+                                    <span class="ms-1" b-d6l8g9lc2a>English</span></li></div></div></div></div></div></div></div>
+
+<div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel" b-d6l8g9lc2a><div class="offcanvas-header" b-d6l8g9lc2a><a href="/" b-d6l8g9lc2a><img src="./images/logo-header-vn.png" alt="Logo" style="height: 40px;" b-d6l8g9lc2a></a>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" b-d6l8g9lc2a></button></div>
+    <div class="offcanvas-body" b-d6l8g9lc2a><nav class="mobile-nav" b-d6l8g9lc2a><div class="mobile-menu-item" b-d6l8g9lc2a><a href="#" class="menu-link" b-d6l8g9lc2a><i class="fa-solid fa-house" b-d6l8g9lc2a></i>
+                    Trang ch&#x1EE7;</a></div>
+
+            <div class="mobile-menu-item has-submenu" b-d6l8g9lc2a><div class="menu-link" data-bs-toggle="collapse" href="#dvCollapse" role="button" aria-expanded="false" b-d6l8g9lc2a><span b-d6l8g9lc2a><i class="fa-solid fa-truck-fast" b-d6l8g9lc2a></i>
+                        D&#x1ECB;ch v&#x1EE5;</span>
+                    <i class="fa-solid fa-chevron-down menu-arrow" b-d6l8g9lc2a></i></div>
+                <div class="collapse submenu-collapse" id="dvCollapse" b-d6l8g9lc2a><div class="submenu-section" b-d6l8g9lc2a><div class="submenu-title" b-d6l8g9lc2a><a href="/dich-vu/hnc-express" b-d6l8g9lc2a>HNC Express</a></div>
+                        <ul b-d6l8g9lc2a><li b-d6l8g9lc2a><a href="/dich-vu/hnc-ocs-japan-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n OCS Japan</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-ocs-china-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n OCS China</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-ocs-taiwan-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n OCS Taiwan</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-ocs-hong-kong-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n OCS Hong Kong</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-aramex-express" b-d6l8g9lc2a>Chuy&#xEA;n tuy&#x1EBF;n Aramex</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-delivery-express" b-d6l8g9lc2a>D&#x1ECB;ch v&#x1EE5;: DHL, FedEx, UPS</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-shipping-express" b-d6l8g9lc2a>H&#xE0;ng xu&#x1EA5;t Ecommerce</a></li></ul></div>
+                    <div class="submenu-section" b-d6l8g9lc2a><div class="submenu-title" b-d6l8g9lc2a><a href="/dich-vu/hnc-global-logistics" b-d6l8g9lc2a>HNC Logistic</a></div>
+                        <ul b-d6l8g9lc2a><li b-d6l8g9lc2a><a href="/dich-vu/hnc-logistics-forwarding" b-d6l8g9lc2a>V&#x1EAD;n chuy&#x1EC3;n &#x111;&#x1B0;&#x1EDD;ng bi&#x1EC3;n</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-logistics-aircargo" b-d6l8g9lc2a>V&#x1EAD;n chuy&#x1EC3;n h&#xE0;ng kh&#xF4;ng</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-logistics-domestic-delivery" b-d6l8g9lc2a>V&#x1EAD;n chuy&#x1EC3;n n&#x1ED9;i &#x111;&#x1ECB;a</a></li>
+                            <li b-d6l8g9lc2a><a href="/dich-vu/hnc-logistic-customs-declaration-service" b-d6l8g9lc2a>D&#x1ECB;ch v&#x1EE5; khai b&#xE1;o h&#x1EA3;i quan</a></li></ul></div>
+                    <div class="submenu-section" b-d6l8g9lc2a><div class="submenu-title" b-d6l8g9lc2a>HNC Ecommerce</div>
+                        <ul b-d6l8g9lc2a><li b-d6l8g9lc2a><a href="/dich-vu/hnc-shipping-to-vietnam" b-d6l8g9lc2a>V&#x1EAD;n chuy&#x1EC3;n h&#xE0;ng qu&#x1ED1;c t&#x1EBF; v&#x1EC1; Vi&#x1EC7;t Nam</a></li></ul></div></div></div>
+
+            <div class="mobile-menu-item has-submenu" b-d6l8g9lc2a><div class="menu-link" data-bs-toggle="collapse" href="#ttCollapse" role="button" aria-expanded="false" b-d6l8g9lc2a><span b-d6l8g9lc2a><i class="fa-solid fa-newspaper" b-d6l8g9lc2a></i>
+                        Tin t&#x1EE9;c</span>
+                    <i class="fa-solid fa-chevron-down menu-arrow" b-d6l8g9lc2a></i></div>
+                <div class="collapse submenu-collapse" id="ttCollapse" b-d6l8g9lc2a><ul b-d6l8g9lc2a><li b-d6l8g9lc2a><a href="gioi-thieu-cong-ty-co-phan-hop-nhat-quoc-te" b-d6l8g9lc2a>V&#x1EC1; ch&#xFA;ng t&#xF4;i</a></li>
+                        <li b-d6l8g9lc2a><a href="lich-su-hinh-thanh-va-phat-trien" b-d6l8g9lc2a>L&#x1ECB;ch s&#x1EED; h&#xEC;nh th&#xE0;nh v&#xE0; ph&#xE1;t tri&#x1EC3;n</a></li>
+                        <li b-d6l8g9lc2a><a href="triet-ly-cong-ty" b-d6l8g9lc2a>Tri&#x1EBF;t l&#xFD; c&#xF4;ng ty</a></li>
+                        <li b-d6l8g9lc2a><a href="dinh-huong-phat-trien-cua-hnc" b-d6l8g9lc2a>&#x110;&#x1ECB;nh h&#x1B0;&#x1EDB;ng ph&#xE1;t tri&#x1EC3;n</a></li><li b-d6l8g9lc2a><a href="/articles/ban-tin-hop-nhat" b-d6l8g9lc2a>B&#x1EA3;n tin H&#x1EE3;p Nh&#x1EA5;t</a></li><li b-d6l8g9lc2a><a href="/articles/hero-of-month" b-d6l8g9lc2a>Hero of month</a></li></ul></div></div>
+
+            <div class="mobile-menu-item has-submenu" b-d6l8g9lc2a><div class="menu-link" data-bs-toggle="collapse" href="#htkhCollapse" role="button" aria-expanded="false" b-d6l8g9lc2a><span b-d6l8g9lc2a><i class="fa-solid fa-headset" b-d6l8g9lc2a></i>
+                        H&#x1ED7; tr&#x1EE3; kh&#xE1;ch h&#xE0;ng</span>
+                    <i class="fa-solid fa-chevron-down menu-arrow" b-d6l8g9lc2a></i></div>
+                <div class="collapse submenu-collapse" id="htkhCollapse" b-d6l8g9lc2a><ul b-d6l8g9lc2a><li b-d6l8g9lc2a><a href="huong-dan-dong-goi" b-d6l8g9lc2a>H&#x1B0;&#x1EDB;ng d&#x1EAB;n &#x111;&#xF3;ng g&#xF3;i</a></li>
+                        <li b-d6l8g9lc2a><a href="chinh-sach-pick-up-hang-hoa" b-d6l8g9lc2a>Ch&#xED;nh s&#xE1;ch Pickup h&#xE0;ng h&#xF3;a</a></li>
+                        <li b-d6l8g9lc2a><a b-d6l8g9lc2a>Khi&#x1EBF;u n&#x1EA1;i</a></li>
+                        <li b-d6l8g9lc2a><a b-d6l8g9lc2a>&#x110;&#x1EC1;n b&#xF9;</a></li>
+                        <li b-d6l8g9lc2a><a href="/contact" b-d6l8g9lc2a>Li&#xEA;n h&#x1EC7;</a></li>
+                        <li b-d6l8g9lc2a><a href="/faq" b-d6l8g9lc2a>C&#xE2;u h&#x1ECF;i th&#x1B0;&#x1EDD;ng g&#x1EB7;p</a></li></ul></div></div>
+
+            <div class="mobile-menu-item" b-d6l8g9lc2a><a href="/recruitment" class="menu-link" b-d6l8g9lc2a><i class="fa-solid fa-user-tie" b-d6l8g9lc2a></i>
+                    Tuy&#x1EC3;n d&#x1EE5;ng</a></div></nav></div></div>
+
+<script b-d6l8g9lc2a>
+    (function () {
+        function init() {
+            var headerWrap = document.getElementById('header-wrap');
+            if (!headerWrap) return;
+            var rect = headerWrap.getBoundingClientRect();
+            var headerOffset = rect.top + window.scrollY + headerWrap.offsetHeight;
+
+            window.addEventListener('scroll', function () {
+                if (window.scrollY >= headerOffset) {
+                    headerWrap.classList.add('fixed-header');
+                } else {
+                    headerWrap.classList.remove('fixed-header');
+                }
+            });
+
+            // Đóng menu ở màn hình mobile khi điều hướng sang trang khác
+            var sidebar = document.getElementById('sidebar');
+            if (sidebar) {
+                sidebar.querySelectorAll('a[href]:not([href="#"])').forEach(function (a) {
+                    a.addEventListener('click', function () {
+                        if (window.bootstrap && bootstrap.Offcanvas) {
+                            var inst = bootstrap.Offcanvas.getInstance(sidebar);
+                            if (inst) inst.hide();
+                        }
+                    });
+                });
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    })();
+
+    window.setupClickOutside = function (dotnetHelper, elementId) {
+        if (!window._clickOutsideHandlers) window._clickOutsideHandlers = {};
+        if (window._clickOutsideHandlers[elementId]) {
+            document.removeEventListener('click', window._clickOutsideHandlers[elementId]);
+        }
+        const handler = function (event) {
+            const wrapper = document.getElementById(elementId);
+            if (wrapper && !wrapper.contains(event.target)) {
+                dotnetHelper.invokeMethodAsync('HandleClickOutsideById', elementId);
+            }
+        };
+        window._clickOutsideHandlers[elementId] = handler;
+        document.addEventListener('click', handler);
+    };
+
+    window.teardownClickOutside = function (elementId) {
+        if (window._clickOutsideHandlers && window._clickOutsideHandlers[elementId]) {
+            document.removeEventListener('click', window._clickOutsideHandlers[elementId]);
+            delete window._clickOutsideHandlers[elementId];
+        }
+    };
+
+    function togglePassword(inputId, btn) {
+        const input = document.querySelector(`[id$="${inputId}"]`);
+        if (!input) return;
+
+        // Đổi type
+        input.type = input.type === 'password' ? 'text' : 'password';
+
+        // Đổi icon
+        const icon = btn.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+        }
+    }
+</script><!--Blazor:{"prerenderId":"00000000000000000000000000000000"}-->
+	<!--Blazor:{"type":"server","prerenderId":"00000000000000000000000000000000","key":{"locationHash":"393D5C32595BE8159C4D406A78F6432E3AE71FB9D62CE26D3371064F0FF93502:9","formattedComponentKey":""},"sequence":1,"descriptor":""}-->
+
+        
+        
+        
+        <div id="bb_5149866" class="message" style="top: 1rem;" role="alert"></div>
+        <div class="toast-container top-0 end-0"></div>
+
+        
+        <template id="bb_66852547"><div class="bb-mask" data-bb-mask="bb_66852547"><div class="bb-mask-backdrop"></div></div></template>
+        
+        <div class="modal fade" tabindex="-1" role="dialog" id="bb_6507354" data-bs-backdrop="static" data-bs-keyboard="false"></div><div class="modal fade swal" tabindex="-1" role="dialog" id="bb_3183016" data-bs-backdrop="static" data-bs-keyboard="false"></div><!--Blazor:{"prerenderId":"00000000000000000000000000000000"}-->
+	<!--Blazor:{"type":"server","prerenderId":"00000000000000000000000000000000","key":{"locationHash":"DE52ED06FC4E041CF4D271D3A654710A67FE76B4BA503EEAD239A5533244AF38:0","formattedComponentKey":""},"sequence":2,"descriptor":""}-->
+<div class="w-100 py-4" style="background-color:var(--theme-background)" b-uavhphxjfp><div class="container track-and-trace-detail" b-uavhphxjfp><div class="container" b-1da9k0dmky><div class="row" b-1da9k0dmky><div class="col text-center" b-1da9k0dmky><h3 class="text-default fw-bold fs-5" b-1da9k0dmky>Theo d&#xF5;i &#x111;&#x1A1;n h&#xE0;ng c&#x1EE7;a b&#x1EA1;n</h3></div></div>
+
+	<div class="row justify-content-center fs-6" b-1da9k0dmky><div class="col col-md-8 col-lg-5" b-1da9k0dmky><form action="/track-and-trace" method="get" class="input-group p-1 bg-default rounded-1" b-1da9k0dmky><input type="text" name="website" autocomplete="off" tabindex="-1" value style="position:absolute;left:-9999px;width:1px;height:1px;" b-1da9k0dmky>
+
+				<input type="hidden" name="sessionToken" value="00000000000000000000000000000000" b-1da9k0dmky />
+
+				<input type="text" name="hawbNos" class="form-control p-2 rounded-1" placeholder="V&#xED; d&#x1EE5;: S&#x1ED1; v&#x1EAD;n &#x111;&#x1A1;n l&#xE0; 893020080682251" aria-label="M&#xE3; &#x111;&#x1A1;n h&#xE0;ng" value="1Z6R189Y0365017507" b-1da9k0dmky />
+
+				<button class="btn bg-default text-white px-3" type="submit" b-1da9k0dmky>Theo d&#xF5;i</button></form></div>
+		<div class="mt-2 text-center text-default" style="font-size: 14px;" b-1da9k0dmky>Vui l&#xF2;ng nh&#x1EAD;p t&#x1ED1;i &#x111;a 10 m&#xE3; v&#x1EAD;n &#x111;&#x1A1;n cho m&#x1ED7;i l&#x1EA7;n tra c&#x1EE9;u</div></div></div><div class="container mt-1 bg-white rounded-1 ship-information" style="font-size: 1rem" b-uavhphxjfp><div class="row" b-uavhphxjfp><div class="ms-3 mt-3 text-default border-4 border-start border-default" style="font-size: 1.125rem; font-weight: 700;" b-uavhphxjfp>TH&#xD4;NG TIN V&#x1EAC;N &#x110;&#x1A0;N</div></div>
+                <div class="row mt-3 justify-content-center information ms-lg-0 ms-2" style="font-size: 1rem;" b-uavhphxjfp><div class="col-12 col-lg-5 information-left" b-uavhphxjfp><div class="row mb-2" b-uavhphxjfp><div class="col-5" b-uavhphxjfp>M&#xE3; v&#x1EAD;n &#x111;&#x1A1;n:</div>
+                            <div class="col-7" b-uavhphxjfp>1Z6R189Y0365017507</div></div><div class="row mb-2" b-uavhphxjfp><div class="col-5" b-uavhphxjfp>M&#xE3; bill HNC:</div>
+                                <div class="col-7" b-uavhphxjfp>893041010202106</div></div><div class="row mb-2" b-uavhphxjfp><div class="col-5" b-uavhphxjfp>Ng&#x1B0;&#x1EDD;i g&#x1EED;i:</div>
+                            <div class="col-7" b-uavhphxjfp>***</div></div>
+                        <div class="row mb-2" b-uavhphxjfp><div class="col-5" b-uavhphxjfp>Ng&#x1B0;&#x1EDD;i nh&#x1EAD;n:</div>
+                            <div class="col-7" b-uavhphxjfp>***</div></div></div>
+                    <div class="col-12 col-lg-5 information-right" b-uavhphxjfp><div class="row mb-2" b-uavhphxjfp><div class="col-lg-6 col-4" b-uavhphxjfp>Ng&#xE0;y nh&#x1EAD;n:</div>
+                            <div class="col-lg-6 col-8 text-lg-end text-start" b-uavhphxjfp>15/10/2019</div></div><div class="row mb-2" b-uavhphxjfp><div class="col-lg-6 col-4" b-uavhphxjfp>Ng&#xE0;y giao h&#xE0;ng:
+                                    
+                                </div>
+                                <div class="col-lg-6 col-8 text-lg-end text-start" b-uavhphxjfp>04/11/2019</div></div><div class="row mb-2" b-uavhphxjfp><div class="col-lg-6 col-4" b-uavhphxjfp>Tr&#x1EA1;ng th&#xE1;i:</div>
+                            <div class="col-lg-6 col-8 text-lg-end text-start" b-uavhphxjfp>&#x110;&#xE3; giao h&#xE0;ng</div></div></div></div><div class="row mt-3 ship-progress d-flex justify-content-center" b-uavhphxjfp><div class="row d-flex justify-content-center step-infos" b-uavhphxjfp><div class="col-2 p-0 step-info" b-uavhphxjfp><img src="/images/TrackAndTraceIcon/order_created.png" style="width: 25px; height: 25px;" b-uavhphxjfp />
+                                <span b-uavhphxjfp>T&#x1EA1;o &#x111;&#x1A1;n th&#xE0;nh c&#xF4;ng</span></div><div class="col-2 p-0 step-info" b-uavhphxjfp><img src="/images/TrackAndTraceIcon/processing.png" style="width: 30px; height: 30px;" b-uavhphxjfp />
+                                <span b-uavhphxjfp>X&#x1EED; l&#xFD; &#x111;&#x1A1;n h&#xE0;ng</span></div><div class="col-2 p-0 step-info" b-uavhphxjfp><img src="/images/TrackAndTraceIcon/delivering.png" style="width: 50px; height: 25;" b-uavhphxjfp />
+                                <span b-uavhphxjfp>&#x110;ang giao h&#xE0;ng</span></div><div class="col-2 p-0 step-info" b-uavhphxjfp><img src="/images/TrackAndTraceIcon/delivered.png" style="width: 25px; height: 25px;" b-uavhphxjfp />
+                                <span b-uavhphxjfp>Giao h&#xE0;ng th&#xE0;nh c&#xF4;ng</span></div></div>
+
+                    <div class="row my-3" b-uavhphxjfp><div class="col-8 mx-auto p-0" b-uavhphxjfp><div class="arrow-steps" b-uavhphxjfp><div class="step" style="width: 25%;" b-uavhphxjfp><span b-uavhphxjfp>Step 1</span></div><div class="step" style="width: 25%;" b-uavhphxjfp><span b-uavhphxjfp>Step 2</span></div><div class="step" style="width: 25%;" b-uavhphxjfp><span b-uavhphxjfp>Step 3</span></div><div class="step current" style="width: 25%;" b-uavhphxjfp><span b-uavhphxjfp>Step 4</span></div></div></div></div></div></div><div class="container bg-white rounded-1 mt-5 py-3" b-uavhphxjfp><div class="d-flex justify-content-between align-items-center" style="cursor: pointer;" b-uavhphxjfp><div class="text-default border-start border-4 border-default ps-3" style="font-size: 1.125rem; font-weight: 700;" b-uavhphxjfp>T&#x1EA4;T C&#x1EA2; C&#xC1;C C&#x1EAC;P NH&#x1EAC;T L&#xD4; H&#xC0;NG</div>
+                    <div class="text-default" style="font-size: 1.125rem; " b-uavhphxjfp><i class="fa-solid fa-chevron-up" b-uavhphxjfp></i></div></div><div class="timeline-container mt-3 px-4 d-none d-md-block" b-uavhphxjfp><div class="timeline-group" b-uavhphxjfp><div class="timeline-date" b-uavhphxjfp><div class="day-of-week" b-uavhphxjfp>Th&#x1EE9; Hai</div>
+                                    <div class="full-date" b-uavhphxjfp>04 th&#xE1;ng 11, 2019</div></div><div class="timeline-item" b-uavhphxjfp><div class="timeline-time" b-uavhphxjfp><span b-uavhphxjfp>15:54 (UTC&#x2B;07:00)</span></div>
+                                                <div class="timeline-line" b-uavhphxjfp><div class="timeline-dot completed no-start" b-uavhphxjfp><i class="fa-solid fa-circle-check" b-uavhphxjfp></i></div></div>
+                                                <div class="timeline-status" b-uavhphxjfp>&#x110;&#xE3; chuy&#x1EC3;n t&#x1EDB;i &#xF4;ng(b&#xE0;) B&#xD9;I THANH T&#xD9;NG HNC4595 TX324 v&#xE0;o l&#xFA;c 15:54:00</div></div><div class="timeline-separator" b-uavhphxjfp></div></div><div class="timeline-group" b-uavhphxjfp><div class="timeline-date" b-uavhphxjfp><div class="day-of-week" b-uavhphxjfp>Th&#x1EE9; S&#xE1;u</div>
+                                    <div class="full-date" b-uavhphxjfp>01 th&#xE1;ng 11, 2019</div></div><div class="timeline-item" b-uavhphxjfp><div class="timeline-time" b-uavhphxjfp><span b-uavhphxjfp>18:48 (UTC&#x2B;07:00)</span></div>
+                                                <div class="timeline-line" b-uavhphxjfp><div class="timeline-dot " b-uavhphxjfp><i class="fa-solid fa-chevron-up" b-uavhphxjfp></i></div></div>
+                                                <div class="timeline-status" b-uavhphxjfp>&#x110;&#xE3; chuy&#x1EC3;n ra kh&#x1ECF;i T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom MB (HA NOI) t&#x1EDB;i BUU DIEN HA NOI (HA NOI)</div></div><div class="timeline-item" b-uavhphxjfp><div class="timeline-time" b-uavhphxjfp><span b-uavhphxjfp>17:57 (UTC&#x2B;07:00)</span></div>
+                                                <div class="timeline-line" b-uavhphxjfp><div class="timeline-dot no-start" b-uavhphxjfp><i class="fa-solid fa-chevron-up" b-uavhphxjfp></i></div></div>
+                                                <div class="timeline-status" b-uavhphxjfp>T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom MB (HA NOI) &#x111;&#xE3; nh&#x1EAD;n &#x111;&#x1B0;&#x1EE3;c</div></div><div class="timeline-separator" b-uavhphxjfp></div></div><div class="timeline-group" b-uavhphxjfp><div class="timeline-date" b-uavhphxjfp><div class="day-of-week" b-uavhphxjfp>Th&#x1EE9; Hai</div>
+                                    <div class="full-date" b-uavhphxjfp>28 th&#xE1;ng 10, 2019</div></div><div class="timeline-item" b-uavhphxjfp><div class="timeline-time" b-uavhphxjfp><span b-uavhphxjfp>18:31 (UTC&#x2B;07:00)</span></div>
+                                                <div class="timeline-line" b-uavhphxjfp><div class="timeline-dot no-start" b-uavhphxjfp><i class="fa-solid fa-chevron-up" b-uavhphxjfp></i></div></div>
+                                                <div class="timeline-status" b-uavhphxjfp>&#x110;&#xE3; chuy&#x1EC3;n ra kh&#x1ECF;i T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom (HO CHI MINH) t&#x1EDB;i T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom MB (HA NOI)</div></div><div class="timeline-separator" b-uavhphxjfp></div></div><div class="timeline-group" b-uavhphxjfp><div class="timeline-date" b-uavhphxjfp><div class="day-of-week" b-uavhphxjfp>Th&#x1EE9; B&#x1EA3;y</div>
+                                    <div class="full-date" b-uavhphxjfp>26 th&#xE1;ng 10, 2019</div></div><div class="timeline-item" b-uavhphxjfp><div class="timeline-time" b-uavhphxjfp><span b-uavhphxjfp>16:20 (UTC&#x2B;07:00)</span></div>
+                                                <div class="timeline-line" b-uavhphxjfp><div class="timeline-dot no-start" b-uavhphxjfp><i class="fa-solid fa-chevron-up" b-uavhphxjfp></i></div></div>
+                                                <div class="timeline-status" b-uavhphxjfp>T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom (HO CHI MINH) &#x111;&#xE3; nh&#x1EAD;n &#x111;&#x1B0;&#x1EE3;c</div></div><div class="timeline-separator" b-uavhphxjfp></div></div><div class="timeline-group" b-uavhphxjfp><div class="timeline-date" b-uavhphxjfp><div class="day-of-week" b-uavhphxjfp>Th&#x1EE9; Ba</div>
+                                    <div class="full-date" b-uavhphxjfp>15 th&#xE1;ng 10, 2019</div></div><div class="timeline-item" b-uavhphxjfp><div class="timeline-time" b-uavhphxjfp><span b-uavhphxjfp>23:54 (UTC&#x2B;07:00)</span></div>
+                                                <div class="timeline-line" b-uavhphxjfp><div class="timeline-dot " b-uavhphxjfp><i class="fa-solid fa-chevron-up" b-uavhphxjfp></i></div></div>
+                                                <div class="timeline-status" b-uavhphxjfp>&#x110;&#xE3; chuy&#x1EC3;n ra kh&#x1ECF;i HNC US - Texas (TEXAS) t&#x1EDB;i HA NOI</div></div><div class="timeline-item" b-uavhphxjfp><div class="timeline-time" b-uavhphxjfp><span b-uavhphxjfp>23:53 (UTC&#x2B;07:00)</span></div>
+                                                <div class="timeline-line" b-uavhphxjfp><div class="timeline-dot start" b-uavhphxjfp><i class="fa-solid fa-circle" b-uavhphxjfp></i></div></div>
+                                                <div class="timeline-status" b-uavhphxjfp>Nh&#x1EAD;n v&#xE0;o HNC US - Texas (TEXAS)</div></div></div></div><div class="timeline-container mt-3 px-4 d-block d-md-none" b-uavhphxjfp><table class="table table-bordered border-default" b-uavhphxjfp><thead b-uavhphxjfp><tr b-uavhphxjfp><th colspan="2" class="text-white bg-default" b-uavhphxjfp>Th&#x1EE9; Hai, 04 th&#xE1;ng 11, 2019</th></tr></thead>
+                                <tbody b-uavhphxjfp><tr b-uavhphxjfp><td b-uavhphxjfp>15:54</td>
+                                                    <td b-uavhphxjfp>&#x110;&#xE3; chuy&#x1EC3;n t&#x1EDB;i &#xF4;ng(b&#xE0;) B&#xD9;I THANH T&#xD9;NG HNC4595 TX324 v&#xE0;o l&#xFA;c 15:54:00</td></tr></tbody><thead b-uavhphxjfp><tr b-uavhphxjfp><th colspan="2" class="text-white bg-default" b-uavhphxjfp>Th&#x1EE9; S&#xE1;u, 01 th&#xE1;ng 11, 2019</th></tr></thead>
+                                <tbody b-uavhphxjfp><tr b-uavhphxjfp><td b-uavhphxjfp>18:48</td>
+                                                    <td b-uavhphxjfp>&#x110;&#xE3; chuy&#x1EC3;n ra kh&#x1ECF;i T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom MB (HA NOI) t&#x1EDB;i BUU DIEN HA NOI (HA NOI)</td></tr><tr b-uavhphxjfp><td b-uavhphxjfp>17:57</td>
+                                                    <td b-uavhphxjfp>T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom MB (HA NOI) &#x111;&#xE3; nh&#x1EAD;n &#x111;&#x1B0;&#x1EE3;c</td></tr></tbody><thead b-uavhphxjfp><tr b-uavhphxjfp><th colspan="2" class="text-white bg-default" b-uavhphxjfp>Th&#x1EE9; Hai, 28 th&#xE1;ng 10, 2019</th></tr></thead>
+                                <tbody b-uavhphxjfp><tr b-uavhphxjfp><td b-uavhphxjfp>18:31</td>
+                                                    <td b-uavhphxjfp>&#x110;&#xE3; chuy&#x1EC3;n ra kh&#x1ECF;i T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom (HO CHI MINH) t&#x1EDB;i T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom MB (HA NOI)</td></tr></tbody><thead b-uavhphxjfp><tr b-uavhphxjfp><th colspan="2" class="text-white bg-default" b-uavhphxjfp>Th&#x1EE9; B&#x1EA3;y, 26 th&#xE1;ng 10, 2019</th></tr></thead>
+                                <tbody b-uavhphxjfp><tr b-uavhphxjfp><td b-uavhphxjfp>16:20</td>
+                                                    <td b-uavhphxjfp>T&#x1ED5; v&#x1EAD;n h&#xE0;nh Ecom (HO CHI MINH) &#x111;&#xE3; nh&#x1EAD;n &#x111;&#x1B0;&#x1EE3;c</td></tr></tbody><thead b-uavhphxjfp><tr b-uavhphxjfp><th colspan="2" class="text-white bg-default" b-uavhphxjfp>Th&#x1EE9; Ba, 15 th&#xE1;ng 10, 2019</th></tr></thead>
+                                <tbody b-uavhphxjfp><tr b-uavhphxjfp><td b-uavhphxjfp>23:54</td>
+                                                    <td b-uavhphxjfp>&#x110;&#xE3; chuy&#x1EC3;n ra kh&#x1ECF;i HNC US - Texas (TEXAS) t&#x1EDB;i HA NOI</td></tr><tr b-uavhphxjfp><td b-uavhphxjfp>23:53</td>
+                                                    <td b-uavhphxjfp>Nh&#x1EAD;n v&#xE0;o HNC US - Texas (TEXAS)</td></tr></tbody></table></div></div></div></div><!--Blazor:{"prerenderId":"00000000000000000000000000000000"}-->
+	<!--Blazor:{"type":"server","prerenderId":"00000000000000000000000000000000","key":{"locationHash":"4630D2F3B11C0D95AC952C2FBB86C6F2F375C11FE061037B837CDF4D7608512A:13","formattedComponentKey":""},"sequence":3,"descriptor":""}--><div class="w-100" style="background-color:var(--theme-default-color)" b-b0vvjsgp2h><div class="container mx-auto py-4" b-b0vvjsgp2h><div class="mb-3" b-b0vvjsgp2h><img src="./images/logo-footer.png" alt="Logo Footer" class="w-100" style="max-width: 125px;" b-b0vvjsgp2h></div>
+		<div class="row d-flex justify-content-lg-between" b-b0vvjsgp2h><div class="col-lg-5" b-b0vvjsgp2h><div class="text-white" b-b0vvjsgp2h><div b-b0vvjsgp2h><p style="font-size: 1.3rem;" b-b0vvjsgp2h>C&#xD4;NG TY CP H&#x1EE2;P NH&#x1EA4;T QU&#x1ED0;C T&#x1EBE;</p></div>
+					<div b-b0vvjsgp2h><div class="d-flex align-items-stretch mb-2" b-b0vvjsgp2h><i class="fa-solid fa-location-dot me-2 mt-1" b-b0vvjsgp2h></i>
+							<span b-b0vvjsgp2h>Tr&#x1EE5; s&#x1EDF; ch&#xED;nh: T&#x1EA7;ng 2, T&#xF2;a nh&#xE0; CT4, Vimeco 2, ph&#x1ED1; Nguy&#x1EC5;n Ch&#xE1;nh, Ph&#x1B0;&#x1EDD;ng Y&#xEA;n H&#xF2;a, Th&#xE0;nh ph&#x1ED1; H&#xE0;&#xA0;N&#x1ED9;i,&#xA0;Vi&#x1EC7;t&#xA0;Nam.</span></div>
+						<div class="d-flex align-items-stretch mb-2" b-b0vvjsgp2h><i class="fa-solid fa-location-dot me-2 mt-1" b-b0vvjsgp2h></i>
+							<span b-b0vvjsgp2h>Chi nh&#xE1;nh: T&#x1EA7;ng 8, T&#xF2;a Nh&#xE0; Athena, 146-148 C&#x1ED9;ng H&#xF2;a, Ph&#x1B0;&#x1EDD;ng B&#x1EA3;y Hi&#x1EC1;n, Th&#xE0;nh ph&#x1ED1; H&#x1ED3; Ch&#xED; Minh, Vi&#x1EC7;t Nam.</span></div><div class="d-flex align-items-stretch mb-2" b-b0vvjsgp2h><i class="fa-solid fa-phone me-2 mt-1" b-b0vvjsgp2h></i>
+							<span b-b0vvjsgp2h><a class="item-link text-white mb-2" href="tel:1900 55 88 66" b-b0vvjsgp2h>1900 55 88 66</a></span></div>
+						<div class="d-flex align-items-stretch mb-2" b-b0vvjsgp2h><i class="fa-solid fa-envelope me-2 mt-1" b-b0vvjsgp2h></i>
+							<span b-b0vvjsgp2h>
+								Email: <a class="item-link text-white mb-2" href="mailto:info@hopnhat.com" b-b0vvjsgp2h>info@hopnhat.com</a></span></div>
+						<div class="d-flex align-items-start mb-2" b-b0vvjsgp2h><i class="fa-solid fa-clock me-2 mt-1 flex-shrink-0" b-b0vvjsgp2h></i>
+							<span class="d-flex" b-b0vvjsgp2h><span class="flex-shrink-0 me-1" b-b0vvjsgp2h>Th&#x1EE9; 2 - Th&#x1EE9; 7:</span>
+								<span b-b0vvjsgp2h>8h00 - 17h00 (DVKH &amp; V&#x1EAD;n h&#xE0;nh)<br b-b0vvjsgp2h>
+									8h30 - 17h00 (Kh&#x1ED1;i v&#x103;n ph&#xF2;ng)</span></span></div></div>
+					<div class="mt-3 text-white d-lg-none" b-b0vvjsgp2h><div class="app-download" b-0iav9m6pel><p class="mb-2" style="font-size: 1.1rem;" b-0iav9m6pel>T&#x1EA3;i HNC Portal</p><div class="app-download-badges " b-0iav9m6pel><a class="app-badge" href="https://play.google.com/store/apps/details?id=com.hopnhat.portal" target="_blank" rel="noopener" b-0iav9m6pel><img src="./images/badge-google-play.svg" alt="Get it on Google Play" b-0iav9m6pel></a>
+		<a class="app-badge" href="https://apps.apple.com/vn/app/hnc-portal/id6806195051" target="_blank" rel="noopener" b-0iav9m6pel><img src="./images/badge-app-store.svg" alt="Download on the App Store" b-0iav9m6pel></a></div></div></div></div></div>
+			<div class="col-lg-7 text-white d-none d-lg-block" b-b0vvjsgp2h><div class="d-flex justify-content-between mt-2 ms-3" b-b0vvjsgp2h><div class="d-flex justify-content-start" b-b0vvjsgp2h><div b-b0vvjsgp2h><p class="text-white d-flex align-items-center mb-2" b-b0vvjsgp2h><i class="fa-solid fa-play me-2" style="font-size: 0.7rem;" b-b0vvjsgp2h></i>
+								<span style="font-size: 1.1rem;" b-b0vvjsgp2h>H&#x1B0;&#x1EDB;ng d&#x1EAB;n s&#x1EED; d&#x1EE5;ng</span></p>
+							<div class="d-flex justify-content-center flex-column ms-4" b-b0vvjsgp2h><a class="item-link text-white mb-2" href="/tim-kiem" b-b0vvjsgp2h>T&#xEC;m ki&#x1EBF;m</a>
+								<a class="item-link text-white mb-2" href="huong-dan-dong-goi" b-b0vvjsgp2h>H&#x1B0;&#x1EDB;ng d&#x1EAB;n &#x111;&#xF3;ng g&#xF3;i</a>
+								<a class="item-link text-white mb-2" href="huong-dan-tao-booking-airway-bill" b-b0vvjsgp2h>H&#x1B0;&#x1EDB;ng d&#x1EAB;n t&#x1EA1;o Booking online</a>
+								<a class="item-link text-white mb-2" href="Thong bao bao mat va Rieng tu du lieu" b-b0vvjsgp2h>Quy&#x1EC1;n ri&#xEA;ng t&#x1B0; d&#x1EEF; li&#x1EC7;u</a></div></div></div>
+					<div class="d-flex justify-content-center" b-b0vvjsgp2h><div b-b0vvjsgp2h><p class="text-white d-flex align-items-center mb-2" b-b0vvjsgp2h><i class="fa-solid fa-play me-2" style="font-size: 0.7rem;" b-b0vvjsgp2h></i>
+								<span style="font-size: 1.1rem;" b-b0vvjsgp2h>H&#x1ED7; tr&#x1EE3; kh&#xE1;ch h&#xE0;ng</span></p>
+							<div class="d-flex justify-content-center flex-column ms-4" b-b0vvjsgp2h><a class="item-link text-white mb-2" href="/contact" b-b0vvjsgp2h>G&#xF3;p &#xFD; d&#x1ECB;ch v&#x1EE5;</a>
+								<a class="item-link text-white mb-2" href="mang-luoi-chi-nhanh" b-b0vvjsgp2h>M&#x1EA1;ng l&#x1B0;&#x1EDB;i chi nh&#xE1;nh</a>
+								<a class="item-link text-white mb-2" href="chinh-sach-giai-quyet-khieu-nai-dich-vu-van-chuyen-chuyen-phat-nhanh" b-b0vvjsgp2h>Ch&#xED;nh s&#xE1;ch b&#x1ED3;i th&#x1B0;&#x1EDD;ng</a>
+								<a class="item-link text-white mb-2" href="chinh-sach-bao-mat-va-chia-se-thong-tin" b-b0vvjsgp2h>Ch&#xED;nh s&#xE1;ch b&#x1EA3;o m&#x1EAD;t</a>
+								<a class="item-link text-white mb-2" href="/faq" b-b0vvjsgp2h>C&#xE2;u h&#x1ECF;i th&#x1B0;&#x1EDD;ng g&#x1EB7;p</a></div></div></div>
+					<div class="d-flex justify-content-end" b-b0vvjsgp2h><div b-b0vvjsgp2h><p class="mb-2" style="font-size: 1.1rem;" b-b0vvjsgp2h>Theo d&#xF5;i ch&#xFA;ng t&#xF4;i</p>
+							<div class="social-wrap text-start" b-b0vvjsgp2h><a class="item-link me-2" href="https://www.facebook.com/ctcphopnhatquocte.hnc/" b-b0vvjsgp2h><i class="fa-brands fa-square-facebook" b-b0vvjsgp2h></i></a>
+								<a class="item-link" href=" https://www.youtube.com/@mediahnc" b-b0vvjsgp2h><i class="fa-brands fa-youtube" b-b0vvjsgp2h></i></a></div>
+							<div class="mt-3" b-b0vvjsgp2h><div class="app-download" b-0iav9m6pel><p class="mb-2" style="font-size: 1.1rem;" b-0iav9m6pel>T&#x1EA3;i HNC Portal</p><div class="d-none d-xl-block" b-0iav9m6pel><div class="app-qr" b-0iav9m6pel><img class="app-qr-code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUoAAAFKAQAAAABTUiuoAAAB40lEQVR4nO2aQa7DMAhEkXKAHMlXz5FygEg0AQac9utvzWJYWI790s0UPKYVidhUhl6ixz1TPe/hsLVTfoLoOnSoxt4zGG8Rj7ZxB9Ee6GlDLNubIvs9HvsVGyY70VbovafJW0IK0bYoUu6hdo3kI9oMfRVNl9PTUP6vr0QXoBFZNL8H&#x2B;Qmiy1DNmCX&#x2B;WlPTmWgT1C0&#x2B;ZqZz2UdUTqINUDvinoPNlJTJNIq4h4waSrQBqtfbQwIdOPFsjWgHNFLOM1Ami&#x2B;/AI7snKdEGaJlGX9ZUVwrFd4DoelTiLpYX6dhLVKcjjuhKtALlM&#x2B;2jv/TKT6Jr0TjTNPIOhkTCnwwUTRGiDVDTz429y5kSq8Kf2IzoetScvDfpR5ZPLSolFqINUH&#x2B;wXlSKWNe1cI4b0RZoiYhcTC9ShTTPQKJrUecPgUuM63PO9u&#x2B;PJroSncoiluuSDVTtkWgDNNuHAiXLNFZWEm2BZtF0EWWDP8GQFziiy1HnzZCY7yg3iT9KTTOia1HNcHRUhxH3M3&#x2B;daAMUEa0p1NDt90cxog3QYUg6x&#x2B;r4jhQ2TjyiDVC7NJfFR0JaA8RFR/kk2g6tTtUps0kh2gzddXL3fiFTnU43outRFM2Q01Gs1XAQbYBG/NHn2C98kLeCia5GPwMMBu5yGEJYAAAAAElFTkSuQmCC" alt="QR t&#x1EA3;i app HNC Portal" b-0iav9m6pel />
+				<img class="app-qr-logo" src="./images/email/logo.png" alt="HNC" loading="lazy" b-0iav9m6pel></div></div><div class="app-download-badges d-xl-none" b-0iav9m6pel><a class="app-badge" href="https://play.google.com/store/apps/details?id=com.hopnhat.portal" target="_blank" rel="noopener" b-0iav9m6pel><img src="./images/badge-google-play.svg" alt="Get it on Google Play" b-0iav9m6pel></a>
+		<a class="app-badge" href="https://apps.apple.com/vn/app/hnc-portal/id6806195051" target="_blank" rel="noopener" b-0iav9m6pel><img src="./images/badge-app-store.svg" alt="Download on the App Store" b-0iav9m6pel></a></div></div></div></div></div></div></div>
+			<div class="row col-12 text-center mt-2 d-none d-lg-block" b-b0vvjsgp2h><p class="text-white text-uppercase mb-0" b-b0vvjsgp2h>&#xA9; Copyright 2025 HNC. All Rights Reserved</p></div></div></div></div><!--Blazor:{"prerenderId":"00000000000000000000000000000000"}--></div>
+
+<!--Blazor:{"type":"server","prerenderId":"00000000000000000000000000000000","key":{"locationHash":"B3588EEE7A55B44AB165D6767E316D7F27991A5B0FDE2A77F37C20C71AB2C499:15","formattedComponentKey":""},"sequence":4,"descriptor":""}--><style>
+    .pwd-wrapper {
+        position: relative;
+    }
+    .pwd-wrapper .form-control {
+        padding-right: 2.4rem;
+    }
+    .pwd-toggle-btn {
+        position: absolute;
+        right: 0.65rem;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        padding: 0;
+        color: #adb5bd;
+        cursor: pointer;
+        line-height: 1;
+        font-size: 0.95rem;
+    }
+    .pwd-toggle-btn:hover {
+        color: #495057;
+    }
+</style><!--Blazor:{"prerenderId":"00000000000000000000000000000000"}--></div>
+
+        
+        
+        
+        <div id="bb_33152608" class="message" style="top: 1rem;" role="alert"></div>
+        <div class="toast-container top-0 end-0"></div>
+
+        
+        <template id="bb_24527894"><div class="bb-mask" data-bb-mask="bb_24527894"><div class="bb-mask-backdrop"></div></div></template>
+        
+        <div class="modal fade" tabindex="-1" role="dialog" id="bb_6507354" data-bs-backdrop="static" data-bs-keyboard="false"></div><div class="modal fade swal" tabindex="-1" role="dialog" id="bb_3183016" data-bs-backdrop="static" data-bs-keyboard="false"></div><div class="modal fade" tabindex="-1" role="dialog" id="bb_6754035" data-bs-backdrop="static" data-bs-keyboard="false"></div><div class="modal fade swal" tabindex="-1" role="dialog" id="bb_37953256" data-bs-backdrop="static" data-bs-keyboard="false"></div>
+    <div class="support-widget" b-x2odr07vv6><div id="support-panel" class="support-panel" b-x2odr07vv6><a href="tel:1900558866" target="_blank" title="Hotline" class="circle-icon" b-x2odr07vv6><i class="fa-solid fa-phone-volume" b-x2odr07vv6></i></a>
+		<a href="https://oa.zalo.me/1680623938954443398" target="_blank" title="Zalo" class="circle-icon image-button" b-x2odr07vv6><img src="./images/zalo-icon.png" alt="Zalo" b-x2odr07vv6></a>
+		<a href="https://m.me/105367612177952" target="_blank" title="Messenger" class="circle-icon image-button" b-x2odr07vv6><img src="./images/messenger-icon.png" alt="Messenger" b-x2odr07vv6></a>
+		<button type="button" class="circle-icon" title="Live Chat" onclick="window.openCaresoftWidget &amp;&amp; window.openCaresoftWidget()" b-x2odr07vv6><i class="fa-solid fa-comments" b-x2odr07vv6></i></button>
+		<button type="button" class="circle-icon close" title="Đóng" onclick="window.supportCustomer &amp;&amp; window.supportCustomer.close()" b-x2odr07vv6><i class="fa-solid fa-xmark" b-x2odr07vv6></i></button></div>
+
+	<button id="support-main" type="button" class="main-button" title="Hỗ trợ khách hàng" onclick="window.supportCustomer &amp;&amp; window.supportCustomer.open()" b-x2odr07vv6><img src="./images/support-customer.png" alt="Support" b-x2odr07vv6></button></div>
+
+<style b-x2odr07vv6>
+	#cs-live-chat {
+		display: none;
+	}
+</style>
+
+<script b-x2odr07vv6>	(function () {
+		if (window.__caresoftSetup) return;
+		window.__caresoftSetup = true;
+
+		var _widget = null;
+		var _origEmbedFn = null;
+		var _savedConfig = null;
+
+		try {
+			Object.defineProperty(window, 'embedCsChat', {
+				configurable: true,
+				enumerable: true,
+				set: function (fn) {
+					_origEmbedFn = fn;
+					Object.defineProperty(window, 'embedCsChat', {
+						configurable: true, enumerable: true, writable: true,
+						value: function (config) {
+							_savedConfig = config;
+							return _origEmbedFn(config);
+						}
+					});
+				}
+			});
+		} catch (e) { }
+
+		var origAdd = window.addEventListener;
+		var patchAddEventListener = function () {
+			if (window.addEventListener.__caresoftPatched) return;
+			var patched = function (type, listener, options) {
+				if (type === 'DOMContentLoaded' &&
+					(document.readyState === 'complete' || document.readyState === 'interactive')) {
+					if (!_widget) {
+						setTimeout(function () { listener({ type: 'DOMContentLoaded' }); }, 0);
+					}
+					return;
+				}
+				return origAdd.call(this, type, listener, options);
+			};
+			patched.__caresoftPatched = true;
+			window.addEventListener = patched;
+		};
+		var unpatchAddEventListener = function () {
+			if (window.addEventListener.__caresoftPatched) {
+				window.addEventListener = origAdd;
+			}
+		};
+		patchAddEventListener();
+		setTimeout(unpatchAddEventListener, 0);
+
+		var origRemoveChild = Node.prototype.removeChild;
+		Node.prototype.removeChild = function (child) {
+			if (child === _widget) return child;
+			return origRemoveChild.call(this, child);
+		};
+
+		var origReplaceChild = Node.prototype.replaceChild;
+		Node.prototype.replaceChild = function (newChild, oldChild) {
+			if (oldChild === _widget) return oldChild;
+			return origReplaceChild.call(this, newChild, oldChild);
+		};
+
+		var origReplaceChildren = Element.prototype.replaceChildren;
+		Element.prototype.replaceChildren = function () {
+			if (_widget && (this === document.body || this.contains(_widget))) {
+				var args = Array.prototype.slice.call(arguments);
+				if (args.indexOf(_widget) === -1) args.push(_widget);
+				return origReplaceChildren.apply(this, args);
+			}
+			return origReplaceChildren.apply(this, arguments);
+		};
+
+		new MutationObserver(function (mutations) {
+			for (var i = 0; i < mutations.length; i++) {
+				var m = mutations[i];
+				for (var k = 0; k < m.removedNodes.length; k++) {
+					var r = m.removedNodes[k];
+					if (r === _widget || (r.nodeType === 1 && r.contains && r.contains(_widget))) {
+						_widget = null;
+					}
+				}
+				if (!_widget) {
+					for (var j = 0; j < m.addedNodes.length; j++) {
+						var a = m.addedNodes[j];
+						if (a.nodeType !== 1) continue;
+						var found = a.id === 'cs-live-chat' ? a : (a.querySelector ? a.querySelector('#cs-live-chat') : null);
+						if (found) { _widget = found; break; }
+					}
+				}
+			}
+		}).observe(document.body, { childList: true, subtree: true });
+
+		window.__reembedCaresoft = function (callback) {
+			if (document.getElementById('cs-live-chat')) {
+				callback && callback(document.getElementById('cs-live-chat'));
+				return;
+			}
+			_widget = null;
+			if (_origEmbedFn && _savedConfig) {
+				_origEmbedFn(_savedConfig);
+			} else if (window.__caresoftScriptContent) {
+				try {
+					patchAddEventListener();
+					var wrapper = document.createElement('div');
+					wrapper.innerHTML = window.__caresoftScriptContent;
+					var scripts = wrapper.querySelectorAll('script');
+					if (scripts.length) {
+						for (var s = 0; s < scripts.length; s++) {
+							(new Function(scripts[s].textContent))();
+						}
+					} else {
+						(new Function(window.__caresoftScriptContent))();
+					}
+				} catch (e) { } finally {
+					setTimeout(unpatchAddEventListener, 0);
+				}
+			} else {
+				callback && callback(null);
+				return;
+			}
+			if (!callback) return;
+			var done = false;
+			var timer;
+			var finish = function (w) {
+				if (done) return;
+				done = true;
+				clearTimeout(timer);
+				obs.disconnect();
+				callback(w);
+			};
+			var obs = new MutationObserver(function () {
+				var w = document.getElementById('cs-live-chat');
+				if (w) finish(w);
+			});
+			obs.observe(document.body, { childList: true, subtree: true });
+			timer = setTimeout(function () { finish(null); }, 3000);
+		};
+	})();
+</script>
+
+<script b-x2odr07vv6>window.__caresoftScriptContent = "\u003Cscript type=\u0022text/javascript\u0022\u003Efunction loadJsAsync(t, e) { var n = document.createElement(\u0022script\u0022); n.type = \u0022text/javascript\u0022, n.src = t, n.addEventListener(\u0022load\u0022, function (t) { e(null, t) }, !1); var a = document.getElementsByTagName(\u0022head\u0022)[0]; a.appendChild(n) } window.addEventListener(\u0022DOMContentLoaded\u0022, function () { loadJsAsync(\u0022https://webchat.caresoft.vn:8090/js/CsChat.js?v=4.0\u0022, function () { var t = { domain: \u0022HNC\u0022, domainId: 7734 }; embedCsChat(t) }) }, !1);\u003C/script\u003E";</script>
+<script type="text/javascript">function loadJsAsync(t, e) { var n = document.createElement("script"); n.type = "text/javascript", n.src = t, n.addEventListener("load", function (t) { e(null, t) }, !1); var a = document.getElementsByTagName("head")[0]; a.appendChild(n) } window.addEventListener("DOMContentLoaded", function () { loadJsAsync("https://webchat.caresoft.vn:8090/js/CsChat.js?v=4.0", function () { var t = { domain: "HNC", domainId: 7734 }; embedCsChat(t) }) }, !1);</script>
+
+<script b-x2odr07vv6>
+	if (!window.__supportCustomerInited) {
+		window.__supportCustomerInited = true;
+
+		window.supportCustomer = {
+			open: function () {
+				document.getElementById('support-panel')?.classList.add('open');
+				document.getElementById('support-main')?.classList.add('hidden');
+			},
+			close: function () {
+				document.getElementById('support-panel')?.classList.remove('open');
+				setTimeout(function () {
+					document.getElementById('support-main')?.classList.remove('hidden');
+				}, 300);
+			}
+		};
+
+		window.openCaresoftWidget = function () {
+			var widget = document.getElementById('cs-live-chat');
+			if (!widget) {
+				if (window.__reembedCaresoft) {
+					window.__reembedCaresoft(function (w) {
+						if (w) {
+							w.style.removeProperty('display');
+							w.style.display = 'block';
+						}
+						if (typeof cslw === 'function') cslw('open-widget');
+					});
+				}
+				return;
+			}
+			widget.style.removeProperty('display');
+			widget.style.display = 'block';
+			if (typeof cslw === 'function') cslw('open-widget');
+		};
+
+		window.addEventListener('message', function (event) {
+			if (!event.origin.includes('caresoft.vn')) return;
+			var data;
+			try {
+				data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+			} catch { return; }
+			var widget = document.getElementById('cs-live-chat');
+			if (!widget) return;
+			if (data.type === 'closeChatBox') {
+				widget.style.display = 'none';
+			} else if (data.type === 'openChatBox') {
+				widget.style.removeProperty('display');
+				widget.style.display = 'block';
+			}
+		});
+	}
+</script>
+    <script src="_framework/blazor.web.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="_content/Fastlink.AppBase.Web.Share/js/app_base_share.js"></script>
+    <script src="_content/Fastlink.AppBase.Web.Server/js/app_base_server.js"></script>
+    <script src="_content/BootstrapBlazor/js/bootstrap.blazor.bundle.min.js?v=10.4.2"></script>
+    <script src="js/statement-invoice.js"></script>
+
+    <div id="globalLoadingOverlay" class="loading-panel-overlay" style="display:none;"><div class="loading-panel-content"><div class="loading-spinner"></div>
+            <div id="globalLoadingText" class="loading-text">Waiting...</div></div></div></body>
+
+<script>
+    // Workaround BB Modal.razor.js bug: trên popstate, BB gọi modal.modal.hide()
+    // cho các Modal chưa từng được .Show() (modal.modal undefined) → TypeError.
+    // Bug nằm trong _content/BootstrapBlazor/Components/Modal/Modal.razor.js:59.
+    // Swallow lỗi này để không spam console + không hiện overlay error.
+    window.addEventListener('error', function (e) {
+        if (e && e.filename && e.filename.indexOf('Modal.razor.js') !== -1
+            && e.message && e.message.indexOf("Cannot read properties of undefined (reading 'hide')") !== -1) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return true;
+        }
+    }, true);
+
+    window.getViewportWidth = () => {
+        return window.innerWidth || document.documentElement.clientWidth;
+    };
+
+    window.scrollToElementById = (elementId) => {
+        const el = document.getElementById(elementId);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    window.scrollToArticleContent = function () {
+        setTimeout(function () {
+            var articleContent = document.getElementById('article-content');
+            if (articleContent) {
+                var headerHeight = 230;
+                var elementTop = articleContent.offsetTop;
+                window.scrollTo({ top: elementTop - headerHeight, behavior: 'smooth' });
+            }
+        }, 500);
+    };
+
+    // Định nghĩa ở App.razor để đảm bảo luôn có mặt bất kể trang đầu tiên là Public hay Internal.
+    window.initPublicHeader = function () {
+        if (!document.getElementById('publicSearchWrapper')) return;
+
+        var headerWrap = document.getElementById('header-wrap');
+        if (!headerWrap) return;
+
+        if (window._publicHeaderScrollListener) {
+            window.removeEventListener('scroll', window._publicHeaderScrollListener);
+        }
+        var rect = headerWrap.getBoundingClientRect();
+        var headerOffset = rect.top + window.scrollY + headerWrap.offsetHeight;
+        window._publicHeaderScrollListener = function () {
+            if (window.scrollY >= headerOffset) {
+                headerWrap.classList.add('fixed-header');
+            } else {
+                headerWrap.classList.remove('fixed-header');
+            }
+        };
+        window.addEventListener('scroll', window._publicHeaderScrollListener);
+
+        var sidebar = document.getElementById('sidebar');
+        if (sidebar) {
+            sidebar.querySelectorAll('a[href]:not([href="#"])').forEach(function (a) {
+                a.addEventListener('click', function () {
+                    if (window.bootstrap && bootstrap.Offcanvas) {
+                        var inst = bootstrap.Offcanvas.getInstance(sidebar);
+                        if (inst) inst.hide();
+                    }
+                });
+            });
+        }
+    };
+
+    // Gọi ngay cho trường hợp trang đầu tiên là PublicLayout (App.razor script chạy sau Routes)
+    window.initPublicHeader();
+
+    // Toggle ô search PublicHeader bằng delegation trên document — không cần re-init sau mỗi lần
+    // enhanced navigation render lại header (khác với logic trong initPublicHeader phải gọi lại mỗi lần).
+    document.addEventListener('click', function (e) {
+        var toggle = e.target.closest('#publicSearchToggle');
+        if (!toggle) return;
+        var expanded = document.getElementById('publicSearchExpanded');
+        var input = document.getElementById('publicSearchInputField');
+        var headerMenu = document.getElementById('publicHeaderMenu');
+        if (!expanded || !input) return;
+        toggle.style.display = 'none';
+        expanded.style.display = '';
+        if (headerMenu) headerMenu.style.display = 'none';
+        input.focus();
+    });
+
+    document.addEventListener('focusout', function (e) {
+        if (!e.target.closest('#publicSearchInputField')) return;
+        if (e.target.value.trim()) return;
+        var toggle = document.getElementById('publicSearchToggle');
+        var expanded = document.getElementById('publicSearchExpanded');
+        var headerMenu = document.getElementById('publicHeaderMenu');
+        if (expanded) expanded.style.display = 'none';
+        if (toggle) toggle.style.display = '';
+        if (headerMenu) headerMenu.style.display = '';
+    });
+
+    // Helpers đồng bộ cookie giữa SSR và Interactive mode
+    window.setCookie = function (name, value, days) {
+        var expires = new Date();
+        expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
+        document.cookie = name + '=' + encodeURIComponent(value) + ';path=/;expires=' + expires.toUTCString();
+    };
+    window.deleteCookie = function (name) {
+        document.cookie = name + '=;path=/;max-age=0';
+    };
+
+    // Bridge giữa SSR Apply buttons (list page) và InteractiveServer ApplyLauncher.
+    // Bootstrap data-bs-toggle="modal" data-bs-target="#applyModal" trên button đã đảm nhận
+    // việc mở modal. Hàm sendJob chỉ đồng bộ job data sang C# launcher; nếu circuit chưa attach
+    // kịp thì lưu pending, gửi khi register.
+    window.recruitmentApply = {
+        _dn: null,
+        _pending: null,
+        register: function (dotNetRef) {
+            this._dn = dotNetRef;
+            if (this._pending) {
+                var p = this._pending;
+                this._pending = null;
+                this._dn.invokeMethodAsync('OpenForJob', p);
+            }
+        },
+        unregister: function () { this._dn = null; },
+        sendJob: function (btn) {
+            var payload = {
+                id: btn.getAttribute('data-job-id') || '',
+                slug: btn.getAttribute('data-job-slug') || '',
+                title: btn.getAttribute('data-job-title') || '',
+                jobLocationId: btn.getAttribute('data-job-location-id') || ''
+            };
+            if (this._dn) {
+                this._dn.invokeMethodAsync('OpenForJob', payload);
+            } else {
+                this._pending = payload;
+            }
+        }
+    };
+
+    window.globalLoading = {
+        show: function (text) {
+            var el = document.getElementById('globalLoadingOverlay');
+            if (!el) return;
+            document.getElementById('globalLoadingText').textContent = text || 'Waiting...';
+            el.style.display = 'flex';
+        },
+        hide: function () {
+            var el = document.getElementById('globalLoadingOverlay');
+            if (el) el.style.display = 'none';
+        }
+    };
+</script></html><!--Blazor-Server-Component-State:CfDJ8Kd/UQdP46pOmqqjuNL8DpC419dsFOaBeFcyj1B3YFS51Q1iOjEYrceMOH1eLrRSbw+zr41HPWg9krDOosRAvpj+lrGofeOYzu9nUIN/53Sjaur7POfAU72Ta+LTfc5rUWCmRn/QcI9Dv5mMjGfFnbOwX7v/Otho9NZWLP/xTBkCzMKKXwCUTMLeCfU5F1U0IXgjGWfrZgQd0yGm8edxodDn/RMVYo8o2UBq2v3XXd64EWmjUDcBQF5FrSul9B6yaF7hp5gsq9zt0c5Hy+4qfGG3thBqYEGM5KC92EEoTASpQVsESelPWyg4CG0VhoafS2qb5CK0xZbi/tysbwu9XUkHHn+jLVu/8Ho7bwq2B0qSTqBZNM9zr2yJ1G7dxcPV6yKWubl2hifEhvepICAw5Ba/mPG96uqw5p/mUY7FZ2nxcoQmdU8/ET06NSD1OwyInv2DFdiXR/1bmz2vMvKArAXTIcZHTMTxowdmdG63pMrFDdVwYWOJLJeAjIOr8C1Z570j5n3lgY8v0J4kbHrDMMD8z3sUB96eDjvAQuCJf5zO-->

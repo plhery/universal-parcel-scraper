@@ -2418,6 +2418,18 @@
     "reason": "The guest lookup uses equipment identifiers shared across shipping lines and voyages."
   },
   {
+    "carrier": "hop-nhat",
+    "pattern": "^\\d{15}$",
+    "kind": "collision",
+    "reason": "Hợp Nhất waybills seen are fifteen digits, a bare run BRT, Yunda and other carriers' numbers share, and New Post's older waybills have the same shape."
+  },
+  {
+    "carrier": "hop-nhat",
+    "pattern": "^1Z[A-Z0-9]{16}$",
+    "kind": "by_design",
+    "reason": "Hợp Nhất's tracker also answers the UPS number a shipment came in under; that number belongs to UPS."
+  },
+  {
     "carrier": "horoz",
     "pattern": "^\\d{14}$",
     "kind": "by_design",

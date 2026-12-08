@@ -54268,11 +54268,19 @@
     "timezone": "Asia/Ho_Chi_Minh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hop-nhat"
     },
     "canaryUrl": "https://hopnhat.com/track-and-trace",
+    "trackingUrlTemplate": "https://hopnhat.com/track-and-trace/{trackingNumber}",
     "trackingSearchUrl": "https://hopnhat.com/track-and-trace",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "hopnhat.com"
+        ],
+        "path": "^/track-and-trace/([A-Za-z0-9]{6,30})/?$"
+      }
+    ],
     "detectionRules": []
   },
   "hopexpress": {

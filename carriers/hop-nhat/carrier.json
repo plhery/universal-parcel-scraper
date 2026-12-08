@@ -19,18 +19,53 @@
   "timezone": "Asia/Ho_Chi_Minh",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "hop-nhat",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
+    "url": "https://hopnhat.com/track-and-trace/{trackingNumber}",
     "searchUrl": "https://hopnhat.com/track-and-trace",
     "canaryUrl": "https://hopnhat.com/track-and-trace",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "delivered_at",
+      "progress_rail",
+      "canonical_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "delivered_at",
+      "progress_rail",
+      "canonical_tracking_number"
+    ],
+    "unavailable": [
+      "eta",
+      "provider_code",
+      "weight"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "hopnhat.com"
+      ],
+      "path": "^/track-and-trace/([A-Za-z0-9]{6,30})/?$"
+    }
+  ],
   "detection": []
 }

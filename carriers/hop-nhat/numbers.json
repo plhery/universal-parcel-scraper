@@ -1,5 +1,48 @@
 {
   "carrier": "hop-nhat",
-  "gap": "No public page shows a Hợp Nhất Express shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "930600000060791",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/vn/app/hnc-online/id1519375842",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "One of the example numbers in a screenshot of HNC's HNC Online app on the App Store. HNC's tracking page knew it as a parcel its Sydney office took in, delivered in Ho Chi Minh City."
+    },
+    {
+      "number": "1Z6R189Y0365017507",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/vn/app/hnc-online/id1519375842",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A UPS number among the example numbers in the same App Store screenshot. HNC's tracking page knew it by that number, with HNC's own waybill beside it, as a parcel its Texas office took in, delivered in Hanoi."
+    }
+  ]
 }

@@ -488,6 +488,7 @@ import { statusMap as gigLogistics } from '../../carriers/gig-logistics/status.j
 import { statusMap as globalBusinessTw } from '../../carriers/global-business-tw/status.js';
 import { statusMap as gkGlobalKr } from '../../carriers/gk-global-kr/status.js';
 import { statusMap as svuum } from '../../carriers/svuum/status.js';
+import { statusMap as hopNhat } from '../../carriers/hop-nhat/status.js';
 import { statusMap as globalDeliveryNetwork } from '../../carriers/global-delivery-network/status.js';
 import { statusMap as glsCh } from '../../carriers/gls-ch/status.js';
 import { statusMap as glsNl } from '../../carriers/gls-nl/status.js';
@@ -2558,6 +2559,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'dpd-group': dpdGroup,
   'ysd-post': ysdPost,
   svuum,
+  'hop-nhat': hopNhat,
 };
 
 /** The carrier the app files the universal providers' scans under. */

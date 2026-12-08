@@ -4071,6 +4071,10 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/seuranta\.jakeluyhtio\.fi\/seuranta\/ZZ00000001$/,
     marker: /Lähetystunnuksella ZZ00000001 ei löytynyt yhtään pakettia/,
     shipmentNotFound: { status: 404, marker: /Lähetystunnuksella ZZ00000001 ei löytynyt yhtään pakettia/ } },
+  // An unknown waybill gets the page with the number in the form and a not-found notice.
+  { carrier: 'hop-nhat', number: '999999999999999',
+    route: /^https:\/\/hopnhat\.com\/track-and-trace\/999999999999999$/,
+    marker: /Không tìm thấy mã vận đơn/ },
   { carrier: 'svuum', number: 'ZZ00000001',
     route: /^https:\/\/live\.svuum\.com\/track\.html\?com_code=svm&pm_Id=5630&track_page_version=v1&only_latest=true&tracking_number=ZZ00000001$/,
     marker: /No Tracking Status Found/ },

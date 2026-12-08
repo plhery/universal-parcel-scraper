@@ -30585,6 +30585,14 @@
     ]
   },
   {
+    "input": "1Z6R189Y0365017507",
+    "carrier": "ups",
+    "confidence": "high",
+    "candidates": [
+      "ups"
+    ]
+  },
+  {
     "input": "1Z745Y070492136215",
     "carrier": "ups",
     "confidence": "high",
@@ -85395,6 +85403,19 @@
     ],
     "asked": [
       "correos-express"
+    ]
+  },
+  {
+    "input": "930600000060791",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "asked": [
+      "brt"
     ]
   },
   {
