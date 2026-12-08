@@ -329,6 +329,8 @@
   },
   "./app": {
     "values": [
+      "AMBIGUOUS_CARRIER_BRANDS",
+      "CARRIER_NAME_ALIASES",
       "SWISS_POST_GLOBAL_STATUSES",
       "activeTrackingCarrierId",
       "brandCarrierIds",
@@ -341,6 +343,7 @@
       "carrierIdsFromPartnerLinks",
       "carrierIdsFromPartnerSite",
       "carrierNameCountryZone",
+      "carrierNameKey",
       "carrierTrackingHintKey",
       "countryFlag",
       "countryName",

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { CARRIER_DEFINITIONS } from './definitions.js';
 import {
-  brandCarrierIds, brandTimeZones, carrierBrand, carrierIdFromName, carrierIdFromPartner, carrierIdFromPartnerLinks, carrierNameCountryZone, isCarrierFeedName,
-  isAmbiguousBrandName, isKnownCarrierName, nationalPostCandidate,
+  AMBIGUOUS_CARRIER_BRANDS, CARRIER_NAME_ALIASES,
+  brandCarrierIds, brandTimeZones, carrierBrand, carrierIdFromName, carrierIdFromPartner, carrierIdFromPartnerLinks, carrierNameCountryZone, carrierNameKey,
+  isCarrierFeedName, isAmbiguousBrandName, isKnownCarrierName, nationalPostCandidate,
 } from './hints.js';
 
 describe('brand networks', () => {
@@ -346,6 +348,22 @@ describe('carrier names reported by universal providers', () => {
     expect(carrierIdFromName('CIRRO E-Commerce')).toBeUndefined();
     expect(isKnownCarrierName('CIRRO E-Commerce')).toBe(true);
     expect(isAmbiguousBrandName('CIRRO E-Commerce')).toBe(true);
+  });
+
+  it('publishes the lists it reads names by, in the keys it reads them in', () => {
+    for (const [name, carrier] of Object.entries(CARRIER_NAME_ALIASES)) {
+      expect(carrierNameKey(name)).toBe(name);
+      expect(CARRIER_DEFINITIONS[carrier as keyof typeof CARRIER_DEFINITIONS]).toBeDefined();
+      expect(carrierIdFromName(name)).toBe(carrier);
+    }
+    for (const brand of AMBIGUOUS_CARRIER_BRANDS) {
+      expect(carrierNameKey(brand)).toBe(brand);
+      expect(isAmbiguousBrandName(brand)).toBe(true);
+      expect(carrierIdFromName(brand)).toBeUndefined();
+    }
+    expect(carrierNameKey('CIRRO E-Commerce')).toBe('cirroecommerce');
+    expect(carrierNameKey('Kühne + Nagel')).toBe('kuhnenagel');
+    expect(Object.isFrozen(CARRIER_NAME_ALIASES) && Object.isFrozen(AMBIGUOUS_CARRIER_BRANDS)).toBe(true);
   });
 
   it('reads a name typed without its accents as the accented catalog name', () => {
