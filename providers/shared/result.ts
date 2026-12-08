@@ -1020,6 +1020,12 @@ const DELAY_MESSAGE = /^受[^，,。]{1,30}影响[，,]\s*邮件(?:投递)?时�
 // beside them: messages, not movements, as DPD Poland's own map reads them.
 const DPD_PL_NOTICE = /^(?:(?:mail|sms) notification|sent notification|powiadomienie (?:mail|sms)|wysłano powiadomienie)$/i;
 
+// Sameday's notice that the recipient's redirection will be carried out once its courier has the parcel, as Postal
+// Ninja and its own tracker word it: "The shipment was redirected. It will be processed according to the request as soon
+// as it is handed over to the courier". Sameday's map keeps the stage before it; the shared rules read the courier's
+// handover or the processing in it as a movement.
+const REDIRECT_NOTICE = /^the (?:shipment|parcel|package) (?:was|has been) redirected\b.*\bwill be processed (?:according to (?:the |your )?request|as requested)\b/i;
+
 // Customs refusing the parcel, which the shared rules read as an exception: the provider keeps that reading.
 const CUSTOMS_REFUSAL = /\brefusal\b|\bfailed to clear\b|\breturn allowed\b/i;
 
@@ -1027,7 +1033,7 @@ const CUSTOMS_REFUSAL = /\brefusal\b|\bfailed to clear\b|\breturn allowed\b/i;
 export function isMessageRow(description: string): boolean {
   const wording = description.trim();
   return DPD_DELAY_NOTICE.test(wording) || ADDRESSEE_ALERT.test(wording) || ATTEMPT_POSITION.test(wording) || DELAY_MESSAGE.test(wording)
-    || DPD_PL_NOTICE.test(wording);
+    || DPD_PL_NOTICE.test(wording) || REDIRECT_NOTICE.test(wording);
 }
 
 /** Retain the decision before delivery wording is redacted or a stage is projected. */

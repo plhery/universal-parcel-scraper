@@ -41,7 +41,8 @@ HTML, 403 and 429 replies and malformed JSON are never read as not found.
   the states; the official Android app's state enum names them, and its labels give their
   meaning.
 - Redirection and postponement instructions can come before the pickup and say nothing about
-  where the parcel is: they keep the stage of the scan before them. A forward movement on the
+  where the parcel is: they keep the stage of the scan before them. A universal provider's copy of the
+  redirection notice keeps it too. A forward movement on the
   return leg, the scan's `inReturn` flag, is filed under returned. The AWB's `isReturn` flag
   applies to its newest scan, as the site reads it. Statuses 46 (returned) and 74 (refused by
   the recipient) take their stage under any state. A state the map does not know goes to the
