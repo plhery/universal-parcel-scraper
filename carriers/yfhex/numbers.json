@@ -24,6 +24,185 @@
       },
       "note": "TrackShip's YFHEX page gives it as a tracking number example. YFHEX's express lookup answers it with an empty list.",
       "quarantine": true
+    },
+    {
+      "number": "261045569699",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/yuanfeihangwuliu.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed YFHEX query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A number kuaidi.com's YFHEX page lists. YFHEX's express lookup answers it with a parcel its Guangzhou station collected and handed to FedEx in Zhongshan, delivered in Busan."
+    },
+    {
+      "number": "261056248294",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/yuanfeihangwuliu.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed YFHEX query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "fedex",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "A number kuaidi.com's YFHEX page lists. YFHEX's express lookup answers it with a parcel handed to FedEx in Zhongshan, delayed in Korean import clearance and delivered in Busan."
+    },
+    {
+      "number": "262265267342",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/yuanfeihangwuliu.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed YFHEX query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "A number kuaidi.com's YFHEX page lists. YFHEX's express lookup answers it with a parcel its Shenzhen station sent through Hong Kong, Osaka, Anchorage and Memphis, delivered in Mexico."
+    },
+    {
+      "number": "8125623763",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/yuanfeihangwuliu.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed YFHEX query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "aramex",
+          "acs-courier",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "A number kuaidi.com's YFHEX page lists. YFHEX's express lookup answers it with a parcel collected in Changzhou and sent on its Taiwan line, signed for in Taiwan."
+    },
+    {
+      "number": "8128239685",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/yuanfeihangwuliu.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed YFHEX query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "aramex",
+          "acs-courier",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "A number kuaidi.com's YFHEX page lists. YFHEX's express lookup answers it with a parcel collected in Dongguan and delivered in Shenzhen by a freight courier."
     }
   ]
 }

@@ -8378,5 +8378,17 @@
     "pattern": "^\\d{12}$",
     "kind": "by_design",
     "reason": "RRS's waybills are twelve bare digits, a shape many carriers print, and nothing in the number points to RRS."
+  },
+  {
+    "carrier": "yfhex",
+    "pattern": "^\\d{10}$",
+    "kind": "by_design",
+    "reason": "YFHEX's express waybills are ten or twelve bare digits, shapes many carriers print, and nothing in the number points to YFHEX."
+  },
+  {
+    "carrier": "yfhex",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "YFHEX's express waybills are ten or twelve bare digits, shapes many carriers print, and nothing in the number points to YFHEX."
   }
 ]

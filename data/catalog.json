@@ -123537,7 +123537,7 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yfhex"
     },
     "canaryUrl": "https://www.yfhex.com/",
     "trackingUrlTemplate": "https://toms.yfhex.com:6055/track_query_c.aspx?track_number={trackingNumber}",

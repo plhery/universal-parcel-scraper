@@ -495,6 +495,7 @@ import { statusMap as canadaAirExpress } from '../../carriers/canada-air-express
 import { statusMap as xdExpress } from '../../carriers/xd-express/status.js';
 import { statusMap as arkExpress } from '../../carriers/ark-express/status.js';
 import { statusMap as zebra360 } from '../../carriers/360zebra/status.js';
+import { statusMap as yfhex } from '../../carriers/yfhex/status.js';
 import { statusMap as suningLogistics } from '../../carriers/suning-logistics/status.js';
 import { statusMap as pickupMtaani } from '../../carriers/pickup-mtaani/status.js';
 import { statusMap as globalDeliveryNetwork } from '../../carriers/global-delivery-network/status.js';
@@ -2577,6 +2578,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'xd-express': xdExpress,
   'ark-express': arkExpress,
   '360zebra': zebra360,
+  yfhex,
 };
 
 /** The carrier the app files the universal providers' scans under. */

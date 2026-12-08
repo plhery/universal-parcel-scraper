@@ -3011,6 +3011,7 @@ import { adapter as ydh } from '../carriers/ydh/adapter.js';
 import { adapter as ydkj } from '../carriers/ydkj/adapter.js';
 import { adapter as yegati } from '../carriers/yegati/adapter.js';
 import { adapter as yesSpeed } from '../carriers/yes-speed/adapter.js';
+import { adapter as yfhex } from '../carriers/yfhex/adapter.js';
 import { adapter as yha } from '../carriers/yha/adapter.js';
 import { adapter as yhtlogistics } from '../carriers/yhtlogistics/adapter.js';
 import { adapter as yichenFreight } from '../carriers/yichen-freight/adapter.js';
@@ -6231,6 +6232,7 @@ export const REGISTRY: RegistryDefinition = {
     "ydkj": ydkj,
     "yegati": yegati,
     "yes-speed": yesSpeed,
+    "yfhex": yfhex,
     "yha": yha,
     "yhtlogistics": yhtlogistics,
     "yichen-freight": yichenFreight,
@@ -10134,7 +10136,7 @@ export const REGISTRY: RegistryDefinition = {
     "yegati": "yegati",
     "yemen-post": "universal",
     "yes-speed": "yes-speed",
-    "yfhex": "universal",
+    "yfhex": "yfhex",
     "yha": "yha",
     "yhtlogistics": "yhtlogistics",
     "yichen-freight": "yichen-freight",
