@@ -57,7 +57,9 @@ is asked with them restored, then as given. Most numbers it tracks are other car
 only rule is a low one for its own layout, six letters, a digit, two letters, three digits and five
 letters, which universal providers may not know; recognition asks its tracker about it. Parcels a
 universal provider names Joom Logistics may be unknown to its tracker. The samples and their sources
-are in [`numbers.json`](numbers.json).
+are in [`numbers.json`](numbers.json); the tracker drops a parcel some years after its delivery, so
+the older ones, the hyphenated one among them, are no longer found live and their captured replies
+are the evidence.
 
 ## Links
 
