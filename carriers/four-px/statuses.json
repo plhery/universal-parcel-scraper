@@ -371,6 +371,15 @@
       "firstSeen": "2026-10-19"
     },
     {
+      "code": "FPX_I_CC",
+      "wording": "Import customs clearance delay recipient's information is incorrect/incomplete",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The import clearance waits on the recipient's details, a minute after it started; the parcel stays with customs."
+    },
+    {
       "code": "FPX_O_IR",
       "wording": "Order data transmitted",
       "language": "en",

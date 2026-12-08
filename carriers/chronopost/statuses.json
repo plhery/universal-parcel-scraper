@@ -296,6 +296,15 @@
       "language": "fr"
     },
     {
+      "code": "ED",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The delivery depot's sort under another code, the day after the departure depot's.",
+      "wording": "Tri effectué dans l'agence de distribution",
+      "language": "fr"
+    },
+    {
       "code": "SD",
       "stage": "in_transit",
       "confirmedBy": "live",

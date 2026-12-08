@@ -39,6 +39,7 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['SJ', "Problème douanier résolu, colis en cours d'acheminement", 'in_transit'],
   // The delivery depot's sort, ahead of its round.
   ['SD', "Tri effectué dans l'agence de distribution", 'in_transit'],
+  ['ED', "Tri effectué dans l'agence de distribution", 'in_transit'],
   ['A2', "Colis retardé à l'agence de distribution", 'in_transit'],
   // A delay on the way, like the delivery depot's: the parcel moves on by itself.
   ['CR', "Colis retardé durant l'acheminement", 'in_transit'],

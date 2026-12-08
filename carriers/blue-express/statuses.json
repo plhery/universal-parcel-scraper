@@ -26,6 +26,7 @@
     {"code": "IC", "wording": "Traslado interregional", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Moved between regions."},
     {"code": "VI", "wording": "Viaje internacional", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The international leg of a parcel from abroad."},
     {"code": "DAA", "wording": "Paquete en Aduanas de Chile", "stage": "customs", "language": "es", "confirmedBy": "live", "note": "Held by Chilean customs."},
+    {"code": "CUJ", "wording": "Paquete retenido en Aduanas de Chile", "stage": "customs", "language": "es", "confirmedBy": "live", "note": "Chilean customs keeps the parcel back, hours after it arrived there."},
     {"code": "LI", "wording": "Liberado por Aduanas", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Released by customs."},
     {"code": "LD", "wording": "En reparto", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "On a delivery round, including one taking it back to the sender."},
     {"code": "DAO", "wording": "Disponible para retiro", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "Waiting at a Blue Express point."},

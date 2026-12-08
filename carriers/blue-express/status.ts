@@ -17,6 +17,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['IC', 'in_transit'], // Traslado interregional.
   ['VI', 'in_transit'], // Viaje internacional.
   ['DAA', 'customs'], // Paquete en Aduanas de Chile.
+  ['CUJ', 'customs'], // Paquete retenido en Aduanas de Chile.
   ['LI', 'in_transit'], // Liberado por Aduanas.
   ['LD', 'out_for_delivery'], // En reparto.
   ['DAO', 'ready_for_pickup'], // Disponible para retiro.
