@@ -125,6 +125,7 @@ import { adapter as anbeiqi } from '../carriers/anbeiqi/adapter.js';
 import { adapter as ancDelivers } from '../carriers/anc-delivers/adapter.js';
 import { adapter as anchiFreight } from '../carriers/anchi-freight/adapter.js';
 import { adapter as ancorasEMargens } from '../carriers/ancoras-e-margens/adapter.js';
+import { adapter as andesmarCargas } from '../carriers/andesmar-cargas/adapter.js';
 import { adapter as andidaLogistics } from '../carriers/andida-logistics/adapter.js';
 import { adapter as andreani } from '../carriers/andreani/adapter.js';
 import { adapter as aneLogistics } from '../carriers/ane-logistics/adapter.js';
@@ -3330,6 +3331,7 @@ export const REGISTRY: RegistryDefinition = {
     "anc-delivers": ancDelivers,
     "anchi-freight": anchiFreight,
     "ancoras-e-margens": ancorasEMargens,
+    "andesmar-cargas": andesmarCargas,
     "andida-logistics": andidaLogistics,
     "andreani": andreani,
     "ane-logistics": aneLogistics,
@@ -6583,7 +6585,7 @@ export const REGISTRY: RegistryDefinition = {
     "anc-delivers": "anc-delivers",
     "anchi-freight": "anchi-freight",
     "ancoras-e-margens": "ancoras-e-margens",
-    "andesmar-cargas": "universal",
+    "andesmar-cargas": "andesmar-cargas",
     "andida-logistics": "andida-logistics",
     "andreani": "andreani",
     "ane-logistics": "ane-logistics",

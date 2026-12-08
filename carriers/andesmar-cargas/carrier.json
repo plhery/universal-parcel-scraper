@@ -16,19 +16,58 @@
   "timezone": "America/Argentina/Mendoza",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "andesmar-cargas",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "service_name"
+  ],
   "portal": {
-    "url": "https://andesmarcargas.com/seguimiento?numero={trackingNumber}&tipo=seguimiento",
+    "url": "https://andesmarcargas.com/seguimiento?numero={trackingNumber}&tipo=guia",
     "searchUrl": "https://andesmarcargas.com/seguimiento",
     "helpUrl": "https://www.andesmarcargas.com/preguntas-frecuentes",
     "canaryUrl": "https://andesmarcargas.com/seguimiento",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name",
+      "origin",
+      "destination",
+      "recipient_name",
+      "recipient_address",
+      "phone_numbers",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "recipient_name",
+      "recipient_address",
+      "phone_numbers",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {
@@ -37,6 +76,13 @@
       ],
       "pathPattern": "^/seguimiento/?$",
       "query": "^(?=(?:.*&)?tipo=seguimiento(?:&|$))(?:.*&)?numero=([^&]+)(?=&|$)"
+    },
+    {
+      "domains": [
+        "andesmarcargas.com"
+      ],
+      "pathPattern": "^/seguimiento/?$",
+      "query": "^(?=(?:.*&)?tipo=guia(?:&|$))(?:.*&)?numero=([^&]+)(?=&|$)"
     }
   ],
   "detection": []

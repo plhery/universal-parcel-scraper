@@ -1,4 +1,20 @@
 {
   "carrier": "andesmar-cargas",
-  "entries": []
+  "entries": [
+    {"code": "4", "wording": "En sucursal encargada del despacho", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "The guide is at the branch that dispatches it."},
+    {"code": "7", "wording": "En sucursal a cargo de la entrega", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The guide reached the branch that delivers it."},
+    {"code": "8", "wording": "En el día de hoy visitaremos tu domicilio", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live"},
+    {"code": "1", "wording": "El envío fue entregado", "stage": "delivered", "language": "es", "confirmedBy": "live"},
+    {"wording": "Preparando paquete", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "A current state: the seller is preparing the parcel."},
+    {"wording": "En proceso de retiro", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "A current state: Andesmar collects the parcel today."},
+    {"wording": "En origen", "stage": "accepted", "language": "es", "confirmedBy": "bundle", "note": "A current state: the guide is registered and at its origin branch."},
+    {"wording": "En tránsito", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "A current state."},
+    {"wording": "En viaje", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "What the page shows for a current state that opens with a notice of delays."},
+    {"wording": "En destino", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "A current state: the guide is at its destination branch."},
+    {"wording": "Entregada", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "A current state."},
+    {"wording": "Solicitada para devolución", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A current state: a return was asked for."},
+    {"wording": "En devolución", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A current state."},
+    {"wording": "Devuelta", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A current state."},
+    {"wording": "Anulada", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "A current state: the guide was cancelled, and the page sends the customer to its chat."}
+  ]
 }

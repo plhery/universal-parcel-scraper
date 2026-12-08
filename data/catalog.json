@@ -11482,10 +11482,11 @@
     "timezone": "America/Argentina/Mendoza",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "andesmar-cargas",
+      "localClocks": true
     },
     "canaryUrl": "https://andesmarcargas.com/seguimiento",
-    "trackingUrlTemplate": "https://andesmarcargas.com/seguimiento?numero={trackingNumber}&tipo=seguimiento",
+    "trackingUrlTemplate": "https://andesmarcargas.com/seguimiento?numero={trackingNumber}&tipo=guia",
     "trackingSearchUrl": "https://andesmarcargas.com/seguimiento",
     "helpUrl": "https://www.andesmarcargas.com/preguntas-frecuentes",
     "linkRules": [
@@ -11495,6 +11496,13 @@
         ],
         "pathPattern": "^/seguimiento/?$",
         "query": "^(?=(?:.*&)?tipo=seguimiento(?:&|$))(?:.*&)?numero=([^&]+)(?=&|$)"
+      },
+      {
+        "domains": [
+          "andesmarcargas.com"
+        ],
+        "pathPattern": "^/seguimiento/?$",
+        "query": "^(?=(?:.*&)?tipo=guia(?:&|$))(?:.*&)?numero=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": []
