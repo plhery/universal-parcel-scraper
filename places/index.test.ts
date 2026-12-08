@@ -654,6 +654,11 @@ describe('locatePlace', () => {
     expect(place('North Wales MC')).toMatchObject({ precision: 'country', country: 'GB' });
     // A town named like the region it lies in is still that town.
     expect(place('Example, Moscow')).toMatchObject({ precision: 'city', country: 'RU', name: 'Moscow' });
+    // A city named like a region abroad, after letters that name no town there, is still that city: an Italian site
+    // written as its province's letters and its town is not in Somalia's Bari region.
+    expect(place('BA - BARI')).toMatchObject({ precision: 'city', country: 'IT', name: 'Bari' });
+    expect(locatePlace('BA - BARI', { carriers: ['mondial-relay'] })).toMatchObject({ precision: 'city', country: 'IT', name: 'Bari' });
+    expect(place('Bari, Somalia')).toMatchObject({ precision: 'country', country: 'SO' });
     expectPlace('Frankfurt (Oder)', { country: 'DE', name: 'Frankfurt (Oder)', latitude: 52.35, longitude: 14.55 });
     // Or whose name joins what the brackets hold, however small and whatever else either part names.
     expectPlace('NEUSTADT (HOLSTEIN), DE', { country: 'DE', name: 'Neustadt in Holstein', latitude: 54.11, longitude: 10.82 });

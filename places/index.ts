@@ -992,6 +992,13 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
       const towns = all.filter((place) => (place.hub ? !longer.length : !longerTowns.length
         || longerTowns.some((other) => distanceKm(place.latitude, place.longitude, other.latitude, other.longitude) <= PART_OF_NAME_KM)));
       namesTown ||= towns.length > 0;
+      // A region abroad that holds no town of the name, after fields that name no town of its country, keeps no city
+      // of the name out: "BA - BARI" is the Italian city after its province's letters, not Somalia's Bari region.
+      const abroad = (place: Candidate) => named.some((region) => region.country === place.country);
+      const unbacked = fieldIndex > 0 && named.length > 0 && !country && !named.some((region) => hinted.includes(region.country))
+        && !towns.some(abroad)
+        && !fieldPhrases.slice(0, fieldIndex).some((before) => before.some((other) => candidates(data, other.key, carriers)
+          .some((place) => !place.hub && abroad(place))));
       for (const place of towns) {
         // A town may still be named like the region it lies in: Moscow in "…, Moscow",
         // Sofia in its own "Sofia-Capital" rather than the province of Sofia around it.
@@ -1004,7 +1011,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           && own.some((region) => region.country === place.country
             && scope.some((other) => other.country === region.country && other.admin1 === region.admin1));
         if (within.length && !inside(within) && !namesake(within)) continue;
-        if (named.length && !inside(named) && !(fieldIndex === 0 && namesake(named))) continue;
+        if (named.length && !inside(named) && !(fieldIndex === 0 && namesake(named))
+          && !(unbacked && place.thousands >= NAMESAKE_THOUSANDS)) continue;
         // Nor does a region's name name a small town of its country outside it: "Mid Wales MC"
         // is no village called Wales in England.
         const home = own.filter((region) => region.country === place.country);
