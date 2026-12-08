@@ -103,7 +103,7 @@ function destinationZone(carrier: string, country: string, home: string | null):
 /**
  * Dates each scan that has a wall clock and no instant. The zone comes
  * from the scan's place, read with the scans around it, or an airport its
- * code alone names; a scan filed away from the parcel takes the clock of the
+ * code alone names; a scan its carrier dated from its place lends that zone as one the places give does; a scan filed away from the parcel takes the clock of the
  * office that filed it and lends it to no other, and a registration in a country
  * where the carrier does not work lends its clock to no scan that handles the
  * parcel; else from the leg the parcel was on: the last scan before
@@ -146,8 +146,11 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   // A place's own zone: its town's or state's, or its country's where that keeps one.
   const zoneOf = (place: EventPlace) => place.precision === 'city' || place.region || !hasSeveralClocks(place.country)
     ? placeTimeZone(place) : null;
-  // A scan's own zone: its place's, or an airport's its code alone names.
-  const own = places.map((place, at) => place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location)));
+  // The zone a carrier read from the scan's place itself, as Techlink does for a SwiftX site the gazetteer has no town for.
+  const stated = (event: CarrierEvent) => text(event.time_zone_basis) === 'place' && instant(event.time) !== null
+    && IANAZone.isValidZone(text(event.time_zone)) ? text(event.time_zone) : null;
+  // A scan's own zone: its place's, an airport's its code alone names, or the one its carrier read from its place.
+  const own = places.map((place, at) => (place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location))) ?? stated(scans[at]!));
   // A registration in a country where the carrier does not work, the parcel's destination when it is known, is the
   // carrier that delivers there recording the parcel ahead of it, as DHL's record of the sender's data that lines from
   // China copy before the parcel leaves: that office's clock, which the paperwork it files beside it shares (UPS's note

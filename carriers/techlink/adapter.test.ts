@@ -105,6 +105,27 @@ describe('Techlink HTTP adapter', () => {
     expect(result.events![0]!.local_time).toBeUndefined();
   });
 
+  it('dates SwiftX’s scans at its own sites in the United States on the site airport’s clock', () => {
+    const swiftx = (location: string, clock: string, description: string, change: Scan = {}) => (scans: Scan[]) => scans.unshift({ ...scans[0],
+      track_code: 'InTransit', track_sub_code: 'InTransit_Other', track_name: '', actual_time: clock, create_date: clock, location, description,
+      receive_country: 'US', lm_track_num: 'SWX000000000000000001', ...change });
+    const read = (...changes: ((scans: Scan[]) => void)[]) => parseTechlink(changed((scans) => changes.forEach((change) => change(scans))), IN_TRANSIT).events!;
+    const [warehouse, hub] = read(swiftx('LAX HUB', '2026-01-09 17:43:24', 'Departed Destination Hub'),
+      swiftx('LA_SFO Warehouse', '2026-01-10 06:31:04', 'Arrived At Warehouse'));
+    expect(hub).toMatchObject({ local_time: '2026-01-09T17:43:24', time: '2026-01-09T17:43:24-08:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'place' });
+    expect(warehouse).toMatchObject({ local_time: '2026-01-10T06:31:04', time: '2026-01-10T06:31:04-08:00', time_zone: 'America/Los_Angeles' });
+    expect(read(swiftx('EWR_DCA Warehouse', '2026-07-10 06:31:04', 'Arrived At Warehouse'))[0]).toMatchObject({ time: '2026-07-10T06:31:04-04:00', time_zone: 'America/New_York' });
+    // A site whose code is no airport's, a town, another carrier's parcel and another country keep the wall clock alone.
+    for (const other of [swiftx('LA_ZZZ Warehouse', '2026-01-10 06:31:04', 'Arrived At Warehouse'), swiftx('Example Town', '2026-01-10 11:10:40', 'Delivered'),
+      swiftx('LAX HUB', '2026-01-10 06:31:04', 'Arrived At Warehouse', { lm_track_num: LAST_MILE }),
+      swiftx('LAX HUB', '2026-01-10 06:31:04', 'Arrived At Warehouse', { receive_country: 'PL' })]) {
+      const [event] = read(other);
+      expect(event!.local_time).toMatch(/^2026-01-10T/);
+      expect(event!.time).toBeUndefined();
+      expect(event!.time_zone).toBeUndefined();
+    }
+  });
+
   it('dates J&T Express Australia’s scans of a parcel bound for Australia on Sydney’s clock, its pickup there a handover', () => {
     const pickup = 'The parcel has been successfully picked up and is being prepared for transportation. Customer service:130000';
     const bound = (country: string, description: string) => changed((scans) => {

@@ -517,6 +517,21 @@ describe('dateLocalClocks', () => {
     expect(dateLocalClocks('china-post', result).last_update).toBe('2026-10-20T09:00:00+02:00');
   });
 
+  it('lends the zone a carrier read from a scan’s place to the scans around it, as a place’s own', () => {
+    const site = { local_time: '2026-01-10T07:03:46', time: '2026-01-10T07:03:46-08:00', time_zone: 'America/Los_Angeles', description: 'Out for Delivery',
+      location: 'LA_ZZZ Warehouse', stage: 'out_for_delivery' };
+    const events = (basis: string): CarrierEvent[] => [
+      { local_time: '2026-01-10T11:10:40', description: 'Delivered', location: 'Example Town', stage: 'delivered' },
+      { ...site, time_zone_basis: basis },
+      { time: '2026-01-05T06:27:14+08:00', description: 'Arrive at the destination airport', location: 'United States', stage: 'in_transit' },
+      { time: '2026-01-03T06:13:36+08:00', description: 'Depart from the original airport', location: 'China', stage: 'in_transit' },
+    ];
+    const read = (basis: string) => dated(dateLocalClocks('techlink', { status: 'delivered', destination_country: 'US', events: events(basis) }).events![0]);
+    expect(read('place')).toEqual(['2026-01-10T11:10:40-08:00', 'America/Los_Angeles', 'neighbour']);
+    // A zone the carrier keeps everywhere says nothing of the next scan's place.
+    expect(read('carrier')).toEqual(['2026-01-10T11:10:40-05:00', 'America/New_York', 'destination']);
+  });
+
   it('leaves instants, offset-less times and scans dated by their day alone as they are', () => {
     const events: CarrierEvent[] = [
       { time: '2026-03-02T11:00:00+01:00', description: 'Delivered', location: 'Madrid' },

@@ -5,6 +5,8 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { airportTimeZone } from '../../places/index.js';
+import { keepsZone } from '../../places/zones.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { techlinkStage } from './status.js';
 
@@ -26,6 +28,10 @@ const BEIJING = 'Asia/Shanghai';
 const SYDNEY = 'Australia/Sydney';
 // A scan abroad worded with its centre in brackets: "【Example center】Received.".
 const BRACKETED = /^【[^】]+】/;
+// SwiftX's numbers, and its own sites as Techlink relays them: "LAX HUB", "SFO STATION", "LA_SFO Warehouse", a hub's
+// code before the site's own. The site's code is its airport's.
+const SWIFTX_NUMBER = /^SWX\d{18}$/;
+const SWIFTX_SITE = /^(?:[A-Z]{2,3}_)?([A-Z]{3}) (?:HUB|STATION|WAREHOUSE)$/i;
 /** The flight's landing, "Arrive at the destination airport", which Techlink records itself. */
 const AIRPORT_ARRIVAL = 'InTransit_Arrival';
 const MAX_ENTRIES = 50;
@@ -62,6 +68,13 @@ function place(location: string): string {
   return COUNTRY.test(location) ? countries.of(location) ?? location : location;
 }
 
+/** The clock of a SwiftX site in the United States, from the airport code it goes by; null for any other place. */
+function swiftxSiteZone(location: string): string | null {
+  const code = SWIFTX_SITE.exec(location)?.[1];
+  const zone = code ? airportTimeZone(code.toUpperCase()) : null;
+  return zone && keepsZone('US', zone) ? zone : null;
+}
+
 /**
  * One scan. Techlink's own records are on Beijing's clock: the order's
  * electronic information, which has no place, and the scans at its warehouse
@@ -74,7 +87,10 @@ function place(location: string): string {
  * Sydney's clock, whatever state the depot is in: J&T's own instants for them
  * are those wall clocks at Sydney's offset, where a Queensland depot keeps an
  * hour less in summer. A history whose scans read only as other carriers' do
- * too ("Your parcel has been delivered.") is not J&T's (`jAndTAu` false). A scan
+ * too ("Your parcel has been delivered.") is not J&T's (`jAndTAu` false).
+ * SwiftX's scans at its own sites in the United States are on the site's clock, as on SwiftX's
+ * tracker, which states each site's offset: read on one clock, its scans at Pacific sites reached
+ * Techlink's tracker three hours later than those at Atlantic sites. A scan
  * anywhere else keeps its wall clock.
  */
 function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
@@ -91,9 +107,13 @@ function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
     || code === AIRPORT_ARRIVAL;
   const time = own ? isoTime(local, BEIJING)?.iso : null;
   const sydney = !own && jAndTAu && text(row, 'receive_country', 8) === 'AU' && jAndTAuRelayedStage(description) ? isoTime(local, SYDNEY)?.iso : null;
+  const site = !own && text(row, 'receive_country', 8) === 'US' && SWIFTX_NUMBER.test(normalizeTrackingNumber(text(row, 'lm_track_num', 200)))
+    ? swiftxSiteZone(location) : null;
+  const sited = site ? isoTime(local, site)?.iso : null;
   const staged = techlinkStage(code, description);
   return {
-    ...(time ? { time } : sydney ? { local_time: local, time: sydney, time_zone: SYDNEY, time_zone_basis: 'carrier' } : { local_time: local }),
+    ...(time ? { time } : sydney ? { local_time: local, time: sydney, time_zone: SYDNEY, time_zone_basis: 'carrier' }
+      : sited ? { local_time: local, time: sited, time_zone: site!, time_zone_basis: 'place' } : { local_time: local }),
     description,
     ...(location ? { location: place(location) } : {}),
     ...(code ? { provider_code: code } : {}),

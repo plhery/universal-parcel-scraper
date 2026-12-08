@@ -40,7 +40,11 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   Sydney's clock whatever state the depot is in: J&T's own instants for them are those wall
   clocks at Sydney's offset, an hour more than a Queensland depot keeps in summer. A history
   needs one of J&T's own sentences for that: "Your parcel has been delivered." alone is any
-  carrier's. Any other scan keeps `local_time`.
+  carrier's. SwiftX's scans at its own sites in the United States, which it names by an airport's
+  code ("LAX HUB", "LA_SFO Warehouse"), are on that airport's clock, as SwiftX's tracker states
+  each site's offset: read on one clock, scans at Pacific sites reached Techlink's tracker three
+  hours later than those at Atlantic sites. A site whose code is no airport's and a recipient's
+  town follow the scans around them. Any other scan keeps `local_time`.
 - The last-mile number is returned as `delivery_tracking_number` with the destination country.
   The reply does not name the carrier; the shared hand-off proposes the destination's post or
   the carrier whose numbers have that shape.
