@@ -24,8 +24,8 @@ browser is needed.
 
 - The tenant answers an unknown number with the platform's absence message, which the shared reader
   reads unchanged; a found trace is read in the layout Moran Transportation's gives. The status map
-  holds none of its own row wordings, so the shared wording rules stage the rows they read, and the
-  rest keep no stage. The trace's delivery flag settles delivery.
+  holds none of its own row wordings, so the platform's wordings and the shared wording rules stage
+  the rows they read, and the rest keep no stage. The trace's delivery flag settles delivery.
 - The trace states no time zone, so every row keeps its wall clock.
 
 ## Limitations

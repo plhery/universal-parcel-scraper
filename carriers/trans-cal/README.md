@@ -23,8 +23,9 @@ browser is needed.
 
 - No Trans-Cal shipment has been seen. The tenant answers an unknown number with the platform's
   absence message, which the shared reader reads unchanged; a found trace is read in the layout
-  Moran Transportation's gives. Its own row wordings have not been seen, so the shared wording rules
-  stage the rows they read, and the rest keep no stage. The trace's delivery flag settles delivery.
+  Moran Transportation's gives. Its own row wordings have not been seen, so the platform's wordings
+  and the shared wording rules stage the rows they read, and the rest keep no stage. The trace's
+  delivery flag settles delivery.
 - The trace states no time zone, so every row keeps its wall clock.
 
 ## Limitations

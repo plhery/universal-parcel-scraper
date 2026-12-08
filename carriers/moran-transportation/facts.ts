@@ -4,6 +4,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
 
@@ -24,7 +25,7 @@ export type FactsSite = FactsTenant & (
 interface FactsTenant {
   readonly provider: string;
   readonly number: RegExp;
-  /** A row's stage from its wording; the shared wording rules when omitted. */
+  /** A row's stage from its wording; the platform's wordings and the shared wording rules when omitted. */
   readonly scanStage?: (wording: string) => ClassifiedWording | null;
   /** Whether a row is a truck en route, which after the round has started is the round. */
   readonly isEnRoute?: (wording: string) => boolean;
@@ -33,8 +34,16 @@ interface FactsTenant {
 export const maxBytes = 256 * 1024;
 const place = /^\p{L}[\p{L} .'-]{0,59}, [A-Z]{2}$/u;
 
-/** A row's stage by the shared wording rules, for a tenant whose own wordings are unseen. */
+/**
+ * Row wordings the platform gives its tenants alike, which the shared wording rules do not read:
+ * Moran Transportation's, BSP Trans's and Gardewine's traces open with the shipper's pickup request.
+ */
+const platformStages = new Map<string, Stage>([['pickup request received', 'registered']]);
+
+/** A row's stage by the platform's wordings and the shared wording rules, for a tenant whose own wordings are unseen. */
 export function sharedScanStage(wording: string): ClassifiedWording | null {
+  const platform = platformStages.get(normalizeStatusWording(wording));
+  if (platform) return { stage: platform, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }

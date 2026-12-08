@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { factsTraceUrl, parseFactsTrace } from '../moran-transportation/facts.js';
 import { site } from './adapter.js';
 
-// Synthetic replies in the platform's layout: no BSP Trans trace is public.
+// Synthetic replies in the platform's layout.
 const trace = (pro: string, rows: string, delivered = 'No') => `<?xml version="1.0" encoding="ISO8859-1" standalone="yes"?>
 <protrace><pronumb>${pro}</pronumb><prodelivered>${delivered}</prodelivered><shiphists>${rows}</shiphists></protrace>`;
 const row = (code: string, day: string, time: string, remark = '') =>
@@ -19,6 +19,13 @@ describe('BSP Trans tracking', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-01-07T13:20:00', last_status_text: 'Delivered' });
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'accepted']);
     expect(result.events!.at(-1)).toMatchObject({ location: 'Springfield, IL' });
+  });
+
+  it("reads the platform's pickup request as registered, and leaves a wording no rule reads without a stage", () => {
+    const booked = row('Pickup Request Received', '2026-01-04', '16:02') + row('Scanned On Dock', '2026-01-04', '17:30');
+    const result = parseFactsTrace(site, trace('12345678', booked), '12345678', 200);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map' });
+    expect(result.events!.map(event => event.stage ?? null)).toEqual([null, 'registered']);
   });
 
   it('reads the explicit absence reply for the requested number only', () => {
