@@ -59,6 +59,9 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
 - Asendia USA package ids are ten digits, a hyphen and the piece digit (`4000000000-0`). A1
   knows them only with the hyphen, and number normalization drops it, so an 11-digit miss is
   asked once more in the hyphenated form; the page link keeps the hyphen.
+- Broad Reach, the US-to-Canada service
+  [majority owned by Asendia USA](https://www.asendia.com/asendia-insights/joint-venture-with-broad-reach-ecommerce-shipping-canada),
+  is a name of Asendia's: A1 relays its scans for the parcels it carries.
 - A1 scan codes mean different things per `eventSource` (USPS reuses `10` and `B1`, Broadreach
   uses `B8`), so codes are read only for Asendia's own sources:
   - `A1 … Data` sources: A1 codes (`1` to `1.2` registered, `2` accepted, `2.1` to `2.3` in

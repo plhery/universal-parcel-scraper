@@ -141,6 +141,8 @@ describe('delivery partner evidence', () => {
     ['Swiss Post', 'https://www.post.ch/', 'swiss-post'],
     ['USPS', 'https://tools.usps.com/go/TrackConfirmAction', 'usps'],
     ['Asendia USA', '', 'asendia'],
+    // Asendia USA's Canadian joint venture, whose scans Asendia's tracker relays.
+    ['Broad Reach', '', 'asendia'],
     ['Asendia', 'https://a1.asendiausa.com/tracking/?trackingnumber=TEST1234', 'asendia'],
     ['GLS', '', undefined],
     ['constructor', '', undefined],
