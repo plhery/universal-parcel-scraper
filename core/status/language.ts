@@ -140,6 +140,8 @@ const HANDED_TO = String.raw`(?<!\b(?:(?:pick ?up|collection) (?:order|request)|
  */
 const COURIER = String.raw`(?:(?:the|a|an|our|your) )?(?:delivery )?couriers?\b(?! (?:compan|service|partner|network|guy\b))`;
 const HANDED_TO_COURIER = new RegExp(`${HANDED_TO}${COURIER}`);
+/** A handover still to come: "as soon as it is handed over to the courier", "it will be handed to the courier". */
+const HANDOVER_TO_COME = /\b(?:as soon as|once|when|after|until|before|will be|to be|would be)\b(?: \w+){0,3}? handed (?:over )?to\b/;
 const HANDED_TO_NETWORK = new RegExp(String.raw`${HANDED_TO}(?!${COURIER})(?:the |a |an |our |your )?(?:[\w-]+ ){0,2}?(?:courier|carrier)s?\b`);
 
 /** A Cyrillic word's start: no Cyrillic letter before it, once marks are stripped ("й" is "и", "ї" is "і"). */
@@ -787,8 +789,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // "distribuição" is the round, but not the "centro de distribuição".
   if (/^(?:en )?reparto$|\ben reparto\b|\b(?:siendo|sendo|a ser) (?:entregad[oa]s?|entregues?|repartid[oa]s?|distribuid[oa]s?)\b|\b(?:salida|salio|sale|ha salido) (?:a|para) (?:el )?reparto\b|\bruta de (?:reparto|entrega)\b|\ben camino para (?:la |su )?entrega\b|\ben proceso de entrega\b|\bvehiculo de reparto\b|\b(?:repartidor|mensajero|cartero|conductor) (?:ya )?(?:tiene|lleva) (?:tu|su|el|la) (?:paquete|envio|pedido|encomienda)\b|\bem distribuicao\b|\bsaiu para (?:a )?(?:entrega|distribuicao)\b|\bem (?:rota|processo|curso) de entrega\b|\bem entrega\b|\bveiculo de (?:entrega|distribuicao)\b|\b(?:carteiro|estafeta|motorista|entregador) (?:ja )?(?:tem|leva) (?:a|o) (?:sua |tua )?(?:encomenda|envio|objeto|pacote|volume)\b/.test(text)) return 'out_for_delivery';
   // Handed to the courier alone is the delivery round, as DHL eCommerce NL and
-  // YunExpress file it, unless the scan names a pickup, a return or the sender.
-  if (HANDED_TO_COURIER.test(text) && !/\b(?:pick ?up|collection|return|sender|shipper|seller|merchant|consignor)/.test(text)) return 'out_for_delivery';
+  // YunExpress file it, unless the scan names a pickup, a return or the sender, or the handover is still to come.
+  if (HANDED_TO_COURIER.test(text) && !HANDOVER_TO_COME.test(text)
+    && !/\b(?:pick ?up|collection|return|sender|shipper|seller|merchant|consignor)/.test(text)) return 'out_for_delivery';
   if (/\bdelivered\b|^final delivery$|delivery complete(?:d)?\b|delivery (?:was )?successful|(?:a ete|est) distribue|^(?:livre|livree)(?:$|[ ,])|(?:colis|envoi|est|a ete) livre|zugestellt|\bconsegnat[oa]\b|livraison effectuee|consegna completata/.test(text)) return 'delivered';
   // DHL's simplified delivery to a business customer, booked at the parcel center ("Vereinfachte Zustellung",
   // its "vereinfachte Firmenzustellung" as ParcelsApp relays it): DHL counts the parcel delivered there.

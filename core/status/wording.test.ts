@@ -1002,6 +1002,9 @@ describe('classifyWording', () => {
     // A pickup order, a return or the sender's hand-in is not the round.
     for (const wording of ['Pickup order handed over to the courier', 'Return handed over to the courier',
       'Parcel handed over to the courier by the sender']) expect(trackingLanguageStage(wording), wording).toBeUndefined();
+    // Nor is a handover still to come, as Sameday words a redirect before it has the parcel.
+    for (const wording of ['The shipment was redirected. It will be processed according to the request as soon as it is handed over to the courier',
+      'Your parcel will be handed over to the courier tomorrow']) expect(trackingLanguageStage(wording), wording).not.toBe('out_for_delivery');
   });
 
   it('reads customs from Spanish and Portuguese stems, not from a Malay or Indonesian complaint', () => {
