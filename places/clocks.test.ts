@@ -187,6 +187,22 @@ describe('dateLocalClocks', () => {
     ] }).events![0]).toMatchObject({ time_zone: 'America/Jamaica' });
   });
 
+  it("dates a line's hub named by an airport's code on that airport's clock, not its neighbour's", () => {
+    // JCEX's US gateways: a landing at LAX before the trucks to O'Hare.
+    const events = dateLocalClocks('jcex', { status: 'in_transit', destination_country: 'US', events: [
+      { local_time: '2026-11-06T09:12:30', description: 'Departed from Destination Hub', location: 'ORD HUB' },
+      { local_time: '2026-11-05T22:40:10', description: 'Arrived at Destination Hub', location: 'ORD HUB' },
+      { local_time: '2026-11-04T11:50:56', description: 'Arrived at Destination Hub', location: 'LAX HUB' },
+      { local_time: '2026-11-04T08:05:00', description: 'Import released', location: 'US' },
+    ] }).events!;
+    expect(events.map(dated)).toEqual([
+      ['2026-11-06T09:12:30-06:00', 'America/Chicago', 'place'],
+      ['2026-11-05T22:40:10-06:00', 'America/Chicago', 'place'],
+      ['2026-11-04T11:50:56-08:00', 'America/Los_Angeles', 'place'],
+      ['2026-11-04T08:05:00-08:00', 'America/Los_Angeles', 'neighbour'],
+    ]);
+  });
+
   it('dates a place-less scan between rows in China, written with the country first, on China\'s clock', () => {
     // On a parcel to the United States, "China, Sorting Center" is no China in Maine.
     const events = dateLocalClocks('js-express', { status: 'in_transit', destination_country: 'US', events: [

@@ -324,6 +324,10 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   is that airport, whatever town elsewhere has its letters, unless a town of 100,000 people
   in that country has them ("POA, BR" is Poá). An operator in brackets does not change that
   ("MUC(DE-POST), DE").
+- A code and the word hub ("LAX HUB", "EWR-HUB"), as lines from China name their US gateways,
+  is that airport when the parcel is known to be in the airport's country, before any town with
+  its letters ("ORD HUB" is O'Hare, not Ord in Nebraska). Elsewhere it places nothing:
+  Skroutz's Greek "SLM HUB" is not at Salamanca.
 - A bare code ("CDG") places nothing alone: three letters are too often something else.
   Among a parcel's scans it is the airport when the way bears it out: the airport is in a
   country of the parcel or of the scans around it, within 300 km of one of them, or no more

@@ -853,6 +853,12 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const atNamedAirport = airportNamed && (airportNamed.worded || townThousands(data, airportNamed.airport) < NAMESAKE_THOUSANDS)
     ? atAirport(airportNamed.airport, carriers) : null;
   if (atNamedAirport) return atNamedAirport;
+  // "LAX HUB": a line's hub at the airport its code names, as lines from China name their US gateways,
+  // on a parcel known to be in that airport's country: Skroutz's Greek "SLM HUB" is not at Salamanca.
+  const gateway = split ? airportCode(data, AIRPORT_HUB.exec(rest)?.[1] ?? '') : undefined;
+  const atHub = gateway && (country ? gateway.country === country : context.includes(gateway.country))
+    ? atAirport(gateway, carriers) : null;
+  if (atHub) return atHub;
   const hinted = [...context];
   const admin: string[] = [];
   const postcodes: string[] = [];
@@ -1428,6 +1434,8 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 
 // A station a carrier names by its town's airport code and a number: "BLQ 01", "NAP02".
 const STATION = /^([A-Z]{3})[\s_-]?\d{1,2}$/;
+// An airport's code and the word hub: "LAX HUB", "EWR-HUB".
+const AIRPORT_HUB = /^([A-Z]{3})[\s_-]+(?:HUB|Hub)$/;
 
 /**
  * The town of a station a carrier names by an airport's code and a number, as iMile names its

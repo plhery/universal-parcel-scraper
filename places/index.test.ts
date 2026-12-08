@@ -317,6 +317,18 @@ describe('locatePlace', () => {
       .map((found) => found?.name)).toEqual(['Milan', 'Milan', 'Bologna', 'Bologna']);
   });
 
+  it("puts a line's hub named by an airport's code at that airport, where the parcel is", () => {
+    expect(place('LAX HUB', ['US'])).toMatchObject({ country: 'US', name: 'Los Angeles', site: 'Los Angeles International Airport' });
+    expect(place('EWR-HUB', ['CN', 'US'])).toMatchObject({ country: 'US', name: 'Newark', site: 'Newark Liberty International Airport' });
+    expect(place('LAX HUB, US')).toMatchObject({ country: 'US', site: 'Los Angeles International Airport' });
+    // O'Hare, not Ord in Nebraska.
+    expect(place('ORD HUB', ['US'])).toMatchObject({ country: 'US', name: 'Chicago', site: "Chicago O'Hare International Airport" });
+    // Not an airport abroad: Skroutz's Greek "SLM HUB" is not at Salamanca.
+    expect(place('SLM HUB', ['GR'])).toBeNull();
+    expect(place('LAX HUB')).toBeNull();
+    expect(place('LAX HUB, MX')?.site).toBeUndefined();
+  });
+
   it('puts a code with an airport word, or with its country or state, at that airport', () => {
     expect(place('JFK Airport')).toMatchObject({ country: 'US', name: 'New York', site: 'John F. Kennedy International Airport' });
     expect(place('JFK International Airport')).toMatchObject({ country: 'US', site: 'John F. Kennedy International Airport' });
