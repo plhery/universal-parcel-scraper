@@ -57,7 +57,7 @@ describe('FIRST LINE HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, Parcel Locker',
       last_update: null, last_update_local: '2026-03-17T15:30:00', expected_delivery: null });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.location, event.description, event.stage, event.stage_source])).toEqual([
-      ['2026-03-17T15:30:00', 'SAMPLE TOWN FL', 'Delivered, Parcel Locker', 'delivered', 'wording:language'],
+      ['2026-03-17T15:30:00', 'SAMPLE TOWN FL', 'Delivered, Parcel Locker', 'delivered', 'carrier_map'],
       ['2026-03-17T06:10:00', 'SAMPLE TOWN FL', 'Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery', 'wording:language'],
       ['2026-03-15T21:04:00', 'EXAMPLE CITY FL DISTRIBUTION CENTER', 'Arrived at USPS Regional Facility', 'in_transit', 'wording:language'],
       ['2026-03-14T13:35:00', undefined, 'In Transit, Arriving Late', 'in_transit', 'wording:language'],

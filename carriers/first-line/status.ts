@@ -8,6 +8,9 @@ const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normali
 const GOFO_DELIVERED = /^delivered, [^.]{1,60}\. for delivery issues & tracking support, contact gofo\b/;
 // The delivery naming where the parcel was left: "Delivered. Position: Front Door".
 const LEFT_AT = /^delivered\. position: \S[^.]{0,59}$/;
+// USPS's delivery, naming where it left the parcel: "Delivered, In/At Mailbox", "Delivered, Parcel Locker". One back at
+// its sender ("Delivered, To Original Sender") is no delivery.
+const USPS_DELIVERED = /^delivered, (?!to original sender\b)\S[^.,]{0,59}$/;
 
 /**
  * The stage FIRST LINE's map gives a row, by its `normalizeStatusWording` wording: the
@@ -15,7 +18,7 @@ const LEFT_AT = /^delivered\. position: \S[^.]{0,59}$/;
  * USPS's. Other partners' rows are left to the shared wording rules.
  */
 export function firstLineStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(wording) ?? (GOFO_DELIVERED.test(wording) || LEFT_AT.test(wording) ? 'delivered' : undefined);
+  return WORDINGS.get(wording) ?? (GOFO_DELIVERED.test(wording) || LEFT_AT.test(wording) || USPS_DELIVERED.test(wording) ? 'delivered' : undefined);
 }
 
 /** The stage of one FIRST LINE row an aggregator relays, with its wording unchanged; a partner's row is left to the shared rules. */

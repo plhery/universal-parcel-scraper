@@ -23,8 +23,8 @@ export function xinshiTongdaStage(_code: string | null, wording: string): Stage 
 export const xinshiTongdaEnglish = (_code: string | null, wording: string): string | undefined => WORDINGS.english(key(wording));
 
 /**
- * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: a label printed or a
- * flight booked, which moves nothing, so the parcel keeps the stage of the scan before it.
+ * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: a label printed, the
+ * destination post told of the parcel or a flight booked, which moves nothing, so the parcel keeps the stage of the scan before it.
  */
 export const isXinshiTongdaNotice = (_code: string | null, wording: string): boolean => WORDINGS.unstaged(key(wording));
 
