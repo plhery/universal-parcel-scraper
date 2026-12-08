@@ -553,6 +553,25 @@
         "confidence": "high"
       },
       "note": "A German parcel to Norway, looked up on Bring's tracker, as an archived address shows. Bring's tracker answers for it under the same number, through to the delivery."
+    },
+    {
+      "number": "473999999999999983",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-08",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bpost",
+          "ecoscooting",
+          "bring-posten",
+          "gls-es",
+          "matkahuolto"
+        ]
+      },
+      "note": "Made-up number in the shape of a Swedish shipper's own SSCC, without its 00, that Bring's tracker answered for a parcel delivered in Norway: an extension digit other than 3, a Swedish GS1 prefix and a valid check digit. Its serial sits far beyond the range in use."
     }
   ]
 }

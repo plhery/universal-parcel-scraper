@@ -131,6 +131,18 @@ describe('continental shipment candidates', () => {
     for (const number of ['370000000000000005', '371000000000000001', '70000000000000004', '71000000000000000', '73400014000001235']) {
       expect(detectCarrierMatch(number).candidates).not.toContain('bring-posten');
     }
+    // A shipper's own SSCC under a Swedish or Norwegian GS1 prefix is suggested beside the others, not first.
+    for (const number of ['473312345678901230', '170123456789012343', '573123456789012342']) {
+      const detected = detectCarrierMatch(number);
+      expect(detected, number).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+      expect(detected.candidates, number).toContain('bring-posten');
+      expect(detected.preferred ?? [], number).not.toContain('bring-posten');
+      expect(recognitionAskedCarriers(number, { countryHint: 'NO' })[0], number).toBe('bring-posten');
+    }
+    // A failed check digit, a Finnish prefix and Early Bird's company prefix stay away from Bring.
+    for (const number of ['473312345678901231', '464123456789012343', '473402216123456785']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('bring-posten');
+    }
     expect(parseTrackingInput('https://tracking.bring.se/tracking/70000000000000003?packageNumber=370000000000000004&lang=en'))
       .toMatchObject({ trackingNumber: '370000000000000004', carrier: 'bring-posten', source: 'link' });
     expect(parseTrackingInput('https://tracking.bring.dk/tracking/00370000000000000004'))

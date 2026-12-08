@@ -5645,6 +5645,11 @@
         "preferred": true
       },
       {
+        "pattern": "^(?!3|\\d73402216)\\d7[03]\\d{15}$",
+        "confidence": "low",
+        "checksum": "gs1"
+      },
+      {
         "pattern": "^7[03]\\d{15}$",
         "confidence": "low",
         "checksum": "gs1",

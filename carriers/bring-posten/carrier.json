@@ -134,6 +134,12 @@
       "preferred": true
     },
     {
+      "id": "bring-posten-5",
+      "pattern": "^(?!3|\\d73402216)\\d7[03]\\d{15}$",
+      "confidence": "low",
+      "checksum": "gs1"
+    },
+    {
       "id": "bring-posten-4",
       "pattern": "^7[03]\\d{15}$",
       "confidence": "low",
