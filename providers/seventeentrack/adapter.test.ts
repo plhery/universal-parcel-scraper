@@ -991,6 +991,10 @@ describe('17TRACK result parsing', () => {
       .toEqual(['2026-11-09T09:39:40.000Z', '2026-11-09T09:10:26.000Z']);
     expect(parse17TrackResponse(reply(190384, 'US', [row('2026-11-09', '10:39:40', 'Delivered', '')]), number).events?.[0]?.local_time)
       .toBe('2026-11-09T10:39:40');
+    // So is the delivering carrier's announcement of the parcel: GOFO's own tracker dates it at that wall clock in Italy.
+    expect(parse17TrackResponse(reply(190384, 'IT', [row('2026-11-09', '09:19:09', 'Your package is being prepared by the sender and will be handed over to us soon', ''),
+      row('2026-11-05', '08:50:45', 'The electronic information of the goods has been received', '')]), number).events
+      ?.map((event) => [event.time, event.time_zone])).toEqual([['2026-11-09T08:19:09.000Z', 'Europe/Rome'], ['2026-11-05T00:50:45.000Z', undefined]]);
     // A hand-over to a warehouse is no delivery: a row of Juxi's own, as labeled.
     expect(parse17TrackResponse(reply(190384, 'CH', [row('2026-11-09', '10:39:40', 'Delivered to warehouse', '')]), number).events?.[0]?.time)
       .toBe('2026-11-09T02:39:40.000Z');

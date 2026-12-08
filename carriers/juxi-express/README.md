@@ -33,7 +33,8 @@ on their place's clock by the
 [17TRACK](../../providers/seventeentrack/README.md) and
 [ParcelsApp](../../providers/parcelsapp/README.md) adapters
 ([clock.ts](clock.ts)). A delivery with no place is the delivering carrier's, since Juxi delivers
-nothing abroad, and takes the destination's clock where that country keeps one.
+nothing abroad, and takes the destination's clock where that country keeps one. So does the
+delivering carrier's announcement that the parcel will be handed over to it.
 
 ## Links
 
