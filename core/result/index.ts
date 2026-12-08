@@ -10,7 +10,7 @@
  * ARCHITECTURE.md § Status model).
  */
 import { isRecord, type JsonObject } from '../types.js';
-import { CARRIER_CATALOG, STAGES } from '../../generated/catalog.js';
+import { CARRIER_CATALOG, STAGES } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../detection/usps.js';
 import { deliveredToDoor } from './pickup.js';

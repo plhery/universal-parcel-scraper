@@ -2,7 +2,7 @@
  * A registration a carrier writes after the parcel has moved, read as no step back.
  * Every adapter's and provider's result goes through it before it leaves the package.
  */
-import { STAGES, type Stage } from '../../generated/catalog.js';
+import { STAGES, type Stage } from '#catalog';
 import { classifyWording, languageStageStatus } from '../status/index.js';
 import { explicitOffsetTime } from '../time/index.js';
 import { isRecord } from '../types.js';

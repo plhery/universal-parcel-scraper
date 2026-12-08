@@ -42,7 +42,18 @@
       "types": "./dist/places/index.d.ts",
       "default": "./dist/places/index.js"
     },
+    "./pages": {
+      "types": "./dist/pages.d.ts",
+      "default": "./dist/pages.js"
+    },
     "./data/*": "./data/*"
+  },
+  "imports": {
+    "#catalog": {
+      "types": "./dist/generated/catalog.d.ts",
+      "browser": "./dist/generated/catalog.browser.js",
+      "default": "./dist/generated/catalog.js"
+    }
   },
   "bin": {
     "parcel-scraper": "dist/cli/index.js",

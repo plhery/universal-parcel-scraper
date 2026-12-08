@@ -1,5 +1,5 @@
 import { amazonShareToken } from '../core/catalog/urls.js';
-import { CARRIER_CATALOG, type CarrierId } from '../generated/catalog.js';
+import { CARRIER_CATALOG, type CarrierId } from '#catalog';
 
 /**
  * Whether a carrier's number is the token of the link that opens the parcel (`tracking.linkToken`),

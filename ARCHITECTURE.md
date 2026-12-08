@@ -24,6 +24,15 @@ decision based on an earlier check belong to whoever calls it.
   imports no Node runtime modules.
 - `universal-parcel-scraper/node` adds the adapter registry, the transports, the telemetry
   hooks and `createTracker()`.
+- `universal-parcel-scraper/pages` gives a carrier's search and help pages with
+  `carrierPages(id)`, in Node and in browsers.
+- Core reads the carrier table through the package's `#catalog` import. Node gets the whole
+  table. A bundle built with the `browser` condition gets one without `canaryUrl`,
+  `trackingSearchUrl` and `helpUrl`, so the main and app entries carry no page only a parcel
+  screen or the canary needs. A browser reads those two pages from `/pages`, a module of their
+  own that a bundler puts in its own chunk. `core/catalog/browserCatalog.test.ts` walks the
+  static imports under each condition, and `npm run test:package` bundles the packed package
+  for a browser.
 - `universal-parcel-scraper/places` loads its gazetteer on first use.
   [Its README](places/README.md) explains how a place is chosen.
 - `universal-parcel-scraper/data/*` exposes the generated JSON contracts.

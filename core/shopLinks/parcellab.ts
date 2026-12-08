@@ -10,7 +10,7 @@
  * H&M's `./index.js`) and the link's secure hash (`s`/`secureHash`). It then asks
  * `api.parcellab.com/v2/checkpoints`, anonymously; that reply names each parcel's number and courier.
  */
-import { CARRIER_CATALOG, type CarrierId } from '../../generated/catalog.js';
+import { CARRIER_CATALOG, type CarrierId } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { parseTrackingInput } from '../detection/parse.js';
 import { validTrackingNumber } from '../detection/valid.js';

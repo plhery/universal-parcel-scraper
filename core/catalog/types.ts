@@ -161,7 +161,18 @@ export interface RawTrackingLinkRule {
   lettersOnlyIds?: boolean;
 }
 
-/** One merged catalog entry: everything the app knows about a carrier. */
+/** A carrier's pages for someone receiving a parcel, read with `carrierPages` from `universal-parcel-scraper/pages`. */
+export interface CarrierPages {
+  /** The carrier's public page for typing a tracking number in. */
+  trackingSearchUrl?: string;
+  /** The carrier's official help and contact page for someone receiving a parcel. */
+  helpUrl?: string;
+}
+
+/**
+ * One merged catalog entry: everything the app knows about a carrier. A browser bundle's table, which `#catalog` serves
+ * under the `browser` condition, has no `canaryUrl`, `trackingSearchUrl` or `helpUrl`.
+ */
 export interface CarrierDefinition {
   displayName: string;
   displayNames?: Record<string, string>;

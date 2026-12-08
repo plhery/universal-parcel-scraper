@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,50 @@ function installPacked(file) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, INSTALL_RETRY_MS);
     }
   }
+}
+
+/**
+ * Bundles the installed package for a browser, as a consumer's bundler does: the main and app entries take the slim
+ * table that `#catalog` gives under the `browser` condition, without a canary, search or help page, and the pages
+ * entry has those pages in a chunk of its own. The shipped browser build holds none of them either.
+ */
+async function checkBrowserBundles() {
+  const { build } = await import('vite');
+  const catalog = JSON.parse(readFileSync(path.join(root, 'data/catalog.json'), 'utf8'));
+  const nodeOnly = ['canaryUrl', 'trackingSearchUrl', 'helpUrl'];
+  const slim = JSON.stringify(Object.values(catalog).map(entry => Object.entries(entry).filter(([key]) => !nodeOnly.includes(key))));
+  // The installed code and data apart from the tables, their sources and the shipped browser build: some name a carrier's hosts too.
+  const dist = path.join(scratch, 'node_modules/universal-parcel-scraper/dist');
+  const tables = new Set(['generated/catalog.js', 'generated/catalog.browser.js', 'generated/carrierPages.js', 'generated/canaryUrls.js',
+    'browser/scraper.js', 'data/catalog.json', 'server/openapi.json']);
+  const code = readdirSync(dist, { recursive: true }).map(file => String(file).split(path.sep).join('/'))
+    .filter(file => /\.(?:m?js|json)$/.test(file) && !tables.has(file) && !file.endsWith('/carrier.json'))
+    .map(file => readFileSync(path.join(dist, file), 'utf8')).join('\n');
+  // A host as a URL names it, so that one host is not read inside a longer one.
+  const names = (text, host) => new RegExp(`//${host.replaceAll('.', '\\.')}(?![\\w.-])`).test(text);
+  // Hosts only a canary or a page field names: a bundle holding one holds that field.
+  const only = keys => [...new Set(Object.values(catalog).flatMap(entry => keys.map(key => entry[key]).filter(Boolean))
+    .map(url => new URL(url).hostname))].filter(host => !names(slim, host) && !names(code, host));
+  const pageHosts = only(['trackingSearchUrl', 'helpUrl']);
+  const canaryHosts = only(['canaryUrl']).filter(host => !pageHosts.includes(host));
+  assert(canaryHosts.length > 20 && pageHosts.length > 100);
+  writeFileSync(path.join(scratch, 'browser-main.mjs'), "export * from 'universal-parcel-scraper';\nexport * as app from 'universal-parcel-scraper/app';\n");
+  writeFileSync(path.join(scratch, 'browser-pages.mjs'), "export { carrierPages } from 'universal-parcel-scraper/pages';\n");
+  const output = await build({ root: scratch, configFile: false, logLevel: 'silent', build: {
+    outDir: path.join(scratch, 'browser-bundle'), emptyOutDir: true, minify: false, write: false,
+    lib: { entry: { main: path.join(scratch, 'browser-main.mjs'), pages: path.join(scratch, 'browser-pages.mjs') }, formats: ['es'] },
+  } });
+  const chunks = [output].flat().flatMap(result => result.output).filter(file => file.type === 'chunk');
+  const pages = chunks.find(chunk => chunk.isEntry && chunk.name === 'pages');
+  const others = chunks.filter(chunk => chunk !== pages);
+  assert(pages && others.some(chunk => chunk.isEntry && chunk.name === 'main'));
+  for (const chunk of others) {
+    for (const host of [...canaryHosts, ...pageHosts]) assert(!names(chunk.code, host), `${chunk.fileName} names ${host}`);
+    assert(!/"(?:canaryUrl|trackingSearchUrl|helpUrl)":/.test(chunk.code), chunk.fileName);
+  }
+  assert(pageHosts.every(host => names(pages.code, host)) && !canaryHosts.some(host => names(pages.code, host)));
+  const shipped = readFileSync(path.join(scratch, 'node_modules/universal-parcel-scraper/dist/browser/scraper.js'), 'utf8');
+  assert(![...canaryHosts, ...pageHosts].some(host => names(shipped, host)), 'dist/browser/scraper.js names a canary, search or help page');
 }
 
 let tarball;
@@ -223,6 +267,10 @@ try {
       assert.equal(portal.searchParams.get('id'), number);
     }
     assert.deepEqual(catalog, CARRIER_CATALOG);
+    // Node reads the whole table through #catalog, in the published order, and the pages entry beside it.
+    assert.equal(JSON.stringify(CARRIER_CATALOG), JSON.stringify(catalog));
+    const { carrierPages } = await import('universal-parcel-scraper/pages');
+    assert.deepEqual(carrierPages('swiss-post'), { trackingSearchUrl: catalog['swiss-post'].trackingSearchUrl, helpUrl: catalog['swiss-post'].helpUrl });
     assert(stages.includes('delivered') && golden.length > 0 && checksumVectors.vectors.ups.length > 0 && schema.type === 'object');
     assert.equal(locatePlace('Paris, FR').country, 'FR');
     assert.equal(locatePlace('Example TMO 800001', { countries: ['IN'] })?.name, 'Patna');
@@ -240,8 +288,10 @@ try {
     assert.equal(require('universal-parcel-scraper').parseTrackingInput('1Z999AA10123456784').carrier, 'ups');
     assert.equal(typeof require('universal-parcel-scraper/node').createTracker, 'function');
     assert.equal(require('universal-parcel-scraper/places').locatePlace('Paris, FR').country, 'FR');
+    assert.equal(typeof require('universal-parcel-scraper/pages').carrierPages('swiss-post').helpUrl, 'string');
   `);
   execFileSync(process.execPath, ['smoke.cjs'], { cwd: scratch, stdio: 'inherit' });
+  await checkBrowserBundles();
   const cli = execFileSync(path.join(scratch, 'node_modules/.bin/parcel-scraper'), ['detect','1Z999AA10123456784'], { cwd: scratch, encoding: 'utf8' });
   assert.equal(JSON.parse(cli).carrier, 'ups');
   assert(existsSync(tarball));

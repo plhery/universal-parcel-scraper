@@ -1,4 +1,4 @@
-import { STAGES, type Stage } from '../../generated/catalog.js';
+import { STAGES, type Stage } from '#catalog';
 import { classifyWording } from '../status/index.js';
 import { explicitOffsetTime } from '../time/index.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from './index.js';

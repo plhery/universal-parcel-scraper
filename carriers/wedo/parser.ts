@@ -4,7 +4,7 @@ import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/error
 import type { CarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { isRecord } from '../../core/types.js';
-import { CARRIER_CATALOG } from '../../generated/catalog.js';
+import { CARRIER_CATALOG } from '#catalog';
 import { ALLEGRO_TRACKING_MAX_ROWS, parseAllegroTrackingHistory } from '../allegro-one/history.js';
 import { ALLEGRO_ONE_SCANS } from '../allegro-one/status.js';
 

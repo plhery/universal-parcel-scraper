@@ -107,6 +107,10 @@ parseTrackingInput('1Z999AA10123456784');
 
 Detection has no Node imports and makes no requests.
 
+A bundler that applies the `browser` condition gets a smaller carrier table, without the
+canary's page or the carriers' search and help pages. Read those two with
+`carrierPages(id)` from `universal-parcel-scraper/pages`, which a bundler puts in its own chunk.
+
 A shop's tracking-page link, from parcelLab's `delivery-status.com` or its plugin, Narvar, AfterShip,
 Sendcloud, ParcelPanel or Manhattan Active Omni, resolves to its carrier and number with `resolveShopTrackingLink(url)`,
 which makes at most four read-only requests. Given its words, `shopTrackingLink(url, words)` also

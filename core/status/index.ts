@@ -12,7 +12,7 @@ import type { CarrierStatus } from '../result/index.js';
 import type { Stage } from '../../generated/catalog.js';
 
 export type { Stage };
-export { STAGES } from '../../generated/catalog.js';
+export { STAGES } from '#catalog';
 export { trackingLanguageStage, languageStageStatus } from './language.js';
 export { classifyWording, wordingStage } from './wording.js';
 export type { ClassifiedWording } from './wording.js';

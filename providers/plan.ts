@@ -1,6 +1,6 @@
 import { isValidS10TrackingNumber } from '../core/detection/s10.js';
 import { normalizeTrackingNumber } from '../core/detection/normalize.js';
-import { CARRIER_IDS } from '../generated/catalog.js';
+import { CARRIER_IDS } from '#catalog';
 import { coverageTiers, type CoverageTier, type ObservedCoverage } from './coverage.js';
 import { linkTokenKept, numberIsLinkToken } from './linkToken.js';
 import { ordertrackerFeeds } from './ordertracker/feeds.js';

@@ -24,7 +24,12 @@
       "node",
       "vitest/globals"
     ],
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "#catalog": [
+        "./generated/catalog.ts"
+      ]
+    }
   },
   "include": [
     "**/*.ts"

@@ -1,4 +1,4 @@
-import { STAGES } from '../../generated/catalog.js';
+import { STAGES } from '#catalog';
 import type { Stage } from '../status/index.js';
 import { isRecord, type JsonObject } from '../types.js';
 import type { CarrierEvent } from './index.js';

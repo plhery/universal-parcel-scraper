@@ -12,6 +12,6 @@ export * from './core/catalog/handoff.js';
 export * from './core/shopLinks/index.js';
 export { capabilityUrlFromTyped, normalizeCarrierInputs, normalizeDeliveryPostcode } from './core/catalog/inputs.js';
 export { validateDachserTrackingUrl, validatePlanzerSharedUrl, validateInstaboxTrackingUrl, validateFreightwaysTrackingUrl } from './core/catalog/urls.js';
-export { CARRIER_CATALOG, CARRIER_IDS, type CarrierId } from './generated/catalog.js';
+export { CARRIER_CATALOG, CARRIER_IDS, type CarrierId } from '#catalog';
 export * from './providers/plan.js';
 export type { UniversalSource } from './providers/types.js';

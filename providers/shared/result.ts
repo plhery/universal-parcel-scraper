@@ -14,7 +14,7 @@ import { trackingLanguageStage } from '../../core/status/index.js';
 import { countryCode, countryKeepsOffset, usStateTimeZone } from '../../core/time/index.js';
 import { CHINESE_CITIES, CHINESE_PROVINCES } from './china.js';
 import { deliveryForecastRemainder, nonterminalEnglishReturn } from '../../core/status/language.js';
-import { STAGES as CATALOG_STAGES, type Stage } from '../../generated/catalog.js';
+import { STAGES as CATALOG_STAGES, type Stage } from '#catalog';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { withoutChineseMobiles } from '../../core/result/phone.js';
