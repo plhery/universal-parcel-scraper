@@ -29,10 +29,10 @@
     "history"
   ],
   "portal": {
-    "url": "https://cxc.hk/track?code={trackingNumber}",
-    "searchUrl": "https://cxc.hk/track",
-    "helpUrl": "https://cxc.hk/",
-    "canaryUrl": "https://cxc.hk/track",
+    "url": "https://cxc.com.hk/track?code={trackingNumber}",
+    "searchUrl": "https://cxc.com.hk/track",
+    "helpUrl": "https://cxc.com.hk/",
+    "canaryUrl": "https://cxc.com.hk/track",
     "shows": [
       "status",
       "history",

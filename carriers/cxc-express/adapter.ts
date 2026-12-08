@@ -1,5 +1,5 @@
 /**
- * CXC Express (CXC快遞中心有限公司), a Hong Kong courier. Its tracking page at `cxc.hk/track` asks
+ * CXC Express (CXC快遞中心有限公司), a Hong Kong courier. Its tracking page at `cxc.com.hk/track` asks
  * `GET /api/captcha/generate` for a four-character picture code, then posts the number with the code to
  * `POST /api/track/order_track`, which answers a stream of `event: track` messages. The shared text model reads the
  * picture; a refused code takes a new picture.
@@ -16,7 +16,7 @@ import { CARRIER, CXC_MAX_BYTES, cxcCodeRefused, cxcPicture, normalizeCxcNumber,
 
 export { cxcCodeRefused, cxcMessages, cxcPicture, normalizeCxcNumber, parseCxcReply } from './parser.js';
 
-const ORIGIN = 'https://cxc.hk';
+const ORIGIN = 'https://cxc.com.hk';
 /** The tracking page, sent as the referrer. */
 export const CXC_PAGE = `${ORIGIN}/track`;
 /** The picture code, with the id the search names it by. */

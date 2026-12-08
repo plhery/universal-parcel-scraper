@@ -4359,7 +4359,7 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/mdt\.linkl\.com\.cn\/tracking\/result\.html\?nos=TEST0000000199$/,
     marker: /全球轨迹查询平台/ },
   { carrier: 'cxc-express', number: 'TEST0000000199',
-    route: /^https:\/\/cxc\.hk\/track\?code=TEST0000000199$/,
+    route: /^https:\/\/cxc\.com\.hk\/track\?code=TEST0000000199$/,
     marker: /運單追蹤|TEST0000000199/ },
   { carrier: 'equatorial-supply-chain', number: 'TEST0000000199',
     route: /^https:\/\/www\.chidaogroup\.com\/query\?id=TEST0000000199$/,

@@ -28925,10 +28925,10 @@
       "adapter": "cxc-express",
       "localClocks": true
     },
-    "canaryUrl": "https://cxc.hk/track",
-    "trackingUrlTemplate": "https://cxc.hk/track?code={trackingNumber}",
-    "trackingSearchUrl": "https://cxc.hk/track",
-    "helpUrl": "https://cxc.hk/",
+    "canaryUrl": "https://cxc.com.hk/track",
+    "trackingUrlTemplate": "https://cxc.com.hk/track?code={trackingNumber}",
+    "trackingSearchUrl": "https://cxc.com.hk/track",
+    "helpUrl": "https://cxc.com.hk/",
     "linkRules": [
       {
         "domains": [

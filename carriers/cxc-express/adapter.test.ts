@@ -47,6 +47,7 @@ describe('CXC Express', () => {
     for (const name of ['CXC Express', 'CXC快遞中心有限公司', 'CXC Express Limited']) expect(carrierIdFromName(name), name).toBe('cxc-express');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('cxc-express');
     expect(parseTrackingInput(`https://cxc.hk/track?code=${UNKNOWN}`)).toMatchObject({ trackingNumber: UNKNOWN, carrier: 'cxc-express' });
+    expect(parseTrackingInput(`https://cxc.com.hk/track?code=${UNKNOWN}`)).toMatchObject({ trackingNumber: UNKNOWN, carrier: 'cxc-express' });
     expect(normalizeCxcNumber(` ${UNKNOWN.toLowerCase()} `)).toBe(UNKNOWN);
     for (const other of ['AB12', 'ABCDEFGH', `${UNKNOWN},TEST0000000002`, 'TEST/0001', '1'.repeat(41)]) {
       expect(() => normalizeCxcNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));

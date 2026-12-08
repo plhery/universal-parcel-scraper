@@ -2,13 +2,13 @@
 
 Tracks waybills of CXC Express (CXC快遞中心有限公司), a Hong Kong courier founded in 2000 that delivers documents,
 business parcels and online orders across Hong Kong and ships China–Hong Kong and international express. Its site is
-cxc.hk (also cxc.com.hk).
+cxc.com.hk; cxc.hk, its older address, redirects there.
 
 ## How it works
 
-1. `direct`: `GET https://cxc.hk/api/captcha/generate` answers a picture code and its id; the shared text model
+1. `direct`: `GET https://cxc.com.hk/api/captcha/generate` answers a picture code and its id; the shared text model
    (`core/transport/text-captcha-worker.mjs`, profile `cxc-express`) reads its four characters, and
-   `POST https://cxc.hk/api/track/order_track` sends the number with the code and its id, as the tracking page does.
+   `POST https://cxc.com.hk/api/track/order_track` sends the number with the code and its id, as the tracking page does.
    The reply is a stream: one `event: track` message for the number, then `event: done`. A refused or unread code takes
    a new picture, up to four.
 
@@ -38,7 +38,7 @@ No public page shows one of its numbers, so there is no rule and detection never
 
 ## Links
 
-`cxc.hk/track?code=<number>` opens the tracking page with the number filled in; the page still asks for the picture
+`cxc.com.hk/track?code=<number>` (or the same path on cxc.hk) opens the tracking page with the number filled in; the page still asks for the picture
 code.
 
 ## Testing
