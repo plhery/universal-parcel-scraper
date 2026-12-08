@@ -1321,6 +1321,26 @@
       "note": "A UniUni number made public with its parcel. Cainiao's tracker returns its history too, from China to UniUni's delivery: an AliExpress parcel UniUni delivers in the United States."
     },
     {
+      "number": "SPXHOU039709256671",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a6b84467f0bcca2f8cf95c8",
+        "date": "2026-07-31",
+        "dateKind": "carrier reply",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Cainiao tracking leg"
+      },
+      "expect": {
+        "carrier": "speedx",
+        "confidence": "high"
+      },
+      "note": "A SpeedX number SpeedX posted in its reply to a review of an AliExpress parcel. Cainiao's tracker returns its history too, from its warehouse in China to SpeedX's delivery attempt, and names SpeedX as the delivery carrier: an AliExpress parcel SpeedX delivers in the United States."
+    },
+    {
       "number": "CGD74019263851",
       "role": "shipment",
       "evidence": "synthetic",

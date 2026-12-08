@@ -325,6 +325,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^SPX[A-Z]{3}\\d{12}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^JY\\d{2}CAA0[A-Z]\\d{9}$",
         "confidence": "low"
       },
