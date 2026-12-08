@@ -125,6 +125,8 @@ const HAND_OVER_CODE = 'HandedOverToAirportFacility';
 const LANDING_CODES = new Set(['AircraftArrived', 'TransportLegCompleted']);
 // In those replies the hand-over is a receipt ("RECEIVED") whose flight remark leaves from the office.
 const RECEIPT_CODE = 'ItemReceived';
+// Its code for the mail loaded for a flight, at the take-off's office with that flight's remark.
+const LOADED_CODE = 'Loaded';
 // The label a take-off's wall clock arrives under; any other offset is kept.
 const UTC_LABEL = /(?:Z|[+-]00:?00)$/i;
 // How far past MySpeedPost's sync of a reply a row labelled UTC may fall and still be read so.
@@ -175,7 +177,9 @@ function flightDetails(providerCode: string, remarks: unknown, office: string): 
  * clock. The destination's hand-over, beside the flight's arrival, names no
  * office and no clock. A landing keeps the take-off's office and is on the clock of
  * the airport its flight's route lands at: read as UTC, a Zurich–Boston flight landed
- * three hours after take-off; on Boston's clock it took the flight's length. Null for every
+ * three hours after take-off; on Boston's clock it took the flight's length. The mail's loading
+ * for a flight, at the take-off's office with its route, is on that airport's clock too: read as
+ * UTC, a bag was loaded over an hour after its flight took off from that airport. Null for every
  * other row, for an airport the gazetteer does not know and for a value not labelled UTC:
  * those are read as any row is.
  */
@@ -186,7 +190,8 @@ function airportClockZone(providerCode: string, office: string, trackedAt: strin
     return landing ? airportTimeZone(landing) : null;
   }
   const handOver = providerCode === HAND_OVER_CODE || exchangeReceipt(providerCode, office, remarks);
-  if (providerCode !== TAKE_OFF_CODE && !handOver) return null;
+  const loaded = providerCode === LOADED_CODE && flightRoute(remarks, office) !== null;
+  if (providerCode !== TAKE_OFF_CODE && !handOver && !loaded) return null;
   const airport = officeAirport(office);
   if (airport) return airportTimeZone(airport);
   return handOver && office ? exchangeZone(office) : null;
@@ -212,8 +217,10 @@ function exchangeZone(office: string): string | null {
   return airportTimeZone(code.slice(2, 5)) ?? countryTimeZone(country);
 }
 
+// Its code for a bag's unloading, "Bag unloaded at destination Airport".
+const UNLOADING_CODE = 'BagUnloaded';
 // The bag's rows the airline reports with a hand-over: its unloading and its receipt.
-const HAND_OVER_REPORT_CODES = new Set(['BagUnloaded', 'ItemReceived']);
+const HAND_OVER_REPORT_CODES = new Set([UNLOADING_CODE, 'ItemReceived']);
 
 /**
  * The clock of the rows the airline reports with a hand-over on a known clock: a bag's
@@ -596,21 +603,56 @@ interface RowContext {
   abroad: Map<number, string | null>;
 }
 
+/**
+ * The clock of a bag's unloading at the airport its route ends at, once a flight has left for that
+ * airport: the airport's own, under a UTC label to the minute. One reached MySpeedPost hours
+ * before its labelled time, and its row names the office of exchange where the bag's route began.
+ * The same row comes earlier too, for the unloading at the route's first airport, before
+ * any flight has left for its last: that one keeps its label, as does one that would fall before the
+ * take-off on the airport's clock. A mail arrival under another code keeps its label too. Null for
+ * every other row.
+ */
+function unloadingZones(rows: readonly JsonObject[]): (string | null)[] {
+  const takeOffs = rows.flatMap((row) => {
+    const office = clean(row.office, 120);
+    const trackedAt = clean(row.tracked_at, 100);
+    const code = clean(row.event_type, 100);
+    const to = code === TAKE_OFF_CODE ? flightRoute(row.remarks, office)?.[3] : null;
+    const zone = to ? airportClockZone(code, office, trackedAt) : null;
+    const at = zone ? mislabeledLocalTime(trackedAt, zone, 100)?.timestamp : null;
+    return to && at ? [{ to, at }] : [];
+  });
+  return rows.map((row) => {
+    const trackedAt = clean(row.tracked_at, 100);
+    if (!takeOffs.length || !UTC_LABEL.test(trackedAt)
+      || !(clean(row.event_type, 100) === UNLOADING_CODE || TRACK91_ARRIVALS.has(clean(row.event, 100)))) return null;
+    const end = FLIGHT_TO.exec(clean(row.remarks, 500))?.[2];
+    // A UN/LOCODE's place is its airport's code where the two agree, as Sydney's do.
+    const airport = end?.length === 5 ? end.slice(2) : end;
+    const zone = airport ? airportTimeZone(airport) : null;
+    const at = zone ? mislabeledLocalTime(trackedAt, zone, 100)?.timestamp : null;
+    return zone && at && at % 60_000 === 0 && takeOffs.some((flight) => flight.to === airport && flight.at < at) ? zone : null;
+  });
+}
+
 /** The result from MySpeedPost's raw rows, as its page or track91 relays them. */
 function indiaPostResult(rows: readonly JsonObject[], { destination, service, syncedAt: synced, inputTruncated, abroad }: RowContext): CarrierResult {
   const parsed: ParsedEvent[] = [];
   const seen = new Set<string>();
   const reported = handOverReportZones(rows);
+  const unloaded = unloadingZones(rows);
   const syncedAt = isoTime(synced, 'UTC', 100);
   rows.forEach((rawEvent, index) => {
     const office = clean(rawEvent.office, 120);
     const providerCode = clean(rawEvent.event_type, 100);
     // tracked_at is ISO; offset-less values are read as Asia/Kolkata, the zone
-    // every India Post office stamps. A take-off or hand-over, and the rows the
+    // every India Post office stamps. A take-off, loading or hand-over, and the rows the
     // airline reports with the hand-over, are read on its airport's clock, even
-    // after a flight's arrival in the destination country; a scan abroad on the
-    // destination's.
-    const zone = airportClockZone(providerCode, office, clean(rawEvent.tracked_at, 100), rawEvent.remarks) ?? reported[index]!;
+    // after a flight's arrival in the destination country; a bag's unloading where its
+    // route ends on that airport's; a scan abroad on the destination's.
+    const zone = airportClockZone(providerCode, office, clean(rawEvent.tracked_at, 100), rawEvent.remarks) ?? reported[index]
+      // A row among the destination post's keeps that reading.
+      ?? (abroad.has(index) ? null : unloaded[index]!);
     const foreign = abroad.has(index) && !zone ? foreignClock(rawEvent.tracked_at, abroad.get(index) ?? null) : null;
     const read = foreign ? ('time' in foreign ? foreign.time : null) : zone
       ? mislabeledLocalTime(rawEvent.tracked_at, zone, 100)

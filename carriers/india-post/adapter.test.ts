@@ -632,6 +632,51 @@ describe('India Post scans abroad', () => {
     expect(result).toMatchObject({ last_update: null, last_update_local: '2026-07-20T12:23:00', source_synced_at: '2026-07-20T03:50:05Z' });
   });
 
+  it("reads the mail's loading on its flight's airport clock and a bag's unloading where its route ends on that airport's", () => {
+    const row = (trackedAt: string, eventType: string, event: string, office: string, remarks = '') =>
+      ({ tracked_at: trackedAt, event, event_type: eventType, office, pincode: '', remarks });
+    const unloading = (trackedAt: string, route = 'From SGSIN To AUSYD') =>
+      row(trackedAt, 'BagUnloaded', 'Bag unloaded at destination Airport', 'Office - SGSIN', `Flight No: ZZ0201 (${route})`);
+    const events = [
+      unloading('2026-07-20T12:23:00.000000Z'),
+      row('2026-07-18T21:06:00.000000Z', 'AircraftArrived', 'Aircraft arrival in Transit country', 'Office - SIN', 'Flight No: ZZ0211 (From SIN To SYD)'),
+      row('2026-07-18T10:33:00.000000Z', 'AircraftTakeOff', 'Aircraft Departure', 'Office - SIN', 'Flight No: ZZ0211 (From SIN To SYD)'),
+      row('2026-07-17T19:24:00.000000Z', 'Loaded', 'Loaded', 'Office - SIN', 'Flight No: ZZ0211 (From SIN To SYD)'),
+      unloading('2026-07-17T11:21:00.000000Z'),
+      row('2026-07-17T00:49:00.000000Z', 'AircraftTakeOff', 'Aircraft Departure', 'Office - BOM', 'Flight No: ZZ0423 (From BOM To SIN)'),
+      row('2026-07-16T20:32:00.000000Z', 'Loaded', 'Loaded', 'Office - BOM', 'Flight No: ZZ0423 (From BOM To SIN)'),
+    ];
+    const times = (rows: typeof events) => parse('Australia', rows).events?.map((event) => [event.time, event.provider_code]);
+    expect(times(events)).toEqual([
+      // Labelled 12:23Z, after the flight to the route's end landed: that airport's wall clock, though the row names the route's first office.
+      ['2026-07-20T12:23:00+10:00', 'BagUnloaded'],
+      ['2026-07-18T21:06:00+10:00', 'AircraftArrived'],
+      ['2026-07-18T10:33:00+08:00', 'AircraftTakeOff'],
+      ['2026-07-17T19:24:00+08:00', 'Loaded'],
+      // The same row before any flight has left for the route's end, the unloading at its first airport: as labelled.
+      ['2026-07-17T11:21:00Z', 'BagUnloaded'],
+      ['2026-07-17T00:49:00+05:30', 'AircraftTakeOff'],
+      // Labelled 20:32Z, after the 00:49 take-off there were it UTC.
+      ['2026-07-16T20:32:00+05:30', 'Loaded'],
+    ]);
+    // An unloading that would fall before the take-off on the airport's clock, or whose route ends at an airport
+    // the gazetteer does not know or no flight left for, keeps its label.
+    const flights = events.slice(1, 4);
+    const unloaded = (rows: typeof events) => times(rows)?.find(([, code]) => code === 'BagUnloaded')?.[0];
+    expect(unloaded([unloading('2026-07-18T11:00:00.000000Z'), ...flights])).toBe('2026-07-18T11:00:00Z');
+    expect(unloaded([unloading('2026-07-20T12:23:00.000000Z', 'From SGSIN To AUZZZ'), ...flights])).toBe('2026-07-20T12:23:00Z');
+    expect(unloaded([unloading('2026-07-20T12:23:00.000000Z', 'From SGSIN To NZAKL'), ...flights])).toBe('2026-07-20T12:23:00Z');
+    // A mail arrival under another code is not the unloading.
+    expect(times([{ ...unloading('2026-07-20T12:23:00.000000Z'), event_type: 'MailArrived', event: 'MAIL_ARRIVED' }, ...flights])?.[0])
+      .toEqual(['2026-07-20T12:23:00Z', 'MailArrived']);
+    // A loading with no flight leaving its office, or at an airport the gazetteer does not know, keeps its label.
+    expect(times([row('2026-07-16T20:32:00.000000Z', 'Loaded', 'Loaded', 'Office - BOM')])).toEqual([['2026-07-16T20:32:00Z', 'Loaded']]);
+    expect(times([row('2026-07-16T20:32:00.000000Z', 'Loaded', 'Loaded', 'Office - BOM', 'Flight No: ZZ0423 (From DEL To SIN)')]))
+      .toEqual([['2026-07-16T20:32:00Z', 'Loaded']]);
+    expect(times([row('2026-07-16T20:32:00.000000Z', 'Loaded', 'Loaded', 'Office - ZZZ', 'Flight No: ZZ0423 (From ZZZ To SIN)')]))
+      .toEqual([['2026-07-16T20:32:00Z', 'Loaded']]);
+  });
+
   it('proposes the destination\'s post for the same S10 number', () => {
     expect(deliveryHandoff('india-post', SAMPLE_NUMBER, parse('France')))
       .toEqual({ carrier: 'la-poste', number: SAMPLE_NUMBER, basis: 'destination' });

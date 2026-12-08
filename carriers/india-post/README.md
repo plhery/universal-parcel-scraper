@@ -114,7 +114,13 @@ Outcomes:
   its wall time in `local_time`. The destination's hand-over, beside the flight's arrival, names
   no office and keeps its label. Replies that give India Post's own codes write the hand-over
   as a receipt (`ItemReceived`, "RECEIVED") whose flight remark leaves from the office, and the
-  landing as `TransportLegCompleted`: they are read the same way.
+  landing as `TransportLegCompleted`: they are read the same way. The mail's loading for a flight
+  (`Loaded`, at the take-off's office with that flight's remark) is on the airport's clock too: read
+  as UTC, a bag was loaded over an hour after its flight took off from that airport. A bag's unloading
+  is on the clock of the airport its route ends at once a flight has left for that airport, though
+  its office names the route's first: one reached MySpeedPost hours before its labelled
+  time. The same row before that flight, the unloading at the route's first airport, keeps its
+  label, as does a mail arrival under another code.
 - The flight's landing (`AircraftArrived`, "Aircraft arrival in Transit country") keeps the
   take-off's office and its remark names the route. It carries the landing airport's wall clock
   labelled `Z`: read as UTC, a Zurich–Boston flight landed three hours after take-off. It is read
