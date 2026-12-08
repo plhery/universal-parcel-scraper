@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, EVENTS_URL, SEARCH_URL, SWITCH_URL, TENANT_GUID, TENANT_URL } from './adapter.js';
+import { adapter, EVENTS_SCRIPT, EVENTS_URL, SEARCH_SCRIPT, SEARCH_URL, SWITCH_URL, TENANT_GUID, TENANT_URL } from './adapter.js';
 import { parseVeoyConsignment, parseVeoyEvents, parseVeoyTenant, type VeoyConsignment } from './parser.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -114,5 +114,37 @@ describe('Veøy', () => {
     await expect(adapter(environment(blocked)).track({ number: 'TEST0000000001' })).rejects.toMatchObject({ kind: 'challenge' });
     const page = vi.fn<typeof fetch>().mockResolvedValue(new Response('<html><body>Maintenance</body></html>', { status: 200 }));
     await expect(adapter(environment(page)).track({ number: 'TEST0000000001' })).rejects.toMatchObject({ kind: 'schema' });
+  });
+
+  it("starts over with the versions the page's scripts name once an action says the page was rebuilt, and keeps them", async () => {
+    const changed = { versionInfo: { hasModuleVersionChanged: true, hasApiVersionChanged: true }, data: {} };
+    const route = (url: string) => url.slice(url.indexOf('screenservices/'));
+    const call = (url: string, version: string) => `controller.callServerAction("${route(url)}", "${version}", {}, options);`;
+    const scripts = new Map([
+      [SEARCH_SCRIPT, [call(TENANT_URL, 'tenantVersion0000000001'), call(SWITCH_URL, 'switch+Version/00000002'), call(SEARCH_URL, 'search_Version-00000003')].join('\n')],
+      [EVENTS_SCRIPT, call(EVENTS_URL, 'eventsVersion0000000004')],
+    ]);
+    const current = new Map([[TENANT_URL, 'tenantVersion0000000001'], [SWITCH_URL, 'switch+Version/00000002'], [SEARCH_URL, 'search_Version-00000003'],
+      [EVENTS_URL, 'eventsVersion0000000004']]);
+    const replies = new Map<string, unknown>([[TENANT_URL, tenant], [SWITCH_URL, switched], [SEARCH_URL, found], [EVENTS_URL, events]]);
+    const rebuilt = (named: Map<string, string>) => vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+      const target = String(url);
+      if (scripts.has(target)) return new Response(scripts.get(target), { status: 200 });
+      const version = JSON.parse(String(init!.body)).versionInfo.apiVersion;
+      return new Response(JSON.stringify(version === named.get(target) ? replies.get(target) : changed), { status: 200 });
+    });
+    const fetcher = rebuilt(current);
+    const tracker = adapter(environment(fetcher));
+    await expect(tracker.track({ number: 'TEST0000000001' })).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([TENANT_URL, SEARCH_SCRIPT, EVENTS_SCRIPT, TENANT_URL, SWITCH_URL, SEARCH_URL, EVENTS_URL]);
+    await expect(tracker.track({ number: 'TEST0000000001' })).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher.mock.calls).toHaveLength(11);
+
+    // Versions the app still refuses, or a script that names none, leave the changed app as the answer.
+    const refused = rebuilt(new Map());
+    await expect(adapter(environment(refused)).track({ number: 'TEST0000000001' })).rejects.toMatchObject({ kind: 'schema' });
+    expect(refused.mock.calls).toHaveLength(4);
+    scripts.set(EVENTS_SCRIPT, 'define([], function () {});');
+    await expect(adapter(environment(rebuilt(current))).track({ number: 'TEST0000000001' })).rejects.toMatchObject({ kind: 'schema' });
   });
 });

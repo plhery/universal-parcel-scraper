@@ -37,8 +37,10 @@ fails to reach the tracker or hangs gets one more try.
 - An event's free text, its signer, signature, map point and package number, and the parties'
   names and addresses, stay out of the result. The text stands in only for an event without a title.
 - The request names the app's build and each action's API version from the page's scripts. The app
-  answers an older build; an action whose API version changed answers nothing and says so, which the
-  adapter reads as a changed app, never a missing shipment.
+  answers an older build; an action whose API version changed answers nothing and says so. SmartSys
+  rebuilds the app now and then, so the adapter then reads the versions from the page's two block
+  scripts and starts the lookup over once, and keeps them. Versions the app still refuses are a
+  changed app, never a missing shipment.
 - No public number is known, so the found replies are synthetic, in the layout the page's scripts
   read, and no rule offers Veøy. Veøy Møre has its own tracker, served only over plain HTTP.
 
