@@ -211,5 +211,8 @@ describe('Jieyi Tongda tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'jytd', providerCode: 'ARRIVAL', description: 'The package has arrived at the operation center' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMap.gapNote?.(null, normalizeStatusWording('Cargo manifest received'))).toMatch(/notice|keeps the stage/);
+    // The line's record of the parcel's data, in Chinese after the centre's receipt, is a notice too.
+    expect(statusMapAnswer({ carrier: 'jytd', providerCode: '', description: '货物电子信息已经收到' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(statusMapAnswer({ carrier: 'jytd', providerCode: '', description: 'Cargo handed over to the airline' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });

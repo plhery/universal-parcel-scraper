@@ -37,7 +37,8 @@ is needed.
 - Israel Post's places end with a unit's or flight's code in brackets, which is dropped, and its
   eCommerce System, which writes the manifest and customs rows, is no place.
 - Israel Post's receipt of the parcel's manifest and of the flight's cargo manifest are notices: they
-  keep the stage of the scan before them.
+  keep the stage of the scan before them. So is the line's record of the parcel's data in Chinese,
+  "货物电子信息已经收到", written after the operation centre has the parcel.
 - The record's product name is the service name and its destination the destination country.
 
 ## Limitations

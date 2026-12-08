@@ -16,12 +16,13 @@ export function jytdStage(_code: string | null, wording: string): Stage | undefi
 }
 
 /**
- * Whether a row, by its `normalizeStatusWording` wording, is Israel Post's receipt of a manifest,
- * which the map lists without a stage: a notice, not a movement.
+ * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage:
+ * Israel Post's receipt of a manifest, or the line's record of the parcel's data. A notice, not a
+ * movement.
  */
 export const isJytdNotice = (wording: string): boolean => WORDINGS.unstaged(wording);
 
-const NOTICE_NOTE = 'Israel Post receives a manifest naming the parcel: the parcel keeps the stage of the scan before it.';
+const NOTICE_NOTE = "A record of the parcel's data or of a manifest naming it, not a scan: the parcel keeps the stage of the scan before it.";
 
 export const statusMap: CarrierStatusMap = { stage: jytdStage, gaps: [],
   gapNote: (_code, wording) => (isJytdNotice(wording) ? NOTICE_NOTE : undefined) };
