@@ -17,19 +17,66 @@
   "timezone": "Asia/Dubai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "zajel",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "service_name"
+  ],
   "portal": {
     "url": "https://zajel.com/trackresults?q={trackingNumber}&type=awb",
     "searchUrl": "https://zajel.com/track",
     "helpUrl": "https://zajel.com/support",
     "canaryUrl": "https://zajel.com/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "location",
+      "scan_times",
+      "history",
+      "service_name",
+      "origin",
+      "destination",
+      "weight",
+      "parcel_count",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery",
+      "phone_numbers",
+      "coordinates",
+      "signature_images"
+    ],
+    "scraped": [
+      "status",
+      "location",
+      "history",
+      "provider_code",
+      "service_name"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "weight",
+      "parcel_count",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery",
+      "phone_numbers",
+      "coordinates",
+      "signature_images"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

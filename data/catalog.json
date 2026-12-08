@@ -127437,7 +127437,8 @@
     "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "zajel",
+      "localClocks": true
     },
     "canaryUrl": "https://zajel.com/track",
     "trackingUrlTemplate": "https://zajel.com/trackresults?q={trackingNumber}&type=awb",

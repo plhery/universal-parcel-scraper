@@ -2,6 +2,72 @@
   "carrier": "zajel",
   "records": [
     {
+      "number": "EID102663025Z",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/Vincent0700/zajel-track/blob/main/README.md",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Emirates ID",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A Zajel tracking script's README shows a run with this air waybill. Both Zajel services answer it as an Emirates ID card delivered in Dubai, the booking service with eight scans."
+    },
+    {
+      "number": "EIT4000012",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/us/app/zajel-logistics-services/id6739629287",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Emirates ID",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post"
+        ]
+      },
+      "note": "Zajel's App Store screenshots show it in the app's tracking. The tracker answers it as an Emirates ID card scanned in at the sorting hub, not delivered."
+    },
+    {
+      "number": "EIT3000207",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/us/app/zajel-logistics-services/id6739629287",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Emirates ID",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post"
+        ]
+      },
+      "note": "Zajel's App Store screenshots show it in the app's tracking. The tracker answers it as an Emirates ID card at the delivery hub, not delivered."
+    },
+    {
       "number": "1592570001",
       "role": "shipment",
       "evidence": "official_documentation_example",

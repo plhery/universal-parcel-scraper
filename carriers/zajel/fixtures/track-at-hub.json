@@ -1,0 +1,71 @@
+{
+  "trackingNumber": "EIT3000207",
+  "status": "inscan_at_hub",
+  "statusLabel": "Reached at Zajel Delivery Hub",
+  "sender": {
+    "name": "Sample Sender",
+    "addressLine": "Sample Street, Sample Building",
+    "phone": "+971000000000"
+  },
+  "receiver": {
+    "name": "Sample Receiver",
+    "addressLine": "Sample Street, Sample Building",
+    "phone": "+971000000000"
+  },
+  "origin": "DUBAI, UNITED ARAB EMIRATES",
+  "destination": "DUBAI, UNITED ARAB EMIRATES",
+  "originCoordinates": null,
+  "destinationCoordinates": {
+    "lat": 25.2,
+    "lng": 55.3
+  },
+  "service": {
+    "serviceType": "Emirates ID",
+    "weightKg": 1,
+    "pieces": 1
+  },
+  "deliveredAtLabel": "",
+  "deliveredOnLabel": "",
+  "timeline": [
+    {
+      "status": "pickup_completed",
+      "label": "Shipment Received",
+      "location": "DUBAI, UNITED ARAB EMIRATES",
+      "dateLabel": "09 Sep 2026",
+      "done": true,
+      "isActive": false
+    },
+    {
+      "status": "inscan_at_hub",
+      "label": "Reached at Zajel Sorting Hub",
+      "location": "DUBAI, UNITED ARAB EMIRATES",
+      "dateLabel": "09 Sep 2026",
+      "done": true,
+      "isActive": true
+    },
+    {
+      "status": "reached_at_hub",
+      "label": "Reached at Zajel Delivery Hub",
+      "location": "DUBAI, UNITED ARAB EMIRATES",
+      "dateLabel": "",
+      "done": false,
+      "isActive": false
+    },
+    {
+      "status": "accept",
+      "label": "Out For Delivery",
+      "location": "DUBAI, UNITED ARAB EMIRATES",
+      "dateLabel": "",
+      "done": false,
+      "isActive": false
+    },
+    {
+      "status": "delivered",
+      "label": "Delivered Successfully",
+      "location": "DUBAI, UNITED ARAB EMIRATES",
+      "dateLabel": "",
+      "done": false,
+      "isActive": false
+    }
+  ]
+}

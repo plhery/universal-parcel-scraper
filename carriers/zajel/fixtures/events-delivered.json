@@ -1,0 +1,86 @@
+{
+  "shipmentFrom": {
+    "country": "UNITED ARAB EMIRATES",
+    "city": "DUBAI",
+    "area": "SAMPLE AREA"
+  },
+  "shipmentTo": {
+    "country": "UNITED ARAB EMIRATES",
+    "city": "DUBAI",
+    "area": "SAMPLE AREA"
+  },
+  "shipmentEvents": [
+    {
+      "type": "Delivered Successfully",
+      "eventTime": "2026-06-19T18:01:31",
+      "currentLocation": "ZAJEL HQ",
+      "customerUpdate": "Delivered Successfully",
+      "statusExternal": "Delivered",
+      "signatureImage": "https://example.com/sample.png",
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Out For Delivery",
+      "eventTime": "2026-06-19T18:00:26",
+      "currentLocation": "ZAJEL HQ",
+      "customerUpdate": "Out For Delivery",
+      "statusExternal": "Out For Delivery",
+      "signatureImage": "https://example.com/sample.png",
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Reached at Zajel Delivery Hub",
+      "eventTime": "2026-06-19T18:00:04",
+      "currentLocation": "ZAJEL HQ",
+      "customerUpdate": "Reached at Zajel Delivery Hub",
+      "statusExternal": "Reached at Hub",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Out For Delivery",
+      "eventTime": "2026-06-19T14:54:12",
+      "currentLocation": "ZAJEL HQ",
+      "customerUpdate": "Out For Delivery",
+      "statusExternal": "Out For Delivery",
+      "signatureImage": "https://example.com/sample.png",
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Reached at Zajel Delivery Hub",
+      "eventTime": "2026-06-19T14:38:30",
+      "currentLocation": "ZAJEL HQ",
+      "customerUpdate": "Reached at Zajel Delivery Hub",
+      "statusExternal": "Reached at Hub",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Reached at Zajel Sorting Hub",
+      "eventTime": "2026-06-18T18:30:45",
+      "currentLocation": "Zajel GDRFA",
+      "customerUpdate": "Reached at Zajel Sorting Hub",
+      "statusExternal": "Inscan At Hub",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Shipment Received",
+      "eventTime": "2026-06-18T18:30:44",
+      "currentLocation": "Zajel GDRFA",
+      "customerUpdate": "Shipment Received",
+      "statusExternal": "Pickup Completed",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Yet to receive",
+      "eventTime": "2026-06-18T11:09:45",
+      "currentLocation": "Zajel GDRFA",
+      "customerUpdate": "Yet to receive",
+      "statusExternal": "Pickup Awaited",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    }
+  ]
+}

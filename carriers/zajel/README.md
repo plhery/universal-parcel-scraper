@@ -1,26 +1,51 @@
 # Zajel
 
-Zajel parcels use enabled universal providers. There is no dedicated adapter.
-
 Zajel (ZAJEL Courier Services) is a courier in the United Arab Emirates that carries parcels,
 freight and on-demand deliveries within the Emirates and abroad, and delivers Emirates ID cards and
-government documents. Its site is zajel.com.
+government documents. Tracked through the results page on zajel.com.
+
+## How it works
+
+1. `direct`: the two GETs the results page makes, without a session or CAPTCHA:
+   - `https://zajel.com/api/track?q={number}&type=awb`, the tracking service: the shipment's
+     number, its current status as a code and a label, its service and a timeline of fixed steps,
+     each dated by its day once done;
+   - `https://zajel.com/services/prepaid/api/shipments/tracking?referenceNumber={number}`, the
+     booking service: the shipment's scans, each with a wall clock and the Zajel site that made it.
+2. `retry`: one more try when the first fails to reach the site or hangs. The first gets half of
+   the budget, so the retry fits in the rest.
+
+- The tracking service's reply must name the requested whole air waybill; another is inconclusive.
+- The page shows the booking service's scans in place of the timeline when there are any, and so
+  does the adapter. When the booking service holds none or cannot be reached, the timeline's dated
+  steps stand; a reply from it that the page could not read fails the lookup.
+- The tracking service answers a number it does not hold with HTTP 502 and "Unexpected end of
+  JSON input", and the booking service with HTTP 204. Only both together are not found. Any other
+  502, or that one beside scans or a failed booking service, is a failure.
+
+## Notes
+
+- The scans' clocks have no offset; they are the UAE's wall clock, which the core dates by the
+  scan's place or Zajel's home zone. The timeline's steps carry only their day; its delivery takes
+  the time of day the proof of delivery gives.
+- The current status is the one the tracking service names, by its code. "accept" is its timeline's
+  code for "Out For Delivery". The booking service writes its statuses as words, which the page and
+  the adapter turn into the same codes.
+- Both replies name the sender and the recipient, with addresses and phone numbers. The tracking
+  service adds the destination's coordinates and who took the parcel; the booking service adds
+  signature images. The page blurs some of it until the visitor types the recipient's phone digits,
+  but the replies hold all of it. None of it is read.
+
+## Limitations
+
+- No estimate, and no stated offset.
 
 ## Numbers
 
-Its tracking page's placeholder is ZAJEL and nine digits, a made-up example. No public number is
-known, so there is no rule.
-
-## Why there is no adapter
-
-The results page asks the site's `/api/track?q={number}&type=awb` without a session or CAPTCHA.
-Every number it does not find, the guide's sample among them, gets HTTP 502 with "Unexpected end of
-JSON input": a failure, not a not-found answer. The page then asks the prepaid booking service at
-`/services/prepaid/api/shipments/tracking?referenceNumber={number}` for the shipment's events, which
-answers the same numbers HTTP 204 with no body; the page reads that as no events there and keeps the
-first reply's rows, so it does not say the shipment is unknown either. The first reply's rows carry
-dates the site's server has already written as labels, in a format and zone the script does not
-show. No public number has shown a known shipment's reply.
+Public air waybills are EID, nine digits and Z, and EIT and seven digits, all for Emirates ID cards;
+a booking guide shows ten digits. The placeholder on the tracking page is ZAJEL and nine digits.
+Too few samples share a shape to claim it, so there is no rule. The samples and their sources are
+in [`numbers.json`](numbers.json).
 
 ## Links
 
@@ -29,5 +54,5 @@ page looks up a phone number instead, which the links do not read.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/zajel`, with `ZAJEL_TRACKING_NUMBER` and optionally
+`ZAJEL_UNKNOWN_NUMBER` set outside the repository.

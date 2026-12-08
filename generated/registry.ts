@@ -3123,6 +3123,7 @@ import { adapter as ywd } from '../carriers/ywd/adapter.js';
 import { adapter as ywe } from '../carriers/ywe/adapter.js';
 import { adapter as yypost } from '../carriers/yypost/adapter.js';
 import { adapter as z1Express } from '../carriers/z1-express/adapter.js';
+import { adapter as zajel } from '../carriers/zajel/adapter.js';
 import { adapter as zajil } from '../carriers/zajil/adapter.js';
 import { adapter as zdExpress } from '../carriers/zd-express/adapter.js';
 import { adapter as zecheng } from '../carriers/zecheng/adapter.js';
@@ -6325,6 +6326,7 @@ export const REGISTRY: RegistryDefinition = {
     "ywe": ywe,
     "yypost": yypost,
     "z1-express": z1Express,
+    "zajel": zajel,
     "zajil": zajil,
     "zd-express": zdExpress,
     "zecheng": zecheng,
@@ -10232,7 +10234,7 @@ export const REGISTRY: RegistryDefinition = {
     "z-leading": "universal",
     "z1-express": "z1-express",
     "zadbano": "universal",
-    "zajel": "universal",
+    "zajel": "zajel",
     "zajil": "zajil",
     "zampost": "universal",
     "zd-express": "zd-express",

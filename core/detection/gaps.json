@@ -6189,6 +6189,18 @@
   },
   {
     "carrier": "zajel",
+    "pattern": "^EID\\d{9}Z$",
+    "kind": "open",
+    "reason": "One public Zajel air waybill for an Emirates ID card is EID, nine digits and Z; one sample is too little to claim the shape."
+  },
+  {
+    "carrier": "zajel",
+    "pattern": "^EIT\\d{7}$",
+    "kind": "open",
+    "reason": "Two public Zajel air waybills for Emirates ID cards are EIT and seven digits, a shape Australia Post's numbers also take, so it cannot name Zajel yet."
+  },
+  {
+    "carrier": "zajel",
     "pattern": "^\\d{10}$",
     "kind": "collision",
     "reason": "Ten-digit Zajel numbers share their shape with other carriers' numeric numbers, so the shape cannot name Zajel."

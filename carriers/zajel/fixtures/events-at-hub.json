@@ -1,0 +1,50 @@
+{
+  "shipmentFrom": {
+    "country": "UNITED ARAB EMIRATES",
+    "city": "DUBAI",
+    "area": "SAMPLE AREA"
+  },
+  "shipmentTo": {
+    "country": "UNITED ARAB EMIRATES",
+    "city": "DUBAI",
+    "area": "SAMPLE AREA"
+  },
+  "shipmentEvents": [
+    {
+      "type": "Reached at Zajel Delivery Hub",
+      "eventTime": "2026-09-09T11:08:22",
+      "currentLocation": "ZAJEL HQ",
+      "customerUpdate": "Reached at Zajel Delivery Hub",
+      "statusExternal": "Inscan At Hub",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Reached at Zajel Sorting Hub",
+      "eventTime": "2026-09-09T10:57:17",
+      "currentLocation": "Zajel GDRFA",
+      "customerUpdate": "Reached at Zajel Sorting Hub",
+      "statusExternal": "Inscan At Hub",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Shipment Received",
+      "eventTime": "2026-09-09T10:57:16",
+      "currentLocation": "Zajel GDRFA",
+      "customerUpdate": "Shipment Received",
+      "statusExternal": "Pickup Completed",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    },
+    {
+      "type": "Yet to receive",
+      "eventTime": "2026-09-09T10:57:00",
+      "currentLocation": "Zajel GDRFA",
+      "customerUpdate": "Yet to receive",
+      "statusExternal": "Pickup Awaited",
+      "signatureImage": null,
+      "proofAcceptanceImage": null
+    }
+  ]
+}
