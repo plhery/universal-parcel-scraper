@@ -129,6 +129,15 @@ describe('carrier-scoped wording', () => {
     expect(classifyEvent('Distribution')).toMatchObject({ stage: 'pending', stage_source: 'none' });
   });
 
+  it("reads 4PX's wait for its driver and its line-haul partner's collection as ParcelsApp relays them", () => {
+    expect(scopedWordingStage('Waiting for pick up', { carrier: 'four-px', provider: 'ParcelsApp' })).toBe('registered');
+    expect(scopedWordingStage('Pickup completed', { carrier: 'four-px', provider: 'ParcelsApp' })).toBe('in_transit');
+    expect(scopedWordingStage('Shipment picked', { carrier: 'four-px', provider: 'ParcelsApp' })).toBe('in_transit');
+    // Another carrier's parcel can wait for its recipient, and another provider's words are not these.
+    expect(scopedWordingStage('Waiting for pick up', { carrier: 'yanwen', provider: 'ParcelsApp' })).toBeUndefined();
+    expect(scopedWordingStage('Pickup completed', { carrier: 'four-px', provider: 'Ship24' })).toBeUndefined();
+  });
+
   it("reads CTT Express's depot hold after a failed delivery, relayed without its code, as its map reads the code", () => {
     for (const provider of ['17TRACK', 'ParcelsApp']) {
       expect(scopedWordingStage('Almacenado temporalmente', { carrier: 'ctt-express', provider })).toBe('exception');

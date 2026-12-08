@@ -1048,6 +1048,14 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Ready for Shipped Out", "Waiting for flight loading information"); SFC's driver collecting the parcel from the shop.
   if (/^scanned in warehouse$|^sfc driver pick ?-?up$/.test(text)) return 'accepted';
   if (/^the package is ready for shipped out$|^waiting for flight loading information$/.test(text)) return 'in_transit';
+  // A consolidator's order before its warehouse has every parcel, and the last-mile carrier's label sent back for it,
+  // as providers relay its first lines in Chinese and in their English ("Carrier has returned the waybill": the label,
+  // not the parcel); then the parcel sent off, "The package has been shipped out".
+  if (/^下单成功[,，] ?等待包裹全部到仓$|^服务商回传面单$|^carrier has returned the waybill$/.test(text)) return 'registered';
+  if (/^the package has been shipped out$/.test(text)) return 'in_transit';
+  // A parcel at the last-mile courier's warehouse in the destination country, as ParcelsApp relays a forwarder's line
+  // after the import clearance: "Local courier warehouse".
+  if (/^local courier warehouse$/.test(text)) return 'in_transit';
   // The pallets broken down after that pickup, before clearance, as DHLink's map reads its own and ParcelsApp relays them
   // for a Juxi Express parcel on that US line: "Pallet deconsolidation in progress".
   if (/^(?:flight arrived, )?pallet (?:breakdown|deconsolidation) in progress\.?$/.test(text)) return 'in_transit';
@@ -1109,7 +1117,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^(?:(?:the )?item )?(?:arrival|arrived|receive item) at (?:the )?collection point (?:for pick ?up|waiting for (?:your |the )?collect(?:ion)?)\b/.test(text)) return 'ready_for_pickup';
   // Royal Mail's mail centre scans as providers relay them, "Inward MC - Handheld Acceptance": the mail centre (MC)
   // taking the item in on its way, as Royal Mail reads its mail centre receipts.
-  if (/^(?:inward|outward) mc (?:[a-z]+ )?acceptance$/.test(text)) return 'in_transit';
+  if (/^(?:inward|outward) (?:mc|mail centre) (?:[a-z]+ )?acceptance$/.test(text)) return 'in_transit';
   // PasarEX's import steps in Spanish, as ParcelsApp relays them: the order on record with the parcel still to come
   // ("Orden de pedido recibida - paquete no …"), then the consolidated cargo received for import and the parcel
   // taken into a warehouse after customs ("Ingresó a bodega"; its customs warehouse, "bodega aduanera", is customs).

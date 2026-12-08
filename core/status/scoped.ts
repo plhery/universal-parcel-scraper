@@ -55,6 +55,21 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "relay it: not the round itself. Elsewhere a seller can be dispatching an order no carrier has.",
   },
   {
+    carrier: 'four-px', providers: ['ParcelsApp'], wording: 'waiting for pick up', stage: 'registered',
+    note: "4PX's order waiting for its driver at the sender's, as ParcelsApp relays it: it came after the parcel's data and "
+      + "hours before \"Shipment picked up\". Elsewhere a parcel can wait for its recipient at a pickup point.",
+  },
+  {
+    carrier: 'four-px', providers: ['ParcelsApp'], wording: 'pickup completed', stage: 'in_transit',
+    note: "4PX's line-haul partner collecting a parcel that had left 4PX's facility for it, as ParcelsApp relays it, a day "
+      + "before the hand-over to the airline. Elsewhere the words can be the sender's collection or the recipient's.",
+  },
+  {
+    carrier: 'four-px', providers: ['ParcelsApp'], wording: 'shipment picked', stage: 'in_transit',
+    note: "The same collection by 4PX's line-haul partner in ParcelsApp's other wording, hours before the hand-over to the "
+      + "airline and two days after 4PX's own \"Shipment picked up\" at the sender's.",
+  },
+  {
     carrier: 'ctt-express', wording: 'almacenado temporalmente', stage: 'exception',
     note: "CTT Express's status 1700, as providers relay its wording without the code: the parcel held at the depot after a "
       + "failed delivery, until a new round or a return, as CTT Express's map reads the code. Elsewhere a parcel can be stored on its way.",
