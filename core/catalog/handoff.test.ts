@@ -245,17 +245,17 @@ describe('an origin that follows the parcel under its delivery carrier\'s number
       .toEqual({ carrier: 'meest', number: waybill, basis: 'reference' });
     expect(deliveryHandoff('aliexpress', waybill, { destination_country: 'PL' })).toBeNull();
   });
-  it('proposes UniUni for the JY shipper\'s Canadian references', () => {
-    // Cainiao follows these from Yiwu before UniUni, which delivers them in Canada, knows them.
+  it('proposes JiaYou for its Canadian references', () => {
+    // Cainiao follows these from Yiwu; JiaYou's tracker follows them to UniUni's delivery in Canada.
     const reference = 'JY99CAA0D999990001';
     for (const destination of [{ destination_country_name: 'Canada' }, { destination_country: 'CA' }]) {
       expect(deliveryHandoff('aliexpress', reference, destination))
-        .toEqual({ carrier: 'uniuni', number: reference, basis: 'reference' });
+        .toEqual({ carrier: 'jiayou', number: reference, basis: 'reference' });
     }
     expect(deliveryHandoff('aliexpress', reference, { destination_country: 'US' })).toBeNull();
-    // UniUni's own CAA0U references name it, with Cainiao before it.
-    expect(detectCarrierMatch('JY99CAA0U999990001')).toMatchObject({ carrier: 'uniuni', confidence: 'high', origins: ['aliexpress'] });
-    expect(detectCarrierMatch('GV99CAA0D999990001').candidates).toEqual(['uniuni']);
+    // JiaYou's references name it, with Cainiao before it.
+    expect(detectCarrierMatch('JY99CAA0U999990001')).toMatchObject({ carrier: 'jiayou', confidence: 'high', origins: ['aliexpress'] });
+    expect(detectCarrierMatch('GV99CAA0D999990001').candidates).toEqual(['jiayou']);
   });
   it('proposes the carrier that alone issues the number, where it delivers', () => {
     // Cainiao also follows Ecoscooting's Portuguese references before Ecoscooting has the parcel.

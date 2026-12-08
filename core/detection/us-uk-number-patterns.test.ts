@@ -277,22 +277,22 @@ it('selects Old Dominion by its PRO prefixes only when the Luhn check passes', (
   expect(checksumRejections('80000000003')).toContainEqual({ carrier: 'old-dominion', rule: 'old-dominion-2', checksum: 'luhn' });
 });
 
-it('names UniUni for Canadian cross-border shipper references marked U and only suggests it for the rest', () => {
-  for (const number of ['GV00CAA0U000000001', 'JY00CAA0U000000001']) {
-    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'uniuni', confidence: 'high' });
+it('names JiaYou for its CAA0 references and only suggests UniUni for other shippers\' references', () => {
+  for (const number of ['GV00CAA0U000000001', 'JY00CAA0U000000001', 'JY00CAA0D000000001', 'JY00CAA0T000000001', 'GV00CAA0D000000001']) {
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'jiayou', confidence: 'high', candidates: ['jiayou'] });
   }
-  // Cainiao follows the JY shipper's CAA0 references from China before UniUni has the parcel.
+  // Cainiao follows JiaYou's JY references from China before UniUni, which delivers them, has the parcel.
   expect(detectCarrierMatch('GV00CAA0U000000001').origins).toBeUndefined();
-  expect(detectCarrierMatch('JY00CAA0U000000001').origins).toEqual(['aliexpress']);
-  for (const number of ['JY00CAA0D000000001', 'JY00CAA0T000000001']) {
-    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress', 'uniuni'] });
-  }
-  for (const number of ['GV00CAA0D000000001', 'GV00USA0U999999980', 'JY00USA0D000000001', 'JY00CA00A999999980']) {
+  expect(detectCarrierMatch('JY00CAA0D000000001').origins).toEqual(['aliexpress']);
+  for (const number of ['AB00CAA0U000000001', 'AB00CAA0D000000001', 'GV00USA0U999999980', 'JY00USA0D000000001']) {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['uniuni'] });
   }
+  // JiaYou's second layout: both trackers follow it, JiaYou's first.
+  expect(detectCarrierMatch('JY00CA00A999999980')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jiayou', 'uniuni'], preferred: ['jiayou'] });
   for (const number of ['GV00CAA1U000000001', 'GV00CAA0U00000001', 'G100CAA0U000000001', 'GV00CAA0U0000000001', 'GV00UKA0U000000001',
     'JY00CA00A00000001', 'JY00CA00B000000001', 'JY00US00A000000001', 'GV00CA00A000000001']) {
     expect(detectCarrierMatch(number).candidates).not.toContain('uniuni');
+    expect(detectCarrierMatch(number).candidates).not.toContain('jiayou');
   }
 });
 

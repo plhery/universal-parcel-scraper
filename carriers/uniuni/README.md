@@ -49,12 +49,14 @@ parcels from China, before UniUni has them, so detection lists AliExpress as an
 origin beside UniUni. It suggests UniUni for other `U` and
 fifteen-digit references, which Canadian parcels carry.
 Cross-border shippers' references of two letters, two digits, `CAA0`, a letter
-and nine digits only suggest UniUni: Intelcom's tracker accepts them too. Detection
-names UniUni when that letter is `U`: every public one is on UniUni's tracker and
-unknown to Intelcom's. Those for the United States carry `USA0` instead; no public
-sample shows one, but UniUni's tracker follows them. The `JY` shipper also writes
-`JY`, two digits, `CA`, two digits, `A` and nine digits; UniUni's tracker follows
-those, and they only suggest UniUni. A Canadian shipper's references of `N`, two
+and nine digits only suggest UniUni: Intelcom's tracker accepts them too. JiaYou
+Express's own, opening `JY` or `GV`, are named as JiaYou's: its tracker follows them
+from China, UniUni's rows included. Every public one with the letter `U` was
+JiaYou's, so another shipper's is only suggested for UniUni. Those for the
+United States carry `USA0` instead; no public sample shows one, but UniUni's tracker
+follows them. JiaYou also writes `JY`, two digits, `CA`, two digits, `A` and nine
+digits; JiaYou's tracker and UniUni's follow those, and they suggest JiaYou, then
+UniUni. A Canadian shipper's references of `N`, two
 digits, `T`, a digit, `D` and ten digits reach both UniUni and Neighbour Express:
 UniUni's tracker lists them with the shipper's notice and Neighbour Express's with
 its first row, so they suggest both.

@@ -215,14 +215,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "aliexpress",
-          "uniuni"
-        ]
+        "carrier": "jiayou",
+        "confidence": "high"
       },
-      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history."
+      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; the reference is JiaYou Express's, whose tracker follows it from China."
     },
     {
       "number": "GV26CAA0U027724478",
@@ -238,10 +234,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "uniuni",
+        "carrier": "jiayou",
         "confidence": "high"
       },
-      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; Intelcom's does not know it."
+      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; the reference is JiaYou Express's, whose tracker follows it from China."
     },
     {
       "number": "JY25CAA0D002430567",
@@ -257,14 +253,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "aliexpress",
-          "uniuni"
-        ]
+        "carrier": "jiayou",
+        "confidence": "high"
       },
-      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history."
+      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; the reference is JiaYou Express's, whose tracker follows it from China."
     },
     {
       "number": "JY25CAA0T043167214",
@@ -280,14 +272,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "aliexpress",
-          "uniuni"
-        ]
+        "carrier": "jiayou",
+        "confidence": "high"
       },
-      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history."
+      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; the reference is JiaYou Express's, whose tracker follows it from China."
     },
     {
       "number": "GV25CAA0U033926004",
@@ -303,10 +291,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "uniuni",
+        "carrier": "jiayou",
         "confidence": "high"
       },
-      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; Intelcom's does not know it."
+      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; the reference is JiaYou Express's, whose tracker follows it from China."
     },
     {
       "number": "JY25CAA0U024161162",
@@ -322,10 +310,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "uniuni",
+        "carrier": "jiayou",
         "confidence": "high"
       },
-      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; Intelcom's does not know it."
+      "note": "A UniUni tracking link archived by the Wayback Machine. UniUni's tracker returns its history; the reference is JiaYou Express's, whose tracker follows it from China."
     },
     {
       "number": "GV00USA0U999999980",
@@ -352,10 +340,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "jiayou",
           "uniuni"
         ]
       },
-      "note": "Made-up number in the shape of the JY shipper's second reference layout, two digits after CA and then A, which UniUni's own tracker follows and a universal provider names as UNI Express. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of JiaYou Express's second reference layout, two digits after CA and then A, which UniUni's own tracker follows and a universal provider names as UNI Express. Its serial sits far beyond the range in use."
     },
     {
       "number": "N26T2D9999999981",

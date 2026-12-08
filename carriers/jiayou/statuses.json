@@ -1,0 +1,301 @@
+{
+  "carrier": "jiayou",
+  "entries": [
+    {
+      "wording": "Parcel data received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The shipper's data reached JiaYou, before its warehouse in China has the parcel."
+    },
+    {
+      "wording": "The package has arrived at the warehouse and scanning is complete",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "JiaYou's warehouse in China scanned the parcel in."
+    },
+    {
+      "wording": "New tracking number assigned …",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "JiaYou's number for the parcel, written as its warehouse scans the parcel in: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "Shipping information received. Your parcel is on its way to UniUni for delivery to you",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "UniUni's notice that it expects the parcel, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "shipping information received. your parcel is on its way to NB for delivery to you",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Neighbour Express's notice that it expects the parcel, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "shipment data generated in NB system",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Neighbour Express's record of the shipper's data, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "The package has been sorted and sent from the warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel has been declared for export",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your package has completed export customs clearance",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel arrives at the airport of the country of origin",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel has expected to take off at …",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The flight the parcel is booked on, written before it leaves: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "Your parcel has expected to arrive at the destination airport at …",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The booked flight's arrival, written before it leaves: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "Your parcel is being sent to destination airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The flight left."
+    },
+    {
+      "wording": "Your parcel has expected to arrive departure port at …",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The sailing the parcel is booked on, written before it reaches the port: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "Your parcel has expected to depart from seaport at …",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The booked sailing's departure: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "Your parcel has expected to arrive at the seaport at …",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The booked sailing's arrival: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "Your parcel is being sent to destination seaport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The vessel left."
+    },
+    {
+      "wording": "Your goods will be delayed to the port on …",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "A later arrival of the vessel: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "Your parcel has arrived at the destination seaport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel has been discharged from the vessel",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel is being sent from USA to Canada",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The sea leg lands in the United States and crosses into Canada by road."
+    },
+    {
+      "wording": "Your parcel's electronic customs clearance data has been approved by CBSA",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The Canada Border Services Agency accepted the parcel's data ahead of its arrival."
+    },
+    {
+      "wording": "Your parcel's electronic customs clearance data is detained by CBSA and would be under inspection after landed",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The Canada Border Services Agency holds the parcel's data for an inspection on arrival."
+    },
+    {
+      "wording": "Your goods have arrived in Canada waiting for customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel has arrived at the destination airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "The freight station has issued a pick-up notice",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The airline's freight station in Canada has the parcel ready for JiaYou to collect."
+    },
+    {
+      "wording": "Your parcel had been recovery from Airline",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "JiaYou collected the parcel from the airline."
+    },
+    {
+      "wording": "Your parcel has been released by customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Item was released by Customs and is now with Delivery company for processing",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your package has been handed over to the courier supplier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "JiaYou handed the parcel to UniUni or Neighbour Express for the last mile."
+    },
+    {
+      "wording": "Parcel received by UniUni",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Parcel received by NB",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Neighbour Express received the parcel."
+    },
+    {
+      "wording": "Parcel sent to local UniUni warehouse for delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Parcel in transit to local UniUni warehouse for delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "the shipment has arrived at NB hub warehouse and is waiting to be transferred to the local warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "the shipment has left NB's hub warehouse and is in transit to NB last-mile dispatch facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel has been assigned to a delivery driver",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "UniUni's driver has the parcel on a coming round; it is not out yet."
+    },
+    {
+      "wording": "Delivery delayed to next business day",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "A later delivery day: it moves nothing and keeps the stage of the row before it."
+    },
+    {
+      "wording": "Out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Parcel is out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "the shipment is out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "invalid address in arrival scan",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "UniUni cannot deliver to the address it has."
+    },
+    {
+      "wording": "parcel is ready for pickup",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "the shipment was delivered to the recipient",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "item has been returned and is enroute to the sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "The item was successfully returned to overseas warehouse",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "note": "The parcel is back at JiaYou's warehouse abroad."
+    }
+  ]
+}

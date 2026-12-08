@@ -1,0 +1,154 @@
+{
+  "carrier": "jiayou",
+  "records": [
+    {
+      "number": "JY26CAA0D001077787",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260901191512/https://www.uniuni.com/tracking/?no=JY26CAA0D001077787",
+        "date": "2026-09-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A UniUni tracking link archived by the Wayback Machine. JiaYou's tracker returns the parcel's history from China, UniUni's rows in Canada included."
+    },
+    {
+      "number": "GV26CAA0U027724478",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260429161737/https://www.uniuni.com/tracking/?no=GV26CAA0U027724478",
+        "date": "2026-04-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A UniUni tracking link archived by the Wayback Machine. JiaYou's tracker returns the parcel's history from China, UniUni's rows in Canada included."
+    },
+    {
+      "number": "JY25CAA0D002430567",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260429154022/https://www.uniuni.com/tracking/?no=JY25CAA0D002430567",
+        "date": "2026-04-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A UniUni tracking link archived by the Wayback Machine. JiaYou's tracker returns the parcel's history from China, UniUni's rows in Canada included."
+    },
+    {
+      "number": "JY25CAA0T043167214",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20251210162718/https://www.uniuni.com/tracking/?no=JY25CAA0T043167214",
+        "date": "2025-12-10",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A UniUni tracking link archived by the Wayback Machine. JiaYou's tracker returns the parcel's history from China, UniUni's rows in Canada included."
+    },
+    {
+      "number": "GV25CAA0U033926004",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20251006122118/https://www.uniuni.com/tracking/?no=GV25CAA0U033926004",
+        "date": "2025-10-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A UniUni tracking link archived by the Wayback Machine. JiaYou's tracker returns the parcel's history from China, UniUni's rows in Canada included."
+    },
+    {
+      "number": "JY25CAA0U024161162",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250828050144/https://www.uniuni.com/tracking/?no=JY25CAA0U024161162",
+        "date": "2025-08-28",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A UniUni tracking link archived by the Wayback Machine. JiaYou's tracker returns the parcel's history from China, UniUni's rows in Canada included."
+    },
+    {
+      "number": "JY26CAA0T066574883",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260906181929/https://dragonflyshipping.ca/cfworker/v3/tracking/JY26CAA0T066574883/",
+        "date": "2026-09-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A Dragonfly (Intelcom) tracking link archived by the Wayback Machine. JiaYou's tracker returns the parcel's history from China, UniUni's rows in Canada included."
+    },
+    {
+      "number": "JY00CA00A999999970",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-07",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "jiayou",
+          "uniuni"
+        ]
+      },
+      "note": "Made-up number in the shape of JiaYou's second layout, two digits after CA and then A, which JiaYou's own tracker follows. Its serial sits far beyond the range in use."
+    }
+  ]
+}

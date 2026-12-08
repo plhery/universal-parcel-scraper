@@ -4033,10 +4033,6 @@
         "confidence": "low"
       },
       {
-        "pattern": "^[A-Z]{2}\\d{2}CAA0U\\d{9}$",
-        "confidence": "high"
-      },
-      {
         "pattern": "^[A-Z]{2}\\d{2}(?:CA|US)A0[A-Z]\\d{9}$",
         "confidence": "low"
       },
@@ -62079,6 +62075,41 @@
       }
     ],
     "detectionRules": []
+  },
+  "jiayou": {
+    "displayName": "JiaYou Express",
+    "color": "#cb1b1c",
+    "aliases": [
+      "JIAYOU EXP",
+      "佳邮国际",
+      "Jia You International"
+    ],
+    "countries": [
+      "CN",
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiayou",
+      "recognitionRank": 609,
+      "recognitionPattern": "^JY\\d{2}CA\\d{2}A\\d{9}$",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.jiayouexp.com/inquire",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^(?:JY|GV)\\d{2}CAA0[A-Z]\\d{9}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^JY\\d{2}CA\\d{2}A\\d{9}$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "jiayun-hongtong": {
     "displayName": "Jiayun Hongtong International Logistics",

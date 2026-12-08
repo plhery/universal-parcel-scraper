@@ -134,6 +134,7 @@ export const plainHttpFrontDoors = {
   jaspost: 'its tracker is a Hualei tenant on 203.195.162.18:8082, served over plain HTTP only',
   'jdy-logistics': 'its tracker is a Hualei tenant on 106.55.5.75:8082, served over plain HTTP only',
   'jiatu-international': 'its tracker is a Hualei tenant on www.hzjtex.com:8082, served over plain HTTP only',
+  jiayou: 'its site and tracker on www.jiayouexp.com are served over plain HTTP only; its HTTPS refuses the handshake',
   'jiedan-logistics': 'its tracker is a GInfo server on www.jdexp.cn, served over plain HTTP only',
   'jiewei-international': 'its tracker is an rtb56 tenant on ywgj.rtb56.com, served over plain HTTP only',
   'jieyou-international': 'its tracker is a Hualei tenant on www.post56.cn:8082, served over plain HTTP only',

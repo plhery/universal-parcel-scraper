@@ -1,0 +1,52 @@
+# JiaYou Express
+
+JiaYou Express (佳邮国际) ships parcels from China to Canada by air and by sea; UniUni or Neighbour Express delivers
+them in Canada. Tracked through the tracking page on its own site, which follows a parcel from the warehouse in China
+to its delivery, the partner's rows included.
+
+## How it works
+
+1. `direct`: `GET http://www.jiayouexp.com/api/track/getCaptchaImage?key=<key>` draws a picture of four small letters
+   and digits for a key the page makes up, and `GET /api/track/getJyTrackLog?code=&key=&trackingNumber=` asks with the
+   number, the key and the code. A worker (`ocr-worker.mjs`) reads the picture with the shared text model, without the
+   hook the picture's line starts in. A code answers one search and a wrong one spends its key, so a refused or unread
+   code takes a new key and a new picture, up to four within the budget.
+
+No account, cookie or browser is needed.
+
+- The site serves no HTTPS, so the lookup goes over plain HTTP; the weekly canary, which speaks HTTPS only, lists the
+  carrier without probing it.
+- `data` holds an entry per number asked; the one read is the entry whose `trackingNo` is the number. An entry without
+  rows in `fromDetail` is the tracker's answer for a number it holds nothing under, read as not found. 验证码错误 (a
+  wrong code) and 验证码过期 (an expired key, HTTP 500) take a new picture. A reply that is not JSON is a browser check
+  or a changed route.
+
+## Notes
+
+- Rows carry wall clocks without a zone, each on the clock of where it was written. Rows naming China or the
+  warehouse's town are on China's clock, and Hong Kong's on Hong Kong's. The partners' rows name a town and its
+  province and are on that province's clock, and the airport rows naming Toronto on Toronto's. Rows naming only
+  Canada are written on either clock (a flight's booking from China on China's), and the partners' data rows name no
+  place: those keep their wall clock alone.
+- The partner whose own newest row names it (UniUni, or NB for Neighbour Express) is reported as the delivery carrier,
+  else the one whose notice says it expects the parcel. Both track the parcel under JiaYou's number, so no other
+  number is reported.
+- `statuses.json` writes a booked flight's or sailing's date as `…`. Those bookings, and the partners' notices that
+  they expect the parcel, move nothing.
+
+## Limitations
+
+- No delivery estimate, weight, sender or recipient.
+- The partners' rows are copies; their own trackers show more of the last mile.
+
+## Numbers
+
+JiaYou's references are `JY` or `GV`, two digits, `CAA0`, a letter and nine digits, and detection names JiaYou for
+them. UniUni's tracker follows them too, and Cainiao's follows the AliExpress ones from China, so AliExpress is listed
+in `origins`. References of `JY`, two digits, `CA`, two digits, `A` and nine digits suggest JiaYou first, then UniUni,
+and recognition asks JiaYou's tracker about them. The samples and their sources are in [`numbers.json`](numbers.json).
+
+## Testing
+
+`npm run test:carriers:live -- carriers/jiayou` tracks a public sample, or the number in `JIAYOU_TRACKING_NUMBER`, and
+checks an invented number, or the one in `JIAYOU_UNKNOWN_NUMBER`, reads as not found.

@@ -1,0 +1,74 @@
+{
+  "id": "jiayou",
+  "displayName": "JiaYou Express",
+  "aliases": [
+    "JIAYOU EXP",
+    "佳邮国际",
+    "Jia You International"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#cb1b1c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jiayou",
+    "steps": [
+      "direct"
+    ],
+    "recognition": {
+      "rank": 609,
+      "pattern": "^JY\\d{2}CA\\d{2}A\\d{9}$"
+    },
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivery_partner"
+  ],
+  "portal": {
+    "searchUrl": "http://www.jiayouexp.com/inquire",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "recipient_name",
+      "recipient_address",
+      "delivery_tracking_number"
+    ]
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "jiayou-1",
+      "pattern": "^(?:JY|GV)\\d{2}CAA0[A-Z]\\d{9}$",
+      "confidence": "high"
+    },
+    {
+      "id": "jiayou-2",
+      "pattern": "^JY\\d{2}CA\\d{2}A\\d{9}$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
+}

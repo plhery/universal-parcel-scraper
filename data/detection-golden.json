@@ -104245,18 +104245,18 @@
   },
   {
     "input": "GV25CAA0U033926004",
-    "carrier": "uniuni",
+    "carrier": "jiayou",
     "confidence": "high",
     "candidates": [
-      "uniuni"
+      "jiayou"
     ]
   },
   {
     "input": "GV26CAA0U027724478",
-    "carrier": "uniuni",
+    "carrier": "jiayou",
     "confidence": "high",
     "candidates": [
-      "uniuni"
+      "jiayou"
     ]
   },
   {
@@ -108548,13 +108548,34 @@
     "candidates": []
   },
   {
+    "input": "JY00CA00A999999970",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "jiayou",
+      "uniuni"
+    ],
+    "preferred": [
+      "jiayou"
+    ],
+    "asked": [
+      "jiayou",
+      "uniuni"
+    ]
+  },
+  {
     "input": "JY00CA00A999999980",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "jiayou",
       "uniuni"
     ],
+    "preferred": [
+      "jiayou"
+    ],
     "asked": [
+      "jiayou",
       "uniuni"
     ]
   },
@@ -108576,62 +108597,42 @@
   },
   {
     "input": "JY25CAA0D002430567",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "jiayou",
+    "confidence": "high",
     "candidates": [
-      "aliexpress",
-      "uniuni"
-    ],
-    "asked": [
-      "uniuni",
-      "aliexpress"
+      "jiayou"
     ]
   },
   {
     "input": "JY25CAA0T043167214",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "jiayou",
+    "confidence": "high",
     "candidates": [
-      "aliexpress",
-      "uniuni"
-    ],
-    "asked": [
-      "uniuni",
-      "aliexpress"
+      "jiayou"
     ]
   },
   {
     "input": "JY25CAA0U024161162",
-    "carrier": "uniuni",
+    "carrier": "jiayou",
     "confidence": "high",
     "candidates": [
-      "uniuni"
+      "jiayou"
     ]
   },
   {
     "input": "JY26CAA0D001077787",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "jiayou",
+    "confidence": "high",
     "candidates": [
-      "aliexpress",
-      "uniuni"
-    ],
-    "asked": [
-      "uniuni",
-      "aliexpress"
+      "jiayou"
     ]
   },
   {
     "input": "JY26CAA0T066574883",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "jiayou",
+    "confidence": "high",
     "candidates": [
-      "aliexpress",
-      "uniuni"
-    ],
-    "asked": [
-      "uniuni",
-      "aliexpress"
+      "jiayou"
     ]
   },
   {
@@ -108647,15 +108648,10 @@
   },
   {
     "input": "JY99CAA0D999990001",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "jiayou",
+    "confidence": "high",
     "candidates": [
-      "aliexpress",
-      "uniuni"
-    ],
-    "asked": [
-      "uniuni",
-      "aliexpress"
+      "jiayou"
     ]
   },
   {

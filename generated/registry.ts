@@ -1438,6 +1438,7 @@ import { adapter as jiatuInternational } from '../carriers/jiatu-international/a
 import { adapter as jiaxinInternational } from '../carriers/jiaxin-international/adapter.js';
 import { adapter as jiayang } from '../carriers/jiayang/adapter.js';
 import { adapter as jiayingExpress } from '../carriers/jiaying-express/adapter.js';
+import { adapter as jiayou } from '../carriers/jiayou/adapter.js';
 import { adapter as jiayunHongtong } from '../carriers/jiayun-hongtong/adapter.js';
 import { adapter as jiazhi } from '../carriers/jiazhi/adapter.js';
 import { adapter as jidi11000miles } from '../carriers/jidi-11000miles/adapter.js';
@@ -4646,6 +4647,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiaxin-international": jiaxinInternational,
     "jiayang": jiayang,
     "jiaying-express": jiayingExpress,
+    "jiayou": jiayou,
     "jiayun-hongtong": jiayunHongtong,
     "jiazhi": jiazhi,
     "jidi-11000miles": jidi11000miles,
@@ -8168,6 +8170,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiaxin-international": "jiaxin-international",
     "jiayang": "jiayang",
     "jiaying-express": "jiaying-express",
+    "jiayou": "jiayou",
     "jiayun-hongtong": "jiayun-hongtong",
     "jiazhi": "jiazhi",
     "jidi-11000miles": "jidi-11000miles",
