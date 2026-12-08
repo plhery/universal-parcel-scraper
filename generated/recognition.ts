@@ -49,6 +49,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "bangladesh-post": 909,
   "barid-al-maghrib": 901,
   "belpost": 929,
+  "benben": 59,
   "bermuda-post": 676,
   "best-overnite-express": 551,
   "bestfulfill": 151,

@@ -23,7 +23,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 59
+    }
   },
   "capabilities": [
     "history",
@@ -95,5 +98,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "benben-1",
+      "pattern": "^SUY\\d{11}$",
+      "confidence": "low"
+    }
+  ]
 }

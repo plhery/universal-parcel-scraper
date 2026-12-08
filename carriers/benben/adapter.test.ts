@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, BenbenTracker } from './adapter.js';
@@ -54,6 +56,20 @@ describe('Benben tracking adapter', () => {
     expect(result.delivery_carrier ?? result.delivery_tracking_number ?? result.canonical_tracking_number).toBeUndefined();
     const text = JSON.stringify(result);
     for (const value of ['SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
+  });
+
+  it('hands a US line parcel to SwiftX under the last-mile number a row names, and suggests BENBEN for SUY numbers', () => {
+    // A synthetic SUY record: the sample's rows and a row naming an invented SwiftX number.
+    const suy = 'SUY10000000001', swiftx = 'SWX999999999999999990';
+    const reply = fixture('track');
+    const record = reply[0].data[0];
+    record.trackingNumber = suy;
+    record.trackDetails = [{ ...record.trackDetails[0], track_content: `Last Mile Tracking Number: ${swiftx}`, track_location: '' }, ...record.trackDetails];
+    expect(parseBenbenTrack(reply, suy, READ_AT)).toMatchObject({ delivery_carrier: 'swiftx', delivery_tracking_number: swiftx });
+    expect(parseBenbenTrack(fixture('track'), NUMBER, READ_AT)?.delivery_tracking_number).toBeUndefined();
+    expect(detectCarrierMatch(suy)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['benben'] });
+    expect(recognitionAskedCarriers(suy)).toEqual(['benben']);
+    for (const other of ['SUY1000000000', 'SUY100000000001', 'SUX10000000001']) expect(detectCarrierMatch(other).candidates, other).not.toContain('benben');
   });
 
   it('finds the parcel by the shipper’s reference and names its own number', () => {

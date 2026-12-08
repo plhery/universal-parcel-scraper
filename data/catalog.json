@@ -16529,6 +16529,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "benben",
+      "recognitionRank": 59,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://119.29.253.160:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -16544,7 +16545,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^SUY\\d{11}$",
+        "confidence": "low"
+      }
+    ]
   },
   "benda-logistics": {
     "displayName": "Benda Logistics",

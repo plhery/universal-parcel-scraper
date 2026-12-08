@@ -124318,6 +124318,17 @@
     ]
   },
   {
+    "input": "SUY10000000001",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "benben"
+    ],
+    "asked": [
+      "benben"
+    ]
+  },
+  {
     "input": "SV0002203111",
     "carrier": "unknown",
     "confidence": "low",

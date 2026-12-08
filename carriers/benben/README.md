@@ -25,19 +25,22 @@ CAPTCHA or browser is needed.
 - Rows keep their wall clocks: they come from the warehouse, the airports and the destination.
 - Rows written well before their own clocks, such as the flight's, are named as written ahead
   rather than kept as scans.
-- The record's product name is the service name. Records name no channel or transfer number, so
-  no delivering carrier is handed over. The tracker also finds a parcel by the shipper's
-  reference, and then names the BEN number.
+- The record's product name is the service name. Records name no channel or transfer number. A
+  US line parcel's row `Last Mile Tracking Number:` names the SwiftX number that delivers it,
+  without naming SwiftX, and the parcel is handed to SwiftX under it. The tracker also finds a
+  parcel by the shipper's reference, and then names the BEN number.
 
 ## Limitations
 
-The delivering carrier and its number are never shown. No delivery estimate or weight.
+Other lines' records name no delivering carrier or number. No delivery estimate or weight.
 
 ## Numbers
 
 The only public number is a directory's sample: BEN, eight digits and BEN. One sample is too few
-to tell the series from other carriers' numbers, so no rule claims it and the adapter answers
-explicit selection. The sample and its source are in [`numbers.json`](numbers.json).
+to tell the series from other carriers' numbers, so no rule claims it. SUY and eleven digits,
+the US line's numbers, only suggest Benben: no public sample shows one, and recognition asks
+Benben's tracker, which answers its own.
+The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
