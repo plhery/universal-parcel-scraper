@@ -1,12 +1,13 @@
 /** Validate parcel credentials against the catalog and pure carrier URL validators. */
 import { activeRequirements, carrierDefinition, type CarrierRequirementRule } from './index.js';
 import type { CarrierInputField, CarrierInputValidator } from './types.js';
-import { isValidMondialRelayBarcode } from '../detection/index.js';
+import { isValidMondialRelayBarcode, normalizeTrackingNumber } from '../detection/index.js';
+import { CARRIER_DEFINITIONS } from './definitions.js';
 import { validateDachserTrackingUrl } from './urls.js';
 import { validatePlanzerSharedUrl } from './urls.js';
 import { validateInstaboxTrackingUrl } from './urls.js';
 import { validateTruskTrackingUrl } from './urls.js';
-import { validateSevenHoursTrackingUrl } from './urls.js';
+import { SEVEN_HOURS_HOST, validateSevenHoursTrackingUrl } from './urls.js';
 import { validatePickupMtaaniTrackingUrl } from './urls.js';
 import { validateFreightwaysTrackingUrl } from './urls.js';
 import { validateAmazonShareUrl } from './urls.js';
@@ -70,6 +71,34 @@ function capabilityUrl(validator: CarrierInputValidator, value: string, tracking
 export function carrierCapabilityUrl(carrierId: string, trackingNumber: string, url: string): string | null {
   const requirement = activeRequirements(carrierId, trackingNumber).find((item) => item.field === 'trackingUrl');
   return requirement ? capabilityUrl(requirement.validator, url, trackingNumber, carrierId) ?? null : null;
+}
+
+/** The capability URL a carrier's validator would take, built from the id alone; undefined when the id cannot make it. */
+function typedCapabilityUrl(validator: CarrierInputValidator, id: string): string | undefined {
+  switch (validator) {
+    case 'sevenHoursCapabilityUrl': return `https://${SEVEN_HOURS_HOST}/tracking/?objectId=${encodeURIComponent(id)}`;
+    case 'truskCapabilityUrl': return `https://track.trusk.com/${encodeURIComponent(id)}`;
+    default: return undefined;
+  }
+}
+
+/**
+ * The tracking link a carrier's lookup reads an id's letter case from, built from the id as the reader typed it and
+ * checked by the carrier's own validator: 7 Hours Express's and Trusk's, whose trackers match the case that the
+ * stored number, in capitals, loses. Null for a carrier that builds none, or an id its link cannot name.
+ */
+export function capabilityUrlFromTyped(carrierId: string, typed: string): string | null {
+  const id = typed.trim();
+  if (!Object.hasOwn(CARRIER_DEFINITIONS, carrierId) || !id) return null;
+  const number = normalizeTrackingNumber(id);
+  const requirement = activeRequirements(carrierId, number).find((item) => item.field === 'trackingUrl');
+  const url = requirement && typedCapabilityUrl(requirement.validator, id);
+  if (!url) return null;
+  try {
+    return capabilityUrl(requirement.validator, url, number, carrierId) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /**

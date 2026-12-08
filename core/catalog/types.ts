@@ -154,6 +154,11 @@ export interface RawTrackingLinkRule {
    */
   ownNumbersOnly?: boolean;
   keepsCapabilityUrl?: boolean;
+  /**
+   * The link vouches for an id of six to forty letters alone, as 7 Hours Express's names an order:
+   * a number otherwise reads only with a digit or a carrier's rule claiming it.
+   */
+  lettersOnlyIds?: boolean;
 }
 
 /** One merged catalog entry: everything the app knows about a carrier. */

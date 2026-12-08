@@ -43,6 +43,7 @@
       "amazonShippingUrl",
       "calendarDay",
       "canadaProvinceTimeZone",
+      "capabilityUrlFromTyped",
       "carriedLink",
       "carrierAdapter",
       "carrierDefinition",

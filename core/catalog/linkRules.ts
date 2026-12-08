@@ -20,6 +20,7 @@ export interface TrackingLinkRule {
   detectFromNumber?: boolean;
   ownNumbersOnly?: boolean;
   keepsCapabilityUrl?: boolean;
+  lettersOnlyIds?: boolean;
 }
 
 export const TRACKING_LINK_RULES: TrackingLinkRule[] = Object.entries(CARRIER_DEFINITIONS)
@@ -34,6 +35,7 @@ export const TRACKING_LINK_RULES: TrackingLinkRule[] = Object.entries(CARRIER_DE
     detectFromNumber: rule.detectFromNumber,
     ownNumbersOnly: rule.ownNumbersOnly,
     keepsCapabilityUrl: rule.keepsCapabilityUrl,
+    lettersOnlyIds: rule.lettersOnlyIds,
   })));
 
 /** The compiled link rules declared by one carrier. */

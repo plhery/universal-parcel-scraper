@@ -94,13 +94,17 @@ function queryParam(url: URL, names: string[]): string | undefined {
   return undefined;
 }
 
+// An id of letters alone that a link marked `lettersOnlyIds` names.
+const LETTERS_ONLY_ID = /^[A-Za-z]{6,40}$/;
+
 export function numberFromRule(url: URL, rule: TrackingLinkRule): string | undefined {
   const fromQuery = rule.params ? queryParam(url, rule.params) : undefined;
   const fromBareQuery = rule.query?.exec(decodeURIComponent(url.search.slice(1)))?.[1];
   const fromPath = rule.path?.exec(url.pathname)?.[1];
   const fromFragment = rule.fragment?.exec(decodeURIComponent(url.hash.slice(1)))?.[1];
   const candidate = cleanLinkTrackingNumber(fromQuery ?? fromBareQuery ?? fromPath ?? fromFragment ?? '', rule.carrier);
-  return validTrackingNumber(candidate) ? candidate : undefined;
+  // A link that vouches for an id of letters alone reads one no carrier's rule claims.
+  return validTrackingNumber(candidate) || (rule.lettersOnlyIds && LETTERS_ONLY_ID.test(candidate)) ? candidate : undefined;
 }
 
 /** The rule's link covers the host of the carrier's own tracking page. */

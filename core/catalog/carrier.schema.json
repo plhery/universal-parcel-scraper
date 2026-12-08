@@ -445,6 +445,10 @@
         "keepsCapabilityUrl": {
           "type": "boolean"
         },
+        "lettersOnlyIds": {
+          "description": "The link vouches for an id of six to forty letters alone, which a number otherwise reads only with a digit or a carrier's rule claiming it.",
+          "type": "boolean"
+        },
         "detectFromNumber": {
           "type": "boolean"
         },

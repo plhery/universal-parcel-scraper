@@ -6953,7 +6953,8 @@
         "params": [
           "objectId"
         ],
-        "keepsCapabilityUrl": true
+        "keepsCapabilityUrl": true,
+        "lettersOnlyIds": true
       }
     ],
     "detectionRules": []
