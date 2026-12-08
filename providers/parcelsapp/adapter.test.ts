@@ -1538,6 +1538,28 @@ describe('ParcelsApp result parsing', () => {
     });
   });
 
+  it("reads JS Express's copies of Emile's scans on Toronto's clock, whatever depot they name", () => {
+    // Emile's feed states Toronto's offset for each scan: on Vancouver's clock, a round in Victoria came after the lookup.
+    const result = parseParcelsAppResponse({ carriers: ['JS Express'], states: [
+      { date: '2026-12-08T13:08:35Z', status: 'OUT FOR DELIVERY', carrier: 0, location: 'Victoria' },
+      { date: '2026-12-08T13:08:10Z', status: 'OUTBOUND SCANNED', carrier: 0, location: 'Victoria' },
+      { date: '2026-12-06T17:47:53Z', status: 'ARRIVE TRANSITHUB', carrier: 0, location: 'Vancouver' },
+      { date: '2026-12-06T08:03:27Z', status: 'Released From Import Customs', carrier: 0, location: 'Example Town' },
+    ] }, number, identity(), 'Asia/Shanghai');
+    expect(Object.fromEntries(result.events!.map((scan) => [scan.description, scan.time ?? `local ${scan.local_time}`]))).toEqual({
+      'OUT FOR DELIVERY': '2026-12-08T18:08:35.000Z',
+      'OUTBOUND SCANNED': '2026-12-08T18:08:10.000Z',
+      'ARRIVE TRANSITHUB': '2026-12-06T22:47:53.000Z',
+      // JS Express's own row at a bare town keeps its wall clock.
+      'Released From Import Customs': 'local 2026-12-06T08:03:27.000',
+    });
+    // Without Emile's own steps, the same wording at a bare town keeps its wall clock.
+    const other = parseParcelsAppResponse({ carriers: ['JS Express'], states: [
+      { date: '2026-12-08T13:08:35Z', status: 'OUT FOR DELIVERY', carrier: 0, location: 'Victoria' },
+    ] }, number, identity(), 'Asia/Shanghai');
+    expect(other.events!.map((scan) => scan.time ?? `local ${scan.local_time}`)).toEqual(['local 2026-12-08T13:08:35.000']);
+  });
+
   it("reads JS Express's rows by JS Express's map, a recorded gap as pending", () => {
     // Its partner's pickup at its hub and weighing there, which the shared rules leave unread.
     const result = parseParcelsAppResponse({ carriers: ['JS Express'], states: [

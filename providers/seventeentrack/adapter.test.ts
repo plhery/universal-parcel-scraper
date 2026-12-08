@@ -954,6 +954,21 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999), number).events?.[0]?.time).toBe('2026-11-30T22:33:15.000Z');
   });
 
+  it("reads JS Express's copies of Emile's scans on Toronto's clock, whatever depot they name or offset they state", () => {
+    // Emile's feed states Toronto's offset for each scan: on Vancouver's clock, a round in Victoria came after the lookup.
+    const row = (time: string, description: string, location: string) => ({
+      time_iso: `2026-12-08T${time}+08:00`, time_utc: null, time_raw: { date: '2026-12-08', time, timezone: '+08:00' },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const reply: Payload = { meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'CA' } },
+        tracking: { providers: [{ provider: { key: 190199, name: 'JS', country: 'CN' }, events: [
+          row('13:08:35', 'OUT FOR DELIVERY', 'Victoria'),
+          row('13:08:10', 'OUTBOUND SCANNED', 'Victoria'),
+        ] }] } } }] };
+    expect(parse17TrackResponse(reply, number).events?.map((event) => event.time)).toEqual([
+      '2026-12-08T18:08:35.000Z', '2026-12-08T18:08:10.000Z']);
+  });
+
   it("reads Juxi Express's copies of a local carrier's scans abroad on their place's clock, and its own rows as labeled", () => {
     // 17TRACK labels the leg's wall clocks +08:00: so read, USPS's departure from Chicago came ten hours before USPS's own acceptance there.
     const row = (date: string, time: string, description: string, location: string) => ({
