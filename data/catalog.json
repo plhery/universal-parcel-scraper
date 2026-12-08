@@ -119870,6 +119870,46 @@
     ],
     "detectionRules": []
   },
+  "wto-logistics": {
+    "displayName": "WTO Logistics",
+    "color": "#1b8a7a",
+    "aliases": [
+      "华信物流",
+      "華信物流",
+      "WAGON",
+      "华信(平潭)物流"
+    ],
+    "countries": [
+      "TW",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wto-logistics"
+    },
+    "trackingUrlTemplate": "http://www.wto-logistics.com.cn/Kuaidi/TrackQuery?key={trackingNumber}",
+    "trackingSearchUrl": "http://www.wto-logistics.com.cn/Kuaidi/TrackQuery",
+    "linkRules": [
+      {
+        "domains": [
+          "wto-logistics.com.cn",
+          "www.wto-logistics.com.cn"
+        ],
+        "pathPattern": "^/Kuaidi/TrackQuery$",
+        "params": [
+          "key"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^CHNWTO\\d{13}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "wuluba-international": {
     "displayName": "Wuluba International",
     "color": "#00695c",

@@ -6841,6 +6841,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'ibuy-logistics', number: 'CNIBUY000000199DE',
     route: /^https:\/\/www\.ibuywl\.com\/yundan\/status\.php\?ydh=CNIBUY000000199DE$/,
     marker: /部分运单需要外调第三方运输公司的物流状态/ },
+  // WTO's waybill page puts the number from its address in its search box and looks it up on load; an unknown one gets an alert.
+  { carrier: 'wto-logistics', number: 'CHNWTO0000000000199',
+    route: /^http:\/\/www\.wto-logistics\.com\.cn\/Kuaidi\/TrackQuery\?key=CHNWTO0000000000199$/,
+    marker: /运单查询[\s\S]*实时获取物流信息/ },
 ];
 
 /**

@@ -200,6 +200,7 @@ export const plainHttpFrontDoors = {
   'weida-international': 'its tracker is an rtb56 tenant on shwd.rtb56.com, served over plain HTTP only',
   'weitong-logistics': 'its tracker is an rtb56 tenant on ywwt.rtb56.com, served over plain HTTP only',
   'wochi-international': 'its tracker is a Hualei tenant on 175.178.67.204:8082, served over plain HTTP only',
+  'wto-logistics': 'its site and track endpoint on www.wto-logistics.com.cn are served over plain HTTP only',
   'x-parcel': 'its tracker is a GInfo server on www.x-parcel.com, served over plain HTTP only',
   fuliyuan: "its tracker is Keppon's tracking page on se.keppon.cn:8057, served over plain HTTP only",
   'fux-international': 'its tracker is an rtb56 tenant on szfx.rtb56.com, served over plain HTTP only',

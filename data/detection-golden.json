@@ -96488,6 +96488,14 @@
     "candidates": []
   },
   {
+    "input": "CHNWTO9973546041400",
+    "carrier": "wto-logistics",
+    "confidence": "high",
+    "candidates": [
+      "wto-logistics"
+    ]
+  },
+  {
     "input": "CHNYJS51450228",
     "carrier": "yjs-china",
     "confidence": "high",

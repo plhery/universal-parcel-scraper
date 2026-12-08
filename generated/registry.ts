@@ -2903,6 +2903,7 @@ import { adapter as wpGround } from '../carriers/wp-ground/adapter.js';
 import { adapter as wpeFreightServices } from '../carriers/wpe-freight-services/adapter.js';
 import { adapter as wpx } from '../carriers/wpx/adapter.js';
 import { adapter as wrea } from '../carriers/wrea/adapter.js';
+import { adapter as wtoLogistics } from '../carriers/wto-logistics/adapter.js';
 import { adapter as wulubaInternational } from '../carriers/wuluba-international/adapter.js';
 import { adapter as wusudaInternational } from '../carriers/wusuda-international/adapter.js';
 import { adapter as wynnExpress } from '../carriers/wynn-express/adapter.js';
@@ -6126,6 +6127,7 @@ export const REGISTRY: RegistryDefinition = {
     "wpe-freight-services": wpeFreightServices,
     "wpx": wpx,
     "wrea": wrea,
+    "wto-logistics": wtoLogistics,
     "wuluba-international": wulubaInternational,
     "wusuda-international": wusudaInternational,
     "wynn-express": wynnExpress,
@@ -10020,6 +10022,7 @@ export const REGISTRY: RegistryDefinition = {
     "wpx": "wpx",
     "wrea": "wrea",
     "wse-logistics": "universal",
+    "wto-logistics": "wto-logistics",
     "wuluba-international": "wuluba-international",
     "wusuda-international": "wusuda-international",
     "wyngs": "universal",

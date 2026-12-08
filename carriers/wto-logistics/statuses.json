@@ -1,0 +1,18 @@
+{
+  "carrier": "wto-logistics",
+  "entries": [
+    {"wording": "已包装", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Packed at WTO's warehouse in Taiwan."},
+    {"wording": "抵达平潭金井港区", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at Pingtan's Jinjing port after the crossing."},
+    {"wording": "已抵达，清关中", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "At Pingtan's cross-strait express centre, in customs."},
+    {"wording": "已核放", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Released by customs at Pingtan."},
+    {"wording": "已收件", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "China Post collecting the parcel from WTO."},
+    {"wording": "已收寄", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "China Post accepting the parcel, after customs."},
+    {"wording": "到达", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "China Post: arrived at the bracketed centre or office."},
+    {"wording": "离开", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "China Post: left the bracketed centre or office."},
+    {"wording": "离开，下一站", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "China Post: left one bracketed centre for the next."},
+    {"wording": "接收", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "China Post: received at the delivery office."},
+    {"wording": "安排投递", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "China Post: on a round, the postman named after the wording."},
+    {"wording": "正在投递", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "China Post: being delivered."},
+    {"wording": "已签收", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "China Post: delivered, here to a Cainiao locker named after the wording."}
+  ]
+}
