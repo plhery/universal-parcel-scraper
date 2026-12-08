@@ -47031,7 +47031,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^S\\d{5,9}[A-Z][A-Z0-9]{1,14}\\d{9,10}$",
+        "pattern": "^S\\d{5,9}[A-Z](?:[A-Z0-9]{0,13}[A-Z])?\\d{9,13}$",
         "confidence": "high"
       }
     ]

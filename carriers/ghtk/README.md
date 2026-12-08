@@ -7,7 +7,8 @@ adapter.
 
 GHTK labels print a code made of `S` and the shop's number, sorting codes and the order number,
 separated by dots, such as lookups archived from GHTK's tracker show. `ghtk-1` claims that
-code. The tracker also takes the order number alone, nine or ten digits, which other carriers
+code when the order number follows a sorting code's letter and at most three digits, as those
+lookups write it; a longer run of digits after the last letter is another carrier's number. The tracker also takes the order number alone, nine or ten digits, which other carriers
 print too, so no rule claims it.
 
 ## Links

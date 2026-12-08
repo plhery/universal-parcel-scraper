@@ -224,6 +224,12 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     for (const number of ['BUFZA1C123456ABYQ', 'BUFZA1CL2345ABYQ', 'BUFZA1CL23456ABY', 'BUFZA1CL234561AYQ', 'BUFZA1CL2345612YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('buffalo-ex');
     }
+    // GHTK's label ends in a sorting code's letter, at most three digits of it and the order number.
+    for (const number of ['S00000001.SG02-C25.0000000001', 'S00000001.BO.SGP91-Z99.0000000001', 'S00000001.HN2.000000001']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'ghtk', confidence: 'high' });
+    }
+    // Two letters and fourteen digits after the shop's number are not a sorting code and an order number.
+    expect(detectCarrierMatch('S000000001FR00000000000001').candidates ?? []).not.toContain('ghtk');
     // JS Express and WanbExpress never stand in for each other.
     expect(detectCarrierMatch('JSEZZ0000000001YQ').candidates).not.toContain('wanbexpress');
     expect(detectCarrierMatch('WNBJS0000000001YQ').candidates).not.toContain('js-express');
