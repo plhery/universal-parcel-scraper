@@ -71,5 +71,6 @@ Retailers' notices link a parcel's own page by its token, which names no number.
 npm run test:carriers:live -- carriers/e24metro-ca
 ```
 
-It reads the first public sample from `numbers.json`; `E24_TRACKING_NUMBER` and `E24_UNKNOWN_NUMBER`
-set outside the repository replace the sample and the synthetic unknown number.
+It looks up a synthetic unknown number, and the parcel `E24_TRACKING_NUMBER` names when it is set
+outside the repository: the tracker drops a parcel some weeks after its delivery, so the public
+samples in `numbers.json` are no longer found. `E24_UNKNOWN_NUMBER` replaces the unknown number.

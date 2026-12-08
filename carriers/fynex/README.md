@@ -47,4 +47,6 @@ The tracking page also reads the number from its `trackno` parameter.
 npm run test:carriers:live -- carriers/fynex
 ```
 
-`FYNEX_TRACKING_NUMBER` and `FYNEX_UNKNOWN_NUMBER` replace the delivered sample and the invented number.
+It looks up an invented number, and the shipment `FYNEX_TRACKING_NUMBER` names when it is set outside the
+repository: the page shows nothing any more for the delivered public sample, whose captured page is the
+fixture. `FYNEX_UNKNOWN_NUMBER` replaces the invented number.
