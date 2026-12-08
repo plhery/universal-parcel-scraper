@@ -132,6 +132,15 @@
       "note": "Official routes opCode 657 with this remark, after the hand-over to the round: the parcel waits at an SF CVS partner store, which contacts the recipient to deliver it or to have it collected."
     },
     {
+      "code": "658",
+      "wording": "The shipment has been claimed successfully",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Official routes opCode 658 with this remark, after the hand-over to an SF CVS partner store (657) and at the minute of the signed-off row (80): the recipient collected the parcel there."
+    },
+    {
       "code": "204",
       "stage": "out_for_delivery",
       "confirmedBy": "live",

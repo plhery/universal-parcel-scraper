@@ -9,6 +9,8 @@
     {"wording": "Torbaya Eklendi", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Put in a bag at the office that accepted it."},
     {"wording": "Torba Kapandı", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Its bag closed for dispatch."},
     {"wording": "PTT İşyerinden Çıktı PTT İşyerine Sevk Edildi", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Left the office and sent on to another."},
+    {"wording": "PTT İşyerinden Çıktı … Merkezine Sevk İşlemi Gerçekleşti.", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Left the office and sent on to the sorting centre it names, a minute after the acceptance."},
+    {"wording": "Cihet Hazırlama Listesine Eklendi", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Put on a delivery route's list at the delivering office, the day before the postman takes it."},
     {"wording": "Torba Geliş Kaydı Yapıldı", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Its bag's arrival recorded at a centre."},
     {"wording": "Alıcı Merkez Torbayı Açtı", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "The receiving centre opened its bag."},
     {"wording": "Talimat Verildi(Bekleme Suresini Değiştirme)", "language": "tr", "confirmedBy": "live", "unmapped": true, "note": "An instruction given for the item, here a new holding period at the office that keeps it; the item does not move, so it keeps the stage of the scan before it."},

@@ -36,6 +36,10 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/\bmubadele servisine geldi\b/, 'in_transit'],
   // Put in a bag, the bag closed, its arrival recorded and opened at the receiving centre, or sent on from one office to another.
   [/\b(?:torbaya eklendi|torba kapandi|torba gelis kaydi yapildi|torbayi acti|isyerine sevk edildi)\b/, 'in_transit'],
+  // "PTT İşyerinden Çıktı … Merkezine Sevk İşlemi Gerçekleşti.": left the office, sent on to the sorting centre it names.
+  [/\bmerkezine sevk islemi gerceklesti\b/, 'in_transit'],
+  // "Cihet Hazırlama Listesine Eklendi": put on a delivery route's list at the delivering office, before the postman takes it.
+  [/\bcihet hazirlama listesine eklendi\b/, 'in_transit'],
   // The exchange office's "Gonderi yurt disina sevk edildi (Giden)": an outgoing item sent on to the destination country.
   [/\byurt disina sevk edildi \(giden\)/, 'in_transit'],
 ];
