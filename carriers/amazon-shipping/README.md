@@ -51,7 +51,17 @@ Checks, before any history is read:
   identify no zone and have neither, since a promise's day is the recipient's. A clock that
   cannot be read keeps its text.
 - `delivered_at` is the newest delivery scan's time. A delivered parcel has no
-  `expected_delivery`.
+  `expected_delivery`, nor has one Amazon could not deliver or one going back: the tracker's
+  summary then names no day, while the reply can still carry the missed promise.
+- `DeliveryAttempted` is an attempt at the door, after which Amazon tries again: `failed_attempt`.
+  `Undeliverable` is Amazon giving the delivery up, at the station or sorting centre after the
+  attempts: `exception`, worded "Undeliverable" as Amazon's tracker does. Its summary reads "We
+  couldn't deliver your package", and the
+  [getTracking reference](https://developer-docs.shipping.amazon.com/apis/reference/gettracking)
+  says the parcel goes back to the seller. `ReadyForReturn` starts that return: `returned`, worded
+  "Returning to sender", a scan of its own beside the arrival it shares a second with. So are the
+  summary's `RETURNING_*` and `RETURNED_*` statuses, ahead of the undeliverable, damaged or
+  refused parcel they carry back.
 - A scan's wording follows its event code. Out-for-delivery scans carry the string id of the
   delivery centre's arrival, so only in-transit scans take the arrival, sorting and departure
   wording. The final hub, "the final hub/delivery station" on Amazon's tracker, reads

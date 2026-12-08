@@ -9,7 +9,8 @@
  * `swa_rex_ofd` all land on the same rule.
  *
  * Order matters: returns and failures are decided before the broad "delivered"
- * substring they contain, and delays before the transit words.
+ * substring they contain, a return before the undeliverable or damaged parcel it
+ * carries back, and delays before the transit words.
  */
 import type { CarrierStatus } from '../../core/result/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -25,6 +26,17 @@ export const UNKNOWN_STATUS: ClassifiedStatus = {
   status: 'unknown',
   stage: 'in_transit',
   description: 'Amazon Shipping update',
+};
+
+/**
+ * Amazon gave up delivering the parcel: its tracker says "We couldn't deliver your package" and
+ * that it had to cancel the delivery, and its API that the parcel goes back to its seller. Not
+ * an attempt at the door, after which Amazon tries again.
+ */
+export const UNDELIVERABLE: ClassifiedStatus = {
+  status: 'exception',
+  stage: 'exception',
+  description: 'Undeliverable',
 };
 
 /** A late delivery: no exception, and no movement of its own. */
@@ -57,6 +69,16 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
     'returningtosender',
     'returnedtosender',
     'lostonreturn',
+    // The tracker's statuses for a parcel going back, or gone back, after it could not be delivered,
+    // was damaged or was refused (RETURNING_UNDELIVERABLE: "Returning to sender").
+    'returningundeliverable',
+    'returningdamaged',
+    'returningrejected',
+    'returnedundeliverable',
+    'returneddamaged',
+    'returnedrejected',
+    // The scan that sends an undeliverable parcel back.
+    'readyforreturn',
   ])) {
     return { status: 'exception', stage: 'returned', description: 'Returning to sender' };
   }
@@ -72,11 +94,11 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
   ])) {
     return { status: 'exception', stage: 'exception', description: 'Shipment exception' };
   }
+  if (key.includes('undeliverable')) return UNDELIVERABLE;
   if (includesAny(key, [
     'deliveryattempted',
     'failedattempt',
     'unabletodeliver',
-    'undeliverable',
   ])) {
     return { status: 'exception', stage: 'failed_attempt', description: 'Delivery issue' };
   }

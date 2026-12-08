@@ -8,7 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { cleanScalar, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { classifyStatus, DELAYED, statusKey, type ClassifiedStatus } from './status.js';
+import { classifyStatus, DELAYED, statusKey, UNDELIVERABLE, type ClassifiedStatus } from './status.js';
 
 const PROVIDER = 'Amazon Shipping';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -353,6 +353,9 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
       ?? metadataValue(metadata, 'promisedDeliveryDate'),
   );
   const delivered = active.stage === 'delivered';
+  // No delivery is due once it is made, once Amazon has given it up or while the parcel goes back: the tracker's
+  // summary then names no day, whatever the reply's promise still says.
+  const due = !delivered && active.stage !== 'returned' && active !== UNDELIVERABLE;
   const delivery = delivered
     ? parsedEvents.find((item) => item.classified.stage === 'delivered' && item.event.time)?.event.time
     : undefined;
@@ -366,7 +369,7 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
     last_status_text: deliveryText ?? active.description,
     last_update: events[0]?.time ?? fallbackUpdate?.iso ?? null,
     // The promise's day is the recipient's, which a US number does not place.
-    expected_delivery: delivered || !expected || !zone ? null : DateTime.fromMillis(expected.timestamp, { zone }).toISODate(),
+    expected_delivery: !due || !expected || !zone ? null : DateTime.fromMillis(expected.timestamp, { zone }).toISODate(),
     ...(delivery ? { delivered_at: delivery } : {}),
     ...(zone ? { timezone: zone } : {}),
     events,

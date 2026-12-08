@@ -682,6 +682,8 @@ describe('status map answers', () => {
     expect(answer('amazon-shipping', 'OutForDelivery', 'Out for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('amazon-shipping', 'Delivered', 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('amazon-shipping', null, 'Returning to sender')).toEqual(mapped('returned'));
+    expect(answer('amazon-shipping', 'ReadyForReturn', 'Returning to sender')).toEqual(mapped('returned'));
+    expect(answer('amazon-shipping', 'Undeliverable', 'Undeliverable')).toEqual(mapped('exception'));
     expect(answer('amazon-shipping', 'Rejected', 'Shipment exception')).toEqual(unknown);
     expect(answer('amazon-shipping', null, 'Amazon Shipping update')).toEqual(unknown);
   });
