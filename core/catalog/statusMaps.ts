@@ -492,6 +492,7 @@ import { statusMap as hopNhat } from '../../carriers/hop-nhat/status.js';
 import { statusMap as ltlKr } from '../../carriers/ltl-kr/status.js';
 import { statusMap as sutoLogistics } from '../../carriers/suto-logistics/status.js';
 import { statusMap as canadaAirExpress } from '../../carriers/canada-air-express/status.js';
+import { statusMap as xdExpress } from '../../carriers/xd-express/status.js';
 import { statusMap as suningLogistics } from '../../carriers/suning-logistics/status.js';
 import { statusMap as pickupMtaani } from '../../carriers/pickup-mtaani/status.js';
 import { statusMap as globalDeliveryNetwork } from '../../carriers/global-delivery-network/status.js';
@@ -2571,6 +2572,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'suto-logistics': sutoLogistics,
   'suning-logistics': suningLogistics,
   'canada-air-express': canadaAirExpress,
+  'xd-express': xdExpress,
 };
 
 /** The carrier the app files the universal providers' scans under. */

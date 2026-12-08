@@ -130520,8 +130520,18 @@
   {
     "input": "XD91510978AU",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "xd-express"
+    ]
+  },
+  {
+    "input": "XD91923014AU",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "xd-express"
+    ]
   },
   {
     "input": "XDL10224705",

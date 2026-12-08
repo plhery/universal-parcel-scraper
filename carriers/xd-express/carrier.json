@@ -18,19 +18,48 @@
   "timezone": "Australia/Melbourne",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "xd-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.xdexpress.com.au/Express.aspx",
     "helpUrl": "https://www.xdexpress.com.au/contact.aspx",
     "canaryUrl": "https://www.xdexpress.com.au/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "courier",
+      "related_tracking_numbers",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "courier",
+      "related_tracking_numbers",
+      "origin",
+      "destination"
+    ],
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "xd-express-waybill",
+      "pattern": "^XD\\d{8}AU$",
+      "confidence": "low"
+    }
+  ]
 }

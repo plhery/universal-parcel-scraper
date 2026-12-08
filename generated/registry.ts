@@ -2907,6 +2907,7 @@ import { adapter as xParcel } from '../carriers/x-parcel/adapter.js';
 import { adapter as xTrac } from '../carriers/x-trac/adapter.js';
 import { adapter as xcargo } from '../carriers/xcargo/adapter.js';
 import { adapter as xdCourier } from '../carriers/xd-courier/adapter.js';
+import { adapter as xdExpress } from '../carriers/xd-express/adapter.js';
 import { adapter as xdeLogistics } from '../carriers/xde-logistics/adapter.js';
 import { adapter as xdp } from '../carriers/xdp/adapter.js';
 import { adapter as xendnow } from '../carriers/xendnow/adapter.js';
@@ -6124,6 +6125,7 @@ export const REGISTRY: RegistryDefinition = {
     "x-trac": xTrac,
     "xcargo": xcargo,
     "xd-courier": xdCourier,
+    "xd-express": xdExpress,
     "xde-logistics": xdeLogistics,
     "xdp": xdp,
     "xendnow": xendnow,
@@ -10018,7 +10020,7 @@ export const REGISTRY: RegistryDefinition = {
     "xalq-global": "universal",
     "xcargo": "xcargo",
     "xd-courier": "xd-courier",
-    "xd-express": "universal",
+    "xd-express": "xd-express",
     "xde-logistics": "xde-logistics",
     "xdp": "xdp",
     "xendnow": "xendnow",

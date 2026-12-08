@@ -1,4 +1,20 @@
 {
   "carrier": "xd-express",
-  "entries": []
+  "entries": [
+    {"code": "运单已创建", "wording": "电子运单已创建成功，迅达快递已顺利接收订单信息，等待司机揽收。", "english": "Waybill created; waiting for the driver to collect.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "XD has the order and waits for its driver."},
+    {"code": "司机收件成功", "wording": "司机收件成功，进入迅达快递澳大利亚（Australia）分拣中心。", "english": "Collected by the driver and taken to the Australian sorting centre.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "XD took the parcel in."},
+    {"code": "身份证信息", "wording": "收件人身份证信息与订单信息匹配成功。", "english": "The recipient's ID matches the order.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The identity check China's customs needs passed."},
+    {"code": "等待分拣", "wording": "您的包裹正在仓库等待分拣。", "english": "Waiting to be sorted at the warehouse.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "At XD's Australian warehouse."},
+    {"code": "海关进行安检", "wording": "您的包裹已进入澳洲海关进行安检，即将发往中国（China）。", "english": "In Australian customs screening before leaving for China.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Export screening."},
+    {"code": "航班已飞往", "wording": "澳洲海关安检完毕，航班已飞往中国（China）。", "english": "Screened; the flight has left for China.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Flown to China."},
+    {"code": "已抵达中国", "wording": "您的包裹已抵达中国。", "english": "Arrived in China.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Before customs clearance."},
+    {"code": "清关中", "wording": "清关中", "english": "In customs clearance.", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "China customs."},
+    {"code": "清关完毕", "wording": "清关完毕", "english": "Cleared by customs.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Handed to the Chinese courier next."},
+    {"code": "已揽收", "wording": "【…市】…公司-…(…) 已揽收（…）", "english": "Collected by the Chinese courier's branch.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier took the cleared parcel on; the adapter leaves out its courier's name and phone."},
+    {"code": "已到达", "wording": "【…市】已到达 …分拨交付中心（…）", "english": "Arrived at the Chinese courier's hub.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The aside gives a hotline, which the adapter leaves out."},
+    {"code": "已离开", "wording": "【…市】已离开 …；发往 …（…）", "english": "Left a hub or branch for the next one.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Names the next hub, branch or outlet."},
+    {"code": "正在为您派送", "wording": "【…市】…分部(…) 快递员 …(…) 正在为您派送【…】", "english": "Out for delivery with the courier.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The adapter leaves out the courier's name and phones."},
+    {"code": "已暂存", "wording": "【代收点】您的快件已暂存至…，请及时领取签收，…", "english": "Left at a parcel point to be collected.", "stage": "ready_for_pickup", "language": "zh", "confirmedBy": "live", "note": "The adapter keeps the parcel point's name and leaves out its address, phones and the courier."},
+    {"code": "已投递", "wording": "【代收点】您的快件已投递，收件人凭取件码在【…】领取，…", "english": "Delivered to the parcel point, to be collected with a code.", "stage": "ready_for_pickup", "language": "zh", "confirmedBy": "live", "note": "The recipient still collects it with the code."}
+  ]
 }

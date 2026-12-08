@@ -2,6 +2,29 @@
   "carrier": "xd-express",
   "records": [
     {
+      "number": "XD91923014AU",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/xdexpress.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "xd-express"
+        ]
+      },
+      "note": "kuaidi100's XD Express page gives it as the example to type. The query page answers it with a waybill from Melbourne to Jiangxi, cleared by China customs, handed to Yunda and left at a parcel point."
+    },
+    {
       "number": "XD91510978AU",
       "role": "shipment",
       "evidence": "public_shipment_report",
@@ -18,9 +41,12 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "xd-express"
+        ]
       },
-      "note": "The public tracking history identifies XD Express and includes its Australia export and China arrival scans before domestic delivery. The carrier tracker currently reports no tracking information."
+      "note": "The public tracking history identifies XD Express and includes its Australia export and China arrival scans before domestic delivery. The query page reports no tracking information for it."
     }
   ]
 }

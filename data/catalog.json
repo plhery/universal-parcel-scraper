@@ -120116,13 +120116,19 @@
     "timezone": "Australia/Melbourne",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xd-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.xdexpress.com.au/",
     "trackingSearchUrl": "https://www.xdexpress.com.au/Express.aspx",
     "helpUrl": "https://www.xdexpress.com.au/contact.aspx",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^XD\\d{8}AU$",
+        "confidence": "low"
+      }
+    ]
   },
   "xde-logistics": {
     "displayName": "XDE Logistics",
