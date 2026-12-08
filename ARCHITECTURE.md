@@ -488,8 +488,8 @@ Detection then narrows to the carriers the name stands for and names the one the
 or the one its shape prefers; a number surely another carrier's keeps that carrier.
 A shop's own tracking page, run by a platform such as parcelLab
 (`<shop>.delivery-status.com`, `versand-status.de`, or the shop's own page with parcelLab's
-plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud or ParcelPanel, is no carrier's
-link. `shopTrackingLinks` finds such links in a text or an HTML email and
+plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active
+Omni's self-service page, is no carrier's link. `shopTrackingLinks` finds such links in a text or an HTML email and
 `resolveShopTrackingLink` reads each parcel's number and carrier from the link, or, for a
 parcelLab link that carries only an order and its hash, from parcelLab's anonymous API, with
 the shop's account read from its page or from a script the page loads from its own host. The
@@ -504,7 +504,8 @@ the carrier left to the number.
 A shipping email's tracking button often opens a mailing tool's click redirect instead (Emarsys'
 `nrd.php`, SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com`, Klaviyo's
 `klclick`, Salesforce Marketing Cloud's `?qs=`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
-the `/lnk/` links that end with their address in base64, as DHL eCommerce's notifications do,
+Attentive's `/e/c/`, the `/lnk/` links that end with their address in base64, as DHL eCommerce's
+notifications do,
 and parcelLab's click counter on `versand-status.de`).
 Every link of such an email, unsubscribing included, goes through it, so `shopTrackingLink`
 takes one only with the link's words, its text or the words written before it, when they read

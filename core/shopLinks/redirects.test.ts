@@ -14,6 +14,7 @@ const REDIRECTS = [
   'https://trk.klclick.com/ls/click?upn=u001.abc', 'https://ctrk.klclick3.com/l/01ABC',
   'https://click.e.shop.example/?qs=0a1b2c3d4e', 'https://cl.s7.exct.net/?qs=0a1b2c3d4e',
   'https://shop.example/_t/c/v3/0a1b2c3d4e',
+  'https://shopx.e.attentivemail.com/e/c/eyJlbWFpbCI6IngifQ',
 ];
 const ORDER_LINK = 'https://hm.delivery-status.com/pl/?orderNo=9900000000001&s=0000aaaa1111bbbb2222cccc3333dddd';
 
@@ -101,6 +102,19 @@ describe('mailing tools\' click redirects', () => {
       const { fetcher } = recording({ [BRANDED]: to(destination) });
       await expect(resolveShopTrackingLink({ platform: 'redirect', url: BRANDED }, { fetcher }), destination).resolves.toMatchObject({ reason: 'unsupported' });
     }
+  });
+
+  it('follows Attentive\'s click link to the Manhattan Active Omni page it opens, and reads that page with no further request', async () => {
+    const ATTENTIVE = 'https://shopx.e.attentivemail.com/e/c/eyJlbWFpbCI6IngifQ';
+    const ONTRAC = '1LSQZX0123QZXA7';
+    const destination = `https://shopx.omni.manh.com/selfservice/ui/app/tracking?orderId=100000001&trackingId=${ONTRAC}&carrierCode=ONTRAC&orgId=XX-US`;
+    expect(shopTrackingLink(ATTENTIVE, 'TRACK YOUR SHIPMENT')).toEqual({ platform: 'redirect', url: ATTENTIVE });
+    expect(shopTrackingLink('https://shopx.e.attentivemail.com/e/c/', 'TRACK YOUR SHIPMENT')).toBeUndefined();
+    const { urls, fetcher } = recording({ [ATTENTIVE]: to(destination, 303) });
+    await expect(resolveShopTrackingLink({ platform: 'redirect', url: ATTENTIVE }, { fetcher })).resolves.toEqual({
+      platform: 'manhattan', status: 'resolved', parcels: [{ trackingNumber: ONTRAC, carrier: 'ontrac', confidence: 'high', courierCode: 'ontrac' }],
+    });
+    expect(urls()).toEqual([ATTENTIVE]);
   });
 
   it('reads the address Amazon SES writes into its link with no request', async () => {

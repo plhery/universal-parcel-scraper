@@ -3,7 +3,7 @@
  * address, which counts the click and redirects to the carrier's or the shop platform's page: Emarsys' `nrd.php`,
  * SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com/track/click`, Klaviyo's `klclick`, Salesforce
  * Marketing Cloud's `?qs=` on its `click.` hosts and `exct.net`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
- * the `/lnk/` links of DHL eCommerce's notification emails, on `secure.dhlecommerce.nl`, and parcelLab's click
+ * Attentive's `/e/c/` on its `attentivemail.com` hosts, the `/lnk/` links of DHL eCommerce's notification emails, on `secure.dhlecommerce.nl`, and parcelLab's click
  * counter, `parcel-api.versand-status.de/click/<id>/forward`.
  * Such a link is taken only with its words, and only when they read like tracking and nothing in it reads like
  * unsubscribing. Its redirects are followed with no cookie and no body read, up to the first address that is no
@@ -29,7 +29,8 @@ function clickRedirect(url: URL): boolean {
     || /(?:^|\.)klclick\d*\.com$/.test(host) // Klaviyo
     || ((/^(?:click|cl)\./.test(host) || under(host, 'exct.net')) && url.searchParams.has('qs')) // Salesforce Marketing Cloud
     || carriedDestination(url) !== undefined // Amazon SES
-    || /^\/_t\/c\/./.test(path); // Shopify
+    || /^\/_t\/c\/./.test(path) // Shopify
+    || (under(host, 'attentivemail.com') && /^\/e\/c\/./.test(path)); // Attentive
 }
 
 // A `/lnk/` link ends with its address in URL-safe base64, which starts `aHR0` for "http":
