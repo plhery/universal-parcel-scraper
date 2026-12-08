@@ -875,6 +875,14 @@ describe('17TRACK result parsing', () => {
       + '43000 on December 4, 2026 at 11:48 am. The item is currently in transit to the next facility.', 'COLUMBUS OH DISTRIBUTION CENTER, US');
     expect(parse17TrackResponse(reply(190003, [sentence]), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis]))
       .toEqual([['2026-12-04T16:48:00.000Z', 'America/New_York', 'place']]);
+    // CTT Express's notice, relayed without a place on Madrid's clock, as HuaHan's adapter reads it: minutes after the arrival in China.
+    expect(parse17TrackResponse(reply(190003, [
+      row('2026-11-26', '11:49:00', 'Pendiente de recepción en CTT Express', ''),
+      row('2026-11-26', '18:47:51', 'Arrived at origin facility', 'Example'),
+    ]), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-11-26T10:49:00.000Z', 'Europe/Madrid', 'carrier'],
+      ['2026-11-26T10:47:51.000Z', undefined, undefined],
+    ]);
   });
 
   it("keeps 17TRACK's instant for USPS's rows HuaHan relays, and their wording over the delivery's code", () => {

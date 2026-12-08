@@ -8,8 +8,7 @@ import { languageStageStatus, type ClassifiedWording, type Stage } from '../../c
 import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
-import { huahanLandmarkRelay, huahanRelayZones, landmarkManifest } from './clock.js';
+import { huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, landmarkManifest } from './clock.js';
 import { huahanNotice, huahanStage } from './status.js';
 
 export const PROVIDER = 'HuaHan Logistics';
@@ -108,18 +107,6 @@ function withoutGenericCopies(scans: Scan[]): Scan[] {
 }
 
 /**
- * A partner's row HuaHan relays at the partner's own clock before the hand-off, where the scans
- * around it would lend it the Chinese warehouse's. CTT Express's notice of the parcel coming keeps
- * Madrid's, on parcels bound for Portugal too: read so, each notice fell minutes after HuaHan's arrival
- * scan in China, in winter too, where the clock CNE and JS Express relay CTT Express's statuses on
- * (`cttExpressRelayZone`) put it an hour before. DHL Paket's rows keep Germany's: read on Beijing time,
- * they came seven hours before DHL's own rows of the same steps.
- */
-const CTT_NOTICE = 'pendiente de recepción en ctt express';
-const partnerZone = (description: string): string | null =>
-  description.toLowerCase() === CTT_NOTICE ? 'Europe/Madrid' : DHL_PAKET_ROW.test(description) ? DHL_PAKET_ZONE : null;
-
-/**
  * A reply with `ask: 0`, from the lookup or from the verification it opens. The hourly cap
  * ("请求次数已达每小时上限") counts the verification sessions one address opens.
  */
@@ -198,7 +185,7 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
   // Global's relay its own. HuaHan's own scans keep their wall clocks.
   const zones = huahanRelayZones(events.map((event) => ({ description: event.description!, code: event.provider_code })), country ?? null);
   const placed = events.map(({ local_time, ...event }, index): CarrierEvent => {
-    const partner = landmark || !local_time ? null : partnerZone(event.description!);
+    const partner = landmark || !local_time ? null : huahanPartnerZone(event.description!);
     if (partner) {
       const time = isoTime(local_time, partner)?.iso;
       return time ? { local_time, time, ...event, time_zone: partner, time_zone_basis: 'carrier' } : { local_time, ...event };
