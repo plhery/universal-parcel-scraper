@@ -177,6 +177,7 @@ import { adapter as aranovaCouriers } from '../carriers/aranova-couriers/adapter
 import { adapter as arasKargo } from '../carriers/aras-kargo/adapter.js';
 import { adapter as arautoexpresso } from '../carriers/arautoexpresso/adapter.js';
 import { adapter as arbatLogistics } from '../carriers/arbat-logistics/adapter.js';
+import { adapter as arkExpress } from '../carriers/ark-express/adapter.js';
 import { adapter as arkas } from '../carriers/arkas/adapter.js';
 import { adapter as arriival } from '../carriers/arriival/adapter.js';
 import { adapter as arrowXl } from '../carriers/arrow-xl/adapter.js';
@@ -3395,6 +3396,7 @@ export const REGISTRY: RegistryDefinition = {
     "aras-kargo": arasKargo,
     "arautoexpresso": arautoexpresso,
     "arbat-logistics": arbatLogistics,
+    "ark-express": arkExpress,
     "arkas": arkas,
     "arriival": arriival,
     "arrow-xl": arrowXl,
@@ -6668,7 +6670,7 @@ export const REGISTRY: RegistryDefinition = {
     "arautoexpresso": "arautoexpresso",
     "arbat-logistics": "arbat-logistics",
     "arco-spedizioni": "universal",
-    "ark-express": "universal",
+    "ark-express": "ark-express",
     "arkas": "arkas",
     "arriival": "arriival",
     "arrow-express": "universal",

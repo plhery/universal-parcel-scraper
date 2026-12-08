@@ -13518,7 +13518,8 @@
     "timezone": "Australia/Melbourne",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ark-express",
+      "localClocks": true
     },
     "canaryUrl": "https://express.arkexpress.com.au/",
     "trackingUrlTemplate": "https://express.arkexpress.com.au/q?s={trackingNumber}",
@@ -13549,6 +13550,10 @@
     "detectionRules": [
       {
         "pattern": "^AP\\d{7}AU$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^AS\\d{13}$",
         "confidence": "low"
       }
     ]

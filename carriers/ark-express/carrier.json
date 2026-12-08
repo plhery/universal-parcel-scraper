@@ -24,18 +24,43 @@
   "timezone": "Australia/Melbourne",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ark-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://express.arkexpress.com.au/q?s={trackingNumber}",
     "searchUrl": "https://express.arkexpress.com.au/",
     "helpUrl": "https://express.arkexpress.com.au/contact",
     "canaryUrl": "https://express.arkexpress.com.au/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "courier",
+      "recipient_name",
+      "signatory",
+      "related_tracking_numbers",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "courier",
+      "recipient_name",
+      "signatory",
+      "related_tracking_numbers",
+      "delivered_at"
+    ],
     "unavailable": []
   },
   "links": [
@@ -64,6 +89,11 @@
     {
       "id": "ark-express-1",
       "pattern": "^AP\\d{7}AU$",
+      "confidence": "low"
+    },
+    {
+      "id": "ark-express-as",
+      "pattern": "^AS\\d{13}$",
       "confidence": "low"
     }
   ]

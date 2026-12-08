@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>面单追踪 - 方舟国际速递</title></head>
+<body>
+<div id="bd" class="ordersearch">
+        <div class="wp">
+            <div class="m-row6">
+                <form action="/searchOrder" class="m-form4">
+                    <textarea name="orderNo" id="" cols="30" rows="10"  placeholder="一行一个订单号，最多支持查询8个订单">AS0000000000000</textarea>
+                    <div class="btn">
+                        <button type="submit" class="submit"><i></i>立即查询</button>
+                        <button type="reset" class="reset"><i></i>清空</button>
+                    </div>
+                </form>
+                <ul class="m-list3">
+                    <li>
+                        <a href="http://online.arkexpress.com.au/" class="inner">
+                            <i class="icon1"></i>
+                            <span>在线下单</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="http://express.arkexpress.com.au/upload-id" class="inner">
+                            <i class="icon2"></i>
+                            <span>上传证件</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="http://express.arkexpress.com.au/idcheck" class="inner">
+                            <i class="icon3"></i>
+                            <span>上传证件核查</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <ul class="m-list4">
+
+                                <li class="on" onclick="showTrack(this,'0')">
+                    <a href="javascript:showTrack(this,'0');" class="inner">
+                        <em>订单号：</em><span>AS0000000000000</span>
+                    </a>
+                </li>
+                            </ul>
+                                    <div style="text-align: center;padding: 50px 0" class="m-row7 no on" id="tracks0">
+                订单不存在或系统忙导致查询失败
+            </div>
+            
+                    </div>
+    </div>
+    
+</body>
+</html>

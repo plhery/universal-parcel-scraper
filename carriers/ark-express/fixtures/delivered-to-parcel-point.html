@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>面单追踪 - 方舟国际速递</title></head>
+<body>
+<div id="bd" class="ordersearch">
+        <div class="wp">
+            <div class="m-row6">
+                <form action="/searchOrder" class="m-form4">
+                    <textarea name="orderNo" id="" cols="30" rows="10"  placeholder="一行一个订单号，最多支持查询8个订单">AS2611101148472</textarea>
+                    <div class="btn">
+                        <button type="submit" class="submit"><i></i>立即查询</button>
+                        <button type="reset" class="reset"><i></i>清空</button>
+                    </div>
+                </form>
+                <ul class="m-list3">
+                    <li>
+                        <a href="http://online.arkexpress.com.au/" class="inner">
+                            <i class="icon1"></i>
+                            <span>在线下单</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="http://express.arkexpress.com.au/upload-id" class="inner">
+                            <i class="icon2"></i>
+                            <span>上传证件</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="http://express.arkexpress.com.au/idcheck" class="inner">
+                            <i class="icon3"></i>
+                            <span>上传证件核查</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <ul class="m-list4">
+
+                                <li class="on" onclick="showTrack(this,'0')">
+                    <a href="javascript:showTrack(this,'0');" class="inner">
+                        <em>订单号：</em><span>AS2611101148472</span>
+                    </a>
+                </li>
+                            </ul>
+                                    <div class="m-row7 on" id="tracks0">
+                <div class="fl">
+                    <ul class="m-list5">
+                        <li class="first">
+                            <div class="left">
+                            </div>
+                            <div class="right">
+                            </div>
+                        </li>
+                        <li>
+                            <div class="left">
+                                <p>运单号：</p>
+                            </div>
+                            <div class="right">
+                                <span>AS2611101148472</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="left">
+                                <p>收件人姓名：</p>
+                            </div>
+                            <div class="right">
+                                <span style="display:none;" id="cReceiver">示</span>
+
+
+								   <span>**例</span>
+
+                            </div>
+                        </li>
+                        <!--<li>
+                            <div class="left">
+                                <p>目的地：</p>
+                            </div>
+                            <div class="right">
+                                <span>山东</span>
+                            </div>
+                        </li>-->
+
+                        <li>
+                            <div class="left">
+                                <p>国内转运单号：</p>
+                            </div>
+                            <div class="right">
+                                <span id='zinvoice'>00***00</span>
+								   <span id='zinvoiceAll' style="display:none">0000000000000</span>
+								   <button type="button" value="显示"  onclick="show()" class="chaxun" style="padding:3px 15px;background:#264CB2;color:#fff;margin-left:10px;border:0"><div>显示</div></button>
+							</div>
+
+                        </li>
+                        <li>
+                            <div class="left">
+                                <p>签收人：</p>
+                            </div>
+                            <div class="right">
+                                <span></span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="left">
+                                <p>送到时间：</p>
+                            </div>
+                            <div class="right">
+                                <span>2026.11.27 21:13</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="left">
+                                <p>状态：</p>
+                            </div>
+                            <div class="right">
+                                <span>送达</span>
+                            </div>
+                        </li>
+                        <!--<li>
+                            <div class="left">
+                                <p>证件上传情况：</p>
+                            </div>
+                            <div class="right">
+                                <span>未上传</span>
+                                <a href="" class="link">立即上传证件</a>
+                            </div>
+                        </li>-->
+
+
+                    </ul>
+                </div>
+                <div class="fr">
+                    <div class="m-row8">
+                        <div class="status">
+                            <em>当前状态：</em>
+                            <span>送达</span>
+                            <!-- <p class="tip"><i></i>请尽快上传身份证件</p>-->
+                        </div>
+                        <table class="m-table1">
+                            <tr>
+                                <th class="col1"><span>时间</span></th>
+                                <th class="col2"><span>包裹状态</span></th>
+                                <th class="col3"><span>服务地点</span></th>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-11 08:31</span></td>
+                                <td><span>Parcel information lodged</span></td>
+                                <td><span>方舟国际-ARK Express</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-12 00:10</span></td>
+                                <td><span>包裹进入方舟速递处理中心-Parcel in</span></td>
+                                <td><span>澳大利亚-Australia</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-12 12:16</span></td>
+                                <td><span>运单信息已向海关预申报-Decalred to Customs</span></td>
+                                <td><span>方舟速递处理中心-Australia</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-13 13:03</span></td>
+                                <td><span>抵达机场，等候X RAY安全检查-Scanned in Airport</span></td>
+                                <td><span>国际机场安检中心-Australia</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-15 09:34</span></td>
+                                <td><span>航班起飞前往中国-Departed Facility</span></td>
+                                <td><span>国际机场出口区-Australia</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-17 12:02</span></td>
+                                <td><span>航班抵达，理货完毕，进入海关监管仓开始清关-Processed for Clearance</span></td>
+                                <td><span>海关监管仓-China</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-20 08:42</span></td>
+                                <td><span>清关进行中-Customs Status Updated</span></td>
+                                <td><span>海关监管仓-China</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-20 15:18</span></td>
+                                <td><span>【海口市】海南海口秀英区药谷公司-示例甲(10000000000) 已揽收（如遇物流问题无需找商家/平台，拨打专属电话：0898-00000000为您解决，或关注“韵达快递”官方微信公众号获取实时物流信息）</span></td>
+                                <td><span>海南海口秀英区药谷公司</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-20 22:11</span></td>
+                                <td><span>【海口市】已离开 海南海口秀英区药谷公司；发往 海南海口分拨交付中心</span></td>
+                                <td><span>海南海口分拨交付中心</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-20 22:16</span></td>
+                                <td><span>【澄迈县】已到达 海南海口分拨交付中心（如遇物流问题无需找商家/平台，拨打专属电话：0898-00000000为您解决，或关注“韵达快递”官方微信公众号获取实时物流信息）</span></td>
+                                <td><span>海南海口分拨交付中心</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-20 22:17</span></td>
+                                <td><span>【澄迈县】已离开 海南海口分拨交付中心；发往 山东济南分拨交付中心。因运输距离较远，预计将在【11月23日上午】到达济南市，请您放心（如遇物流问题无需找商家/平台，拨打专属电话：0531-00000000为您解决，或关注“韵达快递”官方微信公众号获取实时物流信息）</span></td>
+                                <td><span>山东济南分拨交付中心</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-21 21:36</span></td>
+                                <td><span>正在长途运输中，车辆临近【永州市】，距离下一站 【山东济南分拨交付中心】 约【1545】公里</span></td>
+                                <td><span></span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-22 17:32</span></td>
+                                <td><span>【济南市】已到达 山东济南分拨交付中心</span></td>
+                                <td><span>山东济南分拨交付中心</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-22 21:12</span></td>
+                                <td><span>【济南市】已离开 山东济南分拨交付中心；发往 山东潍坊分拨交付中心。因运输距离较远，预计将在【11月23日上午】到达潍坊市，请您放心（如遇物流问题无需找商家/平台，拨打专属电话：0531-00000000为您解决，或关注“韵达快递”官方微信公众号获取实时物流信息）</span></td>
+                                <td><span>山东潍坊分拨交付中心</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-23 03:06</span></td>
+                                <td><span>【潍坊市】已到达 山东潍坊分拨交付中心（如遇物流问题无需找商家/平台，拨打专属电话：0531-00000000为您解决，或关注“韵达快递”官方微信公众号获取实时物流信息）</span></td>
+                                <td><span>山东潍坊分拨交付中心</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-23 03:10</span></td>
+                                <td><span>【潍坊市】已离开 山东潍坊分拨交付中心；发往 山东烟台福山区公司（如遇物流问题无需找商家/平台，拨打专属电话：0535-0000000为您解决，或关注“韵达快递”官方微信公众号获取实时物流信息）</span></td>
+                                <td><span>山东烟台福山区公司</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-23 12:36</span></td>
+                                <td><span>【烟台市】已到达 山东烟台福山区公司[0535-0000000]（如遇物流问题无需找商家/平台，拨打专属电话：000000000000为您解决，或关注“韵达快递”官方微信公众号获取实时物流信息）</span></td>
+                                <td><span>山东烟台福山区公司[0535-0000000]</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-23 15:02</span></td>
+                                <td><span>【烟台市】山东烟台福山区公司(0535-0000000) 快递员 示例乙(10000000000) 正在为您派送【95126为韵达快递员外呼专属号码，请放心接听】</span></td>
+                                <td><span>山东烟台福山区公司(0535-0000000)</span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-23 15:13</span></td>
+                                <td><span>【代收点】您的快件已暂存至示例快递驿站，地址：示例路1号，请及时领取签收，如有取件码问题或找不到包裹等问题，请电联站点：10000000000，快递员：示例乙(10000000000)，如您未收到此快递，网点电话：0535-0000000，投诉电话：0531-00000000</span></td>
+                                <td><span></span></td>
+                            </tr>
+                                                        <tr class="">
+                                <td><i class="yes"></i><span>2026-11-27 21:13</span></td>
+                                <td><span>【代收点】由于您长时间未能取件，包裹将继续由【示例快递驿站(示例路1号)】为您代为保管，请您及时取件。有问题请联系业务员示例乙(10000000000)，投诉电话：0531-00000000</span></td>
+                                <td><span></span></td>
+                            </tr>
+                                                        <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+                    </div>
+    </div>
+    
+</body>
+</html>

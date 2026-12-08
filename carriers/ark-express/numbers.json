@@ -2,6 +2,29 @@
   "carrier": "ark-express",
   "records": [
     {
+      "number": "AS2611101148472",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/arkexpress.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ark-express"
+        ]
+      },
+      "note": "kuaidi100's ARK Express page gives it as the example to type. The order search answers it with a parcel lodged in Australia, flown to China and cleared, then carried by Yunda to a parcel point in Shandong."
+    },
+    {
       "number": "AP0628069AU",
       "role": "shipment",
       "evidence": "public_shipment_report",
