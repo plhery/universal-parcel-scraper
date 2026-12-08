@@ -69,6 +69,10 @@
     {"wording": "Flight Departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight leaving with the parcel."},
     {"wording": "Goods Outbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The goods leaving the forwarder's warehouse."},
     {"wording": "Sent to the service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The handover to the delivering partner after the import clearance."},
-    {"wording": "The shipment has been unloaded upon arrival and stored in the warehouse; customs clearance is in progress.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel unloaded at the destination and stored while its import clearance runs."}
+    {"wording": "The shipment has been unloaded upon arrival and stored in the warehouse; customs clearance is in progress.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel unloaded at the destination and stored while its import clearance runs."},
+    {"wording": "Arrived at the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivering carrier's sorting centre taking the parcel in."},
+    {"wording": "Departed from the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel leaving that sorting centre."},
+    {"wording": "Arrived in your region", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel reaching the delivering carrier's depot for the recipient's area."},
+    {"wording": "Preparing for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The depot sorting the parcel for a round, minutes after its arrival there: no round has left yet."}
   ]
 }
