@@ -1,4 +1,12 @@
 {
   "carrier": "lf-express",
-  "entries": []
+  "entries": [
+    {"wording": "包裹已揽收入库快递仓", "stage": "accepted", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel collected at a Canadian shop and put into the forwarder's warehouse, its first custody."},
+    {"wording": "包裹已经准备完毕，等待航班送往机场", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel made ready at the main warehouse, waiting to go to the airport."},
+    {"wording": "货物已送到机场货舱，等待起飞", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The goods handed to the airport's cargo hold, waiting for the flight."},
+    {"wording": "航班已起飞", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The flight carrying the goods took off."},
+    {"wording": "航班已到达中国关口，等待清关", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The flight landed at the Chinese port of entry; the goods wait for customs clearance."},
+    {"wording": "清关中", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The goods in customs clearance."},
+    {"wording": "清关完毕，已转国内圆通", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Cleared and handed to YTO for delivery in China, the line's last row; the page then shows the waybill as 送达！ once YTO delivers it."}
+  ]
 }

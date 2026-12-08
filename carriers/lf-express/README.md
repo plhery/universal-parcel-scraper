@@ -17,15 +17,20 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 ## Notes
 
 - The server answers an unknown number with the platform's own reply, and a found record is read
-  in the layout the platform's other servers give. The status map holds none of its own wordings:
-  the shared wording rules stage the rows they read, and the rest keep no stage.
-- The server's pages are GB2312, so its replies are read as GB.
+  in the layout the platform's other servers give. The status map holds the wordings its public
+  sample's rows give, from collection in Canada to the handover to YTO in China.
+- Its page shows `STATE` 3 as delivered (送达！) with the delivery time in `ADATE`, while the rows end
+  at the handover to YTO, so the record reads as delivered at that state.
+- The record comes back in UTF-8 although the server's pages are GB2312; a reply that is not UTF-8
+  is read as GB.
 - Rows keep their wall clocks with no instant, as the record names no zone.
 
 ## Limitations
 
 - No number shape is known, so any waybill of seven to thirty letters and digits with a digit is
-  asked, and no delivery carrier is named.
+  asked.
+- The record names YTO's line (圆通专线) and its number in `NUMBER_T`, but YTO's rules do not take
+  that number, so no delivery carrier is named.
 - No delivery estimate.
 
 ## Numbers
@@ -40,5 +45,5 @@ The server's `EmmisTrack` page with the number in `cno` opens one waybill.
 
 ## Testing
 
-Set `LF_EXPRESS_TRACKING_NUMBER` (and `LF_EXPRESS_UNKNOWN_NUMBER` for the not-found answer) outside the
-repository and run `npm run test:carriers:live -- carriers/lf-express`.
+Run `npm run test:carriers:live -- carriers/lf-express`. It asks for the public sample and a made-up
+number unless `LF_EXPRESS_TRACKING_NUMBER` or `LF_EXPRESS_UNKNOWN_NUMBER` is set outside the repository.
