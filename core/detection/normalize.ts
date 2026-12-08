@@ -18,7 +18,7 @@ import { tiuiFolio } from './tiui.js';
  * What it is: the one place that decides what "the same number" means, plus
  * the printed grouping carriers use on their labels.
  * What it is not: no carrier lookup and no provider I/O. It reads check digits only to tell
- * a typed letter O from a zero in an S10 serial and a whole barcode from a number pasted twice.
+ * a typed letter O from a zero in an S10 serial or a UPS number and a whole barcode from a number pasted twice.
  */
 
 // A repeated block may itself be a whole barcode, as a USPS one whose halves repeat. A shape with
@@ -95,7 +95,9 @@ function hasCheckedShape(number: string): boolean {
  * carrier issue JTDE and thirteen digits whose third to fifth are 0: it is a J&T Express
  * Germany waybill, JTDE, two digits, 00 and eight digits, with a zero of that run typed
  * twice, when one zero fewer holds its check digit, and J&T's tracker knows it with one
- * zero fewer. Nor does
+ * zero fewer. A letter O in a UPS 1Z number whose check digit fails as typed and holds
+ * with each O read as a zero is that zero typed as a letter: UPS's tracker knows the number
+ * with the zero. Nor does
  * any carrier issue five letters, ten digits and QY: it is a waybill of the
  * layout JS Express, WanbExpress and 17FEIA share, five letters, ten digits and
  * YQ, with its last two letters swapped, and JS Express's tracker knows such a
@@ -155,6 +157,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (huahan) return `${huahan[1]}O${huahan[2]}YQ`;
   const jAndTDe = /^JTDE(\d{2})0(00\d{8})$/.exec(value);
   if (jAndTDe && CHECKSUMS['j-and-t-de'](`JTDE${jAndTDe[1]}${jAndTDe[2]}`)) return `JTDE${jAndTDe[1]}${jAndTDe[2]}`;
+  const ups = /^1Z[\dA-Z]{16}$/.test(value) && value.includes('O') && !CHECKSUMS.ups(value) ? value.replace(/O/g, '0') : '';
+  if (ups && CHECKSUMS.ups(ups)) return ups;
   const letterTypedAsZero = /^([A-OQ-Z])0(\d{9})([A-Z]{2})$/.exec(value);
   if (letterTypedAsZero && hasS10CheckDigit(letterTypedAsZero[2]!)) return `${letterTypedAsZero[1]}O${letterTypedAsZero[2]}${letterTypedAsZero[3]}`;
   const serial = /^([A-Z]{2})([\dO]{9})([A-Z]{2})$/.exec(value);

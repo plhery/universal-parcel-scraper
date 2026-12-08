@@ -465,6 +465,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a letter O in a UPS number as the zero its check digit asks for', () => {
+    expect(normalizeTrackingNumber('1z 9o9 999 01 2345 678 5')).toBe('1Z9099990123456785');
+    expect(normalizeTrackingNumber('1Z999AA1O123456784')).toBe('1Z999AA10123456784');
+    expect(detectCarrierMatch('1Z9O99990123456785')).toEqual(detectCarrierMatch('1Z9099990123456785'));
+    expect(detectCarrierMatch('1Z9O99990123456785')).toMatchObject({ carrier: 'ups', confidence: 'high' });
+    // A number whose check digit holds as typed, or fails with the zero too, stays as typed; so does another letter.
+    for (const typed of ['1Z999AA10123456784', '1Z9O99990199999993', '1Z9O99990123456786', '1Z9I99990123456785', '1Z9O9999012345678']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed for an S10 number’s second letter as the letter O its check digit asks for', () => {
     expect(normalizeTrackingNumber('r0 000 000 005 at')).toBe('RO000000005AT');
     expect(detectCarrierMatch('R0000000005AT')).toEqual(detectCarrierMatch('RO000000005AT'));
