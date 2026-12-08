@@ -517,7 +517,9 @@ without loading it: a carrier's link names its parcel by
 the link rules, or, on a page of the carrier's own host no rule reads, by a number only that
 carrier issues; a shop platform's link is resolved as above, any other page is unsupported.
 Amazon SES, the `/lnk/` links and parcelLab's counter write the address into the link, which is
-read with no request; a shop platform's page written so is that platform's link, words or not. Following a
+read with no request; a shop platform's page written so is that platform's link, words or not.
+`carriedLink` hands that address back, up to two levels in (an SES link that carries a `/lnk/`
+link), for an email's reader to read in the link's place like any link, words or not. Following a
 redirect counts as the reader's click in the shop's mailing statistics. A browser's fetch
 hides where a redirect leads, so these links stay unresolved there.
 Consumers bound concurrency, cache answers and

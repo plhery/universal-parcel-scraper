@@ -112,6 +112,8 @@ Sendcloud or ParcelPanel, resolves to its carrier and number with `resolveShopTr
 which makes at most four read-only requests. Given its words, `shopTrackingLink(url, words)` also
 takes a mailing tool's click redirect worded like tracking ("Track your parcel"), whose redirects
 the resolver follows to the carrier's or the platform's link without loading that page.
+`carriedLink(url)` hands back the address a link writes into itself, as Amazon SES's and DHL eCommerce's
+`/lnk/` links do, up to two levels in and with no request, for an email's reader to read in the link's place.
 
 ### HTTP and Docker
 

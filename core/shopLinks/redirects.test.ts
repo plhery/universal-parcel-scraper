@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveShopTrackingLink, shopTrackingLink } from './index.js';
+import { carriedLink, resolveShopTrackingLink, shopTrackingLink } from './index.js';
 
 // Made-up addresses in each mailing tool's documented shape; the numbers are the shop link tests' synthetic ones.
 const DHL = '00340000000000000001';
@@ -126,6 +126,26 @@ describe('mailing tools\' click redirects', () => {
     expect(urls()).toEqual([]);
     // A last segment that is no address is no link of this kind.
     expect(shopTrackingLink('https://secure.dhlecommerce.nl/lnk/AUkAAAbcDEF/1/ox7LabcDEF/abcDEF', 'Volg je pakket')).toBeUndefined();
+  });
+
+  it('hands back the address a link writes into itself, two levels in, with no words and no request', () => {
+    const base64 = (text: string) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const dhl = `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${DHL}`;
+    const ses = (address: string) => `https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent(address)}/1/0102018c-0a1b/0a1b2c=345`;
+    const page = 'https://my.dhlecommerce.nl/go-track-trace?role=consumer-receive&src=dhl-notification&tc=JVGL01234567890123456789';
+    const lnk = `https://secure.dhlecommerce.nl/lnk/AUkAAAbcDEF/1/ox7LabcDEF/${base64(page)}`;
+    const counter = `https://parcel-api.versand-status.de/click/0a1b2c3d/forward?to=${base64(JSON.stringify({ url: `https://www.ups.com/track?tracknum=${UPS}` }))}&sig=00ff00ff`;
+    expect(carriedLink(ses(dhl))).toBe(dhl);
+    expect(carriedLink(lnk)).toBe(page);
+    expect(carriedLink(`${lnk}.`)).toBe(page);
+    expect(carriedLink(counter)).toBe(`https://www.ups.com/track?tracknum=${UPS}`);
+    // A mailing tool's link may carry another that carries the page; a third level is left as the second gives it.
+    expect(carriedLink(ses(lnk))).toBe(page);
+    expect(carriedLink(ses(ses(lnk)))).toBe(lnk);
+    // A link that carries nothing, a redirect read only by following it, or no link at all, gives nothing.
+    for (const link of [dhl, page, EMARSYS, SENDGRID, 'https://secure.dhlecommerce.nl/lnk/AUkAAAbcDEF/1/ox7LabcDEF/abcDEF', `https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent('mailto:a@shop.example')}/1/x`, 'not a link']) {
+      expect(carriedLink(link), link).toBeUndefined();
+    }
   });
 
   it('says why a redirect names no parcel, and never loads a page that is no carrier\'s or platform\'s', async () => {
