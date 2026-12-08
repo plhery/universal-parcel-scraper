@@ -1,5 +1,24 @@
 {
   "carrier": "supership",
-  "gap": "No public page shows a SuperShip shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "SGNS983262NT.595050186",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://docs.developers.supership.vn/en/guide/orders.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The order code SuperShip's developer documentation gives as its example. The tracking page, once its reCAPTCHA checkbox was ticked in a browser, answered it as a cancelled order."
+    }
+  ]
 }

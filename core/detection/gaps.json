@@ -4699,6 +4699,12 @@
     "reason": "The public report attributes an LP reference to SunYou, while the same family is used by Cainiao; direct SunYou issuance remains unconfirmed."
   },
   {
+    "carrier": "supership",
+    "pattern": "^[A-Z]{4}\\d{6}[A-Z]{2}\\d{9}$",
+    "kind": "open",
+    "reason": "SuperShip order codes are four letters, six digits and two letters, then nine digits after a dot; one public example, from its developer documentation, is too few for a rule."
+  },
+  {
     "carrier": "surat-kargo",
     "pattern": "^\\d{14}$",
     "kind": "by_design",
