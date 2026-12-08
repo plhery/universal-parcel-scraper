@@ -214,41 +214,48 @@ const NAMED_COUNTRY_ZONES: Record<string, string> = {
   NU: 'Pacific/Niue', PA: 'America/Panama', PE: 'America/Lima', PR: 'America/Puerto_Rico', SC: 'Indian/Mahe',
   SD: 'Africa/Khartoum', TN: 'Africa/Tunis', VA: 'Europe/Vatican', VI: 'America/St_Thomas', YT: 'Indian/Mayotte',
 };
-const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
-// Every region Intl names. Retired codes ("FX", "UK") repeat a current
-// region's name and are left out.
-const REGION_CODES = new Set(Array.from({ length: 26 * 26 }, (_, index) =>
-  String.fromCharCode(65 + Math.floor(index / 26), 65 + (index % 26)))
-  .filter((code) => ENGLISH_REGIONS.of(code) !== code && new Intl.Locale(`und-${code}`).region === code));
 /** A name compared without case, accents or spacing differences. */
 const regionKey = (name: string) =>
   name.normalize('NFD').replace(/\p{Mn}/gu, '').toUpperCase().replace(/[\u2019`]/g, "'").replace(/\s+/g, ' ').trim();
-const REGION_BY_NAME = new Map<string, string>();
-for (const language of ['en', 'de', 'fr', 'it', 'es', 'nl', 'pt', 'pt-PT']) {
-  const names = language === 'en' ? ENGLISH_REGIONS : new Intl.DisplayNames([language], { type: 'region' });
-  for (const code of REGION_CODES) {
-    const name = names.of(code)!;
-    // German written without umlauts puts an e after the vowel: "Oesterreich".
-    // English names Intl abbreviates are also written out: "Bosnia and
-    // Herzegovina", "Saint Lucia".
-    const spellings = language === 'de' ? [name, name.replace(/[äöüÄÖÜ]/g, (vowel) => `${vowel.normalize('NFD')[0]}e`)]
-      : language === 'en' ? [name, name.replace(/ & /g, ' and ').replace(/^St\. /, 'Saint ')] : [name];
-    for (const key of spellings.map(regionKey)) {
-      // A name a large town shares names the town as often as the country.
-      if (!REGION_BY_NAME.has(key) && (language === 'en' || !townName(key))) REGION_BY_NAME.set(key, code);
+// The region codes and names, built when a country is first read.
+interface Regions { codes: ReadonlySet<string>; byName: ReadonlyMap<string, string> }
+let regions: Regions | undefined;
+function regionNames(): Regions {
+  if (regions) return regions;
+  const english = new Intl.DisplayNames(['en'], { type: 'region' });
+  // Every region Intl names. Retired codes ("FX", "UK") repeat a current
+  // region's name and are left out.
+  const codes = new Set(Array.from({ length: 26 * 26 }, (_, index) =>
+    String.fromCharCode(65 + Math.floor(index / 26), 65 + (index % 26)))
+    .filter((code) => english.of(code) !== code && new Intl.Locale(`und-${code}`).region === code));
+  const byName = new Map<string, string>();
+  for (const language of ['en', 'de', 'fr', 'it', 'es', 'nl', 'pt', 'pt-PT']) {
+    const names = language === 'en' ? english : new Intl.DisplayNames([language], { type: 'region' });
+    for (const code of codes) {
+      const name = names.of(code)!;
+      // German written without umlauts puts an e after the vowel: "Oesterreich".
+      // English names Intl abbreviates are also written out: "Bosnia and
+      // Herzegovina", "Saint Lucia".
+      const spellings = language === 'de' ? [name, name.replace(/[äöüÄÖÜ]/g, (vowel) => `${vowel.normalize('NFD')[0]}e`)]
+        : language === 'en' ? [name, name.replace(/ & /g, ' and ').replace(/^St\. /, 'Saint ')] : [name];
+      for (const key of spellings.map(regionKey)) {
+        // A name a large town shares names the town as often as the country.
+        if (!byName.has(key) && (language === 'en' || !townName(key))) byName.set(key, code);
+      }
     }
   }
-}
-// Full, former or abbreviated names carriers print, which Intl writes otherwise: Cainiao names
-// the United States "USA", DHL's German scans name the United Kingdom "Großbritannien" and the
-// People's Republic of China "China VR", USPS's scans abroad name the United Kingdom in full, and
-// the posts' IPS scans name Russia as ISO does. Intl now names Turkey Türkiye. Intl names Hong Kong
-// and Macao "… SAR China", which carriers drop.
-for (const [name, code] of [['United States of America', 'US'], ['USA', 'US'], ['Czech Republic', 'CZ'], ['Turkey', 'TR'], ['Großbritannien', 'GB'],
-  ['China VR', 'CN'], ['VR China', 'CN'], ['Volksrepublik China', 'CN'],
-  ['United Kingdom of Great Britain and Northern Ireland', 'GB'], ['Russian Federation', 'RU'],
-  ['Hong Kong', 'HK'], ['Hongkong', 'HK'], ['Hong Kong SAR', 'HK'], ['Macao', 'MO'], ['Macau', 'MO'], ['Macao SAR', 'MO']] as const) {
-  REGION_BY_NAME.set(regionKey(name), code);
+  // Full, former or abbreviated names carriers print, which Intl writes otherwise: Cainiao names
+  // the United States "USA", DHL's German scans name the United Kingdom "Großbritannien" and the
+  // People's Republic of China "China VR", USPS's scans abroad name the United Kingdom in full, and
+  // the posts' IPS scans name Russia as ISO does. Intl now names Turkey Türkiye. Intl names Hong Kong
+  // and Macao "… SAR China", which carriers drop.
+  for (const [name, code] of [['United States of America', 'US'], ['USA', 'US'], ['Czech Republic', 'CZ'], ['Turkey', 'TR'], ['Großbritannien', 'GB'],
+    ['China VR', 'CN'], ['VR China', 'CN'], ['Volksrepublik China', 'CN'],
+    ['United Kingdom of Great Britain and Northern Ireland', 'GB'], ['Russian Federation', 'RU'],
+    ['Hong Kong', 'HK'], ['Hongkong', 'HK'], ['Hong Kong SAR', 'HK'], ['Macao', 'MO'], ['Macau', 'MO'], ['Macao SAR', 'MO']] as const) {
+    byName.set(regionKey(name), code);
+  }
+  return regions = { codes, byName };
 }
 
 /**
@@ -260,7 +267,8 @@ for (const [name, code] of [['United States of America', 'US'], ['USA', 'US'], [
 export function countryCode(country: unknown): string | null {
   if (typeof country !== 'string') return null;
   const value = country.trim().toUpperCase();
-  return REGION_CODES.has(value) ? value : REGION_BY_NAME.get(regionKey(value)) ?? null;
+  const { codes, byName } = regionNames();
+  return codes.has(value) ? value : byName.get(regionKey(value)) ?? null;
 }
 
 /**
@@ -391,7 +399,8 @@ export function townKey(name: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
-const REGION_TOWN_SETS = new Map(Object.entries(REGION_TOWNS).map(([code, towns]) => [code, new Set(towns.split('|'))]));
+// Built when a town is first looked up.
+let regionTownSets: ReadonlyMap<string, ReadonlySet<string>> | undefined;
 
 /**
  * Whether a town of this name lies in the US state or Canadian province whose
@@ -403,7 +412,8 @@ const REGION_TOWN_SETS = new Map(Object.entries(REGION_TOWNS).map(([code, towns]
  * from GeoNames); false for any other code.
  */
 export function regionHasTown(code: string, town: string): boolean {
-  return REGION_TOWN_SETS.get(code.trim().toUpperCase())?.has(townKey(town)) ?? false;
+  regionTownSets ??= new Map(Object.entries(REGION_TOWNS).map(([region, towns]) => [region, new Set(towns.split('|'))]));
+  return regionTownSets.get(code.trim().toUpperCase())?.has(townKey(town)) ?? false;
 }
 
 /** Epoch milliseconds (numbers or numeric strings); zero and negatives are rejected. */

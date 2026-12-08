@@ -79,15 +79,22 @@ function checkDigit(carrier: string, normalized: string, printed: string): 'pass
   return rule.preferred && restsOnCheckDigit(rule) ? 'backs' : 'passes';
 }
 
-const BROWSER_RECOGNITION_RANKS: Readonly<Record<string, number | undefined>> = Object.fromEntries(
-  Object.entries(CARRIER_DEFINITIONS).map(([id, definition]) => [id, definition.tracking.browserRecognitionRank]));
-
-const RECOGNITION_PATTERNS: ReadonlyMap<string, RegExp> = new Map(Object.entries(CARRIER_DEFINITIONS)
-  .flatMap(([id, { tracking }]) => tracking.recognitionPattern === undefined ? [] : [[id, new RegExp(tracking.recognitionPattern)] as const]));
-
-const BROWSER_RECOGNITION_PATTERNS: ReadonlyMap<string, RegExp> = new Map(Object.entries(CARRIER_DEFINITIONS)
-  .flatMap(([id, { tracking }]) => tracking.browserRecognitionPattern === undefined ? []
-    : [[id, new RegExp(tracking.browserRecognitionPattern)] as const]));
+interface RecognitionTables {
+  browserRanks: Readonly<Record<string, number | undefined>>;
+  patterns: ReadonlyMap<string, RegExp>;
+  browserPatterns: ReadonlyMap<string, RegExp>;
+}
+// The browser phase's ranks and both phases' number patterns, compiled when recognition first runs.
+let recognitionTables: RecognitionTables | undefined;
+const tables = (): RecognitionTables => recognitionTables ??= {
+  browserRanks: Object.fromEntries(
+    Object.entries(CARRIER_DEFINITIONS).map(([id, definition]) => [id, definition.tracking.browserRecognitionRank])),
+  patterns: new Map(Object.entries(CARRIER_DEFINITIONS)
+    .flatMap(([id, { tracking }]) => tracking.recognitionPattern === undefined ? [] : [[id, new RegExp(tracking.recognitionPattern)] as const])),
+  browserPatterns: new Map(Object.entries(CARRIER_DEFINITIONS)
+    .flatMap(([id, { tracking }]) => tracking.browserRecognitionPattern === undefined ? []
+      : [[id, new RegExp(tracking.browserRecognitionPattern)] as const])),
+};
 
 /**
  * The low-confidence candidates worth asking, best first: the carrier a
@@ -136,8 +143,9 @@ export function recognitionCandidates(
   const candidates: readonly string[] = recovered ? hiddenMatches.map(({ carrier }) => carrier) : detected.candidates;
   const preferred: readonly string[] = recovered
     ? hiddenMatches.filter((match) => match.preferred).map(({ carrier }) => carrier) : detected.preferred;
-  const ranks = options.phase === 'browser' ? BROWSER_RECOGNITION_RANKS : CARRIER_RECOGNITION_RANKS;
-  const patterns = options.phase === 'browser' ? BROWSER_RECOGNITION_PATTERNS : RECOGNITION_PATTERNS;
+  const { browserRanks, patterns: httpPatterns, browserPatterns } = tables();
+  const ranks = options.phase === 'browser' ? browserRanks : CARRIER_RECOGNITION_RANKS;
+  const patterns = options.phase === 'browser' ? browserPatterns : httpPatterns;
   // A carrier the number points to but that cannot be asked about it keeps its
   // brand's other networks out when they share one lookup: DPD's guest API also
   // answers for DPD France's own parcels, which only DPD France's trace page
@@ -146,7 +154,7 @@ export function recognitionCandidates(
   // that lookup for its brand: DPD France reads which unit sent the parcel.
   const groupLookup = (carrier: string) => GROUP_LOOKUP_BRANDS.includes(carrierBrand(carrier) ?? '');
   const leading = new Set(preferred.filter((carrier) => groupLookup(carrier) && ranks[carrier] !== undefined
-    && patterns.get(carrier)?.test(normalized) !== false && BROWSER_RECOGNITION_PATTERNS.get(carrier)?.test(normalized) === true));
+    && patterns.get(carrier)?.test(normalized) !== false && browserPatterns.get(carrier)?.test(normalized) === true));
   const shadowed = new Set(preferred
     .filter((carrier) => ranks[carrier] === undefined || leading.has(carrier)
       || (groupLookup(carrier) && patterns.get(carrier)?.test(normalized) === false))

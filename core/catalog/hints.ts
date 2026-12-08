@@ -45,17 +45,25 @@ const NAME_ALIASES: Readonly<Record<string, string>> = {
 };
 // The postal union's shared feed, which aggregators list among a parcel's carriers.
 const FEED_NAMES = ['upu', 'universalpostalunion'];
-// Each catalog name's key and the carriers it names, built once: providers name
-// a carrier on every scan they relay.
-const CARRIERS_BY_NAME = new Map<string, Set<string>>();
-for (const [id, definition] of Object.entries(CARRIER_DEFINITIONS)) {
-  if (id === 'unknown') continue;
-  for (const name of [definition.displayName, ...(definition.aliases ?? [])]) {
-    const named = CARRIERS_BY_NAME.get(key(name)) ?? new Set<string>();
-    CARRIERS_BY_NAME.set(key(name), named.add(id));
+// Each catalog name's key and the carriers it names, built once, when a name is
+// first read: providers name a carrier on every scan they relay, and a page that
+// reads no name skips the work.
+let carriersByName: Map<string, Set<string>> | undefined;
+let catalogNames: Set<string> | undefined;
+function carriersNamed(): Map<string, Set<string>> {
+  if (carriersByName) return carriersByName;
+  const byName = new Map<string, Set<string>>();
+  for (const [id, definition] of Object.entries(CARRIER_DEFINITIONS)) {
+    if (id === 'unknown') continue;
+    for (const name of [definition.displayName, ...(definition.aliases ?? [])]) {
+      const named = byName.get(key(name)) ?? new Set<string>();
+      byName.set(key(name), named.add(id));
+    }
   }
+  return carriersByName = byName;
 }
-const CATALOG_NAMES = new Set([...CARRIERS_BY_NAME.keys(), ...Object.keys(NAME_ALIASES), ...AMBIGUOUS_BRANDS]);
+const knownNames = () =>
+  catalogNames ??= new Set([...carriersNamed().keys(), ...Object.keys(NAME_ALIASES), ...AMBIGUOUS_BRANDS]);
 
 // Postal lookup candidates, not proof of which operator delivers a shipment.
 // Only operators whose dedicated adapter looks up mail from abroad by its S10
@@ -118,14 +126,16 @@ const NATIONAL_POSTS: ReadonlyMap<string, CarrierId> = new Map([
   ['SA', 'saudi-post'], ['SE', 'postnord'], ['SI', 'posta-slovenije'], ['SK', 'slovenska-posta'], ['SV', 'correos-el-salvador'], ['TW', 'chunghwa-post'], ['UA', 'ukrposhta'],
   ['US', 'usps'], ['UY', 'correo-uruguayo'], ['UZ', 'uzbekistan-post'], ['ZA', 'south-african-post-office'],
 ]);
-const englishCountries = new Intl.DisplayNames(['en'], { type: 'region' });
+let englishCountries: Intl.DisplayNames | undefined;
+const englishName = (code: string) => (englishCountries ??= new Intl.DisplayNames(['en'], { type: 'region' })).of(code);
 // Deprecated codes carry their successor's name, so fold them into it ("FX" is France).
 const currentRegion = (code: string) => new Intl.Locale(`und-${code}`).region ?? code;
-// Every region's English name, plus the common short forms, by name key.
-const COUNTRY_CODES: ReadonlyMap<string, string> = new Map([
+// Every region's English name, plus the common short forms, by name key; built on first use.
+let countryCodes: ReadonlyMap<string, string> | undefined;
+const countryNameCodes = () => countryCodes ??= new Map([
   ...Array.from({ length: 26 * 26 }, (_, index) =>
     String.fromCharCode(65 + Math.floor(index / 26), 65 + (index % 26)))
-    .map((code) => [key(englishCountries.of(code) ?? ''), currentRegion(code)] as const)
+    .map((code) => [key(englishName(code) ?? ''), currentRegion(code)] as const)
     .filter(([name, code]) => name !== '' && name !== code.toLowerCase()),
   ['uk', 'GB'], ['usa', 'US'],
 ]);
@@ -136,13 +146,13 @@ export function nationalPostCandidate(country: unknown): CarrierId | undefined {
   const value = country.trim().toUpperCase();
   const direct = NATIONAL_POSTS.get(value);
   if (direct) return direct;
-  return [...NATIONAL_POSTS].find(([code]) => englishCountries.of(code)?.toUpperCase() === value)?.[1];
+  return [...NATIONAL_POSTS].find(([code]) => englishName(code)?.toUpperCase() === value)?.[1];
 }
 
 function catalogCarrier(normalized: string): string | undefined {
   if (AMBIGUOUS_BRANDS.includes(normalized)) return undefined;
   if (Object.hasOwn(NAME_ALIASES, normalized)) return NAME_ALIASES[normalized];
-  const matches = CARRIERS_BY_NAME.get(normalized);
+  const matches = carriersNamed().get(normalized);
   return matches?.size === 1 ? [...matches][0] : undefined;
 }
 
@@ -151,8 +161,8 @@ function countryQualified(name: string): { base: string; country: string } | und
   const words = name.replace(/[()]/g, ' ').trim().split(/\s+/);
   for (let size = Math.min(3, words.length - 1); size > 0; size--) {
     const tail = words.slice(-size).join(' ');
-    const country = COUNTRY_CODES.get(key(tail))
-      ?? (/^[A-Z]{2}$/.test(tail) && englishCountries.of(tail) !== tail ? currentRegion(tail) : undefined);
+    const country = countryNameCodes().get(key(tail))
+      ?? (/^[A-Z]{2}$/.test(tail) && englishName(tail) !== tail ? currentRegion(tail) : undefined);
     if (country) return { base: words.slice(0, -size).join(' '), country };
   }
   return undefined;
@@ -202,7 +212,7 @@ export function carrierIdFromName(name: string): string | undefined {
 export function isKnownCarrierName(name: string): boolean {
   const qualified = countryQualified(name);
   return [key(name), ...(qualified ? [key(qualified.base)] : [])].some((candidate) =>
-    CATALOG_NAMES.has(candidate) || NETWORK_BRANDS.some((brand) => candidate.startsWith(brand)));
+    knownNames().has(candidate) || NETWORK_BRANDS.some((brand) => candidate.startsWith(brand)));
 }
 
 /**
