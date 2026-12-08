@@ -1152,6 +1152,14 @@
       "note": "The flight, under Yanwen's LH20 milestone."
     },
     {
+      "wording": "Flight take off",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The flight's departure after the airport it leaves from in full-width brackets, under Yanwen's LH20 milestone."
+    },
+    {
       "wording": "Arrived at destination airport",
       "language": "en",
       "stage": "in_transit",

@@ -109,6 +109,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Delivery not possible. Forwarding in postal retail outlet', FAILED_ATTEMPT],
   ['The shipment is available for pick-up from the retail outlet as of now.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // The parcel sent on to the outlet the recipient chose, not ready there yet, as DHL's own map reads both.
+  ['The shipment is on its way to the outlet.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Available for pickup shortly', { status: 'in_transit', stage: 'in_transit' }],
   ['Shipment is in transit to carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['The shipment is in transit to Carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Preparing for delivery', { status: 'in_transit', stage: 'in_transit' }],
@@ -368,6 +371,7 @@ const NOTICES = new Map(([
   ['Scheduled delivery date', 'A note of the delivery day, not a movement: the parcel keeps the stage it had.'],
   ['Expected delivery date updated', "Canada Post's note of a new delivery day, not a movement: the parcel keeps the stage it had."],
   ['POD available', "DPD's proof of the scan before it, a delivery or a failed attempt: the parcel keeps the stage it had."],
+  ['The recipient has selected a retail outlet as the new delivery address.', "DHL Paket's record of the recipient's choice of an outlet, not a movement: the parcel keeps the stage it had."],
 ] as const).map(([wording, note]) => [normalizeStatusWording(wording), note] as const));
 
 const IMPORT_CLEARED = new Set(['Clearance processing completed - Import', 'Customs released - Import'].map(normalizeStatusWording));

@@ -209,6 +209,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Export customs declaration completed', { status: 'in_transit', stage: 'in_transit' }],
   ['Hand over to airline', { status: 'in_transit', stage: 'in_transit' }],
   ['Next stop destination airport', { status: 'in_transit', stage: 'in_transit' }],
+  ['Flight take off', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at destination airport', { status: 'in_transit', stage: 'in_transit' }],
   ['The package has been cleared through customs', { status: 'in_transit', stage: 'in_transit' }],
   ['Customs broker picked it up', { status: 'in_transit', stage: 'in_transit' }],

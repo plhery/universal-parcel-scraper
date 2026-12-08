@@ -1241,8 +1241,11 @@ describe('classifyWording', () => {
       ['Post Office Drop-off', 'accepted'], ['Depósito en Oficina de Correos', 'accepted'], ['Received at Post Office', 'in_transit'],
       ['In the international exchange area towards the destination country, prior to Customs', 'in_transit'],
       ['Piece deposited in a bag and sent to the destination country office.', 'in_transit'],
+      // The sender's data before the hand-over, as providers relay GLS Italy's sentence and Magyar Posta's first row in English.
+      ["La spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione.", 'registered'],
+      ['The shipment has been predicted by the sender, we will start the processing after the handover', 'registered'],
       // wnDirect's manifest, its container scan and a misroute, as Ship24 relays them.
-      ['Manifest received', 'registered'], ['Scanned to Container', 'in_transit'], ['Misroute', 'in_transit'], ['Mis-routed', 'in_transit'],
+      ['Manifest received', 'registered'], ['Scanned to Container', 'in_transit'], ['Misroute', 'in_transit'], ['Mis-routed', 'in_transit'], ['Item misrouted', 'in_transit'],
       // YunExpress's export declaration in China, as its own map reads it.
       ['The country of origin commences customs declaration.', 'in_transit'],
       // The hub row many forwarders' tracking platform writes, as ParcelsApp relays one.

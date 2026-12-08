@@ -74,8 +74,9 @@ const RETURNED_TO = /^(ihre sendung ist zu )\[[^\]]*\]( zurückgekehrt\.?)$/;
 // contacts it, with that courier's phone and email: "交货异常，投递失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系当地，
 // 当地电话：…邮箱：…" ("delivery exception, delivery failed; the costs of a return or destruction past the deadline are as
 // billed; please have the recipient contact the local courier"). The parcel waits on the recipient, not on another round.
-// Its English after a courier found no access ends with that courier's support page.
-const HELD_FOR_RECIPIENT = /^交货异常，投递失败，逾期退回或销毁|^unable to access delivery location, delivery failed\. could you please ask the recipient to contact\b/;
+// Its English after a courier found no access ends with that courier's support page. A wrong or unknown address opens
+// the same notice: "收件人地址不详或有误，派送失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系下当地，当地电话…".
+const HELD_FOR_RECIPIENT = /^(?:交货异常，投递失败|收件人地址不详或有误，派送失败)，逾期退回或销毁|^unable to access delivery location, delivery failed\. could you please ask the recipient to contact\b/;
 
 // The posts' IPS scans, which JS Express relays after the office's country in capitals: "CHINA Send item to customs",
 // "PHILIPPINES Enroute to delivery office". China Post's posting there is its receipt of the parcel JS Express

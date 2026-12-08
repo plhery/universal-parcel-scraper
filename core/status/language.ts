@@ -478,6 +478,11 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // InPost, before InPost or the sender's first carrier has it, then the parcel in InPost's hands.
   if (/^your parcel is on its way to inpost\. please check back for updates$/.test(text)) return 'registered';
   if (/^we have your parcel(?:\. please check back for updates)?$/.test(text)) return 'accepted';
+  // The sender's data before the hand-over, as providers relay it for a parcel not filed under its carrier: GLS Italy's
+  // "La spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione." and
+  // Magyar Posta's first row in English, both registered in their carriers' own maps.
+  if (/^la spedizione (?:e'|e) stata creata dal mittente, attendiamo che ci venga affidata(?: per l'invio a destinazione)?$/.test(text)) return 'registered';
+  if (/^the shipment has been predicted by the sender, we will start the processing after the handover$/.test(text)) return 'registered';
   // Royal Mail's delivery-round scans (EVGPD, EVKPD), as universal providers relay them, Postal
   // Ninja as "Due for delivery today": the delivery today is its out-for-delivery scan, not a forecast.
   if (/^due (?:to be delivered|for delivery) today(?: by\b.*)?$/.test(text)) return 'out_for_delivery';
@@ -1163,8 +1168,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // customs, is not one.
   if (/\b(?:parcel|package|shipment|item) has been sent to (?!(?:the |your |a )?(?:recipient|customer|consignee|addressee|buyer|customs|sender|shipper|seller|merchant|origin|return\w*)\b)/.test(text)) return 'in_transit';
   // wnDirect's scans as Ship24 relays them, the whole scan: the parcel scanned into the container that carries it on,
-  // and a misroute, a parcel sorted to the wrong depot and sent on, which the right depot's arrival follows.
-  if (/^scanned (?:in)?to (?:a |the )?container$|^mis ?rout(?:e|ed)$/.test(text)) return 'in_transit';
+  // and a misroute, a parcel sorted to the wrong depot and sent on, which the right depot's arrival follows. A provider
+  // also relays the misroute as "Item misrouted".
+  if (/^scanned (?:in)?to (?:a |the )?container$|^(?:(?:item|parcel|package|shipment) )?mis ?rout(?:e|ed)$/.test(text)) return 'in_transit';
   // Swiss Post's sort in a logistics centre as Ship24 relays it in English: "Classified, shipment has been classified in the
   // logistics centre". Only a sort in a centre: goods classified for customs or as dangerous are not.
   if (/\bclassified (?:in|at) (?:the |a )?(?:logistics|sorting|distribution|parcel|mail) cent(?:re|er)\b/.test(text)) return 'in_transit';
