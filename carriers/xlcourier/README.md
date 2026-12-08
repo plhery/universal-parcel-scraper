@@ -1,8 +1,8 @@
 # XLCourier
 
 XLCourier (XL Courier, XLC) delivers extra-large and heavy parcels, such as furniture,
-appliances and e-bikes, across the UK for businesses and online sellers, through its depots and
-a national hub. Tracked through the lookup its tracking page makes.
+appliances and e-bikes, across the UK and Germany for businesses and online sellers, through its
+depots and a national hub. Tracked through the lookup its tracking page makes.
 
 ## How it works
 
@@ -27,7 +27,12 @@ a national hub. Tracked through the lookup its tracking page makes.
 - Each scan's `tracking_event_status_id` is an event type from XLCourier's published status list
   and stages it; the shared wording rules read a type the list does not name.
 - `updated_at_localized` is a wall clock to the second, and neither the reply nor the page names
-  its zone, so the clocks stay `local_time`.
+  its zone, so the clocks stay `local_time`. XLCourier runs two networks, in the United Kingdom and
+  in Germany, and the recipient's postcode says which has the parcel: five digits are Germany's, and
+  name the destination. The German network's clocks are Germany's, as a round's scan showed that
+  stood fifty minutes after the reply listing it on the United Kingdom's clock, so those scans are
+  instants with `time_zone_basis` `destination`. A British postcode names the United Kingdom and
+  its scans keep their wall clocks. Only the postcode's shape is read.
 - A scan's wording is the line the page shows under its title, else the title, then the reason
   the page adds to a scan that did not go to plan. The reason loses phone numbers and e-mail
   addresses.
@@ -37,7 +42,7 @@ a national hub. Tracked through the lookup its tracking page makes.
 
 ## Limitations
 
-- No delivery estimate, weight, service or delivery time as an instant.
+- No delivery estimate, weight or service, and no instant for a scan of the British network.
 
 ## Numbers
 

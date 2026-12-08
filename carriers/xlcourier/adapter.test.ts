@@ -76,6 +76,24 @@ describe('XLCourier HTTP adapter', () => {
     ]);
   });
 
+  it('reads the German network, which a five-digit postcode names, on Germany’s clock and a British postcode’s parcel on its wall clocks', () => {
+    for (const postcode of ['10115', 10115]) {
+      const german = parseXlcourier(changed('in-transit', (data) => { data.postcode = postcode; }), IN_TRANSIT);
+      expect(german).toMatchObject({ destination_country: 'DE', last_update: '2026-05-13T06:12:00+02:00' });
+      expect(german).not.toHaveProperty('last_update_local');
+      expect(german.events!.at(-1)).toMatchObject({ local_time: '2026-05-11T22:03:17', time: '2026-05-11T22:03:17+02:00',
+        time_zone: 'Europe/Berlin', time_zone_basis: 'destination' });
+    }
+    for (const postcode of ['AB12CD', 'AB1 2CD']) {
+      const british = parseXlcourier(changed('in-transit', (data) => { data.postcode = postcode; }), IN_TRANSIT);
+      expect(british).toMatchObject({ destination_country: 'GB', last_update: null, last_update_local: '2026-05-13T06:12:00' });
+      expect(british.events!.every((event) => !event.time && !event.time_zone)).toBe(true);
+    }
+    const unnamed = parseXlcourier(changed('in-transit', (data) => { data.postcode = '1234'; }), IN_TRANSIT);
+    expect(unnamed).not.toHaveProperty('destination_country');
+    expect(unnamed.events![0]).not.toHaveProperty('time');
+  });
+
   it('stages a type the list does not name by its wording, or leaves it without a stage', () => {
     const worded = parseXlcourier(changed('in-transit', (data) => {
       data.events.push({ reason: null, tracking_event_status_id: 1650, title: 'Delivered', updated_at_localized: '2026-05-14 12:00:00', description: '' });

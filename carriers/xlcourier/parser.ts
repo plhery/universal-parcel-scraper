@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { xlcourierStage } from './status.js';
@@ -15,6 +16,11 @@ const NUMBER = /^(?:XLC\d{10,12}|ZX\d{8})$/;
 const WALL_CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // The backend's message for every number it holds no shipment for.
 const NOT_FOUND = /^parse tracking response failed$/i;
+// The recipient's postcode says which of XLCourier's two networks has the parcel: five digits in Germany, a
+// British postcode, with or without its space, in the United Kingdom.
+const GERMAN_POSTCODE = /^\d{5}$/;
+const BRITISH_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i;
+const GERMANY = 'Europe/Berlin';
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -65,7 +71,9 @@ export function xlcourierLocation(line: string): string {
 
 /**
  * A scan's clock, `updated_at_localized`: a wall clock to the second. The
- * reply and the page name no zone, so the clock stays local.
+ * reply and the page name no zone, so the clock stays local. The German
+ * network's is Germany's: on the United Kingdom's, a round's scan stood fifty
+ * minutes after the reply that listed it.
  */
 function scanClock(row: Record<string, unknown>): string {
   const wall = text(row, 'updated_at_localized', 32);
@@ -79,7 +87,7 @@ function scanClock(row: Record<string, unknown>): string {
   return local;
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent & { local_time: string } } {
+function projectRow(row: Record<string, unknown>, zone: string | null): { key: string; event: CarrierEvent & { local_time: string } } {
   const code = cleanScalar(row.tracking_event_status_id, 16);
   const title = text(row, 'title', 120);
   const line = text(row, 'description');
@@ -88,8 +96,10 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const local = scanClock(row);
   const location = xlcourierLocation(line);
   const staged = xlcourierStage(code, `${title}. ${line}`);
+  const time = zone ? isoTime(local, zone)?.iso : undefined;
   const event = {
     local_time: local,
+    ...(time ? { time, time_zone: zone!, time_zone_basis: 'destination' } : {}),
     ...(location ? { location } : {}),
     description,
     ...(code ? { provider_code: code } : {}),
@@ -120,11 +130,13 @@ export function parseXlcourier(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'XLCourier returned a shipment with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'XLCourier returned an oversized history');
 
+  const postcode = cleanScalar(data.postcode, 16);
+  const country = GERMAN_POSTCODE.test(postcode) ? 'DE' : BRITISH_POSTCODE.test(postcode) ? 'GB' : null;
   const seen = new Set<string>();
   const scans: { event: CarrierEvent & { local_time: string }; index: number }[] = [];
   rows.forEach((row, index) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'XLCourier returned an invalid scan');
-    const scan = projectRow(row);
+    const scan = projectRow(row, country === 'DE' ? GERMANY : null);
     if (seen.has(scan.key)) return;
     seen.add(scan.key);
     scans.push({ event: scan.event, index });
@@ -142,9 +154,10 @@ export function parseXlcourier(payload: unknown, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description,
-    last_update: null,
-    last_update_local: newest.local_time,
+    last_update: newest.time ?? null,
+    ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
+    ...(country ? { destination_country: country } : {}),
     ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
