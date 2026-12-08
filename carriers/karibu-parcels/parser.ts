@@ -1,5 +1,5 @@
 /**
- * Karibu Parcels' tracker, `GET karibuparcels.com/api/track-parcel?tracking_id=<number>`, which the home page's
+ * Karibu Parcels' tracker, `GET pudo.express/api/track-parcel?tracking_id=<number>`, which the home page's
  * tracking form asks. Its script reads `success` and the parcel in `data`: its number (`tracking_id`), its status
  * code (`current_status`), its towns and current location, and its history (`status_history`, each a `status` code,
  * a `created_at` time and a `location`). A number it holds nothing for gets HTTP 404 with `success` false and the

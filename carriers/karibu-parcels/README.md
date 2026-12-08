@@ -2,11 +2,12 @@
 
 Karibu Parcels, with its head office in Diani Beach, Kwale County, carries parcels between towns
 across Kenya through its pickup points. It is on the Communications Authority of Kenya's register of
-licensed postal and courier operators.
+licensed postal and courier operators. Its site now trades as PUDO Express at pudo.express, where
+karibuparcels.com redirects.
 
 ## How it works
 
-1. `direct`: `GET https://karibuparcels.com/api/track-parcel?tracking_id=<number>`, the lookup the home page's
+1. `direct`: `GET https://pudo.express/api/track-parcel?tracking_id=<number>`, the lookup the home page's
    tracking form makes. It needs no session, token or phone number.
 2. `retry`: one more read after a network failure or a timeout. The first gets half of the budget.
 

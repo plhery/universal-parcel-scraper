@@ -9,7 +9,7 @@ import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { KARIBU_MAX_BYTES, normalizeKaribuNumber, parseKaribuRefusal, parseKaribuReply, PROVIDER } from './parser.js';
 
 /** The lookup Karibu Parcels' tracking form makes for a number. */
-export const LOOKUP = 'https://karibuparcels.com/api/track-parcel?tracking_id=';
+export const LOOKUP = 'https://pudo.express/api/track-parcel?tracking_id=';
 const STATUSES = [301, 302, 303, 307, 308, 400, 401, 403, 404, 405, 410, 422, 429];
 
 class Tracker {

@@ -1,7 +1,9 @@
 {
   "id": "karibu-parcels",
   "displayName": "Karibu Parcels",
-  "aliases": [],
+  "aliases": [
+    "PUDO Express"
+  ],
   "region": {
     "countries": [
       "KE"
@@ -26,8 +28,8 @@
     "location"
   ],
   "portal": {
-    "searchUrl": "https://karibuparcels.com/#tracking",
-    "canaryUrl": "https://karibuparcels.com/",
+    "searchUrl": "https://pudo.express/#tracking",
+    "canaryUrl": "https://pudo.express/",
     "shows": [
       "status",
       "history",

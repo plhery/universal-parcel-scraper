@@ -65100,6 +65100,9 @@
   "karibu-parcels": {
     "displayName": "Karibu Parcels",
     "color": "#008f40",
+    "aliases": [
+      "PUDO Express"
+    ],
     "countries": [
       "KE"
     ],
@@ -65110,8 +65113,8 @@
       "adapter": "karibu-parcels",
       "localClocks": true
     },
-    "canaryUrl": "https://karibuparcels.com/",
-    "trackingSearchUrl": "https://karibuparcels.com/#tracking",
+    "canaryUrl": "https://pudo.express/",
+    "trackingSearchUrl": "https://pudo.express/#tracking",
     "linkRules": [],
     "detectionRules": []
   },
