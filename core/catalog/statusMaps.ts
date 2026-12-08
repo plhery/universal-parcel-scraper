@@ -31,6 +31,7 @@ import { statusMap as parcelninja } from '../../carriers/parcelninja/status.js';
 import { statusMap as cnExpressZa } from '../../carriers/cn-express-za/status.js';
 import { statusMap as cootranstame } from '../../carriers/cootranstame/status.js';
 import { statusMap as ibexExpressBo } from '../../carriers/ibex-express-bo/status.js';
+import { statusMap as ibuyLogistics } from '../../carriers/ibuy-logistics/status.js';
 import { statusMap as djouldeGroup } from '../../carriers/djoulde-group/status.js';
 import { statusMap as habaTrans } from '../../carriers/haba-trans/status.js';
 import { gelotraPlatformStatusMap as gelotra, statusMap as redecarga } from '../../carriers/redecarga/status.js';
@@ -1963,7 +1964,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'yurtici-kargo': yurticiKargo, zajel, zajil, zecheng, zeleris, 'zhongzhou-logistics': zhongzhouLogistics, 'zoom-ve': zoomVe, 'zr-express': zrExpress, zxsy,
   'bob-go': bobGo, dypaq, navex, 'x-trac': xTrac, 'big-smart': bigSmart, deliveright, 'pelican-express': pelicanExpress,
   'a-hartrodt': aHartrodt, 'air-europa-cargo': airEuropaCargo, navlungo, genei, parcel2go, 'ots-astracon': otsAstracon,
-  'cesco-logistics': cescoLogistics, 'rosalia-express': rosaliaExpress, 'icasa-cargo': icasaCargo, 'flow-progressive-logistics': flowProgressiveLogistics, parcelninja, cootranstame, paqmex, 'astral-aviation': astralAviation, 'ibex-express-bo': ibexExpressBo, redecarga, 'paqueteria-vencedor': paqueteriaVencedor,
+  'cesco-logistics': cescoLogistics, 'rosalia-express': rosaliaExpress, 'icasa-cargo': icasaCargo, 'flow-progressive-logistics': flowProgressiveLogistics, parcelninja, cootranstame, paqmex, 'astral-aviation': astralAviation, 'ibex-express-bo': ibexExpressBo, 'ibuy-logistics': ibuyLogistics, redecarga, 'paqueteria-vencedor': paqueteriaVencedor,
   'sendy-express': sendyExpress,
   arriival,
   'spc-worldwide-express': spcWorldwideExpress, xendnow,

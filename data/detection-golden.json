@@ -97463,6 +97463,14 @@
     ]
   },
   {
+    "input": "CNIBUY231200101DE",
+    "carrier": "ibuy-logistics",
+    "confidence": "high",
+    "candidates": [
+      "ibuy-logistics"
+    ]
+  },
+  {
     "input": "CNITEC00967331FLM",
     "carrier": "fg-delivery",
     "confidence": "high",

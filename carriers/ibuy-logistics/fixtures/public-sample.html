@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head><meta charset="utf-8"><title>运单查询</title></head>
+<body>
+<div class="article_ny">
+				<p> 
+				<!--内容开始--> 
+					<table class="table table-striped table-bordered table-hover" style=" ">
+		<thead>
+			<tr>
+				<th colspan="2" align="left"><i class="icon-reorder"></i> CNIBUY231200101DE</th>
+				</tr>
+		</thead>
+		<tbody>
+		<!------------------------------------主表:未审核和拒绝--------------------------------->
+		<!----------------------------------记录表:发快递之前----------------------------------->
+			<tr class="odd gradeX">
+				<td align="center" valign="middle" width="170"><strong>2023-12-07 18:23:26</strong></td>
+				<td align="left" valign="middle">
+				待出库                                </td>
+			</tr>
+			<tr class="odd gradeX">
+				<td align="center" valign="middle" width="170"><strong>2023-12-07 18:28:05</strong></td>
+				<td align="left" valign="middle">
+				快递送货中                <font class="red2">DHL(国际件)：CB100959254DE</font>                </td>
+			</tr>
+		<!---------------------------------主表:快递查询------------------------------------>
+        <tr class="odd gradeX" >
+            <td colspan="2" align="center" valign="middle" style="padding:0px;">
+              <span id="status_ajax_msg43364"><br><img src="/images/loading_2.gif"/><br></span>
+            </td>
+        </tr>
+        <script>jQuery(document).ready(function(){ status_ajax(43364); });</script>
+		<!-------------------------------记录表:发快递之后-------------------------------------->
+			<tr class="odd gradeX">
+				<td align="center" valign="middle" width="170"><strong>2024-02-05 00:18:39</strong></td>
+				<td align="left" valign="middle">
+				完成                                </td>
+			</tr>
+		</tbody>
+	</table>
+    <br>
+	<!---------------------------------以上查询不到时,则查询子站------------------------------------>
+        <!--目前属于查询子站时则不显示-->
+    <div class="gray2">
+    &raquo; 查询到<strong> <tag1> </strong>个单号<tag2>，如果以上某个单号没显示，可能是单号错误！<br>
+    &raquo; 部分运单需要外调第三方运输公司的物流状态，因此查询可能较慢，请耐心等待！<br>
+    </div>
+</div>
+</body>
+</html>

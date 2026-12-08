@@ -57207,6 +57207,48 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "ibuy-logistics": {
+    "displayName": "iBuy Logistics",
+    "color": "#f08419",
+    "aliases": [
+      "iBuy",
+      "爱拜物流",
+      "爱拜转运",
+      "ibuywl"
+    ],
+    "countries": [
+      "DE",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ibuy-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.ibuywl.com/",
+    "trackingUrlTemplate": "https://www.ibuywl.com/yundan/status.php?ydh={trackingNumber}",
+    "trackingSearchUrl": "https://www.ibuywl.com/yundan/status.php",
+    "linkRules": [
+      {
+        "domains": [
+          "ibuywl.com",
+          "www.ibuywl.com"
+        ],
+        "pathPattern": "^/yundan/status\\.php$",
+        "params": [
+          "ydh"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^CNIBUY\\d{9}DE$",
+        "confidence": "high"
+      }
+    ]
+  },
   "icasa-cargo": {
     "displayName": "ICASA Cargo",
     "color": "#203c70",

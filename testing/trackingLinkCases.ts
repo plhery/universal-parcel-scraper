@@ -6837,6 +6837,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'zajel', number: 'ZZ00000199',
     route: /^https:\/\/zajel\.com\/trackresults\?q=ZZ00000199&type=awb$/,
     marker: /Track Your Shipment[\s\S]*Enter your AWB number/ },
+  // iBuy's waybill lookup prefills its search box with the number and counts the waybills it found.
+  { carrier: 'ibuy-logistics', number: 'CNIBUY000000199DE',
+    route: /^https:\/\/www\.ibuywl\.com\/yundan\/status\.php\?ydh=CNIBUY000000199DE$/,
+    marker: /部分运单需要外调第三方运输公司的物流状态/ },
 ];
 
 /**
