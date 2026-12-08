@@ -2,6 +2,164 @@
   "carrier": "citylink-express",
   "records": [
     {
+      "number": "998910002074009",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/citylink.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed City-Link Express query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "chronopost",
+          "brt",
+          "yunda",
+          "dpd-at",
+          "dpd-de",
+          "dpd-pt",
+          "dpd-uk",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A number kuaidi.com's City-Link Express page lists. City-Link's tracker answers it with a delivered parcel."
+    },
+    {
+      "number": "990104047731357",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/citylink.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed City-Link Express query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A number kuaidi.com's City-Link Express page lists. City-Link's tracker answers it with a parcel in transit."
+    },
+    {
+      "number": "990104065040795",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/citylink.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed City-Link Express query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A number kuaidi.com's City-Link Express page lists. City-Link's tracker answers it with a parcel in transit."
+    },
+    {
+      "number": "990101028967342",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/citylink.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed City-Link Express query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A number kuaidi.com's City-Link Express page lists. City-Link's tracker answers it with a parcel it has picked up."
+    },
+    {
+      "number": "060301886777873",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/citylink.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed City-Link Express query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A number kuaidi.com's City-Link Express page lists. City-Link's tracker answers it with a parcel it has picked up."
+    },
+    {
+      "number": "060301890494270",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/citylink.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed City-Link Express query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A number kuaidi.com's City-Link Express page lists. City-Link's tracker answers it with a parcel it has picked up."
+    },
+    {
       "number": "060301683676398",
       "role": "shipment",
       "evidence": "public_shipment_report",
