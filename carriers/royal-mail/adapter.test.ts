@@ -215,6 +215,23 @@ describe('Royal Mail structured response', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it("reads the delivery office's delivery just before the collection point's availability as transit, then the collection as the delivery", () => {
+    const result = parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: DELIVERED_NUMBER,
+      summary: { statusCategory: 'Delivered', statusDescription: 'Collected' },
+      events: [
+        { eventCode: 'EVPLC', eventName: 'Collected', eventDateTime: '2026-01-03T17:45:41+00:00', locationName: 'Example Shop' },
+        { eventCode: 'EVPLA', eventName: 'Available for collection', eventDateTime: '2026-01-03T14:05:08+00:00', locationName: 'Example Shop' },
+        { eventCode: 'EVKOP', eventName: '**Delivered by**', eventDateTime: '2026-01-03T11:58:23+00:00', locationName: 'Example DO' },
+        { eventCode: 'EVGPD', eventName: '**Due for delivery today**', eventDateTime: '2026-01-03T07:18:50+00:00', locationName: 'Example DO' },
+      ],
+    } }, DELIVERED_NUMBER);
+    expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
+      ['EVPLC', 'delivered'], ['EVPLA', 'ready_for_pickup'], ['EVKOP', 'in_transit'], ['EVGPD', 'out_for_delivery'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-03T17:45:41Z' });
+  });
+
   it('reads a missed delivery as kept for collection when the summary repeats the scan that says so', () => {
     const attempted = (lastEventCode: string) => parseRoyalMailTrackingResponse({ mailPieces: {
       mailPieceId: IN_TRANSIT_NUMBER,
