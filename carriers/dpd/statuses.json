@@ -441,6 +441,15 @@
       "note": "Scan code: DPD confirms the collection the sender booked, seen opening a German parcel's history before ENA and the origin depot; the parcel is not with DPD yet."
     },
     {
+      "code": "PKE",
+      "wording": "The collection of your parcel has been scheduled",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Scan code: DPD schedules the collection from the sender, seen on a German parcel after ENA and twelve hours before PKY, the driver's pickup; the parcel is not with DPD yet."
+    },
+    {
       "code": "DOPKY",
       "wording": "Your parcel has been dropped off in the retrieval point",
       "language": "en",

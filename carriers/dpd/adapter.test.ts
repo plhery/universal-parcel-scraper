@@ -488,6 +488,21 @@ describe('DPD verified guest payload', () => {
     expect(booked.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
       ['ENA', 'registered', 'none'], ['CRY', 'registered', undefined],
     ]);
+
+    // Nor is one DPD schedules: the driver's pickup after it is the acceptance, and the data exchange between keeps waiting.
+    const scheduled = parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      parcelHistory: [],
+      parcelEvents: [
+        scan('02:00:00', 'PKE', 'The collection of your parcel has been scheduled'),
+        scan('02:48:00', 'ENA', 'We are exchanging data internally'),
+        scan('14:06:00', 'PKY', 'We have collected your parcel'),
+      ],
+    }, TRACKING_NUMBER, true);
+    expect(scheduled.current_stage).toBe('accepted');
+    expect(scheduled.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['PKY', 'accepted', undefined], ['ENA', 'registered', 'none'], ['PKE', 'registered', undefined],
+    ]);
   });
 
   it('leaves unknown scan codes to the wording rules', () => {
