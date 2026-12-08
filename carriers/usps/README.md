@@ -141,8 +141,9 @@ Parsing, in order:
 
 ## Notes
 
-- Detection names USPS for the parcels, EMS, registered and tracked-letter items it
-  issues: `C`, `E`, `L` or `R` first, `US` last and a passing check digit. Its tracker
+- Detection names USPS for the parcels, EMS, registered, tracked-letter and small-packet
+  items it issues: `C`, `E`, `L`, `R` or `U` first, `US` last and a passing check digit.
+  First-Class Package International items carry `U` codes such as `UX`. Its tracker
   follows them abroad, and USPS has no HTTP lookup, so recognition could not find it
   for them before a check. `CV` and `CE` codes are left out: Meest's tracker follows
   parcels from the United States under `CV` codes, and a CDEK Forward parcel from the

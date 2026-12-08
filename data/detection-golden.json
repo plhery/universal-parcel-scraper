@@ -128858,13 +128858,10 @@
   },
   {
     "input": "UM630388333US",
-    "carrier": "intl-post",
+    "carrier": "usps",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "chronopost"
+      "usps"
     ]
   },
   {

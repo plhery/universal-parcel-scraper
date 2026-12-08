@@ -119,7 +119,7 @@
     },
     {
       "id": "usps-own",
-      "pattern": "^(?:C[A-DF-UW-Z]|[ELR][A-Z])\\d{9}US$",
+      "pattern": "^(?:C[A-DF-UW-Z]|[ELRU][A-Z])\\d{9}US$",
       "confidence": "high",
       "checksum": "s10"
     },

@@ -181,11 +181,11 @@ describe('S10-shaped numbers', () => {
     expect(recognitionAskedCarriers('PA123456789UA')).not.toContain('ukrposhta');
   });
 
-  it('names USPS for the parcels, EMS, registered and tracked-letter items it issues', () => {
-    for (const number of ['EC123456785US', 'LV123456785US', 'RR123456785US', 'CP123456785US', 'lz 123 456 785 us']) {
+  it('names USPS for the parcels, EMS, registered, tracked-letter and small-packet items it issues', () => {
+    for (const number of ['EC123456785US', 'LV123456785US', 'RR123456785US', 'CP123456785US', 'lz 123 456 785 us', 'UM123456785US', 'UX123456785US']) {
       expect(detectCarrierMatch(number), number).toEqual({ carrier: 'usps', confidence: 'high', candidates: ['usps'], preferred: [] });
     }
-    for (const number of ['EC123456789US', 'LV123456784US']) expect(detectCarrierMatch(number).candidates, number).not.toContain('usps');
+    for (const number of ['EC123456789US', 'LV123456784US', 'UM123456789US']) expect(detectCarrierMatch(number).candidates, number).not.toContain('usps');
   });
 
   it('offers USPS its other US-issued numbers in the browser phase only', () => {
