@@ -58,6 +58,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Shipping information received. Your parcel is on its way to UniUni for delivery to you', { status: 'pending', stage: 'registered' }],
   ['Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.', { status: 'pending', stage: 'registered' }],
   ['Accepted at USPS Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Accepted at USPS Regional Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at USPS Regional Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's later facility scans on the way to the delivering office, relayed the same way.
   ['Arrived at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
@@ -74,6 +75,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // The addressee is not known at the address: the round ends without a delivery, as USPS's own map reads it.
   ['Addressee Unknown', { status: 'exception', stage: 'failed_attempt' }],
   ['In Transit to Next Facility, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
+  ['In Transit, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
   ['Your shipment has been accepted by delivery carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel Picked Up', { status: 'in_transit', stage: 'in_transit' }],
   // Yanwen sending the parcel on to InPost after its outbound scan.

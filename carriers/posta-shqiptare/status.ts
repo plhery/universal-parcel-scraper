@@ -20,6 +20,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['objekti u fut ne thes dhe u dergua jashte', 'in_transit'],
   // Presented to customs, or held there, in the destination country.
   ['regjistrimi i informacionit doganor te objektit', 'customs'],
+  // Albania's office of exchange received an item from abroad.
+  ['u pranua objekt nga jashte', 'in_transit'],
   // Sent on from the office of exchange.
   ['objekti u dergua ne zyren destinacion', 'in_transit'],
   ['objekti u pranua ne zyren e shperndarjes', 'in_transit'],

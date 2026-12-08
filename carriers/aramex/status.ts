@@ -48,6 +48,8 @@ const notes = new Set([
   'The value of the shipment has been successfully confirmed',
   'The status of the shipment\\delivery is currently being reviewed',
   'Shipment situation update: Due to Geopolitical situation flights are cancelled to UAE / please expect delay',
+  // A consolidation that missed its flight connection: a delay notice between two transit scans.
+  'Shipment situation update: Console not arrived: Delay in transit - Due to airline connection.',
 ]);
 
 export function isAramexNote(value: string): boolean {

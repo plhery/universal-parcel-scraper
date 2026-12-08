@@ -11,6 +11,9 @@ export const POSTA_ROMANA_SCANS: Readonly<Record<string, Stage>> = {
   'In transport': 'in_transit',
   'Expediat din Romania': 'in_transit',
   'Sosit in Romania': 'in_transit',
+  // The same two scans at a named site inside Romania, which the tracker puts after the wording.
+  'Expediat din': 'in_transit',
+  'Sosit in': 'in_transit',
   'Returnat catre expeditor': 'returned',
   // Handed to the postman for the round; a missed delivery or the delivery follows.
   'Predat la factor': 'out_for_delivery',

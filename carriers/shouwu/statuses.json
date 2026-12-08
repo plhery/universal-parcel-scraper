@@ -1539,6 +1539,8 @@
     {"wording": "Package arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel reaching the destination country: on the way."},
     {"wording": "Package handed over to airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The hand-over to the airline before the flight: on the way."},
     {"wording": "Depart from facility to service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel leaving Shouwu's facility in China for the line's service provider: on the way."},
-    {"wording": "…,Received,【…】Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The destination courier's depot receiving the parcel after the flight; its pattern covers any depot it names."}
+    {"wording": "…,Received,【…】Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The destination courier's depot receiving the parcel after the flight; its pattern covers any depot it names."},
+    {"wording": "Parcel processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The line's last-mile partner processing the parcel at its facility, minutes before USPS's round: on the way."},
+    {"wording": "Out for delivery,Out for delivery with the U.S. Postal Service", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's round, as the line's partner words it after its own label."}
   ]
 }
