@@ -6349,6 +6349,12 @@
     "reason": "A Suning store's order can be followed by its thirteen digits, a plain shape many carriers share, with nothing that sets Suning apart."
   },
   {
+    "carrier": "canada-air-express",
+    "pattern": "^G\\d{11}$",
+    "kind": "by_design",
+    "reason": "Canada Air Express's delivery waybills are G and eleven digits on its one public sample, a shape YTO's and Colis Privé's numbers share, with nothing that sets it apart."
+  },
+  {
     "carrier": "spark-kz",
     "pattern": "^SP\\d{8}$",
     "kind": "open",

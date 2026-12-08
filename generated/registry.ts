@@ -367,6 +367,7 @@ import { adapter as caifengwl } from '../carriers/caifengwl/adapter.js';
 import { adapter as calidexCourier } from '../carriers/calidex-courier/adapter.js';
 import { adapter as camLogistics } from '../carriers/cam-logistics/adapter.js';
 import { adapter as cambodiaPost } from '../carriers/cambodia-post/adapter.js';
+import { adapter as canadaAirExpress } from '../carriers/canada-air-express/adapter.js';
 import { adapter as canadaPost } from '../carriers/canada-post/adapter.js';
 import { adapter as canguruExpedito } from '../carriers/canguru-expedito/adapter.js';
 import { adapter as cangyangInternational } from '../carriers/cangyang-international/adapter.js';
@@ -3583,6 +3584,7 @@ export const REGISTRY: RegistryDefinition = {
     "calidex-courier": calidexCourier,
     "cam-logistics": camLogistics,
     "cambodia-post": cambodiaPost,
+    "canada-air-express": canadaAirExpress,
     "canada-post": canadaPost,
     "canguru-expedito": canguruExpedito,
     "cangyang-international": cangyangInternational,
@@ -6906,7 +6908,7 @@ export const REGISTRY: RegistryDefinition = {
     "cambodia-post": "cambodia-post",
     "campos-cadilhe": "universal",
     "campost": "universal",
-    "canada-air-express": "universal",
+    "canada-air-express": "canada-air-express",
     "canada-post": "canada-post",
     "canguru-expedito": "canguru-expedito",
     "cangyang-international": "cangyang-international",

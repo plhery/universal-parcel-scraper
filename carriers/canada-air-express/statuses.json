@@ -1,4 +1,9 @@
 {
   "carrier": "canada-air-express",
-  "entries": []
+  "entries": [
+    {"code": "单号已打印", "wording": "【…店】单号已打印", "english": "Waybill printed at the store.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "An agent store printed the waybill; the adapter leaves out the customer's nickname the store's name carries."},
+    {"code": "发往下一站", "wording": "快件已发往下一站，准备接收【…】", "english": "Sent on to the next stop.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Names the transfer centre that will receive it."},
+    {"code": "快件到达", "wording": "快件到达 【…】", "english": "Arrived at a centre.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at a transfer centre."},
+    {"code": "清关完毕", "wording": "【中国海关快件监管中心】清关完毕，包裹已放行，转交快递转运中心", "english": "Cleared by China customs and handed on for delivery.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Customs released the parcel to the domestic courier's transfer centre."}
+  ]
 }

@@ -21146,7 +21146,8 @@
     "timezone": "America/Vancouver",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "canada-air-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.air-gtc.com/",
     "trackingUrlTemplate": "https://main.air-gtc.cn/WaybillInfo.aspx?KeyWord={trackingNumber}",

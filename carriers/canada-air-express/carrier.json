@@ -20,17 +20,40 @@
   "timezone": "America/Vancouver",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "canada-air-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://main.air-gtc.cn/WaybillInfo.aspx?KeyWord={trackingNumber}",
     "searchUrl": "https://www.air-gtc.com/",
     "canaryUrl": "https://www.air-gtc.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "weight",
+      "dimensions",
+      "service_name",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "weight",
+      "dimensions",
+      "service_name",
+      "related_tracking_numbers"
+    ],
     "unavailable": []
   },
   "links": [
