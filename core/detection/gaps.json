@@ -1353,12 +1353,6 @@
     "reason": "Nine digits are shared by several carriers and nothing in the number points to Diamond Line."
   },
   {
-    "carrier": "direct-freight-express",
-    "pattern": "^\\d{13}$",
-    "kind": "by_design",
-    "reason": "Thirteen digits are shared by many carriers, and nothing in the number points to Direct Freight Express."
-  },
-  {
     "carrier": "direx",
     "pattern": "^\\d{10}$",
     "kind": "by_design",

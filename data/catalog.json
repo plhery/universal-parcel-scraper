@@ -32321,6 +32321,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "direct-freight-express",
+      "browserRecognitionRank": 300,
+      "browserRecognitionPattern": "^[2-4]\\d{12}$",
       "localClocks": true,
       "browser": true
     },
@@ -32340,7 +32342,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[2-4]\\d{12}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "direct-rush": {
     "displayName": "Direct Rush",

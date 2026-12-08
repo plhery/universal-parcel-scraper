@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
+import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { DirectFreightTracker, directFreightUrl } from './adapter.js';
 import { normalizeDirectFreightNumber, parseDirectFreight } from './parser.js';
@@ -137,4 +140,23 @@ it("keeps the recipient's authority to leave, recorded before the pickup, as an 
   expect(parseDirectFreight(page(scans.slice(1)), NUMBER).status).toBe('unknown');
   expect(statusMapAnswer({ carrier: 'direct-freight-express', providerCode: null, description: 'Authority to Leave Received' }))
     .toMatchObject({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+});
+
+describe('Direct Freight numbers', () => {
+  it('suggests thirteen digits opening 2 to 4 for lookups from Australia and asks its page in the browser phase only', () => {
+    // Synthetic consignments in the series public and reader numbers come from.
+    for (const number of ['2999999999990', '3999999999991', '4000000000002']) {
+      const match = detectCarrierMatch(number);
+      expect(match.carrier, number).not.toBe('direct-freight-express');
+      expect(match.candidates, number).toContain('direct-freight-express');
+      expect(recognitionAskedCarriers(number, { countryHint: 'AU', phase: 'browser' })[0], number).toBe('direct-freight-express');
+      expect(recognitionAskedCarriers(number, { countryHint: 'AU' }), number).not.toContain('direct-freight-express');
+      for (const countryHint of [undefined, 'US', 'GB', 'NZ', 'CN']) {
+        expect(askedOnlyWhenNamed(number, 'direct-freight-express', { countryHint, phase: 'browser' }), `${number} ${countryHint}`).toBe(true);
+      }
+    }
+    for (const number of ['1999999999990', '5999999999990', '8042761935802', '299999999999', '29999999999990']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('direct-freight-express');
+    }
+  });
 });

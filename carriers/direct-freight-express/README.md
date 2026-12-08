@@ -1,8 +1,10 @@
 # Direct Freight Express
 
-The dedicated adapter reads the public consignment status page. Its thirteen-digit format is
-shared with other carriers, so there is no offline detection rule. Choose the carrier explicitly
-or open its whole-number tracking link.
+The dedicated adapter reads the public consignment status page. Consignments are thirteen
+digits, and every public and reader number seen so far begins with 2, 3 or 4. Other carriers share
+that shape, so a low rule suggests Direct Freight for it only on lookups from Australia, and
+recognition asks its page for such a number in the browser phase, since the page sits behind a
+Cloudflare check. Its whole-number tracking link names the carrier too.
 
 HTTP is tried first. A network failure gets one retry; an identified browser challenge can use
 the configured TRAWL service. Both paths parse the same shipment identity and history. Rate

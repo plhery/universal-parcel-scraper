@@ -25,7 +25,11 @@
       "trawl"
     ],
     "localClocks": true,
-    "browser": true
+    "browser": true,
+    "browserRecognition": {
+      "rank": 300,
+      "pattern": "^[2-4]\\d{12}$"
+    }
   },
   "capabilities": [
     "history",
@@ -75,5 +79,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "direct-freight-express-1",
+      "pattern": "^[2-4]\\d{12}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }
