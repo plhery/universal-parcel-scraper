@@ -405,7 +405,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   China time as well: read as labeled, it comes after ParcelsApp first returns it. It
   dates import customs ("Import clearance start" to "Leaving customs") and the last mile
   ("Received by local delivery company", "Out for delivery", "Delivered", and bpost's and
-  CTT's wording) on the destination's clock, except the UK's last mile, on GMT in July.
+  CTT's wording) on the destination's clock, except the UK's last mile, on GMT in July,
+  also on a parcel whose own carrier keeps another clock: on Spring GDS's Dutch clock the
+  UK's receipt came an hour before Royal Mail's own row of it.
   In a country of several clocks its import customs is on the main one, Brasília's for
   Brazil and Mexico City's for Mexico, but not in the US, where AliExpress's feed puts it
   on the port of entry's: a start it stated -05:00 came five hours early on the UTC label.

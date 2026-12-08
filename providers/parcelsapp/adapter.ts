@@ -532,6 +532,8 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
     { wording: wordings(['arrived at linehaul office']), zone: DESTINATION, main: true },
     { wording: wordings(['your shipment has arrived at sorting center', 'your shipment has been processed at sorting center and ready for shipping']),
       zone: 'Europe/Madrid' },
+    // The UK's last mile keeps Cainiao's UTC digits whatever clock the parcel's own carrier keeps.
+    { wording: wordings(CAINIAO_LAST_MILE), zone: 'UTC', to: 'GB' },
     { wording: wordings(CAINIAO_LAST_MILE), zone: DESTINATION, except: 'GB' },
     { wording: wordings(['arrive at transit country or facility', 'parcel outbound from transit facility', 'depart from transit country or district']),
       zone: 'Europe/Paris', among: EUROPE },

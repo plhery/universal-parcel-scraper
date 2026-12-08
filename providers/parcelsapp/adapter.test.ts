@@ -2492,6 +2492,9 @@ describe('ParcelsApp result parsing', () => {
     expect(times('BE', states)).toEqual(['2026-07-10T12:00:00.000Z', '2026-07-08T07:00:00.000Z', '2026-07-01T02:00:00.000Z']);
     expect(times('GB', states)).toEqual(['2026-07-10T14:00:00.000Z', '2026-07-08T08:00:00.000Z', '2026-07-01T02:00:00.000Z']);
     expect(times('RE', states)).toEqual(['2026-07-10T10:00:00.000Z', '2026-07-08T05:00:00.000Z', '2026-07-01T02:00:00.000Z']);
+    // Whatever clock the parcel's own carrier keeps: on Spring GDS's Dutch clock the UK's receipt came an hour before Royal Mail's own.
+    expect(parseParcelsAppResponse({ carriers: ['Cainiao'], destinationCode: 'GB', states: [scan('2026-12-03T15:48:00Z', 'Received by local delivery company')] },
+      number, identity(), 'Europe/Amsterdam').events).toMatchObject([{ time: '2026-12-03T15:48:00.000Z', time_zone: 'UTC' }]);
     // A parcel bound for Portugal clears customs and is sorted in Spain, then
     // delivered in Portugal; a neighbour placed there lends the sorting no clock.
     expect(times('PT', [
