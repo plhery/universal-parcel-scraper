@@ -165,6 +165,11 @@
       "confidence": "low"
     },
     {
+      "id": "dhlink-jasing",
+      "pattern": "^JASING\\d{8}$",
+      "confidence": "low"
+    },
+    {
       "id": "dhlink-xyl",
       "pattern": "^XYL\\d{9}CH$",
       "confidence": "low"

@@ -342,6 +342,14 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('asks DHLink about JASING and eight digits, a US line GOFO delivers, and only that layout', () => {
+    expect(detectCarrierMatch('jasing 9999 9990')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
+    expect(recognitionAskedCarriers('JASING99999990')).toEqual(['dhlink']);
+    for (const number of ['JASING9999999', 'JASING999999990', 'JASINC99999990', 'XJASING99999990', 'JASING99999990CN']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
+    }
+  });
+
   it('asks DHLink about KTD\'s KTDWE tracking numbers on its SwiftX line before a provider names KTD', () => {
     expect(detectCarrierMatch('KTDWE9999999980')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink', 'ktd'] });
     expect(recognitionAskedCarriers('KTDWE9999999980')).toEqual(['dhlink']);

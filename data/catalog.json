@@ -31857,6 +31857,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^JASING\\d{8}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^XYL\\d{9}CH$",
         "confidence": "low"
       },

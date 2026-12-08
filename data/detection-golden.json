@@ -106589,6 +106589,17 @@
     ]
   },
   {
+    "input": "JASING99999990",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhlink"
+    ],
+    "asked": [
+      "dhlink"
+    ]
+  },
+  {
     "input": "JAY21011201329621MY",
     "carrier": "unknown",
     "confidence": "none",

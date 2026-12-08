@@ -28,7 +28,8 @@ page makes.
   YLE beside DHLink, `AUS`, two letters, ten digits and `YQ`, on a US line GOFO delivers, which
   it names Asus International beside DHLink, `QYE`, two letters, ten digits and `YQ`, on a US line
   17TRACK names QYEXP beside DHLink, `CYS` and eleven digits, on a US line UniUni delivers, which it names
-  beside DHLink and UniUni, `JAS`, eight digits and `CN`, on a US line, `XYL`, nine digits and `CH`, on a
+  beside DHLink and UniUni, `JAS`, eight digits and `CN`, on a US line, `JASING` and eight digits, on a US
+  line GOFO delivers, `XYL`, nine digits and `CH`, on a
   line to Switzerland, and `LIB`, nine digits and `YN`, LiBaoTongXu's numbers on a US line, which ParcelsApp
   names LIB beside DHLink. YouBang Express's `YB`, ten digits and `CN` are DHLink's too: its
   tracker holds YouBang's warehouse rows at the same clocks and the rest of the journey, so a
