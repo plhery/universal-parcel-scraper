@@ -196,6 +196,13 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['GLS', 'GLS Italy'], 'ZZ999999998000ZZ')).not.toHaveProperty('discovered_carrier');
   });
 
+  it('leaves a DHL plate to DHL when a provider names Austrian Post\'s express service beside it', () => {
+    // Ship24 names "Austrian Post (Express)", Parcel Monitor's name for Austrian Post, for the
+    // Austrian leg of a DHL parcel: a known name, which leaves the plate's hint to DHL.
+    expect(universalCarrierHints(['DHL Express', 'Austrian Post (Express)'], 'JJD149020000300000000173').discovered_carrier).toBe('dhl');
+    expect(universalCarrierHints(['Austrian Post (Express)'], 'RR123456785AT').discovered_carrier).toBe('austrian-post');
+  });
+
   it('names the carrier beside Cainiao for a number no rule of either fits', () => {
     // Cainiao follows a parcel under its delivery carrier's number, here one only postal
     // detection takes.

@@ -257,6 +257,7 @@ describe('carrier names reported by universal providers', () => {
     ['Deutsche Post - DHL Paket', 'dhl'], ['myHermes', 'hermes-de'], ['DHL eCommerce Global Mail', 'dhl-ecommerce'], ['DHL eCommerce Asia', 'dhl-ecommerce'],
     ['DHL eCommerce US', 'dhl-ecommerce'],
     ['Correos de España', 'correos-spain'], ['Correos Spain', 'correos-spain'], ['Austria Post', 'austrian-post'],
+    ['Austrian Post (Express)', 'austrian-post'],
     ['Intelcom', 'intelcom'], ['Dragonfly', 'intelcom'], ['Orange Connex', 'speedpak'],
     ['Evri International', 'evri'], ['Evri', 'evri-uk'], ['Hermes UK', 'evri-uk'], ['DPD Germany', 'dpd-de'], ['DPD UK', 'dpd-uk'],
     // Carriers whose scans are instants, followed by their home country.
