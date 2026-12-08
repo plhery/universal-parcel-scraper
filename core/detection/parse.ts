@@ -14,7 +14,7 @@ import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberMatchInText
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
 import { ruleFits } from './rules.js';
-import { validTrackingNumber } from './valid.js';
+import { isHostName, validTrackingNumber } from './valid.js';
 import type { TrackingInputMatch } from './types.js';
 
 function trimPastedUrl(raw: string): string {
@@ -151,7 +151,7 @@ const holdsWord = (entry: string) => /\s/.test(entry) && WORD.test(entry);
  * number names no tracking number, and a date after a label is no number.
  */
 function numberEnteredWhole(input: string): { number: string; labelled: boolean } | undefined {
-  if (input.includes('://')) return undefined;
+  if (input.includes('://') || isHostName(input)) return undefined;
   const alternatives = input.split(/\s+/).reduce<string[]>((groups, word) => {
     if (ALTERNATIVE.test(word)) groups.push('');
     else groups[groups.length - 1] += word;
@@ -163,7 +163,7 @@ function numberEnteredWhole(input: string): { number: string; labelled: boolean 
   if (label && !claimed && !OTHER_NUMBER.test(label[0])) {
     const number = input.slice(label[0].length);
     if (isDateToken(number.replace(/\s+/g, '.'))) return undefined;
-    if (validTrackingNumber(number) && !holdsWord(number)) return { number, labelled: true };
+    if (validTrackingNumber(number) && !holdsWord(number) && !isHostName(number)) return { number, labelled: true };
   }
   // A tracking word pasted onto a number a carrier confidently claims, its space lost: "SuiviJRT…MM".
   const glued = claimed ? null : GLUED_TRACKING_WORD.exec(input);

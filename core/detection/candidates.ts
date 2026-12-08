@@ -13,7 +13,7 @@ import { isAmazonTrackingNumber } from './amazon.js';
 import { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
 import { detectCarrierMatch } from './detect.js';
 import type { CarrierDetection, TrackingInputMatch } from './types.js';
-import { validTrackingNumberInText } from './valid.js';
+import { isHostName, validTrackingNumberInText } from './valid.js';
 
 /**
  * The most distinct candidates one reading of a text asks the detection
@@ -276,6 +276,8 @@ function labelledNumberInText(raw: string): LabelledNumber | null | undefined {
     // A sentence can end right after its number.
     const joins = groups.map((_, count) => groups.slice(0, count + 1).join('').replace(/[.-]+$/, ''));
     const claimed = joins.slice(1).reverse().find((joined) => detectCarrierMatch(joined).confidence === 'high');
+    // A host name is no number, as a link's click domain puts one after its tracking word, and a later label may still introduce one.
+    if (!claimed && isHostName(joins[0]!)) continue;
     // A date printed in groups or with slashes, which end the token, or a year a month and day follow is no number either.
     const after = raw.slice(start);
     const datePrefix = YEAR_OF_DATE.exec(after)?.[0] ?? '';

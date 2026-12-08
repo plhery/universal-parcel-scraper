@@ -1079,6 +1079,26 @@ describe('the detection engine', () => {
     expect(parseTrackingInput('Votre colis : 01.23.45.67.89\nTracking number: 1234567')).toMatchObject({ trackingNumber: '1234567', source: 'text' });
   });
 
+  it('reads no host name after a tracking word, as a mailing tool’s click domain puts one, but a number in a link’s path', () => {
+    // Synthetic hosts and numbers.
+    for (const input of [
+      'https://clicktracking-ab1.email-examplebrand.com/c/x',
+      'https://tracking-ab1.example.com/c/x',
+      'clicktracking-ab1.email-examplebrand.com',
+      'https://shop.example/r/tracking-ab1.email-examplebrand.com',
+      'tracking: ab1.email-examplebrand.com',
+      'Tracking number: AB12.example.co.uk',
+    ]) {
+      expect(parseTrackingInput(input), input).toMatchObject({ trackingNumber: '', source: 'none' });
+      expect(keywordNumberInText(input), input).toBeUndefined();
+    }
+    // A host ends no search: a later label's number is read.
+    expect(parseTrackingInput('https://clicktracking-ab1.email-examplebrand.com/c/x\nTracking number: 1234567'))
+      .toMatchObject({ trackingNumber: '1234567', source: 'text' });
+    expect(parseTrackingInput('https://shop.example/tracking-1ZDEMO202600000001')).toMatchObject({ trackingNumber: '1ZDEMO202600000001' });
+    expect(keywordNumberInText('Tracking: 123456789012.3')).toBe('123456789012.3');
+  });
+
   it('reads the groups a number prints apart in a message', () => {
     expect(parseTrackingInput('Your tracking number is 1Z 999 AA1 01 2345 6784 and it ships today'))
       .toMatchObject({ trackingNumber: '1Z999AA10123456784', carrier: 'ups', confidence: 'high', source: 'text' });

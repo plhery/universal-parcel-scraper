@@ -37,3 +37,14 @@ export function validTrackingNumberInText(raw: string): boolean {
   const normalized = normalizeTrackingNumber(raw);
   return hasTrackingShape(normalized) && /\d/.test(normalized);
 }
+
+// Labels of letters, digits and inner hyphens joined by dots, the last of letters alone: "ab1.email-example.com".
+const HOST_NAME = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+
+/**
+ * Whether a token is a host name, which is never a tracking number, though a mailing tool's click domain can
+ * put one after a tracking word: "clicktracking-ab1.email-example.com".
+ */
+export function isHostName(token: string): boolean {
+  return HOST_NAME.test(token);
+}
