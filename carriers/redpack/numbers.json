@@ -17,7 +17,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The placeholder of Redpack's own tracking field gives it as an example guide number; not a real shipment."
@@ -38,7 +39,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The placeholder of Redpack's own tracking field gives it as an example guide number; not a real shipment."
@@ -61,7 +63,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's Redpack Mexico page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
@@ -108,7 +111,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's Redpack Mexico page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
@@ -203,7 +207,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's Redpack Mexico page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
@@ -226,7 +231,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's Redpack Mexico page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
@@ -322,7 +328,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Redpack's own tracker, archived by the Wayback Machine, shows it delivered on 14 June 2023."

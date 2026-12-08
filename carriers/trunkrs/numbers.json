@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A tracking client's test keeps a captured Trunkrs tracing reply for this delivered same-day parcel in the Netherlands."
@@ -42,6 +43,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -64,7 +66,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Shipment fixture of Trunkrs's own Java SDK."

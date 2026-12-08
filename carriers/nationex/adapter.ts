@@ -1,22 +1,33 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { NATIONEX_MAX_BYTES, normalizeNationexNumber, parseNationex, PROVIDER } from './parser.js';
+import { NATIONEX_MAX_BYTES, nationexMissing, normalizeNationexNumber, parseNationex, PROVIDER } from './parser.js';
 
 // The service Nationex's tracker asks for the number in its address.
-export const NATIONEX_ENDPOINT = 'https://nationex.com/api/nationex/get-shipment/';
+export const NATIONEX_ENDPOINT = 'https://nationex.com/api/tracking/';
 const REDIRECTS = [301, 302, 303, 307, 308];
-// A missing route is not a missing shipment: an unknown number gets a notice with HTTP 200.
+// HTTP 404 is a missing shipment only with the site's message for one; a
+// missing route of the site, or a service taken down, is not.
 const GONE = [404, 410];
 // Cloudflare's challenge page, which can come instead of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required)/i;
 
+/** The tracker's request for a number, with its English wording. */
 export function nationexTrackingUrl(raw: string): string {
-  return `${NATIONEX_ENDPOINT}${normalizeNationexNumber(raw)}`;
+  return `${NATIONEX_ENDPOINT}${encodeURIComponent(normalizeNationexNumber(raw))}?language=en`;
+}
+
+/** A body read as JSON, or undefined when it is not JSON. */
+function readJson(bytes: Uint8Array): unknown {
+  try {
+    return JSON.parse(decodeText(bytes));
+  } catch {
+    return undefined;
+  }
 }
 
 export class NationexTracker {
@@ -25,14 +36,17 @@ export class NationexTracker {
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const url = nationexTrackingUrl(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
-      // The page posts this request with its session's CSRF token; the service
-      // answers the same shipment to a plain GET without a cookie or token.
+      // The tracker sends the same plain GET, without a cookie; only an owner's
+      // link adds a key, which a lookup by number does not have.
       const { response, bytes } = await fetchBounded(url, { method: 'GET', signal, headers: {
         Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: NATIONEX_MAX_BYTES, redirect: 'manual',
         allowHttpStatuses: [...REDIRECTS, ...GONE], fetcher: this.options.fetcher });
       if (REDIRECTS.includes(response.status)) throw new IndeterminateError(PROVIDER, 'Nationex moved its tracking service');
-      if (GONE.includes(response.status)) throw new TransportError(PROVIDER, 'Nationex tracking service is unavailable');
+      if (GONE.includes(response.status)) {
+        if (response.status === 404 && nationexMissing(readJson(bytes))) throw new NotFoundError(PROVIDER);
+        throw new TransportError(PROVIDER, 'Nationex tracking service is unavailable');
+      }
       const body = decodeText(bytes);
       let reply: unknown;
       try {

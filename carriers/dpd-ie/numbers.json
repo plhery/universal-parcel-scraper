@@ -51,6 +51,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -76,7 +77,8 @@
         "candidates": [
           "cargus",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows; the capture was not opened."
@@ -100,7 +102,8 @@
         "candidates": [
           "tnt",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows; the capture was not opened."
@@ -123,7 +126,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows; the capture was not opened."
@@ -146,7 +150,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows; the capture was not opened."
@@ -169,7 +174,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows; the capture was not opened."
@@ -222,7 +228,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows; the capture was not opened."
@@ -245,7 +252,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows; the capture was not opened."
@@ -268,7 +276,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows; the capture was not opened."
@@ -291,7 +300,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on DPD Ireland's own tracker, as an archived address shows. DPD Ireland's tracker returns its history."

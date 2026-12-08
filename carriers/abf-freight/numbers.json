@@ -17,7 +17,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "TrackingMore lists it as an example on its ABF Freight page; it is not described as a live shipment."
@@ -40,6 +41,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -64,7 +66,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's ABF Freight page offered it as a sample to try on 11 Oct 2026. ArcBest's tracking service answers it as a delivered ABF Freight shipment."
@@ -86,7 +89,8 @@
         "candidates": [
           "tnt",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -107,7 +111,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -128,7 +133,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Ship24's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -149,7 +155,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Ship24's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -170,7 +177,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Ship24's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -191,7 +199,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Ship24's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -212,7 +221,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Ship24's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -233,7 +243,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Ship24's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -256,7 +267,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on ArcBest's tracker, which serves ABF Freight, as an archived address shows; the capture holds only the empty page shell."
@@ -279,7 +291,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on ArcBest's tracker, which serves ABF Freight, as an archived address shows. ArcBest's tracking service answers it as a delivered ABF Freight shipment."

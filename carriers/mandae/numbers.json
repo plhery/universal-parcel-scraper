@@ -209,7 +209,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
@@ -232,7 +233,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Mandaê's former tracking page asked for this code; the capture shows only the page shell, so the history was not visible."

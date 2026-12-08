@@ -22,7 +22,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The procurement invoice names Bauer Express in its transport section. The printed invoice number alone has not been established as a carrier shipment identifier."

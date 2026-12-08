@@ -3264,18 +3264,6 @@
     "reason": "Nine-digit waybills are a bare counter many carriers share."
   },
   {
-    "carrier": "nationex",
-    "pattern": "^\\d{9}$",
-    "kind": "by_design",
-    "reason": "Nine digits are shared by several carriers and nothing in the number points to Nationex."
-  },
-  {
-    "carrier": "nationex",
-    "pattern": "^\\d{11}$",
-    "kind": "by_design",
-    "reason": "Eleven digits are shared by several carriers and nothing in the number points to Nationex."
-  },
-  {
     "carrier": "navlungo",
     "pattern": "^[A-Z0-9]{12}$",
     "kind": "open",

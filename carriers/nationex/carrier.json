@@ -41,40 +41,26 @@
     "shows": [
       "status",
       "milestones",
-      "history",
-      "location",
       "estimated_delivery",
       "parcel_count",
-      "destination",
-      "proof_of_delivery",
-      "delivery_instructions",
-      "sender_name",
-      "recipient_address",
-      "signatures"
+      "destination"
     ],
     "scraped": [
       "status",
-      "history",
-      "location",
+      "milestones",
       "estimated_delivery",
       "provider_code",
-      "recipient_address",
-      "signatures"
+      "destination"
     ],
     "discarded": [
-      "milestones",
       "parcel_count",
-      "destination",
-      "proof_of_delivery",
-      "delivery_instructions",
-      "sender_name",
       "postcodes",
-      "coordinates",
-      "references",
-      "weight",
-      "contacts"
+      "coordinates"
     ],
     "unavailable": [
+      "history",
+      "signatures",
+      "sender_name",
       "offset_timestamps",
       "service_name"
     ]
@@ -87,5 +73,12 @@
       "path": "^/(?:reperage|tracking)/([^/?#]+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "nationex-1",
+      "pattern": "^\\d{9}(?:\\d{2})?$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

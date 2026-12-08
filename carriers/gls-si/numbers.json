@@ -26,7 +26,8 @@
           "dhl-ecommerce-pl",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "Archived GLS Slovenia tracking page for a national parcel number, which the tracking service answers under its Slovenian path (national owner SI01) and the group path as unknown."

@@ -20,7 +20,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A Şikayetvar customer quotes a Yol Kargo dispatch text with the shipment barcode and the carrier’s tracking link. Yol Kargo’s lookup hands it to Aras Kargo, whose tracker returns the shipment."
@@ -46,6 +47,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]

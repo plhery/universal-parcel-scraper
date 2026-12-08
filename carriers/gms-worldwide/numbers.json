@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it in the title of a parcel stuck in Bangalore."
@@ -44,6 +45,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -69,7 +71,8 @@
         "candidates": [
           "tnt",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as a parcel kept at the courier office."
@@ -92,7 +95,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in asks for the proof of delivery of this consignment."
@@ -115,7 +119,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in calls it the GMS docket number of an undelivered parcel."
@@ -138,7 +143,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as the shipment number of an undelivered parcel."
@@ -162,7 +168,8 @@
         "candidates": [
           "tnt",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in calls it the GMS AWB number of a parcel shown out for delivery in Hyderabad."
@@ -185,7 +192,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as an urgent consignment."
@@ -208,7 +216,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as an undelivered consignment."
@@ -231,7 +240,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as a courier booked in November 2020 and not delivered."
@@ -254,7 +264,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as a delayed consignment."
@@ -277,7 +288,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as a document sent from Hyderabad to New Delhi."
@@ -300,7 +312,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as a GMS Courier consignment number."
@@ -323,7 +336,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on the GMS Worldwide Express page of ConsumerComplaints.in gives it as a consignment tracking number."

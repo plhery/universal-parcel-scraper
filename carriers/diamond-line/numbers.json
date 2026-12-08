@@ -18,7 +18,8 @@
         "candidates": [
           "tnt",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "TrackShip's Diamond Line Delivery page gives it as a tracking number example. Diamond Line's tracking API answers it as an LTL shipment picked up in Spokane and delivered in Clinton, Washington."

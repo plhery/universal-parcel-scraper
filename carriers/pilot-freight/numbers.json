@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Pilot's own quick-track page resolved the pro number to a shipment record and redirected to its detail page."
@@ -42,7 +43,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Pilot's own quick-track page resolved the pro number to a shipment record and redirected to its detail page."
@@ -67,6 +69,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -92,7 +95,8 @@
         "candidates": [
           "tnt",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Pilot's own quick-track page; the capture redirects to an empty shipment detail, and Pilot's tracking service answers that it has no tracking information for it."

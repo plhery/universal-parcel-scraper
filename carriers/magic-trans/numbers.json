@@ -21,7 +21,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -46,7 +47,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -71,7 +73,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -98,6 +101,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -124,7 +128,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -149,7 +154,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -174,7 +180,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -199,7 +206,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -220,7 +228,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Magic Trans' tracker page prints it as the example act number; not a known shipment."

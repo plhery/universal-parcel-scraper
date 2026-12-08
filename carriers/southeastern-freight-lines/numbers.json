@@ -20,7 +20,8 @@
         "candidates": [
           "tnt",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Southeastern Freight Lines' own tracker shows the shipment."
@@ -67,6 +68,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -92,7 +94,8 @@
         "candidates": [
           "cargus",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Ship24's Southeastern Freight Lines page gives it as an example tracking number."
@@ -115,7 +118,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Ship24's Southeastern Freight Lines page gives it as an example tracking number, and Southeastern Freight Lines' own tracer shows the shipment."

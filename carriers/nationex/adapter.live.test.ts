@@ -12,8 +12,8 @@ describe('Nationex live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'nationex', source: 'nationex', attempts: [{ source: 'nationex', kind: 'ok' }] });
     expect(answer.result.current_stage).toBeDefined();
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Wall clocks only: Nationex gives its scans no offset.
-    expect(answer.result.events.every(event => event.local_time && event.time === undefined && event.description)).toBe(true);
+    // Wall clocks only: Nationex gives its rows no offset, so any instant is deduced and names how its zone was chosen.
+    expect(answer.result.events.every(event => event.local_time && event.description && (event.time === undefined || event.time_zone_basis))).toBe(true);
     await expect(direct().recognize!(number)).resolves.toMatchObject({ known: true });
   });
 

@@ -195,6 +195,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -225,7 +226,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "A waybill the same kuaidi.com page lists. The tracker answers it with a parcel from Dongguan to Taiwan, signed for with a photo."

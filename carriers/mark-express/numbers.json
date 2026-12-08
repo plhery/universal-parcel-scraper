@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A customer's Trustpilot review gives it as the LR (air waybill) number of a Pune to Mumbai consignment; Mark Express's tracker shows it booked, scanned through Pune and Mumbai and delivered."
@@ -42,7 +43,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Mark Express's own former tracking page; the capture holds only the page shell, whose frame with the result was not archived, and the tracker no longer finds it."

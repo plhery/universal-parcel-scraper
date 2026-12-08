@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A ConsumerComplaints complaint on the Flyking Courier Services page gives it as the C/N number of a packet sent from Bhubaneswar to Deoghar and not delivered."
@@ -44,6 +45,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -68,7 +70,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A ConsumerComplaints complaint on the Flyking Courier Services page gives it as the consignment note number of a letter."
@@ -91,7 +94,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A ConsumerComplaints complaint on the Flyking Courier Services page gives it as the consignment number of an undelivered courier to Bangalore."

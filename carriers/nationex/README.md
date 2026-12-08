@@ -7,24 +7,31 @@ Nationex, so its name points here.
 ## How it works
 
 The tracker at `nationex.com/reperage/{number}` is a single-page app that asks
-`nationex.com/api/nationex/get-shipment/{number}` for the shipment. The page posts that request
-with its session's CSRF token; the service gives the same reply to a plain GET without a cookie or
-token, so the adapter sends one GET and does not follow redirects. No account, key, CAPTCHA or
-browser is needed. A request that fails to reach Nationex is sent once more within the budget.
+`nationex.com/api/tracking/{number}?language=en` for the shipment with a plain GET. The adapter
+sends the same GET, without a cookie, and does not follow redirects. Only an owner's link adds a
+key; no account, CAPTCHA or browser is needed. A request that fails to reach Nationex is sent once
+more within the budget.
 
-A known number gets the whole shipment as JSON: its state and state history, and each parcel with
-its scans, state and expected day. An unknown number gets HTTP 200 with
-`{"code":404,"message":"Sorry, no results."}`, which is the only missing shipment. Any other
-error object, such as the site's own failure to reach Nationex's backend, stays inconclusive, as
-do redirects and HTTP 404. A Cloudflare challenge, rate limits and other HTTP errors keep their
-own failure kinds. Recognition uses the same lookup.
+A known number gets the shipment as JSON: its state and state history, the destination town and
+each parcel with its state, state history and expected day. A lookup without the owner's key gets
+no scans, so the adapter reads the rows the tracker shows instead: the state history of the parcel
+in view, else the shipment's, with their clocks and English wording, and the pickup-point events
+for a parcel left at, collected from or returned by a pickup point. Scans are still read when a
+reply has them.
+
+An unknown number gets HTTP 404 with the message `Nationex API request failed.`, which the tracker
+also reads as not found. Any other HTTP 404, such as a missing route, and HTTP 410 stay
+inconclusive, as do redirects and other error objects. The old service's HTTP 200 notice
+`{"code":404,"message":"Sorry, no results."}` still reads as not found. A Cloudflare challenge,
+rate limits and other HTTP errors keep their own failure kinds. Recognition uses the same lookup.
 
 ## Numbers
 
 A shipment number is nine digits; a parcel number is the shipment number followed by the parcel's
-two-digit position. They carry no check digit. Nine digits are shared with several carriers, so
-detection offers no Nationex rule and recognition is not asked for them; Nationex tracking runs
-when the caller names the carrier. Anything other than nine or eleven digits is invalid without a
+two-digit position. They carry no check digit. Nine and eleven digits are shared with several
+carriers, so the rule `nationex-1` is a low-confidence suggestion with `servedCountryLookupsOnly`:
+recognition asks Nationex only for lookups from Canada, where it delivers, and elsewhere only when
+the caller or a provider names it. Anything other than nine or eleven digits is invalid without a
 request.
 
 The service also matches delivery-notice numbers and sender references, and then answers with the
@@ -37,6 +44,11 @@ parcel in it and a parcel number only that parcel.
 - Scans carry a numeric code, the depot's town and English and French wording. Codes are mapped in
   [status.ts](status.ts); other codes go to the shared wording rules. A message to the recipient
   and a photo move nothing.
+- State rows keep their state as the code and are staged by the state map. The pickup-point
+  events use codes of the scans' series, which the tracker words as a drop at, a collection from
+  or a return by the pickup point; it lists no other code. A delivery state at a drop's clock is
+  the drop, so the drop replaces it, and the parcel waits at the pickup point until a collection
+  follows.
 - The current stage is the state Nationex keeps for the shipment, or for the parcel asked for,
   which its tracker shows as the current step. A shipment of several parcels repeats their shared
   scans once per parcel; identical rows are kept once, and a partial delivery stays in transit
@@ -51,15 +63,16 @@ parcel in it and a parcel number only that parcel.
   `EstimatedDeliveryDateTimeStart`, `EstimatedDeliveryDateTimeEnd`,
   `EstimatedDeliveryDateTimeExact` or `EstimatedDeliveryTime`, which the adapter does not read
   yet, is named in `unread_estimates`.
-- The recipient's postcode and town are their address, and the delivery scan's contact is the
-  signatory. The reply also carries the recipient's map position, the handheld's position on each
-  scan, photo and signature ids, sender references, weights, notes and the tracker's help texts.
-  None of them is read.
+- The recipient's postcode and town are their address, as far as the reply gives them; a public
+  reply gives the town alone. The delivery scan's contact is the signatory. Replies with scans also
+  carry the recipient's map position, the handheld's position on each scan, photo and signature
+  ids, sender references, weights, notes and help texts. None of them is read.
 
 ## Limitations
 
-Delivery-notice numbers and sender references are not tracked. Nationex purges older shipments,
-which then read as not found.
+Delivery-notice numbers and sender references are not tracked. Public replies list state changes,
+not depot scans, so events carry no place unless a state row names one. Nationex purges older
+shipments, which then read as not found.
 
 ## Links
 
@@ -68,6 +81,7 @@ English.
 
 ## Live test
 
-Set `NATIONEX_TRACKING_NUMBER` outside the repository and run
+Set `NATIONEX_TRACKING_NUMBER` outside the repository, or use a public sample from
+[numbers.json](numbers.json), and run
 `npm run test:carriers:live -- carriers/nationex/adapter.live.test.ts`.
 Optionally set `NATIONEX_UNKNOWN_NUMBER` to check a number Nationex does not know.

@@ -17,7 +17,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The first waybill number in the order-tracking example of Domex's own API documentation."

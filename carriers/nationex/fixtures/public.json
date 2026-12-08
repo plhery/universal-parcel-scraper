@@ -1,0 +1,124 @@
+{
+  "ShipmentId": 518908681,
+  "ShipmentStatus": "Delivered",
+  "ShipmentStatusFr": "Livré",
+  "ShipmentStatusEn": "Delivered",
+  "ShipmentType": "PickupDelivery",
+  "TotalParcels": 1,
+  "IsDelivered": true,
+  "IsGreen": false,
+  "HasCode390": false,
+  "access": "public",
+  "Destination": {
+    "City": "BELLEVILLE",
+    "ProvinceState": null,
+    "Geocoding": null
+  },
+  "Note": null,
+  "Accessory": null,
+  "StatusHistories": [
+    {
+      "StatusDate": "2026-10-07T17:16:11",
+      "ShipmentStatus": "Creation",
+      "ShipmentStatusFr": "Créé",
+      "ShipmentStatusEn": "Created"
+    },
+    {
+      "StatusDate": "2026-10-08T09:08:52",
+      "ShipmentStatus": "OutForPickup",
+      "ShipmentStatusFr": "Cueillette prévue",
+      "ShipmentStatusEn": "Pickup scheduled"
+    },
+    {
+      "StatusDate": "2026-10-08T13:20:29",
+      "ShipmentStatus": "Pickup",
+      "ShipmentStatusFr": "Pris en charge",
+      "ShipmentStatusEn": "Picked up"
+    },
+    {
+      "StatusDate": "2026-10-09T02:24:04",
+      "ShipmentStatus": "Transit",
+      "ShipmentStatusFr": "En transit",
+      "ShipmentStatusEn": "In transit"
+    },
+    {
+      "StatusDate": "2026-10-13T07:45:38",
+      "ShipmentStatus": "OutForDelivery",
+      "ShipmentStatusFr": "En livraison",
+      "ShipmentStatusEn": "Out for delivery"
+    },
+    {
+      "StatusDate": "2026-10-13T10:28:25",
+      "ShipmentStatus": "Delivered",
+      "ShipmentStatusFr": "Livré",
+      "ShipmentStatusEn": "Delivered"
+    }
+  ],
+  "Parcels": [
+    {
+      "ParcelId": 51890868101,
+      "ParcelNumber": 1,
+      "Status": "Delivered",
+      "StatusDescriptionFr": "Livré",
+      "StatusDescriptionEn": "Delivered",
+      "EstimatedDeliveryDate": "2026-10-13",
+      "EstimatedDeliveryTime": "10:28",
+      "EstimatedDeliveryDateRangeFr": "2026-10-13",
+      "EstimatedDeliveryDateRangeEn": "2026-10-13",
+      "EstimatedDeliveryDateRangeStart": "2026-10-13T00:00:00",
+      "EstimatedDeliveryDateRangeEnd": "2026-10-13T00:00:00",
+      "EstimatedDeliveryDateTimeStart": null,
+      "EstimatedDeliveryDateTimeEnd": null,
+      "EstimatedDeliveryTimeFr": "2026-10-13 10:28",
+      "EstimatedDeliveryTimeEn": "2026-10-13 10:28AM",
+      "EstimatedPercentageBeforeDelivery": null,
+      "EstimatedDeliveryWithinFewHours": false,
+      "History": [],
+      "ParcelStatusHistories": [
+        {
+          "StatusDate": "2026-10-07T17:16:11",
+          "ShipmentStatus": "Creation",
+          "ParcelStatus": "Creation",
+          "ShipmentStatusFr": "Créé",
+          "ShipmentStatusEn": "Created"
+        },
+        {
+          "StatusDate": "2026-10-08T09:08:52",
+          "ShipmentStatus": "OutForPickup",
+          "ParcelStatus": "OutForPickup",
+          "ShipmentStatusFr": "Cueillette prévue",
+          "ShipmentStatusEn": "Pickup scheduled"
+        },
+        {
+          "StatusDate": "2026-10-08T13:20:29",
+          "ShipmentStatus": "Pickup",
+          "ParcelStatus": "Pickup",
+          "ShipmentStatusFr": "Pris en charge",
+          "ShipmentStatusEn": "Picked up"
+        },
+        {
+          "StatusDate": "2026-10-09T02:24:04",
+          "ShipmentStatus": "Transit",
+          "ParcelStatus": "Transit",
+          "ShipmentStatusFr": "En transit",
+          "ShipmentStatusEn": "In transit"
+        },
+        {
+          "StatusDate": "2026-10-13T07:45:38",
+          "ShipmentStatus": "OutForDelivery",
+          "ParcelStatus": "OutForDelivery",
+          "ShipmentStatusFr": "En livraison",
+          "ShipmentStatusEn": "Out for delivery"
+        },
+        {
+          "StatusDate": "2026-10-13T10:28:25",
+          "ShipmentStatus": "Delivered",
+          "ParcelStatus": "Delivered",
+          "ShipmentStatusFr": "Livré",
+          "ShipmentStatusEn": "Delivered"
+        }
+      ]
+    }
+  ],
+  "LastStop": null
+}

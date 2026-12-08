@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's CityMail Pakistan page published it as the courier's sample number to try. CityMail's tracker answers it with a consignment booked in Dubai for Dubai and then cancelled."

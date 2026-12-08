@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The PRO in the sample reply of Roadrunner's own tracking API guide, with a 2017 history from Charlotte to Los Angeles."
@@ -42,7 +43,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."
@@ -65,7 +67,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."
@@ -88,7 +91,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."
@@ -112,6 +116,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "nationex",
           "shipentegra"
         ]
       },
@@ -135,7 +140,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived link to Roadrunner's PRO results page, captured as a redirect to the current host; the capture was not opened."

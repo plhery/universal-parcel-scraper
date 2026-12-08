@@ -5,7 +5,10 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  * The codes (`ExceptionId`) on a parcel's scans. A driver on the way to the
  * sender has not collected the parcel yet; a handover to a partner keeps it
  * moving towards the recipient. Every delivery wording of code 119 names
- * where the parcel was left.
+ * where the parcel was left. The tracker's pickup-point events carry codes of
+ * the same series: 390 for a parcel left at a pickup point, which waits there
+ * for the recipient, 319 for its collection and 353 for its return to the
+ * sender.
  */
 const SCANS: Readonly<Record<string, Stage>> = {
   538: 'registered',
@@ -18,6 +21,16 @@ const SCANS: Readonly<Record<string, Stage>> = {
   90: 'in_transit',
   900: 'out_for_delivery',
   119: 'delivered',
+  390: 'ready_for_pickup',
+  319: 'delivered',
+  353: 'returned',
+};
+
+/** The tracker's English wording of its pickup-point events, the only codes it lists from them. */
+const PICKUP_POINT: Readonly<Record<string, string>> = {
+  390: 'Deposited at pickup point',
+  319: 'Collected from pickup point',
+  353: 'Return to sender',
 };
 
 /** Scans that move nothing: the parcel keeps the stage of the scan before them. */
@@ -61,6 +74,11 @@ export function nationexScanStage(code: string): Stage | undefined {
   return Object.hasOwn(SCANS, code) ? SCANS[code] : undefined;
 }
 
+/** The tracker's wording for a pickup-point event's code, if it lists that code. */
+export function nationexPickupPointLabel(code: string): string | undefined {
+  return Object.hasOwn(PICKUP_POINT, code) ? PICKUP_POINT[code] : undefined;
+}
+
 /** Whether a scan's code moves nothing. */
 export function nationexQuiet(code: string): boolean {
   return Object.hasOwn(QUIET, code);
@@ -69,7 +87,7 @@ export function nationexQuiet(code: string): boolean {
 // The tracker's English names of the states. Partial states have none; their
 // own name is spelt out instead.
 const LABELS: Readonly<Record<string, string>> = {
-  Creation: 'Creation', OutForPickup: 'Out for pickup', Pickup: 'Picked up', Transit: 'In transit',
+  Creation: 'Created', OutForPickup: 'Pickup scheduled', Pickup: 'Picked up', Transit: 'In transit',
   OutForDelivery: 'Out for delivery', Delivered: 'Delivered', ReturnToSender: 'Return To Sender',
   ReturnCompleted: 'Return Completed', Attention: 'Attention', RefusedDelivery: 'Refused delivery',
   PickupAttemptFailed: 'Pickup attempt failed', OnHold: 'On hold', Cancelled: 'Cancelled', 500: 'Cancelled', 501: 'Cancelled',
@@ -99,8 +117,23 @@ export function nationexStage(code: string, wording: string): ClassifiedWording 
   return worded.source === 'none' ? null : worded;
 }
 
-/** What the map says about one scan, by its code alone. */
+/**
+ * A state row's stage from its state, else from the shared wording rules; a
+ * state neither knows stays without a stage.
+ */
+export function nationexStateRowStage(state: string, wording: string): ClassifiedWording | null {
+  const mapped = nationexStateStage(state);
+  if (mapped) return { stage: mapped, source: 'carrier_map' };
+  const worded = classifyWording(wording, 'in_transit');
+  return worded.source === 'none' ? null : worded;
+}
+
+/**
+ * What the map says about one scan or state row, by its code alone. State
+ * names are words; the numeric states 500 and 501 are left to the parser, as
+ * scan codes take numbers.
+ */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? nationexScanStage(code) : undefined),
+  stage: (code) => (code ? nationexScanStage(code) ?? (/^\D/.test(code) ? nationexStateStage(code) : undefined) : undefined),
   gaps: Object.entries(QUIET).map(([code, note]) => ({ code, note })),
 };

@@ -12,7 +12,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Invented placeholder for a nine-digit bill of the current FasTrak tracker; the public samples' tracker names their signers. Its serial sits far beyond the range in use."

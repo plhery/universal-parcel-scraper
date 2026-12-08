@@ -24,7 +24,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "British Airways' prefix 125. IAG Cargo's tracker answers \"There was no AWB found with the following number\" for it."
@@ -49,7 +50,8 @@
           "dhl-ecommerce-pl",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "The South African Revenue Service's weekly list of unentered goods names this British Airways air waybill for aircraft turbine parts held at OR Tambo. IAG Cargo's tracker answers \"There was no AWB found with the following number\" for it."
@@ -73,7 +75,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "The South African Revenue Service's weekly list of unentered goods names this British Airways air waybill for aircraft turbine parts held at OR Tambo. IAG Cargo's tracker answers \"There was no AWB found with the following number\" for it."
@@ -97,7 +100,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "The South African Revenue Service's weekly list of unentered goods names this British Airways air waybill for spare parts held at OR Tambo. IAG Cargo's tracker answers \"There was no AWB found with the following number\" for it."

@@ -384,6 +384,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -419,6 +420,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -454,6 +456,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -489,6 +492,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -523,7 +527,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "A Tokyo District Court judgment cites this registered letter and Japan Post's delivery certificate for it."
@@ -558,7 +563,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "A Tokyo District Court decision quotes the acceptance number of a registered letter one party sent the other."
@@ -592,7 +598,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "An archived university page shows the sender's registered mail receipt and Japan Post's tracking result for this number."
@@ -621,6 +628,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -654,6 +662,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -687,6 +696,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -720,6 +730,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -753,6 +764,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -786,6 +798,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl",
           "speedy"
         ]
@@ -810,6 +823,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ],
         "not": [

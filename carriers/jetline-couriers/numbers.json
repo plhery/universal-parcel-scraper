@@ -17,7 +17,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Jetline's home page shows it as the example in its AWB tracking field."
@@ -40,7 +41,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A Voxya complaint against Jetline Couriers Private Limited gives it as the AWB number of medicines booked from Ara, Bihar to Punjab."

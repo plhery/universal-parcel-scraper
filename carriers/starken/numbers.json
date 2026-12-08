@@ -17,7 +17,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on Reclamos.cl's Starken page gives it as the order of freight number. Starken's tracker returns its history."
@@ -38,7 +39,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on Reclamos.cl's Starken page gives it as an order of freight number. Starken's tracker returns its history."
@@ -59,7 +61,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A complaint on Reclamos.cl's Starken page gives it as an order of freight number. Starken's tracker returns its history, closed with a claim."
@@ -80,7 +83,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The title of a complaint on Reclamos.cl's Starken page names it as an order of freight number. Starken's tracker returns its history, closed as lost."
@@ -103,7 +107,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."
@@ -126,7 +131,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."
@@ -151,6 +157,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -175,7 +182,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."
@@ -198,7 +206,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."
@@ -221,7 +230,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."
@@ -244,7 +254,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."
@@ -267,7 +278,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the opened capture shows the search page without the shipment's history. Starken's tracker returns its history."
@@ -292,6 +304,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -316,7 +329,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."
@@ -339,7 +353,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."
@@ -362,7 +377,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the opened capture shows the search page without the shipment's history. Starken's tracker returns its history."

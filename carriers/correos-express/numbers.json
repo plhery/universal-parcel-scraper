@@ -105,7 +105,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "Explicitly labelled pickup request number, not tracking number. The related return shipment is linked separately.",

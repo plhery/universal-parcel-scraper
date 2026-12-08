@@ -58,7 +58,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "TrackingMore lists it as an example on its Saia LTL Freight page; it is not described as a live shipment."
@@ -86,7 +87,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's Saia page says it entered this PRO on Saia's tracker and the shipment details showed up."
@@ -114,7 +116,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "ParcelPanel's Saia page gives it as an example PRO number; it is not described as a live shipment."
@@ -145,6 +148,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -176,7 +180,8 @@
           "dhl-ecommerce-pl",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "Looked up on Saia's own tracker, as an archived address shows; the capture was not opened."
@@ -206,7 +211,8 @@
           "coordinadora",
           "gls-at",
           "gls-pl",
-          "mainfreight"
+          "mainfreight",
+          "nationex"
         ]
       },
       "note": "Looked up on Saia's own tracker, as an archived address shows; the capture was not opened."
@@ -236,6 +242,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -266,6 +273,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },
@@ -297,6 +305,7 @@
           "gls-at",
           "gls-pl",
           "mainfreight",
+          "nationex",
           "ppl"
         ]
       },

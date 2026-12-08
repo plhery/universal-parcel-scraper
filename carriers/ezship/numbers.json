@@ -16,7 +16,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The store-to-store number on the general receipt in ezShip's own sample receipt image; its tracker needs an image CAPTCHA, so it has not been looked up."

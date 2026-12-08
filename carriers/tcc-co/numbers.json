@@ -20,7 +20,8 @@
         "candidates": [
           "cargus",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The transport regulator's resolution against TCC quotes a customer's complaint giving this remesa number. TCC later gave the same parcel another number, also recorded here."
@@ -43,7 +44,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The transport regulator's resolution against TCC quotes a customer's complaint: TCC gave this number to a parcel whose first remesa it had lost."
@@ -66,7 +68,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The transport regulator's resolution against TCC quotes a customer's complaint giving this remesa number."
@@ -90,7 +93,8 @@
         "candidates": [
           "tnt",
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The transport regulator's resolution against TCC quotes a customer's complaint giving this remesa number."
@@ -113,7 +117,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The transport regulator's resolution against TCC quotes a customer's complaint giving this remesa number."
@@ -136,7 +141,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The transport regulator's resolution against TCC quotes a customer's complaint giving this remesa number."
@@ -159,7 +165,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "The transport regulator's reply to a complaint quotes a customer who sent equipment through TCC under this guía number."
@@ -184,6 +191,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]

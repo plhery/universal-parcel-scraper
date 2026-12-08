@@ -22,6 +22,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -47,7 +48,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A customer in Rio de Janeiro quotes it as the tracking code, written as HAWB and the number. The tracker lists two delivery scans for it; the parser fixture is its reply."
@@ -71,7 +73,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A customer in Guarulhos calls it the order number. The tracker answers it as a HAWB delivered after a booked delivery day."
@@ -95,7 +98,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A customer in Maceió says the parcel was collected under this HAWB. The tracker holds it from the pickup request to its delivery."
@@ -119,7 +123,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A customer in Joinville complains that the parcel under this number went to the wrong house number. The tracker holds it from the pickup request to its delivery."
@@ -143,7 +148,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A customer in Campinas disputes the failed deliveries recorded under this number. The tracker shows two absent recipients before the delivery; the parser fixture is its reply."

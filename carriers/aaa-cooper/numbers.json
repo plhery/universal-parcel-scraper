@@ -21,6 +21,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -93,7 +94,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived lookup on AAA Cooper's own PRO tracking page shows the shipment and its history under the first eight digits; the ninth is their Luhn check digit."
@@ -188,7 +190,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "An archived request to the PRO check behind AAA Cooper's tracking box; the capture was not opened. AAA Cooper's PRO tracking page shows the shipment under the first eight digits; the ninth is their Luhn check digit."

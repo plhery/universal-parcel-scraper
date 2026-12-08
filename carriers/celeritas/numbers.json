@@ -21,6 +21,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "nationex",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -45,7 +46,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A Trustpilot review on Celeritas' page gives it as the reference of an FNAC order. Celeritas' tracker answers it as a returned parcel whose last mile was Correos."
@@ -68,7 +70,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A Trustpilot review on Celeritas' page gives it for a failed Celeritas delivery. Celeritas' tracker no longer knows it, which can reflect an expired record."
@@ -92,7 +95,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A Trustpilot review on Celeritas' page gives it as an Amazon return pickup the reviewer followed on Celeritas' online tracking."
@@ -116,7 +120,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A Trustpilot review on Celeritas' page gives it for a Celeritas pickup marked as missed. Celeritas' tracker no longer knows it, which can reflect an expired record."

@@ -505,7 +505,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A nine-digit collection code sent as the cte field to Jadlog's tracking form, as an archived address shows. Jadlog's tracker knows it, delivered in August 2025."

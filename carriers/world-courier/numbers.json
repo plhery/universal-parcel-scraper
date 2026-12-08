@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "nationex"
         ]
       },
       "note": "A public notebook's scraper output lists this World Courier air waybill with its pick-up and delivery dates. World Courier's FastTrack page answers it, asked with that pick-up date, as delivered the next day."
