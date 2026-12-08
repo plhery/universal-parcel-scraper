@@ -11,7 +11,9 @@ parcel fields means not-found. API errors, refusals, rate limits and malformed r
 retain their failure kinds. Enabled universal providers remain available.
 
 The detailed timeline is returned newest first. Each scan's stated UTC offset is preserved;
-an unlabelled clock stays local. The separate process diagram is a summary, not extra scans.
+an unlabelled clock stays local. The record's state is its newest scan's, which the timeline
+can leave uncoded, as it does a customs clearance; only a different code on that scan
+contradicts it. The separate process diagram is a summary, not extra scans.
 Sending a parcel to a local carrier or processing it at a destination facility is transit.
 Only explicit out-for-delivery wording refines the broad last-mile code.
 

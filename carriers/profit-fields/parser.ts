@@ -95,7 +95,8 @@ export function parseProfitFields(payload: unknown, raw: string): CarrierResult 
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   const newest = events[0]!;
-  if (summary !== (newest.provider_code ?? null)) throw new SchemaError(PROVIDER, 'Profit Fields returned a contradictory current state');
+  // The record's state is its newest scan's, which the timeline can leave uncoded; only two different codes contradict.
+  if (newest.provider_code !== undefined && summary !== newest.provider_code) throw new SchemaError(PROVIDER, 'Profit Fields returned a contradictory current state');
   const stage = profitFieldsStage(summary, statusWording(newest.description!));
   if (record.status === 'delivered' && stage && stage !== 'delivered') throw new SchemaError(PROVIDER, 'Profit Fields returned contradictory delivery states');
   let partner: string | undefined;

@@ -58,6 +58,17 @@ describe('Profit Fields guest history', () => {
     expect(() => parseProfitFields(empty, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('reads the record\'s state when the newest scan carries no code, and still rejects two different codes', () => {
+    const data = fixture(), row = data.data.items[0];
+    row.status = 'transit'; row.nodeStatus = 'CLEARED';
+    row.timeline[0] = { ...row.timeline[0], eventCn: 'Custom clearance completed', eventEn: 'Custom clearance completed', nodeStatus: null };
+    const result = parseProfitFields(data, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'in_transit', provider_code: 'CLEARED', last_status_text: 'Custom clearance completed' });
+    expect(result.events![0]).not.toHaveProperty('provider_code');
+    row.timeline[0].nodeStatus = 'ARRIVED_PORT';
+    expect(() => parseProfitFields(data, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('keeps unspecified clocks local, unfamiliar states unresolved and the whole wording and place', () => {
     const data = fixture(), row = data.data.items[0];
     row.nodeStatus = row.timeline[0].nodeStatus = 'NEW_PHASE';
