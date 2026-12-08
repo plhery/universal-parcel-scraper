@@ -43,6 +43,27 @@
         "confidence": "none"
       },
       "note": "The archived official invoice-tracking link carries the exact identifier. The archived and live HTML return the tracking form and its generic example events without a result tied to this invoice."
+    },
+    {
+      "number": "210-C0-2287520280105-0001",
+      "role": "quarantined",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/Spring-wanted/wanted/blob/b6b4d8dff1427fefc644c8e94c2f5ba773dec6d8/dday/src/main/resources/templates/member/mypageOrderDetail.html",
+        "date": "2022-12-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "reportedRole": "invoice_no in a Kurly Next Mile tracking link",
+        "assessment": "quarantine"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A student project's copy of a Market Kurly order page links this waybill to Kurly Next Mile's tracker, hyphens included. The tracker keeps three months of history and no longer holds it."
     }
   ]
 }

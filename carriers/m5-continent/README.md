@@ -13,7 +13,9 @@ no rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+No public number is known to check its tracker's replies against. Its tracking API,
+`POST apiv2.m5clogs.com/api/Track/GetTrackings` with the `Awbno`, also asks for an account's code, user
+name, password and access key, so it serves customers, not guest tracking.
 
 ## Links
 
