@@ -11,7 +11,7 @@ import { API_LABELS } from '../dpd/status.js';
 import {
   children, DpdAppService, DpdOtherCountryError, invalid, one, optional, PostcodeRejected, scalar, SessionExpired, type DpdDePartner,
 } from './service.js';
-import { DPD_DE_APP_DEPOT_SCAN, dpdDeAppScanStage, dpdDeScanKey } from './status.js';
+import { DPD_DE_APP_DEPOT_SCAN, DPD_DE_DAY_ANNOUNCEMENT, dpdDeAppScanStage, dpdDeScanKey } from './status.js';
 
 /** The app's progress rail: one coarse state for the whole parcel. */
 export const DPD_DE_APP_RAIL: Readonly<Record<string, ClassifiedStatus>> = {
@@ -43,11 +43,9 @@ function estimateDay(raw: string): string | null {
   return day && !placeholderDay(day) ? day : null;
 }
 
-// A delivery day the scan list announces: DPD's estimate, or the day it moved the delivery to. Neither is a scan.
-const ANNOUNCEMENT = /^Your parcel (?:is estimated to be delivered|delivery date has changed, it will be delivered)\b/i;
 
 function announcedDay(wording: string): string | null {
-  const date = ANNOUNCEMENT.test(wording) ? /\bdelivered on:\s*(?:[A-Za-z]+,\s*)?(\d{2}\.\d{2}\.\d{4})$/i.exec(paddedDate(wording))?.[1] : undefined;
+  const date = DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? /\bdelivered on:\s*(?:[A-Za-z]+,\s*)?(\d{2}\.\d{2}\.\d{4})$/i.exec(paddedDate(wording))?.[1] : undefined;
   return date ? estimateDay(date) : null;
 }
 
@@ -164,7 +162,7 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
     const wording = scalar(row, 'StatusText', 500);
     if (!wording) invalid();
     // These rows may carry no scan clock. The date is in the announcement itself.
-    if (ANNOUNCEMENT.test(wording)) {
+    if (DPD_DE_DAY_ANNOUNCEMENT.test(wording)) {
       announced = announcedDay(wording);
       continue;
     }

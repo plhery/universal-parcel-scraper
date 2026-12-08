@@ -46,8 +46,8 @@ const LABELS: Readonly<Record<string, string>> = {
 
 /** Rows that move nothing: the parcel keeps the stage of the row before them. */
 const QUIET: Readonly<Record<string, string>> = {
-  HCC: 'Rad Cancelación: the pickup request is cancelled, which moves nothing; the parcel can still be handed in.',
-  EXL: 'Envío Demorado: a delay notice while the parcel is in transit, which moves nothing.',
+  HCC: 'Rad Cancelación: the pickup request is cancelled, which moves nothing; the parcel keeps the stage of the scan before it and can still be handed in.',
+  EXL: 'Envío Demorado: a delay notice while the parcel is in transit, which moves nothing: the parcel keeps the stage of the scan before it.',
 };
 
 /** Rows the tracker leaves out of the history, which the adapter drops as well. */

@@ -20,7 +20,7 @@ export function lmParcelStage(code: string | null, wording: string): Stage | und
 export const statusMap: CarrierStatusMap = {
   stage: lmParcelStage,
   gaps: [
-    { code: '430', note: 'Assigning a last-mile reference is administrative and keeps the preceding physical stage.' },
-    { code: '423', note: 'The last-mile label made at the sort facility is administrative and keeps the preceding physical stage.' },
+    { code: '430', note: 'Assigning a last-mile reference is administrative: the parcel keeps the stage of the scan before it.' },
+    { code: '423', note: 'The last-mile label made at the sort facility is administrative: the parcel keeps the stage of the scan before it.' },
   ],
 };

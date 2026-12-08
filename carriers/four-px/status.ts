@@ -84,7 +84,7 @@ const WORDING: ReadonlyMap<string, Stage> = new Map([['waybill generated', 'regi
   ['shipping order created.', 'registered'], ['shipment information received', 'registered']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
-  ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move."],
+  ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move and keeps the stage of the scan before it."],
 ]);
 // A partner's rows that move nothing, by code (none without one) and `normalizeStatusWording` wording.
 const NOTICES: readonly IntentionalStatusGap[] = [

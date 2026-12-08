@@ -29,7 +29,7 @@ const GAPS = ENTRIES.filter((entry) => entry.unmapped)
 // "NDR re-delivery audit confirmed,appointment date [2026-12-02]". Like iMile's "Shipment is scheduled to" line, it
 // moves nothing.
 const REDELIVERY_BOOKED = /^ndr re-delivery audit confirmed\s*,\s*appointment date \[\d{4}-\d{2}-\d{2}\]$/;
-const REDELIVERY_NOTE = "iMile's booking of a new delivery day after a missed delivery: it moves nothing, so the stage before it stands.";
+const REDELIVERY_NOTE = "iMile's booking of a new delivery day after a missed delivery: it moves nothing, so the parcel keeps the stage of the scan before it.";
 const GAP_NOTES: ReadonlyMap<string, string> = new Map(GAPS.map((gap) => [gap.wording, gap.note]));
 const isGap = (normalized: string): boolean => GAP_NOTES.has(normalized) || REDELIVERY_BOOKED.test(normalized);
 

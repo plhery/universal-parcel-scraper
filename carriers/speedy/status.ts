@@ -85,9 +85,9 @@ export const CONTENTS_CHECK_CODES: ReadonlySet<string> = new Set(['144', '195'])
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? (OPERATIONS.get(code) ?? PHASES.get(code))?.stage : undefined),
   gaps: [
-    { code: '69', note: 'A delivery moved to a later day. The code does not say whether a courier tried or the recipient asked for it.' },
-    { code: '144', note: 'The recipient checks the contents before accepting the parcel, at the door or at an office; it moves nothing.' },
-    { code: '195', note: 'The recipient declines to check the contents before accepting the parcel; it moves nothing.' },
-    { code: '175', note: 'A delivery forecast sent to the recipient, not a scan.' },
+    { code: '69', note: 'A delivery moved to a later day. The code does not say whether a courier tried or the recipient asked for it, so the parcel keeps the stage of the scan before it.' },
+    { code: '144', note: 'The recipient checks the contents before accepting the parcel, at the door or at an office; it moves nothing, so the parcel keeps the stage of the scan before it.' },
+    { code: '195', note: 'The recipient declines to check the contents before accepting the parcel; it moves nothing, so the parcel keeps the stage of the scan before it.' },
+    { code: '175', note: 'A delivery forecast sent to the recipient, not a scan: the parcel keeps the stage of the scan before it.' },
   ],
 };

@@ -149,6 +149,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? hermesGermanyMilestone(code)?.stage : undefined),
   gaps: [...IGNORED_BOOKING_STATUS].map((code) => ({
     code,
-    note: "The recipient's delivery preference, not a movement: the adapter drops the row so it cannot move the parcel backwards.",
+    note: "The recipient's delivery preference, not a movement: the parcel keeps the stage of the scan before it, and the adapter drops the row so it cannot move the parcel backwards.",
   })),
 };
