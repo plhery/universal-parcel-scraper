@@ -5277,6 +5277,12 @@
     "reason": "Vitran PRO bill numbers are bare eight-digit runs that other carriers' numbers and rules share."
   },
   {
+    "carrier": "vnlin",
+    "pattern": "^CNB\\d{8}$",
+    "kind": "open",
+    "reason": "One public Vnlin waybill is CNB and eight digits; one sample is too little to claim the shape."
+  },
+  {
     "carrier": "volaris-cargo",
     "kind": "open",
     "reason": "The published Volaris air waybill starts with 036, which overlaps generic numeric recognition shapes. Select Volaris Cargo explicitly."

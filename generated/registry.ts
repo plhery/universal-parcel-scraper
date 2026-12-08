@@ -2812,6 +2812,7 @@ import { adapter as vipex } from '../carriers/vipex/adapter.js';
 import { adapter as vitalDeliverySolutions } from '../carriers/vital-delivery-solutions/adapter.js';
 import { adapter as vitranExpress } from '../carriers/vitran-express/adapter.js';
 import { adapter as vmrTransportes } from '../carriers/vmr-transportes/adapter.js';
+import { adapter as vnlin } from '../carriers/vnlin/adapter.js';
 import { adapter as vnpost } from '../carriers/vnpost/adapter.js';
 import { adapter as voam } from '../carriers/voam/adapter.js';
 import { adapter as volarisCargo } from '../carriers/volaris-cargo/adapter.js';
@@ -6015,6 +6016,7 @@ export const REGISTRY: RegistryDefinition = {
     "vital-delivery-solutions": vitalDeliverySolutions,
     "vitran-express": vitranExpress,
     "vmr-transportes": vmrTransportes,
+    "vnlin": vnlin,
     "vnpost": vnpost,
     "voam": voam,
     "volaris-cargo": volarisCargo,
@@ -9885,7 +9887,7 @@ export const REGISTRY: RegistryDefinition = {
     "vital-delivery-solutions": "vital-delivery-solutions",
     "vitran-express": "vitran-express",
     "vmr-transportes": "vmr-transportes",
-    "vnlin": "universal",
+    "vnlin": "vnlin",
     "vnpost": "vnpost",
     "voam": "voam",
     "volaris-cargo": "volaris-cargo",

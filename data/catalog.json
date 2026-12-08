@@ -116706,7 +116706,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "vnlin",
+      "localClocks": true
     },
     "canaryUrl": "https://www.vnlin.com/",
     "trackingSearchUrl": "https://www.vnlin.com/trackIndex.html",

@@ -1017,6 +1017,7 @@ import { statusMap as viaCargo } from '../../carriers/via-cargo/status.js';
 import { statusMap as viadireta } from '../../carriers/viadireta/status.js';
 import { statusMap as viapost } from '../../carriers/viapost/status.js';
 import { statusMap as viettelPost } from '../../carriers/viettel-post/status.js';
+import { statusMap as vnlin } from '../../carriers/vnlin/status.js';
 import { statusMap as vnpost } from '../../carriers/vnpost/status.js';
 import { statusMap as vimenpaq } from '../../carriers/vimenpaq/status.js';
 import { statusMap as vintedGo } from '../../carriers/vinted-go/status.js';
@@ -1934,7 +1935,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'trackings-ge': trackingsGe, trackon, 'tracx-logis': tracxLogis, transaher, transnatur, transcorp, transmission, 'trendyol-express': trendyolExpress, trusk, tsjy, 'tst-cf-express': tstCfExpress, 'ttk-europe': ttkEurope, tufesa, 'tws-express': twsExpress,
   'ubi-smart-parcel': ubiSmartParcel, 'ukp-worldwide': ukpWorldwide, ukrposhta, unieuro,
   'united-delivery-service': unitedDeliveryService, uniuni, 'unipost-express': unipostExpress, upaya, ups, 'ural-express': uralExpress, urbano, 'urbano-ar': urbanoAr, urvaam, usps,
-  'uzbekistan-post': uzbekistanPost, valmo, 'vasp-expresso': vaspExpresso, veho, veloces, venipak, 'via-cargo': viaCargo, viadireta, viapost, 'viettel-post': viettelPost, 'vitran-express': vitranExpress, vnpost,
+  'uzbekistan-post': uzbekistanPost, valmo, 'vasp-expresso': vaspExpresso, veho, veloces, venipak, 'via-cargo': viaCargo, viadireta, viapost, 'viettel-post': viettelPost, 'vitran-express': vitranExpress, vnlin, vnpost,
   vimenpaq, 'vinted-go': vintedGo, vipex, vozovoz, 'vrl-logistics': vrlLogistics, 'vt-freight-express': vtFreightExpress, vyang, wahana, wanbexpress, wedo, 'we-world-express': weWorldExpress, 'western-post': westernPost, whistl, 'whiz-delivery': whizDelivery, wiio, winit, 'wld-express': wldExpress, wokexp, wooliiporter, 'x-express-rs': xExpressRs, 'xde-logistics': xdeLogistics, xdp, xgs, 'xinghe-freight': xingheFreight, xingyunyi, xlcourier, 'xpo-ltl': xpoLtl, 'xpress-courier-link': xpressCourierLink, xpressbees, 'xs-express': xsExpress, 'xyl-ships': xylShips,
   'jet-global': jetGlobal,
   'srh-express': srhExpress,

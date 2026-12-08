@@ -1,5 +1,24 @@
 {
   "carrier": "vnlin",
-  "gap": "No public page shows a Vnlin number.",
-  "records": []
+  "records": [
+    {
+      "number": "CNB25487051",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/us/app/vnlin-delivery/id1612590073",
+        "date": "2026-12-07",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A screenshot of Vnlin's courier app on its App Store listing shows this waybill. Vnlin's tracking page answers it as a waybill to Saudi Arabia, destroyed after its round in Riyadh."
+    }
+  ]
 }

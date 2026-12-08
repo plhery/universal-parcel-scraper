@@ -29,18 +29,49 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "vnlin",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
   "portal": {
     "searchUrl": "https://www.vnlin.com/trackIndex.html",
     "helpUrl": "https://www.vnlin.com/contact-109-1.html",
     "canaryUrl": "https://www.vnlin.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "destination_country",
+      "recipient_name",
+      "phone_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "recipient_name",
+      "phone_numbers"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "service_name",
+      "provider_code",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
   "detection": []

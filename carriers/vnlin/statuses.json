@@ -1,4 +1,11 @@
 {
   "carrier": "vnlin",
-  "entries": []
+  "entries": [
+    {"code": "DS", "wording": "DS", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The summary's status code for a waybill whose newest scan is \"Destroy Shipments\"."},
+    {"wording": "Shipment Information Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The waybill's details reached Vnlin."},
+    {"wording": "Shipment received by carrier", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "Arrive to headquarters warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At Vnlin's warehouse in the destination country, before the round."},
+    {"wording": "Shipment is Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"wording": "Destroy Shipments", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The shipment was destroyed, months after its round."}
+  ]
 }

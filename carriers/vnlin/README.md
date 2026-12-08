@@ -1,26 +1,48 @@
 # Vnlin
 
-Vnlin parcels use enabled universal providers. There is no dedicated adapter.
-
 Vnlin (合联国际) is a Guangzhou e-commerce carrier from China to the Gulf states, with its own
-customs clearance, warehouses and last mile there through VNLIN SHIPPING in Dubai. Its site is
-vnlin.com.
+customs clearance, warehouses and last mile there through VNLIN SHIPPING in Dubai. Tracked through
+the tracking page on vnlin.com.
+
+## How it works
+
+1. `direct`: one POST of `documentCode={number}` to `https://www.vnlin.com/trackIndex.html`, the
+   request the page's form sends. It needs no session or credentials.
+2. `retry`: one more request when the first fails to reach the site or hangs. The first gets
+   half of the budget, so the retry fits in the rest.
+
+- The results must name the requested whole waybill; another waybill is inconclusive.
+- A waybill Vnlin does not hold gets the page as the form shows it before any search, so that
+  reply is inconclusive with `portal_not_found`, never not found. A block page, a refusal, a rate
+  limit or a redirect is never not found either.
+- Detection does not offer the carrier, so preflight does not ask the adapter.
+
+## Notes
+
+- The summary gives the destination country and a status code; a code the map knows sets the
+  current stage, else the newest scan does. Scans carry no code, so their remarks are mapped.
+- Scan times are wall clocks with no zone, returned as `local_time` for the facade to date by the
+  scan's place or the destination.
+- The first scan's place reads "ShipmentInf", a cut "Shipment Information", and is dropped.
+- The page's results script posts to `cacuTranserFee.php`, the site's freight fee calculator,
+  which answers any waybill with a weight format error. The adapter reads the results the page
+  itself renders instead.
+- The summary names the receiver, an agent number and a phone number. None of it is read.
+
+## Limitations
+
+- No estimate, service, proof of delivery or delivery time apart from the last scan.
 
 ## Numbers
 
-Its site gives no number layout and no public page shows a Vnlin number, so there is no rule.
-
-## Why there is no adapter
-
-The tracking page answers an unknown number with the same page it shows before a search, so a
-not-found answer cannot be told from one it did not process. No public number is known to see a
-found reply.
+The one public waybill is CNB and eight digits, too few to claim the shape. The sample and its
+source are in [`numbers.json`](numbers.json).
 
 ## Links
 
-The tracking page takes the number in its form, so no address opens one parcel.
+The tracking page takes the waybill in its form, so no address opens one parcel.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/vnlin`, with `VNLIN_TRACKING_NUMBER` and optionally
+`VNLIN_UNKNOWN_NUMBER` set outside the repository.
