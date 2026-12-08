@@ -45,11 +45,11 @@ describe('Benben tracking adapter', () => {
       ['2026-11-18T16:10:21', 'Item in transit', 'US', undefined, 'in_transit', 'wording:language'],
       ['2026-11-16T11:07:46', 'Custom clearance completed', 'US', undefined, 'in_transit', 'wording:language'],
       ['2026-11-15T15:27:38', 'The package is being submitted for customs clearance', 'US', undefined, 'customs', 'wording:language'],
-      ['2026-11-13T19:20:46', 'Export customs declaration completed', undefined, undefined, 'in_transit', 'wording:language'],
-      ['2026-11-13T14:46:52', 'Arrived at export airport', undefined, undefined, 'in_transit', 'wording:language'],
+      ['2026-11-13T19:20:46', 'Export customs declaration completed', undefined, undefined, 'in_transit', 'carrier_map'],
+      ['2026-11-13T14:46:52', 'Arrived at export airport', undefined, undefined, 'in_transit', 'carrier_map'],
       ['2026-11-12T13:26:18', 'Cargo leaving the operation center', 'Warehouse', 'SHIPMENT', 'in_transit', 'carrier_map'],
       ['2026-11-12T02:41:15', 'Arrive at the delivery point', 'Warehouse', 'ARRIVAL', 'accepted', 'carrier_map'],
-      ['2026-11-09T21:44:16', 'Parcel Data Received,Label Created', undefined, undefined, 'registered', 'wording:language'],
+      ['2026-11-09T21:44:16', 'Parcel Data Received,Label Created', undefined, undefined, 'registered', 'carrier_map'],
     ]);
     // Rows the tracker wrote ahead of their clocks are named, not kept as scans.
     expect(result.written_ahead).toHaveLength(2);
@@ -84,7 +84,9 @@ describe('Benben tracking adapter', () => {
   });
 
   it('maps every wording it lists, and the app reads the map', () => {
-    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)) ?? null, entry.wording).toBe(entry.stage);
+    expect(statusMapAnswer({ carrier: 'benben', description: 'Last Mile Tracking Number: SWX999999999999999990' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(statusMapAnswer({ carrier: 'benben', description: 'Arrived at airport of Destination' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'benben', providerCode: 'ARRIVAL', description: 'Arrive at the delivery point' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(carrier.portal.url).toBe('http://119.29.253.160:8082/trackIndex.htm?documentCode={trackingNumber}');

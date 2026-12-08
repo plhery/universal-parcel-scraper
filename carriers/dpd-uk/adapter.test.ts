@@ -185,6 +185,7 @@ describe('DPD UK public history projection', () => {
   });
 
   it.each(['A notification has been sent to advise you when the delivery will take place',
+    'A notification has been sent to advise you when the delivery will take place between 11:15 and 12:15',
     'There has been a delay with your delivery',
     'As requested, your parcel will now be left in your selected safe place',
     'As requested, your parcel will now be delivered on Mon 2 November 2026 at 9:30.',

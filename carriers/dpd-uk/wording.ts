@@ -17,9 +17,12 @@ export function dpdUkWording(sentence: string): string {
     .replace(/^(your parcel will be with you today) between (?:[01]?\d|2[0-3]):[0-5]\d and (?:[01]?\d|2[0-3]):[0-5]\d$/, '$1');
 }
 
-// Delivery notices: the notification of a coming delivery, a delay to it, and the day and hour or the safe place the
-// recipient chose, the day as a universal provider's copy can leave it out.
+// Delivery notices: the notification of a coming delivery, with or without the hour it gives ("between 11:15 and
+// 12:15"), a delay to it, and the day and hour or the safe place the recipient chose, the day as a universal provider's
+// copy can leave it out.
+const HOUR = '(?:[01]?\\d|2[0-3]):[0-5]\\d';
 const NOTICE = new RegExp('^(?:a notification has been sent to advise you when the delivery will take place'
+  + `(?: between ${HOUR} and ${HOUR})?`
   + '|there has been a delay with your delivery'
   + '|as requested, your parcel will now be (?:left in your selected safe place'
   + '|delivered(?: on [a-z]{3} \\d{1,2} [a-z]+ \\d{4}(?: at (?:[01]?\\d|2[0-3]):[0-5]\\d)?)?))$');
