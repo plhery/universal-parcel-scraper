@@ -66,6 +66,22 @@
       "note": "The UK last mile's intake after the local carrier's pickup at the destination port, an hour before its depot's acceptance."
     },
     {
+      "wording": "Parcel has been received",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The Norwegian last mile's receipt after the batch's hand-over to it, an hour before its own row of it."
+    },
+    {
+      "wording": "Parcel is being loaded for transport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same last mile's loading, at the minute of its receipt."
+    },
+    {
       "wording": "Custom Clearance in process - Import",
       "language": "en",
       "stage": "customs",

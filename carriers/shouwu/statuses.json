@@ -915,6 +915,30 @@
       "note": "Handed to the delivering partner's depot and scanned there."
     },
     {
+      "wording": "已交仓DPD待提取上网",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Handed to DPD's depot, waiting for DPD to collect it and show its first scan."
+    },
+    {
+      "wording": "已交仓，因DPD爆仓货物积压，提取会有所延迟",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Handed to the depot; DPD's backlog delays its collection."
+    },
+    {
+      "wording": "已交仓未提取核实中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Handed to the depot and not collected yet; Shouwu is checking."
+    },
+    {
       "wording": "Picked up",
       "stage": "in_transit",
       "language": "en",

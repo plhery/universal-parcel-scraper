@@ -18,6 +18,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Pick up by local carrier at destination port', { status: 'in_transit', stage: 'in_transit' }],
   // The UK last mile's intake after that pickup, an hour before its depot's own acceptance: on the way, not Yanwen's.
   ['Item Received', { status: 'in_transit', stage: 'in_transit' }],
+  // The Norwegian last mile's receipt and loading after the batch's hand-over to it: on the way, not Yanwen's acceptance.
+  ['Parcel has been received', { status: 'in_transit', stage: 'in_transit' }],
+  ['Parcel is being loaded for transport', { status: 'in_transit', stage: 'in_transit' }],
   ['Custom Clearance in process - Import', { status: 'in_transit', stage: 'customs' }],
   // Import customs inspecting the parcel after the local carrier's pickup at the destination port, before its release.
   ['Import customs inspection', { status: 'in_transit', stage: 'customs' }],

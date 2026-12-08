@@ -31,6 +31,8 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['parcel received by local facility.', 'in_transit'],
   ['parcel received by transit facility.', 'in_transit'],
   ['in transit to next facility.', 'in_transit'],
+  // Posti's booking of a pickup point or locker for the item, sent before its sorting there: the journey goes on.
+  ['the item has a reservation at a posti outlet or posti parcel locker.', 'in_transit'],
   ['in transit to next facility', 'in_transit'],
   // SpeedX's way to the delivering facility and its arrival there, at the same second as its lines coded 57112 and 57101.
   ['in transit to destination facility', 'in_transit'],
