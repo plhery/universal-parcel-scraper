@@ -102,6 +102,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "35300",
+      "wording": "Item being held, addressee being notified: Addressee not available at time of delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The delivering post's round found nobody in, hours after the item went out for delivery: it holds the item and notifies the addressee."
+    },
+    {
       "code": "27900",
       "wording": "Arrival at the delivery office",
       "language": "en",
