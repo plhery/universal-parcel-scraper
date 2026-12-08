@@ -3425,6 +3425,18 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'yfhex', number: 'ZZ0000000000',
     route: /^https:\/\/toms\.yfhex\.com:6055\/track_query_c\.aspx\?track_number=ZZ0000000000$/,
     marker: /专线及小包查询|Parcel \/ Line Query/ },
+  // The page looks up `?logic_num=` as it serves the page, echoes it and says when it has no rows.
+  { carrier: 'sgxpress', number: '290000000000',
+    route: /^https:\/\/www\.sgxpress\.com\/query\/\?logic_num=290000000000$/,
+    marker: /お荷物問い合わせ|未查[詢询]到信息/ },
+  // The waybill search looks up `?s=` as it serves the page and says when it finds nothing.
+  { carrier: 'ark-express', number: 'AS2600000000000',
+    route: /^https:\/\/express\.arkexpress\.com\.au\/q\?s=AS2600000000000$/,
+    marker: /WAYBILL TRACKING|没有查询结果/ },
+  // The query page looks up `?no=` as it serves the page and says when it has no rows.
+  { carrier: 'suto-logistics', number: '8000000000000',
+    route: /^https:\/\/www\.sut56\.com\/service-query\?no=8000000000000$/,
+    marker: /我要查询|未查到信息/ },
   // The page fills its form with `?number=` and says when it has no such parcel.
   { carrier: 'timely-titan', number: 'TT2600000000017CN',
     route: /^https:\/\/timelytitan\.com\/tracking\.html\?number=TT2600000000017CN$/,
@@ -6856,6 +6868,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   veoy: "Veøy's SmartSys page keeps the number in its search field and, for an unknown one, shows only its heading, with no notice, and no public consignment is known to check the page against.",
   'courier-express-malta': "Courier Express Malta's tracker sends an unknown code to its not-found page, which drops the code from its address and its text, and no public code is known to check the page against.",
   'southwest-cargo': "Southwest's results page asks its cargo API for the waybill in its address and shows only an empty table for an unknown one, with no notice and no number on the page, and no public waybill is known to check the page against.",
+  'canada-air-express': "The waybill page answers a number it does not hold with an alert and sends the browser to the site's home page, so only a held number shows it, and cases use made-up numbers.",
   'pallex-it': "Pallex Italia's numbers share the layout of Amazon's Italian ones, so the app links them to Amazon's orders; the tracker refuses any other number in its form before looking it up.",
   'yihang-international': 'In a browser the result page leaves its address for a bare res.aspx as it loads, so no route shows the number, and no public waybill is known to check the page against.',
   'bafang-dingsheng': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
