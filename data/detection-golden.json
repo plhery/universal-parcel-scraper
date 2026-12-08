@@ -105466,6 +105466,17 @@
     ]
   },
   {
+    "input": "GM99999999999999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl-ecommerce"
+    ],
+    "asked": [
+      "dhl-ecommerce"
+    ]
+  },
+  {
     "input": "GMGDC797353612",
     "carrier": "unknown",
     "confidence": "none",

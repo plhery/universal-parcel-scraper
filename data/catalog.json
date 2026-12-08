@@ -875,6 +875,10 @@
         "preferred": true
       },
       {
+        "pattern": "^GM[0-9]{19,37}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^[0-9]{16,17}$",
         "confidence": "low"
       },

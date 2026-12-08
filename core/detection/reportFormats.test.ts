@@ -88,7 +88,14 @@ describe('evidence-backed tracking formats', () => {
     },
   );
 
-  it.each(['GM1029384', 'GX1029384756'])('does not suggest DHL eCommerce for %s', (number) => {
+  it.each([`GM${'1029384756'.repeat(2)}1`, `GM${'1029384756'.repeat(3)}1029384`])(
+    'suggests DHL eCommerce for a longer GM number, up to the 39 characters of its labels: %s',
+    (number) => {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhl-ecommerce'] });
+    },
+  );
+
+  it.each(['GM1029384', 'GX1029384756', `GM${'1029384756'.repeat(3)}10293847`])('does not suggest DHL eCommerce for %s', (number) => {
     expect(detectCarrierMatch(number).candidates).not.toContain('dhl-ecommerce');
   });
 
