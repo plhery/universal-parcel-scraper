@@ -10,13 +10,15 @@ transport for wine and oil. Its site is arcospedizioni.it.
 
 A shipment is found by three parts: the year in four digits, the branch in three digits and an
 eight-digit shipment number. A sender can also search by its own reference with its customer
-code. No public number has been looked up, so there is no rule.
+code. One public number, from an open-source client's fixtures, has been found on its tracker, too
+few for a detection rule.
 
 ## Why there is no adapter
 
 The search box on its home page asks for the year, the branch and the number in three separate
-fields, and sends them with an invisible browser check (reCAPTCHA). The results page refuses a
-request without a passed check. Customers also track in an account area.
+fields, and posts them with an invisible reCAPTCHA Enterprise token the browser earns. The results
+page refuses a request without a passed check; a browser that submits the form gets the shipment's
+places, details and dated rows. Customers also track in an account area.
 
 ## Links
 

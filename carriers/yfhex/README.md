@@ -17,7 +17,8 @@ AliExpress for them.
 The home page sends small-parcel and line numbers to `toms.yfhex.com:6055/track_query_c.aspx`
 and import parcels to the same page on port 6010 over HTTP. That page shows a new visitor a
 slider picture check, and the server refuses the lookup until the check is solved, so a dedicated
-adapter needs to handle that check.
+adapter needs to handle that check. The check's picture reply states the piece's offset, which the
+check accepts back; the page then answers a number it does not know with `暂无记录`.
 
 The home page's express lookup asks `api.yfhex.com:8443/getTracking?firstbillid=` without a check.
 It answers an empty list for a number it does not know. No public number has shown a found reply, so

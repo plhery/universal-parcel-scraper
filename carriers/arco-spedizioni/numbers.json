@@ -2,6 +2,31 @@
   "carrier": "arco-spedizioni",
   "records": [
     {
+      "number": "2026-170-06012956",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/smart-dato/arco-spedizioni/blob/main/tests/Fixtures/Esiti/ESITI_ENGLISH.TXT",
+        "date": "2026-10-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "yunda",
+          "j-and-t-cargo",
+          "ozon-logistics"
+        ]
+      },
+      "note": "An open-source Arco Spedizioni client's results fixture lists it with its sender reference, weight and volume. Arco's tracking page, past its reCAPTCHA check in a browser, knew it as a delivered shipment with the same details."
+    },
+    {
       "number": "2958-865-05258365",
       "role": "shipment",
       "evidence": "public_shipment_report",

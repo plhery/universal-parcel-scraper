@@ -375,6 +375,12 @@
     "reason": "Some Aramex New Zealand labels start with a letter and a digit. That shape also holds YTO, Whistl and Colis Privé numbers, and nothing else in the label points to Aramex, so detection leaves it out."
   },
   {
+    "carrier": "arco-spedizioni",
+    "pattern": "^20\\d{13}$",
+    "kind": "collision",
+    "reason": "Arco Spedizioni shipments are a year, a three-digit branch and eight digits, a fifteen-digit run BRT and other carriers' numbers share, so the shape cannot name Arco Spedizioni."
+  },
+  {
     "carrier": "arkas",
     "pattern": "^ARKU\\d{7}$",
     "kind": "open",
