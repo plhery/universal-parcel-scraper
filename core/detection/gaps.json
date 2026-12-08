@@ -5186,6 +5186,12 @@
     "reason": "UniUni's tracker serves these Canadian parcels, one sample per shape; no family is established."
   },
   {
+    "carrier": "upela",
+    "pattern": "^1Z[A-Z0-9]{16}$",
+    "kind": "by_design",
+    "reason": "Upela's tracker also answers the UPS number of a shipment booked through it; that number belongs to UPS."
+  },
+  {
     "carrier": "ural-express",
     "pattern": "^URA\\d{8}ZPRU$",
     "kind": "open",
