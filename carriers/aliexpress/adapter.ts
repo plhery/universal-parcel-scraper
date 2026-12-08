@@ -163,13 +163,37 @@ const UTC_LABEL = /^(?:GMT|UTC)\s*(?:[+-]?0{1,2}(?::?00)?)?$/i;
  * "GMT+0" whatever that clock keeps: so read, a Spanish and an Italian carrier's acceptance and a
  * Spanish round came after the read that returned them, and another Spanish acceptance two hours
  * after the customs clearance whose second it shared, in summer time. Its customs scans keep such
- * a label, minutes before a clearance labelled with the country's offset. Null for any other scan,
+ * a label, minutes before a clearance labelled with the country's offset, unless one comes within a
+ * minute of the clock of a delivering carrier's scan so labelled (`localClocks`): into Ukraine, the
+ * import clearance starts seconds after the local carrier's acceptance and ends seconds before its
+ * sorting centre's arrival, on both parcels seen, so it shares their clock. Null for any other scan,
  * or a destination of several clocks.
  */
-function destinationClock(scan: JsonObject, zone: string | null): { time: string; time_zone: string; time_zone_basis: 'destination' } | null {
-  if (!zone || !cainiaoActionCode(scan.actionCode).startsWith('GTMS_') || !UTC_LABEL.test(text(scan.timeZone).trim())) return null;
-  const placed = zonedTime(text(scan.timeStr).trim(), 'yyyy-MM-dd HH:mm:ss', zone);
-  return placed ? { time: placed.iso, time_zone: zone, time_zone_basis: 'destination' } : null;
+function destinationClock(
+  scan: JsonObject,
+  zone: string | null,
+  localClocks: readonly number[],
+): { time: string; time_zone: string; time_zone_basis: 'destination' } | null {
+  if (!zone || !UTC_LABEL.test(text(scan.timeZone).trim())) return null;
+  const code = cainiaoActionCode(scan.actionCode);
+  const wall = text(scan.timeStr).trim();
+  const customs = !code.startsWith('GTMS_');
+  if (customs && !(code.startsWith('CC_IM_') && localClocks.some((clock) => Math.abs(clock - wallClock(wall)) <= 60_000))) return null;
+  const placed = zonedTime(wall, 'yyyy-MM-dd HH:mm:ss', zone);
+  // A customs scan the destination's clock reads at UTC's offset keeps its label, so its stored time stays the same text.
+  if (!placed || (customs && placed.timestamp === wallClock(wall))) return null;
+  return { time: placed.iso, time_zone: zone, time_zone_basis: 'destination' };
+}
+
+/** A `timeStr`'s digits as milliseconds, to compare two scans' clocks; NaN for anything else. */
+function wallClock(wall: string): number {
+  return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(wall) ? Date.parse(`${wall.replace(' ', 'T')}Z`) : Number.NaN;
+}
+
+/** The clocks of the delivering carrier's scans labelled as UTC's, which read on the destination's clock. */
+function deliveringCarrierClocks(scans: readonly JsonObject[]): number[] {
+  return scans.filter((scan) => cainiaoActionCode(scan.actionCode).startsWith('GTMS_') && UTC_LABEL.test(text(scan.timeZone).trim()))
+    .map((scan) => wallClock(text(scan.timeStr).trim())).filter(Number.isFinite);
 }
 
 /**
@@ -178,10 +202,10 @@ function destinationClock(scan: JsonObject, zone: string | null): { time: string
  * country/region") at midnight on its day, sometimes before export customs
  * has cleared: a planned day, not a scan time.
  */
-function scanClock(scan: JsonObject, destinationZone: string | null = null): { time: string } | { local_time: string } {
+function scanClock(scan: JsonObject, destinationZone: string | null = null, localClocks: readonly number[] = []): { time: string } | { local_time: string } {
   const day = FLIGHT_CODES.has(cainiaoActionCode(scan.actionCode))
     ? /^(\d{4}-\d{2}-\d{2}) 00:00:00$/.exec(text(scan.timeStr).trim())?.[1] : undefined;
-  return day ? { local_time: day } : destinationClock(scan, destinationZone) ?? { time: scanTime(scan) };
+  return day ? { local_time: day } : destinationClock(scan, destinationZone, localClocks) ?? { time: scanTime(scan) };
 }
 
 /** The carriers a module names, which a bracket can name too without being a place. */
@@ -336,12 +360,13 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   // Cainiao can follow the country with the recipient's town, "France,Town": only the country is read.
   const destination = text(trackingModule.destCountry).split(',')[0]!.trim().slice(0, 80);
   const destinationZone = destination ? countryTimeZone(countryCode(destination)) : null;
+  const localClocks = destinationZone ? deliveringCarrierClocks([latest, ...details]) : [];
   const events = details.slice(0, MAX_EVENTS_TO_RETURN).map((event): CarrierEvent => {
     const code = cainiaoActionCode(event.actionCode);
     const stage = cainiaoActionStage(code);
     const placed = placedWording(shownWording(event), carriers);
     return {
-      ...scanClock(event, destinationZone),
+      ...scanClock(event, destinationZone, localClocks),
       // Cainiao Express's tracker states a town or a country code in `location`.
       location: placed.location || placeName(text(event.location), carriers),
       description: placed.description,
@@ -364,9 +389,9 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const handoff = cainiaoHandoffNumber(trackingModule);
   const partner = handoff && comparableIdentifier(handoff) !== requested && !cainiaoOwnNumber(handoff) ? handoff : '';
   const deliverer = partner ? undefined : namedDeliverer(trackingModule, trackingNumber, destination);
-  const standingClock = scanClock(standing, destinationZone);
+  const standingClock = scanClock(standing, destinationZone, localClocks);
   const deliveredAt = status === 'delivered' ? ('time' in standingClock ? standingClock.time : scanTime(standing)) || null : null;
-  const latestClock = scanClock(latest, destinationZone);
+  const latestClock = scanClock(latest, destinationZone, localClocks);
   return {
     status,
     ...(currentStage ? { current_stage: currentStage } : {}),

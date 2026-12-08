@@ -478,6 +478,32 @@ describe('Cainiao projection', () => {
     expect(read('USA').events?.[0]?.time).toBe('2026-11-20T10:19:00Z');
   });
 
+  it("reads a customs scan labelled GMT+0 on the destination's clock within a minute of the delivering carrier's scan so labelled", () => {
+    const scan = (actionCode: string, timeStr: string) => ({ actionCode, timeStr, timeZone: 'GMT+0', desc: '', standerdDesc: 'Carrier update' });
+    const latest = scan('GTMS_DO_ARRIVE', '2026-11-03 09:40:30');
+    const read = (destCountry: string) => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', destCountry, latestTrace: latest,
+      detailList: [
+        latest,
+        scan('GTMS_SC_ARRIVE', '2026-11-03 09:15:15'),
+        scan('CC_IM_SUCCESS', '2026-11-03 09:15:02'),
+        scan('CC_IM_START', '2026-11-03 06:40:09'),
+        scan('GTMS_ACCEPT', '2026-11-03 06:40:00'),
+      ] }] }, 'LP00000000000001').events?.map((event) => [event.time, event.time_zone, event.time_zone_basis]);
+    // Read as labelled, the clearance would end after the parcel reached the local sorting centre.
+    expect(read('Ukraine')).toEqual([
+      ['2026-11-03T09:40:30+02:00', 'Europe/Kyiv', 'destination'],
+      ['2026-11-03T09:15:15+02:00', 'Europe/Kyiv', 'destination'],
+      ['2026-11-03T09:15:02+02:00', 'Europe/Kyiv', 'destination'],
+      ['2026-11-03T06:40:09+02:00', 'Europe/Kyiv', 'destination'],
+      ['2026-11-03T06:40:00+02:00', 'Europe/Kyiv', 'destination'],
+    ]);
+    // On a clock at UTC's offset, the customs scans keep their label, as stored before.
+    expect(read('United Kingdom')?.slice(2, 4)).toEqual([
+      ['2026-11-03T09:15:02Z', undefined, undefined],
+      ['2026-11-03T06:40:09Z', undefined, undefined],
+    ]);
+  });
+
   it('reads a zone-less notice that Cainiao recorded itself on the Beijing clock', () => {
     const scan = (timeStr: string, time: unknown, timeZone?: string) => ({ actionCode: 'LAST_MILE_ASN_NOTIFY', timeStr, time, timeZone });
     const departed = { actionCode: 'SC_OUTBOUND_SUCCESS', timeStr: '2026-06-10 07:39:39', timeZone: 'GMT+8', time: 1781048379000 };

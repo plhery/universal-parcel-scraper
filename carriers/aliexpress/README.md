@@ -145,7 +145,11 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   label them `GMT+0` whatever that clock keeps: so read, some came after the read that returned
   them. Such a scan is read on the destination country's clock when it keeps one, with
   `time_zone_basis: destination`. Customs scans labelled `GMT+0` keep the label: they come minutes
-  before a clearance labelled with the country's offset.
+  before a clearance labelled with the country's offset. One within a minute of the clock of a
+  delivering carrier's scan so labelled shares that clock instead: into Ukraine, the import
+  clearance starts seconds after the local carrier's acceptance and ends seconds before its
+  sorting centre's arrival. Where that clock keeps UTC's offset, the customs scan keeps its label,
+  so a time stored before does not come back as another scan.
 - Cainiao's own notices (`LAST_MILE_ASN_NOTIFY`) carry no `timeZone`. Their epoch
   keeps milliseconds that `timeStr` cannot hold, so the epoch is the recorded instant and `timeStr`
   its Beijing rendering: such a scan is read at `+08:00`. Any other scan without `timeZone` keeps its
