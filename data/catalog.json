@@ -4050,6 +4050,10 @@
       {
         "pattern": "^N\\d{2}T\\dD\\d{10}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^SPRCA\\d{11}$",
+        "confidence": "low"
       }
     ]
   },

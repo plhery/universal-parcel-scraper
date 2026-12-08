@@ -59,7 +59,8 @@ digits; JiaYou's tracker and UniUni's follow those, and they suggest JiaYou, the
 UniUni. A Canadian shipper's references of `N`, two
 digits, `T`, a digit, `D` and ten digits reach both UniUni and Neighbour Express:
 UniUni's tracker lists them with the shipper's notice and Neighbour Express's with
-its first row, so they suggest both.
+its first row, so they suggest both. Another Canadian shipper's references, `SPRCA` and
+eleven digits, suggest UniUni alone: its tracker follows them, and no public page shows one.
 Recognition looks them up at UniUni, whose tracker lists a reference it does not
 know as invalid.
 
