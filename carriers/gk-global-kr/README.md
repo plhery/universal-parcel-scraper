@@ -16,22 +16,25 @@ public tracker for its deliveries in Korea.
   is inconclusive, and any status but 200 is the route failing.
 - The page lights one of four steps by the waybill's `level`: order received, driver assigned and loading, out for
   delivery and delivered. The adapter takes the parcel's stage from that level, and from the rows when the level is
-  not one of the four. Rows take the shared wording rules, which stage no Korean wording.
+  not one of the four. Rows carry levels of their own on another scale, so they are staged by their wording: the
+  step, then the delivery status, by the carrier's map, then by the shared rules.
 - Each row has a step, a time, a place and a delivery status. The adapter writes the step and the status as one
-  description. Times have no zone: each keeps its wall clock in `local_time`.
+  description. Once the goods leave GK's depot the place column repeats the step or the status, which is then no
+  place. Times are written `2024.11.20 07:36`, with no zone: each keeps its wall clock in `local_time`.
 - The page heads the table with the waybill: an answer naming another number is inconclusive.
 
 ## Limitations
 
-- No live sample is known: the found reply is synthetic, in the layout the page's script draws, and the format of a
-  row's time is not known. The live check covers the route and its not-found answer.
+- The one public waybill is Coupang's documentation example. Rows between loading and delivery, and failed or
+  returned deliveries, have not been seen.
 - No delivery estimate or weight.
 
 ## Numbers
 
-The form takes up to twenty digits and asks for them without hyphens. No public page shows one, so there is no rule
-and detection never offers the carrier: parcels reach it by an explicit carrier or a universal provider's carrier
-name. The adapter takes 6 to 20 digits and leaves out spaces and hyphens.
+The form takes up to twenty digits and asks for them without hyphens. Coupang's courier-code table for sellers gives
+GK Global waybills 11 digits, a length many carriers share, so there is no rule and detection never offers the
+carrier: parcels reach it by an explicit carrier or a universal provider's carrier name. The adapter takes 6 to 20
+digits and leaves out spaces and hyphens.
 
 ## Links
 

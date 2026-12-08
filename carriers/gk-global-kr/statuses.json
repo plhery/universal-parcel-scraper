@@ -4,6 +4,12 @@
     {"code": "1", "wording": "주문이 정상적으로 접수되었습니다.", "english": "The order was received.", "stage": "registered", "language": "ko", "confirmedBy": "portal", "note": "The first of the tracking page's four steps, which its script lights for level 1 with this sentence: the order is booked, before a driver comes for the goods."},
     {"code": "2", "wording": "기사가 배차되어 상차중입니다.", "english": "A driver was assigned and the goods are being loaded.", "stage": "accepted", "language": "ko", "confirmedBy": "portal", "note": "The second step, lit for level 2: the firm's driver is taking the goods on."},
     {"code": "3", "wording": "고객님께 배송중입니다.", "english": "Out for delivery to you.", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "portal", "note": "The third step, lit for level 3."},
-    {"code": "4", "wording": "고객님께 배송이 완료 되었습니다.", "english": "Delivered to you.", "stage": "delivered", "language": "ko", "confirmedBy": "portal", "note": "The last step, lit for level 4."}
+    {"code": "4", "wording": "고객님께 배송이 완료 되었습니다.", "english": "Delivered to you.", "stage": "delivered", "language": "ko", "confirmedBy": "portal", "note": "The last step, lit for level 4."},
+    {"wording": "주문접수", "english": "Order received", "stage": "registered", "language": "ko", "confirmedBy": "live", "note": "A row's step, the first row of a waybill, with its own level 1."},
+    {"wording": "배송 준비중", "english": "Preparing the delivery", "stage": "registered", "language": "ko", "confirmedBy": "live", "note": "The delivery status beside 주문접수."},
+    {"wording": "배송 상차중", "english": "Being loaded for delivery", "stage": "accepted", "language": "ko", "confirmedBy": "live", "note": "A row's step, with its own level 3: the goods are loaded at GK's depot."},
+    {"wording": "직원 배송중", "english": "Out for delivery by GK's staff", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "live", "note": "A row's step, with its own level 4; the place column repeats it."},
+    {"wording": "배송완료", "english": "Delivered", "stage": "delivered", "language": "ko", "confirmedBy": "live", "note": "A row's step, with its own level 5, while the waybill's level is 4."},
+    {"wording": "배송/설치 완료", "english": "Delivered and installed", "stage": "delivered", "language": "ko", "confirmedBy": "live", "note": "The delivery status beside 배송완료; the place column repeats it."}
   ]
 }

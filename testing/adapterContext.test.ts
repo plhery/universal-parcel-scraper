@@ -132,7 +132,7 @@ const corpus = new Map(loadNumberCorpusFiles().map((file) => [file.carrier, file
 const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'faster-ae': ['FST20261234567'], 'efs-asia': ['EF1234567890'], hongsuda: ['HSD1234567890'], makesend: ['MS0000000001'],
   senpex: ['ZZ0000000001'], 'alil-post': ['AP8305917264'],
-  myline: ['ML1234567890'], 'kanga-services': ['PGTEST0010'], 'gk-global-kr': ['123456789012'], 'yongma-logis': ['123456789012'],
+  myline: ['ML1234567890'], 'kanga-services': ['PGTEST0010'], 'yongma-logis': ['123456789012'],
   'e-pick': ['EPK0000000001'], 'reliable-logistics': ['RL2026031000001'], 'ots-chile': ['20260310001'],
   'smartpost-genova': ['TEST0000000001'], 'la-nuova-posta': ['1000010000001'], 'infotec-servizi': ['TEST0000000001'],
   sharf: ['TEST0000000001'], 'pallex-it': ['IT0000000001'],

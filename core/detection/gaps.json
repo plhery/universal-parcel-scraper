@@ -8273,6 +8273,12 @@
     "reason": "SpedireComodo's shipment number is seven digits and a letter, eight letters and digits as GLS's track ids are, so the shape cannot name SpedireComodo."
   },
   {
+    "carrier": "gk-global-kr",
+    "pattern": "^\\d{11}$",
+    "kind": "collision",
+    "reason": "GK Global's waybill is 11 digits, a length Swiss Post, GLS, Coordinadora, Mainfreight and PPL numbers share, so the shape cannot name GK Global."
+  },
+  {
     "carrier": "bsp-trans",
     "pattern": "^\\d{9}$",
     "kind": "collision",

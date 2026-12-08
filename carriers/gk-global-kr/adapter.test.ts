@@ -9,6 +9,7 @@ import { adapter, GK_GLOBAL_LOOKUP, GK_GLOBAL_PAGE, gkGlobalLevel, gkGlobalReque
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
 const missing = fixture('not-found.json');
+const delivered = fixture('delivered.json');
 const NUMBER = '123456789012';
 const html = (body: string, status = 200) => () => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
@@ -25,6 +26,20 @@ describe('GK Global replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '배송 - 배송완료', last_update: null, last_update_local: '2026-03-10T13:05:00', expected_delivery: null });
+  });
+
+  it('reads a live waybill: its steps and statuses by the map, and a place column that repeats them as no place', () => {
+    const result = parseGkGlobalReply(delivered, '24112000002');
+    expect(result.events!.map(({ local_time, description, location, stage, stage_source }) =>
+      [local_time, description, location ?? null, stage, stage_source])).toEqual([
+      ['2024-11-22T11:16:00', '배송완료 - 배송/설치 완료', null, 'delivered', 'carrier_map'],
+      ['2024-11-22T06:28:00', '직원 배송중', null, 'out_for_delivery', 'carrier_map'],
+      ['2024-11-20T14:17:00', '배송 상차중', 'GK', 'accepted', 'carrier_map'],
+      ['2024-11-20T07:36:00', '주문접수 - 배송 준비중', 'GK', 'registered', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_update_local: '2024-11-22T11:16:00' });
+    expect(() => parseGkGlobalReply(delivered, '24112000003')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
   it('lights a step for the levels the page compares, and reads the rows without one', () => {

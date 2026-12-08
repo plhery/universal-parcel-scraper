@@ -1,5 +1,35 @@
 {
   "carrier": "gk-global-kr",
-  "gap": "No public page shows a GK Global number.",
-  "records": []
+  "records": [
+    {
+      "number": "24112000002",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://github.com/Kohgane/proxy-commerce/blob/7e14b27ab7189e7bb02ea35ac27bd40cee5d798e/src/seller_console/orders/coupang_courier_codes.py",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "ppl"
+        ]
+      },
+      "note": "Coupang's courier-code table for sellers, copied in public code, gives it as GK Global's example waybill of 11 digits. GK Global's tracker answers it as a delivery completed and installed."
+    }
+  ]
 }

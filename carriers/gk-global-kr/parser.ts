@@ -8,10 +8,10 @@
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
-import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { gkGlobalRowStage, statusMap } from './status.js';
 
 export const PROVIDER = 'GK Global';
 export const GK_GLOBAL_MAX_BYTES = 512 * 1024;
@@ -37,9 +37,6 @@ export function gkGlobalLevel(level: unknown): { sentence: string; stage: Stage 
   const [sentence, stage] = LEVELS[value - 1]!;
   return { sentence, stage };
 }
-
-// No row wording of the firm's own has been seen: rows take the shared wording rules alone.
-const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
 const text = (value: unknown, max: number) => cleanScalar(value, max);
 const pad = (value: string | undefined) => (value ?? '0').padStart(2, '0');
@@ -106,13 +103,15 @@ export function parseGkGlobalReply(body: string, raw: string): CarrierResult {
     // A row without wording or a clock says nothing that can be placed among the others.
     if (!description || !text(row.time, 40)) continue;
     const local = wallClock(row.time);
-    const location = text(row.where, 120);
+    // The place column repeats the step or the status once the goods leave the depot: that is no place.
+    const place = text(row.where, 120);
+    const location = place === step || place === state ? '' : place;
     const key = JSON.stringify([local, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const worded = classifyWording(description, 'in_transit');
+    const worded = gkGlobalRowStage(step, state, description);
     kept.push({ index, event: { local_time: local, description, ...(location ? { location } : {}),
-      ...(worded.source === 'none' ? {} : { stage: worded.stage, stage_source: worded.source }) } });
+      ...(worded ? { stage: worded.stage, stage_source: worded.source } : {}) } });
   }
   if (!kept.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   // Newest first. Rows of one clock follow the direction the list runs in: oldest first unless its first row is newer
@@ -123,7 +122,7 @@ export function parseGkGlobalReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   // The page lights the step for the waybill's level; without a level it names, the rows set the stage.
   const level = gkGlobalLevel(reply.level);
-  const lead = level ? undefined : leadingScan(events, STATUS_MAP);
+  const lead = level ? undefined : leadingScan(events, statusMap);
   const stage = level?.stage ?? lead?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
