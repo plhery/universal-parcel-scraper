@@ -1246,6 +1246,8 @@ describe('classifyWording', () => {
       ['The shipment has been predicted by the sender, we will start the processing after the handover', 'registered'],
       // wnDirect's manifest, its container scan and a misroute, as Ship24 relays them.
       ['Manifest received', 'registered'], ['Scanned to Container', 'in_transit'], ['Misroute', 'in_transit'], ['Mis-routed', 'in_transit'], ['Item misrouted', 'in_transit'],
+      // DAO's hand-in at one of its shops, as ParcelsApp relays it for a parcel not filed under DAO.
+      ['Handed in at daoSHOP', 'accepted'],
       // YunExpress's export declaration in China, as its own map reads it.
       ['The country of origin commences customs declaration.', 'in_transit'],
       // The hub row many forwarders' tracking platform writes, as ParcelsApp relays one.

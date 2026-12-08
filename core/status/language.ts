@@ -1088,6 +1088,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // The sender handing a parcel in at a shop that takes parcels, named after it, as ParcelsApp relays a Nordic carrier's
   // "Shipment has been handed in to <shop>": the carrier's collection follows.
   if (/^(?:the )?(?:shipment|parcel|package|item) (?:has been|was) handed in (?:to|at) (?!.*\breturn)[^.;]{1,80}$/.test(text)) return 'accepted';
+  // DAO's "Handed in at daoSHOP", accepted in its own map, as providers relay it without a subject.
+  if (/^handed in at (?:(?:a|the) )?[a-z]{0,12} ?shop$/.test(text)) return 'accepted';
   // Royal Mail's sender drop-offs at a parcel locker and a postbox, as providers relay them.
   if (/^sender advised item dropped off at parcel locker$|^dropped off at postbox$/.test(text)) return 'accepted';
   // Poste Italiane's drop-off at a Punto Poste or a Punto Poste-Locker in English ("presa in carico presso il Punto Poste").
