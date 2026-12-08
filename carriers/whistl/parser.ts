@@ -162,7 +162,7 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   const events = rows.map(({ event }) => event);
   const newest = events[0]!;
   // A note or request keeps the stage of the scan before it.
-  const current = rows.find(({ code }) => !whistlQuiet(code))?.event;
+  const current = rows.find(({ code, event }) => !whistlQuiet(code, event.description))?.event;
   const stage = current?.stage as Stage | undefined;
   const signer = rows.find(({ event }) => event.stage === 'delivered')?.signatory;
 

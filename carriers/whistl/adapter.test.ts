@@ -61,7 +61,7 @@ describe('Whistl tracking adapter', () => {
       ['2026-06-15T11:07:00', 'Shipment Arrived to Destination Hub and Prepared to be Out For Delivery', undefined, 'in_transit'],
       ['2026-06-11T08:26:07', 'Handed over to Delivery Carrier', 'WHISTL TESTPORT', 'in_transit'],
       ['2026-06-10T15:53:05', 'Item receipted and processed by Whistl', 'WHISTL TESTTOWN', 'accepted'],
-      ['2026-06-10T15:53:05', 'Item Processed by Whistl - Weight Captured', undefined, 'pending'],
+      ['2026-06-10T15:53:05', 'Item Processed by Whistl - Weight Captured', undefined, 'accepted'],
       ['2026-06-10T11:08:10', 'Parcel Created', undefined, 'registered'],
       ['2026-06-10T11:08:10', `Final Mile Tracking Number changed to: ${FINAL_MILE}`, undefined, 'pending'],
       ['2026-06-10T10:08:11', 'Shipment Created', undefined, 'registered'],
@@ -276,12 +276,12 @@ describe('Whistl tracking adapter', () => {
 });
 
 describe('Whistl status vocabulary', () => {
-  it('records every sub category the list knows with the stage the map gives it, and the status map answers by code alone', () => {
+  it('records every sub category the list knows with the stage the map gives it, and the status map answers by code', () => {
     expect(statusMap.gaps).toEqual([]);
     for (const entry of statuses.entries) {
-      const quiet = whistlQuiet(entry.code);
-      // A quiet sub category reads as pending, which no movement has.
-      expect(whistlCodeStage(entry.code), entry.code).toBe(quiet ? undefined : entry.stage);
+      const quiet = whistlQuiet(entry.code, entry.wording);
+      // A quiet sub category reads as pending, which no movement has; Whistl's processing filed under one is a scan.
+      expect(whistlCodeStage(entry.code), entry.code).toBe(whistlQuiet(entry.code) ? undefined : entry.stage);
       expect(entry.stage === 'pending', entry.code).toBe(quiet);
       expect(whistlStage(entry.code, entry.wording), entry.code).toEqual({ stage: entry.stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'whistl', providerCode: entry.code, description: entry.wording }), entry.code)
