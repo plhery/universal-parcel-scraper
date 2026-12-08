@@ -634,6 +634,7 @@ import { adapter as deliverySolutionsOfAmerica } from '../carriers/delivery-solu
 import { adapter as delivro } from '../carriers/delivro/adapter.js';
 import { adapter as dellin } from '../carriers/dellin/adapter.js';
 import { adapter as delnext } from '../carriers/delnext/adapter.js';
+import { adapter as depo } from '../carriers/depo/adapter.js';
 import { adapter as deppon } from '../carriers/deppon/adapter.js';
 import { adapter as derKurier } from '../carriers/der-kurier/adapter.js';
 import { adapter as derochersTruckingAndCourierServices } from '../carriers/derochers-trucking-and-courier-services/adapter.js';
@@ -3844,6 +3845,7 @@ export const REGISTRY: RegistryDefinition = {
     "delivro": delivro,
     "dellin": dellin,
     "delnext": delnext,
+    "depo": depo,
     "deppon": deppon,
     "der-kurier": derKurier,
     "derochers-trucking-and-courier-services": derochersTruckingAndCourierServices,
@@ -7213,7 +7215,7 @@ export const REGISTRY: RegistryDefinition = {
     "delivro": "delivro",
     "dellin": "dellin",
     "delnext": "delnext",
-    "depo": "universal",
+    "depo": "depo",
     "deppon": "deppon",
     "deprisa": "universal",
     "der-kurier": "der-kurier",

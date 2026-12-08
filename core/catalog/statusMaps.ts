@@ -1200,6 +1200,7 @@ import { statusMap as vascoMaritime } from '../../carriers/vasco-maritime/status
 import { statusMap as romocean } from '../../carriers/romocean/status.js';
 import { statusMap as amass } from '../../carriers/amass/status.js';
 import { statusMap as apmLogistics } from '../../carriers/apm-logistics/status.js';
+import { statusMap as depo } from '../../carriers/depo/status.js';
 import { statusMap as gintracom } from '../../carriers/gintracom/status.js';
 import { statusMap as transglobalExpress } from '../../carriers/transglobal-express/status.js';
 import { statusMap as turkonLine } from '../../carriers/turkon-line/status.js';
@@ -1725,7 +1726,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   babyxpress,
   agroxpress,
   'kawan-hantar': kawanHantar,
-  'apm-logistics': apmLogistics, gintracom, 'transglobal-express': transglobalExpress, 'turkon-line': turkonLine, 'hapag-lloyd': hapagLloyd, 'biman-bangladesh': bimanBangladesh, 'tarom-cargo': bimanBangladesh, cargolux, cargologic,
+  'apm-logistics': apmLogistics, depo, gintracom, 'transglobal-express': transglobalExpress, 'turkon-line': turkonLine, 'hapag-lloyd': hapagLloyd, 'biman-bangladesh': bimanBangladesh, 'tarom-cargo': bimanBangladesh, cargolux, cargologic,
   'copa-airlines-cargo': copaAirlinesCargo,
   'airasia-cargo': airasiaCargo,
   'daytona-express': daytonaExpress,

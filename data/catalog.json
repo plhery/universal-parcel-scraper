@@ -30971,7 +30971,8 @@
     "timezone": "Europe/Bratislava",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "depo",
+      "browser": true
     },
     "canaryUrl": "https://depo.sk/",
     "trackingUrlTemplate": "https://depo.sk/sledovanie-zasielky/?number={trackingNumber}",

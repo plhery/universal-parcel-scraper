@@ -1,4 +1,6 @@
 {
   "carrier": "depo",
-  "entries": []
+  "entries": [
+    {"wording": "registrovaná", "stage": "registered", "language": "sk", "confirmedBy": "live", "note": "The tracker's state for a parcel the sender's shop has registered with Depo."}
+  ]
 }

@@ -1,5 +1,35 @@
 {
   "carrier": "depo",
-  "gap": "Depo's numbers are thirteen digits, a length many carriers share, and its tracker sits behind a CAPTCHA.",
-  "records": []
+  "records": [
+    {
+      "number": "2000000047294",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://depo.sk/engine/wp-content/uploads/2020/08/depocarrier-ps16-stable-2017-09-20.zip",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "direct-freight-express",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "The label number the client tests of Depo's own PrestaShop module, published on depo.sk, print a label for. Depo's tracker knows it as a parcel registered by a shop."
+    }
+  ]
 }

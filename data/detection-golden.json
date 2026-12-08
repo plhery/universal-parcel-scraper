@@ -30884,6 +30884,25 @@
     ]
   },
   {
+    "input": "2000000047294",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "correos-chile",
+      "delhivery",
+      "yunda",
+      "korea-post",
+      "direct-freight-express",
+      "econt",
+      "fan-courier",
+      "ozon-logistics",
+      "paquetexpress"
+    ],
+    "asked": [
+      "fan-courier"
+    ]
+  },
+  {
     "input": "200000005174948",
     "carrier": "unknown",
     "confidence": "low",

@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Gintracom, Easyship, Transglobal Express, Turkon Line, Hapag-Lloyd, Biman and Kuwait Post. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Hapag-Lloyd, Biman and Kuwait Post. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -43,6 +43,13 @@ and passes on the checkpoints, their towns and branches, the hubs and cities of 
 destination and the delivery status, without names, addresses, phones, rates, staff or
 couriers. A token reCAPTCHA refuses gets `Google Captcha Error`, and the helper reloads the page
 once for a new token.
+
+Depo opens its tracker page for the number, `sledovanie-zasielky/?number=<number>`. The page gets
+its own reCAPTCHA v3 token and posts it with the number to WordPress's `admin-ajax.php`. The
+helper captures that post alone, as the reply does not name the number, and passes on each
+state's name, time and place, or the number and message of an error, without the sender or the
+cash on delivery. A token reCAPTCHA refuses gets `recaptcha-failed`, and the helper reloads the
+page once for a new token.
 
 Onex opens its English tracker for the number once Cloudflare lets the page load, and the page
 submits the number from its address. The helper captures that lookup alone and passes on the

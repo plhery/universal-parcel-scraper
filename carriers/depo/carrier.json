@@ -18,19 +18,43 @@
   "timezone": "Europe/Bratislava",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "depo",
+    "steps": [
+      "trawl"
+    ],
+    "browser": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://depo.sk/sledovanie-zasielky/?number={trackingNumber}",
     "searchUrl": "https://depo.sk/sledovanie-zasielky/",
     "helpUrl": "https://depo.sk/faq/",
     "canaryUrl": "https://depo.sk/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "sender_name",
+      "cod_amount"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "sender_name",
+      "cod_amount"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "provider_code",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

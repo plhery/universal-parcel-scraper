@@ -60,6 +60,7 @@ COPY inpost-uk-browser.mjs /app/packages/tiers/src/utils/inpost-uk-browser.mjs
 COPY peddler-browser.mjs /app/packages/tiers/src/utils/peddler-browser.mjs
 COPY rohlig-suus-browser.mjs /app/packages/tiers/src/utils/rohlig-suus-browser.mjs
 COPY apm-logistics-browser.mjs /app/packages/tiers/src/utils/apm-logistics-browser.mjs
+COPY depo-browser.mjs /app/packages/tiers/src/utils/depo-browser.mjs
 COPY onex-browser.mjs /app/packages/tiers/src/utils/onex-browser.mjs
 COPY neighbour-express-browser.mjs /app/packages/tiers/src/utils/neighbour-express-browser.mjs
 COPY magic-trans-browser.mjs /app/packages/tiers/src/utils/magic-trans-browser.mjs

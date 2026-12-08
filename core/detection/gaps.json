@@ -1203,6 +1203,12 @@
     "reason": "Delnext's six- or seven-character letter-and-digit codes are a short shape other carriers' references share, so detection leaves them unclaimed."
   },
   {
+    "carrier": "depo",
+    "pattern": "^\\d{13}$",
+    "kind": "collision",
+    "reason": "Depo's label numbers are thirteen bare digits, a shape many carriers share, so the shape cannot name Depo."
+  },
+  {
     "carrier": "deppon",
     "pattern": "^\\d{10}$",
     "kind": "by_design",
