@@ -116,13 +116,15 @@
     {
       "id": "dpd-pt-3",
       "pattern": "^\\d{14}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "dpd-pt-4",
       "pattern": "^\\d{14}[0-9A-Z]$",
       "confidence": "low",
-      "checksum": "dpd"
+      "checksum": "dpd",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

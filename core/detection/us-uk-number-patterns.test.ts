@@ -8,7 +8,7 @@ import { isValidUspsPackageBarcode, uspsPackageIdentifier } from './usps.js';
 import { normalizeUSPSNumber, parseUSPSTrackingHtml, uspsTrackingUrl } from '../../carriers/usps/adapter.js';
 import { normalizeRoyalMailNumber, parseRoyalMailTrackingResponse, royalMailSummaryApiUrl } from '../../carriers/royal-mail/parser.js';
 import { normalizeIntelcomNumber } from '../../carriers/intelcom/parser.js';
-import { outsideCountryLast } from '../testing/recognition.js';
+import { askedOnlyWhenNamed, outsideCountryLast } from '../testing/recognition.js';
 
 // Synthetic identifiers; the PIC check digit is calculated independently.
 const PIC = '9210090000000012345679';
@@ -225,13 +225,13 @@ describe('UK fourteen-digit parcel numbers', () => {
     expect(recognitionCandidates('15979999999981')[0]).toMatchObject({ carrier: 'dpd-uk', preferred: true });
     expect(recognitionCandidates('15500000000001')[0]).toMatchObject({ carrier: 'dpd-uk', preferred: true });
     expect(recognitionCandidates('09440000000000', { countryHint: 'GB' })[0]).toMatchObject({ carrier: 'dpd-uk', countryMatch: 'home' });
-    // Fourteen digits outside its ranges are other networks' abroad: DPD UK comes once they have all missed the number.
-    for (const countryHint of ['FR', 'CN', 'DE']) {
-      expect(outsideCountryLast('09440000000000', 'dpd-uk', { countryHint }), countryHint).toBe(true);
+    // Fourteen digits outside its ranges are other networks' elsewhere: DPD UK is asked about them only when a provider
+    // names it.
+    for (const countryHint of [undefined, 'FR', 'CN', 'DE']) {
+      expect(askedOnlyWhenNamed('09440000000000', 'dpd-uk', { countryHint }), countryHint).toBe(true);
       expect(outsideCountryLast('15500000000001', 'dpd-uk', { countryHint }), countryHint).toBe(false);
       expect(recognitionCandidates('15500000000001', { countryHint })[0], countryHint).toMatchObject({ carrier: 'dpd-uk', preferred: true });
     }
-    expect(recognitionCandidates('09440000000000').find(({ carrier }) => carrier === 'dpd-uk')?.lastResort).toBeUndefined();
     for (const [number, countryHint] of [['15979999999981', undefined], ['09440000000000', 'GB']] as const) {
       const known: RecognitionOutcome[] = recognitionCandidates(number, { countryHint })
         .filter(({ carrier }) => ['dpd-uk', 'dpd', 'dpd-be'].includes(carrier))

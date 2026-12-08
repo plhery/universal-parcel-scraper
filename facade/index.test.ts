@@ -336,13 +336,13 @@ describe('standalone tracker', () => {
   it('asks the next five carriers only when none of the first five knows the number', async () => {
     // A 14-digit number six carriers can be asked about, best first.
     const number = '12340678901250';
-    const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'dpd-uk'];
+    const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'dpd-fr'];
     const unknown = async () => ({ known: false });
     const knows = async () => ({ known: true });
     let tracker = createTracker({ providers: [], registry: recognizers({
-      ...Object.fromEntries(carriers.map(id => [id, unknown])), 'dpd-uk': knows,
+      ...Object.fromEntries(carriers.map(id => [id, unknown])), 'dpd-fr': knows,
     }) });
-    await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'dpd-uk', choices: [], asked: carriers, unanswered: [] });
+    await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'dpd-fr', choices: [], asked: carriers, unanswered: [] });
     const rest = vi.fn<NonNullable<CarrierAdapter['recognize']>>().mockImplementation(knows);
     tracker = createTracker({ providers: [], registry: recognizers({
       ...Object.fromEntries(carriers.map((id, index) => [id, index < 5 ? unknown : rest])), dpd: knows,
@@ -370,7 +370,7 @@ describe('standalone tracker', () => {
   it('asks a carrier outside its countries in a round of its own, once every other carrier has missed the number', async () => {
     // Jadlog's fourteen digits are DPD's and Hermes's outside Brazil: asked after the others, never beside them.
     const number = '12340678901250';
-    const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'dpd-uk'];
+    const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'dpd-fr'];
     const unknown = async () => ({ known: false });
     const knows = async () => ({ known: true });
     const jadlog = vi.fn<NonNullable<CarrierAdapter['recognize']>>().mockImplementation(knows);

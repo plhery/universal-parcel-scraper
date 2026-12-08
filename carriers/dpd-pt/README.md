@@ -72,9 +72,12 @@ with low rules. The first four digits are the sending depot: DPD's routing depot
 Portugal 0955 to 0979, and the tracker's archived lookups and Portuguese complaints add 0980
 to 0988, which no other network uses. A preferred low rule puts DPD Portugal first for those
 depots. Its tracker also answers parcels from other depots, which DPD Portugal delivers too, so
-a plain low rule offers it for every DPD number. Its recognition rank is below the other DPD
-networks', so for fourteen digits from another depot it is among the first carriers asked only
-in a lookup from Portugal. DPD Poland's preferred rule still lists DPD Poland first for numbers starting with 13,
+a plain low rule offers it for every DPD number. That rule keeps DPD Portugal to lookups from
+Portugal (`servedCountryLookupsOnly`): every parcel it has known from another depot was looked up
+there, and elsewhere such numbers are other networks' parcels, which myDPD hands over. A provider
+naming DPD Portugal still asks it. Its recognition rank is below the other DPD networks', so for
+fourteen digits from another depot it is among the first carriers asked only in a lookup from
+Portugal. DPD Poland's preferred rule still lists DPD Poland first for numbers starting with 13,
 a range DPD Portugal issues too.
 
 ## Links

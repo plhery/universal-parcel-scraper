@@ -7,6 +7,7 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, DPD_PT_TRACKER, dpdPtLookupUrl, DpdPtTracker } from './adapter.js';
 import { normalizeDpdPtNumber, parseDpdPt } from './parser.js';
@@ -323,6 +324,10 @@ describe('DPD Portugal tracking adapter', () => {
       expect(match.preferred, number).not.toContain('dpd-pt');
       expect(recognitionAskedCarriers(number, { countryHint: 'PT' }).slice(0, 2), number).toContain('dpd-pt');
       expect(recognitionAskedCarriers(number, { countryHint: 'IT' }).slice(0, 2), number).not.toContain('dpd-pt');
+      // Elsewhere they are other networks' parcels: DPD Portugal is asked about them only when a provider names it.
+      for (const countryHint of [undefined, 'IT', 'DE', 'BR']) {
+        expect(askedOnlyWhenNamed(number, 'dpd-pt', { countryHint }), `${number} ${countryHint}`).toBe(true);
+      }
     }
     for (const countryHint of [undefined, 'DE', 'ES', 'FR', 'GB', 'NL']) {
       expect(recognitionAskedCarriers('01500000000000', { countryHint }), countryHint).not.toContain('dpd-pt');
