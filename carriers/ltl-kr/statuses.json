@@ -1,4 +1,7 @@
 {
   "carrier": "ltl-kr",
-  "entries": []
+  "entries": [
+    {"code": "at_pickup", "wording": "[집화처리]보내시는 고객님으로부터 상품을 인수받았습니다.", "english": "[Pickup] We received the goods from the sender.", "stage": "in_transit", "language": "ko", "confirmedBy": "live", "note": "The Korean courier collected the parcel from LTL: a hand-over, not the parcel's first acceptance."},
+    {"code": "in_transit", "wording": "[간선상차]물류터미널로 상품이 이동중입니다.", "english": "[Trunk loading] The goods are on their way to the terminal.", "stage": "in_transit", "language": "ko", "confirmedBy": "live", "note": "The Korean courier's trunk loading towards its terminal."}
+  ]
 }

@@ -1,0 +1,12 @@
+{
+  "status": "100",
+  "data": {
+    "name": "LTL",
+    "status": 0,
+    "status_text": null,
+    "express_status": 0,
+    "list": [],
+    "hgData": null,
+    "expressData": null
+  }
+}

@@ -1719,6 +1719,7 @@ import { adapter as lsInternational } from '../carriers/ls-international/adapter
 import { adapter as lszLogistics } from '../carriers/lsz-logistics/adapter.js';
 import { adapter as ltexp } from '../carriers/ltexp/adapter.js';
 import { adapter as ltlCouriers } from '../carriers/ltl-couriers/adapter.js';
+import { adapter as ltlKr } from '../carriers/ltl-kr/adapter.js';
 import { adapter as luchengjunda } from '../carriers/luchengjunda/adapter.js';
 import { adapter as lucksoon } from '../carriers/lucksoon/adapter.js';
 import { adapter as luckySky } from '../carriers/lucky-sky/adapter.js';
@@ -4931,6 +4932,7 @@ export const REGISTRY: RegistryDefinition = {
     "lsz-logistics": lszLogistics,
     "ltexp": ltexp,
     "ltl-couriers": ltlCouriers,
+    "ltl-kr": ltlKr,
     "luchengjunda": luchengjunda,
     "lucksoon": lucksoon,
     "lucky-sky": luckySky,
@@ -8499,7 +8501,7 @@ export const REGISTRY: RegistryDefinition = {
     "lsz-logistics": "lsz-logistics",
     "ltexp": "ltexp",
     "ltl-couriers": "ltl-couriers",
-    "ltl-kr": "universal",
+    "ltl-kr": "ltl-kr",
     "luchengjunda": "luchengjunda",
     "lucksoon": "lucksoon",
     "lucky-fast-express": "universal",

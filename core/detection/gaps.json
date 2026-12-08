@@ -3042,7 +3042,7 @@
     "carrier": "ltl-kr",
     "pattern": "^L\\d{12}$",
     "kind": "open",
-    "reason": "LTL's public waybill is L and twelve digits, a shape La Poste's rules also read; one sample is not enough for a rule, and no adapter reads its tracker yet."
+    "reason": "LTL's public waybill is L and twelve digits, a shape La Poste's rules also read; one sample is not enough for a rule."
   },
   {
     "carrier": "m-and-p",

@@ -72452,7 +72452,8 @@
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ltl-kr",
+      "localClocks": true
     },
     "canaryUrl": "https://ltl.kr/",
     "trackingSearchUrl": "https://ltl.kr/order",

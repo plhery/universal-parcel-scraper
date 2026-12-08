@@ -1,0 +1,31 @@
+{
+  "status": "100",
+  "data": {
+    "name": "LTL",
+    "status": 0,
+    "status_text": null,
+    "express_status": 0,
+    "list": [
+      {
+        "type": 3,
+        "icon": "ko",
+        "status": "[간선상차]물류터미널로 상품이 이동중입니다.",
+        "status_text": "in_transit",
+        "time": "2024-11-09 10:38:48",
+        "detail": "",
+        "fileUrl": null
+      },
+      {
+        "type": 3,
+        "icon": "ko",
+        "status": "[집화처리]보내시는 고객님으로부터 상품을 인수받았습니다.",
+        "status_text": "at_pickup",
+        "time": "2024-11-05 14:00:06",
+        "detail": "",
+        "fileUrl": null
+      }
+    ],
+    "hgData": null,
+    "expressData": null
+  }
+}
