@@ -6801,6 +6801,22 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'miles-express', number: '000000000001',
     route: /^https:\/\/booking\.milesxp\.com\/tracking\?tracking_no=000000000001$/,
     marker: /Tracking information[\s\S]*Tracking ID[\s\S]*Reference No\./ },
+  // Andesmar Cargas prefills the guide from the link, asks its tracking service and says an unknown one does not exist.
+  { carrier: 'andesmar-cargas', number: 'R-0001-00000199',
+    route: /^https:\/\/andesmarcargas\.com\/seguimiento\?numero=R-0001-00000199&tipo=guia$/,
+    marker: /Seguí tu envío[\s\S]*N° de seguimiento/ },
+  // SpedireComodo reads the number from the address's fragment, posts it and names it in its not-found notice.
+  { carrier: 'spedirecomodo', number: '00000199Z',
+    route: /^https:\/\/www\.spedirecomodo\.it\/Tracking\/GetTracking#TrackingNumber=00000199Z$/,
+    marker: /Tracking pubblico/ },
+  // Viet An's page prefills a seven-digit waybill and shows its placeholder row for any number.
+  { carrier: 'viet-an-express', number: '0000199',
+    route: /^https:\/\/vietanexpress\.com\/tracking-2\?tracking_num=0000199$/,
+    marker: /Việt An Express Tracking/ },
+  // Zajel's results page asks its tracking service for the number in q.
+  { carrier: 'zajel', number: 'ZZ00000199',
+    route: /^https:\/\/zajel\.com\/trackresults\?q=ZZ00000199&type=awb$/,
+    marker: /Track Your Shipment[\s\S]*Enter your AWB number/ },
 ];
 
 /**
