@@ -296,6 +296,7 @@ describe('status map answers', () => {
       + 'Consultar local do Ponto de Recolha')).toEqual(mapped('ready_for_pickup'));
     expect(answer('jrt', null, '拉脱维亚边境排队中，车辆较多拥堵')).toEqual(mapped('in_transit'));
     expect(answer('cne', '2', 'Terminal Notification of Arrival')).toEqual(mapped('in_transit'));
+    expect(answer('cne', '80', 'Delivery to last mile operator')).toEqual(mapped('in_transit'));
     expect(answer('precision-deliveries', 'LINEHAUL_OUT', 'Your Shipment is on its way !')).toEqual(mapped('in_transit'));
     expect(answer('sxw-express', null, 'Registered parcel data, parcel not dispatched yet')).toEqual(mapped('registered'));
     expect(answer('ups', 'ZT', 'Package processed')).toEqual(mapped('in_transit'));
@@ -2589,6 +2590,8 @@ describe('declared status maps', () => {
 
   it("answers 4PX's relayed delivery-date notice as a gap, and J&T Mexico's problem parcel, Correios's customs selection, Passport's first leg, JS Express's courier leg and YDH's iMile row by their own maps", () => {
     expect(answer('four-px', 'FPX_O_IR', 'Expected delivery date updated')).toEqual(gap);
+    expect(answer('four-px', null, 'Your parcel delivery date has changed, it will be delivered on: Friday, May 1, 2026'))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     expect(answer('j-and-t-mx', null, 'Paquete con problema')).toEqual(mapped('exception'));
     expect(answer('correios-br', 'PAR/08', 'Objeto selecionado para fiscalização pela autoridade competente')).toEqual(mapped('customs'));
     expect(answer('passport', null, 'On the way to processing center')).toEqual(mapped('in_transit'));
@@ -2721,6 +2724,7 @@ describe('declared status maps', () => {
     expect(answer('landmark-global', null, 'Grouped when pallet scanned to crossing (EXAMPLE Z1 #8)')).toEqual(mapped('in_transit'));
     expect(answer('maersk-ecommerce', '77531', 'Lastmile Notice: Parcel data updated')).toEqual(gap);
     expect(answer('gfs-express', null, 'Hub operation-Scheduled delivery')).toEqual(mapped('in_transit'));
+    expect(answer('gfs-express', null, 'Hub operation-Remote area')).toEqual(mapped('in_transit'));
   });
 
   it("answers the national carriers' scans Peek recorded unmapped by their own maps, and their notices as gaps", () => {

@@ -298,6 +298,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
   [/^your item has been accepted in \S.* depot$/, { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's hub receiving the parcel for the depot that delivers it, named in the wording.
   [/^we['’]ve received this parcel at the hub and will be sorted to the [^.]{1,60} delivery depot\.?$/, { status: 'in_transit', stage: 'in_transit' }],
+  // A British last mile's national hub, named in brackets, between the hand-over and its trailer to the depot.
+  [/^at national hub \([^()]{1,60}\)$/, { status: 'in_transit', stage: 'in_transit' }],
   [/^\d+ items? (?:has|have) been transferred to \S.* card left$/, FAILED_ATTEMPT],
   [/^\d+ items? (?:has|have) been transferred to run \S+ depot collection$/, { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // J&T Express Australia's pickup, with its customer service line or without: like a courier partner's

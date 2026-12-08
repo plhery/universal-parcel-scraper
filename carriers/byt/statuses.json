@@ -5,6 +5,8 @@
     {"wording": "Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order's data, written after the warehouse receipt; its clock is the order's."},
     {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live"},
     {"code": "SHIPMENT", "wording": "Package departed from the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's relayed acceptance of the item by the origin post, after BYT's warehouse sent the parcel off: a hand-over on the way, not the first receipt."},
+    {"wording": "Origin Post is Preparing Shipment", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's notice that the origin post is preparing to dispatch the item, relayed with USPS's sentence after an arrow while BYT's line already carries the parcel: it moves nothing, so the parcel keeps the stage of the scan before it."},
     {"wording": "Has been put into storage", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Stored at a warehouse days after the first warehouse's departure, before the export customs release."},
     {"wording": "Has left the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Leaving that warehouse hours later, on the way to export."},
     {"wording": "The shipment is in transit to the next hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

@@ -402,6 +402,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
       "note": "The same feed: the delivering courier's round, which that courier's own tracking calls out for delivery at the same minute."
+    },
+    {
+      "wording": "Barcode scanning",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A line's warehouse scanning the parcel for the first time, after the forecast of its data and before its packing, as First Line's and Meitongda's trackers word it."
+    },
+    {
+      "wording": "Packaged",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same warehouse packing the parcel, before its departure scan."
     }
   ]
 }

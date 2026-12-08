@@ -1,4 +1,6 @@
 {
   "carrier": "super-parcel-track",
-  "entries": []
+  "entries": [
+    {"wording": "Sender goods issue", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "DPD's data record of the sender's goods issue, placed at its depot while the parcel is still in China, among the line's first scans, as on YunExpress's and SXW Express's lines: no scan, so the parcel keeps the stage of the scan before it."}
+  ]
 }

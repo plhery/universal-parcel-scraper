@@ -119,9 +119,9 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => seventeenFeiaLabelStage(code ?? '', wording)
     ?? (code === RELAYED_LABEL ? relayedStage(wording).stage : undefined),
   gaps: [
-    { code: ESTIMATE_LABEL, note: 'An estimated departure date written before the flight: no scan, so the adapter drops the row.' },
-    { code: SAILING_ESTIMATE_LABEL, note: 'An estimated sailing date written with the export declaration, before the ship sails: no scan, so the adapter drops the row.' },
-    { code: ARRIVAL_ESTIMATE_LABEL, note: 'An estimated landing at the clearance port written while the flight is in the air: no scan, so the adapter drops the row.' },
+    { code: ESTIMATE_LABEL, note: 'An estimated departure date written before the flight: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
+    { code: SAILING_ESTIMATE_LABEL, note: 'An estimated sailing date written with the export declaration, before the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
+    { code: ARRIVAL_ESTIMATE_LABEL, note: 'An estimated landing at the clearance port written while the flight is in the air: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: DELAY_LABEL, note: 'A delayed flight, not a movement: the parcel keeps the stage it had.' },
   ],
 };

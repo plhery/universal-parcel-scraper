@@ -202,6 +202,14 @@
       "note": "A British last mile's trailer loaded at its sort, after the hand-over."
     },
     {
+      "wording": "At national hub (<hub>)",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same last mile's national hub, which it names, between the hand-over and its trailer loaded for the depot."
+    },
+    {
       "wording": "Arrived at depot",
       "stage": "in_transit",
       "language": "en",

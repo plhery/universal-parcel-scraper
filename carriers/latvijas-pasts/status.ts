@@ -26,6 +26,9 @@ const EVENTS: Readonly<Record<string, Stage>> = {
   1136: 'customs',
   1150: 'customs',
   1137: 'in_transit',
+  // The item waiting at the outward office of exchange, after customs released it and before it is sent abroad (UPU's
+  // EXD, which Ukrposhta reports under the same code).
+  24100: 'in_transit',
   8: 'in_transit',
   12: 'in_transit',
   30: 'in_transit',

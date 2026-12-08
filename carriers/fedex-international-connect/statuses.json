@@ -21,6 +21,7 @@
     {"code": "210", "wording": "RECEIVED INTERNATIONAL FREIGHT DEPOT", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "211", "wording": "PROCESSED INTERNATIONAL FREIGHT DEPOT", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "212", "wording": "RECEIVED BY PARTNER CARRIER", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "299", "wording": "ROUTED TO DESTINATION", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The partner carrier routing the parcel on to its destination, between two of its receipt scans and before the delivery depot."},
     {"code": "217", "wording": "SITE SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "222", "wording": "DEPARTED SITE", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "247", "wording": "ARRIVAL AT DESTINATION HUB", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},

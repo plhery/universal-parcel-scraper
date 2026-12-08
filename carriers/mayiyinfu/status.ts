@@ -23,7 +23,7 @@ const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is) [a-z]+ \d{1,2}
 // warehouse entry's own date has passed when the row comes; the plan it adds is the flight's day.
 const IN_TRANSIT = /[；;]\s*(?:after customs clearance$|warehouse entry time:)/;
 const FORECASTS: readonly (readonly [RegExp, string])[] = [
-  [/[；;]\s*estimated [a-z]+ flight time:/, 'The flight time the forwarder expects: still to come.'],
+  [/[；;]\s*estimated [a-z]+ flight time:/, 'The flight time the forwarder expects, still to come: no scan, so the parcel keeps the stage of the scan before it.'],
 ];
 
 /**

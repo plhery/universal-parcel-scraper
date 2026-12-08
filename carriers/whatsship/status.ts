@@ -73,6 +73,10 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['in transit at the destination', 'in_transit'],
   ['processing at sub facility', 'in_transit'],
   ['delivery outside', 'out_for_delivery'],
+  // A line's warehouse rows after its forecast, before its departure scan, as First Line's and Meitongda's trackers word
+  // them: the warehouse's first scan of the parcel, then its packing.
+  ['barcode scanning', 'accepted'],
+  ['packaged', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The place a row of the feed numbered G26 and 950 names in brackets before its wording.

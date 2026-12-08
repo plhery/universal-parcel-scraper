@@ -10,10 +10,10 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { isoTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { statusMap } from './status.js';
 
 export const PROVIDER = 'Super Parcel Track';
 // A history is a few kilobytes; the detail page about fifteen.
@@ -25,12 +25,6 @@ const HASH = /^[0-9a-f]{32}$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf/i;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
-
-/**
- * No wording of Super Parcel Track's own: its rows are English and staged by the shared wording rules, and a row
- * they do not read has no stage.
- */
-export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
 /** The delivery carriers the tracker names in `lastMileDetail.carrier`, by the catalog id that tracks them. */
 export const SUPER_PARCEL_PARTNERS: Readonly<Record<string, string>> = { DEDPD: 'dpd-de' };

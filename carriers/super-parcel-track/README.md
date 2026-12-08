@@ -22,7 +22,9 @@ the page did not sign gets another refusal, which stays inconclusive.
 
 - Rows carry a Unix time and English words, without a place. They come newest first but for an
   occasional slip, so they are put back in order.
-- The rows are staged by the shared wording rules; a row they do not read has no stage.
+- The rows are staged by the shared wording rules; a row they do not read has no stage. DPD's data
+  record of the sender's goods issue ("Sender goods issue"), which comes while the parcel is still in
+  China, is a notice: the parcel keeps the stage of the scan before it.
 - The reply names the delivery carrier and its number. DPD Germany (`DEDPD`) is read as a hand-over;
   a delivery carrier the adapter does not know yet is left out.
 - The rows listed above the hand-over row ("Delivered to local carrier") are the delivery carrier's

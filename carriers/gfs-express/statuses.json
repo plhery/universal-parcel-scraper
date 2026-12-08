@@ -23,6 +23,7 @@
     { "wording": "Delivery Failed - Wrong District", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The courier's round did not deliver: the address lies outside the station's district." },
     { "wording": "Delivery Failed-No answer from customer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The courier's round did not deliver: nobody answered at the address." },
     { "wording": "Hub operation-Scheduled delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The station booking another delivery after a failed round: the parcel waits there for its next round." },
+    { "wording": "Hub operation-Remote area", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The station filing the address under its remote area, after it booked the delivery and before the round: the parcel waits there for that area's round." },
     { "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "With a courier for delivery." },
     { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Delivered." }
   ]

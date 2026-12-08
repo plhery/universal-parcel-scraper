@@ -143,6 +143,14 @@
       "note": "Poste Italiane's parcel on its way to the last-mile operator, as CNE relays it beside Poste Italiane's own row."
     },
     {
+      "wording": "Delivery to last mile operator",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Poste Italiane's hand-over to the last-mile operator, after the parcel's way there and before that operator's own scans, as CNE relays it beside Poste Italiane's own row."
+    },
+    {
       "wording": "Arrived at destination",
       "language": "en",
       "stage": "in_transit",

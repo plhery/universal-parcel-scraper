@@ -140,6 +140,10 @@ describe('FedEx International Connect HTTP adapter', () => {
     expect(ficStage(null, 'OUT FOR DELIVERY')).toBeNull();
   });
 
+  it("reads the partner carrier's routing to the destination as transit", () => {
+    expect(ficStage('299', 'ROUTED TO DESTINATION')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+  });
+
   it('reads the parcel the tracker finds by its partner post’s number, only when that is the parcel’s tracking number', async () => {
     const PARTNER = 'OJ000000014GB';
     const value = page('delivered').replace(`Shipment Details &nbsp;# ${DELIVERED}`, `Shipment Details &nbsp;# ${PARTNER}`);

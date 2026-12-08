@@ -213,8 +213,9 @@ describe('YDH status vocabulary', () => {
       expect(ydhStage(wording, code), wording).toEqual({ stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'ydh', providerCode: code || null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
-    // Its arrival at a hub or depot is on the way; an arrival it does not name so is left unread.
-    for (const wording of ['【Sample Town】Die Sendung ist bei【Sample Hub】 angekommen.', '【Sample Town】Die Sendung ist bei【Sample Town Depot】angekommen']) {
+    // Its arrival at a hub or depot, named or given by its site code, is on the way; an arrival at a shop is left unread.
+    for (const wording of ['【Sample Town】Die Sendung ist bei【Sample Hub】 angekommen.', '【Sample Town】Die Sendung ist bei【Sample Town Depot】angekommen',
+      '【Sample Town】Die Sendung ist bei【S.SMP001】 angekommen.']) {
       expect(ydhStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'ydh', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
