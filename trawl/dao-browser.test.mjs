@@ -33,7 +33,7 @@ function fixture({ body = JSON.stringify(payload), status = 200, response = true
       scrollIntoViewIfNeeded: async () => {} }),
     frames: () => [{ url: () => 'https://challenges.cloudflare.com/turnstile/widget', parentFrame: () => frame,
       frameElement: async () => ({ boundingBox: async () => ({ x: 10, y: 20, width, height: 65 }) }) }],
-    evaluate: async f => (String(f).includes('HASHCASH_CONFIG') ? hostCheck !== null && hostCheck !== 'other' : !covered && !consentUp), mouse: { click: async () => { state.clicks++; if (response) await emit(); } },
+    evaluate: async f => (String(f).includes('/__challenge/') ? hostCheck !== null && hostCheck !== 'other' : !covered && !consentUp), mouse: { click: async () => { state.clicks++; if (response) await emit(); } },
   };
   const context = { newPage: async () => page, close: async () => { state.closed++; } };
   const handle = { browser: { newContext: async () => context }, requestBrowserReplacement: () => { state.replacement++; } };

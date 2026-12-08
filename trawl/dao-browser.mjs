@@ -113,7 +113,9 @@ export async function runDaoBrowser({ url, capture, handle, tier, maxTimeout, si
     left(); if (page.url() !== url) { runtimeFailed = true; return result(); }
     // DAO's host answers a fresh context's first load with its own browser check: an HTTP 403 page that solves a proof of
     // work in its script and reloads itself onto the tracking page within seconds. Nothing is typed or clicked for it.
-    if (pageStatus === 403 && await page.evaluate(() => typeof window.HASHCASH_CONFIG === 'object' && window.HASHCASH_CONFIG !== null).catch(() => false)) {
+    // The check is recognised by its script tags, which the document shows to an isolated evaluation world too; the
+    // page's own `HASHCASH_CONFIG` variable is invisible from there.
+    if (pageStatus === 403 && await page.evaluate(() => document.querySelector('script[src*="/__challenge/"]') !== null).catch(() => false)) {
       hostCheck = true;
       const until = Date.now() + Math.min(HOST_CHECK_MS, left());
       while (accepting && !expired && pageStatus === 403 && Date.now() < until) await page.waitForTimeout(Math.min(250, left()));
