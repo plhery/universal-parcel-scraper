@@ -24,7 +24,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 301
+    }
   },
   "capabilities": [
     "history",
@@ -80,5 +83,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "manzhouli-yuanhao-1",
+      "pattern": "^YH\\d{10}CN$",
+      "confidence": "low"
+    }
+  ]
 }

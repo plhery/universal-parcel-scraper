@@ -29,8 +29,10 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name.
+No public page shows one of its numbers. [17TRACK](https://t.17track.net/en)'s number detection gives
+`YH`, ten digits and `CN` to YuanHao Logistics, as it gives `YH`, twelve digits and `CN` to TipTop and
+`YH`, nine digits and `CN` to Yanwen, so a low rule suggests the carrier for that shape and recognition
+asks its tracker. The rule rests on 17TRACK's choice, not on a parcel seen found.
 
 ## Links
 

@@ -1,5 +1,20 @@
 {
   "carrier": "manzhouli-yuanhao",
   "gap": "No public page shows a Manzhouli Yuanhao number.",
-  "records": []
+  "records": [
+    {
+      "number": "YH9999999999CN",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "manzhouli-yuanhao"
+        ]
+      },
+      "note": "Made-up number in the shape 17TRACK's number detection gives YuanHao Logistics: YH, ten digits and CN. No public page shows a whole number in this shape, and none has been seen found. Its serial sits far beyond the range in use."
+    }
+  ]
 }
