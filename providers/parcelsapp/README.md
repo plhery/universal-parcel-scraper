@@ -526,6 +526,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   there. Such a scan takes the clock of the town, state or province its place names, or the
   single clock of its country, and keeps its wall clock in a country of several. Juxi's own
   rows, in China or with no place, keep Beijing's.
+- SFC files the destination's airport, customs and courier rows at the destination's wall
+  clock. Read on Beijing's, a Mexican courier's scans came fourteen hours before that courier's
+  own rows of them. `sfcAbroadZone` gives them the destination's one clock, or their wall clock
+  in a country of several; SFC's own rows, in China or worded as its legs there, keep Beijing's.
 - SXW Express gives the rows it copies from its partner and the carrier delivering abroad at
   their place's wall clock, as its own adapter reads them. On Beijing's clock, the catalog's,
   Royal Mail's acceptance at a mail centre came eight hours early. Such a row takes the clock of

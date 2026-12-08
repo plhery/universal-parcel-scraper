@@ -44,6 +44,9 @@ the destination country. Tracked through the lookup its tracking page makes.
   counts once, at the earlier clock.
 - Scans carry wall clocks with no zone: China's for SFC's legs and the destination's for the
   partner's, so they stay `local_time`.
+- A provider that reads SFC's whole feed on Beijing's clock dated a Mexican courier's scans fourteen
+  hours early. [clock.ts](clock.ts) gives its copies of the destination's rows the destination's
+  clock, or their wall clock in a country of several.
 - The shop's reference, the service, the weight, the sender's country and the proof of delivery
   in the reply are not kept.
 

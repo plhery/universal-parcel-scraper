@@ -50,6 +50,7 @@ import { EMIRATES_POST_ZONE, UAE_PLACE } from '../../carriers/emirates-post/cloc
 import { epostGlobalCopyZone, epostGlobalFacilityScan } from '../../carriers/epost-global/status.js';
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from '../../carriers/first-line/clock.js';
 import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
+import { sfcAbroadZone } from '../../carriers/sfc/clock.js';
 import { sxwAbroadZone } from '../../carriers/sxw-express/parser.js';
 import { HAYPOST_ZONE, haypostEdiReceived } from '../../carriers/haypost/clock.js';
 import { hrvatskaPostaForeignZone } from '../../carriers/hrvatska-posta/parser.js';
@@ -1724,6 +1725,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // place's clock, or null for its wall clock in a country of several. Its own rows are Beijing's.
   const juxi = carrier === 'juxi-express' ? juxiExpressAbroadZone(scanLocation(name, state.location), status, destination) : undefined;
   if (juxi !== undefined) return juxi;
+  // SFC files the destination's airport, customs and courier rows at the destination's wall clock; its own are Beijing's.
+  const sfc = carrier === 'sfc' ? sfcAbroadZone(scanLocation(name, state.location), status, destination) : undefined;
+  if (sfc !== undefined) return sfc;
   // SXW Express copies the rows of its partner and of the carrier delivering abroad at their place's wall clock.
   const sxw = carrier === 'sxw-express' ? sxwAbroadZone(scanLocation(name, state.location), destination) : undefined;
   if (sxw !== undefined) return sxw;
@@ -2012,13 +2016,13 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // copies of the destination post's scans (`chinaPostAbroad`), Croatia Post's scan without an
   // office or at a facility abroad whose office code names no single clock, Correos's and a relaying
   // post's copies of an origin post's scan from a country of several clocks, Juxi Express's copy of a
-  // local carrier's scan there (`juxiExpressAbroadZone`), a scan of a
+  // local carrier's scan there (`juxiExpressAbroadZone`), SFC's of a destination scan (`sfcAbroadZone`), a scan of a
   // line on its place's clock that its place does not date (`PLACE_CLOCK_LINES`), and Pitney
   // Bowes's relay of a destination post's scan on a parcel bound for no single clock (`pitneyBowesClock`).
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
-      'sxw-express'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+      'sxw-express', 'sfc'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;

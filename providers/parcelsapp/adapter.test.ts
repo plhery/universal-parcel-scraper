@@ -1617,6 +1617,40 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads SFC's rows from the destination on the destination's clock, and its own in China on Beijing's", () => {
+    // On Beijing's clock a Mexican courier's scans came fourteen hours before that courier's own rows of them.
+    const parse = (destination: string, states: unknown[]) => parseParcelsAppResponse({ carriers: ['SFC'], destination, states },
+      number, identity(), 'Asia/Shanghai').events!.map((scan) => [scan.description, scan.time ?? `local ${scan.local_time}`]);
+    const states = [
+      { date: '2026-03-12T08:32:47+00:00', status: 'Item out for delivery(El mensajero de la ruta va a entregar)', carrier: 0, location: 'SMP-Sampletown.SMP' },
+      { date: '2026-03-10T14:40:15+00:00', status: 'Local courier warehouse, received and ready for processing', carrier: 0, location: 'SM-SMP.SMP' },
+      { date: '2026-03-08T11:46:00+00:00', status: 'Arrived at airport', carrier: 0, location: '' },
+      { date: '2026-03-08T11:35:00+00:00', status: 'Start import Customs clearance', carrier: 0, location: '' },
+      { date: '2026-03-08T04:24:00+00:00', status: 'Flight departure from international airport to abroad', carrier: 0, location: 'China' },
+      { date: '2026-03-05T18:00:00+00:00', status: 'In transit to the international airport to abroad', carrier: 0, location: '' },
+      { date: '2026-03-04T21:38:00+00:00', status: 'Departured from SFC warehouse', carrier: 0, location: 'Dongguan' },
+      { date: '2026-03-04T18:11:00+00:00', status: 'SFC driver pick-up', carrier: 0, location: 'China.Shenzhen' },
+    ];
+    // Mexico keeps several clocks, and SFC names the courier's depots by codes: the wall clock stays.
+    expect(parse('Mexico', states)).toEqual([
+      ['Item out for delivery(El mensajero de la ruta va a entregar)', 'local 2026-03-12T08:32:47.000'],
+      ['Local courier warehouse, received and ready for processing', 'local 2026-03-10T14:40:15.000'],
+      ['Arrived at airport', 'local 2026-03-08T11:46:00.000'],
+      ['Start import Customs clearance', 'local 2026-03-08T11:35:00.000'],
+      ['Flight departure from international airport to abroad', '2026-03-07T20:24:00.000Z'],
+      ['In transit to the international airport to abroad', '2026-03-05T10:00:00.000Z'],
+      ['Departured from SFC warehouse', '2026-03-04T13:38:00.000Z'],
+      ['SFC driver pick-up', '2026-03-04T10:11:00.000Z'],
+    ]);
+    // A destination of one clock dates them; a row nothing puts on either side keeps its wall clock.
+    expect(parse('Peru', states).slice(0, 4)).toEqual([
+      ['Item out for delivery(El mensajero de la ruta va a entregar)', '2026-03-12T13:32:47.000Z'],
+      ['Local courier warehouse, received and ready for processing', '2026-03-10T19:40:15.000Z'],
+      ['Start import Customs clearance', '2026-03-08T16:35:00.000Z'],
+      ['Arrived at airport', 'local 2026-03-08T11:46:00.000'],
+    ]);
+  });
+
   it("reads ECMS's scans on their facility's clock, Japan's at Narita", () => {
     // ECMS's own tracker gives these digits "+09:00" at Narita; China's clock put them an hour late.
     const result = parseParcelsAppResponse({ carriers: ['ECMS Express'], destinationCode: 'US', states: [
