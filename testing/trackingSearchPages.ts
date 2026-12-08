@@ -91,7 +91,6 @@ export const searchFieldReveals: Partial<Record<CarrierId, readonly string[]>> =
  * except the sites the catalog opens because their tracker answers plain HTTP only.
  */
 export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
-  '360zebra': 'the tracking page sends the check\'s browser on to the home page, which has no number field; tracking links open the tracker with the number',
   'aaa-cooper': 'www.aaacooper.com refuses connections from many networks; an archived copy of the home page shows its Action Trac number field',
   'act-argos': 'the waybill field on www.argoscom.gr has the id Password, which the check reads as a sign-in field',
   'algerie-poste': 'www.ems.dz answers only Algerian networks; an archived copy shows its tracking code field',

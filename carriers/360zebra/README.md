@@ -44,7 +44,9 @@ wording rules.
 
 ## Links
 
-Tracking links carry the number as `trackingnbrs` on its tracking page.
+The site sends a browser that asks for any language but Chinese to its English home page, which has no tracker,
+so the catalog gives no tracking link or search page. A pasted link that carries the number as `trackingnbrs` on
+its tracking page is still read.
 
 ## Testing
 
