@@ -4,7 +4,8 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
-import { DirectFreightTracker, directFreightUrl } from './adapter.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter, DirectFreightTracker, directFreightUrl } from './adapter.js';
 import { normalizeDirectFreightNumber, parseDirectFreight } from './parser.js';
 
 const NUMBER = '8042761935802';
@@ -91,6 +92,17 @@ describe('Direct Freight transport', () => {
     const tracker = new DirectFreightTracker({ fetcher, trawl: new TrawlClient('http://trawl.invalid', fetcher), userAgent: 'host-agent' });
     expect((await tracker.fetch(NUMBER)).events).toHaveLength(2);
     expect(calls).toHaveLength(2); expect(calls.every(c => c.init?.signal instanceof AbortSignal)).toBe(true);
+  });
+
+  it('recognizes in the browser phase through the TRAWL page alone, without asking the refused HTTP page again', async () => {
+    const scrape = vi.fn(async () => ({ url: directFreightUrl(NUMBER), html: page() }));
+    const fetcher = vi.fn() as unknown as typeof fetch;
+    const instance = adapter({ fetcher, trawl: { scrape } as unknown as TrawlClient, recorder: NOOP_RECORDER, env: {}, browserExecutablePath: null });
+    expect(await instance.recognizeWithBrowser!(NUMBER)).toMatchObject({ known: true });
+    expect(scrape).toHaveBeenCalledTimes(1); expect(fetcher).not.toHaveBeenCalled();
+    scrape.mockClear();
+    expect(await instance.recognizeWithBrowser!('NOT A CONSIGNMENT')).toEqual({ known: false, lastActivityAt: null });
+    expect(scrape).not.toHaveBeenCalled();
   });
 
   it('does not launch a browser for limits, unavailable endpoints, changed schemas or explicit misses', async () => {

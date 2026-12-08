@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -18,7 +18,8 @@ export function directFreightUrl(number: string): string {
 export class DirectFreightTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; userAgent?: string; recorder?: StepRecorder; trawl?: TrawlClient | null } = {}) {}
 
-  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  /** `browserOnly` goes straight to the TRAWL page: browser recognition runs after HTTP recognition has already been refused. */
+  async fetch(raw: string, context: TrackingContext = {}, browserOnly = false): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
     const number = normalizeDirectFreightNumber(raw), url = directFreightUrl(number);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
@@ -30,11 +31,12 @@ export class DirectFreightTracker {
       if (response.status !== 200) throw new TransportError(PROVIDER, 'Direct Freight tracking is unavailable', { status: response.status });
       return parseDirectFreight(decodeText(bytes), number);
     };
+    const browser = trawlPageStep({ ...this.options, provider: PROVIDER, url, maxBytes: DIRECT_FREIGHT_MAX_BYTES, parse: html => parseDirectFreight(html, number) });
     return runSteps({ carrier: 'direct-freight-express', budgetMs: context.budgetMs ?? (this.options.trawl ? 60_000 : 15_000),
-      signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
+      signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, browserOnly ? [browser] : [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(this.options.trawl ? Math.min(15_000, remainingMs) : remainingMs)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, this.options.trawl ? Math.min(7_500, remainingMs) : remainingMs)),
-      trawlPageStep({ ...this.options, provider: PROVIDER, url, maxBytes: DIRECT_FREIGHT_MAX_BYTES, parse: html => parseDirectFreight(html, number) }),
+      browser,
     ]);
   }
 }
@@ -42,5 +44,7 @@ export class DirectFreightTracker {
 export const adapter: AdapterFactory = environment => {
   const tracker = new DirectFreightTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent,
     recorder: environment.recorder, trawl: environment.trawl });
-  return { id: 'direct-freight-express', recordsSteps: true, steps: ['direct', 'retry', 'trawl'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'direct-freight-express', recordsSteps: true, steps: ['direct', 'retry', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
+    recognizeWithBrowser: (number, context) => accepted(() => normalizeDirectFreightNumber(number))
+      ? recognizeFromBrowserLookup(() => tracker.fetch(number, context, true)) : Promise.resolve({ known: false, lastActivityAt: null }) };
 };
