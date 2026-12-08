@@ -2,6 +2,7 @@ import type { CarrierStatus } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { chinaPostRelayedStage } from '../china-post/status.js';
+import { classifyStatus as colisPriveStatus } from '../colis-prive/status.js';
 import { imileRelayedStage } from '../imile/status.js';
 import { withoutCourtesy } from '../j-and-t-au/identity.js';
 import { J_AND_T_AU_HOTLINE, jAndTAuRelayedStage } from '../j-and-t-au/status.js';
@@ -295,8 +296,23 @@ const bare = (description: string) => withoutPrefix(description).replace(/\s*\(C
 // J&T Express Australia's scans after Yanwen's batch handover at the destination port, relayed with its customer
 // service line, are read as J&T's own map reads them, but its pickup is Yanwen's handover (`jAndTAuRelayedStage`).
 
-/** A relayed scan's wording without J&T Australia's customer service line and the courtesy that offers it, as J&T's own adapter keeps neither. */
-export const yanwenWording = (description: string): string => withoutCourtesy(description.replace(J_AND_T_AU_HOTLINE, '.')).trim();
+// A partner's wording can come with its UTF-8 bytes read as Latin-1: "reÃ§u" for "reçu". A wording that holds such a
+// pair, and whose every character is one byte of valid UTF-8, is read back; any other stays as it came.
+const MISREAD_UTF8 = /[\u00c2-\u00f4][\u0080-\u00bf]/;
+function reread(wording: string): string {
+  if (!MISREAD_UTF8.test(wording) || /[\u0100-\uffff]/.test(wording)) return wording;
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(wording, (character) => character.charCodeAt(0)));
+  } catch {
+    return wording;
+  }
+}
+
+/**
+ * A relayed scan's wording without J&T Australia's customer service line and the courtesy that offers it, as J&T's
+ * own adapter keeps neither, and with a partner's misread accents read back.
+ */
+export const yanwenWording = (description: string): string => withoutCourtesy(reread(description).replace(J_AND_T_AU_HOTLINE, '.')).trim();
 
 // YWE's scans in the United States after Yanwen's batch handover at the destination port, relayed without YWE's codes:
 // read as YWE's own map reads them, its hub's receipt of the container and of the parcel as that handover, in transit.
@@ -310,11 +326,21 @@ const DAO_RELAYED: readonly (readonly [RegExp, Stage])[] = [
 ];
 const daoRelayedStage = (normalized: string): Stage | undefined => DAO_RELAYED.find(([pattern]) => pattern.test(normalized))?.[1];
 
+// Colis Privé's scans in French on its lines into France, Belgium and Luxembourg, after Yanwen's batch handover: read as
+// Colis Privé's own map reads them, its take-over of the parcel as that handover, in transit. Its driver's receipt
+// of the parcel before the round, which its own page does not list, is in transit too.
+const COLIS_PRIVE = /^(?:votre colis |nous avons tenté )/u;
+const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
+  if (normalized === 'colis reçu par le distributeur') return 'in_transit';
+  const stage = COLIS_PRIVE.test(normalized) ? colisPriveStatus(normalized).stage : undefined;
+  return stage === 'accepted' ? 'in_transit' : stage;
+};
+
 // China Post's domestic scans, which Yanwen relays in Chinese with the centre in 【】, read as China Post's own
 // map reads them: "邮件离开【…】，正在发往下一站" in transit, the security check's "【…】退回" an exception. Then J&T
 // Australia's, then YWE's, then iMile's in Germany, which open with iMile's centre in 【】 as iMile writes them.
 const relayedStage = (normalized: string): Stage | undefined => chinaPostRelayedStage(normalized) ?? jAndTAuRelayedStage(normalized)
-  ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized);
+  ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized);
 
 function relayedStatus(description: string): ClassifiedStatus | undefined {
   const stage = relayedStage(normalizeStatusWording(description));

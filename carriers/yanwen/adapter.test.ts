@@ -624,6 +624,40 @@ describe('Yanwen result projection', () => {
     expect(yanwenStatus('Dispatch task assigned to DA.')).toBeUndefined();
   });
 
+  it("reads Colis Privé's relayed scans as Colis Privé's map does, its take-over after Yanwen's batch handover as transit", () => {
+    for (const [wording, stage] of [
+      ['Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution', 'in_transit'],
+      ['Votre colis est arrivé sur notre agence régionale de distribution.', 'in_transit'],
+      ['Colis reçu par le distributeur', 'in_transit'],
+      ['Votre colis est en cours de distribution par le livreur', 'out_for_delivery'],
+      ['Nous avons tenté de livrer votre colis.', 'failed_attempt'],
+      ['Votre colis va être prochainement déposé en Point Relais.', 'in_transit'],
+    ] as const) {
+      expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    }
+    // La Poste's own sentences keep the reading of La Poste's codes, and a sentence of neither opening is no relay.
+    expect(yanwenStatus('Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.')?.stage).toBe('out_for_delivery');
+    expect(yanwenStatus('Le colis est pris en charge')).toBeUndefined();
+    // The driver's receipt comes with its accents misread; the wording is read back. The newest scan, on its way to
+    // a relay point, gives the status where the category already files the parcel as waiting for pickup.
+    const result = history([
+      ['2026-12-08', '16:13:00 [GMT+01]', '', 'Votre colis va être prochainement déposé en Point Relais.'],
+      ['2026-12-08', '15:17:00 [GMT+01]', '', 'Nous avons tenté de livrer votre colis.'],
+      ['2026-12-08', '12:13:00 [GMT+01]', '', 'Votre colis est en cours de distribution par le livreur'],
+      ['2026-12-08', '11:52:00 [GMT+01]', '', 'Colis re\u00c3\u00a7u par le distributeur'],
+      ['2026-12-07', '19:49:00 [GMT+01]', '', 'Batch delivery to carrier', 'LH40'],
+    ], '到达待取', 'LU');
+    expect(result.events?.map((event) => [event.description, event.stage])).toEqual([
+      ['Votre colis va être prochainement déposé en Point Relais.', 'in_transit'],
+      ['Nous avons tenté de livrer votre colis.', 'failed_attempt'],
+      ['Votre colis est en cours de distribution par le livreur', 'out_for_delivery'],
+      ['Colis reçu par le distributeur', 'in_transit'],
+      ['Batch delivery to carrier', 'in_transit'],
+    ]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it("reads a destination courier's hub, task, sorting and outbound scan, and Poste Italiane's first scan, after the import release as transit", () => {
     for (const wording of ['ARRIVE TRANSITHUB', 'TASK ASSIGNED', 'ORDER SORTED', 'OUTBOUND SCANNED', 'First parcel scan along Poste Italiane’s logistic network']) {
       expect(yanwenStatus(wording), wording).toEqual({ status: 'in_transit', stage: 'in_transit' });

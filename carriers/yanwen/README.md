@@ -42,6 +42,10 @@ container and of the parcel as that handover, in transit. So are Poste Italiane'
 first scan and DHL eCommerce's distribution centre receipt after the handover. iMile's scans in Germany, relayed without iMile's
 codes, read as iMile's map reads them. DAO's scans in Denmark come in Danish
 without DAO's codes; its terminal sort and the way to a daoSHOP are in transit.
+Colis Privé's scans in French read as Colis Privé's map reads them, its
+take-over after the handover as transit, so the way to a relay point after a
+missed delivery is not yet a parcel waiting there, whatever the category says.
+A partner's wording that came with its accents misread ("reÃ§u") is read back.
 USPS's "Shipping Label Created, USPS Awaiting Item", relayed while Yanwen still
 has the parcel in China, is a notice: it keeps the stage of the scan before it
 and loses its place, the label's US origin, where the parcel has not been.
