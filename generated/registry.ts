@@ -9524,6 +9524,7 @@ export const REGISTRY: RegistryDefinition = {
     "sumxpress": "sumxpress",
     "sun-logistics": "sun-logistics",
     "sundarban-courier": "sundarban-courier",
+    "sungwon-global-cargo": "universal",
     "suning-logistics": "universal",
     "sunlinkgo": "sunlinkgo",
     "sunson": "sunson",

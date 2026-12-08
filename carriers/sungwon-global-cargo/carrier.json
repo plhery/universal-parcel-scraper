@@ -1,0 +1,46 @@
+{
+  "id": "sungwon-global-cargo",
+  "displayName": "Sungwon Global Cargo",
+  "aliases": [
+    "성원글로벌카고",
+    "성원글로벌",
+    "Sung Won Global Cargo",
+    "SWGEXP"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#0161c9"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://swgexp.com/",
+    "canaryUrl": "https://swgexp.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "system.swgexp.com"
+      ],
+      "pathPattern": "^/common/tracking\\.asp$",
+      "params": [
+        "shipping_no"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -105212,6 +105212,39 @@
     ],
     "detectionRules": []
   },
+  "sungwon-global-cargo": {
+    "displayName": "Sungwon Global Cargo",
+    "color": "#0161c9",
+    "aliases": [
+      "성원글로벌카고",
+      "성원글로벌",
+      "Sung Won Global Cargo",
+      "SWGEXP"
+    ],
+    "countries": [
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://swgexp.com/",
+    "trackingSearchUrl": "https://swgexp.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "system.swgexp.com"
+        ],
+        "pathPattern": "^/common/tracking\\.asp$",
+        "params": [
+          "shipping_no"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "suning-logistics": {
     "displayName": "Suning Logistics",
     "color": "#faa600",

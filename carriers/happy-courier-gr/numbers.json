@@ -1,5 +1,30 @@
 {
   "carrier": "happy-courier-gr",
   "gap": "No public page shows a Happy Courier number or its layout.",
-  "records": []
+  "records": [
+    {
+      "number": "HC-3012923",
+      "role": "quarantined",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://wordpress.org/support/topic/add-shipping-provider-8/",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "reportedRole": "example of tracking code",
+        "assessment": "quarantine"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "rl-carriers"
+        ]
+      },
+      "note": "A shipping plugin's support thread, asking for Happy Courier to be added, gives it as an example of its tracking code and links Happy Courier's older extranet4u tracker. Its current tracker lists no voucher under it."
+    }
+  ]
 }

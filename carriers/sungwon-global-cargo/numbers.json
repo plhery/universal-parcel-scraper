@@ -1,0 +1,48 @@
+{
+  "carrier": "sungwon-global-cargo",
+  "gap": "No public page shows a Sungwon Global Cargo shipping number its tracker has answered.",
+  "records": [
+    {
+      "number": "PEDE50012365",
+      "role": "quarantined",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://github.com/Kohgane/proxy-commerce/blob/7e14b27ab7189e7bb02ea35ac27bd40cee5d798e/src/seller_console/orders/coupang_courier_codes.py",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "reportedRole": "SWGEXP example tracking number",
+        "assessment": "quarantine"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Coupang's courier-code table for sellers, copied in public code, gives it as one of SWGEXP's two example numbers. Sungwon's own shipping-number tracker times out, so it is unchecked."
+    },
+    {
+      "number": "PEUS50000001",
+      "role": "quarantined",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://github.com/Kohgane/proxy-commerce/blob/7e14b27ab7189e7bb02ea35ac27bd40cee5d798e/src/seller_console/orders/coupang_courier_codes.py",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "reportedRole": "SWGEXP example tracking number",
+        "assessment": "quarantine"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The second SWGEXP example in Coupang's courier-code table; its round serial suggests a made-up value. Unchecked for the same reason."
+    }
+  ]
+}
