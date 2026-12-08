@@ -90,7 +90,9 @@ through a proxy while the service's own reads are paused: the datacenter one fir
 one, such as a residential connection, once the datacenter one rests too. Besides three redirects in a
 row, the service answering that it holds no session USPS let through on its own address pauses
 them for five minutes, and that lookup is read again at once through a proxy, then through the
-fallback one if the datacenter one has no session either. The browser service carries the whole
+fallback one if the datacenter one has no session either. A lookup that ends there fails as
+`transport` with the reason `no_session_ready` and the service's HTTP reply as its cause, since the
+service could not help and USPS announced no maintenance. The browser service carries the whole
 context through the proxy, in sessions it prepares there, and never falls back to its own address.
 Outside a pause no proxy carries anything. A refusal of the service's address leaves the proxies'
 sessions loading tracking; USPS's own outage sends all of them to its outage page. A lookup that met
