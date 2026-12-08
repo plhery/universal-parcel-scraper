@@ -81,6 +81,62 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "portal"
+    },
+    {
+      "wording": "Parcel Data Received",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A consolidated line's order data, before any scan."
+    },
+    {
+      "wording": "Order Submited.",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The order entered, a second after its data; the line's own spelling."
+    },
+    {
+      "wording": "Customs declaration completed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The export declaration done; also sent under CLEARED."
+    },
+    {
+      "wording": "Parcel departure in Transit Facility, Parcel Departure",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The line's transit facility sending the parcel on."
+    },
+    {
+      "wording": "Parcel is leaving Airport, Parcel Leaving Port",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The flight leaving."
+    },
+    {
+      "wording": "Parcel arrives at Airport, Parcel Arrival",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The flight landing; also sent under ARRIVED_PORT."
+    },
+    {
+      "wording": "Custom clearance completed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The import clearance done at the destination, sent without a code while the record states CLEARED."
     }
   ]
 }
