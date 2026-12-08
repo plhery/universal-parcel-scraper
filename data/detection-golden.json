@@ -67389,14 +67389,15 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
       "gls-pl",
       "mainfreight",
+      "nationex",
       "ppl",
       "speedy"
     ],
@@ -67899,9 +67900,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -67909,6 +67910,7 @@
       "gls-at",
       "gls-pl",
       "mainfreight",
+      "nationex",
       "ppl"
     ],
     "preferred": [
@@ -67958,13 +67960,14 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
       "mainfreight",
+      "nationex",
       "ppl"
     ],
     "preferred": [
