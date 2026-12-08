@@ -289,7 +289,7 @@ function domesticText(value: unknown): string {
  * the driver still on the way), so it says nothing the slot does not; beside another type it is
  * unread.
  */
-function domesticEstimate(collo: JsonObject): { estimate: WindowEstimate; unread: Pick<CarrierResult, 'unread_estimates'> } {
+function domesticEstimate(collo: JsonObject): { estimate: WindowEstimate; unread: Pick<CarrierResult, 'unread_estimates' | 'unread_estimate_values'> } {
   const eta = record(collo.eta);
   const kind = text(eta.type).trim();
   const day = (value: unknown) => text(value).trim().slice(0, 10);
@@ -447,13 +447,14 @@ export function mergePostNLTrackers(domestic: CarrierResult, international: Carr
   const { destination_country } = international;
   if (domestic.status !== 'delivered' && newest(abroad) > newest(home)) {
     const delivered = international.status === 'delivered';
-    const { expected_delivery, expected_delivery_from, unread_estimates } = domestic;
+    const { expected_delivery, expected_delivery_from, unread_estimates, unread_estimate_values } = domestic;
     return {
       ...international,
       ...(delivered ? {} : {
         expected_delivery: expected_delivery ?? null,
         ...(expected_delivery_from ? { expected_delivery_from } : {}),
         ...(unread_estimates ? { unread_estimates } : {}),
+        ...(unread_estimate_values ? { unread_estimate_values } : {}),
       }),
       events,
     };

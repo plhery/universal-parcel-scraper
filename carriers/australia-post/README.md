@@ -207,7 +207,7 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   collection. The range can be gone once the parcel is on board, and the slot is the newer, finer
   word. A slot whose `passedWindow` is set keeps its day alone. The run's `minutesAway`,
   `stopsAway` and `onTimeStatus`, and a slot or range in another shape, are named in
-  `unread_estimates`.
+  `unread_estimates`, the run's three with their values in `unread_estimate_values`.
 - Delivered wording is replaced with `Delivered` so signature or safe-place text can't leak a name.
 - `service_name` is the article's product (`productSubType`, such as a satchel size); its family
   (`articleType`) is not read.

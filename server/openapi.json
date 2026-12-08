@@ -847,6 +847,17 @@
             },
             "description": "The fields of the carrier's reply that hold a delivery estimate or slot the adapter does not read yet, by their path in the reply."
           },
+          "unread_estimate_values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "description": "The values of the fields unread_estimates names that are a number, a boolean or text of up to 64 characters, by the same path."
+          },
           "events": {
             "type": "array",
             "items": {

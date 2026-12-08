@@ -18,7 +18,7 @@ import { namesEmail, withoutEmail } from './email.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
 import { withTieOrder } from './order.js';
 import { windowOpens, writtenWindow } from './window.js';
-import { MAX_UNREAD_ESTIMATES, UNREAD_ESTIMATE_FIELD } from './unread.js';
+import { MAX_UNREAD_ESTIMATES, UNREAD_ESTIMATE_FIELD, unreadEstimateValue } from './unread.js';
 import { plannedEvents, type PlannedEvent } from './planned.js';
 
 export type { PlannedEvent } from './planned.js';
@@ -185,6 +185,12 @@ export interface CarrierResult extends JsonObject {
    * not read yet, by their path in the reply: a capture of this reply would teach it their shape.
    */
   unread_estimates?: string[];
+  /**
+   * The values of the fields `unread_estimates` names that are a number, a boolean or text of up to
+   * 64 characters, by the same path: a countdown's minutes or stops at this check. A field holding
+   * a list or a record is named only.
+   */
+  unread_estimate_values?: Record<string, string | number | boolean>;
   events?: CarrierEvent[];
 }
 
@@ -360,6 +366,15 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     : [];
   if (unread.length) normalized.unread_estimates = unread;
   else delete normalized.unread_estimates;
+  // A value stands only under a field the result names, and only as a number, a boolean or short text.
+  const values = isRecord(normalized.unread_estimate_values)
+    ? Object.fromEntries(Object.entries(normalized.unread_estimate_values).flatMap(([field, value]) => {
+      const plain = unread.includes(field) ? unreadEstimateValue(value) : undefined;
+      return plain === undefined ? [] : [[field, plain]];
+    }))
+    : {};
+  if (Object.keys(values).length) normalized.unread_estimate_values = values;
+  else delete normalized.unread_estimate_values;
 
   const rawEvents = normalized.events ?? [];
   if (!Array.isArray(rawEvents)) {

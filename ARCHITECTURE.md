@@ -264,6 +264,8 @@ themselves read the proposal with `noHistoryHandoff`.
 An adapter that knows a reply field can hold a delivery estimate or slot it does not read yet
 names the field in the result's `unread_estimates` (`core/result/unread.ts`) whenever a reply
 fills it, so a host can keep the number for a capture that teaches the adapter its shape.
+A named field holding a number, a boolean or text of up to 64 characters gives that value in
+`unread_estimate_values` under the same path, so a host can follow a countdown from check to check.
 The `countryHint` input is still accepted but no longer affects a lookup.
 The `language` input, the reader's language as a BCP 47 tag, goes to the carrier's adapter
 (`readerLanguage`). An adapter whose tracker words its scans in that language asks in it, and

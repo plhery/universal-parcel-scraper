@@ -370,7 +370,8 @@ describe('Australia Post status codes and places', () => {
     // A countdown on the run, and whether it runs on time, are not read yet.
     expect(journey('AU', [onboard], 'In transit', { timeWindow: { ...slot, stopsAway: 4, minutesAway: 25, onTimeStatus: 'SAMPLE' } }))
       .toMatchObject({ expected_delivery: '2026-06-10T11:45:12+10:00',
-        unread_estimates: ['timeWindow.minutesAway', 'timeWindow.stopsAway', 'timeWindow.onTimeStatus'] });
+        unread_estimates: ['timeWindow.minutesAway', 'timeWindow.stopsAway', 'timeWindow.onTimeStatus'],
+        unread_estimate_values: { 'timeWindow.minutesAway': 25, 'timeWindow.stopsAway': 4, 'timeWindow.onTimeStatus': 'SAMPLE' } });
   });
 
   it('names a slot in another shape, and a range in a shape it does not read, as estimates it does not read yet', () => {
