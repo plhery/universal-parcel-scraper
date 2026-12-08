@@ -626,6 +626,19 @@ describe('J&T Express Middle East waybills', () => {
     for (const number of ['JMX30000000001', 'JMX3000000000001', 'JMY300000000001']) expect(detectCarrierMatch(number).origins, number).toBeUndefined();
   });
 
+  it("names J&T Express Brazil from its tracker's link for its own waybills only", () => {
+    // Synthetic numbers; none is a real parcel.
+    const link = (number: string) => parseTrackingInput(`https://www.jtexpress.com.br/trajectoryQuery?waybillNo=${number}&type=0`);
+    expect(link('888012345678901')).toMatchObject({ trackingNumber: '888012345678901', carrier: 'j-and-t-br', confidence: 'high', source: 'link' });
+    // A shop's eighteen-digit order number pasted into the tracker's link is no waybill of J&T's: its form refuses it.
+    for (const number of ['570000000000000001', '580000000000000001']) {
+      const match = link(number);
+      expect(match, number).toMatchObject({ trackingNumber: number, source: 'link' });
+      expect(match.carrier, number).not.toBe('j-and-t-br');
+      expect(match.candidates, number).not.toContain('j-and-t-br');
+    }
+  });
+
   it('names J&T Express Brazil for its fifteen-digit 8880 and 8881 waybills only', () => {
     // Synthetic numbers in the layout of J&T Brazil's domestic waybills; none is a real parcel.
     for (const number of ['888012345678901', '888099999999999', '888112345678901', '888199999999980']) {

@@ -59562,7 +59562,8 @@
         "pathPattern": "^/(?:trajectoryQuery|mobile/expressTracking)/?$",
         "params": [
           "waybillNo"
-        ]
+        ],
+        "ownNumbersOnly": true
       }
     ],
     "detectionRules": [

@@ -42,6 +42,8 @@ numbers begin with 8880, 8881 or 99988, so high-confidence rules file both serie
 Brazil ahead of BRT's and Yunda's fifteen digits. There is no HTTP recognizer, and a
 browser check takes longer than recognition allows, so the rules file the number rather than
 suggesting it: a parcel J&T Brazil does not know falls back to the other carriers.
+A link to its tracker names J&T Brazil for those waybills only: a shop's eighteen-digit order number
+pasted into the link is refused by the form, so it is detected on its own.
 Other aliases and the CPF/CNPJ, account and proof-of-delivery branches are outside this adapter.
 
 Samples and provenance live in [`numbers.json`](numbers.json). The current portal's query
