@@ -207,6 +207,21 @@ describe('DHL public tracking normalization', () => {
     expect(result.events?.slice(0, 2).map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup']);
   });
 
+  it('dates a delivery booked at the parcel center for a business customer by its scan, in either English wording', () => {
+    for (const status of ['The shipment has been sent directly from the parcel center to the business customer.',
+      'The shipment has been delivered directly from the parcel center to the business customer.',
+      'Die Sendung wurde direkt ab Paketzentrum dem Geschäftskunden zugestellt.']) {
+      const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
+      const payload = shipment({ istZugestellt: true, sendungsverlauf: { ...timeline, status: 'Delivery successful' } });
+      payload.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push(
+        { datum: '2026-08-11T02:56:46+02:00', status: 'The shipment was prepared for onward transport.' },
+        { datum: '2026-08-11T10:00:00+02:00', status });
+      const result = parseDHLTrackingResponse(payload, NUMBER);
+      expect(result, status).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+      expect(result.events?.[0], status).toMatchObject({ stage: 'delivered', time: '2026-08-11T10:00:00+02:00' });
+    }
+  });
+
   it('reads a failed round that starts the return as the return, under the headline "Delivery not possible"', () => {
     const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
     const payload = shipment({ sendungsverlauf: { ...timeline, status: 'Delivery not possible' } });

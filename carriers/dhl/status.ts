@@ -148,6 +148,10 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   // On the way to the outlet after "Weiterleitung an Filiale", not there yet: "In Kürze in Filiale abholbereit" and its
   // English "Available for pickup shortly". The outlet's own scan says when it is ready.
   if (/\bin kürze\b[^.]*\babholbereit\b|\bavailable for (?:pick-?up|collection) shortly\b/.test(value)) return 'in_transit';
+  // A delivery DHL books at the parcel center for a business customer ("direkt ab Paketzentrum dem Geschäftskunden
+  // zugestellt") is also worded "has been sent directly from the parcel center to the business customer" in English,
+  // with DHL's delivered flag: the delivery, not a move.
+  if (/\bsent directly from the parcel cent(?:er|re) to the business customer\b/.test(value)) return 'delivered';
   const translated = trackingLanguageStage(text);
   if (translated) return translated;
   if (/ready for (?:pickup|collection)|ready to (?:collect|pick up)|awaiting collection|abholbereit|zur abholung bereit|liegt zur abholung\b[^.]*\bbereit/.test(value)) return 'ready_for_pickup';
