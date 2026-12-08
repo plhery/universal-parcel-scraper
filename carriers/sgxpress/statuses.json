@@ -1,4 +1,17 @@
 {
   "carrier": "sgxpress",
-  "entries": []
+  "entries": [
+    {"code": "签收", "wording": "经收货人同意，此件放置在其他签收(…)，…", "english": "Left at another place the recipient agreed to, and signed for.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier's delivery, here Deppon's at a parcel station; the adapter leaves out the aside and the advice and phones that follow."},
+    {"code": "包裹清关完成", "wording": "包裹清关完成，开始派送 (转运单号：…)", "english": "Cleared; handed over for delivery, under the domestic courier's number.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The adapter reads the domestic courier from the number and leaves the number out of the wording."},
+    {"code": "包裹清关中", "wording": "包裹清关中", "english": "In customs clearance.", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "Chinese import clearance."},
+    {"code": "为您派送", "wording": "快件交给…（电话:…），今日将为您派送，…", "english": "Out for delivery today.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier's round; the adapter leaves out the courier's name, the phones and the advice."},
+    {"code": "收件员揽收", "wording": "您的订单已被收件员揽收,【…】库存中，部门电话：…", "english": "Collected by the courier's depot.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier took the cleared parcel on; it was already in transit. The adapter leaves out the depot's phone."},
+    {"code": "包裹已攬收", "wording": "[日本-東京]包裹已攬收", "english": "Collected.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Its Tokyo warehouse, named in the row's note, took the parcel in."},
+    {"code": "包裹已经送达", "wording": "【日本東京】包裹已经送达【東京海外倉】", "english": "Arrived at the Tokyo overseas warehouse.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at its warehouse for the line, not delivered."},
+    {"code": "出庫等待干线运输", "wording": "【日本東京】包裹已從【東京海外倉】出庫等待干线运输", "english": "Left the warehouse, waiting for the line haul.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Packed out for the flight."},
+    {"code": "启程", "wording": "【日本千葉】国际干线已从【成田机场】启程", "english": "The line haul left Narita.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The flight to China."},
+    {"code": "国际干线已到达", "wording": "国际干线已到达", "english": "The line haul arrived.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "In China, before clearance."},
+    {"code": "离开", "wording": "离开…转运场，下一部门…，预计到达下一部门时间【…】", "english": "Left the facility for the next one.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier's network; the adapter leaves out the estimated arrival."},
+    {"code": "到达", "wording": "到达…转运场", "english": "Arrived at the facility.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier's network; the adapter leaves out a depot's phone and address."}
+  ]
 }

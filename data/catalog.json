@@ -98098,7 +98098,8 @@
     "timezone": "Asia/Tokyo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sgxpress",
+      "localClocks": true
     },
     "canaryUrl": "https://www.sgxpress.com/query/",
     "trackingUrlTemplate": "https://www.sgxpress.com/query/?logic_num={trackingNumber}",

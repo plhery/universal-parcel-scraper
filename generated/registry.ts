@@ -2343,6 +2343,7 @@ import { adapter as sfExpress } from '../carriers/sf-express/adapter.js';
 import { adapter as sfc } from '../carriers/sfc/adapter.js';
 import { adapter as sflWorldwide } from '../carriers/sfl-worldwide/adapter.js';
 import { adapter as sfydExpress } from '../carriers/sfyd-express/adapter.js';
+import { adapter as sgxpress } from '../carriers/sgxpress/adapter.js';
 import { adapter as shadowfax } from '../carriers/shadowfax/adapter.js';
 import { adapter as shalomExpress } from '../carriers/shalom-express/adapter.js';
 import { adapter as shandianmao } from '../carriers/shandianmao/adapter.js';
@@ -5564,6 +5565,7 @@ export const REGISTRY: RegistryDefinition = {
     "sfc": sfc,
     "sfl-worldwide": sflWorldwide,
     "sfyd-express": sfydExpress,
+    "sgxpress": sgxpress,
     "shadowfax": shadowfax,
     "shalom-express": shalomExpress,
     "shandianmao": shandianmao,
@@ -9328,7 +9330,7 @@ export const REGISTRY: RegistryDefinition = {
     "sfl-worldwide": "sfl-worldwide",
     "sfyd-express": "sfyd-express",
     "sgk-home-delivery": "universal",
-    "sgxpress": "universal",
+    "sgxpress": "sgxpress",
     "shadowfax": "shadowfax",
     "shalom-express": "shalom-express",
     "shalom-pe": "universal",

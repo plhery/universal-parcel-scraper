@@ -8390,5 +8390,11 @@
     "pattern": "^\\d{12}$",
     "kind": "by_design",
     "reason": "YFHEX's express waybills are ten or twelve bare digits, shapes many carriers print, and nothing in the number points to YFHEX."
+  },
+  {
+    "carrier": "sgxpress",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "SGXpress's tracking numbers are twelve bare digits on its public sample, a shape many carriers print, and nothing in the number points to SGXpress."
   }
 ]

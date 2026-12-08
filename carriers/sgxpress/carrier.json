@@ -14,18 +14,41 @@
   "timezone": "Asia/Tokyo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "sgxpress",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://www.sgxpress.com/query/?logic_num={trackingNumber}",
     "searchUrl": "https://www.sgxpress.com/query/",
     "helpUrl": "https://www.sgxpress.com/contact/",
     "canaryUrl": "https://www.sgxpress.com/query/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "courier",
+      "driver_phone",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "courier",
+      "driver_phone"
+    ],
     "unavailable": []
   },
   "links": [
