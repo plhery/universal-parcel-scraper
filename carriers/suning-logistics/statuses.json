@@ -1,4 +1,18 @@
 {
   "carrier": "suning-logistics",
-  "entries": []
+  "entries": [
+    {"code": "已安排上门", "wording": "已安排上门，快递人员【…】", "english": "A courier is booked to collect the parcel.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "A pickup is booked; the adapter leaves the courier out."},
+    {"code": "作业准备中", "wording": "您的订单预计…送达您手中，苏宁…中心仓作业准备中", "english": "The warehouse is preparing the order, with the expected delivery date.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "A Suning warehouse has the order and states the day it expects to deliver."},
+    {"code": "已完成拣货", "wording": "您的商品已完成拣货", "english": "The goods are picked at the warehouse.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The warehouse picked the goods for dispatch."},
+    {"code": "门店已发货", "wording": "门店已发货", "english": "The store shipped the order.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "A store handed the order over."},
+    {"code": "已揽收", "wording": "包裹已揽收", "english": "Parcel collected.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The courier took the parcel in."},
+    {"code": "已到达", "wording": "您的快件已到达【…】", "english": "Arrived at a centre.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at a logistics, city or business centre."},
+    {"code": "发出", "wording": "【…】已发出，下一站【…】", "english": "Left a centre for the next one.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Also worded 您的商品已从【…】发出，下一站【…】; the next stop is sometimes left blank."},
+    {"code": "待快递员提货配送", "wording": "订单待快递员提货配送，请您耐心等待保持电话通畅，快递员【…】", "english": "Handed to the delivering courier.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The delivering courier takes the parcel out; the adapter leaves the courier and phone out."},
+    {"code": "改期", "wording": "派送已改期，下次送货时间…，如有疑问请联系在线客服", "english": "Delivery moved to a later day.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "States the next delivery day."},
+    {"code": "要求更改", "wording": "包裹将在您要求更改的时间内送达，更改后的收货日期为…，请耐心等待", "english": "Delivery moved to the day the recipient asked for.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "States the new delivery day."},
+    {"code": "已签收", "wording": "已签收，感谢使用苏宁快递，期待再次为您服务", "english": "Signed for.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "Delivered."},
+    {"code": "拒收", "wording": "顾客拒收，如有疑问请联系在线客服", "english": "The recipient refused the parcel.", "stage": "exception", "language": "zh", "confirmedBy": "live", "note": "Also worded 客户无理由拒收，物流待销单 and 订单已销单拒收; a return follows."},
+    {"code": "返货完成", "wording": "您的订单已返货完成！", "english": "Return completed.", "stage": "returned", "language": "zh", "confirmedBy": "live", "note": "The refused parcel is back with the sender."}
+  ]
 }

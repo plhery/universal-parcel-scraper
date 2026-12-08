@@ -2,6 +2,149 @@
   "carrier": "suning-logistics",
   "records": [
     {
+      "number": "SN2A00282098873",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/suning.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "suning-logistics"
+        ]
+      },
+      "note": "kuaidi100's Suning page gives it as the example to type. Suning's lookup answers it with a parcel collected, taken through the Guangzhou and Shenzhen centres and signed for."
+    },
+    {
+      "number": "SN6700000276371",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/suning.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed Suning query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "suning-logistics"
+        ]
+      },
+      "note": "A waybill kuaidi.com's Suning page lists. Suning's lookup answers it with a parcel collected near Rizhao, through the Qingdao and Jinan centres towards Beijing."
+    },
+    {
+      "number": "SN6600089421478",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/suning.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed Suning query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "suning-logistics"
+        ]
+      },
+      "note": "A waybill kuaidi.com's Suning page lists. Suning's lookup answers it with a parcel from Guangzhou through Wuhan and Tianjin to Beijing, its delivery moved by two days and then signed for."
+    },
+    {
+      "number": "SN6600089514226",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/suning.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed Suning query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "suning-logistics"
+        ]
+      },
+      "note": "A waybill kuaidi.com's Suning page lists. Suning's lookup answers it with a parcel from Jiaxing refused in Guangzhou and returned."
+    },
+    {
+      "number": "SN6600089429057",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/suning.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed Suning query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "suning-logistics"
+        ]
+      },
+      "note": "A waybill kuaidi.com's Suning page lists. Suning's lookup answers it with a parcel through Lanzhou, refused and returned."
+    },
+    {
+      "number": "8419313431414",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/suning.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed Suning query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A number kuaidi.com's Suning page lists. Suning's lookup answers it with an order prepared at the Nanjing central warehouse, picked and shipped by a store."
+    },
+    {
       "number": "0003855860820101",
       "role": "shipment",
       "evidence": "public_shipment_report",

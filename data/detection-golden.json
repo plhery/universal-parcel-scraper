@@ -80502,6 +80502,19 @@
     ]
   },
   {
+    "input": "8419313431414",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "correos-chile",
+      "delhivery",
+      "yunda",
+      "econt",
+      "ozon-logistics",
+      "paquetexpress"
+    ]
+  },
+  {
     "input": "8431069501761751",
     "carrier": "unknown",
     "confidence": "low",
@@ -124327,6 +124340,46 @@
     ],
     "asked": [
       "etomars"
+    ]
+  },
+  {
+    "input": "SN2A00282098873",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "suning-logistics"
+    ]
+  },
+  {
+    "input": "SN6600089421478",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "suning-logistics"
+    ]
+  },
+  {
+    "input": "SN6600089429057",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "suning-logistics"
+    ]
+  },
+  {
+    "input": "SN6600089514226",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "suning-logistics"
+    ]
+  },
+  {
+    "input": "SN6700000276371",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "suning-logistics"
     ]
   },
   {

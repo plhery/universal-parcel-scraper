@@ -18,19 +18,42 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "suning-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://wuliu.suning.com/home/toLogisticsDetail.htm",
     "helpUrl": "https://wuliu.suning.com/home/contact.htm",
     "canaryUrl": "https://wuliu.suning.com/home/toLogisticsDetail.htm",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "courier"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "courier"
+    ],
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "suning-logistics-sn",
+      "pattern": "^SN[0-9A-Z]{2}\\d{11}$",
+      "confidence": "low"
+    }
+  ]
 }

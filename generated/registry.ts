@@ -2525,6 +2525,7 @@ import { adapter as sumtom } from '../carriers/sumtom/adapter.js';
 import { adapter as sumxpress } from '../carriers/sumxpress/adapter.js';
 import { adapter as sunLogistics } from '../carriers/sun-logistics/adapter.js';
 import { adapter as sundarbanCourier } from '../carriers/sundarban-courier/adapter.js';
+import { adapter as suningLogistics } from '../carriers/suning-logistics/adapter.js';
 import { adapter as sunlinkgo } from '../carriers/sunlinkgo/adapter.js';
 import { adapter as sunson } from '../carriers/sunson/adapter.js';
 import { adapter as sunspeedy } from '../carriers/sunspeedy/adapter.js';
@@ -5740,6 +5741,7 @@ export const REGISTRY: RegistryDefinition = {
     "sumxpress": sumxpress,
     "sun-logistics": sunLogistics,
     "sundarban-courier": sundarbanCourier,
+    "suning-logistics": suningLogistics,
     "sunlinkgo": sunlinkgo,
     "sunson": sunson,
     "sunspeedy": sunspeedy,
@@ -9537,7 +9539,7 @@ export const REGISTRY: RegistryDefinition = {
     "sun-logistics": "sun-logistics",
     "sundarban-courier": "sundarban-courier",
     "sungwon-global-cargo": "universal",
-    "suning-logistics": "universal",
+    "suning-logistics": "suning-logistics",
     "sunlinkgo": "sunlinkgo",
     "sunson": "sunson",
     "sunspeedy": "sunspeedy",

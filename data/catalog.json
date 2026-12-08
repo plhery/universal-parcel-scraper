@@ -105301,13 +105301,19 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "suning-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://wuliu.suning.com/home/toLogisticsDetail.htm",
     "trackingSearchUrl": "https://wuliu.suning.com/home/toLogisticsDetail.htm",
     "helpUrl": "https://wuliu.suning.com/home/contact.htm",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^SN[0-9A-Z]{2}\\d{11}$",
+        "confidence": "low"
+      }
+    ]
   },
   "sunlinkgo": {
     "displayName": "Sunlinkgo",
