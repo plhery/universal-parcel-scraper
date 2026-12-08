@@ -33,8 +33,8 @@ class Tracker {
   }
 
   /** The nonce the tracking page gives every visitor, printed into the page or, with LiteSpeed, its script bundle. */
-  private async freshNonce(signal: AbortSignal, timeoutMs: number): Promise<string> {
-    const page = await this.get(PAGE, signal, timeoutMs, 'text/html,application/xhtml+xml');
+  private async freshNonce(url: string, signal: AbortSignal, timeoutMs: number): Promise<string> {
+    const page = await this.get(url, signal, timeoutMs, 'text/html,application/xhtml+xml');
     let nonce = optimusNonce(page);
     for (const script of optimusScripts(page, ORIGIN).slice(0, MAX_SCRIPTS)) {
       if (nonce) break;
@@ -61,15 +61,19 @@ class Tracker {
     return decodeText(bytes, 'utf-8');
   }
 
-  /** The AWB posted as the tracking page posts it, with a fresh page's nonce when the kept one is refused. */
+  /**
+   * The AWB posted as the tracking page posts it, with a fresh page's nonce when the kept one is refused. LiteSpeed
+   * keeps the page and its bundle for a week and WordPress a nonce for a day, so the cache can hand out a nonce the
+   * tracker refuses: the page is then asked by the AWB's own link, with jQuery's stamp so that it is rendered anew.
+   */
   private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
-    const kept = this.nonce;
-    let body = await this.post(number, kept ?? await this.freshNonce(signal, timeoutMs), signal, timeoutMs);
-    if (kept && refusesNonce(body)) {
+    let body = this.nonce ? await this.post(number, this.nonce, signal, timeoutMs) : null;
+    for (const page of [PAGE, `${PAGE}?awb_nr=${encodeURIComponent(number)}&_=${Date.now()}`]) {
+      if (body !== null && !refusesNonce(body)) break;
       this.nonce = null;
-      body = await this.post(number, await this.freshNonce(signal, timeoutMs), signal, timeoutMs);
+      body = await this.post(number, await this.freshNonce(page, signal, timeoutMs), signal, timeoutMs);
     }
-    return parseOptimusReply(body, number);
+    return parseOptimusReply(body!, number);
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {

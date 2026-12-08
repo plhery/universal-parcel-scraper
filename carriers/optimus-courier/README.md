@@ -29,6 +29,10 @@ tracker refuses it. A lookup that fails to reach the tracker or hangs gets one m
 - The page shows the scans' dates as they come, so they are kept as wall clocks. Their layout is not known:
   the adapter reads ISO and day-first dates, and any other layout is an unreadable reply.
 - The recipient's town and county are not kept.
+- LiteSpeed keeps the page and its bundle for a week, WordPress a nonce for about a day, so the cached page
+  can give a nonce the tracker refuses, to the adapter as to a visitor. The adapter then asks for the page by
+  the AWB's own link with jQuery's `_` stamp, which the cache does not hold: rendered anew, it gives the
+  day's nonce.
 - No public AWB is known, so the found reply is synthetic, in the layout the tracking page's script reads,
   and no rule offers Optimus Courier.
 

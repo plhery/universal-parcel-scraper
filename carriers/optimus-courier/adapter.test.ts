@@ -18,7 +18,7 @@ const bundle = (nonce: string) => `;(function(){'use strict';var AJAX_URL='https
 function site(answer: string, nonces: string[] = ['8f8927126c']) {
   let served = 0;
   return vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
-    if (String(url) === PAGE) return new Response(page, { status: 200 });
+    if (String(url).split('?', 1)[0] === PAGE) return new Response(page, { status: 200 });
     if (String(url) === BUNDLE) return new Response(bundle(nonces[Math.min(served++, nonces.length - 1)]!), { status: 200 });
     const form = init!.body as FormData;
     return new Response(form.get('nonce') === nonces.at(-1) ? answer : '{"error":403,"error_message":"Sesiune invalida. Reincarcati pagina."}', { status: 200 });
@@ -83,12 +83,29 @@ describe('Optimus Courier', () => {
     await expect(tracker.recognize!('9000000001')).resolves.toEqual({ known: false });
     expect(fetcher.mock.calls).toHaveLength(4);
 
-    const renewed = site(found, ['5e377e6575', '8f8927126c']);
+    const nonces = ['5e377e6575'];
+    const renewed = site(found, nonces);
     const later = adapter(environment(renewed));
-    await expect(later.track({ number: '9000000017' })).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(later.track({ number: '9000000017' })).resolves.toMatchObject({ current_stage: 'delivered' });
+    nonces.push('8f8927126c');
     await expect(later.track({ number: '9000000017' })).resolves.toMatchObject({ current_stage: 'delivered' });
     expect(renewed.mock.calls.map(([url]) => String(url))).toEqual([PAGE, BUNDLE, LOOKUP, LOOKUP, PAGE, BUNDLE, LOOKUP]);
     await expect(later.recognize!('9000000017')).resolves.toMatchObject({ known: true });
+  });
+
+  it('asks for the page by the AWB’s link, rendered anew, when the cached page’s nonce is refused, and stops there', async () => {
+    const urls = (fetcher: ReturnType<typeof site>) => fetcher.mock.calls.map(([url]) => String(url).replace(/&_=\d{13}$/, '&_=now'));
+    const linked = `${PAGE}?awb_nr=9000000017&_=now`;
+    const cached = site(found, ['5e377e6575', '8f8927126c']);
+    const tracker = adapter(environment(cached));
+    await expect(tracker.track({ number: '9000000017' })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(urls(cached)).toEqual([PAGE, BUNDLE, LOOKUP, linked, BUNDLE, LOOKUP]);
+    await expect(tracker.track({ number: '9000000017' })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(cached.mock.calls).toHaveLength(7);
+
+    const refused = site(found, ['5e377e6575', '5e377e6575', '8f8927126c']);
+    await expect(adapter(environment(refused)).track({ number: '9000000017' })).rejects.toMatchObject({ kind: 'indeterminate' });
+    expect(urls(refused)).toEqual([PAGE, BUNDLE, LOOKUP, linked, BUNDLE, LOOKUP]);
   });
 
   it('refuses other input and reads a throttle and another HTTP answer apart', async () => {
