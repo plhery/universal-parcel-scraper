@@ -1,6 +1,6 @@
 /**
  * Sectigo Public Server Authentication CA DV R36, the intermediate that issues
- * HOMEXPRESS's and Express One Bulgaria's certificates and that their servers
+ * HOMEXPRESS's, Express One Bulgaria's and Suto Logistics' certificates and that their servers
  * leave out of the chains they send.
  * It is signed by Sectigo Public Server Authentication Root R46, which Node
  * trusts, and expires in March 2036.

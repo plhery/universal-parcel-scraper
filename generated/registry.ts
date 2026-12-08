@@ -2539,6 +2539,7 @@ import { adapter as suratKargo } from '../carriers/surat-kargo/adapter.js';
 import { adapter as surespeedCouriers } from '../carriers/surespeed-couriers/adapter.js';
 import { adapter as susencargos } from '../carriers/susencargos/adapter.js';
 import { adapter as sutengExpress } from '../carriers/suteng-express/adapter.js';
+import { adapter as sutoLogistics } from '../carriers/suto-logistics/adapter.js';
 import { adapter as sutongst } from '../carriers/sutongst/adapter.js';
 import { adapter as suyoukd } from '../carriers/suyoukd/adapter.js';
 import { adapter as svennsTransport } from '../carriers/svenns-transport/adapter.js';
@@ -5753,6 +5754,7 @@ export const REGISTRY: RegistryDefinition = {
     "surespeed-couriers": surespeedCouriers,
     "susencargos": susencargos,
     "suteng-express": sutengExpress,
+    "suto-logistics": sutoLogistics,
     "sutongst": sutongst,
     "suyoukd": suyoukd,
     "svenns-transport": svennsTransport,
@@ -9552,7 +9554,7 @@ export const REGISTRY: RegistryDefinition = {
     "surpost": "universal",
     "susencargos": "susencargos",
     "suteng-express": "suteng-express",
-    "suto-logistics": "universal",
+    "suto-logistics": "suto-logistics",
     "sutongst": "sutongst",
     "suyoukd": "suyoukd",
     "svenns-transport": "svenns-transport",

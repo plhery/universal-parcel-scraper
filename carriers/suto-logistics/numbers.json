@@ -1,5 +1,115 @@
 {
   "carrier": "suto-logistics",
-  "gap": "No public page shows a Suto Logistics waybill number.",
-  "records": []
+  "records": [
+    {
+      "number": "8000050249515",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/sut56.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "kuaidi100's Suto page gives it as the example to type. Suto's query page answers it with a parcel taken in at Haimen, through the Nantong and Hangzhou hubs and signed for in Shaoxing."
+    },
+    {
+      "number": "8000050080307",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/sut56.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed Suto query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A waybill kuaidi.com's Suto page lists. Suto's query page answers it with a parcel taken in at Yuhang, through the Hangzhou, Foshan and Nanning hubs and signed for in Pingxiang."
+    },
+    {
+      "number": "6500004129754",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/sut56.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed Suto query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ukrposhta",
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A waybill kuaidi.com's Suto page lists, in a 6500 series. Suto's query page answers it with a parcel taken in at Kunshan, through the Kunshan, Wuxi and Beijing hubs and signed for at Sanhe Yanjiao."
+    },
+    {
+      "number": "80000489836470007",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/sut56.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "listed Suto query number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "colis-prive"
+        ]
+      },
+      "note": "Seventeen digits on kuaidi.com's Suto page: a waybill's thirteen and four more, as a piece of a consignment. Suto's query page answers it with the piece's trip through the Linhai and Ningbo hubs towards Cixi."
+    }
+  ]
 }

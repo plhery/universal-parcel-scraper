@@ -68818,6 +68818,26 @@
     "candidates": []
   },
   {
+    "input": "6500004129754",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "ukrposhta",
+      "correos-chile",
+      "delhivery",
+      "yunda",
+      "korea-post",
+      "aras-kargo",
+      "econt",
+      "ozon-logistics",
+      "paquetexpress"
+    ],
+    "asked": [
+      "ukrposhta",
+      "aras-kargo"
+    ]
+  },
+  {
     "input": "65028237486600",
     "carrier": "unknown",
     "confidence": "low",
@@ -77499,6 +77519,44 @@
     "confidence": "high",
     "candidates": [
       "dtdc"
+    ]
+  },
+  {
+    "input": "80000489836470007",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl-ecommerce",
+      "colis-prive"
+    ],
+    "asked": [
+      "colis-prive",
+      "dhl-ecommerce"
+    ]
+  },
+  {
+    "input": "8000050080307",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "correos-chile",
+      "yunda",
+      "econt",
+      "ozon-logistics",
+      "paquetexpress"
+    ]
+  },
+  {
+    "input": "8000050249515",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "correos-chile",
+      "delhivery",
+      "yunda",
+      "econt",
+      "ozon-logistics",
+      "paquetexpress"
     ]
   },
   {

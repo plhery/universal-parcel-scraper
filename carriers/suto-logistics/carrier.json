@@ -18,18 +18,35 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "suto-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://www.sut56.com/service-query?no={trackingNumber}",
     "searchUrl": "https://www.sut56.com/service-query",
     "helpUrl": "https://www.sut56.com/contact",
     "canaryUrl": "https://www.sut56.com/service-query",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "signatory"
+    ],
     "unavailable": []
   },
   "links": [

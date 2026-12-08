@@ -1,4 +1,10 @@
 {
   "carrier": "suto-logistics",
-  "entries": []
+  "entries": [
+    {"code": "已揽收", "wording": "【…】,已揽收", "english": "Taken in at the branch.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The origin branch took the parcel in."},
+    {"code": "离开", "wording": "离开【…】发往【…】", "english": "Left a branch or hub for the next one.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Sent from a branch or hub to the next one."},
+    {"code": "到达", "wording": "到达【…】", "english": "Arrived at a hub or branch.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at a hub, a city or the delivering branch."},
+    {"code": "派件中", "wording": "派件中【…】", "english": "Out for delivery from the branch.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "Out with the delivering branch's courier."},
+    {"code": "已签收", "wording": "快件已签收，签收人【…】，签收站点【…】", "english": "Signed for at the branch's round.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "Signed for; the adapter leaves the signatory out and keeps the branch."}
+  ]
 }

@@ -105811,7 +105811,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "suto-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://www.sut56.com/service-query",
     "trackingUrlTemplate": "https://www.sut56.com/service-query?no={trackingNumber}",

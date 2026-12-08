@@ -7172,6 +7172,18 @@
     "reason": "The supported numeric form is shared by other carriers; use explicit selection or a named handoff."
   },
   {
+    "carrier": "suto-logistics",
+    "pattern": "^\\d{13}$",
+    "kind": "by_design",
+    "reason": "Suto's waybills are thirteen digits in 8000 and 6500 series, a plain shape many carriers share, with no check digit that sets Suto apart."
+  },
+  {
+    "carrier": "suto-logistics",
+    "pattern": "^\\d{17}$",
+    "kind": "by_design",
+    "reason": "A piece of a Suto consignment is its waybill's thirteen digits and four more, a plain shape other carriers share."
+  },
+  {
     "carrier": "hongtai-logistics",
     "kind": "by_design",
     "reason": "The supported numeric form is shared by other carriers; use explicit selection or a named handoff."

@@ -490,6 +490,7 @@ import { statusMap as gkGlobalKr } from '../../carriers/gk-global-kr/status.js';
 import { statusMap as svuum } from '../../carriers/svuum/status.js';
 import { statusMap as hopNhat } from '../../carriers/hop-nhat/status.js';
 import { statusMap as ltlKr } from '../../carriers/ltl-kr/status.js';
+import { statusMap as sutoLogistics } from '../../carriers/suto-logistics/status.js';
 import { statusMap as pickupMtaani } from '../../carriers/pickup-mtaani/status.js';
 import { statusMap as globalDeliveryNetwork } from '../../carriers/global-delivery-network/status.js';
 import { statusMap as glsCh } from '../../carriers/gls-ch/status.js';
@@ -2565,6 +2566,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'hop-nhat': hopNhat,
   'ltl-kr': ltlKr,
   'pickup-mtaani': pickupMtaani,
+  'suto-logistics': sutoLogistics,
 };
 
 /** The carrier the app files the universal providers' scans under. */

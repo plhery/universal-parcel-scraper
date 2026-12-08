@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>物流查询</title></head>
+<body>
+<section>
+	<div class="inner_page">
+		<div class="sideBar_inner">
+		    <div class="container">
+                <ul id="myList2">
+                    <li class="on" >
+		                <a href="/service-query">货物查询</a>
+		            </li>
+                    <li >
+		                <a href="/service-branch">网点查询A</a>
+		            </li>
+                    <li >
+		                <a href="/service-price">运费时效查询</a>
+		            </li>
+                    <li >
+		                <a href="/service-contraband">违禁品查询</a>
+		            </li>
+              <!--      <li>-->
+		            <!--    <a href="http://branch.sut56.com/" target="_blank">网点查询B</a>-->
+		            <!--</li>-->
+		        </ul>
+            </div>
+		</div>
+		<script type="text/javascript">
+		    $(function(){
+		     $('#myList2 li:eq(6)').insertBefore('#myList2 li:eq(3)');   
+		 })   
+		</script>
+		<div class="container">
+			<div class="clearfix service_page">
+				<form method="GET" class="fBox">
+					<input class="fTxt" type="text" name="no" value="8000050249515" placeholder="" />
+					<button class="fBtn">我要查询</button>
+				</form>
+						<div class="txtbox">
+					<ul>
+						<li>2026-12-08 13:00:59</li>
+						<li>快件已签收，签收人【图片签收】，签收站点【绍兴孙端分部】</li>
+					</ul>
+					<ul>
+						<li>2026-12-08 10:56:56</li>
+						<li>派件中【绍兴孙端分部】</li>
+					</ul>
+					<ul>
+						<li>2026-12-08 10:56:46</li>
+						<li>到达【绍兴孙端分部】</li>
+					</ul>
+					<ul>
+						<li>2026-12-08 10:54:00</li>
+						<li>到达【绍兴】</li>
+					</ul>
+					<ul>
+						<li>2026-12-08 08:07:07</li>
+						<li>离开【杭州分拨中心】发往【绍兴】</li>
+					</ul>
+					<ul>
+						<li>2026-12-08 04:15:06</li>
+						<li>到达【杭州分拨中心】</li>
+					</ul>
+					<ul>
+						<li>2026-12-07 20:43:17</li>
+						<li>离开【南通分拨中心】发往【杭州分拨中心】</li>
+					</ul>
+					<ul>
+						<li>2026-12-07 20:42:23</li>
+						<li>到达【南通分拨中心】</li>
+					</ul>
+					<ul>
+						<li>2026-12-07 17:07:18</li>
+						<li>【海门二部】,已揽收</li>
+					</ul>
+				</div>
+					</div>
+		</div>
+	</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>物流查询</title></head>
+<body>
+<section>
+	<div class="inner_page">
+		<div class="sideBar_inner">
+		    <div class="container">
+                <ul id="myList2">
+                    <li class="on" >
+		                <a href="/service-query">货物查询</a>
+		            </li>
+                    <li >
+		                <a href="/service-branch">网点查询A</a>
+		            </li>
+                    <li >
+		                <a href="/service-price">运费时效查询</a>
+		            </li>
+                    <li >
+		                <a href="/service-contraband">违禁品查询</a>
+		            </li>
+              <!--      <li>-->
+		            <!--    <a href="http://branch.sut56.com/" target="_blank">网点查询B</a>-->
+		            <!--</li>-->
+		        </ul>
+            </div>
+		</div>
+		<script type="text/javascript">
+		    $(function(){
+		     $('#myList2 li:eq(6)').insertBefore('#myList2 li:eq(3)');   
+		 })   
+		</script>
+		<div class="container">
+			<div class="clearfix service_page">
+				<form method="GET" class="fBox">
+					<input class="fTxt" type="text" name="no" value="1234567890123" placeholder="" />
+					<button class="fBtn">我要查询</button>
+				</form>
+		未查到信息			</div>
+		</div>
+	</div>
+</section>
+</body>
+</html>
