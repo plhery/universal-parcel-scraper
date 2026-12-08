@@ -817,6 +817,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Česká pošta's delivery code on an item it hands to the destination's network, as providers relay it:
   // "Handed over to a partner for delivery abroad." The item goes on, as its own map reads it.
   if (/^handed over to (?:a |the )?partner for delivery abroad$/.test(text)) return 'in_transit';
+  // And its item made ready at a depot to go out again, "The consignment is being prepared for redelivery.": no round yet.
+  if (/^the consignment is being prepared for redelivery$/.test(text)) return 'in_transit';
   // The post abroad taking the item in for delivery, as Australia Post words it (INT-0035) and Ship24
   // relays it without the code: the item reached the destination's network, not yet its round.
   if (/^(?:(?:the |your )?(?:item|parcel|package|shipment) )?(?:(?:has been|was) )?received by (?:the |a |an )?(?:local |destination )?postal carrier for delivery$/.test(text)) return 'in_transit';

@@ -9,6 +9,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   '-M': 'registered',
   '-L': 'registered',
   '21': 'accepted',
+  // The same posting under another code, the first row with a post office.
+  '01': 'accepted',
   '-F': 'in_transit',
   '-I': 'in_transit',
   '-B': 'in_transit',
@@ -29,8 +31,10 @@ const CODES: Readonly<Record<string, Stage>> = {
   '8T': 'in_transit',
   '8U': 'in_transit',
   '8Z': 'in_transit',
-  // Prepared there for another delivery after a missed one.
+  // Prepared for another delivery after a missed one, or at a depot before an item bound abroad leaves: no round yet.
   '8O': 'in_transit',
+  // On the way to a post office, right after the posting.
+  '8Q': 'in_transit',
   '53': 'out_for_delivery',
   // Waits at a post office, after a failed attempt or as addressed, at home or abroad as the destination post reports it.
   '81': 'ready_for_pickup',

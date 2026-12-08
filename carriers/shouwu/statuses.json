@@ -1565,6 +1565,54 @@
     {"wording": "Depart from facility to service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel leaving Shouwu's facility in China for the line's service provider: on the way."},
     {"wording": "…,Received,【…】Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The destination courier's depot receiving the parcel after the flight; its pattern covers any depot it names."},
     {"wording": "Parcel processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The line's last-mile partner processing the parcel at its facility, minutes before USPS's round: on the way."},
-    {"wording": "Out for delivery,Out for delivery with the U.S. Postal Service", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's round, as the line's partner words it after its own label."}
+    {"wording": "Out for delivery,Out for delivery with the U.S. Postal Service", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's round, as the line's partner words it after its own label."},
+    {
+      "wording": "Mainline dispatch leaving",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The line's trunk leg leaving, between its own hubs."
+    },
+    {
+      "wording": "Mainline dispatch arrival",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The line's trunk leg arriving, between its own hubs."
+    },
+    {
+      "wording": "Next stop destination airport",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The flight, after the hand-over to the airline."
+    },
+    {
+      "wording": "Customs broker picked it up",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The customs broker collecting the cargo after the landing, before the clearance: a hand-over, not a hold, as First Line's and Takesend's maps read it."
+    },
+    {
+      "wording": "The package has been cleared through customs",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The import release, after the landing."
+    },
+    {
+      "wording": "The package has been transferred to the service provider",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The hand-over to the delivery carrier after the clearance."
+    }
   ]
 }
