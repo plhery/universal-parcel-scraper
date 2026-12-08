@@ -3288,6 +3288,19 @@ describe('ParcelsApp result parsing', () => {
       state('2026-10-23T15:27:00Z', 'Shipment in Transit to the ePost Global Processing Center'),
     ])).toEqual(['2026-10-28T12:10:00.000', '2026-10-26T23:05:00.000Z', '2026-10-26T16:06:00.000', '2026-10-24T05:41:00.000',
       '2026-10-23T15:27:00.000']);
+    // ParcelsApp files the same feed under ePost Global's own name too, with the same digits: read on ePost Global's
+    // home clock, its copies of USPS's scans in New York and Milan came three and nine hours after USPS's own.
+    const named = (feed: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['ePost Global'], states: feed }, number, identity())
+      .events?.map((scan) => scan.time ?? scan.local_time);
+    expect(named(states)).toEqual(clocks(states));
+    expect(named([
+      state('2026-10-30T11:20:00Z', 'Departed', 'Milan,IT'),
+      state('2026-10-29T19:48:00Z', 'ORIGIN AIRLINE CARRIER DEPARTED', 'New York City,US'),
+      state('2026-10-26T16:06:00Z', 'In transit to USPS tracking #: UM000000000US'),
+      state('2026-10-26T16:05:00Z', 'Parcel Shipped', 'Example City CA,90000'),
+      state('2026-10-23T15:27:00Z', 'Shipment in Transit to the ePost Global Processing Center'),
+    ])).toEqual(['2026-10-30T11:20:00.000', '2026-10-29T19:48:00.000', '2026-10-26T23:05:00.000Z', '2026-10-26T16:06:00.000',
+      '2026-10-23T15:27:00.000']);
   });
 
   it('reads the networks ParcelsApp names its own way on their home clock', () => {

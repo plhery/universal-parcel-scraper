@@ -774,8 +774,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   they go through the steps like any other scan, US ones included (below). Those that
   name only the country borrow the clock of one of theirs that a state places, else stay
   as labeled, hours early.
-- ePost Global's feed comes under "EasyShip" too, known by its label ("Shipment in Transit to
-  the ePost Global Processing Center") or its handover ("In transit to … tracking #:"). Its rows
+- ePost Global's feed comes under "EasyShip" too, or under ePost Global's own name, known by its
+  label ("Shipment in Transit to the ePost Global Processing Center") or its handover ("In
+  transit to … tracking #:"). Both names are read the same way. Its rows
   take the clocks of [ePost Global's own tracker](../../carriers/epost-global/README.md): a
   processing center's scan its state's, its own place-less rows their wall clock, and GLS
   Europe's rows after the handover to GLS Berlin's, even at GLS's gateway in the United States,

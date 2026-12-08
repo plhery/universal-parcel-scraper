@@ -47,7 +47,7 @@ import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
 import { RECIPIENT_ORDER } from '../../carriers/dhl/status.js';
 import { DHLINK_RECORD_ZONE, usClockCopy } from '../../carriers/dhlink/clock.js';
 import { EMIRATES_POST_ZONE, UAE_PLACE } from '../../carriers/emirates-post/clock.js';
-import { epostGlobalCopyZone } from '../../carriers/epost-global/status.js';
+import { epostGlobalCopyZone, epostGlobalFacilityScan } from '../../carriers/epost-global/status.js';
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from '../../carriers/first-line/clock.js';
 import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
 import { sxwAbroadZone } from '../../carriers/sxw-express/parser.js';
@@ -140,8 +140,14 @@ function stateCarrierName(payload: Record<string, unknown>, state: Record<string
 
 // The names ParcelsApp gives Asendia USA's scans.
 const ASENDIA_USA = /^asendia\s+(?:usa|united\s+states)$/i;
-/** A carrier name as the tables below key it: "GoFo Express" is "gofoexpress". */
-const nameKey = (name: unknown) => typeof name === 'string' ? name.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+/**
+ * A carrier name as the tables below key it: "GoFo Express" is "gofoexpress". ParcelsApp files ePost Global's
+ * feed under "EasyShip" or under ePost Global's own name, with the same rows and digits, so both key as "easyship":
+ * under its own name and on ePost Global's home clock, its relays of USPS's scans came two hours after USPS's
+ * own, and its copies of scans in New York and Milan three and nine hours late.
+ */
+const nameKey = (name: unknown) => typeof name !== 'string' ? ''
+  : carrierIdFromName(name) === 'epost-global' ? 'easyship' : name.toLowerCase().replace(/[^a-z0-9]/g, '');
 // Carriers whose ParcelsApp dates are a North American scan's local clock:
 // UPS's own instants, FedEx's own page, UniUni's own feed and Ship24's offsets
 // agree once they are read that way (checked 2026-09-30 on US scans; UPS's
@@ -1639,6 +1645,8 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // ePost Global's feed, which ParcelsApp files under EasyShip, as ePost Global's own tracker reads it.
   const epost = key === 'easyship' ? epostGlobalCopyZone(status, feedWordings(payload)) : undefined;
   if (epost !== undefined) return epost;
+  // Under ePost Global's own name too, a processing center's scan is on its place's clock, not on ePost Global's home one.
+  if (carrier === 'epost-global' && epostGlobalFacilityScan(status)) return undefined;
   if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship' || carrier === 'ptt'
     || ownOffset(name, state.date, scanLocation(name, state.location)) || labeledOffsetClock(state.date, state.location)) return null;
   // FAR's tracker states each scan's offset, the origin's in China and the last-mile carrier's
