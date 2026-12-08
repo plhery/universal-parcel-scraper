@@ -18,8 +18,9 @@ let proxyBytes = 0;
 const leases = new LeaseKeeper({ capacity: poolSize });
 let unleasedTunnels = 0;
 let active = 0;
-// Requests taken, and those answered 503 because every browser was busy.
-const requests = { accepted: 0, busy: 0 };
+// Requests taken, those answered 503 because every browser was busy, and those among the taken that were turned away
+// while FedEx refused the whole pool (`FEDEX_PACE_AFTER`).
+const requests = { accepted: 0, busy: 0, paced: 0 };
 const browserWait = new WaitHistogram();
 
 // A gateway refusing tunnels, as when a pinned exit goes offline, otherwise shows only as a failed lookup. The gateway is
@@ -38,6 +39,8 @@ const pool = new BrowserPool({ poolSize, recycleAfterTemporaryContexts: 0, conte
 // The image's pool is patched to send a lookup to a browser whose FedEx session is verified, else to the one least
 // recently used, so each warm browser keeps its session (fedexBrowserPool); it consults this shared instance.
 const sessions = fedexSessions;
+// A dozen new sessions refused in a row is a pool FedEx refuses altogether: new ones are then paced (fedex-session.mjs).
+sessions.pace(12);
 const proxies = new Set();
 const bindings = new WeakMap();
 let stopping = false;
@@ -70,7 +73,7 @@ await pool.init();
 async function bind(browser) {
   if (bindings.has(browser)) return bindings.get(browser);
   const original = browser.newContext.bind(browser);
-  const binding = { lease: null, refused: null, bytes: 0 };
+  const binding = { lease: null, refused: null, bytes: 0, gateway: undefined };
   browser.newContext = async options => {
     const { gateway, index, release } = rotation.take();
     let proxy;
@@ -90,6 +93,7 @@ async function bind(browser) {
     proxies.add(proxy);
     try {
       const context = await original({ ...options, proxy: { server: proxy.url } });
+      binding.gateway = index + 1;
       context.once('close', () => { proxies.delete(proxy); release(); void proxy.close(); });
       return context;
     } catch (error) { proxies.delete(proxy); release(); await proxy.close(); throw error; }
@@ -154,11 +158,13 @@ async function lookup(body, signal, counted = true, slot = undefined) {
       let result;
       try {
         result = await sessions.run({ url: body.url, handle, tier: 3, maxTimeout: remaining,
-          capture: { captureResponses: body.captureResponses, settleTimeout: 250 } });
+          capture: { captureResponses: body.captureResponses, settleTimeout: 250 }, gateway: () => binding.gateway });
       } finally {
         signal.removeEventListener('abort', cancel); reportRefusals(binding.refused); lease.close();
         binding.lease = null; binding.refused = null;
       }
+      // Turned away without a context or a tunnel: the caller reads FedEx's refusal, as from the edge itself, at once.
+      if (result?.paced) { if (counted) requests.paced++; return { status: 403 }; }
       // Bytes on this browser's tunnels outside this lease since it began: none, as no tunnel opens without one.
       const proof = { route, family: 'unknown', pageConnections: lease.page, apiConnections: lease.api,
         connectionFailures: lease.failures, bytes: lease.bytes, idleBytes: Math.max(0, binding.bytes - before - lease.bytes),

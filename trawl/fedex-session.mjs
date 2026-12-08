@@ -88,6 +88,15 @@ async function bounded(promise, ms, message) {
 // costs one read, as a new one does, so a working session is kept for a long time.
 export const FEDEX_SESSION_IDLE_MS = 2 * 60 * 60_000;
 export const FEDEX_SESSION_MAX_AGE_MS = 8 * 60 * 60_000;
+// The edge refuses about two new sessions in three while it works, so a dozen in a row with none accepted is a pool
+// it refuses altogether: forty exits were refused for hours, each new context costing a page load through the proxy
+// and the caller thirteen seconds. Past that run one new session is tried per wait, which doubles to the longest
+// with each further refusal; lookups in between are turned away at once, and the first acceptance ends it.
+export const FEDEX_PACE_MS = 30_000;
+export const FEDEX_PACE_MAX_MS = 5 * 60_000;
+const gatewayPosition = value => Number.isSafeInteger(value) && value >= 1 && value <= 1024 ? value : undefined;
+// The session's gateway for a report, where one is known: by its position, never its address or login.
+const named = session => session.gateway === undefined ? {} : { gateway: session.gateway };
 
 export class FedExSessions {
   #sessions = new WeakMap();
@@ -96,10 +105,14 @@ export class FedExSessions {
   // Across browsers: new contexts that ended without an accepted lookup since one was last accepted.
   #unaccepted = 0;
   #acceptedAt;
+  // While new sessions are paced: when the next one may start, and the lookups turned away since the last one.
+  #nextNewAt = 0;
+  #turnedAway = 0;
   constructor({ idleMs = FEDEX_SESSION_IDLE_MS, maxAgeMs = FEDEX_SESSION_MAX_AGE_MS, closeMs = 3_000,
     settleMs = 250, incompleteSettleMs = 1_000, onRefusal = reportRefusal, onSessionEnd = reportSessionEnd,
     holdMaxLookups = FEDEX_HOLD_MAX_LOOKUPS, holdMaxAgeMs = FEDEX_HOLD_MAX_AGE_MS,
-    holdMaxMemoryShare = FEDEX_HOLD_MAX_MEMORY_SHARE, onHold = reportHold, onSession = reportSession } = {}) {
+    holdMaxMemoryShare = FEDEX_HOLD_MAX_MEMORY_SHARE, onHold = reportHold, onSession = reportSession,
+    paceAfter = Infinity, paceMs = FEDEX_PACE_MS, paceMaxMs = FEDEX_PACE_MAX_MS } = {}) {
     this.idleMs = idleMs;
     this.maxAgeMs = maxAgeMs;
     this.closeMs = closeMs;
@@ -112,7 +125,17 @@ export class FedExSessions {
     this.holdMaxMemoryShare = holdMaxMemoryShare;
     this.onHold = onHold;
     this.onSession = onSession;
+    // Off unless the caller sets the run of refusals that starts it, as the retry worker does (`pace`).
+    this.paceAfter = paceAfter;
+    this.paceMs = paceMs;
+    this.paceMaxMs = paceMaxMs;
   }
+
+  /** Paces new sessions after `after` in a row ended unaccepted; Infinity turns it off. */
+  pace(after) { this.paceAfter = Number.isSafeInteger(after) && after > 0 ? after : Infinity; }
+
+  // Whether a new session must wait: the pool is refused altogether and the last one tried is too recent.
+  #paced() { return this.#unaccepted >= this.paceAfter && Date.now() < this.#nextNewAt; }
 
   #reportSession(fields) {
     try { this.onSession({ host: 'api.fedex.com', ...fields }); }
@@ -204,7 +227,7 @@ export class FedExSessions {
     session.disposed = true;
     if (session.lastVerifiedAt === undefined) this.#unaccepted++;
     try {
-      this.onSessionEnd({ host: 'api.fedex.com', browser: session.browserId, reason,
+      this.onSessionEnd({ host: 'api.fedex.com', browser: session.browserId, ...named(session), reason,
         sessionAgeMs: Math.max(0, Date.now() - session.created), lookups: session.lookups,
         digits: session.digits, hadVerifiedLookup: session.lastVerifiedAt !== undefined,
         idleMs: session.lastLookupAt === undefined ? null : Math.max(0, Date.now() - session.lastLookupAt),
@@ -237,7 +260,8 @@ export class FedExSessions {
     return Boolean(session && this.#working(session));
   }
 
-  async run({ url, handle, tier, maxTimeout, capture, installPolicy }) {
+  // `gateway` gives the position, from 1, of the proxy gateway the browser's newest context took, for the reports.
+  async run({ url, handle, tier, maxTimeout, capture, installPolicy, gateway }) {
     const number = fedexSessionNumber(url, capture);
     if (!number) return undefined;
     const started = Date.now(), browser = handle.browser;
@@ -247,6 +271,11 @@ export class FedExSessions {
     // The pool serializes leases; this also protects against accidental direct
     // callers sharing a browser while one lookup is still in flight.
     if (session?.busy) return failure('FedEx browser session is busy');
+    const kept = session && Date.now() - session.created < this.maxAgeMs && !session.page.isClosed();
+    if (!kept && this.#paced()) {
+      this.#turnedAway++;
+      return { ...failure('FedEx new sessions are paced'), paced: true };
+    }
     const previous = this.#activity.get(browser);
     const activity = { at: started, lookups: (previous?.lookups ?? 0) + 1, successAt: previous?.successAt };
     this.#activity.set(browser, activity);
@@ -264,10 +293,13 @@ export class FedExSessions {
       session.disconnected = () => { void this.#discard(browser, session, handle.requestBrowserReplacement, 'browser_disconnected'); };
       this.#sessions.set(browser, session);
       browser.once('disconnected', session.disconnected);
+      const over = this.#unaccepted - this.paceAfter;
+      if (over >= 0) this.#nextNewAt = started + Math.min(this.paceMaxMs, this.paceMs * 2 ** Math.min(over, 16));
       this.#reportSession({ state: 'created', browser: session.browserId, browserLookups: activity.lookups,
         idleMs: previous ? Math.max(0, started - previous.at) : null,
         sinceSuccessMs: activity.successAt === undefined ? null : Math.max(0, started - activity.successAt),
-        unaccepted: this.#unaccepted });
+        unaccepted: this.#unaccepted, ...(over >= 0 ? { turnedAway: this.#turnedAway } : {}) });
+      this.#turnedAway = 0;
     }
     clearTimeout(session.timer);
     session.busy = true;
@@ -279,7 +311,10 @@ export class FedExSessions {
       // A refused context is not submitted again: resubmissions in it, at once or ten
       // seconds later, were refused too. The adapter's next read starts a new context.
       const result = await bounded(this.#lookup({ number, session, browser, started, maxTimeout, capture, installPolicy, marks,
-        replace: handle.requestBrowserReplacement, onCreated: handle.noteTemporaryContext }),
+        replace: handle.requestBrowserReplacement, onCreated: () => {
+          try { session.gateway = gatewayPosition(gateway?.()); } catch { /* Diagnostics must not change tracking. */ }
+          handle.noteTemporaryContext?.();
+        } }),
         Math.max(0, maxTimeout - (Date.now() - started)), 'FedEx lookup budget exhausted');
       // Kept like a tracked reply: no stored reply is reused, and every lookup submits
       // and captures its own request. Refusals, identity mismatches, unreadable replies
@@ -288,7 +323,7 @@ export class FedExSessions {
       if (ACCEPTED_WITHOUT_TRACKING.has(ending)) session.verified = true;
       if (session.verified && session.lastVerifiedAt === undefined) {
         // A context's first lookup decides it: one the edge refuses is discarded.
-        this.#reportSession({ state: 'accepted', browser: session.browserId, unaccepted: this.#unaccepted,
+        this.#reportSession({ state: 'accepted', browser: session.browserId, ...named(session), unaccepted: this.#unaccepted,
           sinceAcceptedMs: this.#acceptedAt === undefined ? null : Math.max(0, Date.now() - this.#acceptedAt),
           pageMs: marks.pageMs ?? null, formMs: marks.formMs ?? null, submitMs: marks.submitMs ?? null,
           replyMs: marks.replyMs ?? null, durationMs: Math.max(0, Date.now() - started),
@@ -302,7 +337,7 @@ export class FedExSessions {
         try {
           this.onRefusal({ host: 'api.fedex.com', tier: [2, 3, 4].includes(tier) ? tier : undefined,
             browser: Number.isSafeInteger(handle.id) && handle.id >= 0 && handle.id < 1024 ? handle.id : undefined,
-            statusCode: rejected.status, cause: rejected.error === 'fedex-edge-denial' ? 'edge' : 'api',
+            ...named(session), statusCode: rejected.status, cause: rejected.error === 'fedex-edge-denial' ? 'edge' : 'api',
             session: reused ? 'reused' : 'new', sessionAgeMs: Math.max(0, started - session.created),
             idleMs: previous ? Math.max(0, started - previous.at) : null, browserLookups: activity.lookups,
             sinceSuccessMs: activity.successAt === undefined ? null : Math.max(0, started - activity.successAt),

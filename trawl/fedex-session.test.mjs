@@ -295,6 +295,57 @@ test('refusal diagnostics name an absent consent banner and a menu opened by its
   await f.close();
 });
 
+test('names the gateway of a session\'s context by its position on its acceptance, refusal and end', async () => {
+  const accepted = [], refused = [], ended = [];
+  let position = 7;
+  const f = fixture([{ status: 403 }, {}, { status: 403 }], { onSession: fields => accepted.push(fields),
+    onRefusal: fields => refused.push(fields), onSessionEnd: fields => ended.push(fields) });
+  const run = () => f.run(NUMBER, { gateway: () => position });
+  await run();
+  position = 8;
+  await run();
+  // The kept context keeps the gateway it took, whatever a later context on the browser takes.
+  position = 9;
+  await run();
+  assert.deepEqual(refused.map(fields => [fields.session, fields.gateway]), [['new', 7], ['reused', 8]]);
+  assert.deepEqual(accepted.filter(fields => fields.state === 'accepted').map(fields => fields.gateway), [8]);
+  assert.deepEqual(ended.map(fields => fields.gateway), [7, 8]);
+  // A value that is no position is left out.
+  position = 'http://user:secret@gateway.example:1';
+  await run();
+  assert.ok(!('gateway' in accepted.at(-1)));
+  assert.ok(!JSON.stringify([accepted, refused, ended]).includes('secret'));
+  await f.close();
+});
+
+test('paces new sessions once a run of them ends unaccepted, until one is accepted', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const reports = [];
+  const f = fixture([{ status: 403 }, { status: 403 }, { status: 403 }, { status: 403 }, {}, {}], { paceAfter: 2, paceMs: 1_000, paceMaxMs: 3_000,
+    onSession: fields => reports.push(fields) });
+  const created = () => reports.filter(fields => fields.state === 'created').length;
+  // Two refusals in a row are no pace yet; the third new session starts the wait.
+  await f.run(); await f.run(); await f.run();
+  assert.equal(created(), 3);
+  const away = await f.run();
+  assert.deepEqual([away.status, away.paced, away.reason], ['error', true, 'FedEx new sessions are paced']);
+  assert.equal(f.contexts.length, 3);
+  t.mock.timers.tick(999);
+  assert.equal((await f.run()).paced, true);
+  t.mock.timers.tick(1);
+  // One new session per wait, which doubles with each further refusal up to the longest.
+  assert.equal((await f.run()).paced, undefined);
+  assert.equal(reports.at(-1).turnedAway, 2);
+  t.mock.timers.tick(1_999);
+  assert.equal((await f.run()).paced, true);
+  t.mock.timers.tick(1);
+  // An acceptance ends the pace: the kept session serves, and a later new one starts at once.
+  assert.equal((await f.run()).reason, 'fedex-session-new');
+  assert.equal((await f.run(OTHER)).reason, 'fedex-session-reused');
+  assert.equal(f.contexts.length, 5);
+  await f.close();
+});
+
 test('session diagnostics report each new context and its first accepted lookup, with refused contexts counted between', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const reports = [];

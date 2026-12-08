@@ -453,6 +453,8 @@ A `fedex.session` warning records each context opened for a lookup, with the bro
 lookup count and the time since its previous lookup and accepted one, and the first lookup
 the edge accepts in it, with that lookup's phase timings: what passing the edge's check costs.
 Both count the new contexts that ended unaccepted since one was last accepted, across browsers.
+On the retry worker the refusal, the acceptance and the end of a context also name its proxy
+gateway by its position in the list, from 1, so refusals can be told apart by exit.
 
 TRAWL drops a reply that reaches its request deadline. The image ends its own waits and
 TRAWL's CAPTCHA solvers 2.5 seconds before it, so a page behind an unsolved widget and
@@ -504,6 +506,13 @@ while every one is serving a lookup it answers 503 with `Retry-After`. The image
 TRAWL's pool as the primary service's install step does, so a lookup goes to a browser
 holding a verified FedEx session, else to any browser; either way, to the one used least
 recently. Verified browsers thus take turns, and none idles out.
+FedEx's edge refuses about two new sessions in three while it works. Once twelve in a row end
+unaccepted the worker treats its exits as refused altogether and paces new sessions: one per
+wait, from thirty seconds doubling to five minutes with each further refusal. A lookup that
+would need a new session in between is answered 403 at once, with no context and no tunnel,
+which the adapter reads as the challenge it is and does not retry; kept sessions still serve.
+The first acceptance ends the pacing. The `fedex.session` warning of a paced new session counts
+the lookups turned away before it, and `fedex_retry_requests_total` counts them as `paced`.
 
 `FEDEX_RETRY_ROUTE` names the worker's route, `residential` (the default) or `datacenter`,
 in its proof, health, metrics and browser pool. `FEDEX_RETRY_PROXY_URL` names one
