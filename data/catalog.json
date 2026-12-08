@@ -46708,7 +46708,8 @@
         "pattern": "^\\d{10}$",
         "confidence": "low",
         "rawPattern": "^\\d{10}$",
-        "checksum": "mod7"
+        "checksum": "mod7",
+        "servedCountryLookupsOnly": true
       }
     ]
   },

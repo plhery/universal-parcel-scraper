@@ -19,8 +19,10 @@ Every voucher seen has ten digits: in public reports, in lookups archived from t
 in its replies. On every one, the last digit is the first nine modulo 7, as on ACS numbers and
 DHL Express waybills. Ten digits are shared with several carriers, so `geniki-taxydromiki-1`
 only suggests Geniki Taxydromiki for ten plain digits whose check holds, and recognition asks
-it first for a lookup from one of those four countries. The adapter refuses any other shape without a request; the
-tracker itself answers any text with not found.
+it first for a lookup from one of those four countries (`servedCountryLookupsOnly`). Elsewhere ten
+digits are other carriers' numbers, and Geniki Taxydromiki is asked only when a provider names it.
+The adapter refuses any other shape without a request; the tracker itself answers any text with
+not found.
 
 ## Notes
 

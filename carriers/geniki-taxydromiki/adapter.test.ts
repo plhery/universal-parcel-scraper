@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { adapter, GenikiTracker } from './adapter.js';
 import { parseGeniki } from './parser.js';
 import { genikiStage, statusMap } from './status.js';
@@ -142,6 +144,20 @@ describe('Geniki Taxydromiki checkpoints', () => {
       .toMatchObject({ kind: 'intentional_gap' });
     const statuses = JSON.parse(readFileSync(new URL('./statuses.json', import.meta.url), 'utf8')).entries as { code: string; stage?: string }[];
     for (const entry of statuses) expect(genikiStage(entry.code), entry.code).toBe(entry.stage);
+  });
+});
+
+describe('Geniki Taxydromiki recognition', () => {
+  // Ten digits whose last is the first nine modulo 7.
+  const CHECKED = '8000000013';
+
+  it('asks Geniki about ten checked digits from its countries, and elsewhere only when a provider names it', () => {
+    for (const countryHint of ['GR', 'CY', 'BG', 'RO']) {
+      expect(recognitionCandidates(CHECKED, { countryHint }).map((candidate) => candidate.carrier), countryHint).toContain('geniki-taxydromiki');
+    }
+    for (const countryHint of [undefined, 'DE', 'PL', 'GB']) {
+      expect(askedOnlyWhenNamed(CHECKED, 'geniki-taxydromiki', { countryHint }), `${countryHint}`).toBe(true);
+    }
   });
 });
 

@@ -479,7 +479,9 @@ describe('Packeta bare packet IDs', () => {
   it('keeps a checksum-backed carrier among the carriers asked', () => {
     const waybill = '1234567891';
     expect(isValidDhlExpressWaybill(waybill)).toBe(true);
-    expect(recognitionAskedCarriers(waybill)).toEqual(['dhl-express', 'acs-courier', 'geniki-taxydromiki', 'packeta']);
+    // Geniki Taxydromiki is asked about ten digits only for a lookup from its countries.
+    expect(recognitionAskedCarriers(waybill)).toEqual(['dhl-express', 'acs-courier', 'packeta']);
+    expect(recognitionAskedCarriers(waybill, { countryHint: 'GR' })).toContain('geniki-taxydromiki');
     // DHL eCommerce Spain, asked last about ten digits, and BOX NOW, kept to its countries, come once these have missed it.
     expect(recognitionAskedCarriers(BARE)).toEqual(['packeta']);
     expect(recognitionCandidates(BARE, { countryHint: 'ES' })).toContainEqual(expect.objectContaining({ carrier: 'dhl-ecommerce-es', lastResort: true }));
