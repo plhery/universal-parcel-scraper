@@ -8279,6 +8279,12 @@
     "reason": "GK Global's waybill is 11 digits, a length Swiss Post, GLS, Coordinadora, Mainfreight and PPL numbers share, so the shape cannot name GK Global."
   },
   {
+    "carrier": "global-business-tw",
+    "pattern": "^\\d{10}$",
+    "kind": "collision",
+    "reason": "Global Business's consignment note number is ten digits, as DHL Express, Mondial Relay, Estafeta and Packeta numbers are, so the shape cannot name Global Business."
+  },
+  {
     "carrier": "bsp-trans",
     "pattern": "^\\d{9}$",
     "kind": "collision",

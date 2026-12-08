@@ -1,4 +1,8 @@
 {
   "carrier": "global-business-tw",
-  "entries": []
+  "entries": [
+    {"wording": "確認接單", "english": "Order confirmed", "stage": "registered", "language": "zh-Hant", "confirmedBy": "live", "note": "The first row of a booking: Global Business accepted the pickup order, before its courier collects the goods."},
+    {"wording": "待取件", "english": "Awaiting pickup", "stage": "registered", "language": "zh-Hant", "confirmedBy": "official-doc", "note": "The firm's online booking manual names it as the status a booking has until its courier collects the goods."},
+    {"wording": "物流士已取件", "english": "Collected by the courier", "stage": "accepted", "language": "zh-Hant", "confirmedBy": "live", "note": "The courier collected the goods from the sender."}
+  ]
 }

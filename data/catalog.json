@@ -47391,7 +47391,8 @@
     "timezone": "Asia/Taipei",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "global-business-tw",
+      "localClocks": true
     },
     "canaryUrl": "https://www.global-business.com.tw/",
     "trackingSearchUrl": "https://vip.global-business.com.tw/tracking/",

@@ -1045,6 +1045,7 @@ import { adapter as gjsguoji } from '../carriers/gjsguoji/adapter.js';
 import { adapter as gkGlobalKr } from '../carriers/gk-global-kr/adapter.js';
 import { adapter as gleColombia } from '../carriers/gle-colombia/adapter.js';
 import { adapter as glex } from '../carriers/glex/adapter.js';
+import { adapter as globalBusinessTw } from '../carriers/global-business-tw/adapter.js';
 import { adapter as globalDeliveryNetwork } from '../carriers/global-delivery-network/adapter.js';
 import { adapter as globalExpressIn } from '../carriers/global-express-in/adapter.js';
 import { adapter as globalExpressTz } from '../carriers/global-express-tz/adapter.js';
@@ -4252,6 +4253,7 @@ export const REGISTRY: RegistryDefinition = {
     "gk-global-kr": gkGlobalKr,
     "gle-colombia": gleColombia,
     "glex": glex,
+    "global-business-tw": globalBusinessTw,
     "global-delivery-network": globalDeliveryNetwork,
     "global-express-in": globalExpressIn,
     "global-express-tz": globalExpressTz,
@@ -7705,7 +7707,7 @@ export const REGISTRY: RegistryDefinition = {
     "gk-global-kr": "gk-global-kr",
     "gle-colombia": "gle-colombia",
     "glex": "glex",
-    "global-business-tw": "universal",
+    "global-business-tw": "global-business-tw",
     "global-delivery-network": "global-delivery-network",
     "global-express-in": "global-express-in",
     "global-express-tz": "global-express-tz",

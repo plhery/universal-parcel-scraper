@@ -1,0 +1,180 @@
+
+
+    <!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml">
+
+    <head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>
+	貨件狀態查詢 - 全球快遞
+</title><link rel="shortcut icon" href="img/logo_gbg_s.ico" type="image/x-icon" /><link href="CSS/query-status.css?v=20260127b" rel="stylesheet" /></head>
+
+    <body class="query-status-page">
+        <form method="post" action="./" id="form1">
+<div class="aspNetHidden">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="bqm88pEj8fc21Qe+XpxOxlR9h11Z2zD87QFlN/TKl2vkJUJ/D9lCfpwnvE3cUFptb7Uq8e01LqwkYmJ5XZG/VvHXqRmgHn6NvTDN28hELXw=" />
+</div>
+
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="09431AB1" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="Eefz9DKkmWQ4wMpOoV28RvhMMNR8sAxnsdKG4ABF3A9e/EbnltQIFB9dRGmQts8WNZVSWXhOgJUvdv0WEDnC20MIueZdGG+vk6srHd+arZwOJxbTiK79tJ/URgWrKyXYapsP3XjFiHMJIsiuiklKfg==" />
+</div>
+            <!-- 導航列 -->
+            <nav class="qs-navbar">
+                <div class="qs-navbar-container">
+                    <a href="https://www.global-business.com.tw/" class="qs-navbar-logo">
+                        
+                        <img src="img/logo_img.png"
+                            alt="全球快遞" />
+                        <span>全球快遞</span>
+                    </a>
+                    <ul class="qs-navbar-menu">
+                        <li><a href="https://vip.global-business.com.tw">立即寄件</a></li>
+                        <li><a href="#" class="active">貨態查詢</a></li>
+                        <li><a href="https://www.global-business.com.tw/faq.php">幫助</a></li>
+                    </ul>
+                    <div class="qs-navbar-right">
+                        <a href="https://vip.global-business.com.tw/">會員登入</a>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="qs-main">
+                <!-- 查詢區塊 -->
+                <section class="qs-search-section">
+                    <div class="qs-search-header">
+                        <div>
+                            <h1 class="qs-search-title">貨件狀態查詢</h1>
+                            <p class="qs-search-subtitle">您能透過「託運單號」或「叫件編號」來查詢貨件的配送狀態。</p>
+                        </div>
+                        <!-- 包裹圖示 -->
+                        <svg class="qs-search-icon" viewBox="0 0 100 100" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <rect x="15" y="30" width="70" height="55" rx="4" fill="#D4A574" />
+                            <rect x="15" y="30" width="70" height="15" fill="#C49A6C" />
+                            <path d="M50 30V85" stroke="#8B6914" stroke-width="3" />
+                            <path d="M15 45H85" stroke="#8B6914" stroke-width="2" />
+                            <rect x="35" y="15" width="30" height="20" rx="2" fill="#F5DEB3" />
+                            <path d="M40 25H60" stroke="#D4A574" stroke-width="2" />
+                        </svg>
+                    </div>
+
+                    <div class="qs-search-form">
+                        <div class="qs-input-wrapper">
+                            <span class="qs-input-label">託運單號或叫件編號</span>
+                            <svg class="qs-input-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input name="txtQueryValue" type="text" id="txtQueryValue" class="qs-search-input" placeholder=" " />
+                        </div>
+                        <input type="submit" name="btnQuery" value="查詢貨件狀態" onclick="return showLoading();" id="btnQuery" class="qs-search-btn" />
+                    </div>
+
+                    <div class="qs-hints">
+                        <div class="qs-hint">
+                            <svg class="qs-hint-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>託運單號：列印託運單時，位於託運單上的貨件號碼。</span>
+                        </div>
+                        <div class="qs-hint">
+                            <svg class="qs-hint-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>叫件編號：叫件成功時，提供給您的訂單號碼。</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 結果區塊 -->
+                
+
+                <!-- 無資料訊息 -->
+                
+
+                <!-- 錯誤訊息 -->
+                
+
+                <!-- 行銷區塊 -->
+                <section class="qs-promo"
+                    style="display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 80px !important; padding: 50px 80px !important;">
+                    <div class="qs-promo-content" style="flex: 0 0 auto !important; max-width: 400px !important;">
+                        <h2 class="qs-promo-title">全國宅配均一價，一件上門收</h2>
+                        <p class="qs-promo-text">迅速配送，您專屬的外送人員</p>
+                        <a href="https://vip.global-business.com.tw/Login.aspx" class="qs-promo-btn">立即加入會員</a>
+                    </div>
+                    <!-- 配送員插圖 -->
+                    
+                    <img class="qs-promo-image" src="img/promo_delivery.png"
+                        alt="全球快遞配送服務"
+                        style="flex: 0 0 auto !important; max-width: 400px !important; width: auto !important; height: auto !important;">
+                </section>
+            </main>
+
+            <!-- 頁尾 -->
+            <footer class="qs-footer">
+                <p>&copy; 2026 全球快遞 Global Business Group. All Rights Reserved.</p>
+            </footer>
+
+            <!-- 載入遮罩 -->
+            <div class="qs-loading-overlay" id="loadingOverlay">
+                <div class="qs-loading-content">
+                    <div class="qs-loading-spinner"></div>
+                    <p>資料查詢中...</p>
+                </div>
+            </div>
+        </form>
+
+        <script type="text/javascript">
+            function showLoading() {
+                var queryValue = document.getElementById('txtQueryValue').value.trim();
+                if (queryValue === '') {
+                    alert('請輸入託運單號或叫件編號');
+                    return false;
+                }
+                document.getElementById('loadingOverlay').classList.add('active');
+                return true;
+            }
+
+            function hideLoading() {
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }
+
+            function copyToClipboard() {
+                var scanCode = document.querySelector('.qs-scancode-value').innerText;
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(scanCode).then(function () {
+                        alert('已複製單號：' + scanCode);
+                    });
+                } else {
+                    var textArea = document.createElement('textarea');
+                    textArea.value = scanCode;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    alert('已複製單號：' + scanCode);
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                var input = document.getElementById('txtQueryValue');
+                input.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (showLoading()) {
+                            document.getElementById('btnQuery').click();
+                        }
+                    }
+                });
+                hideLoading();
+            });
+        </script>
+    </body>
+
+    </html>

@@ -19,18 +19,41 @@
   "timezone": "Asia/Taipei",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "global-business-tw",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://vip.global-business.com.tw/tracking/",
     "helpUrl": "https://www.global-business.com.tw/contact_us.php",
     "canaryUrl": "https://www.global-business.com.tw/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "courier"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "courier"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
   "detection": []
