@@ -4693,6 +4693,11 @@
     "reason": "Fourteen digits are shared by several carriers and nothing in the number points to Sürat Kargo."
   },
   {
+    "carrier": "svuum",
+    "kind": "by_design",
+    "reason": "Svuum tracks the order number the sending shop gives, in each shop's own scheme, so no shape names Svuum."
+  },
+  {
     "carrier": "swiss-post-cargo",
     "kind": "by_design",
     "reason": "The shipment number goes with a company number; eight digits alone are generic."

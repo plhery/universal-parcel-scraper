@@ -6,6 +6,7 @@ import { parseSvuumReply } from './parser.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
+const sample = fixture('public-sample.json');
 const missing = fixture('not-found.json');
 const reply = JSON.parse(found) as Record<string, unknown>[];
 const delivery = reply[0]!;
@@ -28,6 +29,22 @@ describe('Svuum', () => {
     expect(JSON.stringify(result)).not.toMatch(/Example/);
   });
 
+  it("reads a public sample's coded statuses by their codes, at the minute its tracker writes in twelve-hour time", () => {
+    const result = parseSvuumReply(sample, '3416482');
+    expect(result.events!.map(({ local_time, provider_code, stage, stage_source }) => [local_time, provider_code, stage, stage_source])).toEqual([
+      ['2026-10-21T10:22:00', 'S400', 'delivered', 'carrier_map'],
+      ['2026-10-21T07:58:00', 'S420', 'out_for_delivery', 'carrier_map'],
+      ['2026-10-19T17:40:00', 'S210', 'accepted', 'carrier_map'],
+      ['2026-10-19T15:57:00', 'S010', 'registered', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Παραδόθηκε',
+      last_update: null, last_update_local: '2026-10-21T10:22:00' });
+    const at = (statusTime: string) => parseSvuumReply(withStatus({ statusTime }), 'TEST0000000001').last_update_local;
+    expect([at('Oct-21-2026 12:05 AM'), at('Oct-21-2026 12:05 PM'), at('Dec-31-2026 11:59 PM')]).toEqual(['2026-10-21T00:05:00', '2026-10-21T12:05:00', '2026-12-31T23:59:00']);
+    // A code the map does not know falls back to the wording.
+    expect(parseSvuumReply(withStatus({ statusCode: 'S999' }), 'TEST0000000001').events![0]).toMatchObject({ provider_code: 'S999', stage: 'delivered' });
+  });
+
   it('reads an empty list as not found, a delivery without statuses as no history, and a delivery found by its details as inconclusive', () => {
     expect(() => parseSvuumReply(missing, 'SVZZ00000001')).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseSvuumReply(found, 'TEST0000000002')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -37,7 +54,9 @@ describe('Svuum', () => {
 
   it('refuses replies it cannot read', () => {
     for (const body of ['<html></html>', '{}', '[1]', withDelivery({ processTimeLineLogsList: {} }), withDelivery({ processTimeLineLogsList: ['x'] }),
-      withStatus({ statusTime: '13/10/2026 12:40' }), withStatus({ statusTime: '2026-02-30 12:40:05' }), withStatus({ statusTime: null })]) {
+      withStatus({ statusTime: '13/10/2026 12:40' }), withStatus({ statusTime: '2026-02-30 12:40:05' }), withStatus({ statusTime: null }),
+      withStatus({ statusTime: 'Oct-21-2026 13:22 PM' }), withStatus({ statusTime: 'Oct-21-2026 00:22 AM' }), withStatus({ statusTime: 'Feb-30-2026 10:22 AM' }),
+      withStatus({ statusTime: 'Okt-21-2026 10:22 AM' })]) {
       expect(() => parseSvuumReply(body, 'TEST0000000001'), body.slice(0, 60)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
   });

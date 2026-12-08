@@ -1,5 +1,27 @@
 {
   "carrier": "svuum",
-  "gap": "No public page shows a Svuum order number.",
-  "records": []
+  "records": [
+    {
+      "number": "3416482",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/thanasis00/greek-courier-tracker-hacs/blob/main/custom_components/greek_courier_tracker/couriers/svuum.py",
+        "date": "2026-10-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "An open-source Home Assistant integration's Svuum tracker gives it as its example number. Svuum's tracker knew it as an order delivered from a shop, with four coded statuses."
+    }
+  ]
 }

@@ -1,4 +1,9 @@
 {
   "carrier": "svuum",
-  "entries": []
+  "entries": [
+    {"code": "S010", "wording": "Η Παραγγελία Βρίσκεται Aκόμα Στο Eshop", "stage": "registered", "language": "el", "confirmedBy": "live", "note": "The order is still at the shop: the shop has registered it and Svuum does not hold the parcel yet."},
+    {"code": "S210", "wording": "Επιτυχής Παραλαβή Στην Κεντρική Αποθήκη Tης Svuum", "stage": "accepted", "language": "el", "confirmedBy": "live", "note": "Received at Svuum's central warehouse, its first scan; the shared rules would not stage it."},
+    {"code": "S420", "wording": "Ο Οδηγός Στον Δρόμο Για Παράδοση", "stage": "out_for_delivery", "language": "el", "confirmedBy": "live", "note": "The driver is on the way to deliver."},
+    {"code": "S400", "wording": "Παραδόθηκε", "stage": "delivered", "language": "el", "confirmedBy": "live"}
+  ]
 }

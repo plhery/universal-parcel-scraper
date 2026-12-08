@@ -8,8 +8,8 @@ temperature-controlled deliveries for businesses and moves. Its site is svuum.gr
 
 ## Numbers
 
-Its tracker takes the order number the sending shop gives, which follows each shop's own scheme. No
-public number is known, so there is no rule.
+Its tracker takes the order number the sending shop gives, which follows each shop's own scheme, so
+no rule offers Svuum. One public number, from an open-source client, is in `numbers.json`.
 
 ## How it works
 
@@ -17,8 +17,8 @@ The tracker is Svuum's tenant of FarEye, a delivery management platform, at live
 asks `/track-referenceNo/get_status_multiple` with the company code `svm`, the number as
 `referenceNumber`, the delivery process `5630` and `onlyLatest=true`, as Svuum's links open it,
 without a login or CAPTCHA. The service answers a list of deliveries; the adapter reads the one of
-that number with the newest status, and its statuses' wording and times. A lookup that fails to reach
-the tracker or hangs gets one more try.
+that number with the newest status, and its statuses' wording, codes and times. A lookup that fails
+to reach the tracker or hangs gets one more try.
 
 - An empty list is not found; the page shows "No Tracking Status Found".
 - A delivery without statuses has no history yet.
@@ -27,14 +27,12 @@ the tracker or hangs gets one more try.
 
 ## Notes
 
-- Statuses carry no code, and no real reply has shown their wording: the shared wording rules stage
-  them.
-- FarEye writes a status's time on the company's clock without a zone, as in
-  [E24](../e24metro-ca/README.md)'s replies, and the page shows it unchanged, so it is kept as a wall
-  clock.
-- The order's details and the courier's remarks are not kept.
-- No public number is known, so the found reply is synthetic, in the layout the tracking page's script
-  and template read, and no rule offers Svuum.
+- Statuses carry a code, such as `S400` for a delivery; `statuses.json` stages the codes seen, and the
+  shared wording rules stage a status of another code.
+- The tracker writes a status's time to the minute in twelve-hour time, as "Oct-21-2026 10:22 AM", on
+  the company's clock without a zone, and the page shows it unchanged, so it is kept as a wall clock.
+  The layout FarEye writes for [E24](../e24metro-ca/README.md), "2026-08-04 14:28:57", reads too.
+- The order's details and the statuses' remarks are not kept.
 
 ## Links
 
@@ -42,6 +40,6 @@ Tracking links carry the number as `tracking_number` on the `track.html` page at
 
 ## Testing
 
-Set `SVUUM_TRACKING_NUMBER` outside the repository for a found delivery and run
-`npm run test:carriers:live -- carriers/svuum`. The not-found check asks an invented number, or
-`SVUUM_UNKNOWN_NUMBER` when set.
+Run `npm run test:carriers:live -- carriers/svuum`. The found check asks the public number, or
+`SVUUM_TRACKING_NUMBER` when set outside the repository; the not-found check asks an invented number,
+or `SVUUM_UNKNOWN_NUMBER` when set.

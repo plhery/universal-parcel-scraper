@@ -1,0 +1,35 @@
+[
+  {
+    "referenceNumber": "3416482",
+    "processTimeLineLogsList": [
+      {
+        "status": "Παραδόθηκε",
+        "statusTime": "Oct-21-2026 10:22 AM",
+        "remarks": "2026-10-21 10:22:27",
+        "statusCode": "S400"
+      },
+      {
+        "status": "Ο Οδηγός Στον Δρόμο Για Παράδοση",
+        "statusTime": "Oct-21-2026 07:58 AM",
+        "remarks": "2026-10-21 07:58:33",
+        "statusCode": "S420"
+      },
+      {
+        "status": "Επιτυχής Παραλαβή Στην Κεντρική Αποθήκη Tης Svuum",
+        "statusTime": "Oct-19-2026 05:40 PM",
+        "remarks": "2026-10-19 17:40:35",
+        "statusCode": "S210"
+      },
+      {
+        "status": "Η Παραγγελία Βρίσκεται Aκόμα Στο Eshop",
+        "statusTime": "Oct-19-2026 03:57 PM",
+        "statusCode": "S010"
+      }
+    ],
+    "processTrackAttributeDtoList": [],
+    "showProcessTrackingMap": true,
+    "processMasterId": 5630,
+    "proceMasterCode": "Website Tracking",
+    "merchantLogoURL": "https://eu.fareye.co/app/rest/logo/26/1242_26_spitishop.png"
+  }
+]

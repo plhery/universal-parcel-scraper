@@ -3,20 +3,20 @@
  * `/track-referenceNo/get_status_multiple` with the company code, the number (`referenceNumber`), the delivery
  * process (`processMasterIds`) and `onlyLatest`, and gets a list of the deliveries it holds: each with its number
  * (`referenceNumber`), the order's details (`processDataList`, labelled by `processTrackAttributeDtoList`) and its
- * statuses (`processTimeLineLogsList`), newest first, each with its wording (`status`), its time (`statusTime`)
- * and the courier's remarks. A delivery found by another of its details has another number. A number it holds
- * nothing for gets an empty list; the page then shows "No Tracking Status Found".
+ * statuses (`processTimeLineLogsList`), newest first, each with its wording (`status`), its code (`statusCode`),
+ * its time (`statusTime`) and remarks. A delivery found by another of its details has another number. A number it
+ * holds nothing for gets an empty list; the page then shows "No Tracking Status Found".
  *
- * FarEye writes a status's time as "2026-08-04 14:28:57" on the company's clock, and the page shows it as it
- * comes, so it is a wall clock.
+ * Svuum's tracker writes a status's time as "Oct-21-2026 10:22 AM" on the company's clock, and the page shows it
+ * as it comes, so it is a wall clock. The layout FarEye writes for E24, "2026-08-04 14:28:57", reads too.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { statusMap, svuumStage } from './status.js';
 
 export const PROVIDER = 'Svuum';
 export const SVUUM_MAX_BYTES = 512 * 1024;
@@ -26,10 +26,10 @@ const MAX_EVENTS = 300;
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{4,40}$/;
 // "2026-08-04 14:28:57", seconds optional.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
+// "Oct-21-2026 10:22 AM".
+const MERIDIEM_CLOCK = /^([A-Z][a-z]{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}) ([AP]M)$/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Access Denied|Attention Required)|g-recaptcha|h-captcha/i;
-
-/** The statuses carry no code and no real reply has shown their wording yet: the shared rules stage it. */
-export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
 const squeeze = (value: string) => value.toUpperCase().replace(/[\s.-]+/gu, '');
@@ -41,19 +41,32 @@ export function normalizeSvuumNumber(raw: string): string {
   return number;
 }
 
-/** A status's wall clock, checked as a real date and time. */
-function wallClock(value: unknown): string {
-  const match = CLOCK.exec(text(value, 40));
-  if (!match) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status time`);
-  const [year, month, day, hour, minute] = match.slice(1, 6).map(Number) as [number, number, number, number, number];
-  const check = new Date(Date.UTC(year, month - 1, day, hour, minute, Number(match[6] ?? 0)));
-  if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day || check.getUTCHours() !== hour || check.getUTCMinutes() !== minute) {
-    throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status time`);
-  }
-  return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6] ?? '00'}`;
+/** A status's time as year, month, day, hour, minute and second, in either layout. */
+function clockParts(value: string): [number, number, number, number, number, number] | undefined {
+  const iso = CLOCK.exec(value);
+  if (iso) return [1, 2, 3, 4, 5, 6].map((index) => Number(iso[index] ?? 0)) as [number, number, number, number, number, number];
+  const meridiem = MERIDIEM_CLOCK.exec(value);
+  const month = meridiem ? MONTHS.indexOf(meridiem[1]!) + 1 : 0;
+  const hour = Number(meridiem?.[4]);
+  if (!meridiem || !month || hour < 1 || hour > 12) return undefined;
+  return [Number(meridiem[3]), month, Number(meridiem[2]), (hour % 12) + (meridiem[6] === 'PM' ? 12 : 0), Number(meridiem[5]), 0];
 }
 
-/** One delivery's statuses, newest first, once each, staged by their wording. */
+/** A status's wall clock, checked as a real date and time. */
+function wallClock(value: unknown): string {
+  const parts = clockParts(text(value, 40));
+  if (!parts) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status time`);
+  const [year, month, day, hour, minute, second] = parts;
+  const check = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day || check.getUTCHours() !== hour
+    || check.getUTCMinutes() !== minute || check.getUTCSeconds() !== second) {
+    throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status time`);
+  }
+  const pad = (part: number) => String(part).padStart(2, '0');
+  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:${pad(second)}`;
+}
+
+/** One delivery's statuses, newest first, once each, staged by their code or else their wording. */
 function readStatuses(delivery: Record<string, unknown>): CarrierEvent[] {
   const statuses = delivery.processTimeLineLogsList ?? [];
   if (!Array.isArray(statuses) || statuses.length > MAX_EVENTS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid list of statuses`);
@@ -64,11 +77,15 @@ function readStatuses(delivery: Record<string, unknown>): CarrierEvent[] {
     const description = text(status.status, 300);
     if (!description) continue;
     const local_time = wallClock(status.statusTime);
-    const key = JSON.stringify([local_time, description]);
+    const code = text(status.statusCode, 40).toUpperCase();
+    const key = JSON.stringify([local_time, description, code]);
     if (seen.has(key)) continue;
     seen.add(key);
+    const mapped = code ? svuumStage(code) : undefined;
     const worded = classifyWording(description, 'in_transit');
-    events.push({ local_time, description, ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
+    const staged = mapped ? { stage: mapped, stage_source: 'carrier_map' as const }
+      : worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {};
+    events.push({ local_time, description, ...(code ? { provider_code: code } : {}), ...staged });
   }
   // Newest first, as the page lists them; the reply's order breaks ties.
   return events.sort((a, b) => (a.local_time! < b.local_time! ? 1 : a.local_time! > b.local_time! ? -1 : 0));
@@ -76,7 +93,7 @@ function readStatuses(delivery: Record<string, unknown>): CarrierEvent[] {
 
 /**
  * The list for one number: the delivery of that number with the newest status. The order's details and the
- * courier's remarks and location are not kept.
+ * statuses' remarks are not kept.
  */
 export function parseSvuumReply(body: string, raw: string): CarrierResult {
   const number = normalizeSvuumNumber(raw);
