@@ -10,6 +10,7 @@
     {"wording": "FedEx", "language": "en", "stage": null, "confirmedBy": "live", "note": "A row placed in the United States that names the delivering carrier of the line, before the scripted pickup, with no movement or number."},
     {"wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The forwarder's row placed in the United States after the scripted rows."},
     {"wording": "in transit via GOFO tracking number:GFUS01084400785794", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to GOFO, naming GOFO's number. Any number reads the same."},
+    {"wording": "in transit via FEDEX tracking number:123456789012", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to FedEx on a FedEx product, naming FedEx's twelve digits, invented here. Any number reads the same."},
     {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied."},
     {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied."},
     {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied."},

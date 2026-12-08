@@ -10,8 +10,8 @@ import { hcrdStage } from './status.js';
 export const PROVIDER = 'HCRD';
 export const HCRD_ORIGIN = 'http://www.xchcrd.com:8082';
 
-// The row that hands the parcel to GOFO: "in transit via GOFO tracking number:GFUS…".
-const HAND_OFF = /\bvia GOFO tracking number\s*[:：]\s*([A-Z0-9]{6,40})(?![A-Za-z0-9])/i;
+// The row that hands the parcel on: "in transit via GOFO tracking number:GFUS…", or FEDEX and its twelve digits.
+const HAND_OFF = /\bvia (?:GOFO|FEDEX) tracking number\s*[:：]\s*([A-Z0-9]{6,40})(?![A-Za-z0-9])/i;
 // A US town and its state's code, as the tracker places the GOFO scans it reads on Beijing's clock ("Carteret, NJ").
 const US_TOWN_STATE = /^[^,]+,\s*([A-Z]{2})$/;
 
@@ -56,10 +56,12 @@ export function withoutHcrdGofoCopies(result: CarrierResult): CarrierResult {
 /**
  * HCRD's tenant of the Hualei platform. Its line to the United States hands the parcel to GOFO in a
  * row that names GOFO's number, without a channel or transfer number; GOFO's own rule claims it whole.
+ * A FedEx number is twelve digits other carriers share, so FedEx takes the one such a row names only
+ * on a product named for FedEx.
  */
 export const HCRD: HualeiTenant = {
   carrier: 'hcrd', provider: PROVIDER, origin: HCRD_ORIGIN, stage: hcrdStage, split: splitHcrdRow, clock: hcrdClock,
-  handOff: (content) => HAND_OFF.exec(content)?.[1], unlabelledPartners: ['gofo'],
+  handOff: (content) => HAND_OFF.exec(content)?.[1], unlabelledPartners: ['gofo'], productPartners: [[/\bFEDEX/i, 'fedex']],
 };
 
 /** The track interface's reply, or null when it holds no row for the number. */

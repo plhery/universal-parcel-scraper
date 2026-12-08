@@ -110,6 +110,23 @@ describe('HCRD tracking adapter', () => {
     expect(result.delivery_carrier ?? result.delivery_tracking_number).toBeUndefined();
   });
 
+  it('hands the parcel to FedEx under the number the forwarder’s row names, on a FedEx product only', () => {
+    const FEDEX = '123456789012';
+    const handed = (product: string): Reply => {
+      const payload = fixture('in-transit');
+      const record = payload[0].data[0];
+      record.productKindName = product;
+      record.trackDetails.unshift({ ...record.trackDetails[0], track_content: `in transit via FEDEX tracking number:${FEDEX}`,
+        track_location: 'United States', track_date: '2026-11-24 20:12:03', track_createdate: '2026-11-24 20:12:03' });
+      return payload;
+    };
+    const result = parseHcrdTrack(handed('HC-FEDEX'), IN_TRANSIT, READ_AT)!;
+    expect(result).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'fedex', delivery_tracking_number: FEDEX });
+    expect(result.events?.[0]).toMatchObject({ description: `in transit via FEDEX tracking number:${FEDEX}`, stage: 'in_transit', stage_source: 'carrier_map' });
+    const other = parseHcrdTrack(handed('HC-PARCEL'), IN_TRANSIT, READ_AT)!;
+    expect(other.delivery_carrier).toBeUndefined();
+  });
+
   it('reads the page’s unknown-number answer as not found', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
@@ -148,11 +165,13 @@ describe('HCRD tracking adapter', () => {
       .rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
-  it('maps every wording it lists, the hand-over to GOFO whatever its number, and leaves the row naming FedEx without a stage', () => {
+  it('maps every wording it lists, the hand-over to GOFO or FedEx whatever its number, and leaves the row naming FedEx without a stage', () => {
     for (const entry of ENTRIES) {
       expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     }
     expect(statusMapAnswer({ carrier: 'hcrd', description: 'in transit via GOFO tracking number:GFUS01000000000000' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'hcrd', description: 'in transit via FEDEX tracking number:000000000000' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'hcrd', providerCode: 'CO_C_CR', description: 'Import Scan' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'hcrd', description: 'FedEx' })).toMatchObject({ kind: 'intentional_gap' });

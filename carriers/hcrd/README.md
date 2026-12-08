@@ -29,12 +29,15 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   dated in the station's zone when GOFO names that station. Other rows, a country or `US` as
   their place, are on Beijing's clock.
 - On the FedEx lines a row reads only `FedEx`, without a movement or a number. The map leaves it
-  without a stage on purpose.
+  without a stage on purpose. When FedEx takes the parcel the forwarder writes
+  `in transit via FEDEX tracking number:<number>`. FedEx's twelve digits are a shape other
+  carriers share, so that row hands the parcel to FedEx only on a product named for FedEx.
+  A FedEx product can also go on with GOFO, by GOFO's row.
 - The record's product name is the service name and its destination the destination country.
 
 ## Limitations
 
-The FedEx lines name neither FedEx's number nor its scans. No delivery estimate or weight.
+The FedEx lines name FedEx's number once FedEx has the parcel, and none of its scans. No delivery estimate or weight.
 
 ## Numbers
 
