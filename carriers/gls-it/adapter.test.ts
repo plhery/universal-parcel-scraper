@@ -11,6 +11,8 @@ import { glsItalyEnglish, glsItalyScanStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = 'ZZ900000001';
+// A made-up label barcode for NUMBER: one parcel of type 0, for a depot coded ZZ.
+const LABEL = 'ZZ900000001010ZZ';
 const fixture = (name = 'delivered') => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 type Row = Record<string, unknown> & { history: Record<string, unknown>[]; progressBar: Record<string, unknown> };
 /** The fixture's one shipment row, changed by `change`. */
@@ -173,6 +175,14 @@ describe('GLS Italy direct tracking', () => {
     }
   });
 
+  it('reads a label barcode as the shipment number it starts with, which it reports as the carrier\'s', () => {
+    expect(parseGLSItaly(fixture(), LABEL)).toMatchObject({ status: 'delivered', canonical_tracking_number: NUMBER });
+    expect(parseGLSItaly(fixture(), NUMBER)).not.toHaveProperty('canonical_tracking_number');
+    expect(parseGLSItaly(fixture(), 'zz 900000001')).not.toHaveProperty('canonical_tracking_number');
+    expect(() => parseGLSItaly(fixture(), 'ZZ900000002010ZZ')).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseGLSItalyReply(404, fixture('not-found'), LABEL)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+
   it('binds a parcel listed under its GLS international number by the national number it names', () => {
     const international = (references: { type: string; value: string }[]) => shipment((row) => {
       row.tuNo = '90000000001';
@@ -232,11 +242,18 @@ describe('GLS Italy direct tracking', () => {
     expect(normalizeGLSItalyNumber(' zz 900000001 ')).toBe(NUMBER);
     expect(normalizeGLSItalyNumber('Z9900000001')).toBe('Z9900000001');
     expect(normalizeGLSItalyNumber('ZZ1234')).toBe('ZZ1234');
+    expect(normalizeGLSItalyNumber(LABEL)).toBe(NUMBER);
+    expect(normalizeGLSItalyNumber('z9900000001021m5')).toBe('Z9900000001');
+    // No parcel count, the short barcode a GLS Check routing prints, or a character too many or too few.
+    for (const number of ['ZZ900000001000ZZ', 'ZZ90000000101', 'ZZ900000001010Z', 'ZZ900000001010ZZZ', '9Z900000001010ZZ', 'ZZ90000000101099']) {
+      expect(() => normalizeGLSItalyNumber(number), number).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
     for (const number of ['ZZ9000000001', '9Z900000001', 'ZZ', '00000000000', '000000000000GLS', 'ZZ90000000A']) {
       expect(() => normalizeGLSItalyNumber(number), number).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     expect(glsItalyLookupUrl('zz 900000001'))
       .toBe('https://gls-group.com/app/service/open/rest/IT/en/rstt030?match=ZZ900000001&type=NAT&caller=witt002');
+    expect(glsItalyLookupUrl(LABEL)).toBe(glsItalyLookupUrl(NUMBER));
   });
 
   it('keeps detection as it was and reads GLS Italy links', () => {
@@ -247,6 +264,8 @@ describe('GLS Italy direct tracking', () => {
     for (const number of ['ZZ9000001', 'Z990000001', '9Z90000001']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('gls-it');
     }
+    // Chinese forwarders' numbers share a label barcode's shape: a provider's name places it.
+    expect(detectCarrierMatch(LABEL).candidates ?? []).not.toContain('gls-it');
     expect(parseTrackingInput(`https://gls-group.com/IT/it/servizi-online/ricerca-spedizioni/?match=${NUMBER}&type=NAT`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'gls-it', source: 'link' });
   });
@@ -277,8 +296,11 @@ describe('GLS Italy direct tracking', () => {
     const instance = adapter(environment(fetcher));
     expect(await instance.track({ number: 'zz 900000001', postcode: 'PRIVATE_SYNTHETIC_POSTCODE' })).toMatchObject({ status: 'delivered' });
     expect(fetcher).toHaveBeenCalledTimes(1);
+    // A label barcode asks for the shipment number it starts with.
+    expect(await instance.track({ number: LABEL })).toMatchObject({ status: 'delivered', canonical_tracking_number: NUMBER });
+    expect(fetcher).toHaveBeenCalledTimes(2);
     await expect(instance.track({ number: '00000000000' })).rejects.toMatchObject({ kind: 'invalid_input' });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('keeps the failure taxonomy, retries a failed connection once and bounds bodies', async () => {
@@ -337,6 +359,7 @@ describe('GLS Italy direct tracking', () => {
     expect(known).not.toHaveBeenCalled();
     // The newest scan's Italian time dates the shipment.
     expect(await instance.recognize!(NUMBER)).toEqual({ known: true, lastActivityAt: '2026-03-05T10:42:00.000Z', finished: true });
+    expect(await instance.recognize!(LABEL)).toEqual({ known: true, lastActivityAt: '2026-03-05T10:42:00.000Z', finished: true });
     const unknown = vi.fn(async () => reply(fixture('not-found'), 404));
     expect(await adapter(environment(unknown as unknown as typeof fetch)).recognize!(NUMBER)).toEqual({ known: false });
     const outage = vi.fn(async () => reply({ exceptionText: 'Internal system error [x].' }, 500));

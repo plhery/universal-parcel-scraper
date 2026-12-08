@@ -46,7 +46,7 @@ export class GLSItalyTracker {
       try { payload = parseJsonBytes(bytes, PROVIDER); } catch (cause) {
         throw new SchemaError(PROVIDER, 'GLS Italy returned invalid tracking JSON', { cause });
       }
-      return parseGLSItalyReply(response.status, payload, number);
+      return parseGLSItalyReply(response.status, payload, raw);
     };
     // A request that fails to reach GLS, or hangs, gets one more try: the
     // first gets half of the budget, so the retry fits in the rest.

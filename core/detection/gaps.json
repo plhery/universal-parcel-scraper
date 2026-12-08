@@ -2118,6 +2118,12 @@
     "reason": "The long GLS parcel ID with its suffix was reported once; GLS publishes no rule for it."
   },
   {
+    "carrier": "gls-it",
+    "pattern": "^[A-Z][A-Z0-9]\\d{12}[A-Z][A-Z0-9]$",
+    "kind": "collision",
+    "reason": "A label barcode's sixteen characters are also Chinese forwarders' numbers, two letters, twelve digits and two letters, so a provider's name places it."
+  },
+  {
     "carrier": "gls-nl",
     "pattern": "^\\d{11}$",
     "kind": "by_design",

@@ -187,6 +187,13 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['GLS Spain'], '20001234567890').discovered_carrier).toBe('gls-es');
     expect(universalCarrierHints(['GLS Netherlands'], '20001234567890').discovered_carrier).toBe('gls-nl');
     expect(universalCarrierHints(['GLS'], '20001234567890').discovered_carrier).toBe('gls-nl');
+    // GLS Italy finds a shipment by the number its label's barcode starts with, a shape no rule
+    // takes: its name stands, beside the bare brand too, which alone names no network.
+    expect(universalCarrierHints(['GLS', 'GLS Italy'], 'ZZ999999998010ZZ').discovered_carrier).toBe('gls-it');
+    expect(universalCarrierHints(['GLS Italy'], 'ZZ999999998010ZZ').discovered_carrier).toBe('gls-it');
+    expect(universalCarrierHints(['GLS'], 'ZZ999999998010ZZ')).not.toHaveProperty('discovered_carrier');
+    // Without a parcel count it is no label barcode, and the bare brand still stands for a group.
+    expect(universalCarrierHints(['GLS', 'GLS Italy'], 'ZZ999999998000ZZ')).not.toHaveProperty('discovered_carrier');
   });
 
   it('names the carrier beside Cainiao for a number no rule of either fits', () => {

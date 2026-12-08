@@ -15,6 +15,7 @@ import { brandCarrierIds, brandNameCountry, brandTimeZones, carrierBrand, carrie
 import { checksumFailures } from '../../core/detection/detect.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { fedexTrackedNumber } from '../../core/detection/fedex.js';
+import { glsItalyLabelShipment } from '../../core/detection/gls.js';
 import { isYundaDomesticWaybill } from '../../core/detection/yunda.js';
 import { sharedClockZone } from '../../core/time/index.js';
 
@@ -107,14 +108,17 @@ const NAME_SISTERS: Readonly<Record<string, readonly string[]>> = {
 
 /**
  * Shapes a carrier's adapter takes that its detection rules leave to a provider's name, since
- * many carriers print them: DPD UK finds a parcel by the ten digits after its depot prefix, and
- * GLS Spain by the customer's fourteen-digit barcode on its labels. A provider naming the carrier
- * for such a number names it, not a network of its brand or a sister company whose rule fits the
- * number (DPD Ireland's ten digits, GLS Netherlands' fourteen).
+ * many carriers print them: DPD UK finds a parcel by the ten digits after its depot prefix,
+ * GLS Spain by the customer's fourteen-digit barcode on its labels, and GLS Italy by the
+ * shipment number its labels' barcode starts with, a shape Chinese forwarders' numbers share. A
+ * provider naming the carrier for such a number names it, not a network of its brand or a sister
+ * company whose rule fits the number (DPD Ireland's ten digits, GLS Netherlands' fourteen), and
+ * the bare brand named beside it does not stand for a group.
  */
 const NAMED_NUMBERS: Readonly<Record<string, (trackingNumber: string) => boolean>> = {
   'dpd-uk': (trackingNumber) => /^\d{10}$/.test(trackingNumber),
   'gls-es': (trackingNumber) => /^\d{14}$/.test(trackingNumber),
+  'gls-it': (trackingNumber) => glsItalyLabelShipment(trackingNumber) !== null,
 };
 
 // A carrier's name: letters with their marks (Thai, Lao and Indic scripts write vowels as marks), digits and
@@ -179,7 +183,8 @@ export function universalCarrierHints(raw: unknown[], trackingNumber?: string): 
     }
   }
   // A name outside the catalog may be the number's owner, so it leaves no hint.
-  if (group && ![...detected].some((carrier) => fitting.includes(carrier))) unmapped = true;
+  if (group && ![...detected].some((carrier) => fitting.includes(carrier)
+    || (trackingNumber !== undefined && NAMED_NUMBERS[carrier]?.(trackingNumber) === true))) unmapped = true;
   const discovered = unmapped ? undefined : detected.size === 1 ? [...detected][0]
     : detected.size > 1 && trackingNumber ? journeyOwner([...detected], trackingNumber, inFull) : undefined;
   return { reported_carriers: names, ...(discovered ? { discovered_carrier: discovered } : {}) };

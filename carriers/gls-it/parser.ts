@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { glsItalyLabelShipment } from '../../core/detection/gls.js';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -21,9 +22,13 @@ const MAX_ROWS = 50;
 const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
 
-/** A national shipment number as GLS Italy's tracker takes it: depot code and digits, without the space. */
+/**
+ * A national shipment number as GLS Italy's tracker takes it: depot code and digits, without the space.
+ * A label's barcode gives the shipment number it starts with.
+ */
 export function normalizeGLSItalyNumber(raw: string): string {
-  const number = normalizeTrackingNumber(raw);
+  const typed = normalizeTrackingNumber(raw);
+  const number = glsItalyLabelShipment(typed) ?? typed;
   if (!NUMBER.test(number)) {
     throw new InvalidInputError(PROVIDER, 'GLS Italy tracks national shipment numbers: a two-character depot code and up to nine digits');
   }
@@ -115,6 +120,8 @@ function consigneeTown(row: JsonObject): string {
  */
 export function parseGLSItaly(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGLSItalyNumber(raw);
+  // A label's barcode was asked: the shipment number is the carrier's own.
+  const labelled = number !== normalizeTrackingNumber(raw);
   if (!isRecord(payload) || !Array.isArray(payload.tuStatus)) throw new SchemaError(PROVIDER, 'GLS Italy returned an invalid tracking reply');
   if (payload.tuStatus.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'GLS Italy returned too many shipments');
   const rows = records(payload.tuStatus);
@@ -169,6 +176,7 @@ export function parseGLSItaly(payload: unknown, raw: string): CarrierResult {
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(labelled ? { canonical_tracking_number: number } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
 }
@@ -178,7 +186,8 @@ export function parseGLSItaly(payload: unknown, raw: string): CarrierResult {
  * only missing shipment; any other error reply leaves the answer open.
  */
 export function parseGLSItalyReply(status: number, payload: unknown, raw: string): CarrierResult {
-  const number = normalizeGLSItalyNumber(raw);
+  // The number is checked before the reply is read.
+  normalizeGLSItalyNumber(raw);
   if (status === 404) {
     const notice = isRecord(payload) ? textFromHtml(payload.exceptionText, 400) : '';
     if (ABSENT.test(notice) && !(isRecord(payload) && 'tuStatus' in payload)) throw new NotFoundError(PROVIDER);
@@ -187,5 +196,5 @@ export function parseGLSItalyReply(status: number, payload: unknown, raw: string
   if (isRecord(payload) && !('tuStatus' in payload) && 'exceptionText' in payload) {
     throw new IndeterminateError(PROVIDER, 'GLS Italy answered with an error instead of the shipment');
   }
-  return parseGLSItaly(payload, number);
+  return parseGLSItaly(payload, raw);
 }

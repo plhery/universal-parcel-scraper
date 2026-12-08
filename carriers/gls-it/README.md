@@ -70,6 +70,15 @@ letter and ten digits, is also UPS's, DTDC's and Packeta's, so it stays one sugg
 theirs and recognition asks GLS Italy. The eleven-digit cross-border numbers and the long
 parcel IDs ending `GLS` stay unclaimed.
 
+A label's barcode is the sending depot's code, the nine-digit shipment number, the parcel
+count in two digits and the parcel type in one, then the destination depot's code, as the
+[gls-italy client](https://github.com/smart-dato/gls-italy/blob/main/src/LabelService/Results/AddParcelResult.php)
+builds it from the label service's reply. The adapter asks the tracker for the shipment number
+it starts with and gives that number as the canonical one. Chinese forwarders' numbers share
+these sixteen characters, so no rule suggests GLS Italy for them; a provider naming GLS Italy
+for one, beside the GLS brand or alone, names GLS Italy. A GLS Check routing's barcode, without
+the type and destination, is the shipment number and the count run together and is not taken.
+
 ## Links
 
 The Italian search page reads the number from `?match=` and the search type from `type`.
