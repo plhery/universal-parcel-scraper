@@ -16,6 +16,10 @@ parcel's page. The adapter accepts that page only when its identity field and
 every summary copy give the number as the parcel's last-mile number, and returns
 the parcel's own number as `canonical_tracking_number`.
 
+Yanwen can answer one of its own numbers with a single parcel filed under
+another, the asked number named nowhere on the page. Nothing there ties the two,
+so the adapter refuses that reply as another shipment's.
+
 The newest scan decides the status when the map knows its wording, in capitals
 or not, as partners write the same scan both ways; the LM40
 icon marks the delivery scan whatever the last-mile carrier wrote. Otherwise

@@ -271,6 +271,8 @@ describe('China Post trace projection', () => {
       Object.assign(scan(mail, 2), { operationCode, operation, stateDesc: '运送中' });
     }), NUMBER).events?.[0];
     expect(scanned('516', '到达寄达地')).toMatchObject({ description: 'Arrive at the place of destination', stage: 'in_transit' });
+    expect(scanned('521', '离开口岸')).toMatchObject({ provider_code: '521', stage: 'in_transit' });
+    expect(statusMap.stage('521', '离开口岸')).toBe('in_transit');
     expect(scanned('486', '送交境外进口海关')).toMatchObject({ description: 'Presented to import customs abroad', stage: 'customs' });
     expect(scanned('493', '境外进口海关留存待验(等待提交给边境机构/安全部门)'))
       .toMatchObject({ description: 'Held by import customs abroad for inspection', stage: 'customs' });

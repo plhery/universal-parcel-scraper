@@ -79,6 +79,13 @@
       "note": "Scan code (operationCode). 到达寄达地 (arrived in the destination country)."
     },
     {
+      "code": "521",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Scan code (operationCode). 离开口岸 (left the border port), after the dispatch to the carrier."
+    },
+    {
       "code": "486",
       "stage": "customs",
       "confirmedBy": "live",
