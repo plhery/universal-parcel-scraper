@@ -113,7 +113,10 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   lays it out: the tracker knows the article ID. So does `R` and twenty-four digits, an ID its tracker
   lists as a domestic Parcel Post article: nothing published describes it and it carries no known
   check digit, but no other carrier's numbers take that shape and every such parcel the app has
-  tracked was Australia Post's. It only suggests Australia Post for:
+  tracked was Australia Post's. So does a StarTrack article ID, which the label metadata gives as
+  the consignment number, the product's three-letter code and a five-digit item number: the
+  tracker lists it under the whole ID, and the product code and item number set it apart from
+  other carriers' numbers. It only suggests Australia Post for:
   - A consignment number: an optional two-digit prefix, a location ID with a letter, seven
     digits. Without the prefix, a location ID of two letters and a digit is left out, since other
     carriers' ten-character numbers start that way. Browser recognition asks about both lengths:

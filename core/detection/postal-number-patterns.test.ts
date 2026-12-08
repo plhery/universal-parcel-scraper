@@ -377,6 +377,23 @@ describe('Australia Post barcodes', () => {
     expect(recognitionAskedCarriers(number, { phase: 'browser' })[0]).toBe('australia-post');
   });
 
+  it.each(['ABCZ12345678EXP00001', '1ABZ12345678FPP00002', 'A1BZ12345678PRM00010'])(
+    'selects Australia Post for the StarTrack article ID %s: the consignment, a product code and an item number',
+    (number) => {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
+    },
+  );
+
+  it.each(['ABCD12345678EXP00001', '123Z12345678EXP00001', 'ABCZ1234567EXP00001', 'ABCZ12345678EX100001',
+    'ABCZ12345678EXP0001', 'ABCZ12345678EXP000001', 'ABCZ12345678EXPA0001'])(
+    'does not read %s as a StarTrack article ID',
+    (number) => {
+      const match = detectCarrierMatch(number);
+      expect(match.carrier).not.toBe('australia-post');
+      expect(match.candidates ?? []).not.toContain('australia-post');
+    },
+  );
+
   it.each(['ABCD12345678', 'ABZ12345678', 'ABCZ123456789', 'ABCZ1234567A'])(
     'leaves %s, which is not a StarTrack consignment number, to the carriers that share its shape',
     (number) => {

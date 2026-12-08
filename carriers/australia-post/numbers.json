@@ -223,6 +223,37 @@
       "note": "Made-up number in the shape of a StarTrack Express consignment that Australia Post's tracker lists with its articles: three characters with a letter, then Z and eight digits. Its serial sits far beyond the range in use."
     },
     {
+      "number": "LKIZ50000387EXP00001",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://developers.auspost.com.au/content/apis/shipping-and-tracking/info/api-resources/generate-label-metadata.html",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "australia-post",
+        "confidence": "high"
+      },
+      "note": "Australia Post's label metadata documentation gives it as the article ID of a StarTrack product (EXP): the consignment number, the product code and the item number."
+    },
+    {
+      "number": "9ZZZ99999980FPP00001",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-08",
+      "expect": {
+        "carrier": "australia-post",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a StarTrack article ID that Australia Post's tracker lists under the whole ID: a consignment number starting with a digit, the product code FPP and a five-digit item number. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "0301006785462006320995",
       "role": "quarantined",
       "evidence": "open_source_example",

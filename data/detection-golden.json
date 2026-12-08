@@ -90257,6 +90257,14 @@
     ]
   },
   {
+    "input": "9ZZZ99999980FPP00001",
+    "carrier": "australia-post",
+    "confidence": "high",
+    "candidates": [
+      "australia-post"
+    ]
+  },
+  {
     "input": "9d174d196643",
     "carrier": "unknown",
     "confidence": "none",
@@ -111627,6 +111635,14 @@
     "confidence": "high",
     "candidates": [
       "china-post"
+    ]
+  },
+  {
+    "input": "LKIZ50000387EXP00001",
+    "carrier": "australia-post",
+    "confidence": "high",
+    "candidates": [
+      "australia-post"
     ]
   },
   {
