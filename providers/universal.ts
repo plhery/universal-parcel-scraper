@@ -124,6 +124,16 @@ export interface UniversalTrackerOptions {
   environment?: Partial<AdapterEnvironment>;
 }
 
+/**
+ * A number of letters alone is an id a reader added that no carrier's rule claims. Only a parcel filed under no
+ * carrier sends it; a carrier's parcel of that shape is left to its own adapter, as before.
+ */
+function refuseLettersWithCarrier(source: string, number: string, carrier: string | null | undefined): void {
+  if (/^[A-Z]+$/.test(number) && carrier && carrier !== 'unknown') {
+    throw new InvalidInputError(source, 'A number of letters alone is sent only without its carrier', { reason: 'letters_only' });
+  }
+}
+
 export class UniversalTracker {
   private readonly instances = new Map<Source, CarrierAdapter>();
   constructor(readonly options: UniversalTrackerOptions = {}) {
@@ -143,7 +153,7 @@ export class UniversalTracker {
    * The caller's budget covers the whole chain and its signal ends it.
    */
   async fetch(trackingNumber: string, postcode?: string | null, context: TrackingContext = {}, countryHint?: string | null, carrier?: string | null): Promise<CarrierResult> {
-    numberOf(trackingNumber);
+    refuseLettersWithCarrier('Tracking', numberOf(trackingNumber), carrier);
     context.signal?.throwIfAborted();
     const deadline = context.budgetMs === undefined ? Infinity : performance.now() + context.budgetMs;
     const failures: SourceFailure[] = [];
@@ -174,6 +184,7 @@ export class UniversalTracker {
   async fetchSource(source: Source, trackingNumber: string, timeoutMs = this.options.timeoutMs ?? universalSourceBudget(source), postcode?: string | null, timezone?: string | null, signal?: AbortSignal, countryHint?: string | null, carrier?: string | null): Promise<CarrierResult> {
     // Providers get the normalized number, as from createTracker(), however the caller stored it.
     const normalized = normalizeTrackingNumber(numberOf(trackingNumber));
+    refuseLettersWithCarrier(source, normalized, carrier);
     // A USPS routing barcode opens with the recipient's ZIP code. Providers are
     // asked for the package identifier after it, the number USPS tracks, and
     // bind their answer to it. Without a single identifier neither the barcode

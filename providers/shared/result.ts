@@ -47,9 +47,17 @@ const STAGES: Record<string, Stage> = {
   OutForDelivery: 'out_for_delivery', DeliveryFailure: 'failed_attempt', Delivered: 'delivered',
 };
 
+/**
+ * The number a provider is asked about: four to forty letters and digits with a digit among them, or six to forty
+ * letters alone, as an order id a reader adds that no carrier's rule claims. Detection never reads letters alone
+ * from text, so such a number comes only from a consumer that stored it as typed.
+ */
+export const PROVIDER_NUMBER = /^(?:(?=.*\d)[A-Z0-9]{4,40}|[A-Z]{6,40})$/;
+
+/** The number in capitals without spaces, dots or hyphens; an `InvalidInputError` unless it fits `PROVIDER_NUMBER`. */
 export function numberOf(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
-  if (!/^(?=.*\d)[A-Z0-9]{4,40}$/.test(number)) throw new InvalidInputError('Tracking', 'Invalid tracking number');
+  if (!PROVIDER_NUMBER.test(number)) throw new InvalidInputError('Tracking', 'Invalid tracking number');
   return number;
 }
 

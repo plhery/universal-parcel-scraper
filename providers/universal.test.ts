@@ -413,6 +413,27 @@ describe('universal discovery chain', () => {
     expect(fetcher).toHaveBeenCalled();
   });
 
+  it('sends a number of letters alone only for a parcel filed under no carrier', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('', { status: 404 }));
+    const tracker = new UniversalTracker({ providers: ['Ship24'], trawlUrl: '', fetcher });
+    // An id a reader added that no carrier's rule claims is asked about; Ship24 has none of this made-up one.
+    for (const carrier of [undefined, null, 'unknown']) {
+      await expect(tracker.fetchSource('Ship24', 'QvRm-TzLpKw', 20_000, null, null, undefined, null, carrier))
+        .rejects.toMatchObject({ kind: 'not_found', provider: 'Ship24 HTTP' });
+    }
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(String(fetcher.mock.calls[0]![0])).toContain('/QVRMTZLPKW?');
+    await expect(tracker.fetch('QVRMTZLPKW')).rejects.toBeInstanceOf(UniversalTrackingError);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    // A carrier's parcel of that shape is left to its adapter, and letters too few or too many are no number.
+    fetcher.mockClear();
+    await expect(tracker.fetchSource('Ship24', 'QVRMTZLPKW', 20_000, null, null, undefined, null, 'gls-nl'))
+      .rejects.toMatchObject({ kind: 'invalid_input', reason: 'letters_only' });
+    await expect(tracker.fetch('QVRMTZLPKW', null, {}, null, 'gls-nl')).rejects.toMatchObject({ kind: 'invalid_input', reason: 'letters_only' });
+    for (const typed of ['QVRMT', 'Q'.repeat(41)]) await expect(tracker.fetchSource('Ship24', typed)).rejects.toThrow('Invalid tracking number');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('sends Track123 no number of seven characters or fewer, whose carrier its answer only repeats', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('no request expected'));
     const tracker = new UniversalTracker({ providers: ['Track123'], trawlUrl: 'http://browser.test', fetcher });
