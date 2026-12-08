@@ -53,24 +53,24 @@ function standardStatus(row: Record<string, unknown>): string {
 }
 
 /**
- * A scan's `EventDateTime`: a wall clock without a zone. The tracking page
- * reads it as UTC and the page before it showed it as it is, and scans fit
- * neither reading throughout, so it stays local. An offset, if the reply ever
- * gives one, makes it an instant.
+ * A scan's `EventDateTime`: UTC digits without a zone. The tracking page reads
+ * them as UTC before it shows them in the zone the visitor picks, and so read
+ * the trucks load in Ontario's morning and a driver finds a business closed in
+ * its evening, not past midnight. An offset, if the reply ever gives one, is
+ * kept.
  */
-function scanClock(row: Record<string, unknown>): { wall: string; clock: string; time?: string } {
+function scanClock(row: Record<string, unknown>): { wall: string; clock: string; time: string } {
   const raw = text(row, 'EventDateTime', 40);
   const match = CLOCK.exec(raw);
   const wall = match ? `${match[1]}T${match[2]}` : '';
-  // Scans are ordered by the fraction too; the wall clock keeps whole seconds.
+  // Scans are ordered by the fraction too; the repeated-scan check keeps whole seconds.
   const clock = `${wall}.${(match?.[3] ?? '').padEnd(7, '0')}`;
-  // Parsing in UTC checks the calendar digits only; the wall clock keeps no offset.
+  // Parsing in UTC checks the calendar digits.
   const parsed = DateTime.fromISO(wall, { zone: 'UTC' });
   if (!match || !parsed.isValid || parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== wall) {
     throw new SchemaError(PROVIDER, 'GTA AirSkip returned an invalid scan time');
   }
-  if (!match[4]) return { wall, clock };
-  const instant = explicitOffsetTime(raw);
+  const instant = explicitOffsetTime(match[4] ? raw : `${raw}Z`);
   if (!instant) throw new SchemaError(PROVIDER, 'GTA AirSkip returned an invalid scan time');
   return { wall, clock, time: instant.iso };
 }
@@ -115,7 +115,7 @@ function scanOf(row: Record<string, unknown>, order: number): Scan {
   const staged = gtaAirskipStage(code, description);
   return {
     event: {
-      ...(time ? { time } : { local_time: wall }),
+      time,
       description,
       ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}),
@@ -209,6 +209,7 @@ export function parseGtaAirskip(payload: unknown, raw: string): CarrierResult {
   const summary = code ? gtaAirskipMappedStage(code, '') : undefined;
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
+  const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
   const service = text(shipment, 'Service', 60);
   const weight = weightKg(shipment);
   const consignee = text(shipment, 'Consignee', 160);
@@ -218,8 +219,8 @@ export function parseGtaAirskip(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
-    ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(shipment),
+    ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     ...(/[A-Z]/i.test(service) && !/^n\/a$/i.test(service) ? { service_name: service } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(consignee ? { receiver_name: consignee } : {}),

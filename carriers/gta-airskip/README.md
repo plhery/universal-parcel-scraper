@@ -21,9 +21,10 @@ Tracked through the lookup its tracking page makes.
 
 ## Notes
 
-- Each scan's `EventDateTime` is a wall clock without a zone. The tracking page reads it as UTC
-  and shows it in a zone the visitor picks, while GTA GSM's page before it showed it as it is.
-  The scans' hours fit neither reading throughout, so they stay `local_time`.
+- Each scan's `EventDateTime` has no zone and is read as UTC. The tracking page reads it so
+  before it shows it in the zone the visitor picks, and so read the trucks load in Ontario's
+  morning and a driver finds a business closed in its evening, not past midnight. GTA GSM's page
+  before it showed the digits as they are.
 - A scan's `StandardStatus`, an id on the page's own status list, is kept as its provider code
   and stages it. Older scans have none; their name stages them, without the reason after its
   colon, as in `Loaded on Truck: Normal Status`.
@@ -42,7 +43,7 @@ Tracked through the lookup its tracking page makes.
 
 ## Limitations
 
-- No delivery time as an instant, and no delivery partner or its tracking number.
+- No delivery partner or its tracking number.
 
 ## Numbers
 

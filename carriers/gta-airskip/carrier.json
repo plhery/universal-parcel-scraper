@@ -65,13 +65,13 @@
       "service_name",
       "weight",
       "eta",
+      "delivered_at",
       "failed_delivery_reason",
       "recipient_name",
       "recipient_address"
     ],
     "discarded": [
       "progress_rail",
-      "delivered_at",
       "origin",
       "sender_name",
       "parcel_count",

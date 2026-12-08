@@ -12,9 +12,9 @@ describe('GTA AirSkip live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'gta-airskip', source: 'gta-airskip' });
     expect(answer.attempts[0]).toMatchObject({ source: 'gta-airskip', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan keeps its wall clock to the second, without an offset.
-    expect(answer.result.events.every((event) => event.description && !event.time
-      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
+    // Every scan is an instant: the reply's digits read as UTC.
+    expect(answer.result.events.every((event) => event.description && !event.local_time
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(String(event.time)))).toBe(true);
     expect(answer.result.events.some((event) => event.stage)).toBe(true);
     expect(answer.result.events.some((event) => event.location)).toBe(true);
   }, 45_000);
