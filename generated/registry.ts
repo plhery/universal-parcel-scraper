@@ -891,6 +891,7 @@ import { adapter as fanouLianyun } from '../carriers/fanou-lianyun/adapter.js';
 import { adapter as fanqiangda } from '../carriers/fanqiangda/adapter.js';
 import { adapter as fanzhirun } from '../carriers/fanzhirun/adapter.js';
 import { adapter as farInternational } from '../carriers/far-international/adapter.js';
+import { adapter as fardarExpressLk } from '../carriers/fardar-express-lk/adapter.js';
 import { adapter as fargoCourier } from '../carriers/fargo-courier/adapter.js';
 import { adapter as fargoUz } from '../carriers/fargo-uz/adapter.js';
 import { adapter as fasiteSupplyChain } from '../carriers/fasite-supply-chain/adapter.js';
@@ -4092,6 +4093,7 @@ export const REGISTRY: RegistryDefinition = {
     "fanqiangda": fanqiangda,
     "fanzhirun": fanzhirun,
     "far-international": farInternational,
+    "fardar-express-lk": fardarExpressLk,
     "fargo-courier": fargoCourier,
     "fargo-uz": fargoUz,
     "fasite-supply-chain": fasiteSupplyChain,
@@ -7505,7 +7507,7 @@ export const REGISTRY: RegistryDefinition = {
     "fanqiangda": "fanqiangda",
     "fanzhirun": "fanzhirun",
     "far-international": "far-international",
-    "fardar-express-lk": "universal",
+    "fardar-express-lk": "fardar-express-lk",
     "fare-rata": "universal",
     "fargo-courier": "fargo-courier",
     "fargo-uz": "fargo-uz",

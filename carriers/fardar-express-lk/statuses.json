@@ -1,4 +1,6 @@
 {
   "carrier": "fardar-express-lk",
-  "entries": []
+  "entries": [
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The parcel was handed over; the branch beside it is the one that delivered it."}
+  ]
 }

@@ -1,5 +1,27 @@
 {
   "carrier": "fardar-express-lk",
-  "gap": "No public page shows a Fardar Express Domestic number.",
-  "records": []
+  "records": [
+    {
+      "number": "IND1021633",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.reviewsrilanka.com/listings/fardar-express-domestic-review/",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post"
+        ]
+      },
+      "note": "A customer's review of Fardar Express Domestic quotes this number for a parcel sent to the wrong branch. Fardar Express Domestic's tracker shows it delivered."
+    }
+  ]
 }

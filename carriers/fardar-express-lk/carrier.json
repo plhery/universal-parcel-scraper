@@ -17,17 +17,39 @@
   "timezone": "Asia/Colombo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "fardar-express-lk",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "location",
+    "delivered_at",
+    "offset_timestamps"
+  ],
   "portal": {
     "searchUrl": "https://www.fdedomestic.com/",
     "canaryUrl": "https://www.fdedomestic.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "location",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "location",
+      "delivered_at",
+      "offset_timestamps"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "history",
+      "eta",
+      "service_name",
+      "provider_code",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
   "detection": []

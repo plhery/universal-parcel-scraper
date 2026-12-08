@@ -6542,6 +6542,12 @@
     "reason": "An archived link to the Moldovan carrier's tracking tenant includes this AWB. Detection does not offer FAN Courier Moldova."
   },
   {
+    "carrier": "fardar-express-lk",
+    "pattern": "^IND\\d{7}$",
+    "kind": "open",
+    "reason": "One Fardar Express Domestic tracking id is public, IND and seven digits; its tracking box takes other prefixes and bare digits too, which is too little to claim the shape."
+  },
+  {
     "carrier": "espeedpost",
     "pattern": "^E[0-9]{10}[A-Z]{2}$",
     "kind": "open",

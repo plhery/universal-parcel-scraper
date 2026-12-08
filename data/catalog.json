@@ -41362,7 +41362,7 @@
     "timezone": "Asia/Colombo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fardar-express-lk"
     },
     "canaryUrl": "https://www.fdedomestic.com/",
     "trackingSearchUrl": "https://www.fdedomestic.com/",
