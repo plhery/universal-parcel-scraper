@@ -54,6 +54,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['PLR', 'exception'], // PROVIDER LABEL REJECTED: the partner's label was refused and the parcel held.
   ['INH', 'exception'], // ON HOLD.
   ['SLH', 'in_transit'], // HOLD RESOLVED: the parcel moves on.
+  ['OMH', 'in_transit'], // OUT OF MISC HOLD: released from a hold at the hub, minutes after its X-ray scan and before it is bagged.
 ]);
 
 // Billing steps at the hub (CUT, PAY) and the fuel surcharge (FSC) move nothing.
