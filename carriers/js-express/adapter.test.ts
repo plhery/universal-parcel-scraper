@@ -79,13 +79,13 @@ describe('JS Express tracking adapter', () => {
       ['2026-03-04T15:01:22+08:00', 'Dongguan General Warehouse-Operation Center', 'Item outbound in sorting center.', 'in_transit'],
       ['2026-03-04T03:22:05+08:00', 'Dongguan General Warehouse-Operation Center', 'Item inbound in sorting center.', 'in_transit'],
       ['2026-03-04T03:10:47+08:00', 'Dongguan General Warehouse-Operation Center', 'Item has been collected', 'accepted'],
-      // Straightship's record of the data moves nothing: before the collection it keeps the order's stage. An empty 【】
-      // names no place, and the row is on Straightship's UTC.
-      ['2026-03-03T19:40:02Z', undefined, 'Package information is created in the system', 'registered'],
+      // Straightship's record of the data moves nothing. An empty 【】 names no place, and the row is on Straightship's
+      // UTC: listed under the collection by its wall clock, it follows the sorting centre's scan, whose stage it keeps.
+      ['2026-03-03T19:40:02Z', undefined, 'Package information is created in the system', 'in_transit'],
       ['2026-03-03T08:15:33+08:00', 'Dongguan General Warehouse-Operation Center', 'Electronic notification of order creation received.', 'registered'],
     ]);
     expect(result.events!.every(event => Boolean(event.time) !== Boolean(event.local_time))).toBe(true);
-    // The record of the data keeps the order's stage with no source of its own.
+    // The record of the data keeps that stage with no source of its own.
     expect(result.events!.filter(event => event.stage && event.stage_source !== 'carrier_map').map(event => [event.description, event.stage_source]))
       .toEqual([['Package information is created in the system', 'none']]);
   });
@@ -669,6 +669,29 @@ describe('JS Express tracking adapter', () => {
       { ...row('2026-05-01 02:30:18', 'Sample Center', 'Electronic notification of order creation received.'), code: 'OIR' } as Row]), DELIVERED);
     expect(filed.events?.map((event) => [event.stage, event.stage_source])).toEqual([
       ['accepted', 'carrier_map'], ['registered', 'none'], ['registered', 'none'], ['registered', 'carrier_map']]);
+  });
+
+  it("keeps the stage the parcel had by its instant on a row filed for the destination courier, listed under the collection it follows", () => {
+    const stated = (date: string, address: string, status: string, timeZone: string, code = 'OIT') => ({ ...row(date, address, status), timeZone, code });
+    // The tracker orders by wall clock: 18:24 +01:00 comes a minute after 01:23 +08:00 the next day, and sits under it.
+    const result = parseJsExpress(waybill([
+      stated('2026-05-03 03:55:12', 'Dongguan General Warehouse-Operation Center', 'Item outbound in sorting center.', '+08:00'),
+      stated('2026-05-03 01:23:28', 'Dongguan General Warehouse-Operation Center', 'Item inbound in sorting center.', '+08:00'),
+      stated('2026-05-03 01:13:28', 'Dongguan General Warehouse-Operation Center', 'Item has been collected', '+08:00', 'OPU'),
+      { ...stated('2026-05-02 18:24:37', '', 'Shipment not yet received or processed', '+01:00'), is_add: 1 },
+      stated('2026-05-01 18:17:43', 'Dongguan General Warehouse-Operation Center', 'Electronic notification of order creation received.', '+08:00', 'OIR'),
+    ], { country: 'Netherlands' }), DELIVERED);
+    expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'], ['in_transit', 'none'], ['registered', 'carrier_map']]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    // Filed before any scan, it keeps the order's stage.
+    const early = parseJsExpress(waybill([
+      stated('2026-05-03 01:13:28', 'Dongguan General Warehouse-Operation Center', 'Item has been collected', '+08:00', 'OPU'),
+      { ...stated('2026-05-02 08:24:37', '', 'Shipment not yet received or processed', '+01:00'), is_add: 1 },
+      stated('2026-05-01 18:17:43', 'Dongguan General Warehouse-Operation Center', 'Electronic notification of order creation received.', '+08:00', 'OIR'),
+    ], { country: 'Netherlands' }), DELIVERED);
+    expect(early.events?.map((event) => [event.stage, event.stage_source])).toEqual([['accepted', 'carrier_map'], ['registered', 'none'], ['registered', 'carrier_map']]);
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'Shipment not yet received or processed' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
   it("keeps the stage of the scan before it on the depot's receipt, a missed delivery's included, without a source of its own", () => {

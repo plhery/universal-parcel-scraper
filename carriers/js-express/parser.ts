@@ -403,12 +403,25 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   // recipient's request. USPS's reminder to book a redelivery is a notice that keeps it too. So is, while the order
   // alone registers the parcel, a row the map records as moving nothing: read by its words alone, a partner's
   // "Processed", its record of the parcel's data filed before JS Express's collection, came as a move before it.
+  // The tracker lists rows by wall clock, so such a row on another clock can sit under the collection it follows:
+  // "Shipment not yet received or processed" at 18:24 +01:00, a minute after the sorting centre's scan at 01:23
+  // +08:00 the next day. Dated to an instant, it keeps the stage the parcel had by then.
+  const staged = events.flatMap((event) => {
+    const [wording, at] = [event.description ?? '', Date.parse(event.time ?? '')];
+    return event.stage && event.stage !== 'pending' && Number.isFinite(at) && !isJsExpressDepotReceipt(wording) && !isUspsRedeliveryReminder(wording)
+      ? [{ at, stage: event.stage as Stage }] : [];
+  });
+  const stageBy = (at: number): Stage | undefined => !Number.isFinite(at) ? undefined
+    : staged.reduce<{ at: number; stage: Stage } | undefined>((last, scan) => scan.at <= at && (!last || scan.at > last.at) ? scan : last, undefined)?.stage;
   let previous: Stage | undefined;
   for (const event of [...events].reverse()) {
     const wording = event.description ?? '';
-    const notice = isJsExpressDepotReceipt(wording) || isUspsRedeliveryReminder(wording)
-      || (previous === 'registered' && !event.stage && isJsExpressGap(wording));
-    if (previous && notice) Object.assign(event, { stage: previous, stage_source: 'none' });
+    const filed = previous === 'registered' && !event.stage && isJsExpressGap(wording);
+    const notice = isJsExpressDepotReceipt(wording) || isUspsRedeliveryReminder(wording) || filed;
+    if (previous && notice) {
+      Object.assign(event, { stage: (filed ? stageBy(Date.parse(event.time ?? '')) : undefined) ?? previous, stage_source: 'none' });
+      continue;
+    }
     // A note mapped as pending, such as the call to the recipient, keeps the stage before it too.
     if (event.stage !== 'pending') previous = (event.stage as Stage | undefined) ?? previous;
   }

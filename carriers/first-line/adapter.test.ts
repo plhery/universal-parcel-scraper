@@ -82,12 +82,15 @@ describe('FIRST LINE HTTP adapter', () => {
       ['Sample Park, IL, Sample Park IL', 'Sample Park, IL'], ['Sample Park, IL', 'Sample Park, IL'],
       ['Sample Park, IL, Other Town IL', 'Sample Park, IL, Other Town IL'], ['Sample Park, IL, Sample Park WI', 'Sample Park, IL, Sample Park WI'],
       ['New York NY USA', 'New York NY USA'], ['SAMPLE TOWN FL 00000', 'SAMPLE TOWN FL'],
+      ['SAMPLE TOWN, MI 00000 MI', 'SAMPLE TOWN, MI'], ['SAMPLE TOWN, MI 00000-0000 MI', 'SAMPLE TOWN, MI'],
+      ['SAMPLE TOWN, MI 00000 WI', 'SAMPLE TOWN, MI 00000 WI'],
     ] as const) expect(firstLinePlace(cell), cell).toBe(place);
     // The row stored with them said twice is taken over by the scan that names them once, and only that row.
     const policy = sameInstantIdentityPolicy('first-line', { supportsScanMatching: true });
     const scan = { stage: 'in_transit', description: 'Loaded on Vehicle', location: 'Sample Park, IL', providerCode: '' };
     expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL IL' })).toBe(true);
     expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL, Sample Park IL' })).toBe(true);
+    expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL 00000 IL' })).toBe(true);
     for (const stored of [{ ...scan, location: 'Other Town, IL IL' }, { ...scan, description: 'Departed GOFO Regional Hub', location: 'Sample Park, IL IL' }, scan]) {
       expect(policy?.matches?.(scan, stored), JSON.stringify(stored)).toBe(false);
     }

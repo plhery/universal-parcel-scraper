@@ -157,6 +157,9 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   Before JS Express collects the parcel, a row the map records as moving nothing keeps the order's
   stage the same way: read by its words alone, a partner's "Processed", its record of the parcel's
   data a second after "Shipment Data Uploaded", came as a move before the collection.
+  The tracker lists rows by wall clock, so such a row on another clock can sit under the collection
+  it follows: "Shipment not yet received or processed", filed for the destination courier a minute
+  after the sorting centre's scan. Dated to an instant, it keeps the stage the parcel had by then.
   A call to the recipient ("Consignee Contacted") moves nothing:
   the miss at its second still leads. Nor does DHL's record that the recipient chose a Packstation as
   the new delivery address, or a preferred place or neighbour.
