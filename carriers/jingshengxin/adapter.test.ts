@@ -27,7 +27,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Jingshengxin International Supply Chain', () => {
   it('takes the line’s names, and offers itself low for J, a year and month, and seven digits alone', () => {
-    for (const name of ['Jingshengxin International Supply Chain', '景盛鑫国际供应链']) expect(carrierIdFromName(name), name).toBe('jingshengxin');
+    for (const name of ['Jingshengxin International Supply Chain', '景盛鑫国际供应链', 'JSX']) expect(carrierIdFromName(name), name).toBe('jingshengxin');
     expect(detectCarrierMatch(SAMPLE)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jingshengxin'] });
     for (const number of [UNKNOWN, 'J2026139999990', 'J2026009999990', 'J1926099999990', 'J202609999999', 'J20260999999901', 'JJ2026099999990', 'K2026099999990']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('jingshengxin');

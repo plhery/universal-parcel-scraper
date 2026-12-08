@@ -359,6 +359,11 @@ describe('carrier names reported by universal providers', () => {
     expect(carrierIdFromName('六脉速运')).toBe('lm-parcel');
   });
 
+  it('reads Hellmann Poland by the short name Ship24 gives it, and the group by its own', () => {
+    expect(carrierIdFromName('Hellmann PL')).toBe('hellmann-pl');
+    expect(carrierIdFromName('Hellmann')).not.toBe('hellmann-pl');
+  });
+
   it('reads FedEx International Connect by its name, its abbreviation and the Cross Border name P2P traded under, never its Plus service', () => {
     expect(carrierIdFromName('FedEx® International Connect (FIC)')).toBe('fedex-international-connect');
     expect(carrierIdFromName('FedEx International Connect')).toBe('fedex-international-connect');
