@@ -8,7 +8,10 @@ tracking page asks.
 The adapter first asks `GET https://dao.as/wp-json/dao-wp/v1/track-parcel?barcode={number}&lang=EN`.
 The service refuses a request without the page's Turnstile token with an HTTP 403 bot check
 (`dao_bot_check_failed`). A configured TRAWL service then opens the English tracking page in a
-fresh context. The page owns its WordPress nonce, timing header and single-use Turnstile token.
+fresh context. DAO's host first answers a fresh context with its own browser check, an HTTP 403
+page that solves a proof of work and reloads itself onto the tracking page; the helper waits for
+that reload, up to twenty seconds, and types or clicks nothing for it. A check that asks for a
+click instead is not answered and ends as a challenge. The page owns its WordPress nonce, timing header and single-use Turnstile token.
 The helper waits for the interactive widget and clicks its visible checkbox at most three times,
 then captures the whole-number request. It returns selected identity and scan fields without
 cookies, tokens or a rendered page. A failed connection gets one HTTP retry within the budget.

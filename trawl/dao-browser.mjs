@@ -11,6 +11,12 @@ export function daoBrowserNumber(url, capture = {}) {
   return /^(?:00\d{18}|7\d{12}|\d{9})$/.test(number ?? '') && url === `${PAGE}#q=${number}`
     && capture.captureResponses?.length === 1 && capture.captureResponses[0] === daoApiUrl(number) ? number : null;
 }
+/** How long the host's own browser check may take to reload the page: it waits 1.5 s, then posts its proof of work. */
+const HOST_CHECK_MS = 20000;
+/** Whether a request is the tracking page's own document load in the main frame, its fragment aside. */
+export function isDaoPageLoad(request, page) {
+  return request.isNavigationRequest() && request.frame() === page.mainFrame() && request.url().split('#')[0] === PAGE;
+}
 export function boundDaoRequest(request, number, page) {
   return request.method() === 'GET' && request.url() === daoApiUrl(number)
     && (!page || request.frame() === page.mainFrame());
@@ -61,13 +67,14 @@ export async function runDaoBrowser({ url, capture, handle, tier, maxTimeout, si
   const deadline = start + maxTimeout - reserve;
   let page, onResponse, accepting = true, expired = false, finish;
   let pageStatus = 0, requests = 0, responses = 0, clicks = 0, lastClick = 0, totalBytes = 0;
-  let runtimeFailed = false, nativeCode = null, interactiveSeen = false, completed = false, consentAttempts = 0;
+  let runtimeFailed = false, nativeCode = null, interactiveSeen = false, completed = false, consentAttempts = 0, hostCheck = false;
   const rows = [], pending = new Set();
   const left = (cap = 60000) => { signal?.throwIfAborted(); const ms = Math.min(cap, deadline - Date.now());
     if (expired || ms <= 0) throw new Error('DAO browser deadline'); return ms; };
   const result = () => ({ tier, status: 'success', durationMs: Date.now() - start, effectiveUrl: url,
     statusCode: pageStatus, html: '', body: new Uint8Array(), cookies: [], capturedResponses: rows,
     reason: rows.length ? 'dao-reply' : runtimeFailed ? 'dao-runtime' : requests ? 'dao-capture_missing'
+      : hostCheck && pageStatus !== 200 ? 'dao-host_check_unfinished'
       : nativeCode ? `dao-verification_${nativeCode}` : 'dao-verification_unfinished' });
   const work = async run => {
     page = run.page;
@@ -78,6 +85,8 @@ export async function runDaoBrowser({ url, capture, handle, tier, maxTimeout, si
       return route.fallback();
     });
     onResponse = response => {
+      // The page's own load, and its reload after the host's browser check: the newest one's status is the page's.
+      if (accepting && isDaoPageLoad(response.request(), page)) { pageStatus = response.status(); return; }
       if (!accepting || !boundDaoRequest(response.request(), number, page)) return;
       if (++responses > 2) { if (rows.length) rows.at(-1).error = 'response-limit'; finish(); return; }
       const headers = response.headers();
@@ -102,6 +111,15 @@ export async function runDaoBrowser({ url, capture, handle, tier, maxTimeout, si
     page.on('response', onResponse);
     pageStatus = (await page.goto(url, { waitUntil: 'domcontentloaded', timeout: left(25000) }))?.status() ?? 0;
     left(); if (page.url() !== url) { runtimeFailed = true; return result(); }
+    // DAO's host answers a fresh context's first load with its own browser check: an HTTP 403 page that solves a proof of
+    // work in its script and reloads itself onto the tracking page within seconds. Nothing is typed or clicked for it.
+    if (pageStatus === 403 && await page.evaluate(() => typeof window.HASHCASH_CONFIG === 'object' && window.HASHCASH_CONFIG !== null).catch(() => false)) {
+      hostCheck = true;
+      const until = Date.now() + Math.min(HOST_CHECK_MS, left());
+      while (accepting && !expired && pageStatus === 403 && Date.now() < until) await page.waitForTimeout(Math.min(250, left()));
+      if (pageStatus === 200) await page.waitForLoadState('domcontentloaded', { timeout: left(10000) }).catch(() => {});
+      left(); if (page.url() !== url) { runtimeFailed = true; return result(); }
+    }
     if (pageStatus !== 200) return result();
     await page.bringToFront().catch(() => {}); left();
     while (accepting && !expired && !rows.length) {
@@ -150,6 +168,6 @@ export async function runDaoBrowser({ url, capture, handle, tier, maxTimeout, si
   } finally {
     for (const row of rows) if (row.status === 200 && row.body === null && !row.error && !row.truncated) row.error = 'capture-incomplete';
     console.warn(JSON.stringify({ level: 'warn', event: 'dao.verification', interactive: interactiveSeen, completed, clicks,
-      requests, responses, consentAttempts, nativeCode, reason: result().reason }));
+      requests, responses, consentAttempts, nativeCode, hostCheck, pageStatus, reason: result().reason }));
   }
 }

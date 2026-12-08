@@ -7,9 +7,9 @@ const number = '00057151279999999993', url = `https://dao.as/en/track-your-parce
 const capture = { captureResponses: [daoApiUrl(number)] }, frame = {};
 const payload = { found: true, token: 'PRIVATE', parcel: { barcode: number, recipient: 'PRIVATE', pickup: { name: 'Shop', address: 'PRIVATE' },
   events: [{ raw: { tidspunkt: '2026-03-12 06:41:20', pakketype: 'Home', haendelse: '11', beskrivelse: 'Parcel delivered', sted: '', name: 'PRIVATE' } }] } };
-const request = (extra = {}) => ({ method: () => 'GET', url: () => daoApiUrl(number), frame: () => frame, ...extra });
+const request = (extra = {}) => ({ method: () => 'GET', url: () => daoApiUrl(number), frame: () => frame, isNavigationRequest: () => false, ...extra });
 function fixture({ body = JSON.stringify(payload), status = 200, response = true, interactive = false, covered = false,
-  width = 300, timeout = 1000, delay = 1, lateConsent = false } = {}) {
+  width = 300, timeout = 1000, delay = 1, lateConsent = false, hostCheck = null } = {}) {
   const handlers = {}, state = { closed: 0, clicks: 0, read: 0, policy: 0, fallback: 0, aborted: 0, replacement: 0 };
   const reply = { request, status: () => status, headers: () => ({ 'content-type': 'application/json', 'set-cookie': 'PRIVATE', 'retry-after': '60' }),
     body: async () => { state.read++; return Buffer.from(body); } };
@@ -19,13 +19,21 @@ function fixture({ body = JSON.stringify(payload), status = 200, response = true
   let consentUp = lateConsent;
   const page = { mainFrame: () => frame, on: (e, f) => { handlers[e] = f; }, off: e => { delete handlers[e]; },
     addInitScript: async f => { assert.equal(f, installDaoNativeBridge); }, route: async (re, f) => { assert.ok(re.test(daoApiUrl(number))); state.route = f; },
-    goto: async () => { if (response && !interactive) await emit(); return { status: () => 200 }; }, url: () => url,
+    goto: async () => {
+      // The host's browser check answers 403, then reloads the page itself: a second document load, here a 200.
+      if (hostCheck) {
+        if (hostCheck === 'passes') setTimeout(async () => { handlers.response?.({ request: () => request({ url: () => 'https://dao.as/en/track-your-parcel/',
+          isNavigationRequest: () => true }), status: () => 200 }); if (response && !interactive) await emit(); }, 3);
+        return { status: () => 403 };
+      }
+      if (response && !interactive) await emit(); return { status: () => 200 };
+    }, url: () => url, waitForLoadState: async () => { state.loaded = (state.loaded ?? 0) + 1; },
     bringToFront: async () => {}, waitForTimeout: ms => new Promise(r => setTimeout(r, Math.min(5, ms))),
     locator: s => ({ isVisible: async () => s === '#declineButton' && consentUp, click: async () => { consentUp = false; }, getAttribute: async () => JSON.stringify({ interactive, complete: false, code: null }),
       scrollIntoViewIfNeeded: async () => {} }),
     frames: () => [{ url: () => 'https://challenges.cloudflare.com/turnstile/widget', parentFrame: () => frame,
       frameElement: async () => ({ boundingBox: async () => ({ x: 10, y: 20, width, height: 65 }) }) }],
-    evaluate: async () => !covered && !consentUp, mouse: { click: async () => { state.clicks++; if (response) await emit(); } },
+    evaluate: async f => (String(f).includes('HASHCASH_CONFIG') ? hostCheck !== null && hostCheck !== 'other' : !covered && !consentUp), mouse: { click: async () => { state.clicks++; if (response) await emit(); } },
   };
   const context = { newPage: async () => page, close: async () => { state.closed++; } };
   const handle = { browser: { newContext: async () => context }, requestBrowserReplacement: () => { state.replacement++; } };
@@ -70,6 +78,17 @@ test('dismisses a consent dialog that appears after navigation before exposing t
 test('never clicks a pre-interactive widget or makes unlimited attempts', async () => {
   const f = fixture({ response: false, timeout: 70 }); assert.equal((await runDaoBrowser(f.options)).reason, 'dao-verification_unfinished'); assert.equal(f.state.clicks, 0);
   const g = fixture({ response: false, interactive: true, timeout: 70 }); await runDaoBrowser(g.options); assert.equal(g.state.clicks, 1);
+});
+test("waits through the host's own browser check, which reloads the page, and reads the reply after it", async () => {
+  const f = fixture({ hostCheck: 'passes' }); const r = await runDaoBrowser(f.options);
+  assert.equal(r.statusCode, 200); assert.equal(r.reason, 'dao-reply'); assert.equal(r.capturedResponses.length, 1);
+  assert.equal(f.state.loaded, 1); assert.equal(f.state.clicks, 0); assert.equal(f.state.closed, 1);
+  // A check that never reloads the page ends within the deadline and keeps the 403, named apart from Turnstile's.
+  const stuck = fixture({ hostCheck: 'stays', response: false, timeout: 70 }); const s = await runDaoBrowser(stuck.options);
+  assert.equal(s.statusCode, 403); assert.equal(s.reason, 'dao-host_check_unfinished'); assert.equal(s.capturedResponses.length, 0); assert.equal(stuck.state.closed, 1);
+  // Another 403 page is not waited on.
+  const refused = fixture({ hostCheck: 'other', response: false }); const o = await runDaoBrowser(refused.options);
+  assert.equal(o.statusCode, 403); assert.equal(o.reason, 'dao-verification_unfinished');
 });
 test('retains challenge/rate-limit/upstream statuses without response cookies or bodies', async () => {
   for (const status of [403, 429, 500]) {
