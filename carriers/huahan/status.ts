@@ -1,6 +1,7 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { chinaPostDestinationStage, chinaPostRelayedStage } from '../china-post/status.js';
+import { yweMappedStage } from '../ywe/status.js';
 
 // The origin milestone codes are documented by getCargoTrack. The web tracker
 // adds the origin airport's receipt (AP), the flight and clearance milestones,
@@ -221,9 +222,11 @@ const LAST_STEP_CODES = new Set(['CB', 'PB', 'CC']);
 
 // On the postal line HuaHan relays China Post's scans in China Post's Chinese, offices in 【】,
 // and the destination post's as China Post copies them: China Post's vocabulary reads both.
+// On the US line it relays YWE's scans in YWE's words, which YWE's own map reads: a delivery that
+// failed and goes "back to the warehouse" is an attempt, not a return to the sender.
 function wordingStage(wording: string): Stage | undefined {
   return WORDINGS.get(wording) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1]
-    ?? chinaPostRelayedStage(wording) ?? chinaPostDestinationStage(wording);
+    ?? chinaPostRelayedStage(wording) ?? chinaPostDestinationStage(wording) ?? yweMappedStage(wording);
 }
 
 function mappedStage(code: string, wording: string): Stage | undefined {

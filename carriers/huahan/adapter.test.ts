@@ -518,6 +518,14 @@ describe('HuaHan status map', () => {
     }
   });
 
+  it("reads YWE's failed deliveries, relayed without a code, as YWE's own map reads them", () => {
+    for (const description of ['Parcel delivery abnormal [No Access]. Parcel will be returned to the warehouse.',
+      'Parcel delivery abnormal [Sample Reason].Parcel will be returned to the warehouse.']) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+      expect(huahanStage('', description), description).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    }
+  });
+
   it('reads a destination post\'s posting after the hand-off as transit and its rounds under FI by their words', () => {
     for (const [code, description, stage] of [
       [null, 'Parcel departed from facility to service provider.', 'in_transit'],

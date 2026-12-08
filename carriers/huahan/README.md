@@ -59,6 +59,9 @@ to the destination carrier's scans.
 - The reply can list a destination carrier's scan twice at the same minute: in that carrier's
   words at its place, and in HuaHan's generic words without one. The placed line stays, with
   the generic line's code when it came without one, so it keeps the code's stage.
+- On the US line the reply relays YWE's scans in YWE's words, some without a code. YWE's own map
+  reads them, so a failed delivery that sends the parcel "back to the warehouse" is an attempt,
+  not a return to the sender.
 - A missed delivery told again within 12 hours, with no new round between, is the partner's
   detail of the same attempt (where the parcel waits now): a notice, so the parcel shows one
   attempt.
