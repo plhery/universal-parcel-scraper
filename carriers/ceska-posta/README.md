@@ -44,6 +44,9 @@ Text and email alerts to the recipient, and the row with the courier's position 
 attempt, keep the stage of the row before them. A row the service adds to every answer, pointing
 to the customer line (`-1`), is dropped.
 
+On an item sent abroad, the delivery code (`91`) comes worded "Handed over to a partner for delivery
+abroad": Česká pošta's hand-over to the destination's partner, read as transit.
+
 Rows of one day come oldest first, and the days are not always in order. The adapter sorts them
 newest day first and reverses each day's rows, as the tracking page does. Days are kept as local
 calendar days.

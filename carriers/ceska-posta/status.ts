@@ -67,7 +67,12 @@ const UNSTAGED = new Map<string, string>([
   ['88', 'The item left the register; the code does not say whether it moved on or was written off.'],
 ]);
 
-export function ceskaPostaCodeStage(code: string): Stage | undefined {
+// Česká pošta's delivery code on an item it sends abroad: its hand-over to the destination's partner, which
+// delivers it. The item is on its way, not with its recipient.
+const HANDED_ABROAD = /^handed over to a partner for delivery abroad\.?$/;
+
+export function ceskaPostaCodeStage(code: string, wording = ''): Stage | undefined {
+  if (code === '91' && HANDED_ABROAD.test(wording.trim().toLowerCase())) return 'in_transit';
   return Object.hasOwn(CODES, code) ? CODES[code] : undefined;
 }
 
@@ -80,7 +85,7 @@ export function isCeskaPostaNotice(code: string): boolean {
  * neither knows stays without a stage, so it remains visible for review.
  */
 export function ceskaPostaStage(code: string, wording: string): ClassifiedWording | null {
-  const mapped = ceskaPostaCodeStage(code);
+  const mapped = ceskaPostaCodeStage(code, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (UNSTAGED.has(code)) return null;
   const worded = classifyWording(wording, 'in_transit');
@@ -89,7 +94,7 @@ export function ceskaPostaStage(code: string, wording: string): ClassifiedWordin
 
 /** Every row carries its code, which alone gives the stage. */
 export const statusMap: CarrierStatusMap = {
-  stage: code => (code ? ceskaPostaCodeStage(code) : undefined),
+  stage: (code, wording) => (code ? ceskaPostaCodeStage(code, wording) : undefined),
   gaps: [
     ...[...NOTICES].map(([code, note]) => ({ code, note: `${note} Not a movement: the item keeps the stage it had.` })),
     ...[...UNSTAGED].map(([code, note]) => ({ code, note })),
