@@ -1,4 +1,24 @@
 {
   "carrier": "pickup-mtaani",
-  "entries": []
+  "entries": [
+    {"code": "request", "wording": "Order submitted", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The seller booked the package; the page groups the pending states with it under this step."},
+    {"code": "pending_transit", "wording": "Order submitted", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "paid", "wording": "Delivery paid", "language": "en", "confirmedBy": "live", "note": "The seller paid for the delivery. The page gives it no step, and it moves nothing."},
+    {"code": "assigned", "wording": "Order received", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The seller dropped the package off at an agent, which waits for a rider to collect it."},
+    {"code": "picked-from-seller", "wording": "Order received", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "on-transit", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A rider took the package from the agent towards the sorting warehouse."},
+    {"code": "dropped", "wording": "At sorting hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "assigned-warehouse", "wording": "At sorting hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the sorting warehouse and assigned to a rider."},
+    {"code": "warehouse-transit", "wording": "On the way to pickup point", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A rider carries a pickup-point parcel from the warehouse to the receiving agent."},
+    {"code": "warehouse-transit", "wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The same state for a door-to-door parcel, which the page words as out for delivery."},
+    {"code": "delivered", "wording": "Ready for collection", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "A pickup-point parcel waits at the receiving agent for its release code."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The same state for a door-to-door parcel."},
+    {"code": "collected", "wording": "Collected", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The recipient collected a pickup-point parcel."},
+    {"code": "collected", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The same state for a door-to-door parcel."},
+    {"code": "rejected", "wording": "Delivery issue", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"code": "return_request", "wording": "Return requested", "language": "en", "confirmedBy": "bundle", "note": "A return asked for, before the parcel turns back."},
+    {"code": "return_transit", "wording": "Return in transit", "stage": "returned", "language": "en", "confirmedBy": "bundle"},
+    {"code": "return_collected", "wording": "Return collected", "stage": "returned", "language": "en", "confirmedBy": "bundle"},
+    {"code": "with_external_provider", "wording": "With delivery partner", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"}
+  ]
 }

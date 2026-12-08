@@ -111,6 +111,40 @@ export function validateSevenHoursTrackingUrl(rawUrl: string, trackingNumber: st
   return `https://${SEVEN_HOURS_HOST}/tracking/?objectId=${orders[0]}`;
 }
 
+/** The host of Pickup Mtaani's tracking page. */
+export const PICKUP_MTAANI_HOST = 'new.pickupmtaani.com';
+const PICKUP_MTAANI_CODE = /^(?=[A-Za-z0-9-]*\d)[A-Za-z0-9][A-Za-z0-9-]{3,59}$/;
+
+/**
+ * A Pickup Mtaani tracking link, bound to its whole package code, as
+ * `https://new.pickupmtaani.com/track-package?package=<code>`. The page also reads a code given as
+ * the whole query. The tracker matches a code with its hyphens and letter case, and the tracking
+ * number keeps it only in capitals without hyphens, so the link carries it.
+ */
+export function validatePickupMtaaniTrackingUrl(rawUrl: string, trackingNumber: string): string {
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { throw new TypeError('Paste the complete Pickup Mtaani tracking link'); }
+  if (rawUrl.length > 4096 || url.protocol !== 'https:' || url.hostname !== PICKUP_MTAANI_HOST
+    || url.username || url.password || (url.port && url.port !== '443') || url.hash || !/^\/track-package\/?$/.test(url.pathname)) {
+    throw new TypeError(`Pickup Mtaani tracking links must open https://${PICKUP_MTAANI_HOST}/track-package`);
+  }
+  const entries = [...url.searchParams];
+  const named = url.searchParams.getAll('package');
+  // As the page reads it: the package parameter, else a lone query without a value.
+  const whole = entries.length === 1 && entries[0]![0] !== 'package' && entries[0]![1] === '' && !url.search.includes('=');
+  const code = named.length === 1 ? named[0]!.trim() : !named.length && whole ? entries[0]![0].trim() : '';
+  if (!PICKUP_MTAANI_CODE.test(code) || normalizeTrackingNumber(code) !== normalizeTrackingNumber(trackingNumber)) {
+    throw new TypeError('The Pickup Mtaani link must name this complete package code');
+  }
+  for (const [key, value] of named.length ? entries : []) {
+    if (key === 'package') continue;
+    if (!/^utm_(?:source|medium|campaign|content|term)$/.test(key) || value.length > 256) {
+      throw new TypeError('The Pickup Mtaani link contains an unsupported parameter');
+    }
+  }
+  return `https://${PICKUP_MTAANI_HOST}/track-package?package=${code}`;
+}
+
 // The Freightways networks' domains. Their receiver sites and older ITNG
 // servlet look a customer printed label up with the sender's account.
 const FREIGHTWAYS_DOMAINS: Readonly<Record<string, string>> = {

@@ -86633,10 +86633,20 @@
     "timezone": "Africa/Nairobi",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pickup-mtaani",
+      "requirements": [
+        {
+          "field": "trackingUrl",
+          "validator": "pickupMtaaniCapabilityUrl",
+          "optional": true,
+          "label": "Pickup Mtaani tracking link",
+          "type": "url",
+          "placeholder": "https://new.pickupmtaani.com/track-package?package=…",
+          "help": "The tracking link from Pickup Mtaani's message keeps the letter case of your package code, which its tracker needs. Without it, other sources may be asked."
+        }
+      ]
     },
     "canaryUrl": "https://new.pickupmtaani.com/track-package",
-    "trackingUrlTemplate": "https://new.pickupmtaani.com/track-package?package={trackingNumber}",
     "trackingSearchUrl": "https://new.pickupmtaani.com/track-package",
     "helpUrl": "https://new.pickupmtaani.com/support",
     "linkRules": [
@@ -86647,7 +86657,8 @@
         "pathPattern": "^/track-package/?$",
         "params": [
           "package"
-        ]
+        ],
+        "keepsCapabilityUrl": true
       }
     ],
     "detectionRules": []

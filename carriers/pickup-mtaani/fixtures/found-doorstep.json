@@ -1,0 +1,116 @@
+{
+  "success": true,
+  "packageDetails": {
+    "status": "collected",
+    "location": null,
+    "locationName": "",
+    "category": "doorstep",
+    "updatedAt": "2024-09-16T08:55:33.858Z",
+    "state": "collected",
+    "type": "doorstep",
+    "payment_status": "paid",
+    "rejected": null,
+    "ETA": null,
+    "trackId": "PUM-DOR-SIE-Q94sV",
+    "agents_details": {
+      "business_name": "SETIA KIARA PHARMACY next to quickmart roasters ",
+      "agent_locations": {
+        "name": "ROASTERS"
+      }
+    },
+    "businesses": {
+      "name": "Example Shop"
+    },
+    "doorstep_destination": {
+      "name": "Example Estate"
+    },
+    "door_step_package_tracks": {
+      "descriptions": [
+        {
+          "state": "request",
+          "time": "Sat Sep 14 2024 08:47:59 GMT+0300 (East Africa Time)",
+          "descriptions": "Pkg [private] created by [private]"
+        },
+        {
+          "state": "paid",
+          "time": 1726292917889,
+          "descriptions": "Pkg paid for by [private] awaiting drop off to the agent"
+        },
+        {
+          "state": "assigned",
+          "time": 1726306195029,
+          "descriptions": "Drop off confirmed by [private] at the agent waiting for rider to collect."
+        },
+        {
+          "state": "assigned",
+          "time": 1726306195480,
+          "desc": "Release code 0000 has been sent to [private]"
+        },
+        {
+          "state": "on-transit",
+          "time": 1726306196113,
+          "descriptions": "Pkg collected by rider [private] waiting to be dropped at warehouse for sorting."
+        },
+        {
+          "state": "dropped",
+          "time": 1726322152408,
+          "descriptions": "Pkg dropped by rider [private] at sorting, warehouse"
+        },
+        {
+          "state": "warehouse-transit",
+          "time": 1726466828859,
+          "descriptions": "Pkg accepted by [private] heading to the receiver agent"
+        },
+        {
+          "state": "collected",
+          "time": 1726476933863,
+          "descriptions": "Pkg given out to [private]."
+        }
+      ]
+    }
+  },
+  "tracks": {
+    "descriptions": [
+      {
+        "state": "request",
+        "time": "Sat Sep 14 2024 08:47:59 GMT+0300 (East Africa Time)",
+        "descriptions": "Pkg [private] created by [private]"
+      },
+      {
+        "state": "paid",
+        "time": 1726292917889,
+        "descriptions": "Pkg paid for by [private] awaiting drop off to the agent"
+      },
+      {
+        "state": "assigned",
+        "time": 1726306195029,
+        "descriptions": "Drop off confirmed by [private] at the agent waiting for rider to collect."
+      },
+      {
+        "state": "assigned",
+        "time": 1726306195480,
+        "desc": "Release code 0000 has been sent to [private]"
+      },
+      {
+        "state": "on-transit",
+        "time": 1726306196113,
+        "descriptions": "Pkg collected by rider [private] waiting to be dropped at warehouse for sorting."
+      },
+      {
+        "state": "dropped",
+        "time": 1726322152408,
+        "descriptions": "Pkg dropped by rider [private] at sorting, warehouse"
+      },
+      {
+        "state": "warehouse-transit",
+        "time": 1726466828859,
+        "descriptions": "Pkg accepted by [private] heading to the receiver agent"
+      },
+      {
+        "state": "collected",
+        "time": 1726476933863,
+        "descriptions": "Pkg given out to [private]."
+      }
+    ]
+  }
+}

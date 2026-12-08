@@ -1,0 +1,12 @@
+{
+  "code": "PACKAGES.AGENT_PACKAGE.NOT_FOUND",
+  "error": "Agent package not found.",
+  "message": "Agent package not found.",
+  "display": {
+    "title": "Package Error",
+    "message": "The requested agent package could not be found."
+  },
+  "type": "not_found",
+  "severity": "warning",
+  "exposure": "FULL"
+}

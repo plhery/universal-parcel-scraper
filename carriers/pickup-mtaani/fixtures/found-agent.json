@@ -1,0 +1,109 @@
+{
+  "success": true,
+  "packageDetails": {
+    "status": "collected",
+    "location": null,
+    "locationName": "",
+    "category": "agent",
+    "updatedAt": "2024-02-24T12:34:53.444Z",
+    "state": "collected",
+    "type": "agent",
+    "createdAt": "2024-02-23T14:33:56.841Z",
+    "rejected": null,
+    "ETA": null,
+    "trackId": "PUM-AGN-STR-C0jaQ",
+    "agents_details_agent_agent_sent_packages_senderAgentID_idToagents_details": {
+      "business_name": "Pickup mtaani star-mall C1",
+      "agent_locations": {
+        "name": "CBD - TOWN NAIROBI"
+      }
+    },
+    "agents_details_agent_agent_sent_packages_receieverAgentID_idToagents_details": {
+      "business_name": "ARCADELINK",
+      "agent_locations": {
+        "name": "DONHOLM"
+      }
+    },
+    "businesses": {
+      "name": "Example Shop"
+    },
+    "agent_package_tracks": {
+      "descriptions": [
+        {
+          "state": "request",
+          "time": 1708698836844,
+          "descriptions": "Pkg [private] created by [private]"
+        },
+        {
+          "state": "paid",
+          "time": 1708698871099,
+          "descriptions": "Pkg paid for by [private] awaiting drop off to the agent"
+        },
+        {
+          "state": "assigned-warehouse",
+          "time": 1708699587745,
+          "descriptions": "Pkg [private] dropped at warehouse sorting area and assigned to a rider."
+        },
+        {
+          "state": "request",
+          "time": 1708699587749,
+          "desc": "Release code 0000 has been sent to [private]"
+        },
+        {
+          "state": "warehouse-transit",
+          "time": 1708758410074,
+          "descriptions": "Pkg accepted by [private] heading to the receiver agent"
+        },
+        {
+          "state": "delivered",
+          "time": 1708764024513,
+          "descriptions": "Pkg [private] is ready for pick up at the agent."
+        },
+        {
+          "state": "collected",
+          "time": 1708778093445,
+          "descriptions": "Pkg given out to [private]."
+        }
+      ]
+    }
+  },
+  "tracks": {
+    "descriptions": [
+      {
+        "state": "request",
+        "time": 1708698836844,
+        "descriptions": "Pkg [private] created by [private]"
+      },
+      {
+        "state": "paid",
+        "time": 1708698871099,
+        "descriptions": "Pkg paid for by [private] awaiting drop off to the agent"
+      },
+      {
+        "state": "assigned-warehouse",
+        "time": 1708699587745,
+        "descriptions": "Pkg [private] dropped at warehouse sorting area and assigned to a rider."
+      },
+      {
+        "state": "request",
+        "time": 1708699587749,
+        "desc": "Release code 0000 has been sent to [private]"
+      },
+      {
+        "state": "warehouse-transit",
+        "time": 1708758410074,
+        "descriptions": "Pkg accepted by [private] heading to the receiver agent"
+      },
+      {
+        "state": "delivered",
+        "time": 1708764024513,
+        "descriptions": "Pkg [private] is ready for pick up at the agent."
+      },
+      {
+        "state": "collected",
+        "time": 1708778093445,
+        "descriptions": "Pkg given out to [private]."
+      }
+    ]
+  }
+}

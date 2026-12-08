@@ -3786,6 +3786,12 @@
     "reason": "Phantom numbers its orders with a bare six-digit counter many carriers print, and nothing in the number points to Phantom."
   },
   {
+    "carrier": "pickup-mtaani",
+    "pattern": "^PUM[A-Z]{6}[A-Z0-9]{5}$",
+    "kind": "open",
+    "reason": "Pickup Mtaani's package codes are PUM and three groups of letters and digits joined by hyphens; two samples from one archived address are not enough for a rule."
+  },
+  {
     "carrier": "pigeon-express",
     "pattern": "^\\d{12}$",
     "kind": "by_design",

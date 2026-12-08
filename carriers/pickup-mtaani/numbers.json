@@ -1,5 +1,41 @@
 {
   "carrier": "pickup-mtaani",
-  "gap": "No public page shows a Pickup Mtaani number.",
-  "records": []
+  "records": [
+    {
+      "number": "PUM-AGN-STR-C0jaQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20241117231227/https://new.pickupmtaani.com/track-package?PUM-AGN-STR-C0jaQ/track-package?PUM-DOR-SIE-Q94sV",
+        "date": "2024-11-17",
+        "dateKind": "capture"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The Wayback Machine archived Pickup Mtaani's tracking page under an address that holds this code and another; the page draws its result in the browser, so the capture shows none. Pickup Mtaani's tracker answers it as a parcel for a pickup point, collected there."
+    },
+    {
+      "number": "PUM-DOR-SIE-Q94sV",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20241117231227/https://new.pickupmtaani.com/track-package?PUM-AGN-STR-C0jaQ/track-package?PUM-DOR-SIE-Q94sV",
+        "date": "2024-11-17",
+        "dateKind": "capture"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The second code in the same archived address. Pickup Mtaani's tracker answers it as a door-to-door parcel, delivered."
+    }
+  ]
 }

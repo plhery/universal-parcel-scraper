@@ -58,7 +58,7 @@ async function readAdapterFolders() {
 }
 
 const carrierInputValidators = {
-  trackingUrl: new Set(['planzerSharedUrl', 'dachserCapabilityUrl', 'instaboxCapabilityUrl', 'truskCapabilityUrl', 'sevenHoursCapabilityUrl', 'freightwaysCapabilityUrl', 'amazonShareUrl', 'mendrixCapabilityUrl']),
+  trackingUrl: new Set(['planzerSharedUrl', 'dachserCapabilityUrl', 'instaboxCapabilityUrl', 'truskCapabilityUrl', 'sevenHoursCapabilityUrl', 'pickupMtaaniCapabilityUrl', 'freightwaysCapabilityUrl', 'amazonShareUrl', 'mendrixCapabilityUrl']),
   postcode: new Set([
     'swissPostcode',
     'francePostcode',

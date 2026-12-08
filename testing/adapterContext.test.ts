@@ -1771,6 +1771,8 @@ function credential(validator: string, number: string, carrier: string): string 
       return `https://track.trusk.com/${number}`;
     case 'sevenHoursCapabilityUrl':
       return `https://api.7hoursexpress.com/tracking/?objectId=${number}`;
+    case 'pickupMtaaniCapabilityUrl':
+      return `https://new.pickupmtaani.com/track-package?package=${number}`;
     case 'freightwaysCapabilityUrl': {
       const receiver = carrierLinkRules(carrier as CarrierId).find((rule) => rule.keepsCapabilityUrl)!.domains[0];
       return `https://${receiver}/?consignmentid=CU..${number}.Z.0000000.1`;
