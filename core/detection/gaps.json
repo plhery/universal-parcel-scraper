@@ -3015,6 +3015,12 @@
     "reason": "Twelve digits with a mod-7 check digit are shared with Yamato, Sagawa, Japan Post and other Korean carriers, and nothing in the number points to Lotte."
   },
   {
+    "carrier": "ltl-kr",
+    "pattern": "^L\\d{12}$",
+    "kind": "open",
+    "reason": "LTL's public waybill is L and twelve digits, a shape La Poste's rules also read; one sample is not enough for a rule, and no adapter reads its tracker yet."
+  },
+  {
     "carrier": "m-and-p",
     "pattern": "^\\d{15}$",
     "kind": "by_design",

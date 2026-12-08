@@ -7,13 +7,13 @@ Weihai, China, and ships them to Korea, where a Korean courier delivers them. It
 
 ## Numbers
 
-Its numbers start with L and run to eight to sixteen characters, a shape too broad for a rule, and
-no public number is known.
+Its numbers start with L and run to eight to sixteen characters; the public sample is L and twelve
+digits. The shape is too broad for a rule.
 
 ## Why there is no adapter
 
 Its tracker asks an open JSON service with a key the page gives every visitor, without a login or
-CAPTCHA. No public number has shown a known reply yet. An adapter can follow.
+CAPTCHA. The public sample shows a found reply, so an adapter can follow.
 
 ## Links
 

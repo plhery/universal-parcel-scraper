@@ -1,5 +1,29 @@
 {
   "carrier": "ltl-kr",
-  "gap": "No public page shows an LTL KR number.",
-  "records": []
+  "records": [
+    {
+      "number": "L903279099262",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://7customs.com/board/appQna/detail/344152",
+        "date": "2024-11-12",
+        "dateKind": "forum_post",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "China to Korea forwarding",
+        "reportedRole": "LTL송장번호",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "A question on 통관알리미's customs Q&A board gives it as an LTL waybill and asks for the Korean courier's number it changed to. LTL's tracker lists its pickup on 2024-11-05 and its trunk loading on 2024-11-09."
+    }
+  ]
 }
