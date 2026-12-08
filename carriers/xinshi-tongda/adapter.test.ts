@@ -38,6 +38,8 @@ describe('Xinshi Tongda International', () => {
     expect(TENANT.stage(null, normalizeStatusWording('Package received and scanned at warehouse'))).toBe('accepted');
     expect(TENANT.stage(null, normalizeStatusWording('货物离开操作中心'))).toBe('in_transit');
     expect(TENANT.english?.(null, normalizeStatusWording('货物离开操作中心'), '货物离开操作中心')).toBe('Goods left the operation center');
+    expect(TENANT.stage(null, normalizeStatusWording('货物已清关完成，Import customs clearance complete'))).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'xinshi-tongda', providerCode: null, description: '货物已清关完成，Import customs clearance complete' })).toMatchObject({ kind: 'mapped', stage: 'in_transit' });
     expect(TENANT.stage(null, normalizeStatusWording('Last mile label is created'))).toBeUndefined();
     // The last mile's label, the destination post's notice of an announced parcel and a flight booked, any day, keep the stage of the scan before them.
     for (const wording of ['Last mile label is printed', 'We have received information about your incoming item from the sender', '预计配载航班12月3日,Expected flight on December 3th', '预计配载航班1月21日，Expected flight on January 21st']) {

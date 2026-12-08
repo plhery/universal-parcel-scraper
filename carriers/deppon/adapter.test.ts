@@ -2,6 +2,7 @@ import { createDecipheriv } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { adapter, DEPPON_TRACKING_API, DepponTracker, normalizeDepponNumber, parseDeppon } from './adapter.js';
 import { depponPuzzleOffset } from './challenge.js';
+import { depponStage, statusMap } from './status.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 
 const NUMBER = '0000000001';
@@ -39,6 +40,24 @@ describe('Deppon history', () => {
       { operateTime: '2026-03-11 09:00:00', opreateType: 'SHOUTCAR', contentNoLinkLabel: '下单成功，下单时间：2026-03-11 09:00:00' },
     ];
     expect(parseDeppon(value, NUMBER).events?.map(event => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'registered']);
+  });
+
+  it("reads the cross-border line's rows by their state label, so its receipt of a parcel on the way is not a pickup", () => {
+    const value = shipment(); value.result.tracks = [
+      { operateTime: '2026-03-13 09:07:30', opreateType: 'CROSSBORDERDELIVER', contentNoLinkLabel: '国内运输中,【Package Picked Up 收到货物】Package Picked Up 收到货物' },
+      { operateTime: '2026-03-12 18:00:00', opreateType: 'ARRIVAL', contentNoLinkLabel: '到达示例转运场' },
+      { operateTime: '2026-03-11 10:00:04', opreateType: 'CROSSBORDERDELIVER', contentNoLinkLabel: '运输中,【' },
+      { operateTime: '2026-03-11 09:00:00', opreateType: 'GOT', contentNoLinkLabel: '您的订单已被收件员揽收' },
+    ];
+    const result = parseDeppon(value, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events?.map(event => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'],
+    ]);
+    // Another label under the code is read by its words, not staged by the code.
+    expect(depponStage('CROSSBORDERDELIVER', '已签收,【Delivered】')).toEqual(expect.objectContaining({ stage: 'delivered' }));
+    expect(statusMap.stage('CROSSBORDERDELIVER', '运输中,【')).toBe('in_transit');
+    expect(statusMap.stage('CROSSBORDERDELIVER', '已签收,【Delivered】')).toBeUndefined();
   });
 
   it("reads the tracker's delivery forecast as the parcel's estimate, not a scan", () => {

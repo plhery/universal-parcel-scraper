@@ -19,6 +19,9 @@ single-use verification. The returned `billNo` must match, and `tracks` supplies
 Operation types stage known scans; unknown types do not inherit the page's generic transit icon.
 `ESTIMATED_SIGNED` is the tracker's forecast, listed first on its own future clock: its day is the
 expected delivery, not a scan.
+`CROSSBORDERDELIVER` is the cross-border line's row, a state label before the line's own words in
+brackets: the label stages it, so the line's "Package Picked Up" under "国内运输中" is transit, not a
+pickup from the sender.
 Clocks without offsets stay local. Recipient fields and scan contact suffixes are omitted.
 Transport diagnostics retain no verification material.
 

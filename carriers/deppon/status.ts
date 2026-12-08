@@ -17,8 +17,16 @@ const CODES = new Map<string, Stage>([
   ['ALREADY_CANCELLED', 'exception'],
 ]);
 
+// CROSSBORDERDELIVER is the cross-border line's row on a parcel Deppon carries to it: a state label, then the line's
+// own words in brackets. "运输中" and "国内运输中" (in transit, in transit in the country) say the parcel moves
+// whatever the brackets hold: the line's "Package Picked Up" there is its receipt of a parcel already on the way.
+const CROSS_BORDER_TRANSIT = /^(?:国内)?运输中[,，]/u;
+
+const mapped = (code: string, wording: string): Stage | undefined => CODES.get(code)
+  ?? (code === 'CROSSBORDERDELIVER' && CROSS_BORDER_TRANSIT.test(wording.trim()) ? 'in_transit' : undefined);
+
 export function depponStage(code: string, wording: string): ClassifiedWording | null {
-  const stage = CODES.get(code);
+  const stage = mapped(code, wording);
   if (stage) return { stage, source: 'carrier_map' };
   const classified = classifyWording(wording, 'in_transit');
   return classified.source === 'none' ? null : classified;
@@ -46,4 +54,4 @@ export function depponRelayedStage(wording: string): Stage | undefined {
   return RELAYED.find(([pattern]) => pattern.test(value))?.[1];
 }
 
-export const statusMap: CarrierStatusMap = { stage: code => code ? CODES.get(code) : undefined, gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: (code, wording) => code ? mapped(code, wording) : undefined, gaps: [] };
