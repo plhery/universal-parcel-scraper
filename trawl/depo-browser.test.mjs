@@ -32,7 +32,7 @@ const lookup = (extra = {}) => ({ method: () => 'POST', url: () => ajax, frame: 
   postData: () => `tracking-no=${number}&recaptcha_response=PRIVATE&action=get_tracking_info&nonce=PRIVATE`, ...extra });
 
 function fixture({ body = wire(found), status = 200, timeout = 1000, respond: answer = true, answers = [{ status, body }] } = {}) {
-  const handlers = {}, state = { closed: 0, policy: 0, aborted: 0, fallback: 0, loads: 0 };
+  const handlers = {}, state = { closed: 0, policy: 0, aborted: 0, fallback: 0, loads: 0, waited: 0, submits: [] };
   let route;
   const respond = (request, s, headers, text = '') => handlers.response?.({ request: () => request, status: () => s, headers: () => headers,
     body: async () => Buffer.from(text) });
@@ -52,7 +52,9 @@ function fixture({ body = wire(found), status = 200, timeout = 1000, respond: an
   const page = { mainFrame: () => frame, on: (e, f) => { handlers[e] = f; }, off: e => { delete handlers[e]; },
     route: async (re, f) => { assert.ok(re.test(ajax)); assert.ok(re.test(`${ajax}?action=heartbeat`));
       assert.equal(re.test(`${DEPO_ORIGIN}/engine/wp-content/themes/depo/assets/js/ajaxes/tracking-form.js`), false); route = f; },
-    goto: async () => load(), reload: async () => load(),
+    goto: async () => load(), waitForTimeout: async ms => { state.waited += ms; },
+    // Submitting the prefilled form posts the number again.
+    locator: selector => ({ press: async key => { state.submits.push([selector, key]); load(); } }),
     url: () => url, bringToFront: async () => {},
   };
   const context = { newPage: async () => page, close: async () => { state.closed++; } };
@@ -120,11 +122,12 @@ test('keeps the tracker’s answer for an unknown number and marks a page that i
   assert.equal(blocked.capturedResponses[0].status, 466); assert.equal(blocked.capturedResponses[0].body, '');
 });
 
-test('reloads the page once for a new token when reCAPTCHA refuses the first', async () => {
+test('submits the form once more for a new token when reCAPTCHA refuses the first', async () => {
   const no = { status: 200, body: wire(refused) };
   const once = fixture({ timeout: 20000, answers: [no, { status: 200, body: wire(found) }] });
   const r = await runDepoBrowser(once.options);
   assert.equal(once.state.loads, 2); assert.equal(r.capturedResponses.length, 2);
+  assert.ok(once.state.waited >= 4000); assert.deepEqual(once.state.submits, [['#depoTrackingForm input.tracking-no', 'Enter']]);
   assert.equal(r.capturedResponses[0].error, 'recaptcha-refused'); assert.equal(r.capturedResponses[0].body, '');
   assert.equal(r.capturedResponses[1].status, 200); assert.equal(JSON.parse(r.capturedResponses[1].body).type, 'success');
   const twice = fixture({ timeout: 20000, answers: [no, no, no] });
@@ -132,6 +135,7 @@ test('reloads the page once for a new token when reCAPTCHA refuses the first', a
   assert.equal(twice.state.loads, 2); assert.deepEqual(t.capturedResponses.map(x => x.error), ['recaptcha-refused', 'recaptcha-refused']);
   const late = fixture({ answers: [no, no] });
   assert.equal((await runDepoBrowser(late.options)).capturedResponses.length, 1); assert.equal(late.state.loads, 1);
+  assert.equal(late.state.submits.length, 0);
 });
 
 test('reports a lookup that never came', async () => {

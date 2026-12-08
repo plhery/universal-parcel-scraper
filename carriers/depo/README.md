@@ -15,8 +15,9 @@ with home delivery by its own couriers. Tracked through the tracker on its websi
 - The reply is HTML in a JSON envelope and does not name the number, so the helper binds it to
   the post that asked for the whole number.
 - The tracker checks the token: without one, or with one reCAPTCHA scores too low, it answers
-  `recaptcha-failed`. The helper then reloads the page once for a new token; a second refusal is a
-  challenge. The site's firewall answers a request it refuses with HTTP 466 and an
+  `recaptcha-failed`. From a server, it refuses the token the page asks for as it loads. The
+  helper then waits four seconds and submits the prefilled form once, which asks for a new token;
+  a second refusal is a challenge. The site's firewall answers a request it refuses with HTTP 466 and an
   `Access Forbidden` page, also a challenge.
 - A number the tracker does not know gets an error that names it and says `sme nenašli`, which is
   not found. Another error is inconclusive.

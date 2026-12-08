@@ -11,6 +11,9 @@ const CHALLENGE = /_cf_chl_opt|cf-chl-|<title>\s*(?:Just a moment|Access Denied|
 // The tracker's answer to a missing token or one reCAPTCHA scores too low.
 const REFUSED = 'recaptcha-failed';
 const MAX_STATES = 301;
+const FORM_NUMBER = '#depoTrackingForm input.tracking-no';
+// Pointer moves hang in Camoufox, so the helper only waits before it submits.
+const RESUBMIT_MS = 4000;
 
 export const depoPageUrl = number => `${DEPO_ORIGIN}${PAGE}?${new URLSearchParams({ number })}`;
 /** The address the page posts every number to, with the number and its reCAPTCHA token in the form. */
@@ -116,10 +119,12 @@ export async function runDepoBrowser({ url, capture, handle, tier, maxTimeout, s
     // The page reads the number from its address, asks reCAPTCHA for a token, then posts both.
     await terminal;
     if (pending.size) await Promise.all([...pending]);
-    // A refused token is the score of that one token: the reloaded page asks for a new one, once.
-    if (rows.at(-1)?.error === 'recaptcha-refused' && lookups < 2 && deadline - Date.now() > 10000) {
+    // The token the page asks for as it loads scores low. A few seconds later, the prefilled
+    // form's own submit asks reCAPTCHA again, once.
+    if (rows.at(-1)?.error === 'recaptcha-refused' && lookups < 2 && deadline - Date.now() > RESUBMIT_MS + 8000) {
       terminal = new Promise(resolve => { finish = resolve; });
-      await page.reload({ waitUntil: 'domcontentloaded', timeout: left(25000) }); left();
+      await page.waitForTimeout(RESUBMIT_MS); left();
+      await page.locator(FORM_NUMBER).press('Enter', { timeout: left(5000) });
       await terminal;
       if (pending.size) await Promise.all([...pending]);
     }

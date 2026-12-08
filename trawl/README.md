@@ -48,8 +48,9 @@ Depo opens its tracker page for the number, `sledovanie-zasielky/?number=<number
 its own reCAPTCHA v3 token and posts it with the number to WordPress's `admin-ajax.php`. The
 helper captures that post alone, as the reply does not name the number, and passes on each
 state's name, time and place, or the number and message of an error, without the sender or the
-cash on delivery. A token reCAPTCHA refuses gets `recaptcha-failed`, and the helper reloads the
-page once for a new token.
+cash on delivery. reCAPTCHA scores the token the page asks for as it loads too low, and the
+tracker answers `recaptcha-failed`. Four seconds later the helper submits the page's prefilled
+form once, which asks for a new token.
 
 Onex opens its English tracker for the number once Cloudflare lets the page load, and the page
 submits the number from its address. The helper captures that lookup alone and passes on the
