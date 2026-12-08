@@ -285,6 +285,24 @@
       "note": "The same feed: the parcel loaded for the next station after its operation center check-in, at the place the row names in brackets, read as an ellipsis."
     },
     {
+      "code": "30",
+      "wording": "[…] The Express Has Been Loaded and Ready to Be Sent to the next Station.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same loading, with an article, under the destination country's code in brackets."
+    },
+    {
+      "code": "106",
+      "wording": "[…] Flight Landing",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The flight's landing, named after the destination airport's handling team in brackets: the parcel on its way, before the import clearance."
+    },
+    {
       "code": "31",
       "wording": "[…] Express Delivery Arrived at the Site and Is on Truck Unloading.",
       "language": "en",

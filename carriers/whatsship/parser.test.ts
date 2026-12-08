@@ -304,6 +304,8 @@ describe('WhatsShip public order-reference parser', () => {
     // The flight's departure stays in transit when the place in brackets is a customs declaration group.
     expect(statusMap.stage('105', '[example port customs declaration express group, example city, ] flight departure')).toBe('in_transit');
     expect(statusMap.stage('105', 'flight departure')).toBeUndefined();
+    expect(statusMap.stage('106', '[example airfreight team, gb] flight landing')).toBe('in_transit');
+    expect(statusMap.stage('30', '[uk] the express has been loaded and ready to be sent to the next station.')).toBe('in_transit');
   });
 
   it('reads the export clearance done at origin as transit, not customs', () => {

@@ -71,6 +71,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['broker picked up shipment and delivered to warehouse.', 'customs'],
   ['customs clearance is in progress.', 'customs'],
   ['customs clearance completed.', 'in_transit'],
+  // A line's import clearance under way after its flight landed, in Chinese and English.
+  ['货物清关中 clearing customs', 'customs'],
 ]);
 
 /**

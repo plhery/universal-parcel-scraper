@@ -8,6 +8,7 @@
     { "wording": "Arrived at origin facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The partner's facility in Korea taking the parcel in, after Rincos's pickup and its hand-over to the partner." },
     { "wording": "Departed from sort facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The parcel leaving the partner's sort facility in Korea, within the hour of its arrival there." },
     { "wording": "Leave the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
+    { "wording": "The country of origin commences customs declaration.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The export declaration in Korea, a routine step before the flight, not a customs hold." },
     { "wording": "Airline Departed", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "wording": "Airline Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "wording": "Import clearance start", "stage": "customs", "language": "en", "confirmedBy": "live" },

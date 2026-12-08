@@ -24,9 +24,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['9.0', 'in_transit'], ['9.1', 'in_transit'], ['9.2', 'in_transit'], ['10.0', 'in_transit'], ['11.0', 'customs'], ['14.0', 'customs'],
   ['14.1', 'in_transit'],
   ['33.1', 'in_transit'], ['33.2', 'in_transit'], ['33.3', 'in_transit'],
-  // The carrier's legs abroad after the release from Russia: on the way (31.24, "Transportation") and the arrival in
-  // the destination country (31.21), before the hand-over to its post.
-  ['31.21', 'in_transit'], ['31.24', 'in_transit'],
+  // The carrier's legs abroad after the release from Russia: on the way (31.14 and 31.24, "Transportation") and the
+  // arrival in the destination country (31.21), before the hand-over to its post.
+  ['31.14', 'in_transit'], ['31.21', 'in_transit'], ['31.24', 'in_transit'],
   // An attempt the addressee wasn't there for ("Нет адресата"); other attributes of type 12 range from a delay the
   // addressee asked for to a loss, so only this one is listed.
   ['12.10', 'failed_attempt'],

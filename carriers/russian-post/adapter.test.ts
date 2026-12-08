@@ -58,6 +58,10 @@ describe('Russian Post anonymous tracking', () => {
     expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '11.0', description: 'Прием на таможню' })).toEqual({ kind: 'mapped', stage: 'customs' });
     // The destination's office of exchange receiving an item Russian Post sent abroad.
     expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '9.0', description: 'Passed registration in Example' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The carrier's leg abroad, under either attribute it comes with.
+    for (const code of ['31.14', '31.24']) {
+      expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Transportation' }), code).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 
   it("reads customs extending its hold as customs, abroad too, whatever the operation's attribute", () => {

@@ -463,6 +463,17 @@ describe('ParcelsApp YTO scans', () => {
     expect(parsed).toMatchObject({ current_stage: 'failed_attempt' });
   });
 
+  it("keeps the stage of the scan before its note of the local post's number, which is no scan", () => {
+    const parsed = parseParcelsAppResponse({ carriers: ['Example Line'], states: [
+      { date: '2026-11-03T10:30:00Z', status: 'CLOSE BAG', carrier: 0, location: 'Example City, ZZ, US' },
+      { date: '2026-11-02T22:29:00Z', status: 'The local post tracking number for this parcel is EX000000000IL. You can use this to track your parcel through the tracking page of the local postal service.', carrier: 0 },
+      { date: '2026-11-02T14:56:00Z', status: 'PROCESSED', carrier: 0, location: 'Example City, ZZ, US' },
+    ] }, number, identity());
+    expect(parsed.events?.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'wording:language'], ['in_transit', 'none'], ['in_transit', 'wording:language'],
+    ]);
+  });
+
   it("keeps the missed delivery before DPD UK's daily delay notices, which are no scans", () => {
     const parsed = parseParcelsAppResponse({ carriers: ['DPD UK'], states: [
       { date: '2026-11-05T05:22:00Z', status: 'There has been a delay with your delivery', carrier: 0 },

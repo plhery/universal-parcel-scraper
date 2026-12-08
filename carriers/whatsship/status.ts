@@ -36,6 +36,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   // Then its loading for the next station, numbered 30, at the place it names in brackets, read as an ellipsis:
   // "[ EXAMPLE BUSINESS POINT, , ] Express Has Been Loaded and Ready to Be Sent to the next Station."
   ['[…] express has been loaded and ready to be sent to the next station.', 'in_transit'],
+  // The same row under the destination country's code, with an article: "[UK] The Express Has Been Loaded …".
+  ['[…] the express has been loaded and ready to be sent to the next station.', 'in_transit'],
   // Its arrival at the next site, numbered 31, unloaded from the truck, worded with or without "Delivery". The site
   // in brackets can be a customs declaration group at the port of export: the parcel reaching it, not a clearance.
   ['[…] express delivery arrived at the site and is on truck unloading.', 'in_transit'],
@@ -43,6 +45,9 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   // Its flight's departure, numbered 105, named after the same customs declaration group at the port of export
   // ("[ EXAMPLE PORT CUSTOMS DECLARATION EXPRESS GROUP, , ] Flight Departure"): the parcel on its way, not a clearance.
   ['[…] flight departure', 'in_transit'],
+  // Its landing, numbered 106, named after the destination airport's handling team ("[ EXAMPLE AIRFREIGHT TEAM, GB] Flight
+  // Landing"): the parcel on its way, before the import clearance.
+  ['[…] flight landing', 'in_transit'],
   // Its transfer on the way, numbered 649, the destination country's code in brackets: "[UK] Express Transfer, …".
   ['[…] express transfer, please wait patiently', 'in_transit'],
   // Its customs declaration under way, numbered G34.

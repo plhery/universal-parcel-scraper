@@ -2,6 +2,7 @@
   "carrier": "meso-global",
   "entries": [
     {"wording": "货物电子信息已经收到", "language": "zh", "english": "Shipment information received", "stage": "registered", "confirmedBy": "source", "note": "The Hualei platform's own row on the order's creation time: the shipment data has arrived. As a universal provider relays it."},
+    {"wording": "货物揽收成功", "language": "zh", "english": "Shipment collected", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The courier's collection of the parcel for Meso-global, as a universal provider relays it."},
     {"wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "source", "note": "The first scan in Meso-global's hands, at its warehouse. As a universal provider relays it."},
     {"wording": "The instruction data for this shipment have been provided by the sender to DHL electronically.", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "Relayed from DHL: the label's data reached it, hours after the arrival at the receiving point, so the shared reading of a registration after a movement shows it in transit."},
     {"wording": "The sender has provided electronic shipment information", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "Relayed from DHL beside its label data, and again after its export parcel center, as a registration after a movement."},

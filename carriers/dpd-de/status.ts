@@ -29,6 +29,9 @@ export const DPD_DE_APP_SCANS: Readonly<Record<string, Stage>> = {
   'Transfer to DPD Pickup station by DPD driver.': 'in_transit',
   // The driver taking the parcel on to a Pickup shop, which the drop-off at the shop follows.
   'Transfer to Pickup parcelshop by DPD driver.': 'in_transit',
+  // After a round that could not deliver, the parcel sent on to a Pickup shop, whose name the row leaves out; the
+  // shop's own scan follows.
+  'Redirected to the following Pickup parcelshop:': 'in_transit',
   'Out for delivery.': 'out_for_delivery',
   'Unfortunately we have not been able to deliver your parcel.': 'failed_attempt',
   'Back at parcel delivery centre after an unsuccessful delivery attempt.': 'failed_attempt',

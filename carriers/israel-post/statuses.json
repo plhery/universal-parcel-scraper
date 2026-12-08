@@ -43,6 +43,15 @@
       "stage": "accepted",
       "language": "he",
       "confirmedBy": "live"
+    },
+    {
+      "code": "45",
+      "wording": "… - מיד נתחיל בתהליך המיון של המשלוח שלך ובסיומו הוא ישלח אליך",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "At the sorting centre the row names first: it will sort the parcel now and then send it on to the recipient."
     }
   ]
 }

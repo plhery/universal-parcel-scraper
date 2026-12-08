@@ -213,6 +213,15 @@
       "note": "Label the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) gives this operation; the tracking page's English wording was not seen. Received by the destination country's designated postal operator."
     },
     {
+      "code": "31.14",
+      "wording": "Transportation",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The carrier's leg abroad under another attribute, worded as 31.24 is."
+    },
+    {
       "code": "31.24",
       "wording": "Transportation",
       "stage": "in_transit",

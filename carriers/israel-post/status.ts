@@ -10,6 +10,8 @@ const CATEGORIES: Readonly<Record<string, Stage>> = {
   '5': 'delivered',
   '6': 'exception',
   '23': 'accepted',
+  // At a sorting centre the row names, which says it will sort the parcel now and send it on to the recipient.
+  '45': 'in_transit',
 };
 
 export function israelPostStage(code: string): Stage | undefined {

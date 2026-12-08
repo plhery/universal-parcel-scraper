@@ -14,7 +14,7 @@
 import { CHRONOPOST_NOTIFICATION } from '../carriers/chronopost/status.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../core/status/statusMap.js';
 import { returnLeg, roundCodeOnLineHaul, subStatusStage } from './seventeentrack/status.js';
-import { classifyEvent, eventStage, relayedRowLeftOut } from './shared/result.js';
+import { classifyEvent, eventStage, LOCAL_POST_NUMBER, relayedRowLeftOut } from './shared/result.js';
 
 /** Relayed wording that names no step of its own, and why: the app's review closes it as left out. */
 const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
@@ -187,6 +187,9 @@ export const statusMap: CarrierStatusMap = {
     if (code !== null) return returnLeg(code, eventStage(wording)) ? RETURN_LEG : undefined;
     if (/^package research case closed(?:, [^,]{1,60}){0,2}$/.test(wording)) {
       return "USPS's closing of a customer's missing-mail search, as ParcelsApp relays it with a place: not a scan, so it keeps the stage the parcel already had.";
+    }
+    if (LOCAL_POST_NUMBER.test(wording)) {
+      return "ParcelsApp's note of the local post's number for the parcel: not a scan, so it keeps the stage the parcel already had.";
     }
     // Hermes's record that the recipient booked delivery to another address, which the parcel, or its luggage service's
     // luggage, is redirected to, as Postal Ninja relays it in German or English.

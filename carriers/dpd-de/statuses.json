@@ -136,6 +136,14 @@
       "note": "Seen in the German app's scan list, which carries wording only. The driver takes the parcel on to a Pickup shop, like the transfer to a Pickup station; the drop-off at the shop follows."
     },
     {
+      "wording": "Redirected to the following Pickup parcelshop:",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Seen in the German app's scan list, which carries wording only, in the same minute as and after the failed attempt: the parcel sent on to a Pickup shop, which the row does not name; the shop's own scan follows."
+    },
+    {
       "wording": "Out for delivery.",
       "language": "en",
       "stage": "out_for_delivery",

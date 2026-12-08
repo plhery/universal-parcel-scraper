@@ -2298,6 +2298,9 @@ describe('declared status maps', () => {
       expect(answer('unknown', null, wording), wording).toEqual(gap);
     }
     expect(answer('unknown', null, 'Package Research Case Closed, Example City, ZZ, Example')).toEqual(unknown);
+    // ParcelsApp's note of the local post's number is left out with its reason.
+    expect(answer('unknown', null, 'The local post tracking number for this parcel is EX000000000IL. You can use this to track your parcel through the tracking page of the local postal service.'))
+      .toEqual(gap);
   });
 
   it.each([
@@ -2721,6 +2724,7 @@ describe('declared status maps', () => {
       ['ups', '4K', 'We were unable to dispatch the trailer on time. This may cause a delay.', 'in_transit'],
       ['ups', '2Z', 'We were unable to dispatch the trailer on time. This may cause a delay. / Delivery will be delayed by one business day.', 'in_transit'],
       ['ups', '23', "A railroad mechanical failure has delayed delivery. We're working to deliver your package as soon as possible.", 'in_transit'],
+      ['ups', 'CQ', 'A mechanical failure has caused a delay. We will update the delivery date as soon as possible.', 'in_transit'],
       ['ups', 'XV', "Your shipment's international documents are needing commodity classification. If you are the sender, please submit valid documents to resume the transit journey.", 'customs'],
       ['ups', 'KR', 'The receiver does not want the product and refused the delivery.', 'exception'],
       ['ups', '51', 'We tried to deliver the package, but were unable to receive payment. A second attempt will be made the next business day', 'failed_attempt'],

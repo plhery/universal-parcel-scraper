@@ -4,6 +4,7 @@
     {"wording": "Forecast has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipper's order data, before the warehouse has the parcel; the row names no place."},
     {"wording": "Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-09", "note": "The parcel's data after the shipper's forecast, hours before the Shenzhen warehouse's first scan; the row names no place."},
     {"wording": "Parcel information received", "language": "en", "stage": "registered", "confirmedBy": "live"},
+    {"wording": "Successfully collected the large package", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The collection from the sender, in Guangzhou, hours before the Shenzhen warehouse's first scan."},
     {"wording": "Barcode scanning", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan at the Shenzhen warehouse."},
     {"wording": "Shipment arrived", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan at the Shenzhen warehouse; the shared rules would read an arrival as a later transit scan."},
     {"wording": "Packaged", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
