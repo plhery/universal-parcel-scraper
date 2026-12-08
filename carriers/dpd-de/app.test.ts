@@ -163,6 +163,11 @@ describe('DPD Germany app service', () => {
     const invalid = notice.replace('Monday, 05.01.2026', 'Monday');
     const revised = await service({ getTrackingScanList: [() => xml(fixture('scans').replace('</TrackingScanList>', `${invalid}</TrackingScanList>`))] }).track();
     expect(revised.expected_delivery).toBeNull();
+    // A day DPD moved the delivery to is an announcement as well, with or without a scan clock, and no scan.
+    const changed = '<TrackingScan><ScanDate>04.01.2026</ScanDate><ScanTime>03:47</ScanTime><StatusText>Your parcel delivery date has changed, it will be delivered on: Wednesday, 07.01.2026</StatusText></TrackingScan>';
+    const moved = await service({ getTrackingScanList: [() => xml(fixture('scans').replace('</TrackingScanList>', `${notice}${changed}</TrackingScanList>`))] }).track();
+    expect(moved).toMatchObject({ expected_delivery: '2026-01-07', last_update: '2026-01-03T09:40:00+01:00', current_stage: 'failed_attempt' });
+    expect(moved.events).toHaveLength(5);
   });
 
   it.each([
