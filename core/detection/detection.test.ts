@@ -1296,6 +1296,16 @@ describe('the detection engine', () => {
     }
   });
 
+  it('leaves out a tracking word pasted after a number only when a carrier confidently claims the rest', () => {
+    for (const input of ['YWE00000000000017Tracking', 'YWE00000000000017TRACKING', 'YWE00000000000017-tracking', 'JRT0000000001MMSuivi']) {
+      expect(parseTrackingInput(input), input).toMatchObject({ trackingNumber: input.startsWith('YWE') ? 'YWE00000000000017' : 'JRT0000000001MM', confidence: 'high' });
+    }
+    expect(parseTrackingInput('RR123456785FRTracking')).toMatchObject({ trackingNumber: 'RR123456785FR', confidence: 'high' });
+    for (const input of ['JRT0000000001Tracking', 'ABC123Tracking', 'Tracking', 'YWE00000000000018Tracking']) {
+      expect(parseTrackingInput(input).confidence, input).not.toBe('high');
+    }
+  });
+
   it('reads a waybill named in a message', () => {
     for (const input of ['Your DHL waybill 1234567890 is ready', 'Waybill No. 1234567890 has shipped', 'Tu número de guía es 1234567890']) {
       expect(parseTrackingInput(input)).toMatchObject({ trackingNumber: '1234567890', source: 'text' });

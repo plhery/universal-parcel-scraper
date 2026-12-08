@@ -135,6 +135,8 @@ const LABEL = new RegExp('^(?:\\p{L}+(?:\\s+|-))?(?:(?:\\p{L}*(?:code|nummer)|nu
   + `(?:\\s+(?:(?:de|du|del|di|do|da)\\s+(?:${TRACKED}|colis|envío|envio|spedizione)|przesyłki|paczki))?|${TRACKED})`
   + '(?:\\s+(?:no|nr)\\.)?(?:[.:#\\s]+|(?<=[°º]|waybill|tracking))(?=\\d)', 'iu');
 const GLUED_TRACKING_WORD = new RegExp(`^(?:${TRACKED})[.:#_-]*(?=\\p{L})`, 'iu');
+// The same word after the number, as a shop's "Tracking" link beside it copies: "YWE…Tracking".
+const TRAILING_TRACKING_WORD = new RegExp(`[.:#_-]*(?:${TRACKED})$`, 'iu');
 // A label of another number: an order's, a customer's, an invoice's, a phone's or a voucher's.
 const OTHER_NUMBER = /order|bestell|auftrag|commande|pedido|ordine|zam[oó]wieni|kunden|customer|client|rechnung|invoice|factur|telefon|phone|gutschein|voucher|coupon|rabatt|promo/iu;
 // A word among the groups of an entry. The letters a number prints apart are
@@ -165,10 +167,15 @@ function numberEnteredWhole(input: string): { number: string; labelled: boolean 
     if (isDateToken(number.replace(/\s+/g, '.'))) return undefined;
     if (validTrackingNumber(number) && !holdsWord(number) && !isHostName(number)) return { number, labelled: true };
   }
-  // A tracking word pasted onto a number a carrier confidently claims, its space lost: "SuiviJRT…MM".
+  // A tracking word pasted onto a number a carrier confidently claims, before or after it, its space lost: "SuiviJRT…MM".
   const glued = claimed ? null : GLUED_TRACKING_WORD.exec(input);
   if (glued) {
     const number = input.slice(glued[0].length);
+    if (validTrackingNumber(number) && detectCarrierMatch(number).confidence === 'high') return { number, labelled: true };
+  }
+  const trailing = claimed ? null : TRAILING_TRACKING_WORD.exec(input);
+  if (trailing?.index) {
+    const number = input.slice(0, trailing.index);
     if (validTrackingNumber(number) && detectCarrierMatch(number).confidence === 'high') return { number, labelled: true };
   }
   return validTrackingNumber(input) && (claimed || !holdsWord(input)) ? { number: input, labelled: false } : undefined;
