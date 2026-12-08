@@ -272,6 +272,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Outward Mail Centre Automation Acceptance', { status: 'in_transit', stage: 'in_transit' }],
   ['Inward MC - Automation Acceptance', { status: 'in_transit', stage: 'in_transit' }],
   ['Indoor Sorting - Ready For Delivery', { status: 'in_transit', stage: 'in_transit' }],
+  // The round that could not attempt the delivery that day, after the destination post's "Due for delivery today": a
+  // missed delivery, as that post's own map reads the scan.
+  ['Delivery Not Attempted', FAILED_ATTEMPT],
 ];
 
 /**

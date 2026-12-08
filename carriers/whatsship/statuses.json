@@ -352,6 +352,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "The same feed: the parcel waits for its flight, before the departure hub."
+    },
+    {
+      "wording": "Delivery and reception",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same feed: the delivering courier's receipt of the parcel after import clearance, already on its way."
+    },
+    {
+      "wording": "In transit at the destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same feed: a move between the delivering courier's sites."
+    },
+    {
+      "wording": "Processing at sub facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same feed: a sort at one of the delivering courier's sites."
+    },
+    {
+      "wording": "Delivery outside",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same feed: the delivering courier's round, which that courier's own tracking calls out for delivery at the same minute."
     }
   ]
 }

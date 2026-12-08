@@ -62,6 +62,12 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['start import customs clearance', 'customs'],
   ['customs clearance in progress', 'customs'],
   ['customs clearance completed', 'in_transit'],
+  // Then the delivering courier's rows, as the feed words them: its receipt of the parcel, each move and sort between
+  // its sites, and its round, which the courier's own tracking calls out for delivery at the same minute.
+  ['delivery and reception', 'in_transit'],
+  ['in transit at the destination', 'in_transit'],
+  ['processing at sub facility', 'in_transit'],
+  ['delivery outside', 'out_for_delivery'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The place a row of the feed numbered G26 and 950 names in brackets before its wording.

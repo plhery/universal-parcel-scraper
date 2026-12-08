@@ -1341,6 +1341,7 @@
     {"wording": "Ocean: Departure from Port of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel leaving the port of origin on the ocean line."},
     {"wording": "Outward Mail Centre Automation Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A post's outward mail centre taking the parcel in on its machines: on the way."},
     {"wording": "Inward MC - Automation Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A destination post's inward mail centre taking the parcel in on its machines: on the way."},
-    {"wording": "Indoor Sorting - Ready For Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The sort that readies the parcel for its round, before the round leaves: still in transit."}
+    {"wording": "Indoor Sorting - Ready For Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The sort that readies the parcel for its round, before the round leaves: still in transit."},
+    {"wording": "Delivery Not Attempted", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "A destination post's round that could not attempt the delivery, hours after its \"Due for delivery today\": a missed delivery, as that post's own map reads the scan."}
   ]
 }

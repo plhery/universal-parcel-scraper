@@ -214,6 +214,11 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^您的物品已(?:到达|离开).{1,30}仓$/, 'in_transit'],
   [/^your item arrived at .{1,120} warehouse$/, 'in_transit'],
   [/^货物离开操作中心$/, 'in_transit'],
+  // A line's hand-over for export clearance ("移交出口清关中,Transferred for export customs clearance"), its wait for a
+  // flight ("waiting for a flight to be arranged") and the flight's loading ("flight loaded"), before the clearance's end.
+  [/^移交出口清关中(?:[,，]|$)/, 'in_transit'],
+  [/^等待安排航班$/, 'in_transit'],
+  [/^航班已配载$/, 'in_transit'],
   [/^进仓时间[:：]/, 'in_transit'],
   [/^通关放行[;；]/, 'in_transit'],
   [/^航班起飞[,，]/, 'in_transit'],
