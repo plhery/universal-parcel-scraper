@@ -155,6 +155,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['in transito, la spedizione è in transito', 'in_transit'],
   // Deutsche Post's letter centre processing the item after the hand-off, under IA.
   ['die sendung wurde im briefzentrum bearbeitet.', 'in_transit'],
+  // The last mile planning the parcel on a courier's round, relayed without a code before the courier takes it out, in DHL
+  // eCommerce's words, which its own map reads as transit.
+  ['delivery planned in the route of the courier', 'in_transit'],
 ]);
 
 // USPS's scan as HuaHan relays it: the event first and the facility after a comma, or the facility first in USPS's

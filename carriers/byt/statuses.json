@@ -41,6 +41,9 @@
     {"wording": "Arrived at GOFO Regional Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "GOFO, the last mile, taking the parcel in at its regional facility in the destination country."},
     {"wording": "Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "GOFO France's delivery to the letterbox, with its note that no PIN or door number was used and its contact line."},
     {"wording": "The driver is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "GOFO's driver on the round."},
-    {"wording": "Export declaration has been completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The export declaration done, after the handover to the airline."}
+    {"wording": "Export declaration has been completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The export declaration done, after the handover to the airline."},
+    {"wording": "[International Exchange Bureau] has been exported and directly sealed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The post's international exchange office exporting the item in a dispatch sealed for its destination (已出口直封), on the way abroad."},
+    {"wording": "The email has left the [International Exchange Bureau]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The mail item (邮件, translated as email) leaving the international exchange office, on the way abroad."},
+    {"wording": "We have received your shipping information", "language": "en", "stage": null, "confirmedBy": "live", "note": "A partner's receipt of the parcel's data, which can come while the parcel is already on its way: it moves nothing, so the parcel keeps the stage of the scan before it."}
   ]
 }

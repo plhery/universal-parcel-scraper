@@ -364,14 +364,16 @@ export function withoutRepeatedParts(location: string): string {
 
 // A relayed notice about the parcel rather than a scan of it names no stage,
 // so the parcel keeps the one it had: a reminder to collect it that failed to
-// send, a US last mile's note of the day it delivers on, without a place, and
-// DPD's proof of the scan before it, a delivery or an attempt that failed.
+// send, a US last mile's note of the day it delivers on, without a place,
+// DPD's proof of the scan before it, a delivery or an attempt that failed, and
+// a row that says only that the status was updated.
 const NOTICES = new Map(([
   ['REMINDER EMAIL SENT FAILED', 'A reminder that failed to send, not a movement: the parcel keeps the stage it had.'],
   ['Scheduled delivery date', 'A note of the delivery day, not a movement: the parcel keeps the stage it had.'],
   ['Expected delivery date updated', "Canada Post's note of a new delivery day, not a movement: the parcel keeps the stage it had."],
   ['POD available', "DPD's proof of the scan before it, a delivery or a failed attempt: the parcel keeps the stage it had."],
   ['The recipient has selected a retail outlet as the new delivery address.', "DHL Paket's record of the recipient's choice of an outlet, not a movement: the parcel keeps the stage it had."],
+  ['Status updated', "A relayed row that names no step, beside the last mile's label and the sea leg: not a movement, so the parcel keeps the stage it had."],
 ] as const).map(([wording, note]) => [normalizeStatusWording(wording), note] as const));
 
 const IMPORT_CLEARED = new Set(['Clearance processing completed - Import', 'Customs released - Import'].map(normalizeStatusWording));

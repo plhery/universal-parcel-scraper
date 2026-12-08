@@ -29,6 +29,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   '8T': 'in_transit',
   '8U': 'in_transit',
   '8Z': 'in_transit',
+  // Prepared there for another delivery after a missed one.
+  '8O': 'in_transit',
   '53': 'out_for_delivery',
   // Waits at a post office, after a failed attempt or as addressed, at home or abroad as the destination post reports it.
   '81': 'ready_for_pickup',

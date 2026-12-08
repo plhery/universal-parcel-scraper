@@ -294,5 +294,7 @@ describe('Aramex New Zealand status vocabulary', () => {
     expect(aramexNzStage('UND', 'Return to sender')).toMatchObject({ stage: 'exception' });
     expect(statusMap.stage(null, 'delivered')).toBe('delivered');
     expect(statusMapAnswer({ carrier: 'aramex-nz', providerCode: 'ZZZ', description: 'Parcel scanned' })).toEqual({ kind: 'unknown' });
+    // A partner's processing centre sending the parcel on, relayed without a code before the import clearance.
+    expect(statusMapAnswer({ carrier: 'aramex-nz', providerCode: null, description: 'delivery from processing center' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });

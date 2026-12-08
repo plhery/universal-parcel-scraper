@@ -19,11 +19,13 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
   .map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
 
 /**
- * A German partner's rows as YDH relays them, its depots and towns in brackets: its round, given with the number to call
- * ("Die Sendung … ist unterwegs zur Zustellung. Bei Fragen …"), and the missed delivery after it, which YDH files
- * under DDRH ("[Recipient not found]").
+ * A German partner's rows as YDH relays them, its depots and towns in brackets: its arrival at a hub or depot
+ * ("【…】Die Sendung ist bei【… HUB】 angekommen."), its round, given with the number to call ("Die Sendung … ist
+ * unterwegs zur Zustellung. Bei Fragen …"), and the missed delivery after it, which YDH files under DDRH
+ * ("[Recipient not found]"). An arrival anywhere else, such as a shop, is left unread.
  */
 const PARTNER: ReadonlyArray<readonly [RegExp, Stage]> = [
+  [/\bdie sendung ist bei ?【[^】]{0,80}\b(?:hub|depot|zentrum)\b[^】]{0,80}】 ?angekommen\.?$/i, 'in_transit'],
   [/\bdie sendung (?:von .{1,80} )?ist unterwegs zur zustellung\b/i, 'out_for_delivery'],
   [/\[recipient not found\]\.?$/i, 'failed_attempt'],
 ];

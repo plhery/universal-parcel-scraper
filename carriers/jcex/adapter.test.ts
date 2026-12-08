@@ -716,5 +716,10 @@ describe('JCEX status vocabulary', () => {
     }
     // The warehouse's receipt in China, without a code.
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description: 'Goods Receipt.' })).toEqual({ kind: 'mapped', stage: 'accepted' });
+    // The airline's handling of the cargo, with whatever range of days JCEX expects it to take.
+    for (const description of ['Airline dismantling process, expected to take 2-4 days', 'Cargo handling in progress with the airline,estimated 1–3 days']) {
+      expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description: 'Airline dismantling process' })).toEqual({ kind: 'unknown' });
   });
 });

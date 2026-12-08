@@ -213,8 +213,12 @@ describe('YDH status vocabulary', () => {
       expect(ydhStage(wording, code), wording).toEqual({ stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'ydh', providerCode: code || null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
-    // Its arrival at a depot names no stage of its own.
-    expect(ydhStage('【Sample Town】Die Sendung ist bei【Sample Hub】 angekommen.')).toBeNull();
+    // Its arrival at a hub or depot is on the way; an arrival it does not name so is left unread.
+    for (const wording of ['【Sample Town】Die Sendung ist bei【Sample Hub】 angekommen.', '【Sample Town】Die Sendung ist bei【Sample Town Depot】angekommen']) {
+      expect(ydhStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'ydh', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(ydhStage('【Sample Town】Die Sendung ist bei【Sample Shop】 angekommen.')).toBeNull();
   });
 
   it("reads a partner's depot leg by its codes, the departure, the missed delivery and the return to the depot, and keeps the courier's new delivery window on the stage before it", () => {

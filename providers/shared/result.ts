@@ -366,7 +366,8 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // country's holding it, as an inward office holds an item for customs: in transit.
   if (/^the consignment was accepted by (?:the )?post office of exchange(?: in the country of destination)?[.!]?$/i.test(description)
     || /^the consignment has been detained at the post office of exchange at the destination country[.!]?$/i.test(description)) return 'in_transit';
-  if (/^the consignment (?:left the logistics hub|is being prepared for delivery(?: in the destination country)?|was sent to the destination country)[.!]?$/i.test(description)) return 'in_transit';
+  // Its preparation for a delivery, or for another after a missed one, is still on the way.
+  if (/^the consignment (?:left the logistics hub|is being prepared for (?:re)?delivery(?: in the destination country)?|was sent to the destination country)[.!]?$/i.test(description)) return 'in_transit';
   if (/^the consignment was deposited(?: - addressee not at home| to balíkovna| at the delivering post office in the destination country)[.!]?$/iu
     .test(description)) return 'ready_for_pickup';
   if (/^the consignment was sent back(?: to the sender)? - the consignment was not picked up by the addressee\b/i.test(description)) return 'exception';

@@ -179,6 +179,7 @@ describe('status map answers', () => {
     expect(answer('huahan', 'ZZ', 'Data processed')).toEqual(unknown);
     // The destination carrier's scans under IA or without a code; its record of a redirection moves nothing.
     expect(answer('huahan', 'IA', 'In Transit, Shipment remained at sorting hub')).toEqual(mapped('in_transit'));
+    expect(answer('huahan', null, 'Delivery planned in the route of the courier')).toEqual(mapped('in_transit'));
     expect(answer('huahan', null, 'We will pick up your parcel from the sender soon.')).toEqual(mapped('registered'));
     expect(answer('huahan', null, 'The courier will deliver the parcel soon. Additional details are available in the SAMEDAY app, email or SMS.'))
       .toEqual(mapped('out_for_delivery'));
@@ -582,6 +583,9 @@ describe('status map answers', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     expect(answer('unknown', null, 'The luggage was prepared for onward shipment in Exampletown (Example County).')).toEqual(mapped('in_transit'));
     expect(answer('dhl', null, 'Die Paketumleitung wurde aufgrund Produkt/Service- Kombination nicht erlaubt storniert. Die Sendung wird an die Hausadresse zugestellt.'))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+    // DHL Parcel Spain's warning of a delivery a working day later, on a parcel it hands to DHL abroad, is a forecast.
+    expect(answer('dhl', 'MC', 'The expected delivery date might be postponed one working day'))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
 

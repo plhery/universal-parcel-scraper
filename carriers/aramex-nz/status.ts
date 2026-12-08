@@ -22,6 +22,9 @@ const HEADINGS: Readonly<Record<string, Stage>> = {
   'onboard for delivery': 'out_for_delivery',
   'attempted delivery': 'failed_attempt',
   delivered: 'delivered',
+  // A partner's processing centre sending the parcel on, relayed without a code before the import clearance, as WanbExpress
+  // and SXW Express relay it too; its arrival and collection there read as transit by the shared rules.
+  'delivery from processing center': 'in_transit',
 };
 
 /**

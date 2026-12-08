@@ -650,6 +650,8 @@ describe('JRT tracking adapter', () => {
     expect(answer('10/22号航班')).toEqual(notice);
     // UPS's access point note moves nothing.
     expect(answer('等待递送至 UPS Access Point? 地点。')).toEqual({ kind: 'mapped', stage: 'pending' });
+    // iMile's sentence on the line into Italy, relayed after its step label, reads as iMile's own map reads it.
+    expect(answer('Received, 【Sample center】Your order has been received.')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // A delayed flight names its new day in both halves.
     expect(answer('航班延误，预计12/3号飞出 Flight delayed, estimated departure on Dec 3.')).toEqual(notice);
     expect(answer('航班延误，预计11/21号飞出 Flight delayed, estimated departure on November 21st')).toEqual(notice);
