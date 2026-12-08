@@ -35,17 +35,19 @@ its tracking page makes.
 ## Limitations
 
 - The found reply is read as the system's layout, which CTTYEX's and its other tenants' trackers
-  show: no Chuanshanjia parcel has been seen found, and Chuanshanjia's own wordings have not been
-  seen. The live check covers the request and the not-found answer.
+  show. A parcel the app tracked came back in that layout, and CTTYEX's map read each of its scans.
+  The live check covers the request and the not-found answer.
 - No delivery estimate, weight, delivery partner or partner number.
 - The tracker shows parcels from the last two months.
 
 ## Numbers
 
-No public page shows a Chuanshanjia number, so there is no rule and detection never offers the
-carrier: parcels reach it by an explicit carrier, its tracking link or a universal provider's
-carrier name. The adapter takes the system's numbers, eight to forty letters and digits with one
-digit at least. The tests use made-up numbers.
+A parcel the app tracked was numbered `CSJ`, ten digits and `YQ`. 17TRACK reported it from CSJWL,
+its name for Chuanshanjia, and Chuanshanjia's tracker answered it. No public page shows a whole
+number, so the rule offering Chuanshanjia for that layout is low and recognition asks its tracker.
+Other parcels reach it by an explicit carrier, its tracking link or a universal provider's carrier
+name. The adapter takes the system's numbers, eight to forty letters and digits with one digit at
+least. The synthetic sample is in [`numbers.json`](numbers.json), and the tests use made-up numbers.
 
 ## Links
 

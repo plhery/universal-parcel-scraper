@@ -926,7 +926,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'e-fun-logistics': ['YF0000000001'],
   hanbang: ['HBGYL0000000001'],
   yuanzk: ['YZK0000000001'],
-  chuanshanjia: ['CSJ0000000001'],
   'cce-express': ['CCE0000000001'],
   'kurer-as': ['880352914'],
   'a3-transport': ['731846205'],

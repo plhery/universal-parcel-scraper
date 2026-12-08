@@ -24647,7 +24647,9 @@
     "displayName": "Chuanshanjia Logistics",
     "color": "#116699",
     "aliases": [
+      "CSJWL",
       "SZCSJWL",
+      "川山甲",
       "川山甲物流",
       "深圳市川山甲物流有限公司"
     ],
@@ -24659,6 +24661,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "chuanshanjia",
+      "recognitionRank": 295,
       "localClocks": true
     },
     "canaryUrl": "https://api.szcsjwl.cn/index/tracknumber/track",
@@ -24675,7 +24678,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^CSJ\\d{10}YQ$",
+        "confidence": "low"
+      }
+    ]
   },
   "chukou1": {
     "displayName": "Chukou1",
