@@ -22,7 +22,8 @@ centre's rows name its city, which the map reads as an ellipsis.
 
 ## Limitations
 
-Detection covers the observed shipment-number shape. Facility clocks have no
+Detection covers the observed shipment-number shape, OMGO and thirteen digits; a zero
+typed for its letter O reads as the letter, which is how OMGO's tracker knows the number. Facility clocks have no
 verified offsets and stay local, including on cross-border histories. Unloading
 at a delivery location does not establish recipient delivery, and a handover
 before export does not establish a last-mile delivery run. A delivery partner

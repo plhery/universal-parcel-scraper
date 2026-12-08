@@ -586,6 +586,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a zero typed after OMG before thirteen digits as the letter O OMGO\'s waybills hold there', () => {
+    for (const typed of ['OMG00000000999999', 'omg0 0000 0009 99999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('OMGO0000000999999');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'omgo', confidence: 'high' });
+    }
+    // Anything off OMGO's length, or another digit after OMG, stays as typed.
+    for (const typed of ['OMG0000000099999', 'OMG000000000999999', 'OMGO0000000999999', 'OMG10000000999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads SWENC before a Shouwu waybill\'s twelve digits and YQ as the SWECN it opens with', () => {
     for (const typed of ['SWENC999999999970YQ', 'swenc 9999 9999 9970 yq']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('SWECN999999999970YQ');
