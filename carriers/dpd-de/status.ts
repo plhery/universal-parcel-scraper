@@ -1,6 +1,7 @@
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { classifyBrtStatus } from '../brt/status.js';
+import { statusMap as chronopost } from '../chronopost/status.js';
 import { statusMap as dpd } from '../dpd/status.js';
 import { statusMap as dpdAt } from '../dpd-at/status.js';
 import { statusMap as dpdPl } from '../dpd-pl/status.js';
@@ -105,6 +106,10 @@ const AUSTRIAN_GAPS = dpdAt.gaps.map((gap) => ({ ...gap, note: `DPD Austria's sc
 // DPD Poland's messages to the recipient on the parcels it delivers, which the German lookup relays without a code.
 const POLISH_NOTICES = dpdPl.gaps.filter((gap) => gap.code === undefined).map((gap) => ({ ...gap, note: `DPD Poland's notice: ${gap.note}` }));
 
+// Chronopost's scans on the group's parcels it delivers in France, which the German lookup takes from Chronopost's own
+// tracker with its codes: read by Chronopost's map last, and its notices to the recipient kept as notices.
+const CHRONOPOST_GAPS = chronopost.gaps.filter((gap) => gap.code !== undefined).map((gap) => ({ ...gap, note: `Chronopost's row: ${gap.note}` }));
+
 // DPD's newer English recorded without its code: the sender's drop-off at a Pickup point, after the data exchange and
 // before the depot's first scan.
 const UNCODED_SCANS: Readonly<Record<string, Stage>> = { 'Your parcel has been dropped off in the retrieval point': 'accepted' };
@@ -117,16 +122,19 @@ const NORMALIZED_SCANS = new Map(Object.entries({ ...DPD_DE_APP_SCANS, ...UNCODE
  * codes. The guest API's codes left unmapped on purpose stay so; the Swiss page's labels do not
  * apply, since German lookups never read that page. A shop's collections take their stage from
  * the scans before them, so the map leaves them without one. DPD Portugal's scans and notices on a
- * parcel it delivers keep their code and wording, and DPD Austria's their state's name.
+ * parcel it delivers keep their code and wording, DPD Austria's their state's name, and Chronopost's rows on a
+ * parcel it delivers in France their code and wording.
  */
 export const statusMap: CarrierStatusMap = {
   // BRT's leg of a parcel DPD brings from Italy comes in BRT's own labels, without a code, as the adapter reads them.
   stage: (code, wording) => code
     ? dpd.stage(code, wording) ?? portugueseScanStage(code, wording) ?? austrianScanStage(code, wording)
+      ?? chronopost.stage(code, wording) ?? undefined
     : NORMALIZED_SCANS.get(dpdDeScanKey(wording)) ?? classifyBrtStatus(wording)?.stage,
   gaps: [
     ...dpd.gaps.filter(gap => gap.code !== undefined),
     ...AUSTRIAN_GAPS,
+    ...CHRONOPOST_GAPS,
     ...[NOT_COLLECTED, DRIVER_PICKUP].map(wording => ({ wording: normalizeStatusWording(wording), note: SHOP_COLLECTION_NOTE })),
     { wording: normalizeStatusWording(DELIVERY_CHANGE), note: DELIVERY_CHANGE_NOTE },
     { wording: normalizeStatusWording(DATA_EXCHANGE), note: DATA_EXCHANGE_NOTE },

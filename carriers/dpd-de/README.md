@@ -34,7 +34,8 @@ DPD parcels tracked through the German business unit. DPD Switzerland remains
    service. Its scans keep BRT's labels, which DPD Germany's map reads as BRT's does. In France, [Chronopost](../chronopost/README.md), which delivers
    part of the group's parcels there and answers their DPD number, is asked
    beside DPD France's page, which a direct request rarely passes; the fuller
-   of the two answers is the unit's. No unit opens a browser: DPD France's and
+   of the two answers is the unit's; Chronopost's rows keep its codes, which DPD Germany's map reads as
+   Chronopost's does, its notices to the recipient included. No unit opens a browser: DPD France's and
    Portugal's pages and DPD UK's API use direct HTTP. When the group's milestones alone
    answer for a parcel DPD places on the delivery side in France, Portugal or the United
    Kingdom, they name that unit as the delivery carrier, so its own adapter, which can use
