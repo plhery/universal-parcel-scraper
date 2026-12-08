@@ -45,7 +45,7 @@ export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? ctcMappedStage(code) : undefined),
   gaps: [
     { code: 'modified', note: '空趟, an empty run: a driver went out and came back without the parcel. It does not say where the parcel is.' },
-    { code: 'closed_normal', note: '正常結案, the order closed normally: bookkeeping after the last scan, which keeps its stage.' },
+    { code: 'closed_normal', note: '正常結案, the order closed normally: bookkeeping after the last scan, so the parcel keeps the stage of the scan before it.' },
     { code: 'closed_notification_order', note: '通知完成, the notice order is done: bookkeeping that does not say where the parcel is.' },
   ],
 };

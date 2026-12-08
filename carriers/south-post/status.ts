@@ -60,8 +60,8 @@ export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => southPostStage(wording),
   wholeWording: true,
   gaps: [
-    { code: '118', wording: 'no visitado', note: 'A visit the page says technical problems put off, promising another within two working days; the parcel keeps its stage.' },
-    { wording: 'no visitado', note: 'A visit the page says technical problems put off, promising another within two working days; the parcel keeps its stage.' },
+    { code: '118', wording: 'no visitado', note: 'A visit the page says technical problems put off, promising another within two working days; the parcel keeps the stage it had.' },
+    { wording: 'no visitado', note: 'A visit the page says technical problems put off, promising another within two working days; the parcel keeps the stage it had.' },
   ],
 };
 
