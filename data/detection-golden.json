@@ -11435,6 +11435,34 @@
     ]
   },
   {
+    "input": "060301886777873",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd-fr",
+      "brt",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
+    "input": "060301890494270",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd-fr",
+      "brt",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
     "input": "060307080259454",
     "carrier": "unknown",
     "confidence": "low",
@@ -88709,6 +88737,45 @@
     ]
   },
   {
+    "input": "990101028967342",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
+    "input": "990104047731357",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
+    "input": "990104065040795",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
     "input": "99020120650",
     "carrier": "unknown",
     "confidence": "low",
@@ -89265,6 +89332,29 @@
       "dpd-nl",
       "dpd-de",
       "chronopost"
+    ]
+  },
+  {
+    "input": "998910002074009",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd",
+      "chronopost",
+      "brt",
+      "yunda",
+      "dpd-at",
+      "dpd-de",
+      "dpd-pt",
+      "dpd-uk",
+      "ozon-logistics"
+    ],
+    "asked": [
+      "dpd",
+      "dpd-de",
+      "chronopost",
+      "dpd-uk",
+      "dpd-pt"
     ]
   },
   {
@@ -104101,6 +104191,28 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "FWREZ16626781",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "360zebra"
+    ],
+    "asked": [
+      "360zebra"
+    ]
+  },
+  {
+    "input": "FWREZ17039936",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "360zebra"
+    ],
+    "asked": [
+      "360zebra"
+    ]
   },
   {
     "input": "FX0000224946636",
@@ -120802,6 +120914,17 @@
     ],
     "asked": [
       "ets-express"
+    ]
+  },
+  {
+    "input": "REVEZ16193021",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "360zebra"
+    ],
+    "asked": [
+      "360zebra"
     ]
   },
   {

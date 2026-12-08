@@ -1,4 +1,21 @@
 {
   "carrier": "360zebra",
-  "entries": []
+  "entries": [
+    {"code": "收到包裹信息", "wording": "收到包裹信息：等待交货至斑马", "english": "Parcel information received; waiting for the parcel to reach 360 Zebra.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The order is in; the parcel is not."},
+    {"code": "到达物流中心", "wording": "到达物流中心", "english": "Arrived at the logistics centre.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Its Californian warehouse took the parcel in."},
+    {"code": "维数和重量已测量", "wording": "维数和重量已测量", "english": "Dimensions and weight measured.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "At the warehouse."},
+    {"code": "管道已分配", "wording": "管道已分配", "english": "Line assigned.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The shipping line the parcel goes by."},
+    {"code": "出库准备完成", "wording": "出库准备完成", "english": "Ready to leave the warehouse.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Packed for the line haul."},
+    {"code": "清关袋已就绪", "wording": "清关袋已就绪", "english": "Customs bag ready.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Bagged for clearance at destination."},
+    {"code": "已出库", "wording": "已出库", "english": "Left the warehouse.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Under LAX, US."},
+    {"code": "确认出运", "wording": "确认出运", "english": "Shipment confirmed.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Booked on the line haul."},
+    {"code": "始发港出发", "wording": "始发港出发", "english": "Departed the port of origin.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Left LAX."},
+    {"code": "目的港到达", "wording": "目的港到达", "english": "Arrived at the port of destination.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Before clearance in China."},
+    {"code": "清关完成", "wording": "清关完成，已交付末端派送，末段单号: …", "english": "Cleared; handed over for the last leg, under the last leg's number.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The adapter reads the last leg's courier from the number and leaves the number out of the wording."},
+    {"code": "已收取快件", "wording": "顺丰速运 已收取快件", "english": "Collected by the Chinese courier.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The last leg's courier took the cleared parcel on; the parcel was already in transit."},
+    {"code": "正在派送途中", "wording": "快件交给【…】，正在派送途中", "english": "Out for delivery.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The adapter leaves out the courier's name and phone."},
+    {"code": "已派送至本人", "wording": "您的快件已派送至本人，…", "english": "Delivered to the recipient in person.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier's delivery; the adapter leaves out its courier and the courtesy that follows."},
+    {"code": "已派送成功", "wording": "您的快件已派送成功（…），…", "english": "Delivered.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier's delivery, with where it was left in parentheses."},
+    {"code": "包裹已送达", "wording": "包裹已送达", "english": "Parcel delivered.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "Its own note, about half an hour after the Chinese courier's delivery."}
+  ]
 }

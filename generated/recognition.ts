@@ -5,6 +5,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "17feia": 991,
   "2go": 799,
   "360lion": 694,
+  "360zebra": 296,
   "4-72": 896,
   "4sides": 783,
   "5post": 691,

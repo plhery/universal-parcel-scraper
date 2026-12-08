@@ -19,18 +19,44 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "360zebra",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 296
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://www.360zebra.com/web/tracking?trackingnbrs={trackingNumber}",
     "searchUrl": "https://www.360zebra.com/web/tracking",
     "helpUrl": "https://www.360zebra.com/web/contact",
     "canaryUrl": "https://www.360zebra.com/web/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_tracking_number",
+      "courier_name",
+      "driver_phone"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "courier_name",
+      "driver_phone"
+    ],
     "unavailable": []
   },
   "links": [
@@ -45,5 +71,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "360zebra-ez",
+      "pattern": "^(?:FWR|REV)EZ\\d{8}$",
+      "confidence": "low"
+    }
+  ]
 }

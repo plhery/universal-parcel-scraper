@@ -1,18 +1,46 @@
 # 360 Zebra
 
-360 Zebra parcels use enabled universal providers. There is no dedicated adapter.
-
 360 Zebra (斑马物联网), based in Shanghai, runs cross-border lines, parcel forwarding and overseas warehouses,
-including a small-parcel line from China to the United States. Its site is 360zebra.com.
+including a line that takes parcels in at its warehouse in City of Industry, California, flies them from Los
+Angeles and hands them to a Chinese courier after clearance. Its site is 360zebra.com.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule.
+Its numbers read `FWREZ` or `REVEZ` and eight digits on the public samples, so detection suggests it for those
+layouts at low confidence (`360zebra-ez`) and recognition asks its tracking service.
 
-## Why there is no adapter
+## Retrieval
 
-Its tracking page takes up to ten numbers separated by commas and looks them up without a login. No public
-number is known to see a found reply.
+1. `direct`: `POST https://www.360zebra.com/Tracking/TrackingStatus?trackingNbrs={number}` with an empty body, as
+   its tracking page sends it, with no cookie, token or CAPTCHA. The page loads a slider check but does not ask it
+   before this request.
+2. `retry`: the same request once more after a network failure.
+
+The answer is HTML: a block that echoes the number and lists its rows newest first, or reads
+没有找到这个跟踪号的结果 for a number it does not know, which is not found. A block for another number is
+inconclusive.
+
+## Clocks
+
+The rows run on three clocks, and the page sorts them by the instants they stand for.
+
+- Its own system's rows, at the warehouse and the final 包裹已送达, carry fractions of a second and are UTC: read
+  so, that note follows the Chinese courier's delivery by about half an hour on both delivered samples, and the
+  warehouse's rows fall in its working day.
+- The line haul's milestones, under `[LAX, US]`, `[CN]` or the warehouse without a fraction, are typed to the
+  minute and state no zone, so they keep their wall clocks.
+- The Chinese courier's rows it relays, under a Chinese city or none, are read on China's clock.
+
+## Privacy and wording
+
+The Chinese courier's rows name couriers with their phones, a parcel point's address and courtesies. The adapter
+keeps each row's place and sentence without asides in parentheses, the address, and the clauses that name a
+courier or a phone, give advice or court the recipient. The clearance row gives the number the parcel gets for
+its last leg; it is left out of the wording and read as the delivery partner when detection names its courier
+with high confidence.
+
+Its own scans and the courier's deliveries are staged by `statuses.json`; the courier's other rows by the shared
+wording rules.
 
 ## Links
 
@@ -20,5 +48,5 @@ Tracking links carry the number as `trackingnbrs` on its tracking page.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/360zebra` reads the first public sample, or `ZEBRA_360_TRACKING_NUMBER`
+when set, and a made-up number, or `ZEBRA_360_UNKNOWN_NUMBER`, as not found.
