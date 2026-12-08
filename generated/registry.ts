@@ -712,6 +712,7 @@ import { adapter as dpdBe } from '../carriers/dpd-be/adapter.js';
 import { adapter as dpdCn } from '../carriers/dpd-cn/adapter.js';
 import { adapter as dpdDe } from '../carriers/dpd-de/adapter.js';
 import { adapter as dpdFr } from '../carriers/dpd-fr/adapter.js';
+import { adapter as dpdGr } from '../carriers/dpd-gr/adapter.js';
 import { adapter as dpdGroup } from '../carriers/dpd-group/adapter.js';
 import { adapter as dpdHu } from '../carriers/dpd-hu/adapter.js';
 import { adapter as dpdIe } from '../carriers/dpd-ie/adapter.js';
@@ -3923,6 +3924,7 @@ export const REGISTRY: RegistryDefinition = {
     "dpd-cn": dpdCn,
     "dpd-de": dpdDe,
     "dpd-fr": dpdFr,
+    "dpd-gr": dpdGr,
     "dpd-group": dpdGroup,
     "dpd-hu": dpdHu,
     "dpd-ie": dpdIe,
@@ -7307,7 +7309,7 @@ export const REGISTRY: RegistryDefinition = {
     "dpd-cn": "dpd-cn",
     "dpd-de": "dpd-de",
     "dpd-fr": "dpd-fr",
-    "dpd-gr": "universal",
+    "dpd-gr": "dpd-gr",
     "dpd-group": "dpd-group",
     "dpd-hk": "universal",
     "dpd-hu": "dpd-hu",
