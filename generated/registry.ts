@@ -2468,6 +2468,7 @@ import { adapter as spectran } from '../carriers/spectran/adapter.js';
 import { adapter as spedTrans } from '../carriers/sped-trans/adapter.js';
 import { adapter as spediamo } from '../carriers/spediamo/adapter.js';
 import { adapter as spedire } from '../carriers/spedire/adapter.js';
+import { adapter as spedirecomodo } from '../carriers/spedirecomodo/adapter.js';
 import { adapter as speditionMoeller } from '../carriers/spedition-moeller/adapter.js';
 import { adapter as speeDee } from '../carriers/spee-dee/adapter.js';
 import { adapter as speedAndSafe } from '../carriers/speed-and-safe/adapter.js';
@@ -5674,6 +5675,7 @@ export const REGISTRY: RegistryDefinition = {
     "sped-trans": spedTrans,
     "spediamo": spediamo,
     "spedire": spedire,
+    "spedirecomodo": spedirecomodo,
     "spedition-moeller": speditionMoeller,
     "spee-dee": speeDee,
     "speed-and-safe": speedAndSafe,
@@ -9454,7 +9456,7 @@ export const REGISTRY: RegistryDefinition = {
     "sped-trans": "sped-trans",
     "spediamo": "spediamo",
     "spedire": "spedire",
-    "spedirecomodo": "universal",
+    "spedirecomodo": "spedirecomodo",
     "spedition-moeller": "spedition-moeller",
     "spee-dee": "spee-dee",
     "speed-and-safe": "speed-and-safe",

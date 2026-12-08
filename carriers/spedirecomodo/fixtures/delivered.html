@@ -1,0 +1,304 @@
+<input name="__RequestVerificationToken" type="hidden" value="SYNTHETIC-TOKEN" />
+
+    <div class="card tracking">
+        <div class="card-header row no-gutters align-items-center">
+            <div class="col-md-7 col-lg-8 text-left tracking-title pb-2 pb-sm-0">
+Tracking pubblico <span style="font-weight:700"> 2013964D</span>
+                <br />
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Tracking</li>
+                </ol>
+            </div>
+
+            <div class="col-md-5 col-lg-4 row justify-content-end track align-items-center no-gutters px-2">
+                <div class="col-6 track-number text-center">
+                    <input id="search_ship" name="SearchShip" onkeypress="redirectToTrackingPage($(this).parent().parent().find(&#39;div > #search_ship&#39;).val())" placeholder="Inserisci N° Ordine" type="text" value="" />
+                </div>
+                <div class="col-6 text-right">
+                    <a href="#" class="track-button" onclick="redirectToTrackingPage($(this).parent().parent().find('div > #search_ship').val())">Traccia Ora</a>
+                </div>
+
+            </div>
+        </div>
+        <div class="card-body row no-gutters align-items-center justify-content-between tracking-details-title" id="header_tracking_status">
+            <div class="col-4 text-left">
+                ORDINE
+                <div class="text-left">
+                    <img src="/img/IcoTrackbar_Ordine.png" srcset="/img/IcoTrackbar_Ordine.png 1x, /img/IcoTrackbar_Ordine@2x.png 2x" alt="Icona" style="width:25px;height:25px;" />
+                </div>
+            </div>
+            <div class="col-4 text-center">
+                Partenza
+                <div class="text-center">
+                    <img src="/img/IcoTrackbar_Ritiro.png" srcset="/img/IcoTrackbar_Ritiro.png 1x, /img/IcoTrackbar_Ritiro@2x.png 2x" alt="Icona" style="width:25px;height:25px;" />
+                </div>
+            </div>
+
+            <div class="col-4 text-right">
+                Arrivo
+                <div class="text-right">
+                    <img src="/img/IcoTrackbar_Consegna.png" srcset="/img/IcoTrackbar_Consegna.png 1x, /img/IcoTrackbar_Consegna@2x.png 2x" alt="Icona" style="width:25px;height:25px;" />
+                </div>
+            </div>
+        </div>
+
+<div class="card-body row no-gutters align-items-center justify-content-between tracking-details" id="header_tracking_steps">
+
+    <div class="row no-gutters align-items-center justify-content-between" style="border-radius:70px;background-color:#E1E9F0;width:100%">
+
+                    <div class="col-3 col-sm-3 col-md-2 col-lg-1 tracking-status no-r-rounded tracking-ok" id="first_status">
+                <img class="ml-1" src="/img/Trackbar_Stopped.png" srcset="/img/Trackbar_Stopped.png 1x, /img/Trackbar_Stopped@2x.png 2x" alt="Stop" style="width:35px;height:35px;" />
+            </div>
+            <div class="col-2 col-sm-2 col-md-3 col-lg-4 tracking-status tracking-ok no-l-rounded no-r-rounded text-right" id="second_status">
+            </div>
+            <div class="col-2 col-sm-2 col-md-2 col-lg-2 tracking-status text-center no-l-rounded tracking-ok no-r-rounded" id="middle_status">
+                <img src="/img/Trackbar_Stopped.png" srcset="/img/Trackbar_Stopped.png 1x, /img/Trackbar_Stopped@2x.png 2x" alt="Stop" style="width:35px;height:35px;" />
+            </div>
+            <div class="col-3 col-sm-3 col-md-4 col-lg-4 tracking-status tracking-ok no-l-rounded no-r-rounded" id="third_status">
+            </div>
+            <div class="col-2 col-md-1 tracking-status no-l-rounded text-right tracking-ok" id="fourth_status">
+                <img class="mr-1" src="/img/Trackbar_Stopped.png" srcset="/img/Trackbar_Stopped.png 1x, /img/Trackbar_Stopped@2x.png 2x" alt="Stop" style="width:35px;height:35px;" />
+            </div>
+    </div>
+</div>
+<div class="row no-gutters align-items-center justify-content-between tracking-information title" style="width:100%">
+    <div class="col-4 tracking-title-timeline completed text-left">
+        Inserito
+        <div class="tracking-subtitle completed">
+            il 17/06/2021
+        </div>
+    </div>
+
+    <div class="col-4 tracking-title-timeline text-center completed  ">
+Ritirato            <div class="tracking-subtitle completed">
+                il 18/06/2021
+            </div>
+    </div>
+
+            <div class="col-4 tracking-title-timeline text-right completed">
+                Consegnato
+                <div class="tracking-subtitle completed">
+                    21/06/2021
+                </div>
+            </div>
+</div>
+
+        <div class="card-body row no-gutters tracking-information body">
+            <div class="col-12 col-lg-8">
+                <div class="row no-gutters pb-3">
+                </div>
+                <div class="row no-gutters align-items-center tracking-event">
+
+                        <div class="col-1 text-left">
+
+                                <img src="/img/track_check_closed.png" srcset="/img/track_check_closed.png 1x, /img/track_check_closed@2x.png 2x" alt="Chiuso" style="width:20px; height:92px;" />
+                                <br />
+
+                        </div>
+                        <div class="col-11 pr-0 pr-sm-3 pt-3">
+                            <span class="tracking-date">21/06/2021 12:48</span>
+                            <br />
+                            <span class="tracking-date text tracking-status-text">LA SPEDIZIONE E&#39; STATA CONSEGNATA AL DESTINATARIO</span>
+
+                                <hr style="" />
+                        </div>
+                        <div class="col-1 text-left">
+
+                                        <img src="/img/track_going.png" srcset="/img/track_going.png 1x, /img/track_going@2x.png 2x" alt="Viaggiante" style="width:20px; height:92px;" />
+                                        <br />
+
+                        </div>
+                        <div class="col-11 pr-0 pr-sm-3 pt-3">
+                            <span class="tracking-date">21/06/2021 08:00</span>
+                            <br />
+                            <span class="tracking-date text tracking-status-text">LA SPEDIZIONE E&#39; STATA MESSA IN CONSEGNA</span>
+
+                                <hr style="" />
+                        </div>
+                        <div class="col-1 text-left">
+
+                                        <img src="/img/track_going.png" srcset="/img/track_going.png 1x, /img/track_going@2x.png 2x" alt="Viaggiante" style="width:20px; height:92px;" />
+                                        <br />
+
+                        </div>
+                        <div class="col-11 pr-0 pr-sm-3 pt-3">
+                            <span class="tracking-date">18/06/2021 23:59</span>
+                            <br />
+                            <span class="tracking-date text tracking-status-text">SPEDIZIONE PARTITA</span>
+
+                                <hr style="" />
+                        </div>
+                        <div class="col-1 text-left">
+
+                                <img src="/img/track_going.png" srcset="/img/track_going.png 1x, /img/track_going@2x.png 2x" alt="Viaggiante" style="width:20px; height:92px;" />
+                                <br />
+
+                        </div>
+                        <div class="col-11 pr-0 pr-sm-3 pt-3">
+                            <span class="tracking-date">18/06/2021 18:07</span>
+                            <br />
+                            <span class="tracking-date text tracking-status-text">RITIRATO</span>
+
+                                <hr style="" />
+                        </div>
+                        <div class="col-1 text-left">
+
+                                        <img src="/img/track_going.png" srcset="/img/track_going.png 1x, /img/track_going@2x.png 2x" alt="Viaggiante" style="width:20px; height:92px;" />
+                                        <br />
+
+                        </div>
+                        <div class="col-11 pr-0 pr-sm-3 pt-3">
+                            <span class="tracking-date">18/06/2021 07:43</span>
+                            <br />
+                            <span class="tracking-date text tracking-status-text">IN RITIRO</span>
+
+                                <hr style="" />
+                        </div>
+                        <div class="col-1 text-left">
+
+                                        <img src="/img/track_going.png" srcset="/img/track_going.png 1x, /img/track_going@2x.png 2x" alt="Viaggiante" style="width:20px; height:92px;" />
+                                        <br />
+
+                        </div>
+                        <div class="col-11 pr-0 pr-sm-3 pt-3">
+                            <span class="tracking-date">17/06/2021 23:34</span>
+                            <br />
+                            <span class="tracking-date text tracking-status-text">CONFERMATO</span>
+
+                                <hr style="" />
+                        </div>
+                        <div class="col-1 text-left">
+
+                                        <img src="/img/track_going.png" srcset="/img/track_going.png 1x, /img/track_going@2x.png 2x" alt="Viaggiante" style="width:20px; height:92px;" />
+                                        <br />
+
+                        </div>
+                        <div class="col-11 pr-0 pr-sm-3 pt-3">
+                            <span class="tracking-date">17/06/2021 23:33</span>
+                            <br />
+                            <span class="tracking-date text tracking-status-text">RICEVUTO</span>
+
+                                <hr style="" />
+                        </div>
+                        <div class="col-1 text-left">
+
+                                <img src="/img/track_first.png" srcset="/img/track_first.png 1x, /img/track_first@2x.png 2x" alt="Primo" style="width:20px; height:92px;" />
+
+                        </div>
+                        <div class="col-11 pr-0 pr-sm-3 pt-3">
+                            <span class="tracking-date">17/06/2021 17:52</span>
+                            <br />
+                            <span class="tracking-date text tracking-status-text">ORDINE NON MODIFICABILE</span>
+
+                                <hr class="d-none d-lg-block" />
+                        </div>
+
+                                            <div class="col-12 pr-0 pr-sm-3 pt-3 d-none" id="div_rimborso_ritiro_accedi">
+                            <div class="row no-gutters">
+                                <div class="violet-header" style="width:100%">
+                                    <div class="row align-items-center">
+                                        <div class="col-10">
+                                            Rimborso del ritiro
+                                        </div>
+                                        <div class="col-2 text-right">
+                                            <i class="fas fa-wallet" style="font-size:30px"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body violet-body">
+                                    <div class="violet-completed-subtitle-body">
+                                        Per vedere e confermare il rimborso accedi con l'account con cui hai fatto la spedizione.
+                                    </div>
+                                    <div>
+                                        <a class="btn-completed-violet" id="rimborso_ritiro_accedi" href="/Account/Login">
+                                            Accedi
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    <div class="d-none d-lg-flex row no-gutters pt-5 no-min-height" style="width:100%">
+                        <div class="col-1">
+                            <img src="/img/Public_tracking.png" srcset="/img/Public_tracking.png 1x, /img/Public_tracking@2x.png 2x" alt="Tracking" style="width:35px; height:35px;" />
+                        </div>
+
+                        <div class="pl-3 col-11 tracking-sub-text">
+                            Invia questo link:<br/>https://www.spedirecomodo.it/Tracking/GetTracking#TrackingNumber=2013964D <i class="far fa-copy" data-toogle="tooltip" ,data-placement="top" , title="Clicca per copiare" onclick="copyToClipboard($(this), 'https://www.spedirecomodo.it/Tracking/GetTracking#TrackingNumber=2013964D')" style="cursor:pointer"><span class="copied-tooltip">copiato</span></i><br/>a <b>destinatario, mittente</b> o soggetto interessato per consentire di seguire in autonomia l'avanzamento della spedizione.
+                        </div>
+
+                            <div class="col-1 pt-4">
+                                <img src="/img/FA_plus-circle.png" srcset="/img/FA_plus-circle.png 1x, /img/FA_plus-circle@2x.png 2x" alt="Icona" style="width:35px; height:35px;" />
+                            </div>
+                            <div class="pl-3 col-11 tracking-sub-text pt-4">
+                                Vuoi prenotare una spedizione simile a Questa?</br><u style="cursor: pointer;" onclick="$('.ship-now').trigger('click')">Clicca qui</u> per iniziare a inserire i dati minimi necessari per visualizzare il prezzo del servizio.
+                            </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-12 col-lg-4">
+
+                <div class="col-12 row no-gutters courier-div px-2 px-sm-4 py-3">
+                    <div class="col-10">
+                        <span class="tracking-courier-title">Vettore</span>
+                        <br />
+                        <span class="tracking-courier-title" style="font-weight:400;font-size:18px"><i>Servizio Espresso Nazionale</i></span>
+                        <br />
+                                                <div class="row pt-4 no-gutters">
+                            <div class="col-auto pr-2 my-1" id="my_user">
+
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-2">
+                        <img class="tracking-courier-image" src="/img/easyWayBig.png" srcset="/img/easyWayBig.png 1x, /img/easyWayBig@2x.png 2x" alt="Corriere" />
+                    </div>
+                </div>
+
+                <div class="col-12 tracking-courier-subtitle mt-3 px-2 px-sm-4 py-3 py-sm-4">
+Mittente                        <hr />
+                        <div class="pb-2 ship-detail-text" style="font-weight:400;color:#000000">
+
+Mittente (XX) 00000                                <br />
+
+                        </div>
+                    Destinatario
+                    <hr />
+                    <div class="pb-2 ship-detail-text" style="font-weight:400;color:#000000">
+                        Destinatario (XX) 00000                            <br />
+
+                    </div>
+Colli                        <hr />
+                        <div class="pb-2 ship-detail-text" style="font-weight:400;color:#000000">
+
+                            N° 1 Colli 1 Kg (36x36x36)
+                            <br />
+                        </div>
+                            <div class="pt-2" style="margin-left:-10px">
+                                <img src="/img/protectionOFF.png" srcset="/img/protectionOFF.png 1x, /img/protectionOFF@2x.png 2x" style="width:48px;height:48px" alt="ProtezioneNonAttiva" />
+                                <span class="your-order-protection"><b>SENZA</b> Assicurazione
+                            </div>
+                </div>
+
+            </div>
+            <div class="d-flex d-lg-none row no-gutters pt-5 no-min-height" style="width:100%" id="xs_public_link">
+                <div class="col-1">
+                    <img src="/img/Public_tracking.png" srcset="/img/Public_tracking.png 1x, /img/Public_tracking@2x.png 2x" alt="Tracking" style="width:35px; height:35px;" />
+                </div>
+                <div class="pl-0 pl-sm-3 col-11 tracking-sub-text">
+                    Invia questo link:<br/>https://www.spedirecomodo.it/Tracking/GetTracking#TrackingNumber=2013964D <i class="far fa-copy" data-toogle="tooltip" ,data-placement="top" , title="Clicca per copiare" onclick="copyToClipboard($(this), 'https://www.spedirecomodo.it/Tracking/GetTracking#TrackingNumber=2013964D')" style="cursor:pointer"><span class="copied-tooltip">copiato</span></i><br/>a <b>destinatario, mittente</b> o soggetto interessato per consentire di seguire in autonomia l'avanzamento della spedizione.
+                </div>
+
+                    <div class="col-1 pt-4">
+                        <img src="/img/FA_plus-circle.png" srcset="/img/FA_plus-circle.png 1x, /img/FA_plus-circle@2x.png 2x" alt="Icona" style="width:35px; height:35px;" />
+                    </div>
+                    <div class="pl-0 pl-sm-3 col-11 tracking-sub-text pt-4">
+                        Vuoi prenotare una spedizione simile a Questa?</br><u style="cursor: pointer;" onclick="$('.ship-now').trigger('click')">Clicca qui</u> per iniziare a inserire i dati minimi necessari per visualizzare il prezzo del servizio.
+                    </div>
+            </div>
+        </div>
+    </div>
+

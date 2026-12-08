@@ -17,18 +17,60 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "spedirecomodo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "service_name"
+  ],
   "portal": {
-    "url": "https://www.spedirecomodo.it/Tracking/Track?trackingNumber={trackingNumber}",
+    "url": "https://www.spedirecomodo.it/Tracking/GetTracking#TrackingNumber={trackingNumber}",
     "searchUrl": "https://www.spedirecomodo.it/cms/cerca-spedizione/",
     "canaryUrl": "https://www.spedirecomodo.it/cms/cerca-spedizione/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones",
+      "service_name",
+      "courier",
+      "origin_town",
+      "destination_town",
+      "postcode",
+      "piece_count",
+      "weight",
+      "dimensions",
+      "shipping_label"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "service_name"
+    ],
+    "discarded": [
+      "milestones",
+      "courier",
+      "origin_town",
+      "destination_town",
+      "postcode",
+      "piece_count",
+      "weight",
+      "dimensions",
+      "shipping_label"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {
@@ -39,6 +81,13 @@
       "params": [
         "trackingNumber"
       ]
+    },
+    {
+      "domains": [
+        "spedirecomodo.it"
+      ],
+      "pathPattern": "^/Tracking/GetTracking/?$",
+      "fragment": "^(?:.*&)?[Tt]rackingNumber=([^&]+)(?=&|$)"
     }
   ],
   "detection": []

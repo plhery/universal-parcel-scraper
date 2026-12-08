@@ -1,4 +1,13 @@
 {
   "carrier": "spedirecomodo",
-  "entries": []
+  "entries": [
+    {"wording": "ORDINE NON MODIFICABILE", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The order can no longer be changed."},
+    {"wording": "RICEVUTO", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "SpedireComodo received the order."},
+    {"wording": "CONFERMATO", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The courier confirmed the booking."},
+    {"wording": "IN RITIRO", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The courier is collecting the parcel."},
+    {"wording": "RITIRATO", "stage": "accepted", "language": "it", "confirmedBy": "live", "note": "The courier collected the parcel."},
+    {"wording": "SPEDIZIONE PARTITA", "stage": "in_transit", "language": "it", "confirmedBy": "live"},
+    {"wording": "LA SPEDIZIONE E' STATA MESSA IN CONSEGNA", "stage": "out_for_delivery", "language": "it", "confirmedBy": "live"},
+    {"wording": "LA SPEDIZIONE E' STATA CONSEGNATA AL DESTINATARIO", "stage": "delivered", "language": "it", "confirmedBy": "live"}
+  ]
 }

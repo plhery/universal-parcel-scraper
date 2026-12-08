@@ -899,6 +899,7 @@ import { statusMap as southeasternFreightLines } from '../../carriers/southeaste
 import { statusMap as southwesternMotorTransport } from '../../carriers/southwestern-motor-transport/status.js';
 import { statusMap as spExpress } from '../../carriers/sp-express/status.js';
 import { statusMap as sparkKz } from '../../carriers/spark-kz/status.js';
+import { statusMap as spedireComodo } from '../../carriers/spedirecomodo/status.js';
 import { statusMap as speeDee } from '../../carriers/spee-dee/status.js';
 import { statusMap as speedAndSafe } from '../../carriers/speed-and-safe/status.js';
 import { statusMap as speedaf } from '../../carriers/speedaf/status.js';
@@ -1762,7 +1763,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'ecom-care': ecomCare,
   'blue-sky-courier': blueSkyCourier,
   spectran,
-  'wan-hai': wanHai, 'cu-lines': cuLines, 'wanjia-logistics': wanjiaLogistics, kmtc, 'swire-shipping': swireShipping, 'air-inuit': airInuit, 'acpl-cargo': acplCargo, 'jtl-express-id': jtlExpressId, '21-express-id': twentyOneExpress, spedire,
+  'wan-hai': wanHai, 'cu-lines': cuLines, 'wanjia-logistics': wanjiaLogistics, kmtc, 'swire-shipping': swireShipping, 'air-inuit': airInuit, 'acpl-cargo': acplCargo, 'jtl-express-id': jtlExpressId, '21-express-id': twentyOneExpress, spedire, spedirecomodo: spedireComodo,
   'ocean-network-express': oceanNetworkExpress, 'cosco-shipping-lines': coscoShippingLines, oocl, maersk, msc, hmm, zim, 'yang-ming': yangMing,
   'bir-gunde-kargo': birGundeKargo, golilla, 'yol-kargo': yolKargo, matson, 'skif-cargo': skifCargo, 'hi-trans': hiTrans,
   'altex-curier': altexCurier,

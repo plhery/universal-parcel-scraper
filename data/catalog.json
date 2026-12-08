@@ -103021,10 +103021,11 @@
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "spedirecomodo",
+      "localClocks": true
     },
     "canaryUrl": "https://www.spedirecomodo.it/cms/cerca-spedizione/",
-    "trackingUrlTemplate": "https://www.spedirecomodo.it/Tracking/Track?trackingNumber={trackingNumber}",
+    "trackingUrlTemplate": "https://www.spedirecomodo.it/Tracking/GetTracking#TrackingNumber={trackingNumber}",
     "trackingSearchUrl": "https://www.spedirecomodo.it/cms/cerca-spedizione/",
     "linkRules": [
       {
@@ -103035,6 +103036,13 @@
         "params": [
           "trackingNumber"
         ]
+      },
+      {
+        "domains": [
+          "spedirecomodo.it"
+        ],
+        "pathPattern": "^/Tracking/GetTracking/?$",
+        "fragment": "^(?:.*&)?[Tt]rackingNumber=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": []

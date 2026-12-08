@@ -1,0 +1,48 @@
+<input name="__RequestVerificationToken" type="hidden" value="SYNTHETIC-TOKEN" />
+
+    <div>
+        <div class="card tracking">
+            <div class="card-header row no-gutters align-items-center">
+                <div class="col-md-7 col-lg-8 text-left tracking-title pb-2 pb-sm-0">
+                    Tracking pubblico
+                    <br />
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Tracking</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="card-body row no-gutters align-items-start justify-content-between tracking-details-title" style="min-height:975px">
+                <div class="grey-new-ship your-order w-100 text-center pt-4">
+                    Spedizione non trovata
+                    <br />
+                    <span class="tracking-sub-text">Siamo spiacenti ma la spedizione <b>0000001A</b> che hai cercato non è stata trovata.<br/> Immetti un numero di tracciamento per avviare una nuova ricerca.</span>
+
+                <div class="row justify-content-center no-gutters your-account">
+                    <div class="tracking-sub-text pt-4 col align-self-center">
+
+                        <input class="form-control w-auto d-inline" id="TrackingNumber" name="TrackingNumber" onkeypress="redirectToTrackingPage($(&#39;#main-button-tracking&#39;).siblings(&#39;#TrackingNumber&#39;).val())" type="text" value="0000001A" />
+
+                        <a href="#" class="main-button white ml-3 mt-2" id="main-button-tracking" onclick="redirectToTrackingPage($(this).siblings('#TrackingNumber').val())">Traccia Ora</a>
+                    </div>
+                </div>
+                <div class="tracking-sub-text pt-4">
+                    Il pacco te lo manda un negozio o un'altra persona? Cerca il codice sul sito del corriere:
+                    <div class="pt-2">
+                        <a href="https://services.brt.it/it/tracking" target="_blank" rel="noopener" class="mx-2">BRT</a>
+                        <a href="https://www.gls-italy.com/it/servizi-per-destinatari/ricerca-spedizione/" target="_blank" rel="noopener" class="mx-2">GLS</a>
+                        <a href="https://www.poste.it/cerca/index.html" target="_blank" rel="noopener" class="mx-2">Poste</a>
+                        <a href="https://www.ups.com/track?loc=it_IT" target="_blank" rel="noopener" class="mx-2">UPS</a>
+                    </div>
+                </div>
+                <div class="tracking-sub-text pt-4">
+                    <span class="font-weight-bold">Devi spedire tu? Confronta BRT, GLS, Poste e UPS</span>
+                    <div class="pt-3">
+                        <a href="#" class="btn-primary-sc" onclick="return trackingOfferClick('app_not_found')">Calcola il prezzo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
