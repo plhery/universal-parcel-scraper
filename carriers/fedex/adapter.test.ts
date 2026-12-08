@@ -254,6 +254,10 @@ describe('FedEx structured response', () => {
     expect(moved(['2026-06-05', 'DE', 'Delivery exception', 'Customer not available or business closed'])).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     expect(moved(['2026-06-05', 'AR', 'At local FedEx facility', ''], 'Delay: weather')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(moved(['2026-06-05', 'AR', 'At local FedEx facility', ''], '', 'SE')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // Under that code, a delivery FedEx arranges with the shipper is an appointment: the newest scan leads.
+    expect(moved(['2026-06-05', 'AR', 'At FedEx origin facility', 'We are working with the shipper to schedule your delivery'],
+      'Delivery updated; EXAMPLE CITY, TN; We have worked with the shipper to schedule your delivery', 'SE'))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Delivery updated' });
   });
 
   it('orders scans by their instant, not by their local date, and an undated scan last', () => {

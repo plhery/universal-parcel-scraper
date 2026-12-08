@@ -335,6 +335,9 @@ const AFTER_CUTOFF_CODES = new Set(['DY', 'SE']);
 // The page labels a delivery date FedEx moved "Delivery updated", under the delay code, with no
 // scan of its own: unless its details name a problem, the parcel goes on as its newest scan says.
 const DATE_MOVED = /^delivery updated$/i;
+// Under the shipment-exception code the same label carries FedEx's note of a delivery it arranges with the shipper
+// ("We have worked with the shipper to schedule your delivery"): an appointment, not a problem.
+const SCHEDULED_WITH_SHIPPER = /\bwe (?:have worked|are working) with the shipper to schedule your delivery\b/i;
 
 // Ground Economy can hand a parcel to the U.S. Postal Service for the last leg.
 // FedEx then relays USPS's scans, the first naming the package number USPS
@@ -498,7 +501,8 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   const namesProblem = Boolean(wording && statusForStage(wording) === 'exception');
   const afterCutoff = AFTER_CUTOFF_CODES.has(keyStatusCD) && newest?.stage === 'accepted'
     && AFTER_CUTOFF.test(newest.description ?? '') && !namesProblem;
-  const dateMoved = keyStatusCD === 'DY' && DATE_MOVED.test(keyStatus) && !namesProblem;
+  const dateMoved = DATE_MOVED.test(keyStatus) && !namesProblem
+    && (keyStatusCD === 'DY' || (keyStatusCD === 'SE' && SCHEDULED_WITH_SHIPPER.test(statusDetails)));
   // The newest scan's stage, where the package's flag says nothing more.
   const standing = afterCutoff ? 'accepted' : dateMoved ? STAGES.find((value) => value === newest?.stage) : undefined;
   // A summary whose code and wording the map does not know leaves the newest scan to lead: "We have your package"
