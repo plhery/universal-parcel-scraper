@@ -122691,7 +122691,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^XLWL\\d{10}EXP?$",
+        "pattern": "^XLWL\\d{10}(?:EXP?)?$",
         "confidence": "high"
       },
       {

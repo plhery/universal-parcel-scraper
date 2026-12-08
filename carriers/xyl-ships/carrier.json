@@ -24,7 +24,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "canonical_tracking_number"
   ],
   "portal": {
     "searchUrl": "https://xylships.com/",
@@ -33,12 +34,14 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "canonical_tracking_number"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "canonical_tracking_number"
     ],
     "discarded": [
       "sender and recipient addresses",
@@ -57,7 +60,7 @@
     },
     {
       "id": "xyl-ships-2",
-      "pattern": "^XLWL\\d{10}EXP?$",
+      "pattern": "^XLWL\\d{10}(?:EXP?)?$",
       "confidence": "high"
     },
     {

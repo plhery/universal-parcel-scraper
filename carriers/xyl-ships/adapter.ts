@@ -1,5 +1,5 @@
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { ChallengeError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -14,8 +14,10 @@ export class XylShipsTracker {
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
     const number = normalizeXylShipsNumber(raw);
-    const url = XYL_SHIPS_ENDPOINT + '?' + new URLSearchParams({ transfer_no: number, documentCode: number }).toString();
-    const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+    // Readers type an XLWL waybill without its EX or EXP, which the tracker needs: the bare number asks with EXP, then EX.
+    const asked = /^XLWL\d{10}$/.test(number) ? [`${number}EXP`, `${number}EX`] : [number];
+    const readWhole = async (whole: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+      const url = XYL_SHIPS_ENDPOINT + '?' + new URLSearchParams({ transfer_no: whole, documentCode: whole }).toString();
       const { response, bytes } = await fetchBounded(url, { signal,
         headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
           Origin: 'https://xylships.com', Referer: 'https://xylships.com/' },
@@ -30,7 +32,19 @@ export class XylShipsTracker {
       }
       let payload: unknown;
       try { payload = JSON.parse(text); } catch { throw new SchemaError(PROVIDER, 'XYL-Ships returned a reply that is not JSON'); }
-      return parseXylShips(payload, number);
+      const result = parseXylShips(payload, whole);
+      return whole === number ? result : { ...result, canonical_tracking_number: whole };
+    };
+    const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+      const deadline = Date.now() + timeoutMs;
+      for (const [index, whole] of asked.entries()) {
+        try {
+          return await readWhole(whole, signal, (deadline - Date.now()) / (asked.length - index));
+        } catch (error) {
+          if (!(error instanceof NotFoundError) || index === asked.length - 1) throw error;
+        }
+      }
+      throw new NotFoundError(PROVIDER);
     };
     return runSteps({ carrier: 'xyl-ships', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [

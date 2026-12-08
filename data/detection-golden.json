@@ -130369,6 +130369,14 @@
     ]
   },
   {
+    "input": "XLWL9999999980",
+    "carrier": "xyl-ships",
+    "confidence": "high",
+    "candidates": [
+      "xyl-ships"
+    ]
+  },
+  {
     "input": "XN136114912JB",
     "carrier": "chronopost",
     "confidence": "high",

@@ -166,6 +166,30 @@ describe('XYL-Ships tracker', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it('asks an XLWL waybill typed without its suffix with EXP, then EX, and gives the whole waybill it found', async () => {
+    const bare = 'XLWL9999999980';
+    const found = (whole: string) => { const reply = fixture(); reply.data.transfer_no = whole; return Response.json(reply); };
+    const missing = () => Response.json({ code: -1, message: { error: '未找到对应的物流订单' } });
+    const asked = (fetcher: ReturnType<typeof vi.fn>) => fetcher.mock.calls.map(([url]) => new URL(String(url)).searchParams.get('transfer_no'));
+    let fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(found(`${bare}EXP`));
+    expect(await instance(fetcher).track({ number: bare.toLowerCase() })).toMatchObject({ canonical_tracking_number: `${bare}EXP` });
+    expect(asked(fetcher)).toEqual([`${bare}EXP`]);
+    fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(missing()).mockResolvedValueOnce(found(`${bare}EX`));
+    expect(await instance(fetcher).track({ number: bare })).toMatchObject({ canonical_tracking_number: `${bare}EX` });
+    expect(asked(fetcher)).toEqual([`${bare}EXP`, `${bare}EX`]);
+    fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(missing()).mockResolvedValueOnce(missing());
+    await expect(instance(fetcher).track({ number: bare })).rejects.toMatchObject({ kind: 'not_found' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    // A refusal is no absence: the second suffix is not asked.
+    fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response('refused', { status: 403 }));
+    await expect(instance(fetcher).track({ number: bare })).rejects.toMatchObject({ kind: 'challenge' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    // A whole waybill asks as typed and names no other number.
+    fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(found(`${bare}EX`));
+    expect((await instance(fetcher).track({ number: `${bare}EX` })).canonical_tracking_number).toBeUndefined();
+    expect(detectCarrierMatch(bare)).toMatchObject({ carrier: 'xyl-ships', confidence: 'high' });
+  });
+
   it('refuses fragments and lists without a request, and claims NUDE, XLWL and FXLP numbers whole', async () => {
     expect(normalizeXylShipsNumber(' nude 9999 9999 80ex ')).toBe(NUMBER);
     for (const value of ['NUDE', NUMBER + ',NUDE9999999981EX', 'NUDE-9999999980EX/']) {
