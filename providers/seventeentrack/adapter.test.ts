@@ -494,7 +494,7 @@ describe('17TRACK result parsing', () => {
     // "Destination country", given an arrival in place of a country's code, names no place.
     for (const status of ['Departure from Airport', 'Arrival at Destination Airport', 'Export Customs Clearance Completed',
       'Out For Delivery', 'In Transit', '99999 DELIVERED', '9999 PA DELIVERED', 'Delivered【99/999】', 'Departure from Processing Center【Example Ci',
-      '目的国', 'Arrival at【目的国】', '--']) {
+      '目的国', 'Arrival at【目的国】', '--', 'ONLINE']) {
       expect(located(status), status).toBeUndefined();
     }
     for (const location of ['Example Transit Hub', 'Arrival Hall, Example City', 'EXAMPLE CITY, CA 99999', 'Example City 99999999']) expect(located(location)).toBe(location);

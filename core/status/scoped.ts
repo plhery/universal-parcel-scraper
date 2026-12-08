@@ -132,8 +132,8 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
   },
   {
     carrier: 'alibaba-com-logistics', wording: '下单成功，等待包裹全部到仓', stage: 'registered',
-    note: "The same order notice in Alibaba.com's Chinese, as ParcelsApp relays it untranslated: the packages have still to "
-      + "reach the line's warehouse.",
+    note: "The same order notice in Alibaba.com's Chinese, as ParcelsApp and 17TRACK relay it untranslated, 17TRACK under "
+      + "generic transit: the packages have still to reach the line's warehouse.",
   },
   {
     carrier: 'alibaba-com-logistics', wording: '服务商回传面单', stage: 'in_transit',

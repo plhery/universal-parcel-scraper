@@ -79,9 +79,10 @@ export function isNotice(description: string): boolean {
 
 // Labels providers put where a place belongs: a feed's system user ("US, SYSTEM, SYSTEM", "SYSTEM, [US]"),
 // an order system's data centre, a line-haul agent, GLS Italy's unnamed sorting hub, Poczta
-// Polska's "International Postal System" for a scan relayed from abroad and China Post's "目的国"
-// ("destination country"), which its feed gives an airline's arrival where it names no country's code.
-const NOT_PLACES = /^(?:(?:[A-Z]{2}, )?system(?:, system)*(?:, \[?[A-Z]{2}\]?)?|(?:uni )?data cent(?:er|re)|linehaul agent|centro di smistamento(?: - hub)?|international postal system|the carrier|目的国)$/i;
+// Polska's "International Postal System" for a scan relayed from abroad, China Post's "目的国"
+// ("destination country"), which its feed gives an airline's arrival where it names no country's code, and
+// "ONLINE", which 17TRACK gives an order placed on a marketplace, as Alibaba.com's.
+const NOT_PLACES = /^(?:(?:[A-Z]{2}, )?system(?:, system)*(?:, \[?[A-Z]{2}\]?)?|(?:uni )?data cent(?:er|re)|linehaul agent|centro di smistamento(?: - hub)?|international postal system|the carrier|目的国|online)$/i;
 // Singapore Post's status titles, which end with the country they concern ("Despatched to overseas
 // (Country code: XX)", "Arrival at Destination Post (Country: XX)") and which a feed relays where the
 // place belongs: they name no place, and the country is the destination's, also on the despatch abroad.

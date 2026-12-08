@@ -84,6 +84,9 @@ export function returnLeg(code: string, worded: Stage | undefined): boolean {
  */
 const GENERIC_TRANSIT = new Set(['InTransit_Other', 'InTransit_LocalPickedUp', 'Exception_Delayed']);
 
+/** Whether a scan's sub-status yields to any reading of its wording, a rule scoped to the carrier behind it included. */
+export const yieldsToWording = (code: string): boolean => GENERIC_TRANSIT.has(code);
+
 /**
  * The stage a scan's `sub_status` gives it over the stage its wording got
  * (`pending` when no rule read it), or undefined when the code does not

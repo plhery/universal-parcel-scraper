@@ -72,6 +72,18 @@ describe('carrier-scoped wording', () => {
     expect(classifyEvent('Customs clearance warehouse entry')).toMatchObject({ stage: 'customs' });
   });
 
+  it("reads Alibaba.com's Chinese order notice by its rule under 17TRACK's generic transit, not under a specific sub-status", () => {
+    const order = (code: string) => withScopedWording({
+      tracking_provider: '17TRACK', status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      discovered_carrier: 'alibaba-com-logistics', reported_carriers: ['Alibaba.com Logistics'],
+      events: [{ time: '2026-03-03T01:39:24.000Z', description: '下单成功，等待包裹全部到仓', stage: 'in_transit', stage_source: 'carrier_map',
+        provider_code: code, reporting_carrier: 'Alibaba.com Logistics' }],
+    }, '17TRACK');
+    expect(order('InTransit_Other').events?.[0]).toMatchObject({ stage: 'registered', stage_source: 'wording:provider' });
+    expect(order('InTransit_Other')).toMatchObject({ current_stage: 'registered', current_stage_source: 'wording:provider' });
+    expect(order('InTransit_Departure').events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+  });
+
   it("reads iMile's driver's reason after its round, relayed without its code, as iMile's own map reads it", () => {
     expect(scopedWordingStage('Route not completed', { carrier: 'imile', provider: 'Ship24' })).toBe('failed_attempt');
     expect(statusMapAnswer({ carrier: 'imile', description: 'Route not completed' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
