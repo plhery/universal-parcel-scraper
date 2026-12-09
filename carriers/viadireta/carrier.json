@@ -74,7 +74,8 @@
     {
       "id": "viadireta-1",
       "pattern": "^VD\\d{12}$",
-      "confidence": "high"
+      "confidence": "low",
+      "servedCountriesOnly": true
     },
     {
       "id": "viadireta-2",

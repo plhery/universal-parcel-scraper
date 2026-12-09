@@ -15,8 +15,11 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "viadireta",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "viadireta"
+        ]
       },
       "note": "A Portal da Queixa complaint about a delayed delivery to the islands gives it as the ViaDireta number, and ViaDireta's reply names it. Its tracking page shows six movements, from registration to delivery."
     },

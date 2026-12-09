@@ -129722,9 +129722,12 @@
   },
   {
     "input": "VD307149723551",
-    "carrier": "viadireta",
-    "confidence": "high",
+    "carrier": "unknown",
+    "confidence": "low",
     "candidates": [
+      "viadireta"
+    ],
+    "asked": [
       "viadireta"
     ]
   },

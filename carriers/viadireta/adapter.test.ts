@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import type { CarrierError } from '../../core/errors/index.js';
@@ -32,11 +33,20 @@ describe('ViaDireta numbers', () => {
     return [match.carrier, ...(match.candidates ?? [])];
   };
 
-  it('names ViaDireta for VD and twelve digits, and for VDVD, a date and six digits', () => {
-    for (const number of [DELIVERED, DELIVERED.toLowerCase(), DATED, 'VDVD311299999999', 'VDVD011025000001']) {
+  it('names ViaDireta for VDVD, a date and six digits', () => {
+    for (const number of [DATED, DATED.toLowerCase(), 'VDVD311299999999', 'VDVD011025000001']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'viadireta', confidence: 'high' });
     }
-    expect(parseTrackingInput(`Envio ${DELIVERED}`)).toMatchObject({ trackingNumber: DELIVERED, carrier: 'viadireta' });
+    expect(parseTrackingInput(`Envio ${DATED}`)).toMatchObject({ trackingNumber: DATED, carrier: 'viadireta' });
+  });
+
+  it('suggests ViaDireta for VD and twelve digits, which VDtrack issues too, and asks it last from abroad', () => {
+    for (const number of [DELIVERED, DELIVERED.toLowerCase()]) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['viadireta'] });
+    }
+    expect(recognitionCandidates(DELIVERED, { countryHint: 'PT' })).toMatchObject([{ carrier: 'viadireta' }]);
+    expect(recognitionCandidates(DELIVERED, { countryHint: 'PT' })[0]).not.toHaveProperty('outsideCountry', true);
+    expect(recognitionCandidates(DELIVERED, { countryHint: 'US' })).toMatchObject([{ carrier: 'viadireta', outsideCountry: true }]);
   });
 
   it('leaves other lengths, letters and impossible dates alone', () => {
@@ -232,12 +242,15 @@ describe('ViaDireta HTTP adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('routes a number to the adapter', async () => {
-    const fetcher = replying(() => html(text('delivered.html')));
+  it('routes a dated number to the adapter, and VD and twelve digits once ViaDireta is named', async () => {
+    const fetcher = replying(() => html(text('delivered.html').replaceAll(DELIVERED, DATED)));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
-    await expect(tracker.track({ number: DELIVERED }, { budgetMs: 3000 }))
+    await expect(tracker.track({ number: DATED }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'viadireta', source: 'viadireta', result: { current_stage: 'delivered' } });
-    expect(fetcher.mock.calls.some(([url]) => String(url) === viadiretaLookupUrl(DELIVERED))).toBe(true);
+    expect(fetcher.mock.calls.some(([url]) => String(url) === viadiretaLookupUrl(DATED))).toBe(true);
+    const named = createTracker({ fetcher: replying(() => html(text('delivered.html'))), providers: [], env: {} });
+    await expect(named.track({ number: DELIVERED, carrier: 'viadireta' }, { budgetMs: 3000 }))
+      .resolves.toMatchObject({ carrier: 'viadireta', source: 'viadireta', result: { current_stage: 'delivered' } });
   });
 });
 
