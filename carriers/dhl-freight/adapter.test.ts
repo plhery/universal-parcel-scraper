@@ -193,6 +193,15 @@ describe('DHL Freight HTTP adapter', () => {
     expect(recognitionCandidates('9900000017').map(({ carrier }) => carrier)).not.toContain('dhl-freight');
   });
 
+  it('offers DHL Freight for eleven digits that open with three zeros, asked last and only for a country hint it serves', () => {
+    expect(detectCarrierMatch('00099999999')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['dhl-freight']) });
+    for (const number of ['00199999999', '99999999999', '000999999999']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhl-freight');
+    expect(recognitionCandidates('00099999999', { countryHint: 'DE' }).find(({ carrier }) => carrier === 'dhl-freight')).toMatchObject({ lastResort: true });
+    expect(recognitionAskedCarriers('00099999999', { countryHint: 'DE' })).not.toContain('dhl-freight');
+    expect(recognitionCandidates('00099999999', { countryHint: 'US' }).map(({ carrier }) => carrier)).not.toContain('dhl-freight');
+    expect(recognitionCandidates('00099999999').map(({ carrier }) => carrier)).not.toContain('dhl-freight');
+  });
+
   it('recognizes a known number and the unknown-number answer, and asks nothing for a number DHL Freight does not issue', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(fixture('delivered')))
       .mockResolvedValueOnce(reply(fixture('not-found')));

@@ -1312,12 +1312,6 @@
   },
   {
     "carrier": "dhl-freight",
-    "pattern": "^\\d{11}$",
-    "kind": "by_design",
-    "reason": "Eleven digits are shared by several carriers and nothing in a domestic consignment ID points to DHL Freight."
-  },
-  {
-    "carrier": "dhl-freight",
     "pattern": "^\\d{9}$",
     "kind": "by_design",
     "reason": "Nine digits are shared by several carriers and nothing in a consignment number points to DHL Freight."

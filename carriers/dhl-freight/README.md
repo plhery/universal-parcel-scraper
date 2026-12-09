@@ -58,7 +58,10 @@ zeros. `dhl-freight-se-domestic` suggests DHL Freight for ten digits with low co
 recognition asks ActiveTracing about them for a country hint DHL Freight serves once the other
 carriers miss them (`lastResort`), and otherwise only when a provider names DHL Freight
 (`servedCountryLookupsOnly`): many carriers print ten-digit numbers, DHL Express's waybills first.
-No rule claims nine or eleven digits.
+`dhl-freight-eleven-digits` does the same for eleven digits that open with three zeros, as the
+domestic consignment IDs in the samples do. Dayton Freight's, Palletways's and other freight
+carriers' numbers open that way too, so it is asked last and only for a country hint DHL Freight
+serves. No rule claims nine digits.
 
 Package IDs are DHL licence plates, `JND` and seventeen digits, or pallets' SSCCs.
 `dhl-freight-2` suggests DHL Freight for licence plates with low confidence, because licence

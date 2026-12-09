@@ -124,6 +124,13 @@
       "lastResort": true
     },
     {
+      "id": "dhl-freight-eleven-digits",
+      "pattern": "^000\\d{8}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true,
+      "lastResort": true
+    },
+    {
       "id": "dhl-freight-2",
       "pattern": "^JND\\d{17}$",
       "confidence": "low"
