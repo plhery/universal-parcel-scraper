@@ -87,6 +87,7 @@
     {"code": "SH411", "wording": "Shipment received at Aramex origin sorting facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Aramex's origin facility taking in the parcel ePost Global handed on: the parcel moved already."},
     {"code": "SH022", "wording": "Departed Operations facility – In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08"},
     {"code": "SH001", "wording": "Received at Operations Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08"},
-    {"code": "SH008", "wording": "Shipment on Hold", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Aramex holding the parcel at the destination, as SkyPostal's hold reads."}
+    {"code": "SH008", "wording": "Shipment on Hold", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Aramex holding the parcel at the destination, as SkyPostal's hold reads."},
+    {"code": "SH252", "wording": "Shipment Forwarded to Beyond/Remote Area Sorting Location", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Aramex sending the parcel on from the destination, after its holds there, to its sorting location for remote areas: the parcel moves again."}
   ]
 }

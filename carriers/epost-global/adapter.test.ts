@@ -400,9 +400,10 @@ describe('ePost Global status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
   });
 
-  it("reads the destination post's sorting and delivery office as PostNL relays them, and a partner's customs release, in transit", () => {
+  it("reads the destination post's sorting and delivery office as PostNL relays them, a partner's customs release and Aramex sending the parcel on, in transit", () => {
     for (const [code, wording] of [['1211', 'The item is on transport to the local sorting centre'], ['71', 'The item has arrived at the sorting center'],
-      ['33', 'The item is at the local delivery office'], ['CC', 'Cleared Customs']]) {
+      ['33', 'The item is at the local delivery office'], ['CC', 'Cleared Customs'],
+      ['SH252', 'Shipment Forwarded to Beyond/Remote Area Sorting Location']]) {
       expect(epostGlobalScanStage(wording!, code), wording).toBe('in_transit');
       expect(statusMapAnswer({ carrier: 'epost-global', providerCode: code!, description: wording! }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
