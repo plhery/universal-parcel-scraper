@@ -22,11 +22,13 @@
     "adapter": "correos-el-salvador",
     "steps": [
       "direct",
-      "retry"
+      "retry",
+      "trawl"
     ],
     "recognition": {
       "rank": 577
     },
+    "browser": true,
     "localClocks": true
   },
   "capabilities": [

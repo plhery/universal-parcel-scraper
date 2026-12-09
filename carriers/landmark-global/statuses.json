@@ -247,6 +247,22 @@
       "note": "The item leaving the destination post's sorting centre for the delivery network, a minute after its arrival from abroad."
     },
     {
+      "wording": "Item presented at the Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The destination post presenting the item to its customs, eleven minutes after its arrival from abroad, at the minute of the post's own row saying the same."
+    },
+    {
+      "wording": "Awaiting presentation to Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The item waiting to be presented to the destination's customs, a minute later, at the minute of the post's own row saying the same."
+    },
+    {
       "wording": "Data upload, shipments not yet arrived at HUB",
       "language": "en",
       "stage": "registered",

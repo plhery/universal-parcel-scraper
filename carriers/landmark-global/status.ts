@@ -22,6 +22,10 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   ['Data upload, shipments not yet arrived at HUB', { status: 'pending', stage: 'registered' }],
   ['Item arrival at collection point for pick-up', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Transmitted customs information', { status: 'in_transit', stage: 'customs' }],
+  // The destination post presenting the item to its customs after the arrival from abroad, and the item waiting for
+  // that, at the minutes of the post's own rows saying the same.
+  ...['Item presented at the Customs', 'Awaiting presentation to Customs']
+    .map(wording => [wording, { status: 'in_transit', stage: 'customs' }] as [string, ClassifiedStatus]),
   ...['Customs cleared', 'Item processed at facility', 'Item processed', 'Received in destination country',
     'Crossing border and in transit to carrier hub', 'Scanned at Landmark crossdock facility', 'Processed',
     'Shipment received at originating postal facility', 'Departure to country of destination', 'Shipment has arrived at depot',

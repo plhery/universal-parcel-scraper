@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CORREOS_EL_SALVADOR_API, CorreosElSalvadorTracker } from './adapter.js';
 import { isCorreosElSalvadorMissing, normalizeCorreosElSalvadorNumber, parseCorreosElSalvador } from './parser.js';
@@ -28,6 +29,13 @@ const reply = (body: string, status = 200, type = 'application/json; charset=utf
 const missing = () => reply(text('not-found'), 404, 'application/problem+json; charset=utf-8');
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const CHECK = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
+const SERVICE = 'https://trawl.invalid';
+const browser = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: new TrawlClient(SERVICE), browserExecutablePath: null });
+// The browser service's answer for a solved page: the reply's own bytes, and the page the browser drew from them.
+const solved = (body: string, extra: Record<string, unknown> = {}) => reply(JSON.stringify({
+  url: `${CORREOS_EL_SALVADOR_API}${DELIVERED}`, statusCode: 200, tier: 3, html: '<html><body><pre>Rendered page</pre></body></html>',
+  body: { type: 'Buffer', data: [...new TextEncoder().encode(body)] }, ...extra,
+}));
 const NGINX = '<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n';
 
 describe('Correos de El Salvador tracking adapter', () => {
@@ -39,7 +47,7 @@ describe('Correos de El Salvador tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, init] = fetcher.mock.calls[0]!;
     expect(String(url)).toBe(`${CORREOS_EL_SALVADOR_API}${DELIVERED}`);
-    expect(String(url)).toBe(`https://www.correos.gob.sv:8000/api/v1/rastrear-paquete/${DELIVERED}`);
+    expect(String(url)).toBe(`https://www.correos.gob.sv/api/v1/rastrear-paquete/${DELIVERED}`);
     expect(init).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal),
       headers: { Accept: 'application/json', 'User-Agent': 'SyntheticHost/1.0' } });
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'correos-el-salvador', step: 'direct', outcome: 'ok' }));
@@ -223,6 +231,51 @@ describe('Correos de El Salvador tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     const route = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 404 }));
     await expect(carrier(route).recognize!(UNKNOWN)).rejects.toMatchObject({ kind: 'transport' });
+  });
+
+  it('passes Cloudflare’s browser check through the browser service, for the whole code’s own reply', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(CHECK, 403, 'text/html')).mockResolvedValueOnce(solved(text('delivered')));
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    const result = await new CorreosElSalvadorTracker({ fetcher, recorder, trawl: new TrawlClient(SERVICE) }).fetch(DELIVERED);
+    expect(result).toEqual(parseCorreosElSalvador(fixture('delivered'), DELIVERED));
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const [url, init] = fetcher.mock.calls[1]!;
+    expect(String(url)).toBe(`${SERVICE}/scrape`);
+    expect(JSON.parse(String(init!.body))).toMatchObject({ url: `${CORREOS_EL_SALVADOR_API}${DELIVERED}`, skipHttp: true, maxTier: 3 });
+    expect(recorder.step.mock.calls.map(([step]) => [step.step, step.outcome, step.fallbackFrom])).toEqual([
+      ['direct', 'challenge', null], ['trawl', 'ok', 'direct'],
+    ]);
+    // A check that answers HTTP 200 goes the same way.
+    const walled = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(CHECK, 200, 'text/html')).mockResolvedValueOnce(solved(text('delivered')));
+    await expect(browser(walled).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+  });
+
+  it('keeps the browser’s other answers from becoming a history or a missing item', async () => {
+    const lookup = (page: Response) => browser(vi.fn<typeof fetch>().mockResolvedValueOnce(reply(CHECK, 403, 'text/html')).mockResolvedValueOnce(page))
+      .track({ number: DELIVERED });
+    // Another code's page, a page without the reply's bytes, an empty reply and a check that stayed.
+    await expect(lookup(solved(text('delivered'), { url: `${CORREOS_EL_SALVADOR_API}RR900000036SV` }))).rejects.toMatchObject({ kind: 'transport' });
+    await expect(lookup(solved(text('delivered'), { body: undefined }))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup(solved(text('delivered').replaceAll(DELIVERED, 'RR900000036SV')))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup(solved(CHECK))).rejects.toMatchObject({ kind: 'challenge' });
+    // The service's 404 for an unknown code never comes through the browser service, which gives up on it.
+    await expect(lookup(reply(JSON.stringify({ error: 'Max tier reached without success', timings: [] }), 500))).rejects.not.toMatchObject({ kind: 'not_found' });
+    await expect(lookup(solved(text('not-found'), { statusCode: 404 }))).rejects.toMatchObject({ kind: 'transport', status: 404 });
+  });
+
+  it('keeps recognition and data the service refuses away from the browser', async () => {
+    const challenged = vi.fn<typeof fetch>().mockResolvedValue(reply(CHECK, 403, 'text/html'));
+    await expect(browser(challenged).recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(challenged).toHaveBeenCalledTimes(1);
+    for (const page of [missing(), reply(text('not-found'), 410, 'application/problem+json'), reply('  ')]) {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(page);
+      await expect(browser(fetcher).track({ number: UNKNOWN })).rejects.not.toMatchObject({ kind: 'challenge' });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    }
+    // Without time for the browser's answer, it is not asked.
+    const short = vi.fn<typeof fetch>().mockResolvedValue(reply(CHECK, 403, 'text/html'));
+    await expect(browser(short).track({ number: DELIVERED }, { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'budget' });
+    expect(short).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a rate limit with its retry window', async () => {

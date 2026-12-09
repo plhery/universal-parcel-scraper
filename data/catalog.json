@@ -27312,7 +27312,8 @@
       "mode": "automatic",
       "adapter": "correos-el-salvador",
       "recognitionRank": 577,
-      "localClocks": true
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://www.correos.gob.sv/servicios/rastrear-paquete/",
     "trackingSearchUrl": "https://www.correos.gob.sv/servicios/rastrear-paquete/",

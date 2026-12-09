@@ -5,11 +5,15 @@ and the S10 items other posts send to El Salvador, through the lookup its tracki
 
 ## How it works
 
-1. `direct`: one `GET https://www.correos.gob.sv:8000/api/v1/rastrear-paquete/{number}`, as the
-   script of the page at `correos.gob.sv/servicios/rastrear-paquete/` sends it. It needs no
-   account, cookie, token, key or browser.
-2. `retry`: a lookup that fails to reach the service, or hangs, is sent once more within the
-   budget. The first try gets half of the budget.
+1. `direct`: one `GET https://www.correos.gob.sv/api/v1/rastrear-paquete/{number}`, as the
+   script of the page at `correos.gob.sv/servicios/rastrear-paquete/` sends it, on the page's own
+   origin. It needs no account, token or key, but Cloudflare answers a plain request with its
+   browser check.
+2. `retry`: a lookup that fails to reach the service, or hangs, is sent once more. The first try
+   gets half of the budget.
+3. `trawl`: after a browser check, the configured TRAWL service opens the same address in a
+   browser and the adapter reads the reply's own bytes, from that address only. The budget is 60
+   seconds with TRAWL and 15 without.
 
 - A found item is HTTP 200 with the item under `envio`, a summary message and its scans newest
   first. `envio.numeroRastreo` must be the whole requested code; a reply for another code is
@@ -19,7 +23,10 @@ and the S10 items other posts send to El Salvador, through the lookup its tracki
   service answers a path it has no route for with an empty 404, and nginx answers one it does not
   pass on with its own page. Those, a 410 and a redirect are a moved route. A reply that reports a
   failure or holds no item is inconclusive; a 403 or a firewall page is a challenge.
-- Recognition makes the same request. No detection rule offers Correos de El Salvador, so
+- TRAWL passes on only a page that answers HTTP 200. It takes the service's 404 for an unknown
+  code as a check it could not finish, so through TRAWL an unknown code stays inconclusive and is
+  never not found.
+- Recognition makes the plain request only. No detection rule offers Correos de El Salvador, so
   preflight does not ask it.
 
 ## Notes
@@ -62,5 +69,4 @@ opens the site's page-not-found.
 ## Testing
 
 `npm run test:carriers:live -- carriers/correos-el-salvador`, with
-`CORREOS_EL_SALVADOR_TRACKING_NUMBER` and optionally `CORREOS_EL_SALVADOR_UNKNOWN_NUMBER` set
-outside the repository.
+`CORREOS_EL_SALVADOR_TRACKING_NUMBER` and `FLARESOLVERR_URL` set outside the repository.
