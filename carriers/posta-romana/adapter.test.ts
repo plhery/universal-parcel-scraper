@@ -109,6 +109,29 @@ describe('Poșta Română tracking adapter', () => {
     expect(parsePostaRomana(travelling, RETURNED)).toMatchObject({ status: 'in_transit', last_status_text: 'In transport' });
   });
 
+  it('reads mail from abroad delivered after a round that follows its return scan as delivered', () => {
+    const office = '- Oficiul Postal Exemplu 5';
+    const scan = (data: string, ora: string, detaliu: string, unitatePostala = office) => ({ data, ora, detaliu, unitatePostala });
+    const called = edited('inbound', payload => {
+      payload.details.splice(3, 2, scan('11.06.2026', '19:00', 'Predat la factor'), scan('12.06.2026', '17:27', 'Returnat catre expeditor', ''),
+        scan('15.06.2026', '06:46', 'Predat la factor'), scan('15.06.2026', '16:24', 'Programat pentru predare incepand cu aceasta data'),
+        scan('16.06.2026', '14:30', 'Predat la destinatar', ''));
+    });
+    const result = parsePostaRomana(called, INBOUND, Date.parse('2026-06-17T00:00:00Z'));
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-06-16T14:30:00+03:00',
+      pickup_point: 'Oficiul Postal Exemplu 5' });
+    expect(result.events!.map(event => [event.description, event.stage]).slice(0, 4)).toEqual([
+      ['Predat la destinatar', 'delivered'], ['Programat pentru predare incepand cu aceasta data', 'ready_for_pickup'],
+      ['Predat la factor', 'out_for_delivery'], ['Returnat catre expeditor', 'returned']]);
+    // With no round in Romania after it, a delivery still follows the return; so does one for Romania's own item.
+    const kept = edited('inbound', payload => {
+      payload.details.splice(3, 2, scan('12.06.2026', '17:27', 'Returnat catre expeditor', ''), scan('16.06.2026', '14:30', 'Predat la destinatar', ''));
+    });
+    expect(parsePostaRomana(kept, INBOUND, Date.parse('2026-06-17T00:00:00Z'))).toMatchObject({ current_stage: 'returned' });
+    const own = { ...called, 'Numarul trimiterii': RETURNED };
+    expect(parsePostaRomana(own, RETURNED, Date.parse('2026-06-17T00:00:00Z'))).toMatchObject({ current_stage: 'returned' });
+  });
+
   it('reads mail from abroad waiting at a post office and names the office', () => {
     const result = parsePostaRomana(fixture('inbound'), INBOUND);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',

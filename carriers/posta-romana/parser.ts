@@ -76,7 +76,10 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
 
   // An acceptance once the item moved is its sender's post taking it back, and
   // a delivery once it was sent back reaches its sender. The office an item
-  // waits at goes on processing it there: it still waits.
+  // waits at goes on processing it there: it still waits. Another post's item
+  // goes back abroad, so a delivery round or a pickup notice in Romania after
+  // its return takes it to its recipient after all: the return was called off.
+  const inbound = isValidS10TrackingNumber(number) && !number.endsWith('RO');
   let moved = false;
   let returning = false;
   let waitingAt: string | undefined;
@@ -85,6 +88,7 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
     if (!classified) continue;
     let stage: Stage = classified.stage;
     if (stage === 'accepted' && moved) stage = 'in_transit';
+    if (inbound && (stage === 'out_for_delivery' || stage === 'ready_for_pickup')) returning = false;
     if (stage === 'delivered' && returning) stage = 'returned';
     // The processing keeps the stage of the notice before it, with no source of its own.
     const kept = waitingAt !== undefined && waitingAt === event.location && isPostaRomanaProcessing(event.description!);
