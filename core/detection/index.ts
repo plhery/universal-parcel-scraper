@@ -30,5 +30,6 @@ export { parseTrackingInput } from './parse.js';
 export { isPhoneNumber } from './phone.js';
 export { isPlaceholderNumber } from './placeholder.js';
 export { isValidS10TrackingNumber, supportsSwissPostHandoff } from './s10.js';
+export { countryCompletedNumber, type CountryCompletedNumber } from './s10Completion.js';
 export { isValidUspsPackageBarcode, uspsPackageIdentifier } from './usps.js';
 export { validTrackingNumber } from './valid.js';

@@ -446,6 +446,13 @@ a candidate and still require carrier confirmation; for routing barcodes those a
 and 34-digit forms Publication 199 defines. Detection and recognition read a routing barcode
 as typed: outside that PIC rule, a bare identifier also fits other carriers' formats.
 
+A postal item's number typed without the issuing country's two letters, two letters and nine digits
+whose S10 check digit holds, is no carrier's as typed. `countryCompletedNumber` completes it with the
+caller's country when detection then names that country's post with high confidence. Readers drop the
+country of an item posted in their own country. The completed number is a proposal for the reader to
+accept once that post knows it, never a rewrite: an item from abroad ends in another country's letters.
+The parcel app does not offer it.
+
 Recognition uses HTTP by default. Consumers can request `recognitionCandidates` with
 `phase: 'browser'` after HTTP is inconclusive, then call the adapter's
 `recognizeWithBrowser` under a separate budget. The catalog declares eligibility and rank, and
