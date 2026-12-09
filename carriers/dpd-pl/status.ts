@@ -74,6 +74,7 @@ export const DPD_PL_POLISH: Readonly<Record<string, string>> = {
   'Przyjęcie przesyłki do punktu Pickup': 'Parcel collected by pickup point',
   'Przesyłka niedoręczona - odbiorca nieobecny': 'Parcel not delivered - recipient not available',
   'Przesyłka niedoręczona - rezygnacja klienta z przesyłki': 'Parcel not delivered - recipient resigned',
+  'Przesyłka niedoręczona - błędny adres': 'Parcel not delivered - wrong address',
   'Zwrot przesyłki': 'Parcel return',
   'Przesyłka doręczona': 'Parcel delivered',
   'Powiadomienie mail': 'Mail notification',

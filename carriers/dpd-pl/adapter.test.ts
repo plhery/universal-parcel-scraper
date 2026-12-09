@@ -74,6 +74,14 @@ describe('DPD Poland direct tracking', () => {
     }
   });
 
+  it('reads the package number before the state a delivery round shows beside it', () => {
+    const shown = (value: string) => edit($ => $('.input-text').eq(1).html(`${value}&nbsp;\n               Currently being delivered`));
+    expect(parseDpdPl(shown(NUMBER), NUMBER).status).toBe('delivered');
+    for (const value of [SECOND, `${NUMBER}0`, `X${NUMBER}`]) {
+      expect(() => parseDpdPl(shown(value), NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    }
+  });
+
   it('takes a waybill or a DPD parcel number, without its check character', () => {
     const check = [...'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(character => isValidDpdParcelNumber(`13000000000002${character}`))!;
     const wrong = check === 'A' ? 'B' : 'A';

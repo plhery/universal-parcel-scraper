@@ -43,6 +43,7 @@
     {"wording": "Przyjęcie przesyłki do punktu Pickup", "stage": "ready_for_pickup", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Parcel collected by pickup point\"."},
     {"wording": "Przesyłka niedoręczona - odbiorca nieobecny", "stage": "failed_attempt", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Parcel not delivered - recipient not available\"."},
     {"wording": "Przesyłka niedoręczona - rezygnacja klienta z przesyłki", "stage": "exception", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Parcel not delivered - recipient resigned\"."},
+    {"wording": "Przesyłka niedoręczona - błędny adres", "stage": "failed_attempt", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The Polish of \"Parcel not delivered - wrong address\"."},
     {"wording": "Zwrot przesyłki", "stage": "returned", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Parcel return\"."},
     {"wording": "Przesyłka doręczona", "stage": "delivered", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Parcel delivered\".", "template": "delivered"},
     {"wording": "Powiadomienie mail", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Mail notification\"; a message to the recipient, with no stage of its own."},

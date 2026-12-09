@@ -91,8 +91,10 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
   const packages = root.find('input.js-waybill-paczki');
   const options = root.find('select[name="parcel"] option').map((_, node) => text($(node).attr('value'), 80)).get();
   const shown = root.find('.form-group').filter((_, node) => text($(node).children('.label').first().text(), 80) === language.pack);
+  // The package's number, followed on a delivery round by its state, such as "Currently being delivered".
+  const shownNumber = text(shown.find('.input-text').text(), 120).split(' ', 1)[0];
   if (packages.length !== 1 || text(packages.attr('value'), 80) !== number || root.find('input.js-waybill').length !== 1
-    || shown.length !== 1 || text(shown.find('.input-text').text(), 80) !== number
+    || shown.length !== 1 || shownNumber !== number
     || (options.length && !options.includes(number))) {
     throw new SchemaError(PROVIDER, 'DPD Poland returned a different parcel');
   }
