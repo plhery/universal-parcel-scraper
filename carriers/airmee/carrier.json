@@ -87,6 +87,12 @@
       "id": "airmee-1",
       "pattern": "^AM\\d{9}$",
       "confidence": "low"
+    },
+    {
+      "id": "airmee-named",
+      "pattern": "^(?=[A-Z]*\\d)[A-Z0-9]{6}$",
+      "confidence": "low",
+      "namedOnly": true
     }
   ]
 }

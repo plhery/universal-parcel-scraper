@@ -11,7 +11,7 @@ const DEFINITION_KEYS = {
   displayName: 'required', displayNames: 'optional', aliases: 'optional', countries: 'optional', trackingSiteName: 'optional',
   color: 'required', selectable: 'required', timezone: 'required', canaryUrl: 'optional', tracking: 'required',
   trackingUrlTemplate: 'optional', trackingSearchUrl: 'optional', helpUrl: 'optional', hidesDestinationLeg: 'optional',
-  linkRules: 'required', detectionRules: 'required',
+  linkRules: 'required', detectionRules: 'required', namedOnlyRules: 'optional',
 } as const satisfies Presence<CarrierDefinition>;
 
 const TRACKING_KEYS = {

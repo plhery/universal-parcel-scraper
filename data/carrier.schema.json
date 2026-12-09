@@ -548,6 +548,10 @@
         "lastResort": {
           "description": "Low-confidence rules only: the shape is too weak to ask the carrier about beside the others, such as a range another carrier's numbers fill, so recognition asks it about a number only such rules offer only once every other candidate has missed it.",
           "const": true
+        },
+        "namedOnly": {
+          "description": "Low-confidence rules only, with no other flag: a short or shapeless code that many other numbers share, valid only where a text names the carrier beside it, as in \"Airmee tracking number: …\". The rule never offers its carrier for a number on its own or read out of a text that names no carrier; the catalog publishes it apart, under namedOnlyRules.",
+          "const": true
         }
       }
     }

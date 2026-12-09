@@ -10,8 +10,10 @@ parcels, a retailer's own order number, or one of Airmee's six-character codes. 
 is the shipment id Amazon gives the parcels it hands to Airmee, and every such parcel seen was
 Airmee's, but GLS Italy's rule takes any two letters and nine digits, so `airmee-1` offers Airmee
 for it at low confidence and recognition settles it. Order numbers and the short codes are other
-carriers' shapes too, so no rule takes them; a declared gap gives the reason for nine-digit order
-numbers. The adapter takes 4 to 40 letters and digits with at least one digit, in capitals. The
+carriers' shapes too, so no rule takes them alone; a declared gap gives the reason for nine-digit
+order numbers. A shop's email that names Airmee beside a six-character code, as "Airmee tracking
+number:", is the exception: `airmee-named` is a named-only shape, which a text reads as Airmee's
+only there. The adapter takes 4 to 40 letters and digits with at least one digit, in capitals. The
 samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Retrieval

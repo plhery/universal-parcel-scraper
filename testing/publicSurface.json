@@ -102,6 +102,7 @@
       "matchesDomain",
       "mislabeledLocalTime",
       "mislabeledWallTime",
+      "namedOnlyCarriers",
       "noHistoryHandoff",
       "normalizeCarrierInputs",
       "normalizeCarrierResult",

@@ -13,7 +13,9 @@
  * follows parcels under their delivery carrier's number is no rival to the one
  * carrier that issues it: the issuer's high-confidence rule names the issuer,
  * and the follower is kept in `origins`. A `standalone` rule offers its
- * carrier only for a number given on its own, not one read out of a text.
+ * carrier only for a number given on its own, not one read out of a text. A
+ * `namedOnly` rule is none of these rules: only a text that names its carrier
+ * beside the code reads it (`namedOnlyCarriers`).
  */
 import { DETECTION_RULE_IDS, type CarrierId } from '#catalog';
 import type { DetectionRule } from '../catalog/types.js';
@@ -168,6 +170,18 @@ export function checksumFailures(raw: string): ChecksumRejection[] {
     CARRIER_DEFINITIONS[carrier].detectionRules.flatMap((rule, index) =>
       ruleFits(rule, trackingNumber, printed) && !checksumPasses(rule, trackingNumber)
         ? [{ carrier, rule: DETECTION_RULE_IDS[carrier][index]!, checksum: rule.checksum! }] : []));
+}
+
+/**
+ * The carriers among `carriers` whose named-only shape (`namedOnlyRules`), checksum included, fits the number: a short
+ * code a text reads as theirs only where it names them beside it. Detection itself never offers them for it.
+ */
+export function namedOnlyCarriers(raw: string, carriers: readonly CarrierId[]): CarrierId[] {
+  const printed = raw.trim().toUpperCase();
+  const trackingNumber = normalizeTrackingNumber(raw);
+  if (!trackingNumber) return [];
+  return carriers.filter((carrier) => (CARRIER_DEFINITIONS[carrier]?.namedOnlyRules ?? [])
+    .some((rule) => ruleFits(rule, trackingNumber, printed) && checksumPasses(rule, trackingNumber)));
 }
 
 /** Guess only when the tracking-number shape identifies one carrier confidently. */

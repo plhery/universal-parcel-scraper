@@ -66,6 +66,8 @@ export interface DetectionRule {
     | 'dhl-ecommerce-pl' | 'mondial-relay-head' | 'gs1-digits' | 'luhn-digits' | 's10-serial' | 'gofo-europe'
     | 'j-and-t-de' | 'cainiao-hd' | 'australia-post' | 'poczta-polska-px';
   readonly preferred?: true;
+  /** A short code valid only beside the carrier's name: no rule detection reads (`namedOnlyRules`). */
+  readonly namedOnly?: true;
 }
 
 export interface CarrierRule {
@@ -77,7 +79,7 @@ export const RULES: CarrierRule[] = carrierFolders().flatMap((carrier) => {
   const definition = JSON.parse(
     readFileSync(path.join(CARRIERS_DIRECTORY, carrier, 'carrier.json'), 'utf8'),
   ) as { detection?: DetectionRule[] };
-  return (definition.detection ?? []).map((rule) => ({ carrier, rule }));
+  return (definition.detection ?? []).filter((rule) => !rule.namedOnly).map((rule) => ({ carrier, rule }));
 });
 
 /** The engine's own gate, rule by rule: pattern first, then the checksum. */

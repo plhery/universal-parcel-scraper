@@ -8,7 +8,7 @@ import { CANARY_URLS } from './canaryUrls.js';
 
 export { CARRIER_IDS, DETECTION_RULE_IDS, STAGES, type CarrierId, type Stage } from './catalog.browser.js';
 
-const ENTRY_KEYS = ["displayName","displayNames","color","aliases","countries","selectable","timezone","tracking","canaryUrl","trackingUrlTemplate","trackingSearchUrl","trackingSiteName","helpUrl","hidesDestinationLeg","linkRules","detectionRules"] as const;
+const ENTRY_KEYS = ["displayName","displayNames","color","aliases","countries","selectable","timezone","tracking","canaryUrl","trackingUrlTemplate","trackingSearchUrl","trackingSiteName","helpUrl","hidesDestinationLeg","linkRules","detectionRules","namedOnlyRules"] as const;
 
 /** The whole table, as `data/catalog.json` gives it: what Node reads through `#catalog`. */
 export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = /* @__PURE__ */ Object.fromEntries(

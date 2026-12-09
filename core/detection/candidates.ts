@@ -11,7 +11,7 @@ import { calendarDay } from '../time/index.js';
 import { brandCarrierIds, carrierIdFromName, isKnownCarrierName } from '../catalog/hints.js';
 import { isAmazonTrackingNumber } from './amazon.js';
 import { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
-import { detectCarrierMatch } from './detect.js';
+import { detectCarrierMatch, namedOnlyCarriers } from './detect.js';
 import type { CarrierDetection, TrackingInputMatch } from './types.js';
 import { isHostName, validTrackingNumberInText } from './valid.js';
 
@@ -238,12 +238,20 @@ function carriersNamedFirst(words: string[]): CarrierId[] {
   return [];
 }
 
-/** Detection narrowed to the carriers a label names (`keywordNumberMatchInText`). */
+/**
+ * Detection narrowed to the carriers a label names (`keywordNumberMatchInText`). A code that fits none of their rules
+ * can fit a shape one of them gives only beside its name (`namedOnly`), as Airmee's six letters and digits: the name
+ * then names that carrier.
+ */
 function namedDetection(number: string, carriers: readonly CarrierId[]): CarrierDetection {
   const detected = detectCarrierMatch(number, { inText: true });
-  if (!carriers.length || detected.confidence !== 'low') return detected;
+  if (!carriers.length || detected.confidence === 'high') return detected;
   const fits = detected.candidates.filter((carrier) => carriers.includes(carrier));
-  if (!fits.length) return detected;
+  if (!fits.length) {
+    const shaped = namedOnlyCarriers(number, carriers);
+    if (shaped.length === 1) return { carrier: shaped[0]!, confidence: 'high', candidates: [shaped[0]!], preferred: [] };
+    return shaped.length ? { carrier: 'unknown', confidence: 'low', candidates: shaped, preferred: [] } : detected;
+  }
   const preferred = detected.preferred.filter((carrier) => fits.includes(carrier));
   const named = fits.length === 1 ? fits[0] : preferred.length === 1 ? preferred[0] : undefined;
   if (!named) return { ...detected, candidates: fits, preferred };
@@ -310,6 +318,13 @@ const NAMED_NUMBER = new RegExp(
 // A national phone number written whole: a 0 and eight to ten more digits.
 const WHOLE_PHONE = /^0\d{8,10}$/;
 
+/** The number's shape fits a carrier the text names: by its rules, or by a shape it gives only beside its name. */
+function fitsNamedCarrier(number: string, carriers: readonly CarrierId[]): boolean {
+  const detected = detectCarrierMatch(number, { inText: true });
+  return [detected.carrier, ...detected.candidates].some((carrier) => carriers.includes(carrier))
+    || namedOnlyCarriers(number, carriers).length > 0;
+}
+
 /**
  * A number after a carrier's name used as its label, read only when the number's shape fits a carrier the name
  * stands for: the name's own carrier, or one of its brand's networks for a brand such as DPD or GLS.
@@ -321,8 +336,7 @@ function namedNumberInText(raw: string): LabelledNumber | undefined {
     labels.lastIndex = match.index + 1;
     const carriers = namedCarriers(name ?? alone!);
     if (carriers.length === 0 || WHOLE_PHONE.test(number!)) continue;
-    const detected = detectCarrierMatch(number!, { inText: true });
-    if (![detected.carrier, ...detected.candidates].some((carrier) => carriers.includes(carrier))) continue;
+    if (!fitsNamedCarrier(number!, carriers)) continue;
     if (ALTERNATIVE_NUMBER.test(raw.slice(match.index + match[0].length))) return undefined;
     return validTrackingNumberInText(number!) ? { number: number!, carriers } : undefined;
   }
@@ -349,8 +363,7 @@ function namedLineNumberInText(raw: string): LabelledNumber | undefined {
     const words = head!.split(/[ \t]+/);
     const carriers = carriersNamedFirst(words);
     if (carriers.length === 0 || WHOLE_PHONE.test(number!) || NOT_TRACKING_WORDS.test(`${head} ${between}`)) continue;
-    const detected = detectCarrierMatch(number!, { inText: true });
-    if (![detected.carrier, ...detected.candidates].some((carrier) => carriers.includes(carrier))) continue;
+    if (!fitsNamedCarrier(number!, carriers)) continue;
     return validTrackingNumberInText(number!) ? { number: number!, carriers } : undefined;
   }
   return undefined;

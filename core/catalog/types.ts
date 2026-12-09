@@ -134,6 +134,12 @@ export interface DetectionRule {
    * candidate has missed it (`lastResort`).
    */
   lastResort?: boolean;
+  /**
+   * Low confidence only, with no other flag: a short or shapeless code that many other numbers share, valid only where
+   * a text names the carrier beside it ("Airmee tracking number: 604KD2"). Such a rule is no rule detection reads: the
+   * catalog keeps it in the carrier's `namedOnlyRules`, and only a text's label or line that names the carrier reads it.
+   */
+  namedOnly?: boolean;
 }
 
 /** A link rule as it is written in the catalog, before its regexes compile. */
@@ -220,4 +226,6 @@ export interface CarrierDefinition {
   hidesDestinationLeg?: string;
   linkRules: readonly RawTrackingLinkRule[];
   detectionRules: readonly DetectionRule[];
+  /** Shapes valid only where a text names the carrier beside the code (`namedOnly`); detection never reads them. */
+  namedOnlyRules?: readonly DetectionRule[];
 }

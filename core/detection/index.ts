@@ -20,7 +20,7 @@ export { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
 export { followsTaxLabel, keywordNumberInText, keywordNumberMatchInText, recognizedNumberInText } from './candidates.js';
 export { isValidCorreosSpainCheckLetter } from './correosSpain.js';
 export { isValidDpdParcelNumber } from './dpd.js';
-export { checksumRejections, detectCarrier, detectCarrierMatch } from './detect.js';
+export { checksumRejections, detectCarrier, detectCarrierMatch, namedOnlyCarriers } from './detect.js';
 export { isValidGlsParcelNumber } from './gls.js';
 export { isValidHermesParcelNumber } from './hermes.js';
 export { isValidMondialRelayBarcode } from './mondialRelay.js';

@@ -508,6 +508,12 @@ ends a line starting with a carrier's name ("FedEx Fulfilled by … - Standard S
 its shape fits that carrier and no word before it names an order, phone, customer or price.
 Detection then narrows to the carriers the name stands for and names the one the number fits,
 or the one its shape prefers; a number surely another carrier's keeps that carrier.
+A carrier whose short codes many other numbers share, as Airmee's six letters and digits, can mark
+a low-confidence rule `namedOnly`. Such a shape is no rule detection or recognition reads: the
+catalog publishes it apart, as `namedOnlyRules`, which clients that know no such flag skip, and a
+code fitting it is read as the carrier's only where a label or line names the carrier beside it
+and no rule of a named carrier takes the code (`namedOnlyCarriers`). The same code with no carrier
+named stays unnamed.
 A shop's own tracking page, run by a platform such as parcelLab
 (`<shop>.delivery-status.com`, `versand-status.de`, or the shop's own page with parcelLab's
 plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active

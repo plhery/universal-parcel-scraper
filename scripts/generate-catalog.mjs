@@ -176,6 +176,11 @@ function validateCarrierSemantics(carrier, adapterFolders) {
     if (rule.lastResort !== undefined && (rule.lastResort !== true || rule.confidence !== 'low')) {
       throw new Error(`${where} detection rule ${rule.id} may only ask last about a low-confidence match`);
     }
+    // A named-only shape stands apart from the rules detection reads, so a flag about how they offer a carrier says nothing.
+    if (rule.namedOnly !== undefined && (rule.namedOnly !== true || rule.confidence !== 'low'
+      || ['preferred', 'standalone', 'servedCountriesOnly', 'servedCountryLookupsOnly', 'lastResort'].some(flag => rule[flag] !== undefined))) {
+      throw new Error(`${where} detection rule ${rule.id} may only keep a low-confidence match, with no other flag, to texts that name its carrier`);
+    }
   }
   for (const rule of carrier.links) {
     for (const field of ['query', 'path', 'pathPattern', 'fragment']) {
@@ -219,8 +224,12 @@ function validateBrandColors(documents) {
 // Folders -> x-carriers
 // ---------------------------------------------------------------------------
 
+/** The rules detection reads: a named-only shape is published apart, so clients that know no such flag never read it. */
+const detectionRules = carrier => carrier.detection.filter(rule => !rule.namedOnly);
+
 function contractDetectionRule(rule) {
-  // `id` stays out of the published contract, which keeps the old shape; DETECTION_RULE_IDS carries it.
+  // `id` stays out of the published contract, which keeps the old shape; DETECTION_RULE_IDS carries it. A named-only
+  // rule is in `namedOnlyRules`, so the flag itself is left out.
   const contractRule = { pattern: rule.pattern, confidence: rule.confidence };
   if (rule.rawPattern !== undefined) contractRule.rawPattern = rule.rawPattern;
   if (rule.checksum !== undefined) contractRule.checksum = rule.checksum;
@@ -257,7 +266,8 @@ function contractTracking(tracking) {
 
 /** The keys of an x-carriers entry, in the order `contractEntry` writes them. */
 const ENTRY_KEYS = ['displayName', 'displayNames', 'color', 'aliases', 'countries', 'selectable', 'timezone', 'tracking', 'canaryUrl',
-  'trackingUrlTemplate', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules'];
+  'trackingUrlTemplate', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
+  'namedOnlyRules'];
 
 /** Projects one carrier.json onto the published x-carriers entry shape. */
 function contractEntry(carrier) {
@@ -277,7 +287,11 @@ function contractEntry(carrier) {
   if (carrier.portal.helpUrl !== undefined) entry.helpUrl = carrier.portal.helpUrl;
   if (carrier.portal.hidesDestinationLeg !== undefined) entry.hidesDestinationLeg = carrier.portal.hidesDestinationLeg;
   entry.linkRules = carrier.links;
-  entry.detectionRules = carrier.detection.map(contractDetectionRule);
+  entry.detectionRules = detectionRules(carrier).map(contractDetectionRule);
+  // Short codes valid only beside the carrier's name, apart from `detectionRules`: the released apps read every rule
+  // there as one that offers its carrier for any number of the shape, and skip a key they don't know.
+  const namedOnly = carrier.detection.filter(rule => rule.namedOnly).map(contractDetectionRule);
+  if (namedOnly.length) entry.namedOnlyRules = namedOnly;
   return entry;
 }
 
@@ -292,7 +306,7 @@ const order = JSON.parse(await readFile(path.join(root, 'data/carrier-order.json
 const byId = new Map(documents.map(document => [document.id, document]));
 const ids = [...order.filter(id => byId.has(id)), ...documents.map(document => document.id).filter(id => !order.includes(id))];
 const catalog = Object.fromEntries(ids.map(id => [id, contractEntry(byId.get(id))]));
-const ruleIds = ids.map(id => `  ${JSON.stringify(id)}: ${JSON.stringify(byId.get(id).detection.map(rule => rule.id))},`);
+const ruleIds = ids.map(id => `  ${JSON.stringify(id)}: ${JSON.stringify(detectionRules(byId.get(id)).map(rule => rule.id))},`);
 const stages = JSON.parse(await readFile(path.join(root, 'data/stages.json'), 'utf8'));
 // The catalog is emitted as JSON text that JSON.parse reads when the module loads: engines read JSON faster than an
 // object literal of the same size. Each carrier's entry is one single-quoted string on its own line, so a change to

@@ -9359,6 +9359,12 @@
         "pattern": "^AM\\d{9}$",
         "confidence": "low"
       }
+    ],
+    "namedOnlyRules": [
+      {
+        "pattern": "^(?=[A-Z]*\\d)[A-Z0-9]{6}$",
+        "confidence": "low"
+      }
     ]
   },
   "airmia": {
@@ -111612,9 +111618,23 @@
         ],
         "pathPattern": "^/sendungsverfolgung/tracking/?$",
         "query": "(?:^|&)ref=(\\d{11}-?\\d{13})(?:&|$)"
+      },
+      {
+        "domains": [
+          "trans-o-flex.com"
+        ],
+        "pathPattern": "^/sendungsverfolgung/tracking/?$",
+        "query": "^(?=(?:.*&)?zip=\\d{4,6}(?:&|$))(?!(?:.*&)?type=(?!ref(?:&|$)))(?:.*&)?ref=(\\d{10})(?:&|$)",
+        "keepsCapabilityUrl": true
       }
     ],
-    "detectionRules": []
+    "detectionRules": [],
+    "namedOnlyRules": [
+      {
+        "pattern": "^\\d{10}$",
+        "confidence": "low"
+      }
+    ]
   },
   "trans-ontario": {
     "displayName": "Trans-Ontario Express",

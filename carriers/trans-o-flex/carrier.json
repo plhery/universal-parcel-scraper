@@ -39,7 +39,22 @@
       ],
       "pathPattern": "^/sendungsverfolgung/tracking/?$",
       "query": "(?:^|&)ref=(\\d{11}-?\\d{13})(?:&|$)"
+    },
+    {
+      "domains": [
+        "trans-o-flex.com"
+      ],
+      "pathPattern": "^/sendungsverfolgung/tracking/?$",
+      "query": "^(?=(?:.*&)?zip=\\d{4,6}(?:&|$))(?!(?:.*&)?type=(?!ref(?:&|$)))(?:.*&)?ref=(\\d{10})(?:&|$)",
+      "keepsCapabilityUrl": true
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "trans-o-flex-named",
+      "pattern": "^\\d{10}$",
+      "confidence": "low",
+      "namedOnly": true
+    }
+  ]
 }
