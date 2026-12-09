@@ -866,6 +866,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^courier pick up$/.test(text)) return 'accepted';
   // A Chinese forwarder's collection from the sender, as ParcelsApp relays it.
   if (/^shipment pick ?up$/.test(text)) return 'accepted';
+  // The first hand-over to a shipper, as BoxC's documentation words it (105) and ParcelsApp relays it with no carrier.
+  if (/^shipment acceptance$/.test(text)) return 'accepted';
   // China Post collecting an express item, as providers relay it with no carrier. For a parcel a
   // consolidator took first it is a hand-over on the way, so it reads in transit and never moves a
   // parcel back, as YunExpress's and PFC Express's maps read China Post's receipt of mail.

@@ -341,6 +341,8 @@ describe('Speedaf status vocabulary', () => {
     // Self pick-up is the recipient's choice, before the site's notice: it keeps the stage of the scan before it.
     expect(speedafStage('-1:IP08', 'Issue Parcel Reason【Self Pick-up】')).toBeNull();
     expect(statusMapAnswer({ carrier: 'speedaf', providerCode: '-1:IP08', description: 'Issue Parcel Reason【Self Pick-up】' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(speedafStage('-1:IP03', 'Issue Parcel Reason【Change Address】')).toBeNull();
+    expect(statusMapAnswer({ carrier: 'speedaf', providerCode: '-1:IP03', description: 'Issue Parcel Reason【Change Address】' })).toMatchObject({ kind: 'intentional_gap' });
     // "Parcel on the way" comes with each pending-tax scan while the duty is unpaid: not a movement out of customs.
     expect(speedafStage('90', 'Parcel on the way')).toBeNull();
     expect(statusMapAnswer({ carrier: 'speedaf', providerCode: '90', description: 'Parcel on the way' })).toMatchObject({ kind: 'intentional_gap' });

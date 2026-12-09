@@ -73,5 +73,6 @@ export const statusMap: CarrierStatusMap = {
     { code: '-2', note: 'The page hides these scans unless the waybill carries its exception flag; their meaning is not documented.' },
     { code: '90', note: NOTICE_NOTE },
     { code: '-1:IP08', note: 'The recipient collecting the parcel themselves, written a second after it arrived at the pick-up site and before the site asks them to come: a choice, not a scan, so it keeps the stage of the scan before it.' },
+    { code: '-1:IP03', note: 'A change of the delivery address, written at the destination hub before any delivery round: the parcel goes on to the new address, so the record keeps the stage of the scan before it.' },
   ],
 };
