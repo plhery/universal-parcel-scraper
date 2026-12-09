@@ -920,6 +920,8 @@ describe('classifyWording', () => {
       ['The package has been shipped out', 'in_transit'],
       // The last-mile courier's warehouse after the import clearance.
       ['Local courier warehouse', 'in_transit'],
+      // A consolidator's bag for the destination country, with its synthetic id.
+      ['Grouped when client bag scanned (PLT-ABC-0000-000000-0000)', 'in_transit'], ['Grouped when client bag scanned', 'in_transit'],
       // Royal Mail's mail centre written out, as its "Outward MC" is.
       ['Outward Mail Centre Automation Acceptance', 'in_transit'],
       // BUFFALO's depot taking back a parcel from its local courier, which gave up on the delivery.

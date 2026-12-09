@@ -1097,6 +1097,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A parcel at the last-mile courier's warehouse in the destination country, as ParcelsApp relays a forwarder's line
   // after the import clearance: "Local courier warehouse".
   if (/^local courier warehouse$/.test(text)) return 'in_transit';
+  // A consolidator's hub putting the parcel into its bag for the destination country after the import clearance, with
+  // the bag's id in brackets, as ParcelsApp relays HuaHan's: "Grouped when client bag scanned".
+  if (/^grouped when client bag scanned(?: \([a-z0-9 ]{1,40}\))?$/.test(text)) return 'in_transit';
   // The pallets broken down after that pickup, before clearance, as DHLink's map reads its own and ParcelsApp relays them
   // for a Juxi Express parcel on that US line: "Pallet deconsolidation in progress".
   if (/^(?:flight arrived, )?pallet (?:breakdown|deconsolidation) in progress\.?$/.test(text)) return 'in_transit';

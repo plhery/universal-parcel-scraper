@@ -26,6 +26,8 @@
     { "wording": "On FedEx vehicle for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live" },
     { "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live" },
     {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel at the airport it flies from."},
-    {"wording": "Shipment is in transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel between two facilities in the origin country."}
+    {"wording": "Shipment is in transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel between two facilities in the origin country."},
+    {"wording": "Clearence processing - Export", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Korea's export clearance, in the tracker's spelling, after the declaration and before the flight: a routine step, not a hold."},
+    {"wording": "Departed from AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The flight leaving Korea, an hour after the export clearance."}
   ]
 }

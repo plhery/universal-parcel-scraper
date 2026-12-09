@@ -137,6 +137,19 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(read('完成报关,预订4号航班飞往伦敦')[0]).toBeUndefined();
   });
 
+  it('reads the postal line’s rows in transit, its sort centre whatever city it names', () => {
+    const read = (wording: string) => fsqhStage(null, normalizeStatusWording(wording));
+    for (const city of ['SAMPLE CITY', 'EXAMPLE']) {
+      expect(read(`Arrived at Sort Facility ${city}`)).toBe('in_transit');
+      expect(read(`Departed Facility in ${city}`)).toBe('in_transit');
+    }
+    expect(read('Departed Facility in')).toBeUndefined();
+    for (const wording of ['SHIPMENT INFORMATION SUBMITTED', 'Office of exchange pre-alert/posting', 'Scheduled flights',
+      'Receive item from customer (Otb)', 'Insert item into bag (Otb)', 'Arrived to destination country']) {
+      expect(read(wording), wording).toBe('in_transit');
+    }
+  });
+
   it('leaves the hand-off open for a number no partner claims', () => {
     const payload = JSON.parse(own('track.json'));
     payload[0].data[0].business_channeltransfercode = 'EM000000000CA';

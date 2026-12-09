@@ -34,6 +34,9 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   or arrival day ("Flight ETD …") are forecasts and keep the stage before them, as on ZXSY's line.
   Its customs agent's row, opened by the destination airport's code, is the import clearance under
   way, as ZXSY reads it.
+- A postal line flies the mail abroad and hands it, after customs, to a post that sends it on as
+  outbound mail. That post's intake ("Receive item from customer (Otb)") is in transit, not the
+  line's acceptance. The line's sort centre in China names its city in capitals, read as "…".
 
 ## Numbers
 
