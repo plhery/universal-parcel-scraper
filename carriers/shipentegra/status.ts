@@ -36,6 +36,8 @@ const SENTENCES: readonly (readonly [string, Stage])[] = ([
   ['Recolección planeada', 'registered'],
   ['Recolección realizada', 'accepted'],
   ['Recibida en sucursal', 'in_transit'],
+  // A partner's receipt of the parcel for processing, in its own words, after the distribution centre took it in.
+  ['Item received for processing', 'in_transit'],
 ] as const).map(([sentence, stage]) => [normalizeStatusWording(sentence), stage] as const);
 
 /** The stage of a scan that opens with one of the tracker's sentences. */
