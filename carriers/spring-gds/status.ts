@@ -96,6 +96,7 @@ export function postNLStatus(category: unknown, description?: unknown, status?: 
 const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment expected, but not yet arrived or processed at postnl', 'registered'],
   ['not yet processed by postnl', 'registered'],
+  ['shipment not physically presented to postnl', 'registered'],
   // Observation code A98: the sender's pre-advice, completed by PostNL, beside the announcement.
   ['pre-alerted shipment enriched by postnl management', 'registered'],
   ['shipment received by postnl', 'accepted'],

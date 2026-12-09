@@ -58,6 +58,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_C_WD', { status: 'exception', stage: 'exception' }],
   // The airline refused the parcel for its category, such as a liquid: it goes back to the origin facility to be sent again.
   ['FPX_C_CRLD', { status: 'exception', stage: 'exception' }],
+  // A powder found in the parcel at the origin warehouse: held there, as a restricted category.
+  ['FPX_C_CRPW', { status: 'exception', stage: 'exception' }],
 ]);
 // A partner's step filed under a code that says otherwise, or under a code no source documents, by code and
 // `normalizeStatusWording` wording: a partner can word a move between its sorting centre and the office that

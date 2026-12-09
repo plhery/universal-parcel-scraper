@@ -502,6 +502,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Posta Slovenije's delivery round (N) and GLS's (INDELIVERY), as universal providers relay
   // them without the code: each carrier's map reads the sentence as out for delivery.
   if (/^the item is expected to be delivered today\.?$|^(?:the )?parcel is expected to be delivered during the day\.?$/.test(text)) return 'out_for_delivery';
+  // Posti's transport label with its reason after it, joined by a comma or a dot as WanbExpress relays them: the
+  // label is the scan, as Posti's map reads it; the reason's pick-up explains it and is no new acceptance.
+  if (/^(?:the )?item is in transport[,.] ?(?:the )?item was picked up from the original location\b/.test(text)) return 'in_transit';
   // Poczta Polska's one-word statuses, which Yanwen relays in Polish beside their English: the
   // sender's data, the posting, transport, the delivery round and the delivery.
   if (Object.hasOwn(POCZTA_POLSKA_WORDS, text)) return POCZTA_POLSKA_WORDS[text];
@@ -992,6 +995,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Its parcel and Chronopost's entering the destination country (EI), as ParcelsApp relays them with no code: in
   // transit, as Chronopost's map reads it.
   if (/^(?:le |votre )?(?:colis|envoi) (?:est )?entre dans (?:le|son) pays de destination$/.test(text)) return 'in_transit';
+  // Chronopost's and DPD France's parcel held for the recipient's delivery instructions (SK), as ParcelsApp relays it
+  // with no code and with its request for instructions after it: an exception, as Chronopost's map reads it.
+  if (/^colis en attente d'informations complementaires de votre part\b/.test(text)) return 'exception';
   // UPS's scans as providers relay them without its activity codes, read as UPS's own map reads them: a delivery
   // change the receiver asked for, carried out, and a wrong company or receiver name holding the delivery.
   if (/^as requested, (?:the )?(?:ups my choice®? )?delivery change (?:was|has been) completed$|^(?:the )?(?:delivery )?address (?:was|has been) changed as (?:the )?(?:receiver|recipient) requested$/.test(text)) return 'in_transit';

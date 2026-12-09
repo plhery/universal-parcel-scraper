@@ -1902,6 +1902,12 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Handed over to airline')).not.toEqual(mapped('out_for_delivery'));
   });
 
+  it("read Posti's transport label with its reason and Chronopost's hold for instructions as their maps do", () => {
+    expect(answer('unknown', null, 'The item is in transport,The item was picked up from the original location and is on its way to be sorted.')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'The item is in transport. The item was picked up from the original location and is on its way to be sorted.')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, "Colis en attente d’informations complémentaires de votre part. Merci de nous transmettre vos instructions de livraison afin de recevoir votre colis dans les meilleurs délais")).toEqual(mapped('exception'));
+  });
+
   it("read iMile's scans relayed after its step label as iMile's map does, and a lone clearance as the release", () => {
     for (const [wording, stage] of [
       ['Delivery, Your order has been shipped from iMile Example DC Center.', 'in_transit'],
