@@ -25,6 +25,14 @@
       "note": "The website counts it among the codes of an item accepted into the network. After the post office's hand-in (15) or another scan that moved the item, the adapter reads it as the mail centre taking the item in on its way, in transit."
     },
     {
+      "code": "93",
+      "wording": "We have collected your item from the sender and it is on its way for processing",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The item collected from the sender and on its way. On a cross-border line it follows the line's own scans, so accepted would move the parcel back."
+    },
+    {
       "code": "49",
       "wording": "Your item is going to a sorting office for delivery in",
       "language": "en",

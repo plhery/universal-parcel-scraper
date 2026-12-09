@@ -266,6 +266,8 @@ describe('Poste Italiane response parsing', () => {
       ["all'estero", 'in_transit', 'in_transit'],
       ['presso il Centro di lavorazione Internazionale', 'in_transit', 'in_transit'],
       ['in lavorazione per la consegna', 'in_transit', 'in_transit'],
+      ['a breve disponibile per il ritiro', 'in_transit', 'in_transit'],
+      ["a breve disponibile per il ritiro entro i termini indicati sull'avviso", 'in_transit', 'in_transit'],
       ['sono in corso delle verifiche sulla spedizione. contatta assistenza', 'exception', 'failed_attempt'],
     ];
     for (const [wording, status, stage] of cases) {

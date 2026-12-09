@@ -181,6 +181,7 @@
     {"wording": "Pre clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The destination's pre-clearance done, beside its release."},
     {"wording": "Customs clearance completed, released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The destination's customs releasing the shipment."},
     {"wording": "Arrived at the port of destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The vessel at the destination port, after the clearance done ahead of it."},
-    {"wording": "Customs Cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's clearance done, relayed after the line's own import release."}
+    {"wording": "Customs Cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's clearance done, relayed after the line's own import release."},
+    {"wording": "Arrival Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A partner's arrival scan after the destination's clearance, on the way to delivery."}
   ]
 }

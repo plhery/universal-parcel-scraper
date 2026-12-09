@@ -128,10 +128,11 @@ describe('Stone3PL', () => {
     expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description: 'Pickup Scan' })).toMatchObject({ kind: 'mapped', stage: 'accepted' });
   });
 
-  it("moves the parcel on through the ports, both clearances and the hand-over to the last-mile carrier", () => {
+  it("moves the parcel on through the ports, both clearances, the hand-over to the last-mile carrier and its arrival scan", () => {
     expect(['Arrived at domestic terminal station', 'Port of departure', 'International shipment release - Export', 'Port of departure - Departure',
       'Port of destination - Arrival', 'International shipment release - Import', 'Pick up by local carrier at destination port',
       'Batch delivery to carrier'].map(stone3plStage)).toEqual(Array(8).fill('in_transit'));
+    expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description: 'Arrival Scan' })).toMatchObject({ kind: 'mapped', stage: 'in_transit' });
   });
 
   it('reads a scan by the map after the place it names first, not after a head the wording rules read', () => {

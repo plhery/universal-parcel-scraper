@@ -18,6 +18,9 @@ const CODES: ReadonlyMap<number, CodeStage> = new Map<number, CodeStage>([
   [35, { stage: 'registered' }],
   [15, { stage: 'accepted' }],
   [48, { stage: 'accepted' }],
+  // The item collected from the sender and on its way for processing. On a line that hands the item to An Post it comes
+  // after the line's own scans, so reading it as accepted would move the parcel back.
+  [93, { stage: 'in_transit' }],
   [49, { stage: 'in_transit' }],
   [67, { stage: 'in_transit' }],
   // The app files 66 under customs, but its words are the destination's sorting: "Your item is being sorted by
@@ -99,6 +102,7 @@ const WORDINGS: ReadonlyMap<string, readonly [number, string]> = new Map(([
   [35, 'We have received information about your incoming item from the sender'],
   [15, 'Your item has been handed to An Post'],
   [48, 'We have your item and will process it for delivery'],
+  [93, 'We have collected your item from the sender and it is on its way for processing'],
   [5, 'Your item is being sent internationally. We will aim to show tracking updates as they become available, or visit the local delivery provider website for updates.'],
   [40, 'Your item arrived abroad. We will aim to show tracking information from the receiving post, but would recommend tracking the item further on their site'],
   [49, 'Your item is going to a sorting office for delivery in'],

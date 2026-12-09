@@ -58,6 +58,13 @@ export const PACKSTATION_ADDRESS = /\bauf dem weg zur packstation\b/i;
 export const RECIPIENT_ORDER = /\bder empfänger hat änderungen in der zustellung beauftragt\b|\bthe rece?ipient required some changes to delivery\b/i;
 
 /**
+ * The recipient's redirect to another delivery address ("The recipient has selected a retail outlet as the new delivery
+ * address."): a wish, not a movement. DHL logged it beside the sender's data, before any scan of the parcel; read as
+ * transit, it put the parcel on its way before DHL had it.
+ */
+export const RECIPIENT_REDIRECT = /\bthe recipient has selected an? [^.]{1,40} as the new delivery address\b/i;
+
+/**
  * DHL Parcel Spain's warning, on a parcel it hands to DHL abroad, that the delivery may come a working day later ("The
  * expected delivery date might be postponed one working day"): a forecast, not a movement.
  */
@@ -65,7 +72,8 @@ export const DELAY_WARNING = /\bthe expected delivery date might be postponed\b/
 
 /** A notice that keeps the stage of the scan before it. */
 export function keepsStage(text: string): boolean {
-  return REFUSED_REDIRECT.test(text) || PACKSTATION_ADDRESS.test(text) || RECIPIENT_ORDER.test(text) || DELAY_WARNING.test(text);
+  return REFUSED_REDIRECT.test(text) || PACKSTATION_ADDRESS.test(text) || RECIPIENT_ORDER.test(text) || RECIPIENT_REDIRECT.test(text)
+    || DELAY_WARNING.test(text);
 }
 
 /**
@@ -140,6 +148,9 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   // be late ("wurde leider fehlgeleitet"). A delay on the way, not an attempt at the door. DHL heads such a history
   // "Delivery not possible - shipment forwarded to recipient.", with no round before it.
   if (/\bmisrouted\b|\bfehlgeleitet\b|^delivery not possible - shipment forwarded to (?:the )?recipient\b/.test(value)) return 'in_transit';
+  // A parcel DHL sends on to the address the recipient now lives at, as their forwarding order asks: "The shipment is
+  // forwarded to the recipient's latest address.", after the delivery base processed it. It moves on.
+  if (/\bforwarded to the recipient's (?:latest|new|current) address\b/.test(value)) return 'in_transit';
   // "Delivery not possible" comes after the loading onto the delivery vehicle, before the parcel
   // waits at a retail outlet: a failed attempt, as the partner posts' copies of the scan read it.
   // So is a recipient the courier could not find at the address on the parcel.
@@ -202,6 +213,7 @@ export const statusMap: CarrierStatusMap = {
     : REFUSED_REDIRECT.test(wording) ? 'A redirect DHL refused, a notice and not a delivery attempt: the parcel keeps the stage it had.'
       : PACKSTATION_ADDRESS.test(wording) ? 'A Packstation as the delivery address, a notice and not a movement: the parcel keeps the stage it had.'
         : RECIPIENT_ORDER.test(wording) ? "The recipient's order for the delivery, a wish and not a movement: the parcel keeps the stage it had."
-          : DELAY_WARNING.test(wording) ? 'A warning that the delivery may come a working day later, a forecast and not a movement: the parcel keeps the stage it had.'
-            : undefined,
+          : RECIPIENT_REDIRECT.test(wording) ? "The recipient's redirect to another delivery address, a wish and not a movement: the parcel keeps the stage it had."
+            : DELAY_WARNING.test(wording) ? 'A warning that the delivery may come a working day later, a forecast and not a movement: the parcel keeps the stage it had.'
+              : undefined,
 };

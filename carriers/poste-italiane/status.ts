@@ -87,6 +87,9 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
   // Held for the sender's instructions, after the recipient refused the parcel or for another reason the line gives:
   // it goes out again or back only on the sender's word.
   if (value.startsWith('la spedizione è in attesa di istruzioni da parte del mittente')) return { status: 'exception', stage: 'exception' };
+  // "Soon available for collection", alone or with the time to collect it in ("entro i termini indicati sull'avviso"):
+  // the parcel is on its way to the point that will hold it, in transit a minute later.
+  if (value.startsWith('a breve disponibile per il ritiro')) return { status: 'in_transit', stage: 'in_transit' };
   // Registered mail held at a post office from the date the line gives.
   if (value.startsWith('la spedizione sarà disponibile per il ritiro')) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
   switch (value) {
@@ -105,8 +108,6 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
     case 'presso il centro di lavorazione internazionale':
     // The delivering office preparing the parcel for a round, with the movement in transit at the same time.
     case 'in lavorazione per la consegna':
-    // "Soon available for collection": the parcel is on its way to the point that will hold it, in transit a minute later.
-    case 'a breve disponibile per il ritiro':
       return { status: 'in_transit', stage: 'in_transit' };
     case 'sono in corso delle verifiche sulla spedizione. contatta assistenza':
       return { status: 'exception', stage: 'failed_attempt' };
