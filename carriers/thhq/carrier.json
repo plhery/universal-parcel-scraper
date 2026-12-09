@@ -1,0 +1,40 @@
+{
+  "id": "thhq",
+  "displayName": "THHQ",
+  "aliases": [
+    "拓海环球",
+    "拓海環球",
+    "Tuohai Huanqiu"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0095d9"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://szthhq.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "thhq-1",
+      "pattern": "^THHQ\\d{10}SZ$",
+      "confidence": "high"
+    }
+  ]
+}

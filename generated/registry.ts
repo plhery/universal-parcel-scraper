@@ -9671,6 +9671,7 @@ export const REGISTRY: RegistryDefinition = {
     "the-delivery-group": "the-delivery-group",
     "the-human-express": "the-human-express",
     "thelorry": "universal",
+    "thhq": "universal",
     "thhy": "thhy",
     "think-worldwide": "think-worldwide",
     "tian-yun": "tian-yun",

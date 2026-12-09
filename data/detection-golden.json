@@ -127485,6 +127485,14 @@
     ]
   },
   {
+    "input": "THHQ9999999980SZ",
+    "carrier": "thhq",
+    "confidence": "high",
+    "candidates": [
+      "thhq"
+    ]
+  },
+  {
     "input": "THUMA4869178",
     "carrier": "unknown",
     "confidence": "none",

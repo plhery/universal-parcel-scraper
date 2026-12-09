@@ -424,6 +424,7 @@ export const plainHttpFrontDoors = {
   'tanyou-international': 'its tracker is a Hualei tenant on 42.194.229.144:8082, served over plain HTTP only',
   'tengyuan-international': 'its tracker is a Hualei tenant on 175.27.212.240:8082, served over plain HTTP only',
   tengyun: 'its tracker is a Hualei tenant on 152.136.18.179:8082, served over plain HTTP only',
+  thhq: 'its site on szthhq.com is served over plain HTTP only, and its host answers visitors from outside China with a 403 page',
   thhy: 'its tracker is a Hualei tenant on 134.175.221.174:8082, served over plain HTTP only',
   'tianjing-supply-chain': 'its tracker is a jiyunamei tenant on cntj56.jiyunamei.com:5802, served over plain HTTP only',
   'tianlida-international': 'its tracker is a jiyunamei tenant on tld.jiyunamei.com:5902, served over plain HTTP only',

@@ -3166,6 +3166,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"the-delivery-group":{"trackingSearchUrl":"https://tracking.dockethub.com/shipment/?style=TDG","helpUrl":"https://thedeliverygroup.co.uk/contact/"}',
   '"the-human-express":{"trackingSearchUrl":"https://thehuman.express/trackings"}',
   '"thelorry":{"trackingSearchUrl":"https://tracking.thelorry.com/parcel"}',
+  '"thhq":{"trackingSearchUrl":"http://szthhq.com/"}',
   '"thhy":{"trackingSearchUrl":"http://134.175.221.174:8082/trackIndex.htm"}',
   '"think-worldwide":{"trackingSearchUrl":"https://thinkww.com/tracking/","helpUrl":"https://thinkww.com/contact-us/"}',
   '"tian-yun":{"trackingSearchUrl":"https://tianyun.com.my/index.php?route=information/order_tracking","helpUrl":"https://tianyun.com.my/"}',

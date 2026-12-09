@@ -108947,6 +108947,32 @@
       }
     ]
   },
+  "thhq": {
+    "displayName": "THHQ",
+    "color": "#0095d9",
+    "aliases": [
+      "拓海环球",
+      "拓海環球",
+      "Tuohai Huanqiu"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://szthhq.com/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^THHQ\\d{10}SZ$",
+        "confidence": "high"
+      }
+    ]
+  },
   "thhy": {
     "displayName": "Tianhui Hengyuan",
     "color": "#00a2e9",
