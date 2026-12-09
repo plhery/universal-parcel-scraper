@@ -482,16 +482,21 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   // drops stick at "Delivered" upstream); the event description is the raw
   // status. A returning parcel overrides any in-transit heading.
   const newestDescription = events[0]?.description ?? currentText;
+  // GLS's heading can also lag its scans the other way: still in transit, on the way to the final parcel center, after
+  // the newest scan put the parcel on the day's round ("The parcel is expected to be delivered during the day."), with
+  // that round's slot as the arrival. The scan says where the parcel is.
+  const onRound = currentMetadata?.stage === 'in_transit' && parsedEvents[0]?.event.stage === 'out_for_delivery';
   const status = isReturnParcel(parcel)
     ? 'exception'
-    : currentMetadata?.status ?? latestKnownEvent?.status ?? 'unknown';
+    : onRound ? 'out_for_delivery' : currentMetadata?.status ?? latestKnownEvent?.status ?? 'unknown';
   // GLS's progress bar has no step for the hand-over: once GLS has the parcel its heading reads in transit, while the
   // newest scan, the acceptance, says where the parcel is more precisely. Reading the heading would put the result a
   // step ahead of every scan, also when GLS picked the parcel up from its sender before the hand-over. GLS collecting a
   // parcel from the sender's ParcelShop drop-off reads as transit (parseEvents), so the heading then stands.
   const accepting = events[0]?.stage === 'accepted'
     && events.slice(1).every((event) => !event.stage || event.stage === 'accepted' || event.stage === 'registered');
-  const headingStage = currentMetadata?.stage === 'in_transit' && accepting ? 'accepted' : currentMetadata?.stage;
+  const headingStage = onRound ? 'out_for_delivery'
+    : currentMetadata?.stage === 'in_transit' && accepting ? 'accepted' : currentMetadata?.stage;
   const stage = isReturnParcel(parcel)
     ? 'returned'
     : headingStage ?? latestKnownEvent?.event.stage ?? 'in_transit';

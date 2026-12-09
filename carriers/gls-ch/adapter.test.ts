@@ -314,6 +314,27 @@ describe('GLS Switzerland response normalization', () => {
     expect(read('INTRANSIT', picked).events?.map((event) => event.stage)).toEqual(['accepted', 'accepted', 'registered']);
   });
 
+  it('reads the newest scan of the day\'s round while the progress bar still reads in transit', () => {
+    const history = [
+      { date: '2026-06-20', time: '07:48:55', evtDscr: 'The parcel is expected to be delivered during the day.' },
+      { date: '2026-06-20', time: '07:44:30', evtDscr: 'The parcel has reached the parcel center.' },
+      { date: '2026-06-19', time: '19:40:54', evtDscr: 'The parcel has reached the parcel center.' },
+      { date: '2026-06-18', time: '21:34:33', evtDscr: 'The parcel was handed over to GLS.' },
+    ];
+    const read = (statusInfo: string, rows = history) => parseGLSSwitzerlandTrackingResponse({
+      tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: { statusInfo }, arrivalTime: { value: '09:15 - 11:30' }, history: rows,
+    }, OFFICIAL_TEST_PARCEL_NUMBER);
+    expect(read('INTRANSIT')).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
+      last_status_text: 'The parcel is expected to be delivered during the day.' });
+    expect(read('INDELIVERY')).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    // A parcel-centre scan after the round is in transit again, as the heading says.
+    expect(read('INTRANSIT', [{ date: '2026-06-20', time: '19:02:00', evtDscr: 'The parcel has reached the parcel center.' }, ...history]))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // The final parcel center's heading lags the same way; a heading past the round still leads.
+    expect(read('INWAREHOUSE').current_stage).toBe('out_for_delivery');
+    expect(read('DELIVERED').current_stage).toBe('delivered');
+  });
+
   it('reads a parcel the parcel centre keeps for its address details as that hold, through its daily rows', () => {
     const stored = 'The parcel is stored in the parcel center.';
     const history = [
