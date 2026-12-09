@@ -3509,6 +3509,10 @@
         "servedCountriesOnly": true
       },
       {
+        "pattern": "^BRT\\d{12}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^089\\d{12}$",
         "confidence": "low",
         "preferred": true

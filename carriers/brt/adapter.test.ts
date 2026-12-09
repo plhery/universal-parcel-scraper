@@ -90,6 +90,11 @@ describe('BRT direct tracking', () => {
     expect(() => parseBrt(shipmentHtml + shipmentHtml, SHIPMENT)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseBrt(negative(SHIPMENT), SHIPMENT)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => normalizeBrtNumber(SHIPMENT + '0')).toThrow(InvalidInputError);
+    // A shipment number typed after BRT's name is asked as its twelve digits and bound to them.
+    expect(await adapter(environment(fetcher)).recognize!(`BRT${SHIPMENT}`)).toEqual({ known: true, lastActivityAt: '2026-01-16T20:07:00.000Z', finished: true });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(normalizeBrtNumber(`brt ${SHIPMENT}`)).toBe(SHIPMENT);
+    for (const n of [`BRT${SHIPMENT}0`, `BRT${SHIPMENT.slice(1)}`, `BRT${PARCEL_ID}`]) expect(() => normalizeBrtNumber(n)).toThrow(InvalidInputError);
   });
 
   it('follows a parcel ID through the parcel list that names it', async () => {

@@ -16,7 +16,9 @@ event portal supplies the scan history without that extra input.
 Detection and adapter eligibility use the same catalog shapes. Twelve digits, a shipment number's
 length, are FedEx's numbers too, which readers abroad hold far more often: recognition asks BRT about
 them beside the other carriers for a lookup from Italy, and from elsewhere once the others miss them
-(`servedCountriesOnly`).
+(`servedCountriesOnly`). A shipment number typed after BRT's name, `BRT` and twelve digits, is asked
+of BRT as the twelve digits. Other numbers open with those letters, so the shape only suggests BRT
+(`brt-shipment-number-named`).
 
 The page labels scans in Italian or English, as its `lang` asks, with the same
 dates, times and places. A lookup whose `language` is Italian asks for `lang=it`,

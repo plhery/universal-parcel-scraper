@@ -100,6 +100,11 @@
       "servedCountriesOnly": true
     },
     {
+      "id": "brt-shipment-number-named",
+      "pattern": "^BRT\\d{12}$",
+      "confidence": "low"
+    },
+    {
       "id": "brt-parcel-id-089",
       "pattern": "^089\\d{12}$",
       "confidence": "low",
