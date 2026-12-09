@@ -1044,6 +1044,19 @@ describe('DHL recipient postcode', () => {
     expect(fetcher.mock.calls.map(([url]) => String(url))).not.toContain(SHIPMENT);
   });
 
+  it('reads a 404 page from the search as its route failing, never as a parcel DHL does not know', async () => {
+    // DHL's own page met this page on every search while DHL's search was down.
+    const page = () => new Response('<!DOCTYPE html><html><head><title>Not Found</title></head><body><h2>404 - Not Found</h2></body></html>',
+      { status: 404, headers: { 'content-type': 'text/html' } });
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(config()).mockResolvedValueOnce(page());
+    const tracker = new DHLTracker({ trawl: null });
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'route_failed', status: 404 });
+    fetcher.mockResolvedValueOnce(new Response(null, { status: 410 }));
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'route_failed', status: 410 });
+    // No browser is asked: the route failing is no session to renew.
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
   it('tells a postcode DHL refuses from a failed request', async () => {
     const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(config());
     const tracker = new DHLTracker({ trawl: null });

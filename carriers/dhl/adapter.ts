@@ -511,6 +511,12 @@ class DHLSession {
       fetcher: this.fetcher, redirect: 'manual', allowHttpError: true,
     });
     if ([301, 302, 303, 307, 308, 401, 403, 419].includes(response.status)) throw new DHLSessionError();
+    // DHL answers a number it does not know with not-found flags in its JSON (`sendungNichtGefunden`), never with a
+    // status. A 404 or 410 is its route failing: DHL's own page met a "404 - Not Found" page on every search while its
+    // search was down, and read as not found, every parcel DHL holds would have been.
+    if (response.status === 404 || response.status === 410) {
+      throw new IndeterminateError(PROVIDER, `DHL's tracking route answered HTTP ${response.status}`, { status: response.status, reason: 'route_failed' });
+    }
     const json = response.headers.get('content-type')?.includes('application/json') === true;
     if (!response.ok) {
       let refused: InputRequiredError | null = null;

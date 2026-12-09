@@ -110,6 +110,9 @@ how a consumer learns that DHL holds one behind a postcode.
   end the lookup. A browser would only hide a provider problem.
 - DHL answers unknown numbers with explicit `sendungNichtGefunden` flags. An
   empty or unmatched `sendungen` array is a schema error, not "no data yet".
+  An HTTP 404 or 410 is the route failing, inconclusive and never not found:
+  while DHL's search was down, its own page met a "404 - Not Found" page on
+  every search.
 - A record with `shipmentSearchBackendError` and no scans is DHL's search failing behind
   the page, for parcels with scans too, so it is inconclusive whatever not-found flag it
   sets.
