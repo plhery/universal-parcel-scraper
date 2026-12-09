@@ -2397,6 +2397,28 @@ describe('declared status maps', () => {
     }
   });
 
+  it("answers customs releases, a return's awaited collection, the posting country's EDI rows and J&T Mexico's rows under YunExpress", () => {
+    expect(answer('skypostal', 'CAC', 'CLEARANCE AUTHORIZED BY CUSTOMS')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OCE', 'DETAINED BY LOCAL CUSTOMS FOR INSPECTION')).toEqual(mapped('customs'));
+    expect(answer('js-express', 'OCP', 'ITEM HAS BEEN PRESENTED TO CANADA BORDER SERVICES AGENCY FOR CUSTOMS REVIEW.')).toEqual(mapped('customs'));
+    expect(answer('js-express', 'DCF', 'POST CUSTOMS EXAMINATION - GOODS RELEASED')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', 'EXPECTED DELIVERY DATE UPDATED')).toEqual(gap);
+    expect(answer('shouwu', null, 'RELEASED FROM IMPORT CUSTOMS')).toEqual(mapped('in_transit'));
+    expect(answer('shouwu', null, 'THE SHIPMENT HAS BEEN SENT TO THE NEXT STATION')).toEqual(mapped('in_transit'));
+    expect(answer('shouwu', null, 'ARRIVED AT FACILITY')).toEqual(mapped('in_transit'));
+    expect(answer('total-express', '161', 'AGUARDANDO COLETA REVERSA')).toEqual(mapped('registered'));
+    expect(answer('correos-el-salvador', '8', 'Insertar envío en saca (salida)')).toEqual(mapped('in_transit'));
+    expect(answer('correos-el-salvador', '12', 'Enviar envío al extranjero (recibido por EDI)')).toEqual(mapped('in_transit'));
+    expect(answer('packeta', null, 'We are now preparing your parcel for the journey to Z-BOX Example Town, Example Street 1')).toEqual(mapped('in_transit'));
+    expect(answer('cn-express-za', null, 'Your parcel is currently at our sorting hub in Example Town and will depart to the delivery destination on the next available linehaul.'))
+      .toEqual(mapped('in_transit'));
+    expect(answer('cn-express-za', null, 'Your parcel is currently in transit between our Example Town and Sample Town depots.')).toEqual(mapped('in_transit'));
+    expect(answer('yunexpress', null, '【Example Town Example State】【HQ-MEX.PDV】¡Recolección exitosa!. El mensajero de J&T asignado Example Courier recolectó tu envío. Si requieres mayor información, contáctanos al: 5500000000'))
+      .toEqual(mapped('in_transit'));
+    expect(answer('yunexpress', null, '【Example Town】Tu envío ha salido de【MEXICO.SC】con destino a【EXAMPLE.SC】')).toEqual(mapped('in_transit'));
+    expect(answer('yunexpress', null, '【Example Town】Tu envío ha llegado a【MEXICO.SC】')).toEqual(mapped('in_transit'));
+  });
+
   it("answers BH Pošta's item and háček-less import rows, DHL Freight's export preparation and JRT's airline hand-over by their own maps", () => {
     expect(answer('bh-posta', null, 'Otprema pošiljke na carinu - Uvoz')).toEqual(mapped('customs'));
     expect(answer('bh-posta', null, 'Prispijeće pošiljke u izmjenicnu poštu - Uvoz')).toEqual(mapped('in_transit'));

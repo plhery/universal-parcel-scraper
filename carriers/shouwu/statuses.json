@@ -1643,6 +1643,9 @@
     {"wording": "…,Your shipment has arrived at sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The line into Mexico: the last mile's sorting center receiving the parcel, its town before the comma. Its pattern covers any town."},
     {"wording": "…,Your shipment has been processed at sorting center and ready for shipping", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The same sorting center sending the parcel on."},
     {"wording": "…,Your shipment has been accepted by delivery carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The carrier that delivers taking the parcel from that sorting center, after the line's acceptance long before: the parcel moves on."},
-    {"wording": "Enviado, Te entregaremos tu envío lo antes posible.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The Spanish last mile's first row after the flight: the parcel sent on, to be delivered as soon as possible."}
+    {"wording": "Enviado, Te entregaremos tu envío lo antes posible.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The Spanish last mile's first row after the flight: the parcel sent on, to be delivered as soon as possible."},
+    {"wording": "Released From Import Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's import customs releasing the parcel, after the clearance row: it moves on."},
+    {"wording": "The shipment has been sent to the next station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner sending the parcel on after the import release."},
+    {"wording": "Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner receiving the parcel at a facility on the way."}
   ]
 }

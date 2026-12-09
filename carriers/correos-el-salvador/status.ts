@@ -12,6 +12,9 @@ const IPS: ReadonlyMap<string, Stage> = new Map([
   ['enviar envío a ubicación nacional', 'in_transit'],
   ['recibir envío en ubicación', 'in_transit'],
   ['insertar envío en saca nacional', 'in_transit'],
+  // The posting country's own export rows, received by EDI before the item reaches El Salvador.
+  ['insertar envío en saca', 'in_transit'],
+  ['enviar envío al extranjero (recibido por edi)', 'in_transit'],
   ['recibir envío en oficina de entrega', 'in_transit'],
   // Handed to the delivery agent for the round.
   ['transferir envío al agente de entrega', 'out_for_delivery'],

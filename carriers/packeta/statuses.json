@@ -29,6 +29,7 @@
     { "wording": "The parcel is ready for pickup…", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-08-19", "note": "Event sentence; substring match." },
     { "wording": "The parcel is with you…", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-08-19", "note": "Event sentence; substring match." },
     { "wording": "…investigating the status of the parcel…", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-08-19", "note": "Event sentence; substring match." },
-    { "wording": "We have returned the parcel back to the sender.", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "Event sentence; substring match." }
+    { "wording": "We have returned the parcel back to the sender.", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "Event sentence; substring match." },
+    {"wording": "We are now preparing your parcel for the journey to …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Event sentence; substring match. After Packeta received the parcel, the depot prepares it for its trip to the pickup point or Z-BOX the sentence names."}
   ]
 }

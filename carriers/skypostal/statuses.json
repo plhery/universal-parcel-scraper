@@ -47,6 +47,7 @@
     {"code": "DTL", "wording": "DELIVERED TO LAST MILE PROVIDER", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Handed to the partner that delivers: not a delivery to the recipient."},
     {"code": "OUC", "wording": "OUT OF CONTAINER", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel taken out of its receptacle on the way."},
     {"code": "DBC", "wording": "DELAY BEYOND OUR CONTROL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A delay notice while the parcel moves on: still in transit."},
-    {"code": "OMH", "wording": "OUT OF MISC HOLD", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Released from a hold at the hub, minutes after its X-ray scan and before it is bagged for export: the parcel moves on."}
+    {"code": "OMH", "wording": "OUT OF MISC HOLD", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Released from a hold at the hub, minutes after its X-ray scan and before it is bagged for export: the parcel moves on."},
+    {"code": "CAC", "wording": "CLEARANCE AUTHORIZED BY CUSTOMS", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's customs releasing the parcel, days after CUSTOMS ENTRY: it moves on, as CUSTOMS CLEARED reads."}
   ]
 }

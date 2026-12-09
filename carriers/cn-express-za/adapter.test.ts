@@ -68,6 +68,7 @@ describe('CN Express', () => {
     ]);
     expect(result.events!.filter((event) => event.stage_source === 'carrier_map').map((event) => event.description)).toEqual([
       'Delivery Success: Your parcel has been delivered', 'Parcel under Delivery: Onboard - the parcel is onboard the Courier vehicle.',
+      'Your parcel is currently at our Sorting HUB in Johannesburg and will depart to the delivery destination on the next available linehaul.',
       'Picked up by Last Mile: Your parcel was picked up.', 'Hand Over to Last Mile: Parcel Collected',
       'Pickup from Destination Cargo Terminal: Your parcel has been received at the distribution depot.',
       'Arrive at Destination Cargo Terminal: Arrived at destination depot', 'Released', 'Order Created - We have been notified of your order',

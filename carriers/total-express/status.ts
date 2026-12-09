@@ -13,6 +13,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['99', 'registered'], // INÍCIO DE COLETA: a driver is on the way to the merchant.
   ['97', 'registered'], // INÍCIO DE COLETA C/ EDI
   ['82', 'registered'], // INÍCIO DE COLETA C/ NÃO CONFORMIDADE
+  // AGUARDANDO COLETA REVERSA: a return the customer books, under its own number, waiting for its collection.
+  ['161', 'registered'],
   ['83', 'accepted'], // COLETA REALIZADA: collected from the merchant.
   ['84', 'accepted'], // COLETA REALIZADA C/ NÃO CONFORMIDADE: collected, with a discrepancy in the merchant's data.
   ['85', 'accepted'], // Handed in at a Total Express base.

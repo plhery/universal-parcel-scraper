@@ -23,6 +23,8 @@
     {"wording": "Item entregado en destino", "stage": "delivered", "language": "es", "confirmedBy": "portal", "note": "Seen in an archived capture of the former tracker, followed by the origin or destination country tag and the office."},
     {"wording": "Item actualizado", "language": "es", "confirmedBy": "portal", "note": "Record update without a movement. Seen in an archived capture of the former tracker, followed by the origin or destination country tag and the office."},
     {"wording": "Registro de mas detalles del item", "language": "es", "confirmedBy": "portal", "note": "More item details recorded, not a movement. Seen in an archived capture of the former tracker, followed by the origin or destination country tag and the office."},
-    {"wording": "Su paquete aún no ha ingresado al país. Por favor consulte más adelante.", "language": "es", "confirmedBy": "portal", "note": "Shown by the current tracker page's script, built from two adjacent strings, when the tracking API has no record of the number."}
+    {"wording": "Su paquete aún no ha ingresado al país. Por favor consulte más adelante.", "language": "es", "confirmedBy": "portal", "note": "Shown by the current tracker page's script, built from two adjacent strings, when the tracking API has no record of the number."},
+    {"code": "8", "wording": "Insertar envío en saca (salida)", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The posting country's office bagging the item for export, relayed by EDI before Correos receives it."},
+    {"code": "12", "wording": "Enviar envío al extranjero (recibido por EDI)", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The posting country's dispatch abroad, received by EDI before the item reaches El Salvador's office of exchange."}
   ]
 }

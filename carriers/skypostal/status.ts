@@ -36,6 +36,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['CHE', 'customs'], // CUSTOMS HOLD AT CONTROL ENTITY: waiting for the airport's bonded warehouse to release it.
   ['HTI', 'exception'], // HOLD FOR PROBLEMATIC TAX ID: customs wait for the buyer to correct their tax ID.
   ['CCH', 'in_transit'], // CUSTOMS CLEARED.
+  ['CAC', 'in_transit'], // CLEARANCE AUTHORIZED BY CUSTOMS: the release after CUSTOMS ENTRY, as CUSTOMS CLEARED reads.
   ['TTC', 'in_transit'], // TENDERED TO LOCAL CARRIER: handed to the destination partner.
   ['TDP', 'in_transit'], // TRANSFERRED TO THIRD PARTY DELIVERY PARTNER: the destination partner hands it on.
   // DELIVERED TO LAST MILE PROVIDER: handed to the partner that delivers, which the wording rules would read as a delivery.

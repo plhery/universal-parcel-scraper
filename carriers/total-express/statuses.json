@@ -103,6 +103,7 @@
     {"code": "157", "wording": "ARMAZENADO NO ENDEREÇO", "language": "pt", "confirmedBy": "bundle", "unmapped": true},
     {"code": "158", "wording": "RETIRADO DO ENDEREÇO", "language": "pt", "confirmedBy": "bundle", "unmapped": true},
     {"code": "159", "wording": "EM TRANSFERÊNCIA SECUNDÁRIA", "language": "pt", "stage": "in_transit", "confirmedBy": "bundle"},
-    {"code": "160", "wording": "RECEBIDO/TRANSFERÊNCIA SECUNDÁRIA", "language": "pt", "stage": "in_transit", "confirmedBy": "bundle"}
+    {"code": "160", "wording": "RECEBIDO/TRANSFERÊNCIA SECUNDÁRIA", "language": "pt", "stage": "in_transit", "confirmedBy": "bundle"},
+    {"code": "161", "wording": "AGUARDANDO COLETA REVERSA", "language": "pt", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A return the customer books, waiting for Total Express to collect it: the first row of its own number, before any collection."}
   ]
 }

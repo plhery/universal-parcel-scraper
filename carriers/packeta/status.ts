@@ -70,6 +70,8 @@ const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
   ['arrived at the depot', 'in_transit'],
   ['arrived at the micro-depot', 'in_transit'],
   ['has been handed over to the carrier', 'in_transit'],
+  // The depot preparing the received parcel for its trip to the pickup point or Z-BOX the sentence names.
+  ['we are now preparing your parcel for the journey to', 'in_transit'],
   // The Z-BOX the parcel was going to is full, so Packeta sends it to another one it names.
   ['z-box is full. we will deliver the parcel to', 'in_transit'],
   // The recipient moved the parcel to another pickup point or Z-BOX, which the sentence names: it travels on there.

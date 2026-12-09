@@ -4,6 +4,7 @@ import { countryCode } from '../../core/time/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { chinaPostEnglish, chinaPostRelayedStage } from '../china-post/status.js';
 import { imileRelayedStage } from '../imile/status.js';
+import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const FAILED_ATTEMPT: ClassifiedStatus = { status: 'exception', stage: 'failed_attempt' };
@@ -308,6 +309,11 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // The round that could not attempt the delivery that day, after the destination post's "Due for delivery today": a
   // missed delivery, as that post's own map reads the scan.
   ['Delivery Not Attempted', FAILED_ATTEMPT],
+  // J&T Express Mexico's rows, by their key with the towns, sites and courier as ellipses (jtMexicoKey): its courier
+  // collecting the parcel from YunExpress's hand-over point after the scans that brought it there, and its sites.
+  ['【…】【…】¡Recolección exitosa!. El mensajero de J&T asignado … recolectó tu envío.', { status: 'in_transit', stage: 'in_transit' }],
+  ['【…】Tu envío ha salido de【…】con destino a【…】', { status: 'in_transit', stage: 'in_transit' }],
+  ['【…】Tu envío ha llegado a【…】', { status: 'in_transit', stage: 'in_transit' }],
 ];
 
 /**
@@ -450,7 +456,7 @@ const WORDING = new Map(ENTRIES.map(([text, status]) => [normalizeStatusWording(
 const worded = (wording: string): ClassifiedStatus | undefined => {
   const relayed = chinaPostRelayedStage(wording);
   const imile = relayed ? undefined : imileRelayedStage(wording);
-  return WORDING.get(wording) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1]
+  return WORDING.get(wording) ?? WORDING.get(jtMexicoKey(wording)) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1]
     ?? (relayed ? { status: 'in_transit', stage: relayed } : undefined)
     ?? (imile ? { status: languageStageStatus(imile), stage: imile } : undefined);
 };

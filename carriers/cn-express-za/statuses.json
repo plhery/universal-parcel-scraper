@@ -14,6 +14,8 @@
       "note": "The delivering courier collects the parcel from CN Express, days after the shop sent it: not its acceptance." },
     { "code": null, "wording": "Parcel under Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live",
       "note": "Its detail says the parcel is on the courier's vehicle." },
-    { "code": null, "wording": "Delivery Success", "stage": "delivered", "language": "en", "confirmedBy": "live" }
+    { "code": null, "wording": "Delivery Success", "stage": "delivered", "language": "en", "confirmedBy": "live" },
+    {"code": null, "wording": "Your parcel is currently at our sorting hub in … and will depart to the delivery destination on the next available linehaul.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A detail-only row naming the hub: the parcel waits there for its linehaul to the delivery depot."},
+    {"code": null, "wording": "Your parcel is currently in transit between our … and … depots.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A detail-only row naming the two depots of the linehaul."}
   ]
 }
