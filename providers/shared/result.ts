@@ -424,6 +424,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // duties confirmed come with its clearance.
   if (/^pre-declaration of the item has been received by customs[.!]?$/i.test(description)) return 'registered';
   if (/^duties and taxes confirmed by customs[.!]?$/i.test(description)) return 'in_transit';
+  // ParcelsApp's "Custom Receive" on a China Post parcel, minutes after its "presented to import customs": the
+  // destination's customs taking the item in.
+  if (/^custom receive[.!]?$/i.test(description)) return 'customs';
   // Customs wording outranks a provider's own stage. The shared rules tell a
   // release or a completed clearance, and a refusal, from customs still at work.
   if (/customs|clearance/i.test(description)) {

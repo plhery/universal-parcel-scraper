@@ -113,7 +113,7 @@ describe('Next Smart Ship replies', () => {
     });
     expect(result.events).toHaveLength(27);
     expect(result.events![0]).toEqual({ time: '2026-11-13T00:31:21Z', description: 'Delivered, Parcel Locker', location: 'CHARLOTTE, NC 28202',
-      stage: 'delivered', stage_source: expect.stringMatching(/^wording:/) });
+      stage: 'delivered', stage_source: 'carrier_map' });
     // A bracket naming an agent is no place.
     expect(result.events!.find((event) => event.description!.startsWith('Parcel departure in Transit Facility'))).not.toHaveProperty('location');
     expect(result.events!.find((event) => event.description === 'Parcel departure in Shenzhen Sorting Centre.')).toMatchObject({ location: 'Shenzhen' });

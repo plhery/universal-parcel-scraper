@@ -1927,6 +1927,21 @@ describe("universal providers' answers", () => {
     expect(answer('russian-post', '2.1', 'Delivered to the addressee').kind).toBe('intentional_gap');
   });
 
+  it("map HuaHan's USPS office steps with the office after them, Next Smart Ship's recorded scans, JS Express's next-round day, Shouwu's French parcel wordings and ParcelsApp's Custom Receive", () => {
+    expect(answer('huahan', 'ND', 'Arrived at Post Office, EXAMPLE,TX,00000')).toEqual(mapped('in_transit'));
+    expect(answer('huahan', null, 'Insufficient Address, EXAMPLE,TX,00000')).toEqual(mapped('failed_attempt'));
+    expect(answer('huahan', 'UH', 'Return to Sender Processed, EXAMPLE,TX,00000')).toEqual(mapped('returned'));
+    expect(answer('huahan', 'UH', 'A wording no rule reads')).toEqual({ kind: 'unknown' });
+    expect(answer('next-smart-ship', null, 'Parcel received at Shenzhen Sorting Centre.')).toEqual(mapped('in_transit'));
+    expect(answer('next-smart-ship', null, 'Order is shipped out.')).toEqual(mapped('accepted'));
+    expect(answer('js-express', 'OIT', 'Scheduled to 2026-12-09 .').kind).toBe('intentional_gap');
+    expect(answer('js-express', 'OIT', 'Scheduled to 2027-01-04').kind).toBe('intentional_gap');
+    expect(answer('shouwu', null, '签收,FR, Votre colis est livré dans votre boite aux lettres.')).toEqual(mapped('delivered'));
+    expect(answer('shouwu', null, 'FR, Votre Colissimo est en cours de traitement sur le site de tri local.')).toEqual(mapped('in_transit'));
+    expect(answer('shouwu', null, 'FR, Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.')).toEqual(mapped('out_for_delivery'));
+    expect(answer('unknown', null, 'Custom Receive')).toEqual(mapped('customs'));
+  });
+
   it("read Hongkong Post's electronic export clearance and processing for departure as its map does, not as customs", () => {
     expect(answer('unknown', null, 'Electronic customs cleared')).toEqual(mapped('in_transit'));
     expect(answer('unknown', null, 'Process completed for departure (Electronic customs information submitted)')).toEqual(mapped('in_transit'));

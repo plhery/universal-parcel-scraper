@@ -110,8 +110,9 @@ function withoutCarrierNote(wording: string): Stage | undefined {
 const CARRIER_NOTE = /, carrier note: .*$/;
 
 // The French last mile's sentence, which Shouwu gives after the country's code and before its own Chinese
-// label: "FR, Votre envoi a été distribué dans la boîte à lettres.,签收…". The sentence alone is in the map.
-const RELAYED_SENTENCE = /^[a-z]{2}, (.+?)(?:,[^,]*)?$/;
+// label: "FR, Votre envoi a été distribué dans la boîte à lettres.,签收…", or with its delivery label 签收 before
+// the code: "签收,FR, Votre colis est livré dans votre boite aux lettres.". The sentence alone is in the map.
+const RELAYED_SENTENCE = /^(?:签收,)?[a-z]{2}, (.+?)(?:,[^,]*)?$/;
 
 // Another line writes its place before the map's wording: the airport's code ("HKG, Flight departure"), the town and
 // country either way round ("China-Shenzhen, …", "Shenzhen, China, …"), or the country and its code, with commas or

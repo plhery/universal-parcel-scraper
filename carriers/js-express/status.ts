@@ -30,8 +30,12 @@ const GAPS = ENTRIES.filter((entry) => entry.unmapped)
 // moves nothing.
 const REDELIVERY_BOOKED = /^ndr re-delivery audit confirmed\s*,\s*appointment date \[\d{4}-\d{2}-\d{2}\]$/;
 const REDELIVERY_NOTE = "iMile's booking of a new delivery day after a missed delivery: it moves nothing, so the parcel keeps the stage of the scan before it.";
+// The day of the next round after a missed delivery, under OIT: "Scheduled to 2026-12-09 .", iMile's "Shipment is
+// scheduled to" line without its opening. A forecast, not a movement.
+const DAY_SCHEDULED = /^scheduled to \d{4}-\d{2}-\d{2}\s*\.?$/;
+const DAY_SCHEDULED_NOTE = 'The day booked for the next round after a missed delivery: it moves nothing, so the parcel keeps the stage of the scan before it.';
 const GAP_NOTES: ReadonlyMap<string, string> = new Map(GAPS.map((gap) => [gap.wording, gap.note]));
-const isGap = (normalized: string): boolean => GAP_NOTES.has(normalized) || REDELIVERY_BOOKED.test(normalized);
+const isGap = (normalized: string): boolean => GAP_NOTES.has(normalized) || REDELIVERY_BOOKED.test(normalized) || DAY_SCHEDULED.test(normalized);
 
 // A row worded with a bare number, a partner's code relayed without its words. A code that settles the stage alone
 // still reads it; under `OIT` it names no step.
@@ -165,5 +169,6 @@ export const statusMap: CarrierStatusMap = {
   gaps: GAPS,
   // A gap is one by its wording, whatever code the row carries.
   gapNote: (_code, wording) => GAP_NOTES.get(wording) ?? (REDELIVERY_BOOKED.test(wording) ? REDELIVERY_NOTE : undefined)
+    ?? (DAY_SCHEDULED.test(wording) ? DAY_SCHEDULED_NOTE : undefined)
     ?? (BARE_NUMBER.test(wording) ? BARE_NUMBER_NOTE : undefined),
 };
