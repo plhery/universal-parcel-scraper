@@ -127394,7 +127394,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "yusuda"
+      "adapter": "yusuda",
+      "recognitionRank": 664
     },
     "trackingUrlTemplate": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://134.175.243.207:8082/trackIndex.htm",
@@ -127404,6 +127405,10 @@
       {
         "pattern": "^SYD\\d{10}YQ$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^XM\\d[A-Z]{4}\\d{6}$",
+        "confidence": "low"
       }
     ]
   },

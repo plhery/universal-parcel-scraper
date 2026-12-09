@@ -23,7 +23,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 664
+    }
   },
   "capabilities": [
     "history",
@@ -97,6 +100,11 @@
       "id": "yusuda-1",
       "pattern": "^SYD\\d{10}YQ$",
       "confidence": "high"
+    },
+    {
+      "id": "yusuda-reference",
+      "pattern": "^XM\\d[A-Z]{4}\\d{6}$",
+      "confidence": "low"
     }
   ]
 }

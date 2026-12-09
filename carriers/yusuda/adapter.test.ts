@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { withoutScriptCopies } from '../../providers/shared/scripts.js';
@@ -74,5 +75,22 @@ describe('Yusuda tracking adapter', () => {
     expect(carrier.links).toEqual([]);
     expect(detectCarrierMatch('SYD9900000017YQ')).toMatchObject({ carrier: 'yusuda', confidence: 'high' });
     for (const near of ['SYD990000001YQ', 'SYD99000000170YQ', 'SYD9900000017Y']) expect(detectCarrierMatch(near).carrier, near).not.toBe('yusuda');
+  });
+
+  it('suggests Yusuda for the references its tracker holds and asks it in recognition', () => {
+    expect(detectCarrierMatch('XM9AAAA999999')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['fermopoint', 'yusuda'] });
+    expect(recognitionAskedCarriers('XM9AAAA999999')).toContain('yusuda');
+    for (const near of ['XM9AAA999999', 'XM99AAA999999', 'XA9AAAA999999', 'XM9AAAA9999999', 'XM9AAAA99999', 'XMA9AAA999999']) {
+      expect(detectCarrierMatch(near).candidates, near).not.toContain('yusuda');
+    }
+  });
+
+  it('recognizes a number the tracker holds and the page’s unknown answer', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('track.json')))
+      .mockResolvedValueOnce(json(fixture('no-track.json')))
+      .mockResolvedValueOnce(json(fixture('page-unknown.html').replaceAll('NOTFOUND000001', UNKNOWN)));
+    await expect(adapter(environment(fetcher)).recognize!(NUMBER)).resolves.toMatchObject({ known: true });
+    await expect(adapter(environment(fetcher)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 });

@@ -131566,6 +131566,19 @@
     ]
   },
   {
+    "input": "XM9AAAA999999",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "fermopoint",
+      "yusuda"
+    ],
+    "asked": [
+      "fermopoint",
+      "yusuda"
+    ]
+  },
+  {
     "input": "XN136114912JB",
     "carrier": "chronopost",
     "confidence": "high",

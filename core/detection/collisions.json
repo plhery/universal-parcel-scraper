@@ -10081,5 +10081,13 @@
       "la-poste"
     ],
     "reason": "La Poste accepts any two characters followed by 11 digits, which also covers AuExpress's ZZ waybills; both stay low-confidence suggestions."
+  },
+  {
+    "shape": "XM, a digit, four letters and six digits",
+    "carriers": [
+      "fermopoint",
+      "yusuda"
+    ],
+    "reason": "Fermopoint's Fermoticket layout (a letter, four letters or digits, two letters and six digits) takes the references Yusuda's tracker holds, XM, a digit, four letters and six digits; both rules name them with low confidence and recognition asks both."
   }
 ]

@@ -27,7 +27,8 @@ adapter is GZYL's with this carrier's id: the same requests, steps and not-found
 
 ## Limitations
 
-HTTP recognition does not ask it.
+The tracker is GZYL's tenant, so recognition knows any order it holds under a reference, GZYL's
+too; the SYD waybill the order names is what shows it is Yusuda's.
 
 ## Numbers
 
@@ -36,6 +37,12 @@ has `SYD`, ten digits and `YQ`, the layout of forwarders on the Hualei platform,
 waybills with their own code. Yusuda's tracker holds such parcels under the whole number and names
 their service "SYD全球通" (SYD Global). The rule names Yusuda with high confidence; the corpus holds
 a made-up number in that shape.
+
+Readers also add a reference of XM, a digit, four letters and six digits. Yusuda's tracker holds
+every one of them the app has seen, with the order's registration and its SYD waybill, or as an
+order without scans yet, and a universal provider files them under YUSUDA. A reference is the
+shipper's, so the rule suggests Yusuda with low confidence and recognition asks the tracker, which
+knows an order before any of its scans is due.
 
 ## Links
 
