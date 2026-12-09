@@ -74,6 +74,11 @@ Tracked through the lookup its tracking page makes.
   reply's US places keep when they all keep one: an import clearance after a landing in
   California comes after the landing, not before it on China's clock. Full-width commas in a
   place ("TOWN，ST，POSTCODE") read as commas.
+- A US delivering partner can write all its rows on one clock, which JCEX gives every one of
+  them, from Nevada to New Jersey. When some of those places keep that offset, the reply lists
+  the rows newest first on it, and their places' own clocks would put a row after one listed
+  above it (a departure from Nevada after the arrival in New Jersey), every row of the partner's
+  under that offset is read on it, a town without its state too.
 - On a parcel to the United States, JCEX can file a US partner's scan under its state's code
   read as a country ("TOWN,IN", Indiana, under India with India's offset), or under China at a
   place its other rows file under the US. Such a row is read in the US, on its state's clock.

@@ -256,14 +256,46 @@ function placedClocks(rows: readonly Row[]): Map<string, string> {
 }
 
 /**
+ * The rows a US delivering partner writes on one clock, which JCEX lists under
+ * its offset: rows at a place of their own in the US, under one offset that
+ * some of their places keep and others do not. When the reply lists them
+ * newest first on that offset, and their places' own clocks would put a row
+ * after one listed above it, as a departure from Nevada after the arrival in
+ * New Jersey listed above it, the offset is the partner's clock for all of
+ * them, a town without its state too.
+ */
+function partnerClockRows(rows: readonly Row[]): Set<Row> {
+  const byLabel = new Map<string, Row[]>();
+  for (const row of rows) {
+    const foreign = /^[A-Z]{2}$/.test(row.location) && !usStateTimeZone(row.location);
+    if (row.country !== 'US' || row.written || !row.location || foreign || !OFFSET.test(row.label)) continue;
+    byLabel.set(row.label, [...(byLabel.get(row.label) ?? []), row]);
+  }
+  const partner = new Set<Row>();
+  for (const [label, listed] of byLabel) {
+    const labelled = listed.map((row) => labelledTime(row.local, label)?.timestamp ?? NaN);
+    const zoned = listed.flatMap((row) => {
+      const zone = placeZone(row.location, row.country, row.written);
+      return zone ? [{ row, zone }] : [];
+    });
+    if (!zoned.some(({ row, zone }) => keptTime(row.local, label, zone))) continue;
+    const own = zoned.map(({ row, zone }) => firstOccurrence(DateTime.fromISO(row.local, { zone })).toMillis());
+    const newestFirst = labelled.every((at, index) => index === 0 || at <= labelled[index - 1]!);
+    if (newestFirst && own.some((at, index) => index > 0 && at > own[index - 1]!)) listed.forEach((row) => partner.add(row));
+  }
+  return partner;
+}
+
+/**
  * A row's clock. A row filed under neither a country nor a place is JCEX's
  * own order data, on Beijing's clock whatever offset it carries. A row under
- * a relaying source's offset keeps it. Others take their instant where their
- * place settles it, else keep their wall clock.
+ * a relaying source's offset keeps it, and so does a row of a partner's one
+ * clock. Others take their instant where their place settles it, else keep
+ * their wall clock.
  */
-function clockOf(row: Row, offsets: ReadonlySet<string>, clocks: ReadonlyMap<string, string>): { clock: { time: string } | { local_time: string }; at: number; order: number } {
+function clockOf(row: Row, offsets: ReadonlySet<string>, clocks: ReadonlyMap<string, string>, partner: ReadonlySet<Row>): { clock: { time: string } | { local_time: string }; at: number; order: number } {
   const time = !row.country && !row.location ? labelledTime(row.local, HOME_OFFSET)
-    : offsets.has(row.label) ? labelledTime(row.local, row.label) : placedTime(row.local, row.label, row.location, row.country, row.written);
+    : offsets.has(row.label) || partner.has(row) ? labelledTime(row.local, row.label) : placedTime(row.local, row.label, row.location, row.country, row.written);
   if (time) return { clock: { time: time.iso }, at: time.timestamp, order: time.timestamp };
   // A wall clock is ordered on its place's clock where the place keeps one, and a row filed under its
   // country alone on the clock the reply's places there keep: an import clearance after a landing
@@ -281,8 +313,8 @@ function stageOf(code: string, description: string): { stage: Stage; source: str
   return worded.source === 'none' ? undefined : { stage: worded.stage, source: worded.source };
 }
 
-function projectRow(row: Row, offsets: ReadonlySet<string>, clocks: ReadonlyMap<string, string>): { at: number; order: number; index: number; event: CarrierEvent } {
-  const { clock, at, order } = clockOf(row, offsets, clocks);
+function projectRow(row: Row, offsets: ReadonlySet<string>, clocks: ReadonlyMap<string, string>, partner: ReadonlySet<Row>): { at: number; order: number; index: number; event: CarrierEvent } {
+  const { clock, at, order } = clockOf(row, offsets, clocks, partner);
   const staged = stageOf(row.code, row.description);
   const event: CarrierEvent = {
     ...clock,
@@ -377,7 +409,9 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   const { copies, offsets } = relayedCopies(listed);
   const reworded = rewordedCopies(listed);
   const clocks = placedClocks(listed);
-  const projected = listed.filter((row) => !copies.has(row) && !reworded.has(row)).map((row) => projectRow(row, offsets, clocks));
+  const scans = listed.filter((row) => !copies.has(row) && !reworded.has(row));
+  const partner = partnerClockRows(scans);
+  const projected = scans.map((row) => projectRow(row, offsets, clocks, partner));
   // Neither a row dated after the read nor a row of the timeline JCEX writes is a scan.
   const written = timeline(projected.map(({ at }) => at));
   const ahead = projected.filter(({ at }) => at > readAt || written.has(at));

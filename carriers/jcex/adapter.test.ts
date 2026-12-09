@@ -416,6 +416,42 @@ describe('JCEX HTTP adapter', () => {
     ]);
   });
 
+  it("reads a US partner's rows on the one offset JCEX lists them under when their places' clocks would run them backwards", () => {
+    const parsed = (originTransit: string) => parseJcex(changed('delivered', (content) => {
+      const template = content.trackDetails[0]!;
+      const row = (eventTime: string, platformEventCode: string, eventDetailEn: string, location: string) => ({
+        ...template, eventTime, timeZone: '-05:00', platformEventCode, eventDetailEn, eventDetailCn: eventDetailEn, countryCode: 'US', location });
+      content.recipientCountryCode = 'US';
+      content.trackDetails = [
+        row('2026-12-15 10:40:12', 'InTransit_Other', 'The courier has received this parcel', 'NJ,EXAMPLE TOWN,00000-0000'),
+        row('2026-12-15 08:12:30', 'InTransit_Arrival', 'Arriving at the destination city, about to deliver', 'EXAMPLE TOWN'),
+        row('2026-12-15 06:20:05', 'InTransit_Other', 'Leaving transportation partner department', 'NJ'),
+        row('2026-12-15 04:45:50', 'InTransit_Other', 'Arrived Regional Destination Facility', 'NJ'),
+        row(originTransit, 'InTransit_Other', 'In Transit to Next Facility', 'NV'),
+        row('2026-12-14 23:10:40', 'InTransit_Other', 'Arrived Regional Origin Facility', 'NV'),
+        row('2026-12-14 21:05:33', 'InTransit_Other', 'Departed from Facility', 'NV,OTHER TOWN,00000'),
+        row('2026-12-14 18:15:02', 'InTransit_Other', 'Processing at Facility', 'NV,OTHER TOWN,00000'),
+      ];
+    }), NUMBER, Date.parse('2026-12-20T00:00:00Z'));
+    // At 02:30 on Nevada's clock the origin's transit would follow the arrival in New Jersey listed above it: every row is on -05:00.
+    const one = parsed('2026-12-15 02:30:15');
+    expect(one.events!.map((event) => [event.description!.slice(0, 24), event.time ?? event.local_time])).toEqual([
+      ['The courier has received', '2026-12-15T10:40:12-05:00'],
+      ['Arriving at the destinat', '2026-12-15T08:12:30-05:00'],
+      ['Leaving transportation p', '2026-12-15T06:20:05-05:00'],
+      ['Arrived Regional Destina', '2026-12-15T04:45:50-05:00'],
+      ['In Transit to Next Facil', '2026-12-15T02:30:15-05:00'],
+      ['Arrived Regional Origin ', '2026-12-14T23:10:40-05:00'],
+      ['Departed from Facility', '2026-12-14T21:05:33-05:00'],
+      ['Processing at Facility', '2026-12-14T18:15:02-05:00'],
+    ]);
+    // When Nevada's clock keeps the order the reply lists, its rows keep their wall clocks.
+    const own = parsed('2026-12-15 00:30:15');
+    expect(own.events!.filter((event) => event.location === 'NV').map((event) => [event.time, event.local_time]))
+      .toEqual([[undefined, '2026-12-15T00:30:15'], [undefined, '2026-12-14T23:10:40']]);
+    expect(own.events!.find((event) => event.location === 'NJ')).toMatchObject({ time: '2026-12-15T06:20:05-05:00' });
+  });
+
   it('keeps one order notice JCEX lists twice at one second in two wordings', () => {
     const parsed = parseJcex(changed('delivered', (content) => {
       const notice = content.trackDetails.at(-1)!;
