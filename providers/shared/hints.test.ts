@@ -246,6 +246,9 @@ describe('carrier names reported by universal providers', () => {
     // its own numbers for Malta keep its name.
     expect(universalCarrierHints(['SENGI Express'], '5P00D00000000')).toEqual({ reported_carriers: ['SENGI Express'], discovered_carrier: 'poste-italiane' });
     expect(universalCarrierHints(['SENGI Express'], 'ABCDE000000000MT').discovered_carrier).toBe('sengi-express');
+    // 4PX's feed answers DHL's number for a parcel its German warehouse packs; its own numbers keep its name.
+    expect(universalCarrierHints(['4PX'], 'CJ999999987DE')).toEqual({ reported_carriers: ['4PX'], discovered_carrier: 'dhl' });
+    expect(universalCarrierHints(['4PX'], '4PX0000000000001CN').discovered_carrier).toBe('four-px');
   });
 
   it('proposes no carrier whose adapter would refuse the number for its check digit', () => {

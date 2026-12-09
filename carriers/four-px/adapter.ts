@@ -3,6 +3,8 @@ import { DateTime, IANAZone } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { accepted, recognizeFromLookup } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { partnerNumberOwner } from '../../core/catalog/partners.js';
+import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -48,6 +50,16 @@ function partnerOf(card: unknown): string | undefined {
   if (!isRecord(card) || typeof card.contact !== 'string') return undefined;
   const name = clean(/^\s*【服务商】([^\n【]+)/.exec(card.contact.slice(0, 1000))?.[1], 80);
   return name ? carrierIdFromPartner(name, clean(card.website, 200)) : undefined;
+}
+
+// 4PX's feed also answers its delivery partner's number and then gives it as the server's code.
+// Without a contact card the number's owner is the partner: the one carrier detection claims it
+// for, and for a postal item only while the parcel leaves from the issuing post's country, as
+// DHL's number for a parcel 4PX's German warehouse packs.
+function numberOwner(number: string, serverCode: string, origin: string): string | undefined {
+  if (serverCode !== number) return undefined;
+  const owner = partnerNumberOwner('four-px', number);
+  return owner && (!isValidS10TrackingNumber(number) || number.endsWith(origin)) ? owner : undefined;
 }
 
 // 4PX sends a partner the order data when its facility measures the parcel and
@@ -225,7 +237,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     : fourPxStatus(latest.provider_code ?? '', latest.description);
   // Result normalization keeps only the package number of a USPS routing barcode.
   const deliveryNumber = clean(item.serverCode, 64).toUpperCase();
-  const partner = partnerOf(item.channelContact);
+  const partner = partnerOf(item.channelContact) ?? numberOwner(number, deliveryNumber, clean(item.ctStartCode, 8).toUpperCase());
   return {
     status: classified?.status ?? 'unknown',
     ...(classified ? { current_stage: classified.stage, current_stage_source: classified.source } : {}),

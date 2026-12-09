@@ -88,7 +88,11 @@ the ZIP code before it.
 The contact card names the last-mile provider and its website; the adapter
 reports the catalog carrier both agree on, never the card's phone numbers, and
 provider discovery confirms the operator separately. The feed also answers
-partners' numbers, 4PX's `OLS` references and its twelve-digit waybills. Detection
+partners' numbers, giving the asked number as the server reference. Without a
+card the adapter then names the number's owner, the one carrier detection
+claims it for, and for a postal item only while the parcel leaves from the
+issuing post's country: DHL for a `C…DE` number 4PX's German warehouse packs. A
+provider naming 4PX for such a number names that owner too. The feed also answers 4PX's `OLS` references and its twelve-digit waybills. Detection
 suggests 4PX for `OLS` and thirteen digits, a prefix no other carrier uses, which an
 archived lookup and parcels in the app showed 4PX's tracker answering. It suggests 4PX for `FPX`, two
 letters and ten digits too, 4PX's own code, which a parcel in the app showed its tracker

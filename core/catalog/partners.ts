@@ -5,12 +5,13 @@ export { followsPartnerNumbers } from './origins.js';
 /**
  * Carriers whose tracker also finds a parcel by the number its delivery
  * partner gave it. Evri International answers Paack's, Hermes Germany's or
- * DHL's number with its own history of the parcel, and Sengi Express Poste
- * Italiane's code for a parcel it carries to Italy. That number is still the
- * partner's, unlike a number an origin follows the parcel under, such as the
- * SDA waybill Sengi Express also answers.
+ * DHL's number with its own history of the parcel, Sengi Express Poste
+ * Italiane's code for a parcel it carries to Italy, and 4PX DHL's number for a
+ * parcel its German warehouse packs. That number is still the partner's, unlike
+ * a number an origin follows the parcel under, such as the SDA waybill Sengi
+ * Express also answers.
  */
-const PARTNER_NUMBER_TRACKERS: ReadonlySet<string> = new Set(['evri', 'sengi-express']);
+const PARTNER_NUMBER_TRACKERS: ReadonlySet<string> = new Set(['evri', 'four-px', 'sengi-express']);
 
 /** Whether the carrier's tracker also finds parcels by their delivery partner's number. */
 export function tracksPartnerNumbers(carrier: string): boolean {

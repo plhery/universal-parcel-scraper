@@ -8,6 +8,7 @@ import { adapter, FourPxTracker, parse } from './adapter.js';
 import { statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 
 const NUMBER = '4PX0000000000001CN';
 const fixture = (name = 'delivered') => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
@@ -298,6 +299,20 @@ describe('4PX result projection', () => {
       expect(parse(payload, NUMBER).delivery_carrier).toBeUndefined();
     }
     payload.data[0].channelContact = null;
+    expect(parse(payload, NUMBER).delivery_carrier).toBeUndefined();
+  });
+
+  it('names the owner of a partner number it answers without a contact card', () => {
+    const payload = fixture(); const item = payload.data[0];
+    const dhl = 'CJ999999987DE';
+    Object.assign(item, { queryCode: dhl, serverCode: dhl, channelContact: null, ctStartCode: 'DE', ctEndCode: 'FR' });
+    expect(parse(payload, dhl)).toMatchObject({ delivery_carrier: 'dhl', destination_country: 'FR' });
+    expect(parse(payload, dhl).delivery_tracking_number).toBeUndefined();
+    expect(deliveryHandoff('four-px', dhl, parse(payload, dhl))).toMatchObject({ carrier: 'dhl', number: dhl });
+    // A postal item leaving from another country, and 4PX's own number, name no owner.
+    item.ctStartCode = 'CN';
+    expect(parse(payload, dhl).delivery_carrier).toBeUndefined();
+    Object.assign(item, { queryCode: NUMBER, serverCode: NUMBER, ctStartCode: 'DE' });
     expect(parse(payload, NUMBER).delivery_carrier).toBeUndefined();
   });
 
