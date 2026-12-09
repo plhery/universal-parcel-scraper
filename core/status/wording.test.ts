@@ -126,6 +126,19 @@ describe('classifyWording', () => {
     }
   });
 
+  it("reads ParcelsApp's German air and sea legs and its round", () => {
+    for (const wording of ['An die Fluggesellschaft übergeben', 'Abgefahren vom Ursprungsport', 'Am Zielhafen angekommen',
+      'Ankunft in der Zielstadt, bereit zur Verteilung an die Poststelle']) {
+      expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'in_transit', source: 'wording:language' });
+    }
+    for (const wording of ['Paket wird gerade zugestellt', 'Wird zugestellt']) {
+      expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
+    }
+    for (const wording of ['Paket wird gerade nicht zugestellt', 'Die Sendung wird morgen zugestellt']) {
+      expect(classifyWording(wording, 'pending').stage, wording).not.toBe('out_for_delivery');
+    }
+  });
+
   it("reads DHL's simplified delivery to a business customer, booked at the parcel center, as delivered", () => {
     for (const wording of ['Vereinfachte Zustellung', 'Vereinfachte Firmenzustellung']) {
       expect(classifyWording(wording), wording).toEqual({ stage: 'delivered', source: 'wording:language' });
