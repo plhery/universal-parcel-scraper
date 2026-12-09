@@ -27,6 +27,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   // Canada's clearance and line haul, then FleetOptics' terminal scan, its driver's round and the delivery.
   ['customs cleared', 'in_transit'],
   ['in transit in destination country', 'in_transit'],
+  // The parcel with the carrier of the last mile, which Passport does not name.
+  ['in transit with last mile carrier', 'in_transit'],
   ['parcel scanned at fleetoptics terminal', 'in_transit'],
   ['driver started route', 'out_for_delivery'],
   // The round ended without the delivery: the parcel waits for a later one.

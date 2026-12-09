@@ -1902,6 +1902,18 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Handed over to airline')).not.toEqual(mapped('out_for_delivery'));
   });
 
+  it("read iMile's scans relayed after its step label as iMile's map does, and a lone clearance as the release", () => {
+    for (const [wording, stage] of [
+      ['Delivery, Your order has been shipped from iMile Example DC Center.', 'in_transit'],
+      ['Delivery, Your order has assigned delivery driver.', 'in_transit'],
+      ['Delivery, Route not completed', 'failed_attempt'],
+      ['Delivery, Traffic, strike, bad weather', 'failed_attempt'],
+      ['Return Handling Process, Shipment received.', 'exception'],
+      ['Return Handling Process, Example01 shipment return to Example RC', 'exception'],
+      ['Cleared', 'in_transit'],
+    ] as const) expect(answer('unknown', null, wording), wording).toEqual(mapped(stage));
+  });
+
   it("read Bring's pre-advice and terminal registration and a cross-border line's receipt and data as their carriers do, and USPS's redelivery reminder as a notice", () => {
     expect(answer('unknown', null, 'The sender has let us know that a parcel is on its way.')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'The parcel has been registered with us.')).toEqual(mapped('in_transit'));

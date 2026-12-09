@@ -29,7 +29,7 @@ import { phlpostRelayedStage } from '../../carriers/phlpost/status.js';
 import { depponRelayedStage } from '../../carriers/deppon/status.js';
 import { postaShqiptareScanStage } from '../../carriers/posta-shqiptare/status.js';
 import { ukrposhtaWordingStage } from '../../carriers/ukrposhta/status.js';
-import { imileSentenceStage } from '../../carriers/imile/status.js';
+import { imileLabelledStage, imileSentenceStage } from '../../carriers/imile/status.js';
 import { jetspeedStage } from '../../carriers/jetspeed/status.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { sunYouWording } from '../../carriers/sunyou/identity.js';
@@ -1002,6 +1002,10 @@ function providerWordingStage(description: string): Stage | undefined {
  * own phrasing of the collection's driver ("Your order has assigned pickup driver.").
  */
 function imileRelayed(value: string): Stage | undefined {
+  // Or after iMile's step label, as a line relays its German centres: "Delivery, Route not completed.", "Return Handling
+  // Process, Shipment received.".
+  const labelled = imileLabelledStage(value);
+  if (labelled !== undefined) return labelled ?? undefined;
   return /【[^】]+】|\bdrvier\b|^your order has assigned pickup driver[.!]?$/iu.test(value) ? imileSentenceStage('', value) ?? undefined : undefined;
 }
 

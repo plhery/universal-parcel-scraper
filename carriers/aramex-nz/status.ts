@@ -12,6 +12,8 @@ const HEADINGS: Readonly<Record<string, Stage>> = {
   'attempted collection': 'registered',
   'picked up from sender': 'accepted',
   'in transit': 'in_transit',
+  // Aramex has the parcel, between the arrival in New Zealand and the round.
+  'your parcel is in our care': 'in_transit',
   'awaiting customs clearance': 'customs',
   // Customs cleared the parcel, which carries on.
   'cleared by customs': 'in_transit',

@@ -34,6 +34,7 @@
     {"wording": "Received in destination office. transit to the destination office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel on its way to the destination office."},
     {"wording": "Received in destination office. sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The destination office's sorting centre handling the parcel: on the way."},
     {"wording": "Received in destination office. received by last mile provider", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last mile taking the parcel in at the destination office: on the way."},
-    {"wording": "Delivery office. received at branch", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The delivering branch taking the parcel in before its round: on the way."}
+    {"wording": "Delivery office. received at branch", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The delivering branch taking the parcel in before its round: on the way."},
+    {"wording": "In transit with last mile carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel with the carrier of the last mile, which Passport does not name."}
   ]
 }

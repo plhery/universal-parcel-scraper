@@ -26,6 +26,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // Import customs inspecting the parcel after the local carrier's pickup at the destination port, before its release.
   ['Import customs inspection', { status: 'in_transit', stage: 'customs' }],
   ['International shipment release - Import', { status: 'in_transit', stage: 'in_transit' }],
+  // Canada's customs releasing the item to Canada Post, which carries it on.
+  ['Item was released by Customs and is now with Canada Post for processing', { status: 'in_transit', stage: 'in_transit' }],
+  // A partner's hub on the way, named without its place.
+  ['Arrived at hub', { status: 'in_transit', stage: 'in_transit' }],
   // DHL eCommerce's hand-over to the US last mile, relayed in its own capitals; DHL eCommerce's map reads it the same.
   ['TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US', { status: 'in_transit', stage: 'in_transit' }],
   // A South African courier's scan, which ends with the site that wrote it ("Site: … JHB"), read without it.
@@ -72,6 +76,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at USPS Regional Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Processed Through USPS Regional Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Processed Through USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Processing at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's international leg to an overseas military post office, relayed without its subject.
   ['Arrived', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed', { status: 'in_transit', stage: 'in_transit' }],

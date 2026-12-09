@@ -50,6 +50,7 @@
     {"code": "RUD", "stage": "delivered", "confirmedBy": "bundle", "note": "In the page script's delivered group."},
     {"code": "YES", "stage": "delivered", "confirmedBy": "bundle", "note": "In the page script's delivered group."},
     {"code": "X03", "stage": "delivered", "confirmedBy": "bundle", "note": "In the page script's delivered group."},
-    {"code": "SPD", "stage": "delivered", "confirmedBy": "bundle", "note": "In the page script's delivered group."}
+    {"code": "SPD", "stage": "delivered", "confirmedBy": "bundle", "note": "In the page script's delivered group."},
+    {"code": "A19", "wording": "Your parcel is in our care", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Aramex New Zealand has the parcel, days after its arrival in the country and before the round."}
   ]
 }

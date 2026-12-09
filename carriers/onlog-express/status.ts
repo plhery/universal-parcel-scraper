@@ -4,6 +4,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['OBJETO CRIADO', 'registered'],
   ['ETIQUETA EMITIDA', 'registered'],
+  // Released for the collection, which comes days later: the sender still has the parcel.
+  ['LIBERADO PARA COLETA', 'registered'],
   ['OBJETO POSTADO', 'accepted'],
   ['OBJETO EM TRANSFERÊNCIA', 'in_transit'],
   ['OBJETO SAIU PARA ENTREGA AO DESTINATÁRIO', 'out_for_delivery'],

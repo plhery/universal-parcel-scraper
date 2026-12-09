@@ -427,6 +427,30 @@
       "note": "USPS's sorting at one of its facilities, here beside its arrival there on the way to an overseas military post office."
     },
     {
+      "wording": "Processing at USPS Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "USPS's processing at one of its facilities on the way to the delivering office."
+    },
+    {
+      "wording": "Item was released by Customs and is now with Canada Post for processing",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Canada's customs releasing the item to Canada Post, which carries it on."
+    },
+    {
+      "wording": "Arrived at hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A partner's hub on the way, named without its place."
+    },
+    {
       "wording": "Arrived",
       "language": "en",
       "stage": "in_transit",
