@@ -1,0 +1,35 @@
+{
+  "id": "shuangjia-supply-chain",
+  "displayName": "Shuangjia Supply Chain",
+  "aliases": [
+    "SJ56",
+    "双嘉",
+    "双嘉供应链",
+    "深圳市双嘉供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#6dc7cf"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.shuangjia56.com/#/baseData/TrackQuery",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

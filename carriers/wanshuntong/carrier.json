@@ -1,0 +1,35 @@
+{
+  "id": "wanshuntong",
+  "displayName": "Wanshuntong Supply Chain",
+  "aliases": [
+    "WST",
+    "万顺通",
+    "万顺通供应链",
+    "万顺通（青岛）供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#cc0033"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.wst.group/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

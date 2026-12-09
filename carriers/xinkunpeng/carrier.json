@@ -1,0 +1,36 @@
+{
+  "id": "xinkunpeng",
+  "displayName": "Xinkunpeng",
+  "aliases": [
+    "XKP",
+    "鑫鲲鹏",
+    "深圳市鑫鲲鹏物流集团有限公司",
+    "深圳市鑫鲲鹏国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US",
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#006ab4"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

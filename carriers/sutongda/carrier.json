@@ -1,0 +1,36 @@
+{
+  "id": "sutongda",
+  "displayName": "Sutongda",
+  "aliases": [
+    "STD",
+    "速通达",
+    "速通达物流",
+    "广州速通达国际供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#10499f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://std.kingtrans.net/WebTrack",
+    "canaryUrl": "https://www.stdlgs.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

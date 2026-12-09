@@ -1,0 +1,36 @@
+{
+  "id": "risen-international",
+  "displayName": "Risen International",
+  "aliases": [
+    "Himori Express",
+    "日森国际",
+    "日森国际快递"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#1e50ae"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://user.risenguoji.com/TrackWaybill_Prop.aspx",
+    "canaryUrl": "https://www.risenguoji.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

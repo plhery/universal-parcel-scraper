@@ -1,0 +1,36 @@
+{
+  "id": "westlink",
+  "displayName": "Westlink",
+  "aliases": [
+    "WESTLINK",
+    "西游跨境物流",
+    "深圳市西游跨境物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "BR",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#609ee9"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.westlinkintl.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "tuozhouda",
+  "displayName": "Tuozhouda",
+  "aliases": [
+    "TZD",
+    "Tuozhouda International Logistics",
+    "拓洲达",
+    "宁波拓洲达国际物流服务有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#082864"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://tuozhouda.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

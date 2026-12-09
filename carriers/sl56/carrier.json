@@ -1,0 +1,35 @@
+{
+  "id": "sl56",
+  "displayName": "Shenglan Logistics",
+  "aliases": [
+    "SL56",
+    "SHENGLAN",
+    "升蓝物流",
+    "深圳市升蓝物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#004ea2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.sl56.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

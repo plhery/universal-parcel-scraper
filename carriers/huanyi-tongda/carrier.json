@@ -1,0 +1,38 @@
+{
+  "id": "huanyi-tongda",
+  "displayName": "Huanyi Tongda",
+  "aliases": [
+    "Huan",
+    "HYTD",
+    "HYTD Logistics",
+    "环易通达",
+    "深圳市环易通达供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#c7443e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.szshytd.cn/ydcx/",
+    "canaryUrl": "https://www.szshytd.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

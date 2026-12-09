@@ -1,0 +1,37 @@
+{
+  "id": "shangtong-freight",
+  "displayName": "Shangtong Freight",
+  "aliases": [
+    "ST",
+    "尚通货运",
+    "尚通国际货运",
+    "广东尚通国际货运集团有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#194397"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.st887.cn/wuliu.html",
+    "canaryUrl": "https://www.st887.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

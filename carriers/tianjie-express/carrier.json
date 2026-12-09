@@ -1,0 +1,34 @@
+{
+  "id": "tianjie-express",
+  "displayName": "Tianjie Express",
+  "aliases": [
+    "Tianjie Sudi",
+    "天捷速递",
+    "许昌天捷速递服务有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#01b3b3"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://tianjiesudi.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

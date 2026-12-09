@@ -1,0 +1,38 @@
+{
+  "id": "jf-logistics",
+  "displayName": "JF Logistics",
+  "aliases": [
+    "Jifeng Supply Chain",
+    "吉风供应链"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "TH",
+      "VN",
+      "MY",
+      "ID",
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#f97316"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://jifeng.sinfresh.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

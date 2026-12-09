@@ -1,0 +1,36 @@
+{
+  "id": "usniuku",
+  "displayName": "Niuku",
+  "aliases": [
+    "NIUKU",
+    "纽酷国际物流",
+    "前海纽酷（深圳）国际物流供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#ff6a00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://erp.usniuku.com/search",
+    "canaryUrl": "https://www.usniuku.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

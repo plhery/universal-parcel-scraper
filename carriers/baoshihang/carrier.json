@@ -1,0 +1,35 @@
+{
+  "id": "baoshihang",
+  "displayName": "Baoshihang",
+  "aliases": [
+    "保时航",
+    "深圳市保时航国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#1369c0"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://965202.ollogistic.com/tracking",
+    "canaryUrl": "https://965202.ollogistic.com/tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

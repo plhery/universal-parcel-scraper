@@ -1,0 +1,35 @@
+{
+  "id": "rq-logistics",
+  "displayName": "RQ Logistics",
+  "aliases": [
+    "RQ International Logistics",
+    "瑞秋国际物流",
+    "深圳市瑞秋国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0b334c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.rqlis.com/",
+    "canaryUrl": "https://www.rqlis.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

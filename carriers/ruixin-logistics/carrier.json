@@ -1,0 +1,42 @@
+{
+  "id": "ruixin-logistics",
+  "displayName": "Ruixin Logistics",
+  "aliases": [
+    "GZRUIXIN",
+    "Guangzhou Ruixin Logistics",
+    "睿新国际物流",
+    "广州睿新货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "SG",
+      "MY",
+      "TH",
+      "VN",
+      "ID",
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#0057b8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ruixin-track.zq-zn.com/",
+    "canaryUrl": "https://ruixin-track.zq-zn.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

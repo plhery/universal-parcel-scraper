@@ -1,0 +1,34 @@
+{
+  "id": "shouwangzhe",
+  "displayName": "Shouwangzhe International",
+  "aliases": [
+    "SWZ",
+    "守望者国际",
+    "义乌市守望者国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#171f5e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://152.136.101.206:8082/trackIndex.htm",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

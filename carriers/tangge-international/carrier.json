@@ -1,0 +1,39 @@
+{
+  "id": "tangge-international",
+  "displayName": "Tangge International",
+  "aliases": [
+    "TGGJ",
+    "唐歌国际",
+    "深圳唐歌国际"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "TH",
+      "MY",
+      "ID",
+      "PH",
+      "SG",
+      "VN"
+    ]
+  },
+  "brand": {
+    "color": "#1f87e8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

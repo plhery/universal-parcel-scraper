@@ -1,0 +1,35 @@
+{
+  "id": "youpin-logistics",
+  "displayName": "Youpin Logistics",
+  "aliases": [
+    "YOUPIN",
+    "优品跨境物流",
+    "深圳市优品跨境物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f29624"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.upin56.com/home",
+    "canaryUrl": "https://www.upin56.com/home",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

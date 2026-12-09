@@ -1,0 +1,33 @@
+{
+  "id": "suny-international",
+  "displayName": "SUNY International",
+  "aliases": [
+    "申远国际",
+    "深圳市申远国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#203260"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10260",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
