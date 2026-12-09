@@ -18,6 +18,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "zto",
           "dpd",
           "mondial-relay",
           "chronopost",
@@ -26,7 +27,6 @@
           "seur",
           "brt",
           "delhivery",
-          "zto",
           "dhl-ecommerce-uk",
           "dpd-at",
           "dpd-be",
@@ -101,6 +101,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "zto",
           "dpd",
           "chronopost",
           "ciblex",
@@ -108,7 +109,6 @@
           "seur",
           "brt",
           "delhivery",
-          "zto",
           "dhl-ecommerce-uk",
           "dpd-at",
           "dpd-be",
@@ -385,6 +385,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "zto",
           "dpd",
           "mondial-relay",
           "chronopost",
@@ -393,7 +394,6 @@
           "seur",
           "brt",
           "delhivery",
-          "zto",
           "dhl-ecommerce-uk",
           "dpd-at",
           "dpd-be",

@@ -31,7 +31,9 @@ Browser recognition asks it about fourteen-digit waybills beginning with 73, the
 of its archived waybill links, or 79, a series its tracker answers with domestic scans
 too. It runs the page's verification alone, which fits the browser probe's budget. A
 matching reply confirms the number; GLS Netherlands prints some fourteen-digit runs
-beginning with 73 too, and Hermes Austria some beginning with 79.
+beginning with 73 too, and Hermes Austria some beginning with 79. Every fourteen-digit number
+beginning with 73 or 79 that the app tracked was ZTO's, none DPD's, so `zto-3` lists ZTO
+first among the suggestions for them and keeps the other networks as candidates.
 
 The legacy image endpoint does not supply the page's plain-code challenge. Mobile
 H5 tracking requires a signed-in ZTO account. The

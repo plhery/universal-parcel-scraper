@@ -4926,6 +4926,11 @@
         "confidence": "low"
       },
       {
+        "pattern": "^7[39]\\d{12}$",
+        "confidence": "low",
+        "preferred": true
+      },
+      {
         "pattern": "^7\\d{13}$",
         "confidence": "low"
       }

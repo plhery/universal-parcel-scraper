@@ -2888,6 +2888,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "zto",
           "dpd",
           "mondial-relay",
           "chronopost",
@@ -2895,7 +2896,6 @@
           "hermes-de",
           "seur",
           "brt",
-          "zto",
           "dhl-ecommerce-uk",
           "dpd-at",
           "dpd-be",

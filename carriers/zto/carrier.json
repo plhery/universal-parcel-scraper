@@ -63,6 +63,12 @@
       "confidence": "low"
     },
     {
+      "id": "zto-3",
+      "pattern": "^7[39]\\d{12}$",
+      "confidence": "low",
+      "preferred": true
+    },
+    {
       "id": "zto-2",
       "pattern": "^7\\d{13}$",
       "confidence": "low"
