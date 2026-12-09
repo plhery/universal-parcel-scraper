@@ -118,6 +118,34 @@ function consigneeTown(row: JsonObject): string {
  * consignee's town and who signed. The depots, the sender's town, the
  * departure date and the customer's references are never read.
  */
+/** A scan's sentence, shown in English when the English locale answered in Italian. */
+function scanSentence(scan: JsonObject): string {
+  const sentence = textFromHtml(scan.evtDscr, 500);
+  return glsItalyEnglish(sentence) ?? sentence;
+}
+
+/** The town of the depot, the hub or the delivery; the street and the note are not read. */
+function scanPlace(scan: JsonObject): string {
+  return isRecord(scan.address) ? textFromHtml(scan.address.city, 120) : '';
+}
+
+/**
+ * The international hub scans a parcel it sends abroad twice at one clock, "Forwarded abroad" and
+ * "Shipment in transit.". Its "Forwarded abroad" can carry the day after the sending depot's
+ * departure instead, before the parcel was even handed over to GLS: it takes the day of the
+ * in-transit scan at its place and clock, when one day is given there.
+ */
+function forwardedDays(history: unknown[]): Map<string, string> {
+  const days = new Map<string, Set<string>>();
+  for (const scan of history) {
+    if (!isRecord(scan) || typeof scan.date !== 'string' || typeof scan.time !== 'string' || !scan.time.trim()) continue;
+    if (scanSentence(scan) !== 'Shipment in transit.') continue;
+    const key = JSON.stringify([scanPlace(scan), scan.time.trim()]);
+    days.set(key, (days.get(key) ?? new Set<string>()).add(scan.date.trim()));
+  }
+  return new Map([...days].filter(([, dates]) => dates.size === 1).map(([key, dates]) => [key, [...dates][0]!]));
+}
+
 export function parseGLSItaly(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGLSItalyNumber(raw);
   // A label's barcode was asked: the shipment number is the carrier's own.
@@ -134,15 +162,16 @@ export function parseGLSItaly(payload: unknown, raw: string): CarrierResult {
   const seen = new Set<string>();
   // The note beside the newest delivery: the masked name of who took it.
   let deliveryNote = '';
+  const forwarded = forwardedDays(row.history);
   for (const scan of row.history) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'GLS Italy returned an invalid scan');
-    const sentence = textFromHtml(scan.evtDscr, 500);
-    if (!sentence) throw new SchemaError(PROVIDER, 'GLS Italy returned a scan without wording');
     // The English locale was asked: an Italian sentence shows the English one.
-    const description = glsItalyEnglish(sentence) ?? sentence;
-    const clock = scanClock(scan);
-    // The town of the depot, the hub or the delivery; the street and the note are not read.
-    const location = isRecord(scan.address) ? textFromHtml(scan.address.city, 120) : '';
+    const description = scanSentence(scan);
+    if (!description) throw new SchemaError(PROVIDER, 'GLS Italy returned a scan without wording');
+    const location = scanPlace(scan);
+    const day = description === 'Forwarded abroad' && typeof scan.time === 'string'
+      ? forwarded.get(JSON.stringify([location, scan.time.trim()])) : undefined;
+    const clock = scanClock(day ? { ...scan, date: day } : scan);
     const key = JSON.stringify([clock, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);

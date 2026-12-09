@@ -68,6 +68,20 @@ describe('GLS Italy direct tracking', () => {
     expect(result.events?.[1]).not.toHaveProperty('time');
   });
 
+  it('dates the hub\'s "Forwarded abroad" on the day of its in-transit scan at the same clock', () => {
+    const hub = (forwardedDate: string, transitTime = '05:24:00') => parseGLSItaly(shipment((row) => {
+      row.history.unshift(
+        { time: transitTime, date: '2026-12-07', evtDscr: 'In transito.', address: { city: 'Hub Internazionale' } },
+        { time: '05:22:39', date: '2026-12-07', evtDscr: 'The parcel was handed over to GLS.', address: { city: 'Sordio' } },
+        { time: '05:24:00', date: forwardedDate, evtDscr: 'Forwarded abroad', address: { city: 'Hub Internazionale' } },
+      );
+    }), NUMBER).events!.find((event) => event.description === 'Forwarded abroad')!.time;
+    expect(hub('2026-12-03')).toBe('2026-12-07T05:24:00+01:00');
+    expect(hub('2026-12-07')).toBe('2026-12-07T05:24:00+01:00');
+    // Another clock at the hub leaves the day as written.
+    expect(hub('2026-12-03', '05:25:00')).toBe('2026-12-03T05:24:00+01:00');
+  });
+
   it('takes the stage from the newest scan, the rail only when its sentence says nothing, and the return flag first', () => {
     const pending = parseGLSItaly(shipment((row) => { row.history.splice(0, 9); }), NUMBER);
     expect(pending).toMatchObject({ status: 'pending', current_stage: 'registered', last_update_local: '2026-03-01' });

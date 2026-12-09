@@ -51,6 +51,10 @@ numbers, so this adapter does not share their route.
 - The national search writes every timed scan in Italian time, a depot's abroad on a parcel
   sent on to another GLS country too, so each is read in Italian time. A scan with only a date
   keeps the date as a local clock, and so does an hour the clocks skip in spring.
+- The international hub scans a parcel it sends abroad twice at one clock, "Forwarded abroad" and
+  "Shipment in transit.". Its "Forwarded abroad" can carry the day after the sending depot's
+  departure instead, before the parcel was handed over to GLS, so it takes the day of the
+  in-transit scan at the same place and clock.
 - The receiving depot can date its delay notice ("The shipment did not arrive at the receiving
   GLS Depot.") hours after the lookup that reads it. A scan dated after the lookup is held back
   until it is due (`plannedScans`).
