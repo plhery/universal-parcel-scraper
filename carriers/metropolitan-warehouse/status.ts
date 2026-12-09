@@ -21,7 +21,7 @@ const EVENTS: Readonly<Record<string, Stage>> = {
   54: 'delivered', // Delivery Completed, No Exceptions
 };
 
-/** Codes that move nothing: paperwork, and the delivery appointment, a delivery still to come. */
+/** Codes that move nothing: paperwork, the proof of delivery included, and the delivery appointment, a delivery still to come. */
 const QUIET: Readonly<Record<string, string>> = {
   92: 'A document was attached for the pickup; paperwork moves nothing.',
   43: 'The delivery was scheduled for a week: a delivery still to come.',
@@ -29,6 +29,7 @@ const QUIET: Readonly<Record<string, string>> = {
   44: 'The delivery appointment was cancelled, and a new one is scheduled after it; it moves nothing.',
   157: 'The order is ready for its delivery to be scheduled, at the hub that received it: a delivery still to come.',
   143: 'The first delivery date offered to the recipient, in the minute the order became ready to schedule: a delivery still to come.',
+  55: 'The proof of delivery, filed with the name of whoever signed for the order the minute after the delivery: paperwork, it moves nothing.',
 };
 
 /** The stage the map gives an event code, if it knows it. */

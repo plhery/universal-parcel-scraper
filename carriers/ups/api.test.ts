@@ -165,6 +165,24 @@ describe('UPS Mail Innovations barcodes', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
   });
 
+  it('reads the scans of a parcel handed to an international carrier by their codes', () => {
+    const result = parseUPSApiResponse(mailInnovationsReply([
+      activity('Q2', 'Package arrived at international carrier'),
+      activity('Q4', 'Package departed international carrier facility'),
+      activity('Q3', 'Package processed by international carrier'),
+      activity('ZT', 'Package processed'),
+      activity('ZS', 'Package received for processing'),
+      activity('Q0', 'Electronic Shipment Information Received for Package by International Carrier'),
+      activity('MP', 'Order information received', {}, 'M'),
+    ]), MAIL_INNOVATIONS);
+    expect(result.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['Q2', 'in_transit', 'carrier_map'], ['Q4', 'in_transit', 'carrier_map'], ['Q3', 'in_transit', 'carrier_map'],
+      ['ZT', 'in_transit', 'carrier_map'], ['ZS', 'accepted', 'carrier_map'], ['Q0', 'registered', 'carrier_map'],
+      ['MP', 'registered', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it('looks the barcode up through the API', async () => {
     const { calls, fetcher } = fetchSequence(tokenReply(), Response.json(mailInnovationsReply(MAIL_INNOVATIONS_SCANS.slice(3))));
     const { recorder, records } = stepRecorder();

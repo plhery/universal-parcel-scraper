@@ -88,6 +88,10 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // UPS Mail Innovations: the order shipped, the parcel on its way to the Mail Innovations facility and its arrival at
   // a UPS facility, in transit after the last one, the post office's receipt and its round.
   ['MQ', 'accepted'], ['MU', 'accepted'], ['ZV', 'in_transit'], ['MY', 'in_transit'], ['2O', 'in_transit'], ['1A', 'out_for_delivery'],
+  // A parcel UPS hands to an international carrier abroad: that carrier's record of the shipment's data (Q0), UPS's
+  // receipt of the parcel for processing (ZS), its first scan after the label, and the international carrier's
+  // arrival, processing and departure scans on the way (Q2, Q3 and Q4).
+  ['Q0', 'registered'], ['ZS', 'accepted'], ['Q2', 'in_transit'], ['Q3', 'in_transit'], ['Q4', 'in_transit'],
   ['AR', 'in_transit'], ['OC', 'in_transit'], ['DP', 'in_transit'], ['DS', 'in_transit'], ['YP', 'in_transit'], ['HL', 'in_transit'],
   ['EP', 'in_transit'], ['IP', 'in_transit'],
   // A cross-border feed's milestones, in three digits on a parcel from abroad: received into UPS possession at the

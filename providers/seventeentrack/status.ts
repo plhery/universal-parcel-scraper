@@ -35,10 +35,14 @@ const CUSTOMS = /\bcustoms\b|海关/i;
 // "Arrival at inward office of exchange" on a parcel's way back to the sender, or a forwarder's "Send it to the next
 // stop", which 17TRACK files under transit at the other legs of the same parcel, USPS's legs between its facilities
 // as JS Express relays them, and Qiaojie International Logistics's "Parcel received by Transit Facility." and its kin
-// from the US hub on.
+// from the US hub on. So is TipTop's hand-over to the destination's post, "Delivered to the local post office for
+// delivery", and that post's hub and depot before its round, which 17TRACK files under the round: weeks of the last
+// mile's own scans follow them.
 const LINE_HAUL = new RegExp(['^in transport\\.?$', '\\boffice of exchange\\b', '^send it to the next stop\\.?$', '^in transit to next facility\\.?$',
   '^(?:arrived at|departed) usps (?:regional )?(?:origin |destination )?facility\\.?$',
-  '^parcel (?:received by|departed from) (?:transit |destination )?facility\\.?$'].join('|'), 'i');
+  '^parcel (?:received by|departed from) (?:transit |destination )?facility\\.?$',
+  '^delivered to the local post office for delivery\\.?$', "^we['’]re processing your parcel at our hub\\.?$",
+  "^your parcel is at the delivery depot and we['’]ll let you know when it['’]s out for delivery\\.?$"].join('|'), 'i');
 
 /** Whether a scan filed under the delivery round's code is worded as a leg between offices. */
 export function roundCodeOnLineHaul(code: string, description = ''): boolean {

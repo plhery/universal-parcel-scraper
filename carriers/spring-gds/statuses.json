@@ -373,6 +373,22 @@
       "note": "A label of PostNL's domestic tracker, with observation code X02, on a parcel it delivers abroad: in its destination country, before the sorting centre there."
     },
     {
+      "wording": "Arrived in destination country, customs clearance in progress",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "A label of PostNL's domestic tracker, with observation code X03, on a parcel it delivers abroad: the destination's customs at work on it, after X02."
+    },
+    {
+      "wording": "Shipment has been released from customs and forwarded to the addressee",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "A label of PostNL's domestic tracker, with observation code X04, on a parcel it delivers abroad: released by the destination's customs to the post there, in the minute of X03 or after it."
+    },
+    {
       "wording": "Your parcel's at a sorting centre in the destination country",
       "language": "en",
       "stage": "in_transit",

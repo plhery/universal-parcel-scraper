@@ -146,6 +146,19 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ stage: 'out_for_delivery' });
   });
 
+  it("reads TipTop's hand-over to the local post and that post's hub and depot, filed under the round's code, in transit", () => {
+    for (const description of ['Delivered to the local post office for delivery', 'We’re processing your parcel at our hub',
+      "Your parcel is at the delivery depot and we'll let you know when it's out for delivery"]) {
+      expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
+        .toMatchObject({ description, stage: 'in_transit', stage_source: 'wording:language' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: 'OutForDelivery_Other', description }), description)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // Filed under the delivery's code, the hand-over to the post is no delivery to the recipient either.
+    expect(parse17TrackResponse(postalHistory([postalScan('Delivered_Other', 'Delivered to the local post office for delivery')]), number).events?.[0])
+      .toMatchObject({ stage: 'in_transit' });
+  });
+
   it("reads Qiaojie International Logistics's facility scans filed under the delivery round's code in transit", () => {
     for (const description of ['Parcel received by Transit Facility.', 'Parcel departed from Transit Facility.',
       'Parcel received by Destination Facility.', 'Parcel departed from Facility.']) {

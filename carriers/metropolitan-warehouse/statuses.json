@@ -16,6 +16,7 @@
     {"code": "157", "wording": "Ready to schedule", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The order is ready for its delivery to be scheduled, at the hub that received it: a delivery still to come."},
     {"code": "143", "wording": "First Offered Appointment Date: {date}", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The first delivery date offered to the recipient, in the minute the order became ready to schedule: a delivery still to come."},
     {"code": "86", "wording": "Arrived at Delivery Location", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The delivery crew is at the address, before the delivery is completed."},
-    {"code": "54", "wording": "Delivery Completed, No Exceptions", "stage": "delivered", "language": "en", "confirmedBy": "portal"}
+    {"code": "54", "wording": "Delivery Completed, No Exceptions", "stage": "delivered", "language": "en", "confirmedBy": "portal"},
+    {"code": "55", "wording": "POD {name}", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The proof of delivery, filed with the name of whoever signed for the order the minute after the delivery: paperwork, it moves nothing."}
   ]
 }
