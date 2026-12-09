@@ -20,6 +20,8 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'Parcel has been picked up from parcel locker by courier': 'accepted',
   'Parcel has been picked up from point by courier': 'accepted',
   'Courier has transferred the parcel to the warehouse': 'in_transit',
+  // The parcel handed on for the crossing to the recipient's country, where the network takes it on.
+  'Transferred to international transport': 'in_transit',
   'Parcel has been dispatched to its destination point': 'in_transit',
   'Parcel has been accepted at the sorting center': 'in_transit',
   'Parcel has been accepted at the delivery center': 'in_transit',

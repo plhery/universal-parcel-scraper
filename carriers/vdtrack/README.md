@@ -18,7 +18,9 @@ them, in Amazon's wording, without naming that network.
   candidate. Recognition asks VDtrack first, and ViaDireta after it only for a lookup from Portugal
   or from no known country.
 - The page gives each scan's wall clock in the scan place's time, without a zone. The shipper's
-  hand-over always reads 12:00 am and keeps its day alone.
+  hand-over always reads 12:00 am and keeps its day alone. A label's scan, `Shipping label created
+  at` its time, is dated month first and to the second, as `10/29/2026 9:41:07 AM`; the status map
+  reads its wording without the time.
 - The stage is the newest staged scan's. The page's state can lag the scans, In Transit over a scan
   out for delivery, so it leads only when it says delivered or a problem the newest scan does not.
 - The delivery scan's place is the recipient's address. Parts with a digit, streets and postcodes,

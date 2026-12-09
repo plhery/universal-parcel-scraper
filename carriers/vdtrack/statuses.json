@@ -6,6 +6,7 @@
     {"code": "out-for-delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "source", "note": "A state the page's stylesheet styles."},
     {"code": "delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The page's state, shown as Delivered."},
     {"code": "abnormal-status", "stage": "exception", "language": "en", "confirmedBy": "source", "note": "A state the page's stylesheet styles: a problem with the delivery."},
+    {"wording": "Shipping label created", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The label is made. The page adds the label's time, as at 9:41:07 AM, which the map reads without."},
     {"wording": "Package left the shipper facility", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "The shipper handed the parcel over: the first scan, dated by its day alone."},
     {"wording": "Package arrived at a facility.", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "Package left a facility.", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},

@@ -8,6 +8,7 @@
     {"wording": "Parcel has been picked up from parcel locker by courier", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "A courier collected the sender's drop-off from a locker."},
     {"wording": "Parcel has been picked up from point by courier", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "A courier collected the sender's drop-off from a pickup point. After the parcel has waited at a point for its recipient, the uncollected parcel taken back; the parser stages it exception when it goes back to the sender and in_transit when it goes to a point again."},
     {"wording": "Courier has transferred the parcel to the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Transferred to international transport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The parcel handed on for the crossing to the recipient's country, before a branch there takes it in."},
     {"wording": "Parcel has been dispatched to its destination point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel left for the locker, point or branch serving the recipient."},
     {"wording": "Parcel has been accepted at the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Parcel has been accepted at the delivery center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Seen on Allegro Delivery parcels."},

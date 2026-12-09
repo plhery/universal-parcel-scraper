@@ -71,6 +71,15 @@ describe('VDtrack tracker page', () => {
       last_status_text: 'Package is out for delivery.' });
   });
 
+  it('reads the label scan dated month first to the second, by its wording without the time it repeats', () => {
+    const labelled = parseVdtrack(page('delivered').replace('Oct 30 2026 12:00 am', '10/29/2026 9:41:07 AM')
+      .replace('Package left the shipper facility', 'Shipping label created at 9:41:07 AM'), DELIVERED);
+    expect(labelled.events!.at(-1)).toMatchObject({ local_time: '2026-10-29T09:41:07', description: 'Shipping label created at 9:41:07 AM',
+      stage: 'registered', stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'vdtrack', providerCode: null, description: 'Shipping label created at 11:02 PM' }))
+      .toEqual({ kind: 'mapped', stage: 'registered' });
+  });
+
   it('reads a number VDtrack does not know as not found, and only for the number asked', () => {
     expect(() => parseVdtrack(page('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseVdtrack(page('not-found').replaceAll(UNKNOWN, IN_TRANSIT), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -83,6 +92,7 @@ describe('VDtrack tracker page', () => {
     expect(() => parseVdtrack('<html><head><title>Just a moment...</title></head></html>', DELIVERED)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     for (const changed of [page('delivered').replace('shipment-card', 'other-card'), page('delivered').replace('progress-bar delivered', 'progress-bar'),
       page('delivered').replace('Oct 31 2026 12:19 pm', 'Oct 32 2026 12:19 pm'), page('delivered').replace('Oct 31 2026 12:19 pm', '31/10/2026 12:19'),
+      page('delivered').replace('Oct 31 2026 12:19 pm', '31/10/2026 12:19:00 PM'),
       page('delivered').replace('Package delivered near the front door or porch.', ' ')]) {
       expect(() => parseVdtrack(changed, DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }

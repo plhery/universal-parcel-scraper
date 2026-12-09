@@ -156,6 +156,18 @@ describe('Landmark Global history', () => {
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
   });
+  it('keeps the stage of the scan before the destination post\'s hold at its inward office of exchange, whatever reason follows', () => {
+    const $ = load(fixture());
+    const hold = 'Item held at inward office of exchange: Sender contacted, awaiting reply: Other';
+    $('tbody tr:first-child td').first().text(hold); $('.current-status h3').text(hold);
+    const result = parseLandmark($.html(), NUMBER);
+    expect(result.events?.slice(0, 2)).toMatchObject([{ description: hold, stage: 'out_for_delivery', stage_source: 'none' }, { stage: 'out_for_delivery' }]);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: hold });
+    for (const description of [hold, 'Item held at inward office of exchange: Awaiting payment of charges']) {
+      expect(landmarkStatus(description), description).toBeUndefined();
+      expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toMatchObject({ kind: 'intentional_gap' });
+    }
+  });
   it('maps deposit delivery explicitly without exposing the delivery permission', () => {
     const $ = load(fixture());
     const wording = 'Delivered - Delivery / deposit with non-recurring authority';

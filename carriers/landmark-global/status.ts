@@ -65,6 +65,14 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
 
 export function landmarkStatus(wording: string): ClassifiedStatus | undefined { return WORDINGS.get(palletKey(wording)); }
 
+// The destination post holding the item at its inward office of exchange, UPU's EDA, with the reason relayed after it:
+// "Item held at inward office of exchange: …". A hold, not a movement, as the post's own row of it is.
+const HOLD = /^item held at inward office of exchange(?::|$)/i;
+const HOLD_NOTE = "A hold at the destination post's inward office of exchange, not a movement: it keeps the stage of the scan before it.";
+
+/** Whether a scan is the destination post's hold, which keeps the stage of the scan before it. */
+export const isLandmarkHold = (wording: string): boolean => HOLD.test(wording.trim());
+
 /** Each label's stage by its normalized wording, left out where two labels fold together with different stages. */
 const STAGE_BY_WORDING = new Map<string, Stage | undefined>();
 for (const [label, { stage }] of WORDINGS) {
@@ -73,4 +81,5 @@ for (const [label, { stage }] of WORDINGS) {
 }
 
 /** What the map says about one scan: Landmark's own label, as the parser reads it; a delivery is stored as "Delivered". */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(palletKey(wording)), gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(palletKey(wording)), gaps: [],
+  gapNote: (_code, wording) => (isLandmarkHold(wording) ? HOLD_NOTE : undefined) };

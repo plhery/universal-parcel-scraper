@@ -5,9 +5,9 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { classifyWording, languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
-import { landmarkStatus } from './status.js';
+import { isLandmarkHold, landmarkStatus } from './status.js';
 
 const ABSENT = "We couldn't find a match for this value. Please try a different value.";
 
@@ -100,10 +100,18 @@ export function parseLandmark(html: string, rawNumber: string): CarrierResult {
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
+  // Oldest first: the destination post's hold keeps the stage of the scan before it.
+  let before: Stage | undefined;
+  for (const event of [...events].reverse()) {
+    if (isLandmarkHold(event.description ?? '')) { if (before) Object.assign(event, { stage: before, stage_source: 'none' }); }
+    else if (event.stage) before = event.stage as Stage;
+  }
   const latest = events[0]!;
   // A parcel sent back travels under a new reference; its own history stops before that.
   const returned = heading.find('a').length > 0 && clean(summary.find('h2').text()) === 'Returned';
-  const current = returned ? { status: 'exception' as const, stage: 'returned' as const } : currentStatus(clean(firstCells.eq(0).text(), 500));
+  const held = isLandmarkHold(latest.description ?? '') && latest.stage ? latest.stage as Stage : undefined;
+  const current = returned ? { status: 'exception' as const, stage: 'returned' as const }
+    : held ? { status: languageStageStatus(held), stage: held } : currentStatus(clean(firstCells.eq(0).text(), 500));
   const partnerName = clean(partner.clone().find('form').remove().end().text(), 100);
   const partnerCarrier = carrierIdFromPartner(partnerName, clean(partner.find('form').attr('action'), 500));
   // Only the country of the ship-to place is read; the town is the recipient's.

@@ -16,6 +16,8 @@ export const VDTRACK_TRACKER = 'https://www.vdtrack.com/tracker/';
 const NUMBER = /^VD\d{12}$/;
 // "Oct 31 2026 12:19 pm", the scan place's wall clock.
 const CLOCK = /^([A-Z][a-z]{2}) (\d{1,2}) (\d{4}) (\d{1,2}):(\d{2}) ([ap]m)$/i;
+// "10/29/2026 9:41:07 AM", month first and to the second, as the page dates a label's scan.
+const NUMERIC_CLOCK = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2}):(\d{2}) ([ap]m)$/i;
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access denied)|_cf_chl_opt|cf-turnstile|challenge-platform/i;
 const NOT_FOUND = 'not-found';
@@ -36,12 +38,14 @@ export const vdtrackUrl = (number: string): string => VDTRACK_TRACKER + encodeUR
  * shipper's hand-over comes at midnight and keeps its day alone.
  */
 function clockOf(text: string): string {
-  const parts = CLOCK.exec(text);
+  const named = CLOCK.exec(text), numeric = named ? null : NUMERIC_CLOCK.exec(text);
   // UTC only checks the calendar fields; no offset is assigned.
-  const parsed = parts ? DateTime.fromFormat(`${parts[1]} ${parts[2]} ${parts[3]} ${parts[4]}:${parts[5]} ${parts[6]!.toUpperCase()}`,
-    'LLL d yyyy h:mm a', { locale: 'en-US', zone: 'UTC' }) : null;
+  const parsed = named ? DateTime.fromFormat(`${named[1]} ${named[2]} ${named[3]} ${named[4]}:${named[5]} ${named[6]!.toUpperCase()}`,
+    'LLL d yyyy h:mm a', { locale: 'en-US', zone: 'UTC' })
+    : numeric ? DateTime.fromFormat(`${numeric[1]}/${numeric[2]}/${numeric[3]} ${numeric[4]}:${numeric[5]}:${numeric[6]} ${numeric[7]!.toUpperCase()}`,
+      'M/d/yyyy h:mm:ss a', { locale: 'en-US', zone: 'UTC' }) : null;
   if (!parsed?.isValid || parsed.year < 2000) throw new SchemaError(PROVIDER, 'VDtrack returned an invalid scan time');
-  return parsed.hour === 0 && parsed.minute === 0 ? parsed.toFormat('yyyy-MM-dd') : parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+  return parsed.hour === 0 && parsed.minute === 0 && parsed.second === 0 ? parsed.toFormat('yyyy-MM-dd') : parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
 /** A scan's place without a postcode or a street: the delivery scan gives the recipient's address. */
