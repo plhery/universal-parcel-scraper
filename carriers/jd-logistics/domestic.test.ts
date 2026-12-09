@@ -188,10 +188,10 @@ describe('JD domestic recovery boundaries', () => {
     expect(result.events).toHaveLength(1);
   });
 
-  it('routes each series: mainland to the domestic page, JDW and JDAP to the international feed, unseen ones to both', () => {
+  it('routes each series: mainland to the domestic page, JDW to the international feed, unseen ones to both', () => {
     for (const number of ['JD0146283975062', 'JDJ146283975062', 'JDK146283975062', 'JDV146283975062', 'JDX146283975062',
-      'JDVA14628397506', 'JDVB14628397506', 'JDVC14628397506', 'JDAZ14628397506']) expect(jdRoute(number), number).toBe('domestic');
-    for (const number of ['JDW146283975062', 'JDAP14628397506', 'VG14628397506', 'JD14628397506']) expect(jdRoute(number), number).toBe('international');
+      'JDVA14628397506', 'JDVB14628397506', 'JDVC14628397506', 'JDAP14628397506', 'JDAZ14628397506']) expect(jdRoute(number), number).toBe('domestic');
+    for (const number of ['JDW146283975062', 'VG14628397506', 'JD14628397506']) expect(jdRoute(number), number).toBe('international');
     for (const number of ['JD1146283975062', 'JDQ146283975062', 'JDAB14628397506']) expect(jdRoute(number), number).toBe('either');
   });
 
@@ -277,10 +277,8 @@ describe('JD domestic recovery boundaries', () => {
     const factory = adapter({ trawl, fetcher: async () => empty(), recorder: NOOP_RECORDER, env: {}, browserExecutablePath: null });
     await expect(factory.recognize!(NUMBER, {})).rejects.toMatchObject({ kind: 'indeterminate' });
     expect(scrape).not.toHaveBeenCalled();
-    for (const number of ['JDW146283975062', 'JDAP14628397506']) {
-      await expect(new JdLogisticsTracker({ trawl, fetcher: async () => empty() }).fetch(number))
-        .rejects.toMatchObject({ reason: 'portal_not_found' });
-    }
+    await expect(new JdLogisticsTracker({ trawl, fetcher: async () => empty() }).fetch('JDW146283975062'))
+      .rejects.toMatchObject({ reason: 'portal_not_found' });
     expect(scrape).not.toHaveBeenCalled();
   });
 

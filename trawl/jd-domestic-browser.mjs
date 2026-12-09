@@ -10,7 +10,7 @@ const CHECK = 'https://api.jdl.com/batchQueryWaybillCheckResult';
 const VERIFY = 'https://api.jdl.com/waybillQuery/needVerify';
 const SESSION = 'https://www.jdl.com/ecology/getSession';
 // The adapter sends mainland series and unseen ones; JD's international series never come here.
-const NUMBER = /^JD(?:\d{13}|[A-Z]\d{12}|[A-Z]{2}\d{11})$/, INTERNATIONAL = /^JD(?:W\d{12}|AP\d{11})$/;
+const NUMBER = /^JD(?:\d{13}|[A-Z]\d{12}|[A-Z]{2}\d{11})$/, INTERNATIONAL = /^JDW\d{12}$/;
 const MAX_BODY = 1_000_000;
 const MAX_RESPONSES = 3;
 // Each puzzle is a fresh chance: the matcher declines about a third of them, independently of the waybill.

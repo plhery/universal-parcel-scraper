@@ -18,12 +18,12 @@ export const JD_DOMESTIC_TRACK_NEW = 'https://www.jdl.com/waybill/trackNoPinNew'
 const CAPTURED = [JD_DOMESTIC_TRACK, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK_NEW];
 const PAGE = 'https://www.jdl.com/orderSearch/';
 const WAYBILL = /^JD(?:\d{13}|[A-Z]\d{12}|[A-Z]{2}\d{11})$/;
-const DOMESTIC = /^JD(?:0\d{12}|[JKVX]\d{12}|V[ABC]\d{11}|AZ\d{11})$/;
-const INTERNATIONAL = /^JD(?:W\d{12}|AP\d{11})$/;
+const DOMESTIC = /^JD(?:0\d{12}|[JKVX]\d{12}|V[ABC]\d{11}|A[PZ]\d{11})$/;
+const INTERNATIONAL = /^JDW\d{12}$/;
 
 /**
  * Where a JD waybill is asked, by its series: the domestic page for mainland series, the
- * international feed for JDW and JDAP, both in that order for a series not seen yet, and the
+ * international feed for JDW, both in that order for a series not seen yet, and the
  * international feed alone for anything else. A route, never evidence that JD holds the number.
  */
 export type JdRoute = 'domestic' | 'international' | 'either';

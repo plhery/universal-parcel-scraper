@@ -1,9 +1,10 @@
 # JD Logistics
 
 Each waybill is asked where its series is kept. Mainland series (`JD` followed by `0`, `JDJ`, `JDK`,
-`JDV`, `JDVA`–`JDVC`, `JDX`, `JDAZ`) go to the public domestic tracker through TRAWL; the
-international feed does not hold them. `JDW` and `JDAP` go to the international website's
-anonymous feed. A JD series not seen yet asks the feed first, then the domestic tracker when the
+`JDV`, `JDVA`–`JDVC`, `JDX`, `JDAP`, `JDAZ`) go to the public domestic tracker through TRAWL; the
+international feed does not hold them. `JDAP` waybills carry mainland parcels, cold-chain medicines
+among them, which the domestic tracker lists without a phone number. `JDW` goes to the international
+website's anonymous feed. A JD series not seen yet asks the feed first, then the domestic tracker when the
 feed holds nothing. Without TRAWL, and for HTTP recognition, every series asks the feed. HTTP
 recognition reads the feed's empty answer as unknown, except for a series the domestic tracker
 may hold, which it leaves to browser recognition. A series is a route, not evidence: the response must confirm the
