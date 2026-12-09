@@ -11,7 +11,8 @@ export function lmParcelStage(code: string | null, wording: string): Stage | und
   const text = normalizeStatusWording(wording);
   if (code === '1215') {
     if (text === 'out for delivery') return 'out_for_delivery';
-    if (text === 'processing at designated facility' || text === 'processing at origin facility') return 'in_transit';
+    if (text === 'processing at designated facility' || text === 'processing at origin facility'
+      || text === 'in transit to destination facility') return 'in_transit';
   }
   if (code === '1300' && /^delivered(?:[., ]|$)/.test(text)) return 'delivered';
   return undefined;

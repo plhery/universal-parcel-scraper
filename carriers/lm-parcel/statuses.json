@@ -32,6 +32,15 @@
       "note": "The US last mile's first processing after the hand-over to the local courier, at the second of its own row."
     },
     {
+      "code": "1215",
+      "wording": "In transit to destination facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The US last mile moving the parcel on, a day after its processing at the origin facility."
+    },
+    {
       "code": "1150",
       "wording": "Delivery to local courier",
       "stage": "in_transit",

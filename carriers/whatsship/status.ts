@@ -50,6 +50,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['[…] flight landing', 'in_transit'],
   // Its transfer on the way, numbered 649, the destination country's code in brackets: "[UK] Express Transfer, …".
   ['[…] express transfer, please wait patiently', 'in_transit'],
+  // Its bare move on, numbered 208, at the minute of its arrival at the next site.
+  ['in transit', 'in_transit'],
   // Its customs declaration under way, numbered G34.
   ['customs declaration begins', 'customs'],
   // A feed dated with a space and no offset: the warehouse's first scan of the parcel after the order data, then its

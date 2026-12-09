@@ -339,6 +339,15 @@
       "note": "The same feed: the parcel transferred on the way, with the destination country's code in brackets."
     },
     {
+      "code": "208",
+      "wording": "In Transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The same feed: the parcel moving on, at the minute of its arrival at the next site."
+    },
+    {
       "code": "G34",
       "wording": "Customs Declaration Begins",
       "language": "en",

@@ -46,6 +46,8 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   ['航班到达中转地', 'in_transit'],
   ['航班在中转地起飞', 'in_transit'],
   ['航班抵达清关港', 'in_transit'],
+  // The ship carrying the order, loaded after the export declaration.
+  ['已装船', 'in_transit'],
   ['飞机落地', 'in_transit'],
   // The broker takes the shipment to its warehouse for clearance; the shared
   // rules would read "delivered to warehouse" as a delivery.
@@ -70,8 +72,10 @@ export const ESTIMATE_LABEL = '预计起飞日期';
 export const SAILING_ESTIMATE_LABEL = '预计开船时间';
 /** The estimated landing at the clearance port, written while the flight is in the air. */
 export const ARRIVAL_ESTIMATE_LABEL = '预计到达清关港时间';
+/** The ship's estimated arrival at the destination port, written while it sails. */
+export const PORT_ESTIMATE_LABEL = '预计到达目的港时间';
 /** The estimates the adapter drops. */
-export const ESTIMATE_LABELS: ReadonlySet<string> = new Set([ESTIMATE_LABEL, SAILING_ESTIMATE_LABEL, ARRIVAL_ESTIMATE_LABEL]);
+export const ESTIMATE_LABELS: ReadonlySet<string> = new Set([ESTIMATE_LABEL, SAILING_ESTIMATE_LABEL, ARRIVAL_ESTIMATE_LABEL, PORT_ESTIMATE_LABEL]);
 /** A delayed flight, written between the estimate and the take-off: the row keeps the stage of the one before it. */
 export const DELAY_LABEL = '航班延误';
 /** The order data, the one row that comes without a label. */
@@ -122,6 +126,7 @@ export const statusMap: CarrierStatusMap = {
     { code: ESTIMATE_LABEL, note: 'An estimated departure date written before the flight: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: SAILING_ESTIMATE_LABEL, note: 'An estimated sailing date written with the export declaration, before the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: ARRIVAL_ESTIMATE_LABEL, note: 'An estimated landing at the clearance port written while the flight is in the air: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
+    { code: PORT_ESTIMATE_LABEL, note: 'An estimated arrival at the destination port written while the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: DELAY_LABEL, note: 'A delayed flight, not a movement: the parcel keeps the stage it had.' },
   ],
 };
