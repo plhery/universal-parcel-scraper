@@ -616,9 +616,28 @@ describe('iMile HTTP adapter', () => {
   it('fails a lookup whose turn leaves no time for its request as its own pacing, and sends nothing', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('in-transit')));
     await new ImileTracker({ fetcher }).fetch(IN_TRANSIT, {}, { cainiao: false });
-    await expect(new ImileTracker({ fetcher }).fetch(IN_TRANSIT, { budgetMs: 2_500 }, { cainiao: false }))
+    await expect(new ImileTracker({ fetcher }).fetch(IN_TRANSIT, { budgetMs: 2_000 }, { cainiao: false }))
       .rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: expect.any(Number) });
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for recognition's turn behind a parcel's check out of its whole budget", async () => {
+    vi.useFakeTimers();
+    const sent: number[] = [];
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => {
+      sent.push(Date.now());
+      return reply(fixture('in-transit'));
+    });
+    await new ImileTracker({ fetcher }).fetch(IN_TRANSIT, {}, { cainiao: false });
+    const checked = sent.length;
+    // Recognition's three seconds, a moment after iMile answered the parcel's check.
+    await vi.advanceTimersByTimeAsync(250);
+    const recognized = carrier(fetcher).recognize!(IN_TRANSIT, { budgetMs: 3_000 });
+    await vi.advanceTimersByTimeAsync(849);
+    expect(sent).toHaveLength(checked);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(recognized).resolves.toMatchObject({ known: true });
+    expect(sent).toHaveLength(checked + 1);
   });
 
   it('keeps the throttle when the read sent again is throttled too, or when the wait does not fit the budget', async () => {

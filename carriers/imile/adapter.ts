@@ -55,6 +55,10 @@ const CAINIAO_MIN_MS = 250;
 const THROTTLE_WAIT_MS = 1_500;
 // What the read sent again after the throttle keeps at least for its request.
 const RESEND_MS = 2_000;
+// What a lookup keeps at least for its request after waiting for its turn: iMile nearly always answers
+// within a second. The wait comes out of the whole budget, so recognition's three seconds still fit a
+// lookup that waits behind a parcel's check.
+const REQUEST_MS = 1_000;
 // How far apart one transport's lookups go out, and how long after iMile's answer to the one before,
 // so that its own do not meet that throttle: iMile counts its second from its answer, so a lookup
 // sent 1.1 seconds after a slow one went out was refused.
@@ -122,7 +126,7 @@ function turnOf(fetcher: typeof fetch | undefined): Turn {
 async function takeTurn(turn: Turn, signal: AbortSignal, timeoutMs: number): Promise<number> {
   const started = Date.now();
   let wait = Math.max(0, turn.next - started, turn.rested - started);
-  if (wait > 0 && wait + RESEND_MS > timeoutMs) throw selfPaced(wait);
+  if (wait > 0 && wait + REQUEST_MS > timeoutMs) throw selfPaced(wait);
   turn.next = started + wait + TURN_MS;
   while (wait > 0) {
     const now = Date.now();
@@ -130,7 +134,7 @@ async function takeTurn(turn: Turn, signal: AbortSignal, timeoutMs: number): Pro
     if (!await paused(wait, signal)) throw selfPaced(Math.max(1, now + wait - Date.now()));
     wait = Math.max(0, turn.rested - Date.now());
     if (wait === 0) break;
-    if (Date.now() - started + wait + RESEND_MS > timeoutMs) throw selfPaced(wait);
+    if (Date.now() - started + wait + REQUEST_MS > timeoutMs) throw selfPaced(wait);
     turn.next = Math.max(turn.next, Date.now() + wait + TURN_MS);
   }
   return Date.now() - started;
@@ -191,11 +195,11 @@ export class ImileTracker {
 
   async #imile(number: string, context: Required<Pick<TrackingContext, 'budgetMs'>> & TrackingContext,
     attempted: (attempt: number) => void): Promise<CarrierResult> {
-    const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+    const read = async (signal: AbortSignal, timeoutMs: number, requestShare?: (leftMs: number) => number): Promise<CarrierResult> => {
       const deadline = performance.now() + timeoutMs;
       const left = () => Math.max(1, Math.floor(deadline - performance.now()));
       try {
-        return parseImile(await this.#query(number, this.#signing, signal, left()), number);
+        return parseImile(await this.#query(number, this.#signing, signal, left(), requestShare), number);
       } catch (error) {
         if (!(error instanceof NotFoundError)) throw error;
         // A sign the service does not accept gets the same empty reply as an
@@ -211,11 +215,14 @@ export class ImileTracker {
       return wait !== null && wait + RESEND_MS <= deadline - performance.now();
     };
     // A request that fails to reach the site, or hangs, gets one more try: the
-    // first gets half of the budget, so the retry fits in the rest. So does one
-    // iMile throttled, once the wait is over.
+    // first gets half of what its turn left of the budget, so the retry fits in
+    // the rest. So does one iMile throttled, once the wait is over.
     return runSteps({ carrier: 'imile', budgetMs: context.budgetMs, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs, attempt }) => { attempted(attempt); return read(signal, firstAttemptMs(remainingMs)); } },
+      { id: 'direct', run: ({ signal, remainingMs, attempt }) => {
+        attempted(attempt);
+        return read(signal, remainingMs, (leftMs) => firstAttemptMs(leftMs, REQUEST_MS));
+      } },
       { id: 'retry', recovers: (error) => isNetworkFailure(error) || throttleFits(error),
         run: async ({ signal, remainingMs, attempt, previousError }) => {
           attempted(attempt);
@@ -271,13 +278,15 @@ export class ImileTracker {
     }
   }
 
-  async #query(number: string, signing: ImileSigning, signal: AbortSignal, timeoutMs: number): Promise<unknown> {
+  /** iMile's answer for the number; `requestShare` is the part of what the turn left that the request gets, all of it by default. */
+  async #query(number: string, signing: ImileSigning, signal: AbortSignal, timeoutMs: number,
+    requestShare: (leftMs: number) => number = (leftMs) => leftMs): Promise<unknown> {
     const { code, sign } = imileSignature(number, signing);
     const turn = turnOf(this.options.fetcher);
     const waited = await takeTurn(turn, signal, timeoutMs);
     const { response, bytes } = await fetchBounded(`${IMILE_API}?waybillNo=${encodeURIComponent(number)}&code=${code}`, { method: 'GET', signal,
       headers: { Accept: 'application/json', lang: 'en_US', sign, 'User-Agent': userAgentOf(this.options.userAgent) } },
-    { provider: PROVIDER, timeoutMs: timeoutMs - waited, maxBytes: IMILE_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher,
+    { provider: PROVIDER, timeoutMs: requestShare(timeoutMs - waited), maxBytes: IMILE_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher,
       allowHttpStatuses: [...REDIRECTS, 404, 410] }).finally(() => { turn.rested = Math.max(turn.rested, Date.now() + TURN_MS); });
     if (REDIRECTS.includes(response.status)) throw new TransportError(PROVIDER, 'iMile redirected its tracking lookup');
     // The page reads a missing parcel from a 200 reply; a 404 is a moved route.

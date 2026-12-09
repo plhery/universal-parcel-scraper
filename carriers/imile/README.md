@@ -20,8 +20,10 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
    after it come that close, and so do two parcels' checks. iMile counts that second from its
    answer, not from the request: a lookup sent 1.1 seconds after one that took half a second
    was refused. So the lookups sent through one fetcher, by every tracker in the process, take
-   turns 1.1 seconds apart and 1.1 seconds after iMile's last answer; one whose turn leaves no
-   time for its request fails as our own pacing (`self_paced`), with the wait, and sends
+   turns 1.1 seconds apart and 1.1 seconds after iMile's last answer. The wait comes out of the
+   whole budget, and the request gets half of what is left, at least a second, so recognition's
+   three seconds still fit a lookup waiting behind a parcel's check. One whose turn leaves no
+   second for its request fails as our own pacing (`self_paced`), with the wait, and sends
    nothing. A read throttled again stays rate limited.
 3. `cainiao`: once iMile has answered with scans, Cainiao's
    `GET https://global.cainiao.com/global/detail.json?mailNos={number}&lang=en-US`, read as the
