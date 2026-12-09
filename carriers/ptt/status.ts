@@ -42,6 +42,9 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/\bcihet hazirlama listesine eklendi\b/, 'in_transit'],
   // The exchange office's "Gonderi yurt disina sevk edildi (Giden)": an outgoing item sent on to the destination country.
   [/\byurt disina sevk edildi \(giden\)/, 'in_transit'],
+  // "Gonderi (Gelen) alip verme merkezinde alindi Receive item at office of exchange (Inb)": the destination country's
+  // exchange office receiving an item PTT sent abroad, before its customs, relayed with the English beside it.
+  [/\balip verme merkezinde alindi\b/, 'in_transit'],
 ];
 
 /** Lower case with Turkish letters folded to Latin ones: "İL İÇİ" and "il ici" read alike. */

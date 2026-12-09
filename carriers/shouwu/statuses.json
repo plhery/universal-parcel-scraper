@@ -58,6 +58,14 @@
       "template": "shipment_info_received"
     },
     {
+      "wording": "The electronic information of the goods has been received",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The parcel's data, at the same minute as the order scan, before Shouwu has the parcel."
+    },
+    {
       "wording": "Shipping Label Created",
       "stage": "registered",
       "language": "en",

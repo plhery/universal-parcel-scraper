@@ -57,6 +57,11 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // parcel went back to the station undelivered.
   ['<Uncontactable-No Answer/Switched off>', FAILED_ATTEMPT],
   ['<Invalid Number>', FAILED_ATTEMPT],
+  // iMile's driver's reason without its brackets, hours after the round out for delivery and before the parcel goes back
+  // to the station, as iMile's own map reads it.
+  ['User not at home', FAILED_ATTEMPT],
+  // A last mile's round that found the recipient out, in English, the hour after its round out for delivery.
+  ['Recipient absent at the first passage', FAILED_ATTEMPT],
   // The sorting before import customs, and the last-mile carrier's steps it relays up to the delivery round.
   ['Processing at sort facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at destination', { status: 'in_transit', stage: 'in_transit' }],

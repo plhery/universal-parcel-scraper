@@ -57,10 +57,12 @@ const ACCEPTED_TERMS = [
 const CUSTOMS_TERMS = ['customs', 'clearance', 'payment of charges'];
 // "Awaiting Delivery (Scan)" ends a delivery day without a delivery scan, at about 9 pm local time; USPS then
 // expects the delivery the next business day.
+// A destination post abroad checking an address it could not sort to ("Incorrect Address - Addressee's Address Being
+// Verified"), at the minute of its own row that the item was misrouted and its delivery is late: no round was tried.
 const IN_TRANSIT_TERMS = [
   'awaiting delivery', 'in transit', 'on its way', 'in-transit', 'arrived', 'departed', 'departure',
   'arrival', 'processed', 'processing', 'distribution center', 'sorting facility',
-  'en route', 'in route', 'forwarded', 'transferred', 'tendered to', 'dispatch',
+  'en route', 'in route', 'forwarded', 'transferred', 'tendered to', 'dispatch', 'address being verified',
 ];
 
 /**
