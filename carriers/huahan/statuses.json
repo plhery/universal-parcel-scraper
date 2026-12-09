@@ -141,6 +141,7 @@
     {"code": "IA", "wording": "In transito, la spedizione è in transito", "stage": "in_transit", "language": "it", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "An Italian courier's transit scan after the hand-off: on the way."},
     {"code": "IA", "wording": "Die Sendung wurde im Briefzentrum bearbeitet.", "stage": "in_transit", "language": "de", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Deutsche Post's letter centre processing the item after the hand-off: on the way."},
     {"wording": "Delivery planned in the route of the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The last mile planning the parcel on a courier's round, relayed without a code before the courier takes it out, in DHL eCommerce's words, which its own map reads as transit."},
-    {"code": "ND", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The destination carrier's scan on the way after the hand-off, relayed in Chinese on the line to CTT Express."}
+    {"code": "ND", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The destination carrier's scan on the way after the hand-off, relayed in Chinese on the line to CTT Express."},
+    {"code": "IA", "wording": "Arrived at GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "GOFO's regional hub taking the parcel in on the American line, under IA at the minute of HuaHan's own code for the same arrival."}
   ]
 }

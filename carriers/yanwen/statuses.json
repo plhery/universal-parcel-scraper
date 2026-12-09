@@ -1554,6 +1554,7 @@
     {"wording": "Nous avons tenté de livrer votre colis.", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's missed delivery, as Colis Privé's own map reads it."},
     {"wording": "Votre colis va être prochainement déposé en Point Relais.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé taking the parcel to a relay point after a missed delivery: not yet there, so not ready for pickup, as Colis Privé's own map reads it."},
     {"wording": "Order data transmitted", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The last mile's pre-advice, sent before Yanwen's pickup scan: order data, not a move."},
-    {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post's scan between its processing and its departure scans, relayed in capitals and again in its own case."}
+    {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post's scan between its processing and its departure scans, relayed in capitals and again in its own case."},
+    {"wording": "Item departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post's departure from its processing plant after its in-transit scan, relayed in Yanwen's capitals."}
   ]
 }

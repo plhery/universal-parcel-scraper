@@ -28,9 +28,11 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['International shipment release - Import', { status: 'in_transit', stage: 'in_transit' }],
   // Canada's customs releasing the item to Canada Post, which carries it on.
   ['Item was released by Customs and is now with Canada Post for processing', { status: 'in_transit', stage: 'in_transit' }],
-  // Canada Post's processing scan after that release, before its delivery round, and its scan between that one and its departure.
+  // Canada Post's processing scan after that release, before its delivery round, its scan between that one and its departure,
+  // and the departure itself.
   ['Item processed', { status: 'in_transit', stage: 'in_transit' }],
   ['Item in transit', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item departed', { status: 'in_transit', stage: 'in_transit' }],
   // A partner's hub on the way, named without its place.
   ['Arrived at hub', { status: 'in_transit', stage: 'in_transit' }],
   // DHL eCommerce's hand-over to the US last mile, relayed in its own capitals; DHL eCommerce's map reads it the same.

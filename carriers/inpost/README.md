@@ -117,6 +117,10 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   InPost, so it uses neither.
 - InPost UK's app API (`api-inmobile-uk.easypack24.net`) refuses every request without a signed-in
   token, and the Italian and Polish sites' tracking proxies take digits only.
+- InPost Italy's page reads its own keyless ShipX, `GET https://api-shipx-it.easypack24.net/v1/tracking/{number}`,
+  through its `/shipx-proxy/`. For an Italian parcel it can hold a newer scan than the hub. Its scans have no place
+  and whole seconds, while the hub's carry milliseconds, so the app would store such a scan twice once the hub
+  copies it. The adapter does not read it.
 
 ## Limitations
 
