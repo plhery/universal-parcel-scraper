@@ -42071,6 +42071,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "fastway-za",
+      "recognitionRank": 662,
       "localClocks": true
     },
     "canaryUrl": "https://www.fastway.co.za/our-services/track-your-parcel/",
@@ -42091,7 +42092,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^(?:B1|D6)\\d{10}$",
+        "pattern": "^(?:B1|D[6-8])\\d{10}$",
         "confidence": "low"
       }
     ]

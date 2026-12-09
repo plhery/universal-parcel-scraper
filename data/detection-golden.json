@@ -93313,7 +93313,8 @@
     ],
     "asked": [
       "bjs-home-delivery",
-      "colis-prive"
+      "colis-prive",
+      "fastway-za"
     ]
   },
   {
@@ -93327,7 +93328,8 @@
     ],
     "asked": [
       "bjs-home-delivery",
-      "colis-prive"
+      "colis-prive",
+      "fastway-za"
     ]
   },
   {
@@ -93341,7 +93343,8 @@
     ],
     "asked": [
       "bjs-home-delivery",
-      "colis-prive"
+      "colis-prive",
+      "fastway-za"
     ]
   },
   {
@@ -93355,7 +93358,8 @@
     ],
     "asked": [
       "bjs-home-delivery",
-      "colis-prive"
+      "colis-prive",
+      "fastway-za"
     ]
   },
   {
@@ -99648,6 +99652,7 @@
     ],
     "asked": [
       "colis-prive",
+      "fastway-za",
       "yto"
     ]
   },
@@ -99663,6 +99668,36 @@
     "confidence": "high",
     "candidates": [
       "canpar"
+    ]
+  },
+  {
+    "input": "D79999999998",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "colis-prive",
+      "yto",
+      "fastway-za"
+    ],
+    "asked": [
+      "colis-prive",
+      "fastway-za",
+      "yto"
+    ]
+  },
+  {
+    "input": "D89999999993",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "colis-prive",
+      "yto",
+      "fastway-za"
+    ],
+    "asked": [
+      "colis-prive",
+      "fastway-za",
+      "yto"
     ]
   },
   {

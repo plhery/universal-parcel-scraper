@@ -41,7 +41,10 @@ export function parseFastwayReply(body: string, number: string): CarrierResult {
   const reply = readReply(body);
   if (!isRecord(reply)) throw new SchemaError(PROVIDER, 'Fastway returned no tracking object');
   if (typeof reply.error === 'string') {
-    if (reply.result === undefined && reply.error === `Label '${number}' does not have any scans.`) throw new NoHistoryError(PROVIDER);
+    if (reply.result === undefined && reply.error === `Label '${number}' does not have any scans.`) {
+      // The same reply for a label Fastway does not know and one it has not scanned yet.
+      throw new NoHistoryError(PROVIDER, 'Fastway shows no scan under the label', { reason: 'no_history' });
+    }
     throw new IndeterminateError(PROVIDER, 'Fastway returned a tracking error');
   }
   if (typeof reply.result !== 'string') throw new SchemaError(PROVIDER, 'Fastway returned no tracking HTML');

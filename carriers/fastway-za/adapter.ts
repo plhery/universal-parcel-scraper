@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext, type TrackingInput } from '../../core/adapter/index.js';
 import { TransportError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -7,11 +7,8 @@ import { CALLBACK, fastwayLabel, parseFastwayReply, PROVIDER } from './parser.js
 const ORIGIN = 'https://www.fastway.co.za';
 const UNAVAILABLE = [301, 302, 303, 307, 308, 404, 410];
 
-export const adapter: AdapterFactory = environment => ({
-  id: 'fastway-za',
-  recordsSteps: true,
-  steps: ['direct'],
-  async track(input, context = {}) {
+export const adapter: AdapterFactory = environment => {
+  async function track(input: TrackingInput, context: TrackingContext = {}) {
     context.signal?.throwIfAborted();
     const number = fastwayLabel(input.number);
     const url = new URL('/tracking-api21/', ORIGIN);
@@ -30,5 +27,12 @@ export const adapter: AdapterFactory = environment => ({
         return parseFastwayReply(decodeText(bytes), number);
       },
     }]);
-  },
-});
+  }
+  return {
+    id: 'fastway-za',
+    recordsSteps: true,
+    steps: ['direct'],
+    track,
+    recognize: (number, context) => recognizeFromLookup(() => track({ number }, context), () => accepted(() => fastwayLabel(number))),
+  };
+};

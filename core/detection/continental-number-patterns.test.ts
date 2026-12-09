@@ -1475,3 +1475,18 @@ describe('CTL Cargo Trans Logistik', () => {
     }
   });
 });
+
+describe('Fastway South Africa labels', () => {
+  it('offers Fastway for B1 or D6 to D8 and ten digits and asks it about them', () => {
+    for (const number of ['B19999999990', 'D69999999995', 'D79999999998', 'D89999999993']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['fastway-za']) });
+      for (const countryHint of [undefined, 'ZA']) expect(recognitionAskedCarriers(number, { countryHint }), number).toContain('fastway-za');
+    }
+  });
+
+  it('offers it for no other D or B label', () => {
+    for (const number of ['D59999999990', 'D99999999990', 'D7999999999', 'D799999999980', 'B29999999990', 'DD9999999999']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('fastway-za');
+    }
+  });
+});

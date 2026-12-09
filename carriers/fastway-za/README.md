@@ -16,9 +16,12 @@ unknown labels and labels still awaiting their first scan.
 
 ## Numbers
 
-Fastway's own tracker returned histories for labels starting B1 and D6, then ten digits, which
-rule `fastway-za-1` suggests Fastway South Africa for. BJ's Home Delivery's numbers are a B and
-eleven digits too, so the rule stays low.
+Fastway's own tracker returned histories for labels starting B1 and D6 to D8, then ten digits,
+which rule `fastway-za-1` suggests Fastway South Africa for. Those starting with D carry parcels
+CN Express brings from China, whose tracker gives them as transfer numbers. BJ's Home Delivery's
+numbers are a B and eleven digits too, and YTO's and Colis Privé's rules take a D and eleven
+digits, so the rule stays low and recognition asks the tracker. Its no-scans reply is no parcel
+under the label for recognition, since the tracker gives it to labels it does not know.
 
 ## Testing
 

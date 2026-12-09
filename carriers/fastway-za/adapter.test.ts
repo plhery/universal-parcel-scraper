@@ -49,4 +49,18 @@ describe('Fastway South Africa tracking', () => {
     expect(fetcher).toHaveBeenCalledExactlyOnceWith('https://www.fastway.co.za/tracking-api21/?callback=parcelTracking&LabelNo=D60012157810',
       expect.objectContaining({ redirect: 'manual', signal: expect.any(AbortSignal) }));
   });
+
+  it('recognizes a label with scans and reads the no-scans reply as no parcel under it', async () => {
+    const reply = vi.fn<() => string>(() => delivered);
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(reply()));
+    const tracker = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null,
+      browserExecutablePath: null, userAgent: 'Test/1.0' });
+    await expect(tracker.recognize!('D60012157810')).resolves.toMatchObject({ known: true });
+    reply.mockReturnValue(fixture('no-scans').replace('Z99000000007', 'D79999999998'));
+    await expect(tracker.recognize!('D79999999998')).resolves.toEqual({ known: false });
+    reply.mockReturnValue('parcelTracking({"error":"Service unavailable"});');
+    await expect(tracker.recognize!('D89999999993')).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(tracker.recognize!('D6-0012')).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
 });

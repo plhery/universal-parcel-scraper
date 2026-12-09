@@ -205,6 +205,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "fan-courier-international": 16,
   "fargo-uz": 802,
   "fastdrop": 826,
+  "fastway-za": 662,
   "fedex-international-connect": 156,
   "fedex-pl": 882,
   "feima": 23,

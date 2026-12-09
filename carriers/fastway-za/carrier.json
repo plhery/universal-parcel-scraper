@@ -21,6 +21,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 662
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -63,7 +66,7 @@
   "detection": [
     {
       "id": "fastway-za-1",
-      "pattern": "^(?:B1|D6)\\d{10}$",
+      "pattern": "^(?:B1|D[6-8])\\d{10}$",
       "confidence": "low"
     }
   ]

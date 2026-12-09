@@ -23,13 +23,15 @@ carries online orders, Temu's among them, to South African buyers. ParcelsApp na
 
 ## Limitations
 
-- The transfer number is not given as a partner's: the reply does not name the courier that holds it.
+- The transfer number is not given as a partner's: the reply does not name the courier that holds it. Those seen are
+  Fastway South Africa labels, which detection offers Fastway for.
 - No delivery estimate or weight.
 
 ## Numbers
 
-Its tracker's example is CN and thirteen digits. The public sample is a transfer number, D and eleven digits. Too few
-numbers are known for a rule, so detection never offers the carrier. The adapter takes 6 to 40 letters and digits.
+Its tracker's example is CN and thirteen digits. The public sample is a transfer number, D and eleven digits, a
+Fastway South Africa label. Too few numbers are known for a rule, so detection never offers the carrier. The adapter
+takes 6 to 40 letters and digits.
 
 ## Links
 
