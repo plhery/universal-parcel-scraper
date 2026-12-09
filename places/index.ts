@@ -1104,11 +1104,19 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     const airport = suburb ? null : atFound;
     // Keep the carrier's spelling unless it is shouting, all in small letters or in another script than
     // the Latin: "La Crau", but "Köln" for "KOELN", "Shenzhen" for "shenzhenshi" and "Moscow" for "Москва".
-    const name = (town: Candidate) => !town.named && /\p{Ll}/u.test(carrierWords) && /\p{Lu}/u.test(carrierWords)
-      && !/(?!\p{Script=Latin})\p{L}/u.test(carrierWords) ? carrierWords : town.name;
-    const twins = county || suburb || place.hub ? [] : scored.filter((other) => other.key === best.key && other.place.country === place.country
-      && !other.place.hub && other.place.alternate === place.alternate && best.score - other.score < TWIN_SCORE
-      && distanceKm(place.latitude, place.longitude, other.place.latitude, other.place.longitude) > PART_OF_NAME_KM);
+    const spelled = (town: Candidate, words: string) => !town.named && /\p{Ll}/u.test(words) && /\p{Lu}/u.test(words)
+      && !/(?!\p{Script=Latin})\p{L}/u.test(words) ? words : town.name;
+    const name = (town: Candidate) => spelled(town, carrierWords);
+    const far = (other: Candidate) => distanceKm(place.latitude, place.longitude, other.latitude, other.longitude) > PART_OF_NAME_KM;
+    // Two towns a hyphen joins, far apart in one state, name a site in one of them and say neither: USPS's
+    // "EXAMPLE-SAMPLE ST DISTRIBUTION CENTER" can be in the second. Like towns of one name, the scans around tell.
+    const between = (other: (typeof scored)[number]) => (fields[best.field] ?? '')
+      .slice(Math.min(best.end, other.end), Math.max(best.start, other.start));
+    const joined = scored.filter((other) => other.field === best.field && other.key !== best.key && between(other) === '-'
+      && other.place.country === place.country && other.place.admin1 === place.admin1 && !other.place.hub && far(other.place))
+      .sort((left, right) => right.score - left.score).filter((other, index, all) => all.findIndex((first) => first.key === other.key) === index);
+    const twins = county || suburb || place.hub ? [] : [...scored.filter((other) => other.key === best.key && other.place.country === place.country
+      && !other.place.hub && other.place.alternate === place.alternate && best.score - other.score < TWIN_SCORE && far(other.place)), ...joined];
     return {
       text: best.backed,
       thousands: place.thousands,
@@ -1121,8 +1129,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         name: name(place),
         ...(place.site ? { site: place.site } : airport ? { site: airport.name } : {}),
       },
-      ...(twins.length ? { twins: twins.map(({ place: twin }) => ({
-        latitude: round(twin.latitude), longitude: round(twin.longitude), precision: 'city' as const, country: twin.country, name: name(twin),
+      ...(twins.length ? { twins: twins.map(({ place: twin, key, text }) => ({
+        latitude: round(twin.latitude), longitude: round(twin.longitude), precision: 'city' as const, country: twin.country,
+        name: key === best.key ? name(twin) : spelled(twin, text),
       })) } : {}),
     };
   }

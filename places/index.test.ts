@@ -958,6 +958,17 @@ describe('placesForEvents', () => {
     expect(locatePlace('Kennington DO', { ...royalMail, countries: ['GB'] })).toBeNull();
   });
 
+  it('tells two towns a hyphen joins in a facility name apart by the scans around it', () => {
+    const usps = { destinationCountry: 'US', carriers: ['usps'] };
+    const site = 'ALBANY-BUFFALO NY DISTRIBUTION CENTER';
+    const facility = (locations: string[]) => placesForEvents(locations, usps)[locations.indexOf(site)];
+    expect(facility(['BUFFALO, NY 14202', site])).toMatchObject({ country: 'US', name: 'Buffalo' });
+    expect(facility(['ALBANY, NY 12207', site])).toMatchObject({ country: 'US', name: 'Albany' });
+    expect(facility([site])).toBeNull();
+    // A town whose name has a hyphen stays one town.
+    expect(placesForEvents(['WINSTON-SALEM NC DISTRIBUTION CENTER'], usps)[0]).toMatchObject({ name: 'Winston-Salem' });
+  });
+
   it('keeps a world city in its own country when a namesake would take it off the way', () => {
     // A Ukrainian parcel flown to the United States leaves from Warsaw and Paris, not from their American namesakes.
     for (const options of [{ destinationCountry: 'US', carriers: ['gofo', 'nova-poshta'] }, { carriers: ['nova-poshta'] }]) {

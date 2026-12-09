@@ -90,7 +90,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   the country of its clock. `carrierCountries` adds countries by code.
 - Towns of one name in one country, more than 50 km apart and neither twice the other's size,
   are told apart by the scans around them: Royal Mail's "Kennington DO" between London's
-  scans is in London, by Ashford in Kent. Alone, the scan gets no place.
+  scans is in London, by Ashford in Kent. Alone, the scan gets no place. So are two towns a
+  hyphen joins, more than 50 km apart in one state: USPS names some sites after two towns
+  ("EXAMPLE-SAMPLE ST DISTRIBUTION CENTER"), and the site can be in either.
 - In the United States, Canada, Australia and Brazil, a scan's stated offset tells towns of
   one name apart, when another of the parcel's towns there keeps its own, different offset:
   "Lincoln" at -04:00 after Boston is not in Nebraska. The town whose state keeps that offset
