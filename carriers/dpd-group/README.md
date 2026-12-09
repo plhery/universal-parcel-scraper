@@ -23,6 +23,9 @@ wherever DPD places it, as [DPD Belgium](../dpd-be/README.md) does.
 ## Notes
 
 - Not selectable: a reader picks a country's network. Only recognition files a parcel here.
+- DPD has no unit in Denmark, Norway or Finland: its pages for them lead to PostNord, which
+  collects and delivers DPD's parcels there. The group's history carries PostNord's scans, so the
+  catalog lists no DPD network for those countries.
 - A parcel DPD places in a country whose unit has a source of its own, at its delivery depot or
   later, names that unit as its `delivery_carrier`, as DPD Belgium's lookups do.
 - A clock DPD names no zone for is read in Belgian time, as under Belgium's selector.
