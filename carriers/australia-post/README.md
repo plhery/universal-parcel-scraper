@@ -191,8 +191,11 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   postal carrier's facility in …") carries that country's wall clock under Australia's offset: on
   parcels to Europe its digits came within the hour of the destination post's own arrival scan, which
   came ten hours after it as labelled. When the scan names the destination and that country keeps one
-  clock, its digits are read there; the stored row under Australia's offset gives way to it
-  (`matchWallClock`). Its flights and landings elsewhere keep their label.
+  clock, its digits are read there. A country with several reads them on the gateway's clock, the
+  one customs' arrival scans there (`INT-0030`, `INT-0031`) state or place: on a parcel to the United
+  States, the landing came at the minute of customs' arrival at the gateway, on the gateway's clock.
+  The stored row under Australia's offset gives way to it (`matchWallClock`). Its flights and
+  landings elsewhere keep their label.
 - A parcel awaiting collection at a post office or locker gets that place, as its awaiting-collection
   scan (`DD-ER4`, `NT-ER4`) names it, in `pickup_point`. It keeps it once collected: when only
   deliveries follow that scan and none was left in a safe place. A delivery after another round, or

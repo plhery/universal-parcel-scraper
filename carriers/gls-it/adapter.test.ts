@@ -148,6 +148,7 @@ describe('GLS Italy direct tracking', () => {
       ['The parcel is stored in the parcel center.', 'in_transit'],
       ['The parcel has been delivered at the ParcelShop (see ParcelShop information).', 'ready_for_pickup'],
       ['Handing over the parcel to the recipient at the GLS ParcelShop.', 'delivered'],
+      ['Your parcel was delivered with an electric vehicle.', 'delivered'],
     ] as const) expect(statusMapAnswer({ carrier: 'gls-it', description }), description).toEqual({ kind: 'mapped', stage });
   });
 

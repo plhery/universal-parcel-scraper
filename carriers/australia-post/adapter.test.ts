@@ -275,6 +275,23 @@ describe('Australia Post status codes and places', () => {
       ['2026-11-03T09:20:00+01:00', "Arrived at postal carrier's facility in Germany"],
       ['2026-11-01T18:30:00+11:00', 'Flight departed'],
     ]);
+    // In a destination with several zones, the arrival is on the clock of customs' arrival at the gateway.
+    const gateway = journey('US', [
+      scan('INT-0030', 'International arrival - awaiting clearance', 'EXAMPLE PORT (US), UNITED STATES OF AMERICA', '2026-12-03T07:52:00-08:00'),
+      scan('INT-2165', "Arrived at postal carrier's facility in United States of America", '', '2026-12-03T07:52:00+11:00'),
+      scan('INT-2164', 'Landed in United States of America', '', '2026-12-03T07:52:00+11:00'),
+      scan('INT-2177', 'Flight departed', '', '2026-12-02T23:17:00+11:00'),
+    ]);
+    expect(gateway.events?.map((event) => event.time)).toEqual(
+      ['2026-12-03T07:52:00-08:00', '2026-12-03T07:52:00-08:00', '2026-12-03T07:52:00-08:00', '2026-12-02T23:17:00+11:00']);
+    // Its customs placed in an office named by its state, under the UTC label, gives that state's clock.
+    expect(journey('US', [
+      scan('INT-0031', 'Item received into Customs for clearance', 'EXAMPLE CITY CA', '2026-12-03T07:52:00Z'),
+      scan('INT-2164', 'Landed in United States of America', '', '2026-12-03T07:40:00+11:00'),
+    ]).events?.[1]?.time).toBe('2026-12-03T07:40:00-08:00');
+    // Without customs' arrival, or with two clocks, the arrival keeps its label.
+    expect(journey('US', [scan('INT-2164', 'Landed in United States of America', '', '2026-12-03T07:52:00+11:00')]).events?.[0]?.time)
+      .toBe('2026-12-03T07:52:00+11:00');
     // A landing in another country than the destination keeps its label.
     expect(journey('DE', [scan('INT-2164', 'Landed in Qatar', '', '2026-11-02T09:20:00+11:00')]).events?.[0]?.time)
       .toBe('2026-11-02T09:20:00+11:00');

@@ -74,6 +74,14 @@
       "note": "Delivered, at the door or collected from a GLS Point. The reply adds the masked name of who took it, which is not read."
     },
     {
+      "wording": "Your parcel was delivered with an electric vehicle.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "A GLS group sentence on a shipment forwarded abroad: the delivery row itself, at the delivery's instant, with no other delivery row in the reply."
+    },
+    {
       "wording": "Parcel not delivered as the consignee was absent, please book redelivery within 3 working days as per instructions provided by email or sms.",
       "language": "en",
       "stage": "failed_attempt",

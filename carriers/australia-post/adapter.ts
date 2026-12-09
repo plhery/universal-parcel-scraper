@@ -103,9 +103,27 @@ function abroadZone(location: string, abroad: string): string | null {
  * ten hours after it as labelled.
  */
 const DESTINATION_ARRIVALS = new Set(['INT-2164', 'INT-2165']);
-function arrivalZone(code: string, description: string, abroad: string | null): string | null {
+function arrivalZone(code: string, description: string, abroad: string | null, gateway: string | null): string | null {
   if (!abroad || !DESTINATION_ARRIVALS.has(code)) return null;
-  return countryCode(/\bin\s+([^,]+)$/i.exec(description)?.[1]?.trim()) === abroad ? countryTimeZone(abroad) : null;
+  return countryCode(/\bin\s+([^,]+)$/i.exec(description)?.[1]?.trim()) === abroad ? countryTimeZone(abroad) ?? gateway : null;
+}
+
+/** Customs' arrival scans in the destination, placed at the gateway the parcel landed at. */
+const CUSTOMS_ARRIVALS = new Set(['INT-0030', 'INT-0031']);
+/**
+ * The gateway's clock, for an arrival in a destination with several zones: that of customs' arrival scans there, the
+ * offset they state or the zone their place names, when they agree. "Landed in United States of America" came at the
+ * minute of customs' arrival at the gateway, on the gateway's clock.
+ */
+function gatewayClock(rawEvents: readonly unknown[], abroad: string | null): string | null {
+  if (!abroad || countryTimeZone(abroad)) return null;
+  const clocks = new Set(rawEvents.flatMap((raw) => {
+    if (!isRecord(raw) || !CUSTOMS_ARRIVALS.has(clean(raw.eventCode, 64))) return [];
+    const stated = explicitOffsetTime(raw.localeDateTime);
+    const clock = !stated ? null : stated.iso.endsWith('Z') ? abroadZone(clean(raw.location, 200), abroad) : `UTC${stated.iso.slice(-6)}`;
+    return clock ? [clock] : [];
+  }));
+  return clocks.size === 1 ? [...clocks][0]! : null;
 }
 
 /** Scans that leave the parcel at an Australian post office or parcel locker for collection. */
@@ -257,6 +275,7 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
   const events: Array<{ event: CarrierEvent; timestamp: number; classified?: ClassifiedStatus }> = [];
   const zones = new Set<string>();
   const seen = new Set<string>();
+  const gateway = gatewayClock(details.events, abroad);
   for (const raw of details.events) {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'Australia Post returned an invalid event');
     const offset = explicitOffsetTime(raw.localeDateTime);
@@ -268,9 +287,10 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
     const description = clean(raw.description);
     const location = clean(raw.location, 200);
     if (!description) throw new SchemaError(PROVIDER, 'Australia Post returned an empty event');
-    const arrival = offset ? arrivalZone(code, description, abroad) : null;
+    const arrival = offset ? arrivalZone(code, description, abroad, gateway) : null;
     const zone = arrival ?? (abroad && offset?.iso.endsWith('Z') ? abroadZone(location, abroad) : undefined);
-    if (zone) zones.add(zone);
+    // The gateway's clock is customs' own: it adds no clock to those the scans abroad keep.
+    if (zone && zone !== gateway) zones.add(zone);
     const at = arrival ? isoTime(String(raw.localeDateTime).replace(/(?:Z|[+-]\d{2}:?\d{2})$/, ''), arrival)
       : zone ? mislabeledLocalTime(raw.localeDateTime, zone) : offset ?? epoch;
     // Without a zone the wall clock stays local; its label still orders it as the reply does.

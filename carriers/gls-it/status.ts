@@ -40,6 +40,9 @@ export const GLS_ITALY_SCANS: Readonly<Record<string, Stage>> = {
   // Left at a ParcelShop for the recipient, which GLS calls delivered; then the shop hands it to the recipient.
   'The parcel has been delivered at the ParcelShop (see ParcelShop information).': 'ready_for_pickup',
   'Handing over the parcel to the recipient at the GLS ParcelShop.': 'delivered',
+  // The group's sentence for a delivery by an electric van, the delivery row itself at its instant: GLS Germany sets it
+  // beside a delivery row, but a shipment GLS Italy forwards abroad can have it as its only one.
+  'Your parcel was delivered with an electric vehicle.': 'delivered',
 };
 
 /**
