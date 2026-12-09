@@ -1497,12 +1497,19 @@ function placeClockLine(carrier: string, status: string, location: string, date:
  * Tusass (Greenland Post) names the country of a post abroad ("Poland") at
  * that post's exchange office: read on Nuuk's clock, its copies of Poczta
  * Polska's scans came three hours after Poczta Polska's own rows of them.
+ * MaltaPost names a sending post's office by its name and its country's code
+ * ("EXAMPLE OFFICE (GB)"), as its own tracker marks those scans foreign: read
+ * on Malta's clock, its copy of Royal Mail's export came an hour before
+ * MaltaPost's own row of it.
  */
 const RELAYING_POSTS: Readonly<Record<string, string>> = {
-  azerpost: 'AZ', 'correios-br': 'BR', 'correo-uruguayo': 'UY', dhl: 'DE', haypost: 'AM', 'la-poste': 'FR', 'slovenska-posta': 'SK', tusass: 'GL',
+  azerpost: 'AZ', 'correios-br': 'BR', 'correo-uruguayo': 'UY', dhl: 'DE', haypost: 'AM', 'la-poste': 'FR', maltapost: 'MT',
+  'slovenska-posta': 'SK', tusass: 'GL',
 };
 // An office as HayPost names it after IPS: its postcode, then its country in ISO's style ("Netherlands (the)").
 const IPS_OFFICE = /^(?:\d{3,6}\s+)?(.+?)(?:\s*\(the\))?$/i;
+// An office as MaltaPost names it: its name, then its country's ISO code in brackets ("EXAMPLE OFFICE (GB)").
+const OFFICE_COUNTRY = /\(([A-Z]{2})\)$/;
 // Correios Brazil names the sending post's country in Portuguese after the label ParcelsApp translates
 // from its "País". There a name a Brazilian town shares, which `countryCode` leaves to the town, is the country.
 const CORREIOS_TOWN_COUNTRIES: ReadonlyMap<string, string> = new Map([['FRANCA', 'FR'], ['TAILANDIA', 'TH']]);
@@ -1523,7 +1530,8 @@ function relayedPostZone(carrier: string | undefined, location: string): string 
 /** The name of the country abroad that a relaying post's scan names (`RELAYING_POSTS`), if any. */
 function relayedCountry(carrier: string | undefined, location: string): string | undefined {
   const home = carrier && Object.hasOwn(RELAYING_POSTS, carrier) ? RELAYING_POSTS[carrier] : undefined;
-  const place = carrier === 'haypost' ? IPS_OFFICE.exec(location.trim())?.[1] ?? location : location;
+  const place = carrier === 'haypost' ? IPS_OFFICE.exec(location.trim())?.[1] ?? location
+    : carrier === 'maltapost' ? OFFICE_COUNTRY.exec(location.trim())?.[1] ?? location : location;
   const named = home ? [lastPlace(place), ...place.split(':')].find((part) => countryCode(part)) : undefined;
   return named && countryCode(named) !== home ? named : undefined;
 }

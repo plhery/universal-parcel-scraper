@@ -742,7 +742,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   as HayPost's own tracker dates it ([HayPost](../../carriers/haypost/README.md)).
   Tusass (Greenland Post) names the country of a post abroad ("Poland") at that post's exchange
   office: read on Nuuk's clock, its copies of Poczta Polska's scans came three hours after Poczta
-  Polska's own rows of them.
+  Polska's own rows of them. MaltaPost names a sending post's office by its name and its country's
+  code ("EXAMPLE OFFICE (GB)"): read on Malta's clock, its copy of the export came an hour before
+  MaltaPost's own row of it ([MaltaPost](../../carriers/maltapost/README.md)).
 - Russian Post's copies of a sending post's scans abroad, placed by a country of one clock alone
   ("Netherlands"), take that country's clock: read on Moscow's, an acceptance at a Dutch post
   office came two hours before PostNL's own receipt. Its rows at an exchange office abroad,

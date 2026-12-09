@@ -4163,6 +4163,19 @@ describe('ParcelsApp result parsing', () => {
       .toEqual([['Send item abroad (EDI-received)', '2026-11-16T13:10:00.000Z', 'Asia/Yerevan', 'carrier']]);
   });
 
+  it("reads MaltaPost's copy of a sending post's scan on the clock of the country its office names", () => {
+    // Live shape: MaltaPost names Royal Mail's office by its name and GB. Read on Malta's clock, the export came an hour
+    // before MaltaPost's own row of it.
+    const clocks = (states: Record<string, unknown>[]) => parseParcelsAppResponse(
+      { carriers: ['Landmark Global', 'MaltaPost'], originCode: 'GB', destinationCode: 'MT', states }, number, identity()).events
+      ?.map(({ description, time, local_time, time_zone, time_zone_basis }) => [description, time ?? local_time, time_zone, time_zone_basis]);
+    expect(clocks([{ date: '2026-11-26T19:38:00Z', status: 'Item created', carrier: 1, location: 'EXAMPLE OFFICE (GB)' }]))
+      .toEqual([['Item created', '2026-11-26T19:38:00.000Z', 'Europe/London', 'carrier']]);
+    // Its own scans at home stay on Malta's clock.
+    expect(clocks([{ date: '2026-12-09T15:14:35Z', status: 'Item arrived at inbound mail sorting centre', carrier: 1, location: 'EXAMPLE CENTRE (MT)' }]))
+      .toEqual([['Item arrived at inbound mail sorting centre', '2026-12-09T14:14:35.000Z', 'Europe/Malta', 'carrier']]);
+  });
+
   it("reads the US post's copies of Russian Post's scans on their office's clock and Russian Post's export copy as UTC", () => {
     // Live shape: ParcelsApp files the US post's copies of scans in Russia under Russian Post, the country after USPS's
     // words. Read on Moscow's clock, the acceptance in a town on UTC+5 came two hours after Russian Post's own row of it
