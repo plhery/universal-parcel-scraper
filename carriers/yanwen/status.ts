@@ -120,6 +120,11 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // The last mile's record of the order after the batch reached it, and a partner's code relayed as it is between
   // Yanwen's outbound scan and the port of departure: the parcel is under way in both.
   ['Order received from the sender', { status: 'in_transit', stage: 'in_transit' }],
+  // DHL eCommerce Netherlands's scans after Yanwen's batch delivery to it, relayed without its codes: its sorting centre
+  // (PARCEL_SORTED_AT_HUB) and the delivery booked at its CityHub (INFORMATION_ON_DELIVERY_TRANSMITTED), both in transit
+  // as its own map reads them.
+  ['Processed at the sorting center', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delivery planned at the CityHub', { status: 'in_transit', stage: 'in_transit' }],
   ['preparing_customer_collection', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's scans relayed in capitals, a last mile's processing between its transit scans, and a destination post's
   // notice that the item waits at the office its place names.
