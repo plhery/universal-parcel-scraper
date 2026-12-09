@@ -1,0 +1,85 @@
+{
+  "id": "ibuy-logistics",
+  "displayName": "iBuy Logistics",
+  "aliases": [
+    "iBuy",
+    "爱拜物流",
+    "爱拜转运",
+    "ibuywl"
+  ],
+  "region": {
+    "countries": [
+      "DE",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f08419"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ibuy-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.ibuywl.com/yundan/status.php?ydh={trackingNumber}",
+    "searchUrl": "https://www.ibuywl.com/yundan/status.php",
+    "canaryUrl": "https://www.ibuywl.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery",
+      "destination_country"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ibuywl.com",
+        "www.ibuywl.com"
+      ],
+      "pathPattern": "^/yundan/status\\.php$",
+      "params": [
+        "ydh"
+      ]
+    }
+  ],
+  "detection": [
+    {
+      "id": "ibuy-logistics-1",
+      "pattern": "^CNIBUY\\d{9}DE$",
+      "confidence": "high"
+    }
+  ]
+}

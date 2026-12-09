@@ -13,7 +13,8 @@ UTC, the booked delivery slot, the retailer and the goods' weight.
 
 - The order id is case-sensitive, and a tracking number keeps it only in capitals, so the
   adapter needs the order link (`trackingUrl`) and reads the id from it. A pasted link gives
-  both. Without the link, other sources are asked.
+  both; for an id typed bare, `capabilityUrlFromTyped` builds the link from the id as typed.
+  Without the link, other sources are asked.
 - The reply does not repeat the order id; the request names it.
 - A step is staged by its key (`dropoff_completed`), shown with the page's French label. A
   failed or cancelled step that would move the order on is a problem instead.

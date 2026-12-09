@@ -172,6 +172,10 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   delivered: DELIVERED,
   'out for delivery': OUT_FOR_DELIVERY,
   'customs released': IN_TRANSIT,
+  // Broadreach's handling on the way: the pallet loaded at Asendia's dispatch and its cross-dock receipt before the
+  // customs release.
+  'scanned to pallet': IN_TRANSIT,
+  'received cross dock': IN_TRANSIT,
   // USPS before it holds the item: a label, not a scan.
   'pre shipment usps awaiting item': REGISTERED,
   // DAI Post, which delivers cross-border parcels in Australia, New Zealand and Singapore.
@@ -198,9 +202,14 @@ export function classifyAsendiaA1Event(
   return partnerWording(description) ?? null;
 }
 
+// Broadreach's scan of the item into its destination province's receptacle after the customs release ("Scanned to
+// receptacle AB", Alberta).
+const PROVINCE_RECEPTACLE = /^scanned to receptacle [a-z]{2}$/;
+
 function partnerWording(description: string): ClassifiedAsendiaStatus | undefined {
   const wording = comparableText(description);
-  return Object.hasOwn(PARTNER_WORDING, wording) ? PARTNER_WORDING[wording] : undefined;
+  if (Object.hasOwn(PARTNER_WORDING, wording)) return PARTNER_WORDING[wording];
+  return PROVINCE_RECEPTACLE.test(wording) ? IN_TRANSIT : undefined;
 }
 
 /** Asendia's own codes: A1's, its manual entries' and FullTrack's, which no two sources share. */

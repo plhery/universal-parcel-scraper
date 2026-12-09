@@ -30209,6 +30209,17 @@
     ]
   },
   {
+    "input": "1QQQ9999999998001",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "sameday"
+    ],
+    "asked": [
+      "sameday"
+    ]
+  },
+  {
     "input": "1R00FHUBVKWT1LYKWMST7CBD74E1",
     "carrier": "roadie",
     "confidence": "high",
@@ -96477,6 +96488,14 @@
     "candidates": []
   },
   {
+    "input": "CHNWTO9973546041400",
+    "carrier": "wto-logistics",
+    "confidence": "high",
+    "candidates": [
+      "wto-logistics"
+    ]
+  },
+  {
     "input": "CHNYJS51450228",
     "carrier": "yjs-china",
     "confidence": "high",
@@ -97449,6 +97468,14 @@
     "confidence": "high",
     "candidates": [
       "aliexpress"
+    ]
+  },
+  {
+    "input": "CNIBUY231200101DE",
+    "carrier": "ibuy-logistics",
+    "confidence": "high",
+    "candidates": [
+      "ibuy-logistics"
     ]
   },
   {
@@ -98653,6 +98680,17 @@
     ]
   },
   {
+    "input": "CSJ9999999998YQ",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chuanshanjia"
+    ],
+    "asked": [
+      "chuanshanjia"
+    ]
+  },
+  {
     "input": "CSN6754",
     "carrier": "unknown",
     "confidence": "none",
@@ -99279,7 +99317,8 @@
       "yto"
     ],
     "asked": [
-      "colis-prive"
+      "colis-prive",
+      "yto"
     ]
   },
   {
@@ -99387,7 +99426,8 @@
       "yto"
     ],
     "asked": [
-      "colis-prive"
+      "colis-prive",
+      "yto"
     ]
   },
   {
@@ -99495,7 +99535,8 @@
       "yto"
     ],
     "asked": [
-      "colis-prive"
+      "colis-prive",
+      "yto"
     ]
   },
   {
@@ -99540,7 +99581,8 @@
       "fastway-za"
     ],
     "asked": [
-      "colis-prive"
+      "colis-prive",
+      "yto"
     ]
   },
   {
@@ -104478,7 +104520,8 @@
       "yto"
     ],
     "asked": [
-      "colis-prive"
+      "colis-prive",
+      "yto"
     ]
   },
   {
@@ -104501,7 +104544,8 @@
       "yto"
     ],
     "asked": [
-      "colis-prive"
+      "colis-prive",
+      "yto"
     ]
   },
   {
@@ -105462,6 +105506,17 @@
     "carrier": "dhl-ecommerce",
     "confidence": "high",
     "candidates": [
+      "dhl-ecommerce"
+    ]
+  },
+  {
+    "input": "GM99999999999999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl-ecommerce"
+    ],
+    "asked": [
       "dhl-ecommerce"
     ]
   },
@@ -125032,6 +125087,18 @@
     ]
   },
   {
+    "input": "SNGXP99999980MT",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "maltapost",
+      "sengi-express"
+    ],
+    "asked": [
+      "maltapost"
+    ]
+  },
+  {
     "input": "SNKO010190308832",
     "carrier": "unknown",
     "confidence": "none",
@@ -125336,6 +125403,17 @@
     "confidence": "high",
     "candidates": [
       "ekart"
+    ]
+  },
+  {
+    "input": "SPRCA99999999981",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "uniuni"
+    ],
+    "asked": [
+      "uniuni"
     ]
   },
   {
@@ -128804,13 +128882,10 @@
   },
   {
     "input": "UM630388333US",
-    "carrier": "intl-post",
+    "carrier": "usps",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "chronopost"
+      "usps"
     ]
   },
   {
@@ -134204,7 +134279,8 @@
       "yto"
     ],
     "asked": [
-      "colis-prive"
+      "colis-prive",
+      "yto"
     ]
   },
   {

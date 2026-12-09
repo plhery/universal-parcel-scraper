@@ -75,6 +75,15 @@ describe('Česká pošta tracking adapter', () => {
       last_status_text: 'The consignment was deposited - addressee not at home.', last_update_local: '2026-03-04' });
   });
 
+  it("reads the delivery code on an item handed to a partner abroad as transit", () => {
+    const abroad = parseCeskaPosta(edited('collected', item => {
+      item.states.state = item.states.state.map(row => (row.id === '91' ? { ...row, text: 'Handed over to a partner for delivery abroad.' } : row));
+    }), COLLECTED);
+    expect(abroad).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(statusMap.stage('91', 'handed over to a partner for delivery abroad.')).toBe('in_transit');
+    expect(statusMap.stage('91', 'delivery of the consignment.')).toBe('delivered');
+  });
+
   it('reads a Balíkovna item sent back as returned, without a pickup point or the courier’s position', () => {
     const result = parseCeskaPosta(JSON.parse(text('returned')), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'The consignment was returned to the sender.',
@@ -259,7 +268,7 @@ describe('Česká pošta status vocabulary', () => {
     for (const entry of statuses.entries) {
       const stage = 'stage' in entry ? entry.stage : undefined;
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.code).toBe(stage);
-      expect(ceskaPostaCodeStage(entry.code), entry.code).toBe(stage);
+      expect(ceskaPostaCodeStage(entry.code, entry.wording), entry.code).toBe(stage);
     }
     for (const code of ['constructor', 'toString', '__proto__']) expect(statusMap.stage(code, ''), code).toBeUndefined();
     expect(statusMap.stage(null, 'the consignment is being delivered.')).toBeUndefined();

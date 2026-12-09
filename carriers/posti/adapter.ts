@@ -98,10 +98,14 @@ const MOVING = new Set(['accepted', 'in_transit', 'customs']);
 /** Stages that do not show the item moving on: pre-advice, its receipt and a hold. */
 const UNMOVED = new Set(['pending', 'registered', 'accepted', 'exception']);
 
-/** The newest scan's movement where the main status still says pre-advice. */
+/**
+ * The newest scan's movement where the main status still says pre-advice, and the item on its way where the main
+ * status says received for a receipt that follows its sorting: that scan reads as transit, and so does the parcel.
+ */
 function currentStatus(main: ClassifiedStatus | undefined, code: string, events: readonly CarrierEvent[]): ClassifiedStatus | undefined {
-  if (!main || !BEFORE_ARRIVAL.has(code)) return main;
+  if (!main || (!BEFORE_ARRIVAL.has(code) && code !== 'RECEIVED')) return main;
   const moved = events.find((event) => event.stage && event.stage !== 'pending')?.stage;
+  if (code === 'RECEIVED') return moved === 'in_transit' ? { status: 'in_transit', stage: 'in_transit' } : main;
   return moved && MOVING.has(moved) ? { status: 'in_transit', stage: moved as Stage } : main;
 }
 

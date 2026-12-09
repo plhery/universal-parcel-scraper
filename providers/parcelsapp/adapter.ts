@@ -55,7 +55,7 @@ import { sxwAbroadZone } from '../../carriers/sxw-express/parser.js';
 import { HAYPOST_ZONE, haypostEdiReceived } from '../../carriers/haypost/clock.js';
 import { hrvatskaPostaForeignZone } from '../../carriers/hrvatska-posta/parser.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
-import { jsExpressChinaClock } from '../../carriers/js-express/clock.js';
+import { EMILE_ZONE, isEmileScan, jsExpressChinaClock, relaysEmile } from '../../carriers/js-express/clock.js';
 import { pitneyBowesPlatformClock, pitneyBowesPostalRelay } from '../../carriers/pitney-bowes/clock.js';
 import { pocztaPolskaPartnerClock } from '../../carriers/poczta-polska/clock.js';
 import {
@@ -1631,6 +1631,12 @@ function postnlStampCopy(payload: Record<string, unknown>, name: unknown, date: 
     && /T\d{2}:\d{2}:(?!00)\d{2}/.test(date) && postnlUtcStampDates(payload).has(date.slice(0, 19));
 }
 
+/** The wording of each state in a reply. */
+function stateStatuses(payload: Record<string, unknown>): string[] {
+  return (Array.isArray(payload.states) ? payload.states : []).flatMap((raw: unknown) =>
+    isRecord(raw) && typeof raw.status === 'string' ? [raw.status] : []);
+}
+
 function carrierClock(payload: Record<string, unknown>, state: Record<string, unknown>, number: string, status = '',
   destination: string | null = null): string | null | undefined {
   const name = stateCarrierName(payload, state);
@@ -1722,6 +1728,8 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (carrier === 'dhl' && RECIPIENT_ORDER.test(status)) return carrierTimezone('dhl');
   const relayed = relayedPostZone(carrier, scanLocation(name, state.location));
   if (relayed !== undefined) return relayed;
+  // JS Express relays Emile's scans on the clock Emile's feed states, Toronto's, whatever depot they name.
+  if (carrier === 'js-express' && isEmileScan(status) && relaysEmile(stateStatuses(payload))) return EMILE_ZONE;
   if (carrier && PLACE_CLOCK_LINES.has(carrier)) return placeClockLine(carrier, status, scanLocation(name, state.location), state.date);
   // Juxi Express relays the scans of the carrier that delivers abroad at the facility's wall clock: its
   // place's clock, or null for its wall clock in a country of several. Its own rows are Beijing's.

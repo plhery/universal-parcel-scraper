@@ -13,7 +13,8 @@ digit passes, which Mail Innovations (Ground Saver) prints. UPS's tracker answer
 Mail Innovations shipments. Anything else is rejected before any request. Detection selects UPS
 only when the last digit matches the check digit over the 15 characters after `1Z` (a letter
 counts as its ASCII code minus 63, mod 10; weights 1, 2 from the left); a mismatch stays a
-suggestion. A `9261` barcode suggests UPS after USPS, since other shippers' USPS parcels carry
+suggestion. A letter O typed for a zero, which fails that check and holds once read as the zero, is
+read as the zero, the number UPS's tracker knows. A `9261` barcode suggests UPS after USPS, since other shippers' USPS parcels carry
 the family too. No other shape is offered for UPS: other carriers write eighteen digits too, so
 a sequence number reaches UPS when a provider names UPS for it. UPS's
 [list of formats](https://web.archive.org/web/20250204191042/https://www.ups.com/us/en/support/tracking-support.page)

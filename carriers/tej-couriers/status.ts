@@ -42,5 +42,5 @@ export function tejSummaryStage(scans: number): Stage {
 
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => tejMappedStage(wording),
-  gaps: [{ wording: 'pending', note: 'No reason or new movement is stated; keep the preceding scan’s stage.' }],
+  gaps: [{ wording: 'pending', note: 'No reason or new movement is stated, so it keeps the stage of the scan before it.' }],
 };

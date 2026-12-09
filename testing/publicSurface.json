@@ -43,6 +43,8 @@
       "amazonShippingUrl",
       "calendarDay",
       "canadaProvinceTimeZone",
+      "capabilityUrlFromTyped",
+      "carriedLink",
       "carrierAdapter",
       "carrierDefinition",
       "carrierErrorKind",
@@ -168,6 +170,7 @@
       "CarrierInputField",
       "CarrierInputRequirement",
       "CarrierInputValidator",
+      "CarrierPages",
       "CarrierRequirementRule",
       "CarrierResult",
       "CarrierStatus",
@@ -327,6 +330,8 @@
   },
   "./app": {
     "values": [
+      "AMBIGUOUS_CARRIER_BRANDS",
+      "CARRIER_NAME_ALIASES",
       "SWISS_POST_GLOBAL_STATUSES",
       "activeTrackingCarrierId",
       "brandCarrierIds",
@@ -339,6 +344,7 @@
       "carrierIdsFromPartnerLinks",
       "carrierIdsFromPartnerSite",
       "carrierNameCountryZone",
+      "carrierNameKey",
       "carrierTrackingHintKey",
       "countryFlag",
       "countryName",
@@ -398,6 +404,14 @@
       "EventPoint",
       "PlaceHints",
       "ZoneBasis"
+    ]
+  },
+  "./pages": {
+    "values": [
+      "carrierPages"
+    ],
+    "types": [
+      "CarrierPages"
     ]
   }
 }

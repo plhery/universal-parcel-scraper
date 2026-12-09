@@ -1,0 +1,79 @@
+{
+  "id": "wto-logistics",
+  "displayName": "WTO Logistics",
+  "aliases": [
+    "华信物流",
+    "華信物流",
+    "WAGON",
+    "华信(平潭)物流"
+  ],
+  "region": {
+    "countries": [
+      "TW",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1b8a7a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "wto-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "http://www.wto-logistics.com.cn/Kuaidi/TrackQuery?key={trackingNumber}",
+    "searchUrl": "http://www.wto-logistics.com.cn/Kuaidi/TrackQuery",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery",
+      "destination_country"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "wto-logistics.com.cn",
+        "www.wto-logistics.com.cn"
+      ],
+      "pathPattern": "^/Kuaidi/TrackQuery$",
+      "params": [
+        "key"
+      ]
+    }
+  ],
+  "detection": [
+    {
+      "id": "wto-logistics-1",
+      "pattern": "^CHNWTO\\d{13}$",
+      "confidence": "high"
+    }
+  ]
+}

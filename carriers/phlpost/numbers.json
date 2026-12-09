@@ -186,7 +186,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "usps",
         "confidence": "high"
       },
       "note": "Archived lookup on PHLPost's former track-and-trace page, an inbound item from the issuing post; capture not opened. PHLPost's tracker no longer finds it."

@@ -90,7 +90,9 @@ through a proxy while the service's own reads are paused: the datacenter one fir
 one, such as a residential connection, once the datacenter one rests too. Besides three redirects in a
 row, the service answering that it holds no session USPS let through on its own address pauses
 them for five minutes, and that lookup is read again at once through a proxy, then through the
-fallback one if the datacenter one has no session either. The browser service carries the whole
+fallback one if the datacenter one has no session either. A lookup that ends there fails as
+`transport` with the reason `no_session_ready` and the service's HTTP reply as its cause, since the
+service could not help and USPS announced no maintenance. The browser service carries the whole
 context through the proxy, in sessions it prepares there, and never falls back to its own address.
 Outside a pause no proxy carries anything. A refusal of the service's address leaves the proxies'
 sessions loading tracking; USPS's own outage sends all of them to its outage page. A lookup that met
@@ -141,8 +143,9 @@ Parsing, in order:
 
 ## Notes
 
-- Detection names USPS for the parcels, EMS, registered and tracked-letter items it
-  issues: `C`, `E`, `L` or `R` first, `US` last and a passing check digit. Its tracker
+- Detection names USPS for the parcels, EMS, registered, tracked-letter and small-packet
+  items it issues: `C`, `E`, `L`, `R` or `U` first, `US` last and a passing check digit.
+  First-Class Package International items carry `U` codes such as `UX`. Its tracker
   follows them abroad, and USPS has no HTTP lookup, so recognition could not find it
   for them before a check. `CV` and `CE` codes are left out: Meest's tracker follows
   parcels from the United States under `CV` codes, and a CDEK Forward parcel from the

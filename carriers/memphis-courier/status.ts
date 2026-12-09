@@ -11,6 +11,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['CHK', 'in_transit'],
   ['ENO', 'in_transit'],
   ['TRA', 'in_transit'],
+  // A transfer between its bases in Brazil after the release (TRU), then its completion (TRC).
+  ['TRU', 'in_transit'],
+  ['TRC', 'in_transit'],
   // The flight to Guarulhos and the airport's receipt.
   ['DEP', 'in_transit'],
   ['ARR', 'in_transit'],

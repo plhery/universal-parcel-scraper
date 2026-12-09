@@ -9,6 +9,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode, countryTimeZone, firstOccurrence, usStateTimeZone, type ParsedTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { unescapeHtmlQuotes } from '../../core/transport/text.js';
+import { withoutGofoSupportLine } from '../gofo/support.js';
 import { isRecord } from '../../core/types.js';
 import { otherRegionZones } from '../../places/zones.js';
 import { jcexStage } from './status.js';
@@ -148,10 +149,24 @@ interface Row {
   readonly home: number;
 }
 
+/**
+ * A partner's field JCEX leaves at the end of a delivery's wording, as it received it: "Delivered -track_signperson:OK".
+ */
+const SIGNER_FIELD = /\s*-track_signperson:.*$/su;
+
+/**
+ * A row's wording without the partner's field after it, nor GOFO's support line, which GOFO's own page leaves out:
+ * "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at … -track_signperson:OK" is
+ * "Delivered, Door/Yard.". A wording of nothing else keeps it.
+ */
+function wordingOf(raw: string): string {
+  return withoutGofoSupportLine(raw.replace(SIGNER_FIELD, '') || raw);
+}
+
 function rowOf(row: unknown, index: number): Row | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'JCEX returned an invalid scan');
   // The tracker escapes quotes and ampersands for HTML in its wordings and places ("scanned &amp; bagged").
-  const description = unescapeHtmlQuotes(text(row, 'eventDetailEn') || text(row, 'eventDetailCn'));
+  const description = wordingOf(unescapeHtmlQuotes(text(row, 'eventDetailEn') || text(row, 'eventDetailCn')));
   if (!description) return null;
   const wall = WALL_CLOCK.exec(text(row, 'eventTime', 64));
   const local = wall ? `${wall[1]}T${wall[2]}` : '';

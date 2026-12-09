@@ -154,9 +154,25 @@ export interface RawTrackingLinkRule {
    */
   ownNumbersOnly?: boolean;
   keepsCapabilityUrl?: boolean;
+  /**
+   * The link vouches for an id of six to forty letters alone, as 7 Hours Express's names an order:
+   * a number otherwise reads only with a digit or a carrier's rule claiming it.
+   */
+  lettersOnlyIds?: boolean;
 }
 
-/** One merged catalog entry: everything the app knows about a carrier. */
+/** A carrier's pages for someone receiving a parcel, read with `carrierPages` from `universal-parcel-scraper/pages`. */
+export interface CarrierPages {
+  /** The carrier's public page for typing a tracking number in. */
+  trackingSearchUrl?: string;
+  /** The carrier's official help and contact page for someone receiving a parcel. */
+  helpUrl?: string;
+}
+
+/**
+ * One merged catalog entry: everything the app knows about a carrier. A browser bundle's table, which `#catalog` serves
+ * under the `browser` condition, has no `canaryUrl`, `trackingSearchUrl` or `helpUrl`.
+ */
 export interface CarrierDefinition {
   displayName: string;
   displayNames?: Record<string, string>;

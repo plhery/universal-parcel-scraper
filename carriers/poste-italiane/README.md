@@ -32,7 +32,9 @@ it is its receipt from that post and reads as transit.
    `{ codiceSpedizione, tipoRichiedente: "APP", periodoRicerca: 1 }` and `poste.it`
    `Origin`/`Referer`. No cookies, token or account. The echoed `idTracciatura` must match.
    The envelope decides the outcome, not the HTTP status (unknown numbers answer 200):
-   - `esitoRicerca` `1` or `2`: not-found.
+   - `esitoRicerca` `1` or `2`: not-found. Poste's tracker answers letter post (`tipoSpedizione` `C`) it knows
+     that way in about two searches in five, several in a row at times, so a tracking lookup searches once more
+     while an egress has a turn and its budget allows. Recognition searches once.
    - No `esitoRicerca`, parcel type `P` and explicit empty `listaMovimenti`: an old expired parcel, also not-found.
      Unknown and expired look identical to an anonymous caller.
    - `esitoRicerca` `3` with no movements: the parcel exists but is unscanned, so

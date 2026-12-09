@@ -140,6 +140,8 @@ const HANDED_TO = String.raw`(?<!\b(?:(?:pick ?up|collection) (?:order|request)|
  */
 const COURIER = String.raw`(?:(?:the|a|an|our|your) )?(?:delivery )?couriers?\b(?! (?:compan|service|partner|network|guy\b))`;
 const HANDED_TO_COURIER = new RegExp(`${HANDED_TO}${COURIER}`);
+/** A handover still to come: "as soon as it is handed over to the courier", "it will be handed to the courier". */
+const HANDOVER_TO_COME = /\b(?:as soon as|once|when|after|until|before|will be|to be|would be)\b(?: \w+){0,3}? handed (?:over )?to\b/;
 const HANDED_TO_NETWORK = new RegExp(String.raw`${HANDED_TO}(?!${COURIER})(?:the |a |an |our |your )?(?:[\w-]+ ){0,2}?(?:courier|carrier)s?\b`);
 
 /** A Cyrillic word's start: no Cyrillic letter before it, once marks are stripped ("й" is "и", "ї" is "і"). */
@@ -236,6 +238,8 @@ const CUSTOMS_RELEASED = new RegExp([
   String.raw`^(?:(?:import|export) )?customs ?\/? ?release(?: ?(?:\[[^[\]]{1,60}\]|【[^【】]{1,60}】))?$`,
   // The label of the clearance and the release that ends it, as TopYou words the step: "Import customs clearance and customs release".
   String.raw`^(?:(?:import|export) )?customs clearance and (?:customs )?release$`,
+  // The release as one word, as providers relay a line's clearance row on a parcel bound for Germany: "Cleared".
+  String.raw`^cleared$`,
   String.raw`customs (?:(?:import|export) )?(?:cleared|(?:has |have )?released)|\bcustoms[.:] released$|\bcustoms (?:release|inspection|examination|check|control) (?:has been |was |is )?(?:granted|completed?|finished|done|passed)\b|\bcleared (?:through |by |the )?${CUSTOMS_SIDE}customs\b`,
   String.raw`formalites.*(?:terminee|achevee)|dedouanement.*(?:termine|acheve)|fin du dedouanement|\bdedouanement (?:(?:du colis|de (?:votre |l'|ce )?(?:colis|envoi)) )?(?:(?:a ete|est) )?(?:effectue|realise|reussi|valide|finalise)e?s?\b|\bdedouane(?:e|s|es)?\b|libere.*(?:douane|autorite)|douane.*libere|\bsorti(?:e|s|es)? de (?:la )?douane\b`,
   String.raw`zollabfertigung.*abgeschlossen|(?:zoll|behorde).*freigegeben|\bverzollt\b|\b(?:verzollung|zollabfertigung|zollkontrolle|zollprufung|zollformalitaten)\b${SENTENCE}*?\b(?:abgeschlossen|erledigt|beendet)\b|\b(?:verzollung|zollfreigabe) (?:ist |wurde )?(?:erfolgt|erteilt)\b(?! durch)|\b(?:den zoll|das zolllager|die zollstelle|das zollamt) verlassen\b`,
@@ -498,6 +502,17 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Posta Slovenije's delivery round (N) and GLS's (INDELIVERY), as universal providers relay
   // them without the code: each carrier's map reads the sentence as out for delivery.
   if (/^the item is expected to be delivered today\.?$|^(?:the )?parcel is expected to be delivered during the day\.?$/.test(text)) return 'out_for_delivery';
+  // Posti's transport label with its reason after it, joined by a comma or a dot as WanbExpress relays them: the
+  // label is the scan, as Posti's map reads it; the reason's pick-up explains it and is no new acceptance.
+  if (/^(?:the )?item is in transport[,.] ?(?:the )?item was picked up from the original location\b/.test(text)) return 'in_transit';
+  // Hongkong Post's electronic export clearance and its processing for departure, as providers relay them: the
+  // origin's processing centre before the hand-over to the carrier, as its map reads them, not the parcel at customs.
+  if (/^electronic customs cleared$|^process completed for departure(?: \(electronic customs information submitted\))?$/.test(text)) return 'in_transit';
+  // Quantium Solutions' receipt at the delivery branch, as Take Send relays it and providers read it: the last leg,
+  // not the first handover.
+  if (/^shipment received at (?:the )?delivery branch$/.test(text)) return 'in_transit';
+  // Magyar Posta's posting, "A küldeményt a feladótól átvettük", as providers word it in English.
+  if (/^(?:the )?shipment has been received from the sender$/.test(text)) return 'accepted';
   // Poczta Polska's one-word statuses, which Yanwen relays in Polish beside their English: the
   // sender's data, the posting, transport, the delivery round and the delivery.
   if (Object.hasOwn(POCZTA_POLSKA_WORDS, text)) return POCZTA_POLSKA_WORDS[text];
@@ -787,8 +802,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // "distribuição" is the round, but not the "centro de distribuição".
   if (/^(?:en )?reparto$|\ben reparto\b|\b(?:siendo|sendo|a ser) (?:entregad[oa]s?|entregues?|repartid[oa]s?|distribuid[oa]s?)\b|\b(?:salida|salio|sale|ha salido) (?:a|para) (?:el )?reparto\b|\bruta de (?:reparto|entrega)\b|\ben camino para (?:la |su )?entrega\b|\ben proceso de entrega\b|\bvehiculo de reparto\b|\b(?:repartidor|mensajero|cartero|conductor) (?:ya )?(?:tiene|lleva) (?:tu|su|el|la) (?:paquete|envio|pedido|encomienda)\b|\bem distribuicao\b|\bsaiu para (?:a )?(?:entrega|distribuicao)\b|\bem (?:rota|processo|curso) de entrega\b|\bem entrega\b|\bveiculo de (?:entrega|distribuicao)\b|\b(?:carteiro|estafeta|motorista|entregador) (?:ja )?(?:tem|leva) (?:a|o) (?:sua |tua )?(?:encomenda|envio|objeto|pacote|volume)\b/.test(text)) return 'out_for_delivery';
   // Handed to the courier alone is the delivery round, as DHL eCommerce NL and
-  // YunExpress file it, unless the scan names a pickup, a return or the sender.
-  if (HANDED_TO_COURIER.test(text) && !/\b(?:pick ?up|collection|return|sender|shipper|seller|merchant|consignor)/.test(text)) return 'out_for_delivery';
+  // YunExpress file it, unless the scan names a pickup, a return or the sender, or the handover is still to come.
+  if (HANDED_TO_COURIER.test(text) && !HANDOVER_TO_COME.test(text)
+    && !/\b(?:pick ?up|collection|return|sender|shipper|seller|merchant|consignor)/.test(text)) return 'out_for_delivery';
   if (/\bdelivered\b|^final delivery$|delivery complete(?:d)?\b|delivery (?:was )?successful|(?:a ete|est) distribue|^(?:livre|livree)(?:$|[ ,])|(?:colis|envoi|est|a ete) livre|zugestellt|\bconsegnat[oa]\b|livraison effectuee|consegna completata/.test(text)) return 'delivered';
   // DHL's simplified delivery to a business customer, booked at the parcel center ("Vereinfachte Zustellung",
   // its "vereinfachte Firmenzustellung" as ParcelsApp relays it): DHL counts the parcel delivered there.
@@ -811,6 +827,11 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // The same handover seen from the network that delivers the parcel, not the first carrier's acceptance.
   if (/(?<!\bnot (?:yet )?(?:been )?)\b(?:picked up|collected|received) by (?:the |a |our )?(?:last|final)[- ]mile (?:carrier|courier|(?:delivery )?partner|provider)s?\b/.test(text)
     || /^hand(?:ed )?over to (?:the )?(?:last|final)[- ]mile(?: (?:carrier|courier|(?:delivery )?partner|provider))?$/.test(text)) return 'in_transit';
+  // Česká pošta's delivery code on an item it hands to the destination's network, as providers relay it:
+  // "Handed over to a partner for delivery abroad." The item goes on, as its own map reads it.
+  if (/^handed over to (?:a |the )?partner for delivery abroad$/.test(text)) return 'in_transit';
+  // And its item made ready at a depot to go out again, "The consignment is being prepared for redelivery.": no round yet.
+  if (/^the consignment is being prepared for redelivery$/.test(text)) return 'in_transit';
   // The post abroad taking the item in for delivery, as Australia Post words it (INT-0035) and Ship24
   // relays it without the code: the item reached the destination's network, not yet its round.
   if (/^(?:(?:the |your )?(?:item|parcel|package|shipment) )?(?:(?:has been|was) )?received by (?:the |a |an )?(?:local |destination )?postal carrier for delivery$/.test(text)) return 'in_transit';
@@ -982,6 +1003,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Its parcel and Chronopost's entering the destination country (EI), as ParcelsApp relays them with no code: in
   // transit, as Chronopost's map reads it.
   if (/^(?:le |votre )?(?:colis|envoi) (?:est )?entre dans (?:le|son) pays de destination$/.test(text)) return 'in_transit';
+  // Chronopost's and DPD France's parcel held for the recipient's delivery instructions (SK), as ParcelsApp relays it
+  // with no code and with its request for instructions after it: an exception, as Chronopost's map reads it.
+  if (/^colis en attente d'informations complementaires de votre part\b/.test(text)) return 'exception';
   // UPS's scans as providers relay them without its activity codes, read as UPS's own map reads them: a delivery
   // change the receiver asked for, carried out, and a wrong company or receiver name holding the delivery.
   if (/^as requested, (?:the )?(?:ups my choice®? )?delivery change (?:was|has been) completed$|^(?:the )?(?:delivery )?address (?:was|has been) changed as (?:the )?(?:receiver|recipient) requested$/.test(text)) return 'in_transit';

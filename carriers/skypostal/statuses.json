@@ -36,6 +36,7 @@
     {"code": "OFD", "wording": "OUT FOR DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},
     {"code": "CNA", "wording": "CONSIGNEE NOT AVAILABLE", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},
     {"code": "PIK", "wording": "AVAILABLE FOR PICKUP", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live"},
+    {"code": "UCL", "wording": "CUSTOMER FAILED TO PICK UP PACKAGE", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The pickup point's hold ended with nobody collecting the parcel: no delivery attempt follows, so it is a problem rather than a missed delivery."},
     {"code": "DRF", "wording": "DELIVERY REFUSED BY ADDRESSEE", "stage": "exception", "language": "en", "confirmedBy": "live"},
     {"code": "ICA", "wording": "INCORRECT / INCOMPLETE ADDRESS", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Waits for the sender to act."},
     {"code": "DEL", "wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "portal"},

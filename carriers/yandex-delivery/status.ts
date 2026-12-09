@@ -32,8 +32,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
 
 const GAPS = [
   { wording: 'изменён срок хранения в пункте выдачи', note: 'The pickup point keeps the parcel longer; it stays where it was.' },
-  { wording: 'изменена дата возврата', note: 'The return is put off to another day; the parcel keeps its stage.' },
-  { wording: 'задерживается', note: 'The page explains it as a delivery taking longer than planned, with the courier trying again; the parcel keeps its stage.' },
+  { wording: 'изменена дата возврата', note: 'The return is put off to another day; the parcel keeps the stage it had.' },
+  { wording: 'задерживается', note: 'The page explains it as a delivery taking longer than planned, with the courier trying again; the parcel keeps the stage it had.' },
 ] as const;
 
 /** The stage of a scan's wording, or undefined for one the page does not explain or does not list. */

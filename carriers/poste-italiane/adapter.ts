@@ -359,6 +359,11 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   };
 }
 
+/** Poste's search outcome for letter post it does not find: `esitoRicerca` 1 or 2 with `tipoSpedizione` C. */
+function letterPostUnknown(payload: unknown): boolean {
+  return isRecord(payload) && payload.tipoSpedizione === 'C' && ['1', '2'].includes(clean(payload.esitoRicerca, 8));
+}
+
 export class PosteItalianeTracker {
   readonly timeoutMs: number;
   readonly fetcher: typeof fetch | undefined;
@@ -368,7 +373,12 @@ export class PosteItalianeTracker {
     /** Other egresses the searches spread over once the host's own one has no turn. */
     egressPool?: readonly Egress[];
     /** SENGI Express's lookup, asked about a code of its line Poste does not know yet. */
-    sengi?: PosteItalianeSengiLookup } = {}) {
+    sengi?: PosteItalianeSengiLookup;
+    /**
+     * Search once more before taking letter post Poste answers as unknown for not found: its tracker answers an
+     * item it knows that way in about two searches in five, several in a row at times, and finds it again seconds later.
+     */
+    askLetterPostAgain?: boolean } = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.fetcher = options.fetcher;
     if (!Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0) {
@@ -418,6 +428,7 @@ export class PosteItalianeTracker {
     // The default budget covers the request, the pause and the one transient retry.
     const budget = lookupBudget(context, 2 * this.timeoutMs + TRANSIENT_RETRY_DELAY_MS);
     const egresses = egressesOf(this.fetcher, this.options.egressPool);
+    let askedAgain = false;
     // An egress the firewall refused rests; the search goes once more through another one that has a turn.
     for (let attempt = 0; ; attempt++) {
       budget.signal.throwIfAborted();
@@ -440,7 +451,15 @@ export class PosteItalianeTracker {
         throw new ChallengeError('Poste Italiane', 'Poste Italiane asks for a CAPTCHA before more searches');
       }
       if (!response.ok) throw new UpstreamHttpError('Poste Italiane tracking', response.status);
-      return parsePosteItalianeTrackingResponse(parseJsonBytes(bytes, 'Poste Italiane tracking'), trackingNumber);
+      const payload = parseJsonBytes(bytes, 'Poste Italiane tracking');
+      try {
+        return parsePosteItalianeTrackingResponse(payload, trackingNumber);
+      } catch (error) {
+        // Letter post answered as unknown is asked once more while a turn and the budget allow.
+        if (!(error instanceof NotFoundError) || askedAgain || !this.options.askLetterPostAgain || !letterPostUnknown(payload)
+          || SEARCHES.waitMs(egresses) > 0 || budget.remainingMs() <= this.timeoutMs) throw error;
+        askedAgain = true;
+      }
     }
   }
 
@@ -503,8 +522,8 @@ export const adapter: AdapterFactory = (environment) => {
   const endpoint = environment.env.POSTE_ITALIANE_BROWSER_WS_ENDPOINT?.trim() || null;
   const sengi = new SengiExpressTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent });
   const tracker = new PosteItalianeTracker({ ...options, trawl: environment.trawl, browserWsEndpoint: endpoint,
-    sengi: (number, context) => sengi.fetch(number, context) });
-  // Cheap recognition never opens a browser or spends the shared audio allowance, and reads Poste alone.
+    sengi: (number, context) => sengi.fetch(number, context), askLetterPostAgain: true });
+  // Cheap recognition never opens a browser or spends the shared audio allowance, reads Poste alone and searches once.
   const recognition = new PosteItalianeTracker(options);
   return {
     id: 'poste-italiane',

@@ -52,6 +52,11 @@
     {"wording": "Departure International Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The flight's departure from the origin airport."},
     {"wording": "In air transportation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "In the air after the departure; a planned row like the rest of the timeline."},
     {"wording": "Arrive at Airport […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The flight's arrival, the destination country named in brackets."},
-    {"wording": "During the panel removal process", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The pallet broken down at the destination airport after the landing (拆板)."}
+    {"wording": "During the panel removal process", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The pallet broken down at the destination airport after the landing (拆板)."},
+    {"wording": "The panel has been removed and is awaiting customs inspection.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The pallet broken down at the destination airport (拆板), the parcel held for the customs inspection."},
+    {"wording": "customs clearance is in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The import clearance under way."},
+    {"wording": "Inspection documents are being submitted", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The documents for the import inspection being filed, during the clearance."},
+    {"wording": "The customs clearance is in good condition", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The clearance going ahead without a hold, before its end."},
+    {"wording": "Clearance in the destination country has been completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The import release: the parcel goes on to the last mile."}
   ]
 }

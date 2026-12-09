@@ -14,7 +14,7 @@ import { trackingLanguageStage } from '../../core/status/index.js';
 import { countryCode, countryKeepsOffset, usStateTimeZone } from '../../core/time/index.js';
 import { CHINESE_CITIES, CHINESE_PROVINCES } from './china.js';
 import { deliveryForecastRemainder, nonterminalEnglishReturn } from '../../core/status/language.js';
-import { STAGES as CATALOG_STAGES, type Stage } from '../../generated/catalog.js';
+import { STAGES as CATALOG_STAGES, type Stage } from '#catalog';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { withoutChineseMobiles } from '../../core/result/phone.js';
@@ -29,7 +29,7 @@ import { phlpostRelayedStage } from '../../carriers/phlpost/status.js';
 import { depponRelayedStage } from '../../carriers/deppon/status.js';
 import { postaShqiptareScanStage } from '../../carriers/posta-shqiptare/status.js';
 import { ukrposhtaWordingStage } from '../../carriers/ukrposhta/status.js';
-import { imileSentenceStage } from '../../carriers/imile/status.js';
+import { imileLabelledStage, imileSentenceStage } from '../../carriers/imile/status.js';
 import { jetspeedStage } from '../../carriers/jetspeed/status.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { sunYouWording } from '../../carriers/sunyou/identity.js';
@@ -47,9 +47,17 @@ const STAGES: Record<string, Stage> = {
   OutForDelivery: 'out_for_delivery', DeliveryFailure: 'failed_attempt', Delivered: 'delivered',
 };
 
+/**
+ * The number a provider is asked about: four to forty letters and digits with a digit among them, or six to forty
+ * letters alone, as an order id a reader adds that no carrier's rule claims. Detection never reads letters alone
+ * from text, so such a number comes only from a consumer that stored it as typed.
+ */
+export const PROVIDER_NUMBER = /^(?:(?=.*\d)[A-Z0-9]{4,40}|[A-Z]{6,40})$/;
+
+/** The number in capitals without spaces, dots or hyphens; an `InvalidInputError` unless it fits `PROVIDER_NUMBER`. */
 export function numberOf(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
-  if (!/^(?=.*\d)[A-Z0-9]{4,40}$/.test(number)) throw new InvalidInputError('Tracking', 'Invalid tracking number');
+  if (!PROVIDER_NUMBER.test(number)) throw new InvalidInputError('Tracking', 'Invalid tracking number');
   return number;
 }
 
@@ -358,7 +366,8 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // country's holding it, as an inward office holds an item for customs: in transit.
   if (/^the consignment was accepted by (?:the )?post office of exchange(?: in the country of destination)?[.!]?$/i.test(description)
     || /^the consignment has been detained at the post office of exchange at the destination country[.!]?$/i.test(description)) return 'in_transit';
-  if (/^the consignment (?:left the logistics hub|is being prepared for delivery(?: in the destination country)?|was sent to the destination country)[.!]?$/i.test(description)) return 'in_transit';
+  // Its preparation for a delivery, or for another after a missed one, is still on the way.
+  if (/^the consignment (?:left the logistics hub|is being prepared for (?:re)?delivery(?: in the destination country)?|was sent to the destination country)[.!]?$/i.test(description)) return 'in_transit';
   if (/^the consignment was deposited(?: - addressee not at home| to balíkovna| at the delivering post office in the destination country)[.!]?$/iu
     .test(description)) return 'ready_for_pickup';
   if (/^the consignment was sent back(?: to the sender)? - the consignment was not picked up by the addressee\b/i.test(description)) return 'exception';
@@ -415,6 +424,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // duties confirmed come with its clearance.
   if (/^pre-declaration of the item has been received by customs[.!]?$/i.test(description)) return 'registered';
   if (/^duties and taxes confirmed by customs[.!]?$/i.test(description)) return 'in_transit';
+  // ParcelsApp's "Custom Receive" on a China Post parcel, minutes after its "presented to import customs": the
+  // destination's customs taking the item in.
+  if (/^custom receive[.!]?$/i.test(description)) return 'customs';
   // Customs wording outranks a provider's own stage. The shared rules tell a
   // release or a completed clearance, and a refusal, from customs still at work.
   if (/customs|clearance/i.test(description)) {
@@ -993,6 +1005,10 @@ function providerWordingStage(description: string): Stage | undefined {
  * own phrasing of the collection's driver ("Your order has assigned pickup driver.").
  */
 function imileRelayed(value: string): Stage | undefined {
+  // Or after iMile's step label, as a line relays its German centres: "Delivery, Route not completed.", "Return Handling
+  // Process, Shipment received.".
+  const labelled = imileLabelledStage(value);
+  if (labelled !== undefined) return labelled ?? undefined;
   return /【[^】]+】|\bdrvier\b|^your order has assigned pickup driver[.!]?$/iu.test(value) ? imileSentenceStage('', value) ?? undefined : undefined;
 }
 
@@ -1020,6 +1036,12 @@ const DELAY_MESSAGE = /^受[^，,。]{1,30}影响[，,]\s*邮件(?:投递)?时�
 // beside them: messages, not movements, as DPD Poland's own map reads them.
 const DPD_PL_NOTICE = /^(?:(?:mail|sms) notification|sent notification|powiadomienie (?:mail|sms)|wysłano powiadomienie)$/i;
 
+// Sameday's notice that the recipient's redirection will be carried out once its courier has the parcel, as Postal
+// Ninja and its own tracker word it: "The shipment was redirected. It will be processed according to the request as soon
+// as it is handed over to the courier". Sameday's map keeps the stage before it; the shared rules read the courier's
+// handover or the processing in it as a movement.
+const REDIRECT_NOTICE = /^the (?:shipment|parcel|package) (?:was|has been) redirected\b.*\bwill be processed (?:according to (?:the |your )?request|as requested)\b/i;
+
 // Customs refusing the parcel, which the shared rules read as an exception: the provider keeps that reading.
 const CUSTOMS_REFUSAL = /\brefusal\b|\bfailed to clear\b|\breturn allowed\b/i;
 
@@ -1027,7 +1049,7 @@ const CUSTOMS_REFUSAL = /\brefusal\b|\bfailed to clear\b|\breturn allowed\b/i;
 export function isMessageRow(description: string): boolean {
   const wording = description.trim();
   return DPD_DELAY_NOTICE.test(wording) || ADDRESSEE_ALERT.test(wording) || ATTEMPT_POSITION.test(wording) || DELAY_MESSAGE.test(wording)
-    || DPD_PL_NOTICE.test(wording);
+    || DPD_PL_NOTICE.test(wording) || REDIRECT_NOTICE.test(wording);
 }
 
 /** Retain the decision before delivery wording is redacted or a stage is projected. */

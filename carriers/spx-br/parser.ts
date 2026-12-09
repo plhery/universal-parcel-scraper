@@ -41,8 +41,6 @@ const AT_AGENCY = 'F601';
 // A posting names the town of the point where the seller dropped the parcel off after its
 // wording ("Pedido postado Cidade Exemplo - SP"): the seller's town, which a pickup keeps none of.
 const POSTED = /^(Pedido postado)\s+\S.*\s-\s[A-Z]{2}$/i;
-// A failed pickup's reason when the sender had not prepared the parcel: "Não conseguimos coletar o pedido: Remetente não preparou o pedido".
-const UNPREPARED = /remetente n[aã]o preparou/i;
 
 /** A posting's wording without the town of its drop-off point. */
 export function spxBrPostedText(wording: string): string {
@@ -211,20 +209,12 @@ function summarize(scans: readonly Scan[]): CarrierResult {
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   // A pickup that collected nothing after the parcel was posted at a drop-off point leaves it
   // there, as the point's pickup on hold does: accepted, not a registration after a movement. So
-  // does a sorting centre's pickup on hold (SOC_Pickup_Onhold) in the fleet feed.
-  // One that found the sender had not prepared the parcel says SPX does not have it, posting or
-  // not: it stays registered, and so do the postings before it, back to a scan that moved it.
+  // does a sorting centre's pickup on hold (SOC_Pickup_Onhold) in the fleet feed. Its reason does
+  // not undo the posting: after one saying the sender had not prepared the parcel, SPX collects it
+  // from the point without a new posting.
   events.forEach((event, index) => {
     if (event.provider_code !== 'F001' && event.provider_code !== 'SOC_Pickup_Onhold') return;
-    const older = events.slice(index + 1);
-    if (UNPREPARED.test(event.description ?? '')) {
-      for (const scan of older) {
-        if (scan.provider_code === 'F098') Object.assign(scan, { stage: 'registered', stage_source: 'carrier_map' });
-        else if (scan.stage && scan.stage !== 'registered') break;
-      }
-    } else if (older.some((scan) => scan.stage === 'accepted')) {
-      Object.assign(event, { stage: 'accepted', stage_source: 'carrier_map' });
-    }
+    if (events.slice(index + 1).some((scan) => scan.stage === 'accepted')) Object.assign(event, { stage: 'accepted', stage_source: 'carrier_map' });
   });
 
   // A round can end in A106 and then F650 for that round: the attempt is F650's, and A106 before it is a notice that

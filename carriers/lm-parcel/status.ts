@@ -11,7 +11,7 @@ export function lmParcelStage(code: string | null, wording: string): Stage | und
   const text = normalizeStatusWording(wording);
   if (code === '1215') {
     if (text === 'out for delivery') return 'out_for_delivery';
-    if (text === 'processing at designated facility') return 'in_transit';
+    if (text === 'processing at designated facility' || text === 'processing at origin facility') return 'in_transit';
   }
   if (code === '1300' && /^delivered(?:[., ]|$)/.test(text)) return 'delivered';
   return undefined;
@@ -20,7 +20,7 @@ export function lmParcelStage(code: string | null, wording: string): Stage | und
 export const statusMap: CarrierStatusMap = {
   stage: lmParcelStage,
   gaps: [
-    { code: '430', note: 'Assigning a last-mile reference is administrative and keeps the preceding physical stage.' },
-    { code: '423', note: 'The last-mile label made at the sort facility is administrative and keeps the preceding physical stage.' },
+    { code: '430', note: 'Assigning a last-mile reference is administrative: the parcel keeps the stage of the scan before it.' },
+    { code: '423', note: 'The last-mile label made at the sort facility is administrative: the parcel keeps the stage of the scan before it.' },
   ],
 };

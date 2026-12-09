@@ -52,8 +52,8 @@ export const DPD_PL_SCANS: Readonly<Record<string, Stage>> = {
 // or from another country's network, it hands the parcel on.
 const COLLECTIONS = ['Parcel collected by courier', 'Parcel collected'];
 
-// Messages to the recipient: no movement, so the parcel keeps its stage.
-const NOTICES = ['Mail notification', 'SMS notification', 'Sent notification'];
+// Messages to the recipient and a later delivery day agreed with them: no movement, so the parcel keeps its stage.
+const NOTICES = ['Mail notification', 'SMS notification', 'Sent notification', 'Later delivery date agreed'];
 
 /**
  * The Polish page's wording, with the English the English page gives the same
@@ -139,7 +139,7 @@ export const statusMap: CarrierStatusMap = {
     : SCANS.get(ENGLISH.get(wording) ?? wording),
   gaps: [
     ...[...NOTICE_KEYS, ...ENGLISH.keys()].filter(wording => isDpdPlNotice(wording)).map(wording => ({
-      wording, note: 'A message to the recipient, not a movement: the parcel keeps the stage it had.',
+      wording, note: 'A message to the recipient, or a later delivery day agreed with them, not a movement: the parcel keeps the stage it had.',
     })),
     ...dpd.gaps.filter(gap => gap.code !== undefined && GUEST_CODES.has(gap.code)),
   ],

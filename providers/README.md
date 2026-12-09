@@ -85,7 +85,12 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   throws `UniversalTrackingError` with every failure. `createTracker()` calls
   `fetchSource()` per provider, each under its own budget.
 - Numbers are uppercased with spaces, dots and dashes removed, and must match
-  `^(?=.*\d)[A-Z0-9]{4,40}$`. Every result must be bound to the requested number.
+  `^(?=.*\d)[A-Z0-9]{4,40}$` or be six to forty letters alone. Every result must be bound to
+  the requested number. A number of letters alone is an id a reader added that no carrier's
+  rule claims, never one detection read from text: it is sent only without its carrier, or with
+  `unknown`, and with one `fetchSource()` throws `invalid_input` with reason `letters_only`
+  before any request. Ship24 answers a made-up one with HTTP 404 (`not_found`), ParcelsApp and
+  17TRACK (code 400, no shipment) with no history.
   A USPS routing barcode is requested as its package identifier, without the `420`
   prefix and the recipient's ZIP code. A number of that shape without a single package
   identifier (a failed check digit, or a 34-digit barcode whose two readings pass it and

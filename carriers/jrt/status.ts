@@ -4,6 +4,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import { countryCode } from '../../core/time/index.js';
 import { isHualeiUpsRow } from '../gzyl/gofo-rows.js';
 import { isJtMexicoRow, jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
+import { imileLabelledStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -128,11 +129,12 @@ for (const entry of statuses.entries) {
 
 /**
  * The stage JRT's map gives a row, by its whole `normalizeStatusWording` wording:
- * JRT's own, or the English the adapter shows for it.
+ * JRT's own, the English the adapter shows for it, or iMile's sentence relayed after iMile's step label on the
+ * line into Italy ("Received, 【…】Your order has been received."), as iMile's own map reads it.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function jrtStage(_code: string | null, wording: string): Stage | undefined {
-  return listedStage(wording) ?? HALVES.get(halfKey(wording)) ?? halfStage(wording);
+  return listedStage(wording) ?? HALVES.get(halfKey(wording)) ?? halfStage(wording) ?? imileLabelledStage(wording) ?? undefined;
 }
 
 const listedStage = (wording: string): Stage | undefined => {

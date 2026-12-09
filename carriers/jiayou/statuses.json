@@ -296,6 +296,7 @@
       "stage": "returned",
       "confirmedBy": "live",
       "note": "The parcel is back at JiaYou's warehouse abroad."
-    }
+    },
+    {"wording": "Your parcel has been presented to Canada Border for customs review", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel presented to the Canada Border Services Agency on arrival, before its release."}
   ]
 }

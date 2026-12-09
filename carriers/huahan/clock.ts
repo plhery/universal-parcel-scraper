@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 
 /**
  * Landmark Global's page writes every scan's clock in US Central time, wherever the scan was, and
@@ -92,3 +93,15 @@ export const huahanUspsFeed = (descriptions: readonly string[]): boolean =>
  * departure came at its sentence's instant, which the facility's clock put thirteen hours late.
  */
 export const huahanUspsRow = (description: string): boolean => USPS_LABEL.test(description.trim());
+
+/**
+ * A partner's row HuaHan relays at the partner's own clock before the hand-off, where the scans
+ * around it would lend it the Chinese warehouse's. CTT Express's notice of the parcel coming keeps
+ * Madrid's, on parcels bound for Portugal too: read so, each notice fell minutes after HuaHan's arrival
+ * scan in China, in winter too, where the clock CNE and JS Express relay CTT Express's statuses on
+ * (`cttExpressRelayZone`) put it an hour before. DHL Paket's rows keep Germany's: read on Beijing time,
+ * they came seven hours before DHL's own rows of the same steps.
+ */
+const CTT_NOTICE = 'pendiente de recepción en ctt express';
+export const huahanPartnerZone = (description: string): string | null =>
+  description.toLowerCase() === CTT_NOTICE ? 'Europe/Madrid' : DHL_PAKET_ROW.test(description) ? DHL_PAKET_ZONE : null;

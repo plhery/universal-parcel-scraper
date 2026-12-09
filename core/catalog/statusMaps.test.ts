@@ -179,6 +179,7 @@ describe('status map answers', () => {
     expect(answer('huahan', 'ZZ', 'Data processed')).toEqual(unknown);
     // The destination carrier's scans under IA or without a code; its record of a redirection moves nothing.
     expect(answer('huahan', 'IA', 'In Transit, Shipment remained at sorting hub')).toEqual(mapped('in_transit'));
+    expect(answer('huahan', null, 'Delivery planned in the route of the courier')).toEqual(mapped('in_transit'));
     expect(answer('huahan', null, 'We will pick up your parcel from the sender soon.')).toEqual(mapped('registered'));
     expect(answer('huahan', null, 'The courier will deliver the parcel soon. Additional details are available in the SAMEDAY app, email or SMS.'))
       .toEqual(mapped('out_for_delivery'));
@@ -295,6 +296,7 @@ describe('status map answers', () => {
       + 'Consultar local do Ponto de Recolha')).toEqual(mapped('ready_for_pickup'));
     expect(answer('jrt', null, '拉脱维亚边境排队中，车辆较多拥堵')).toEqual(mapped('in_transit'));
     expect(answer('cne', '2', 'Terminal Notification of Arrival')).toEqual(mapped('in_transit'));
+    expect(answer('cne', '80', 'Delivery to last mile operator')).toEqual(mapped('in_transit'));
     expect(answer('precision-deliveries', 'LINEHAUL_OUT', 'Your Shipment is on its way !')).toEqual(mapped('in_transit'));
     expect(answer('sxw-express', null, 'Registered parcel data, parcel not dispatched yet')).toEqual(mapped('registered'));
     expect(answer('ups', 'ZT', 'Package processed')).toEqual(mapped('in_transit'));
@@ -583,6 +585,9 @@ describe('status map answers', () => {
     expect(answer('unknown', null, 'The luggage was prepared for onward shipment in Exampletown (Example County).')).toEqual(mapped('in_transit'));
     expect(answer('dhl', null, 'Die Paketumleitung wurde aufgrund Produkt/Service- Kombination nicht erlaubt storniert. Die Sendung wird an die Hausadresse zugestellt.'))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+    // DHL Parcel Spain's warning of a delivery a working day later, on a parcel it hands to DHL abroad, is a forecast.
+    expect(answer('dhl', 'MC', 'The expected delivery date might be postponed one working day'))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
 
   it("answers GLS Germany and Switzerland by their wording, since a row keeps its event number, not its status", () => {
@@ -677,6 +682,8 @@ describe('status map answers', () => {
     expect(answer('amazon-shipping', 'OutForDelivery', 'Out for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('amazon-shipping', 'Delivered', 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('amazon-shipping', null, 'Returning to sender')).toEqual(mapped('returned'));
+    expect(answer('amazon-shipping', 'ReadyForReturn', 'Returning to sender')).toEqual(mapped('returned'));
+    expect(answer('amazon-shipping', 'Undeliverable', 'Undeliverable')).toEqual(mapped('exception'));
     expect(answer('amazon-shipping', 'Rejected', 'Shipment exception')).toEqual(unknown);
     expect(answer('amazon-shipping', null, 'Amazon Shipping update')).toEqual(unknown);
   });
@@ -1895,6 +1902,69 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Handed over to airline')).not.toEqual(mapped('out_for_delivery'));
   });
 
+  it("read Quantium's receipt at the delivery branch as the last leg and Magyar Posta's posting in English as accepted", () => {
+    expect(answer('unknown', null, 'Shipment received at delivery branch')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'Shipment has been received from the sender')).toEqual(mapped('accepted'));
+    expect(answer('takesend', null, 'Shipment received at delivery branch')).toEqual(mapped('in_transit'));
+  });
+
+  it("map UniUni's announced second and third attempts, GOFO's hub scans as Shouwu relays them and the other wordings the shared rules read", () => {
+    expect(answer('uniuni', '231', 'Delivery attempted. We will try again in the next 24-48 hours')).toEqual(mapped('failed_attempt'));
+    expect(answer('uniuni', '232', 'A second delivery was attempted. We will make a third attempt within the next 24-48 hours')).toEqual(mapped('failed_attempt'));
+    expect(answer('jiayou', null, 'Your parcel has been presented to Canada Border for customs review')).toEqual(mapped('customs'));
+    expect(answer('js-express', 'DDE', 'Package damaged')).toEqual(mapped('exception'));
+    for (const wording of ['Arrived at GOFO Regional Hub', 'Departed GOFO Regional Hub', 'Loaded on Vehicle', 'Customs cleared to the airport.',
+      'Arrived Export Airport', 'The flight has arrived.']) {
+      expect(answer('shouwu', null, wording)).toEqual(mapped('in_transit'));
+    }
+    for (const wording of ['The panel has been removed and is awaiting customs inspection.', 'customs clearance is in progress',
+      'Inspection documents are being submitted', 'The customs clearance is in good condition']) {
+      expect(answer('quick-fort', null, wording)).toEqual(mapped('customs'));
+    }
+    expect(answer('quick-fort', null, 'Clearance in the destination country has been completed')).toEqual(mapped('in_transit'));
+    expect(answer('yanwen', null, 'Order data transmitted')).toEqual(mapped('registered'));
+    // The delivery to the addressee reads with the leg before it, as Russian Post's other deliveries.
+    expect(answer('russian-post', '2.1', 'Delivered to the addressee').kind).toBe('intentional_gap');
+  });
+
+  it("map HuaHan's USPS office steps with the office after them, Next Smart Ship's recorded scans, JS Express's next-round day, Shouwu's French parcel wordings and ParcelsApp's Custom Receive", () => {
+    expect(answer('huahan', 'ND', 'Arrived at Post Office, EXAMPLE,TX,00000')).toEqual(mapped('in_transit'));
+    expect(answer('huahan', null, 'Insufficient Address, EXAMPLE,TX,00000')).toEqual(mapped('failed_attempt'));
+    expect(answer('huahan', 'UH', 'Return to Sender Processed, EXAMPLE,TX,00000')).toEqual(mapped('returned'));
+    expect(answer('huahan', 'UH', 'A wording no rule reads')).toEqual({ kind: 'unknown' });
+    expect(answer('next-smart-ship', null, 'Parcel received at Shenzhen Sorting Centre.')).toEqual(mapped('in_transit'));
+    expect(answer('next-smart-ship', null, 'Order is shipped out.')).toEqual(mapped('accepted'));
+    expect(answer('js-express', 'OIT', 'Scheduled to 2026-12-09 .').kind).toBe('intentional_gap');
+    expect(answer('js-express', 'OIT', 'Scheduled to 2027-01-04').kind).toBe('intentional_gap');
+    expect(answer('shouwu', null, '签收,FR, Votre colis est livré dans votre boite aux lettres.')).toEqual(mapped('delivered'));
+    expect(answer('shouwu', null, 'FR, Votre Colissimo est en cours de traitement sur le site de tri local.')).toEqual(mapped('in_transit'));
+    expect(answer('shouwu', null, 'FR, Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.')).toEqual(mapped('out_for_delivery'));
+    expect(answer('unknown', null, 'Custom Receive')).toEqual(mapped('customs'));
+  });
+
+  it("read Hongkong Post's electronic export clearance and processing for departure as its map does, not as customs", () => {
+    expect(answer('unknown', null, 'Electronic customs cleared')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'Process completed for departure (Electronic customs information submitted)')).toEqual(mapped('in_transit'));
+  });
+
+  it("read Posti's transport label with its reason and Chronopost's hold for instructions as their maps do", () => {
+    expect(answer('unknown', null, 'The item is in transport,The item was picked up from the original location and is on its way to be sorted.')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'The item is in transport. The item was picked up from the original location and is on its way to be sorted.')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, "Colis en attente d’informations complémentaires de votre part. Merci de nous transmettre vos instructions de livraison afin de recevoir votre colis dans les meilleurs délais")).toEqual(mapped('exception'));
+  });
+
+  it("read iMile's scans relayed after its step label as iMile's map does, and a lone clearance as the release", () => {
+    for (const [wording, stage] of [
+      ['Delivery, Your order has been shipped from iMile Example DC Center.', 'in_transit'],
+      ['Delivery, Your order has assigned delivery driver.', 'in_transit'],
+      ['Delivery, Route not completed', 'failed_attempt'],
+      ['Delivery, Traffic, strike, bad weather', 'failed_attempt'],
+      ['Return Handling Process, Shipment received.', 'exception'],
+      ['Return Handling Process, Example01 shipment return to Example RC', 'exception'],
+      ['Cleared', 'in_transit'],
+    ] as const) expect(answer('unknown', null, wording), wording).toEqual(mapped(stage));
+  });
+
   it("read Bring's pre-advice and terminal registration and a cross-border line's receipt and data as their carriers do, and USPS's redelivery reminder as a notice", () => {
     expect(answer('unknown', null, 'The sender has let us know that a parcel is on its way.')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'The parcel has been registered with us.')).toEqual(mapped('in_transit'));
@@ -2585,6 +2655,8 @@ describe('declared status maps', () => {
 
   it("answers 4PX's relayed delivery-date notice as a gap, and J&T Mexico's problem parcel, Correios's customs selection, Passport's first leg, JS Express's courier leg and YDH's iMile row by their own maps", () => {
     expect(answer('four-px', 'FPX_O_IR', 'Expected delivery date updated')).toEqual(gap);
+    expect(answer('four-px', null, 'Your parcel delivery date has changed, it will be delivered on: Friday, May 1, 2026'))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     expect(answer('j-and-t-mx', null, 'Paquete con problema')).toEqual(mapped('exception'));
     expect(answer('correios-br', 'PAR/08', 'Objeto selecionado para fiscalização pela autoridade competente')).toEqual(mapped('customs'));
     expect(answer('passport', null, 'On the way to processing center')).toEqual(mapped('in_transit'));
@@ -2717,6 +2789,7 @@ describe('declared status maps', () => {
     expect(answer('landmark-global', null, 'Grouped when pallet scanned to crossing (EXAMPLE Z1 #8)')).toEqual(mapped('in_transit'));
     expect(answer('maersk-ecommerce', '77531', 'Lastmile Notice: Parcel data updated')).toEqual(gap);
     expect(answer('gfs-express', null, 'Hub operation-Scheduled delivery')).toEqual(mapped('in_transit'));
+    expect(answer('gfs-express', null, 'Hub operation-Remote area')).toEqual(mapped('in_transit'));
   });
 
   it("answers the national carriers' scans Peek recorded unmapped by their own maps, and their notices as gaps", () => {

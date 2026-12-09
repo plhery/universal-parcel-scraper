@@ -112,9 +112,19 @@ describe('BYT tracking adapter', () => {
   });
 
   it('maps every wording it lists by wording alone, and the app reads the map', () => {
-    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    for (const entry of statuses.entries) {
+      expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
+      // A row listed without a stage is a notice that keeps the stage of the scan before it.
+      if (!entry.stage) {
+        expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: entry.wording }), entry.wording)
+          .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+      }
+    }
     expect(statusMapAnswer({ carrier: 'byt', providerCode: 'ARRIVAL', description: 'Package received & scanned at warehouse' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: 'Origin Post is Preparing Shipment -> '
+      + 'We have received notice that the originating post is preparing to dispatch this mail piece.' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null,
       description: `The warehouse changed the last-mile vendor due to the weight difference, the new tracking number is ${GOFO}` }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

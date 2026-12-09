@@ -12,4 +12,4 @@ export function freightwaysGlobalStage(_code: string | null, wording: string): S
   return WORDS.get(normalizeStatusWording(wording));
 }
 export const statusMap: CarrierStatusMap = { stage: freightwaysGlobalStage, gaps: [],
-  gapNote: (_code, wording) => DATA.test(wording) ? 'Customs data processing is administrative and keeps the preceding physical stage.' : undefined };
+  gapNote: (_code, wording) => DATA.test(wording) ? 'Customs data processing is administrative: the parcel keeps the stage of the scan before it.' : undefined };

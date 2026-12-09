@@ -1,5 +1,6 @@
 /**
- * Shop tracking pages whose link carries the parcel: Narvar, AfterShip, Sendcloud and ParcelPanel. The number, and
+ * Shop tracking pages whose link carries the parcel: Narvar, AfterShip, Sendcloud, ParcelPanel and Manhattan Active
+ * Omni's self-service page. The number, and
  * the courier where the link names it, are read from the link alone, with no request. Their links that name an order
  * instead (Narvar's `order_number`, AfterShip's `order-status`, ParcelPanel's `order` and `token`) need the buyer's
  * e-mail or postcode on the platform's page, and stay unresolved.
@@ -45,6 +46,12 @@ const SENDCLOUD: Record<string, CarrierId> = {
   poste_italiane: 'poste-italiane', brt: 'brt', inpost_pl: 'inpost', inpost_gb: 'inpost', inpost_it: 'inpost',
   postat: 'austrian-post', amazon: 'amazon-shipping',
 };
+
+/**
+ * Manhattan Active Omni's carrier codes (`carrierCode`, in capitals in its links). Only names no other carrier shares
+ * are mapped, and the rest, DHL's among them, left to the number.
+ */
+const MANHATTAN: Record<string, CarrierId> = { ontrac: 'ontrac', ups: 'ups', usps: 'usps', fedex: 'fedex' };
 
 const lower = (value: string | null | undefined) => value?.trim().toLowerCase() || undefined;
 const under = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
@@ -140,9 +147,23 @@ const PARCELPANEL_PLATFORM: Platform = {
   },
 };
 
-const PLATFORMS = [NARVAR_PLATFORM, AFTERSHIP_PLATFORM, SENDCLOUD_PLATFORM, PARCELPANEL_PLATFORM];
+const MANHATTAN_PLATFORM: Platform = {
+  platform: 'manhattan',
+  // A retailer's self-service tracking page, `<org>.omni.manh.com/selfservice/ui/app/tracking?orderId=…&trackingId=…
+  // &carrierCode=ONTRAC&…`. The org is the retailer's code, no name.
+  shop: (url) => url.hostname.toLowerCase().endsWith('.omni.manh.com') && /^\/selfservice\/(?:[\w-]+\/)*tracking\/?$/i.test(url.pathname)
+    ? ''
+    : undefined,
+  read(url) {
+    // `orderId` alone names the order, not a parcel.
+    const number = param(url, 'trackingId');
+    return number ? { numbers: [number], courier: lower(param(url, 'carrierCode')), carriers: MANHATTAN } : undefined;
+  },
+};
 
-/** A link to a Narvar, AfterShip, Sendcloud or ParcelPanel tracking page, read without fetching it. */
+const PLATFORMS = [NARVAR_PLATFORM, AFTERSHIP_PLATFORM, SENDCLOUD_PLATFORM, PARCELPANEL_PLATFORM, MANHATTAN_PLATFORM];
+
+/** A link to a Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active Omni tracking page, read without fetching it. */
 export function platformLink(url: URL): ShopTrackingLink | undefined {
   for (const { platform, shop } of PLATFORMS) {
     const named = shop(url);

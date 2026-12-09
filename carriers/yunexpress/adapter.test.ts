@@ -716,6 +716,8 @@ describe('YunExpress captured response projection', () => {
       .toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('Your parcel is out for delivery. If you have any questions, please call customer service:130000, thank you for your patience.'))
       .toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
+    // A British last mile's national hub, named in brackets.
+    expect(yunExpressStatus('At national hub (Example Hub)')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   });
 
   it('takes the status from the latest code when the newest wording is new, without staging it', () => {

@@ -155,6 +155,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['in transito, la spedizione è in transito', 'in_transit'],
   // Deutsche Post's letter centre processing the item after the hand-off, under IA.
   ['die sendung wurde im briefzentrum bearbeitet.', 'in_transit'],
+  // The last mile planning the parcel on a courier's round, relayed without a code before the courier takes it out, in DHL
+  // eCommerce's words, which its own map reads as transit.
+  ['delivery planned in the route of the courier', 'in_transit'],
 ]);
 
 // USPS's scan as HuaHan relays it: the event first and the facility after a comma, or the facility first in USPS's
@@ -183,6 +186,11 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^shipping label created\b/, 'registered'],
   // USPS moving the parcel between its facilities, relayed with the facility after the comma left empty.
   [uspsRelay('in transit to next facility'), 'in_transit'],
+  // USPS's last steps at the delivery office with the office after the comma: its arrival, under ND; the address it could
+  // not deliver to, which USPS's map reads as an attempt; and the return it then processed, under UH.
+  [uspsRelay('arrived at post office'), 'in_transit'],
+  [uspsRelay('insufficient address'), 'failed_attempt'],
+  [uspsRelay('return to sender processed'), 'returned'],
   // The American courier's facility taking the parcel in, named by its code.
   [/^parcel received by [a-z]{2,6}\d{1,3}\.?$/, 'in_transit'],
   [/^in transit, arriving on time\b/, 'in_transit'],
@@ -215,9 +223,9 @@ export const huahanNotice = (code: string, wording: string): boolean => {
 // HuaHan's own codes are two capitals; a provider relaying its scans puts its own code on them.
 const OWN_CODE = /^[A-Z]{2}$/;
 // HuaHan's codes for the destination carrier's scans that its words stage. On the postal line DR
-// also carries the destination post's arrivals, ND USPS's facility scans and FI a post's rounds
-// that did not deliver.
-const CARRIER_SCAN_CODES = new Set(['IA', 'CA', 'DR', 'ND', 'FI']);
+// also carries the destination post's arrivals, ND USPS's facility scans, FI a post's rounds
+// that did not deliver and UH USPS's return to the sender.
+const CARRIER_SCAN_CODES = new Set(['IA', 'CA', 'DR', 'ND', 'FI', 'UH']);
 // HuaHan's codes for the destination carrier's last steps. It also puts CB on USPS's departure
 // from a distribution centre, so the relayed words decide when they name a step, the code otherwise.
 const LAST_STEP_CODES = new Set(['CB', 'PB', 'CC']);

@@ -92,6 +92,8 @@ are DHL's too: its guide to tracking labels gives eCommerce IDs from ten charact
 starting with `GM`. Other carriers' generic rules fit eight to fifteen digits after two letters,
 so detection only suggests DHL eCommerce first for them. A link to DHL's tracking pages on
 `dhl.com` that holds one names DHL eCommerce, the only DHL network with such numbers.
+Longer `GM` numbers, up to the thirty-nine characters the same guide allows, are a low
+suggestion: Webtrack answers them, and no other carrier's rule fits.
 eBay International Shipping's `EEUS` numbers, with nine digits, the destination's country
 code and a digit, are a low suggestion shared with [Asendia](../asendia/README.md): Webtrack
 answers some and Asendia's tracker others. eBay's `ESUS` numbers are

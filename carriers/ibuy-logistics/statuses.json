@@ -1,0 +1,8 @@
+{
+  "carrier": "ibuy-logistics",
+  "entries": [
+    {"wording": "待出库", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "In iBuy's warehouse in Germany, waiting to go out."},
+    {"wording": "快递送货中", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Handed to the courier, named with its number beside the step."},
+    {"wording": "完成", "language": "zh", "confirmedBy": "live", "unmapped": true, "note": "iBuy closing the waybill weeks after the courier delivered it: the stage of the scan before it stands."}
+  ]
+}

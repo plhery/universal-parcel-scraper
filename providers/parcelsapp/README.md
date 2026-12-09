@@ -519,7 +519,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   scan elsewhere takes the clock of the US state or Canadian province its place names for
   certain, else the clock of the country it names, when its zones keep one at that moment
   (Argentina's, under several names); one with no place, only a town or a country of
-  several clocks keeps its wall clock. This is no rule for
+  several clocks keeps its wall clock. JS Express's copies of Emile's scans, in a reply that
+  holds one of Emile's own steps, are on Toronto's clock whatever depot they name, as in JS
+  Express's own adapter. This is no rule for
   every line on China's clock: Hualei's tenants (Mayi Yinfu) and DHLink date their scans
   abroad on Beijing time.
 - Juxi Express relays the scans of the carrier that delivers abroad at the facility's wall

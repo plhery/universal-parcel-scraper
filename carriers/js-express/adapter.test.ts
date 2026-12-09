@@ -10,7 +10,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, JS_EXPRESS_PAGE, JS_EXPRESS_TRACKER, JsExpressTracker } from './adapter.js';
-import { jsExpressReceiver, jsExpressReply, jsExpressScan, normalizeJsExpressNumber, parseJsExpress } from './parser.js';
+import { jsExpressReceiver, jsExpressReply, jsExpressRowZones, jsExpressScan, normalizeJsExpressNumber, parseJsExpress } from './parser.js';
 import { jsExpressMappedStage, jsExpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -647,6 +647,35 @@ describe('JS Express tracking adapter', () => {
     expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([
       ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['registered', 'carrier_map'],
     ]);
+  });
+
+  it("dates Emile's scans on Toronto's clock, whatever depot they name, in a history holding Emile's own steps", () => {
+    // Emile's feed states Toronto's offset for each scan: on Vancouver's clock, a round in Victoria came after the lookup.
+    const rows = [
+      row('2026-12-08 13:08:35', 'Victoria', 'OUT FOR DELIVERY'),
+      row('2026-12-08 13:08:10', 'Victoria', 'OUTBOUND SCANNED'),
+      row('2026-12-06 23:14:48', 'Calgary', 'ORDER SORTED'),
+      row('2026-12-06 22:56:47', '', 'TASK ASSIGNED'),
+      row('2026-12-06 17:47:53', 'Vancouver', 'ARRIVE TRANSITHUB'),
+      // JS Express's own rows keep their handling.
+      { ...row('2026-12-06 19:21:22', 'YVR', 'Delivery to local courier'), timeZone: '-08:00' },
+      row('2026-12-01 10:00:00', 'Shenzhen General Warehouse-Operation Center', 'Item has been collected'),
+    ];
+    const result = parseJsExpress(waybill(rows), DELIVERED);
+    expect(result.events?.map((event) => event.time ?? event.local_time)).toEqual([
+      '2026-12-08T13:08:35-05:00', '2026-12-08T13:08:10-05:00', '2026-12-06T23:14:48-05:00', '2026-12-06T22:56:47-05:00',
+      '2026-12-06T17:47:53-05:00', '2026-12-06T19:21:22', '2026-12-01T10:00:00+08:00',
+    ]);
+    expect(jsExpressRowZones(rows.map(({ date, address, status }) => ({ local: String(date), address: String(address), status: String(status) }))))
+      .toEqual(['America/Toronto', 'America/Toronto', 'America/Toronto', 'America/Toronto', 'America/Toronto', null, 'Asia/Shanghai']);
+    // Toronto's summer offset.
+    const summer = parseJsExpress(waybill([row('2026-07-08 13:08:35', 'Victoria', 'OUT FOR DELIVERY'),
+      row('2026-07-08 09:00:00', 'Victoria', 'OUTBOUND SCANNED')]), DELIVERED);
+    expect(summer.events?.map((event) => event.time)).toEqual(['2026-07-08T13:08:35-04:00', '2026-07-08T09:00:00-04:00']);
+    // Without Emile's own steps, the same capitals keep the wall clock of their town.
+    const other = parseJsExpress(waybill([row('2026-12-08 13:08:35', 'Victoria', 'OUT FOR DELIVERY')]), DELIVERED);
+    expect(other.events?.[0]).toMatchObject({ local_time: '2026-12-08T13:08:35' });
+    expect(other.events?.[0]).not.toHaveProperty('time');
   });
 
   it("reads a destination post's rows as JS Express relays them, its collection point as waiting for pickup", () => {

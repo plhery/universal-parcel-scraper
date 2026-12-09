@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
+import { capabilityUrlFromTyped, normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -42,6 +42,30 @@ describe('7 Hours Express tracking links', () => {
       `https://api.7hoursexpress.com/tracking/?objectid=${SAMPLE}`, 'not a link']) {
       expect(() => sevenHoursOrderId(other, SAMPLE), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
+  });
+
+  it('reads an order id of letters alone from its link, which vouches for it', () => {
+    const letters = 'QvRmTzLpKw';
+    expect(parseTrackingInput(link(letters))).toEqual({ trackingNumber: letters, carrier: '7hours-express', confidence: 'high',
+      candidates: ['7hours-express'], preferred: [], trackingUrl: link(letters), source: 'link' });
+    expect(parseTrackingInput(`Your order: ${link(letters, '&language=en')}`)).toMatchObject({ trackingNumber: letters, carrier: '7hours-express' });
+    // Typed bare, letters alone stay no number, and a link's id must still fit its shape.
+    expect(parseTrackingInput(letters)).toMatchObject({ trackingNumber: '', confidence: 'none' });
+    for (const other of [link('QvRmT'), link('A'.repeat(41)), link('QvRm-TzLpKw')]) expect(parseTrackingInput(other), other).toMatchObject({ trackingNumber: '' });
+  });
+
+  it("builds the link from the id as the reader typed it, keeping the case its tracker needs", () => {
+    expect(capabilityUrlFromTyped('7hours-express', ` ${SAMPLE} `)).toBe(link(SAMPLE));
+    expect(capabilityUrlFromTyped('7hours-express', 'QvRmTzLpKw')).toBe(link('QvRmTzLpKw'));
+    // The link it builds is the one the carrier's input takes for the stored number.
+    expect(normalizeCarrierInputs('7hours-express', SAMPLE.toUpperCase(), capabilityUrlFromTyped('7hours-express', SAMPLE)!, ''))
+      .toMatchObject({ trackingUrl: link(SAMPLE) });
+    for (const other of ['', 'ABCDE', 'A'.repeat(33), 'WsZUm-RW8q', 'WsZUm ERW8q', `${SAMPLE}&x=1`]) {
+      expect(capabilityUrlFromTyped('7hours-express', other), other).toBeNull();
+    }
+    expect(capabilityUrlFromTyped('trusk', 'Ab12-Cd34_Ef')).toBe('https://track.trusk.com/Ab12-Cd34_Ef');
+    // A carrier whose link the id alone cannot make, or none at all.
+    for (const carrier of ['instabox', 'dhl', 'no-such-carrier']) expect(capabilityUrlFromTyped(carrier, SAMPLE), carrier).toBeNull();
   });
 
   it('takes order ids of 6 to 32 letters and digits', () => {

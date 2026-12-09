@@ -374,9 +374,9 @@
       "code": "Information",
       "wording": "Item Processed by Whistl - Weight Captured",
       "language": "en",
-      "stage": "pending",
+      "stage": "accepted",
       "confirmedBy": "live",
-      "note": "A note on the record: a weight or format Whistl captured, the delivering carrier's readiness or a new final-mile tracking number. It moves nothing."
+      "note": "Whistl processed the parcel at its depot, at the second of its receipt. Also \"Item Processed by Whistl - Format Updated\". Parcelhub's other notes under this sub category, the delivering carrier's readiness or a new final-mile tracking number, move nothing."
     },
     {
       "code": "Item Weight Changed",

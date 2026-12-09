@@ -86,6 +86,14 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['the item is available at the pickuppoint', 'ready_for_pickup'],
   // A delivering partner's round, under its own code POFD.
   ['out for delivery', 'out_for_delivery'],
+  // Aramex, after the hand-over, under its own codes: its record of the shipment (SH014), data as Aramex's own label
+  // reads; its origin facility's receipt (SH411) once the parcel moved; its operations facilities (SH001, SH022); and its
+  // hold at the destination (SH008).
+  ['record created.', 'registered'],
+  ['shipment received at aramex origin sorting facility', 'in_transit'],
+  ['received at operations facility', 'in_transit'],
+  ['departed operations facility – in transit', 'in_transit'],
+  ['shipment on hold', 'exception'],
 ]);
 
 // The handover a minute after shipping: "In transit to {service} tracking #: {number}".

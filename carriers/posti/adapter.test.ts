@@ -102,6 +102,11 @@ describe('Posti projection', () => {
     expect(inbound.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'pending']);
     // Its receipt before any movement stays the acceptance.
     expect(waiting('WAITING', [received, advice]).events?.map(event => event.stage)).toEqual(['accepted', 'pending']);
+    // Posti's main status says received for that receipt too: the parcel is on its way, as its newest scan reads.
+    expect(waiting('RECEIVED', [received, sent, sorted, advice])).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_status: 'RECEIVED' });
+    expect(waiting('RECEIVED', [notice, received, sorted])).toMatchObject({ current_stage: 'in_transit' });
+    expect(waiting('RECEIVED', [received, advice])).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+    expect(waiting('RECEIVED', [])).toMatchObject({ current_stage: 'accepted' });
   });
 
   it('reads its copies of a Polish, French or Albanian post\'s scans in the country of origin on that post\'s clock', () => {

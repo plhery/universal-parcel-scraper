@@ -802,6 +802,32 @@ describe('PosteItalianeTracker fetch', () => {
       .rejects.toMatchObject({ name: 'ChallengeError', kind: 'challenge' });
   });
 
+  it('asks once more when Poste answers letter post as unknown, and recognition searches once', async () => {
+    const number = '990000000010';
+    const unknown = { idTracciatura: number, tipoSpedizione: 'C', esitoRicerca: '2', azioni: '', actionsMap: '{}', statoDaVerificare: false };
+    const known = parcel({ idTracciatura: number, tipoSpedizione: 'C', tipoProdotto: 'RACC. GENERICHE' });
+    const flaky = () => vi.fn<typeof fetch>().mockResolvedValueOnce(response(unknown)).mockImplementation(async () => response(known));
+    const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER });
+
+    const tracking = flaky();
+    expect(await adapter(environment(tracking)).track({ number })).toMatchObject({ current_stage: 'delivered' });
+    expect(tracking).toHaveBeenCalledTimes(2);
+    // An unknown answered twice is not found.
+    const twice = vi.fn<typeof fetch>(async () => response(unknown));
+    await expect(adapter(environment(twice)).track({ number })).rejects.toMatchObject({ kind: 'not_found' });
+    expect(twice).toHaveBeenCalledTimes(2);
+    // Recognition, a tracker not asked to, and a parcel answered as unknown search once.
+    const recognized = flaky();
+    expect(await adapter(environment(recognized)).recognize!(number)).toEqual({ known: false });
+    expect(recognized).toHaveBeenCalledTimes(1);
+    const plain = flaky();
+    await expect(new PosteItalianeTracker({ fetcher: plain }).fetch(number)).rejects.toMatchObject({ kind: 'not_found' });
+    expect(plain).toHaveBeenCalledTimes(1);
+    const expired = vi.fn<typeof fetch>(async () => response(parcel({ esitoRicerca: '2', listaMovimenti: [] })));
+    await expect(adapter(environment(expired)).track({ number: TRACKING_NUMBER })).rejects.toMatchObject({ kind: 'not_found' });
+    expect(expired).toHaveBeenCalledTimes(1);
+  });
+
   it('paces the searches sent through one egress, recognition included, and pauses it after a CAPTCHA', async () => {
     let now = Date.parse('2026-01-05T08:00:00Z');
     vi.spyOn(Date, 'now').mockImplementation(() => now);

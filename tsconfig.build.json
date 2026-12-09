@@ -11,6 +11,7 @@
     "index.ts",
     "node.ts",
     "app.ts",
+    "pages.ts",
     "core/**/*.ts",
     "carriers/**/*.ts",
     "providers/**/*.ts",

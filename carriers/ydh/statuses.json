@@ -358,6 +358,14 @@
       "note": "iMile's centre, named in 【】, receiving the parcel on the way, relayed without a code: read with iMile's other sentences as iMile's own map reads them."
     },
     {
+      "wording": "【…】Die Sendung ist bei【…】 angekommen.",
+      "stage": "in_transit",
+      "language": "de",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The German partner's arrival at a hub or depot, named or given by its site code, after the district in 【】, relayed without a code: on the way, as JS Express and PRD read J&T Express Germany's same row. An arrival at a shop, station, locker or post office is left unread."
+    },
+    {
       "wording": "Additional information: delivery date and time window updated by courier.",
       "unmapped": true,
       "language": "en",

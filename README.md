@@ -13,9 +13,9 @@ The engine behind [Peek](https://peektracker.com) ([GitHub](https://github.com/p
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
 <!-- GENERATED:summary -->
-**5,500+ carriers** through **3219 dedicated adapters** and **5 universal fallbacks**
+**5,500+ carriers** through **3221 dedicated adapters** and **5 universal fallbacks**
 
-<sub>3914 catalog entries · 211 countries represented</sub>
+<sub>3916 catalog entries · 211 countries represented</sub>
 <!-- /GENERATED:summary -->
 
 [Try it](#try-it) · [Ways to run it](#ways-to-run-it) · [Benchmark](#benchmark) · [Carriers](carriers/) · [Add a carrier](CONTRIBUTING.md)
@@ -107,11 +107,17 @@ parseTrackingInput('1Z999AA10123456784');
 
 Detection has no Node imports and makes no requests.
 
+A bundler that applies the `browser` condition gets a smaller carrier table, without the
+canary's page or the carriers' search and help pages. Read those two with
+`carrierPages(id)` from `universal-parcel-scraper/pages`, which a bundler puts in its own chunk.
+
 A shop's tracking-page link, from parcelLab's `delivery-status.com` or its plugin, Narvar, AfterShip,
-Sendcloud or ParcelPanel, resolves to its carrier and number with `resolveShopTrackingLink(url)`,
+Sendcloud, ParcelPanel or Manhattan Active Omni, resolves to its carrier and number with `resolveShopTrackingLink(url)`,
 which makes at most four read-only requests. Given its words, `shopTrackingLink(url, words)` also
 takes a mailing tool's click redirect worded like tracking ("Track your parcel"), whose redirects
 the resolver follows to the carrier's or the platform's link without loading that page.
+`carriedLink(url)` hands back the address a link writes into itself, as Amazon SES's and DHL eCommerce's
+`/lnk/` links do, up to two levels in and with no request, for an email's reader to read in the link's place.
 
 ### HTTP and Docker
 
@@ -179,7 +185,7 @@ the command line's `track --source ParcelsApp` does the same.
 <!-- GENERATED:stages -->
 <img src="docs/assets/stages.svg" alt="DHL: Die Sendung wurde in das Zustellfahrzeug geladen.; Mondial Relay: En cours de livraison; Correios Brazil: Objeto saiu para entrega ao destinatário; Correos Express: EN REPARTO; Yamato Transport: 配達中; La Poste / Colissimo: DISTOU. All are filed under out_for_delivery." width="760">
 
-The carrier folders record 34,760 such statuses, each filed under one stage.
+The carrier folders record 34,888 such statuses, each filed under one stage.
 <!-- /GENERATED:stages -->
 
 Wording nobody recorded yet goes through a classifier that reads seven European languages.

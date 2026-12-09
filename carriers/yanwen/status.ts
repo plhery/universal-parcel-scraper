@@ -2,6 +2,7 @@ import type { CarrierStatus } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { chinaPostRelayedStage } from '../china-post/status.js';
+import { classifyStatus as colisPriveStatus } from '../colis-prive/status.js';
 import { imileRelayedStage } from '../imile/status.js';
 import { withoutCourtesy } from '../j-and-t-au/identity.js';
 import { J_AND_T_AU_HOTLINE, jAndTAuRelayedStage } from '../j-and-t-au/status.js';
@@ -18,10 +19,17 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Pick up by local carrier at destination port', { status: 'in_transit', stage: 'in_transit' }],
   // The UK last mile's intake after that pickup, an hour before its depot's own acceptance: on the way, not Yanwen's.
   ['Item Received', { status: 'in_transit', stage: 'in_transit' }],
+  // The Norwegian last mile's receipt and loading after the batch's hand-over to it: on the way, not Yanwen's acceptance.
+  ['Parcel has been received', { status: 'in_transit', stage: 'in_transit' }],
+  ['Parcel is being loaded for transport', { status: 'in_transit', stage: 'in_transit' }],
   ['Custom Clearance in process - Import', { status: 'in_transit', stage: 'customs' }],
   // Import customs inspecting the parcel after the local carrier's pickup at the destination port, before its release.
   ['Import customs inspection', { status: 'in_transit', stage: 'customs' }],
   ['International shipment release - Import', { status: 'in_transit', stage: 'in_transit' }],
+  // Canada's customs releasing the item to Canada Post, which carries it on.
+  ['Item was released by Customs and is now with Canada Post for processing', { status: 'in_transit', stage: 'in_transit' }],
+  // A partner's hub on the way, named without its place.
+  ['Arrived at hub', { status: 'in_transit', stage: 'in_transit' }],
   // DHL eCommerce's hand-over to the US last mile, relayed in its own capitals; DHL eCommerce's map reads it the same.
   ['TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US', { status: 'in_transit', stage: 'in_transit' }],
   // A South African courier's scan, which ends with the site that wrote it ("Site: … JHB"), read without it.
@@ -53,6 +61,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // scan, so it is a handover rather than the parcel's acceptance.
   ['Pre-Shipment, USPS Awaiting Item', { status: 'pending', stage: 'registered' }],
   ['Shipment information received', { status: 'pending', stage: 'registered' }],
+  ['Order data transmitted', { status: 'pending', stage: 'registered' }],
   ["Order information received. We're expecting your parcel to arrive with us.", { status: 'pending', stage: 'registered' }],
   ['Registered parcel data, parcel not dispatched yet', { status: 'pending', stage: 'registered' }],
   ['Shipping information received. Your parcel is on its way to UniUni for delivery to you', { status: 'pending', stage: 'registered' }],
@@ -68,6 +77,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at USPS Regional Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Processed Through USPS Regional Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Processed Through USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Processing at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's international leg to an overseas military post office, relayed without its subject.
   ['Arrived', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed', { status: 'in_transit', stage: 'in_transit' }],
@@ -110,6 +120,11 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // The last mile's record of the order after the batch reached it, and a partner's code relayed as it is between
   // Yanwen's outbound scan and the port of departure: the parcel is under way in both.
   ['Order received from the sender', { status: 'in_transit', stage: 'in_transit' }],
+  // DHL eCommerce Netherlands's scans after Yanwen's batch delivery to it, relayed without its codes: its sorting centre
+  // (PARCEL_SORTED_AT_HUB) and the delivery booked at its CityHub (INFORMATION_ON_DELIVERY_TRANSMITTED), both in transit
+  // as its own map reads them.
+  ['Processed at the sorting center', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delivery planned at the CityHub', { status: 'in_transit', stage: 'in_transit' }],
   ['preparing_customer_collection', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's scans relayed in capitals, a last mile's processing between its transit scans, and a destination post's
   // notice that the item waits at the office its place names.
@@ -292,8 +307,23 @@ const bare = (description: string) => withoutPrefix(description).replace(/\s*\(C
 // J&T Express Australia's scans after Yanwen's batch handover at the destination port, relayed with its customer
 // service line, are read as J&T's own map reads them, but its pickup is Yanwen's handover (`jAndTAuRelayedStage`).
 
-/** A relayed scan's wording without J&T Australia's customer service line and the courtesy that offers it, as J&T's own adapter keeps neither. */
-export const yanwenWording = (description: string): string => withoutCourtesy(description.replace(J_AND_T_AU_HOTLINE, '.')).trim();
+// A partner's wording can come with its UTF-8 bytes read as Latin-1: "reÃ§u" for "reçu". A wording that holds such a
+// pair, and whose every character is one byte of valid UTF-8, is read back; any other stays as it came.
+const MISREAD_UTF8 = /[\u00c2-\u00f4][\u0080-\u00bf]/;
+function reread(wording: string): string {
+  if (!MISREAD_UTF8.test(wording) || /[\u0100-\uffff]/.test(wording)) return wording;
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(wording, (character) => character.charCodeAt(0)));
+  } catch {
+    return wording;
+  }
+}
+
+/**
+ * A relayed scan's wording without J&T Australia's customer service line and the courtesy that offers it, as J&T's
+ * own adapter keeps neither, and with a partner's misread accents read back.
+ */
+export const yanwenWording = (description: string): string => withoutCourtesy(reread(description).replace(J_AND_T_AU_HOTLINE, '.')).trim();
 
 // YWE's scans in the United States after Yanwen's batch handover at the destination port, relayed without YWE's codes:
 // read as YWE's own map reads them, its hub's receipt of the container and of the parcel as that handover, in transit.
@@ -307,11 +337,21 @@ const DAO_RELAYED: readonly (readonly [RegExp, Stage])[] = [
 ];
 const daoRelayedStage = (normalized: string): Stage | undefined => DAO_RELAYED.find(([pattern]) => pattern.test(normalized))?.[1];
 
+// Colis Privé's scans in French on its lines into France, Belgium and Luxembourg, after Yanwen's batch handover: read as
+// Colis Privé's own map reads them, its take-over of the parcel as that handover, in transit. Its driver's receipt
+// of the parcel before the round, which its own page does not list, is in transit too.
+const COLIS_PRIVE = /^(?:votre colis |nous avons tenté )/u;
+const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
+  if (normalized === 'colis reçu par le distributeur') return 'in_transit';
+  const stage = COLIS_PRIVE.test(normalized) ? colisPriveStatus(normalized).stage : undefined;
+  return stage === 'accepted' ? 'in_transit' : stage;
+};
+
 // China Post's domestic scans, which Yanwen relays in Chinese with the centre in 【】, read as China Post's own
 // map reads them: "邮件离开【…】，正在发往下一站" in transit, the security check's "【…】退回" an exception. Then J&T
 // Australia's, then YWE's, then iMile's in Germany, which open with iMile's centre in 【】 as iMile writes them.
 const relayedStage = (normalized: string): Stage | undefined => chinaPostRelayedStage(normalized) ?? jAndTAuRelayedStage(normalized)
-  ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized);
+  ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized);
 
 function relayedStatus(description: string): ClassifiedStatus | undefined {
   const stage = relayedStage(normalizeStatusWording(description));

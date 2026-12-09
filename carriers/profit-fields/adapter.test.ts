@@ -101,6 +101,9 @@ describe('Profit Fields guest history', () => {
     expect(profitFieldsStage('LAST_MILE_DELIVERY', 'Delivery processing')).toBe('in_transit');
     expect(profitFieldsStage('NEW_PHASE', 'Delivered')).toBeUndefined();
     expect(profitFieldsStage(null, 'Shipping Label Created')).toBe('registered');
+    // The line's sorting centre, named by its town.
+    expect(profitFieldsStage(null, 'Parcel processed at Sample sorting centre.')).toBe('in_transit');
+    expect(profitFieldsStage(null, 'Parcel departure in Sample sorting centre.')).toBe('in_transit');
   });
 
   it('validates scans beyond the projection cap and never fabricates timeline rows from the diagram', () => {

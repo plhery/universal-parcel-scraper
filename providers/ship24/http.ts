@@ -14,6 +14,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { InvalidInputError, NotFoundError, UpstreamHttpError } from '../../core/errors/index.js';
 import { isRecord } from '../../core/types.js';
+import { PROVIDER_NUMBER } from '../shared/result.js';
 
 const PAGE = 'https://www.ship24.com/tracking';
 const API = 'https://api.ship24.com/api/parcels';
@@ -111,7 +112,7 @@ export class Ship24HttpClient {
    * "Add details" dialog does.
    */
   async fetch(number: string, timeoutMs: number, signal?: AbortSignal, courier?: string): Promise<unknown> {
-    if (!/^(?=.*\d)[A-Z0-9]{4,40}$/.test(number)) throw new InvalidInputError('Ship24', 'Invalid Ship24 tracking number');
+    if (!PROVIDER_NUMBER.test(number)) throw new InvalidInputError('Ship24', 'Invalid Ship24 tracking number');
     if (courier !== undefined && (courier.length > 60 || !COURIER_CODE.test(courier))) throw new TypeError('Invalid Ship24 courier code');
     return this.#post(`${API}/${number}?lang=en`, token(number), timeoutMs, signal,
       courier === undefined ? {} : { postCode: '', destinationCountryCode: '', to_check: [courier] });
@@ -123,7 +124,7 @@ export class Ship24HttpClient {
    * history, or none yet.
    */
   async refresh(parcelId: string, number: string, timeoutMs: number, signal?: AbortSignal): Promise<unknown> {
-    if (!/^(?=.*\d)[A-Z0-9]{4,40}$/.test(number) || !PARCEL_ID.test(parcelId)) throw new InvalidInputError('Ship24', 'Invalid Ship24 parcel reference');
+    if (!PROVIDER_NUMBER.test(number) || !PARCEL_ID.test(parcelId)) throw new InvalidInputError('Ship24', 'Invalid Ship24 parcel reference');
     return this.#post(`${API}/update/${parcelId}/mainTN/${number}?lang=en`, refreshToken(number), timeoutMs, signal);
   }
 

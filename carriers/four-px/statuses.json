@@ -307,6 +307,13 @@
       "note": "Canada Post's revised delivery date, relayed: a notice that moves nothing, so the scan before keeps its stage."
     },
     {
+      "wording": "Your parcel delivery date has changed, it will be delivered on: <day>",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "DPD Germany's new delivery day, relayed without a code: not a scan, so the parcel keeps the stage of the scan before it."
+    },
+    {
       "code": "FPX_O_IRI",
       "wording": "Picked up by shipping partner, usps awaiting item",
       "language": "en",
@@ -521,6 +528,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
       "note": "The airline refused the parcel for its category; the origin facility took it back and sent it on with a later flight."
+    },
+    {
+      "code": "FPX_C_CRPW",
+      "wording": "Abnormal situation in the warehouse-powder",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The origin warehouse found a powder in the parcel after measuring it and held it, as a restricted category."
     },
     {
       "wording": "In transit to destination facility",

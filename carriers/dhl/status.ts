@@ -57,9 +57,15 @@ export const PACKSTATION_ADDRESS = /\bauf dem weg zur packstation\b/i;
  */
 export const RECIPIENT_ORDER = /\bder empfänger hat änderungen in der zustellung beauftragt\b|\bthe rece?ipient required some changes to delivery\b/i;
 
+/**
+ * DHL Parcel Spain's warning, on a parcel it hands to DHL abroad, that the delivery may come a working day later ("The
+ * expected delivery date might be postponed one working day"): a forecast, not a movement.
+ */
+export const DELAY_WARNING = /\bthe expected delivery date might be postponed\b/i;
+
 /** A notice that keeps the stage of the scan before it. */
 export function keepsStage(text: string): boolean {
-  return REFUSED_REDIRECT.test(text) || PACKSTATION_ADDRESS.test(text) || RECIPIENT_ORDER.test(text);
+  return REFUSED_REDIRECT.test(text) || PACKSTATION_ADDRESS.test(text) || RECIPIENT_ORDER.test(text) || DELAY_WARNING.test(text);
 }
 
 /**
@@ -195,5 +201,7 @@ export const statusMap: CarrierStatusMap = {
     ? 'The recipient\'s booked receiving option, left out of the history: a wish, not a movement.'
     : REFUSED_REDIRECT.test(wording) ? 'A redirect DHL refused, a notice and not a delivery attempt: the parcel keeps the stage it had.'
       : PACKSTATION_ADDRESS.test(wording) ? 'A Packstation as the delivery address, a notice and not a movement: the parcel keeps the stage it had.'
-        : RECIPIENT_ORDER.test(wording) ? "The recipient's order for the delivery, a wish and not a movement: the parcel keeps the stage it had." : undefined,
+        : RECIPIENT_ORDER.test(wording) ? "The recipient's order for the delivery, a wish and not a movement: the parcel keeps the stage it had."
+          : DELAY_WARNING.test(wording) ? 'A warning that the delivery may come a working day later, a forecast and not a movement: the parcel keeps the stage it had.'
+            : undefined,
 };

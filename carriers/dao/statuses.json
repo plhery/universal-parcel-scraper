@@ -61,6 +61,23 @@
       "confirmedBy": "live"
     },
     {
+      "code": "Shop/48",
+      "wording": "Sorted at terminal",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08"
+    },
+    {
+      "code": "Shop/49",
+      "wording": "Return processed at terminal",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Seen on a parcel handed in at a daoSHOP, after its sort at the terminal and with no delivery attempt: a return to a merchant on its way, not a failed delivery sent back."
+    },
+    {
       "code": "Shop/12",
       "wording": "Sorted at: Erritsø terminal",
       "language": "en",

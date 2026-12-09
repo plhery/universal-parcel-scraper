@@ -8,7 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { cleanScalar, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { classifyStatus, DELAYED, statusKey, type ClassifiedStatus } from './status.js';
+import { classifyStatus, DELAYED, RETURNING, statusKey, UNDELIVERABLE, type ClassifiedStatus } from './status.js';
 
 const PROVIDER = 'Amazon Shipping';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -206,6 +206,43 @@ function parseEvent(raw: JsonObject): ParsedEvent | null {
   };
 }
 
+/** How close Amazon lists the same scan again: the same code, place and wording within two minutes. */
+const REPEAT_SCAN_MS = 120_000;
+
+/**
+ * Amazon lists a scan again seconds later, at the same place with the same code and wording: a station's
+ * arrival and the return it starts three times in 90 seconds, a departure twice in 3. The first one stands
+ * for them. `events` is newest first; the result keeps that order.
+ */
+function foldRepeatedScans(events: ParsedEvent[]): ParsedEvent[] {
+  const kept = new Map<string, number>();
+  const result: ParsedEvent[] = [];
+  for (const item of [...events].reverse()) {
+    const key = JSON.stringify([item.event.provider_code ?? '', item.event.location ?? '', item.event.description ?? '']);
+    const first = kept.get(key);
+    if (first !== undefined && item.timestamp - first >= 0 && item.timestamp - first <= REPEAT_SCAN_MS) continue;
+    kept.set(key, item.timestamp);
+    result.push(item);
+  }
+  return result.reverse();
+}
+
+/**
+ * Once a scan has sent the parcel back, Amazon still marks the scans that carry it "Undeliverable": the
+ * reason it goes back, not a new exception. Such a scan keeps the return's stage. `events` is newest first.
+ */
+function restageUndeliverableReturns(events: ParsedEvent[]): void {
+  let returning = false;
+  for (let index = events.length - 1; index >= 0; index--) {
+    const item = events[index]!;
+    if (item.classified.stage === 'returned') returning = true;
+    else if (returning && item.classified === UNDELIVERABLE) {
+      item.classified = { ...RETURNING, description: UNDELIVERABLE.description };
+      item.event.stage = RETURNING.stage;
+    }
+  }
+}
+
 /** How soon after the out-for-delivery scan a departure from its station is the van leaving. */
 const VAN_DEPARTURE_MS = 3_600_000;
 
@@ -311,9 +348,11 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
   });
   if (listsNewestFirst(parsedEvents.map(({ event }) => event)) === false) parsedEvents.reverse();
   parsedEvents.sort((left, right) => right.timestamp - left.timestamp);
-  restageVanDepartures(parsedEvents);
-  const intake = readSortingCenterIntake(parsedEvents);
-  const events = parsedEvents.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
+  const scans = foldRepeatedScans(parsedEvents);
+  restageVanDepartures(scans);
+  restageUndeliverableReturns(scans);
+  const intake = readSortingCenterIntake(scans);
+  const events = scans.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
 
   const summary = isRecord(progress.summary) ? progress.summary : {};
   const metadata = isRecord(summary.metadata) ? summary.metadata : {};
@@ -322,22 +361,25 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
     : '';
   const trackingStatus = metadataValue(metadata, 'trackingStatus');
   const current = classifyStatus(trackingStatus, summary.status, tags);
-  const latestKnown = parsedEvents.find((item) => item.classified.status !== 'unknown');
+  const latestKnown = scans.find((item) => item.classified.status !== 'unknown');
   // A summary whose only signal repeats the newest scan's event code says less
   // than that scan, which is also read by its string id and the scan before it.
-  const newestCode = parsedEvents[0]?.event.provider_code;
+  const newestCode = scans[0]?.event.provider_code;
   const echoesNewest = !statusKey(trackingStatus) && !tags && newestCode !== undefined
     && statusKey(summary.status) === statusKey(newestCode);
   // A summary saying delivered when no scan does is not taken: the tracker said so of parcels
   // that had just left their pickup site and went on being scanned for another day.
   const unscannedDelivery = current.stage === 'delivered' && latestKnown !== undefined
-    && !parsedEvents.some((item) => item.classified.stage === 'delivered');
+    && !scans.some((item) => item.classified.stage === 'delivered');
   // A delay moves nothing: a parcel whose scans show only its label keeps that stage, with the delay as its text.
   const unmovedDelay = current === DELAYED && latestKnown?.classified.stage === 'registered';
   // Nor does a summary in transit over that intake, the newest scan.
   const intakeNewest = intake !== undefined && intake === latestKnown && current.stage === 'in_transit';
+  // A summary saying undeliverable after a scan that sent the parcel back names why it goes back.
+  const returning = current === UNDELIVERABLE && scans.some((item) => item.classified.stage === 'returned');
   const active = unmovedDelay ? { ...latestKnown.classified, description: DELAYED.description }
-    : current.status !== 'unknown' && !echoesNewest && !unscannedDelivery && !intakeNewest ? current : latestKnown?.classified;
+    : returning ? RETURNING
+      : current.status !== 'unknown' && !echoesNewest && !unscannedDelivery && !intakeNewest ? current : latestKnown?.classified;
   if (!active) {
     throw new SchemaError(PROVIDER, 'Amazon Shipping returned incomplete tracking details');
   }
@@ -353,12 +395,15 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
       ?? metadataValue(metadata, 'promisedDeliveryDate'),
   );
   const delivered = active.stage === 'delivered';
+  // No delivery is due once it is made, once Amazon has given it up or while the parcel goes back: the tracker's
+  // summary then names no day, whatever the reply's promise still says.
+  const due = !delivered && active.stage !== 'returned' && active !== UNDELIVERABLE;
   const delivery = delivered
-    ? parsedEvents.find((item) => item.classified.stage === 'delivered' && item.event.time)?.event.time
+    ? scans.find((item) => item.classified.stage === 'delivered' && item.event.time)?.event.time
     : undefined;
   // The delivery scan's text names where the parcel was left.
   const deliveryText = delivered
-    ? parsedEvents.find((item) => item.classified.stage === 'delivered')?.event.description
+    ? scans.find((item) => item.classified.stage === 'delivered')?.event.description
     : undefined;
   return {
     status: active.status,
@@ -366,7 +411,7 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
     last_status_text: deliveryText ?? active.description,
     last_update: events[0]?.time ?? fallbackUpdate?.iso ?? null,
     // The promise's day is the recipient's, which a US number does not place.
-    expected_delivery: delivered || !expected || !zone ? null : DateTime.fromMillis(expected.timestamp, { zone }).toISODate(),
+    expected_delivery: !due || !expected || !zone ? null : DateTime.fromMillis(expected.timestamp, { zone }).toISODate(),
     ...(delivery ? { delivered_at: delivery } : {}),
     ...(zone ? { timezone: zone } : {}),
     events,

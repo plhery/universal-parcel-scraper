@@ -58,7 +58,7 @@ const NOTICES: ReadonlyMap<string, string> = new Map([
   ['информация по отправлению. переадресация через виджет', 'The customer changed the delivery through CSE\'s widget; it moves nothing.'],
   ['параметры заказа были изменены', 'The order\'s delivery details were changed; it moves nothing.'],
   ['оформлена добавочная накладная', 'A supplementary waybill whose purpose the reply leaves out; it moves nothing.'],
-  ['оформлена переадресация доставки', 'The delivery was redirected; the parcel keeps its stage.'],
+  ['оформлена переадресация доставки', 'The delivery was redirected; the parcel keeps the stage it had.'],
   ['перенос доставки по запросу клиента', 'The delivery was postponed at the customer\'s request, an instruction rather than a problem.'],
 ]);
 

@@ -51,7 +51,7 @@ export const PARCELSHOP_ARRIVAL = '2/124';
 /** A scan's `state` once GLS delivered the parcel, to the door, a ParcelShop or a locker. */
 export const DELIVERED_STATE = 4;
 
-/** Notices that move nothing: the parcel keeps the stage of the scan before. */
+/** Notices that move nothing: the parcel keeps the stage of the scan before (`KEPT`). */
 const NOTICES = new Map<number, string>([
   [12, 'Not taken out on a round, with the reason: a delivery planned for a later day, or the business closed.'],
   [33, 'An instruction from the recipient, such as to collect the parcel from a ParcelShop.'],
@@ -60,6 +60,8 @@ const NOTICES = new Map<number, string>([
   [85, 'Information from a locker, such as the parcel fitting its compartment.'],
   [90, 'GLS told the recipient the parcel is on its way.'],
 ]);
+
+const KEPT = 'It moves nothing, so the parcel keeps the stage of the scan before it.';
 
 export const glsNlCode = (event: number, reason: number) => `${event}/${reason}`;
 
@@ -88,6 +90,7 @@ export const statusMap: CarrierStatusMap = {
     const numbers = code === null ? null : parts(code);
     if (!numbers) return undefined;
     if (code === PARCELSHOP_ARRIVAL) return "The ParcelShop arrival: the sender's drop-off, or the recipient's pickup point once the scan's state is delivered.";
-    return NOTICES.get(numbers[0]);
+    const notice = NOTICES.get(numbers[0]);
+    return notice && `${notice} ${KEPT}`;
   },
 };

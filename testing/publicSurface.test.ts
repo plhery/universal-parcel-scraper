@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import * as app from '../app.js';
 import * as browser from '../index.js';
 import * as node from '../node.js';
+import * as pages from '../pages.js';
 import * as places from '../places/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,6 +24,7 @@ const entries: Record<string, { file: string; namespace: object }> = {
   './node': { file: 'node.ts', namespace: node },
   './app': { file: 'app.ts', namespace: app },
   './places': { file: 'places/index.ts', namespace: places },
+  './pages': { file: 'pages.ts', namespace: pages },
 };
 /** Every package index.ts and app.ts may load; each one runs in a browser. */
 const BROWSER_PACKAGES = ['luxon'];
@@ -71,8 +73,10 @@ function runtimeImports(entry: string, source: (file: string) => string = read):
     if (modules.has(file)) continue;
     modules.add(file);
     for (const specifier of runtimeSpecifiers(file, source(file))) {
-      if (!specifier.startsWith('.')) { packages.add(specifier); continue; }
-      const target = path.join(path.dirname(file), specifier);
+      // A package import (`#catalog`) loads the module its browser condition names, built from its source.
+      const browserTarget = specifier.startsWith('#') ? packageImports[specifier]?.browser : undefined;
+      if (!specifier.startsWith('.') && !browserTarget) { packages.add(specifier); continue; }
+      const target = browserTarget ? browserTarget.replace(/^\.\/dist\//, '') : path.join(path.dirname(file), specifier);
       const resolved = [target.replace(/\.js$/, '.ts'), target].find((candidate) => existsSync(path.join(root, candidate)));
       if (!resolved) throw new Error(`${file}: ${specifier} does not resolve`);
       if (!resolved.endsWith('.json')) queue.push(resolved);
@@ -80,6 +84,8 @@ function runtimeImports(entry: string, source: (file: string) => string = read):
   }
   return { modules: [...modules], packages: [...packages] };
 }
+
+const packageImports = (JSON.parse(read('package.json')) as { imports?: Record<string, { browser?: string }> }).imports ?? {};
 
 const outsideBrowser = (packages: string[]) => packages.filter((name) => !BROWSER_PACKAGES.includes(name));
 

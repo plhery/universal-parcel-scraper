@@ -12,6 +12,8 @@ const HEADINGS: Readonly<Record<string, Stage>> = {
   'attempted collection': 'registered',
   'picked up from sender': 'accepted',
   'in transit': 'in_transit',
+  // Aramex has the parcel, between the arrival in New Zealand and the round.
+  'your parcel is in our care': 'in_transit',
   'awaiting customs clearance': 'customs',
   // Customs cleared the parcel, which carries on.
   'cleared by customs': 'in_transit',
@@ -22,6 +24,11 @@ const HEADINGS: Readonly<Record<string, Stage>> = {
   'onboard for delivery': 'out_for_delivery',
   'attempted delivery': 'failed_attempt',
   delivered: 'delivered',
+  // A partner's processing centre gathering the parcel and sending it on, relayed without a code between its arrival
+  // there and the import clearance, as WanbExpress and SXW Express relay it too; the arrival reads as transit by the
+  // shared rules.
+  'processing center collecting': 'in_transit',
+  'delivery from processing center': 'in_transit',
 };
 
 /**

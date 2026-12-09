@@ -114,6 +114,16 @@ describe('Chuanshanjia tracking lookup', () => {
     await expect(lookup('<html><title>系统发生错误</title></html>')).rejects.toMatchObject({ kind: 'schema' });
   });
 
+  it('recognizes a number the tracker has scans for and not one it answers unknown, without a request for anything else', async () => {
+    const known = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('delivered')));
+    await expect(carrier(known).recognize!(NUMBER)).resolves.toMatchObject({ known: true });
+    const unknown = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('not-found')));
+    await expect(carrier(unknown).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+    const other = vi.fn<typeof fetch>();
+    await expect(carrier(other).recognize!('CS00001')).resolves.toEqual({ known: false });
+    expect(other).not.toHaveBeenCalled();
+  });
+
   it.each([[403, 'challenge'], [429, 'rate_limited'], [500, 'indeterminate'], [503, 'maintenance']] as const)(
     'preserves HTTP %s as %s', async (status, kind) => {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('', { status }));

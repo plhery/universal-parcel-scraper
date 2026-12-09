@@ -1,4 +1,5 @@
 import { canadaProvinceTimeZone, countryCode, usStateTimeZone } from '../../core/time/index.js';
+import { emileStage } from '../emile/status.js';
 
 // Beijing time, the one clock of mainland China.
 const CHINA_ZONE = 'Asia/Shanghai';
@@ -44,6 +45,36 @@ function inChina(place: string): boolean {
  */
 export function jsExpressJapanClock(location: string): string | undefined {
   return JAPANESE_SCRIPT.test(location) ? JAPAN_ZONE : undefined;
+}
+
+// Emile's own steps, as the trackers relaying Emile word them, in its capitals: the transit hub, the delivery task, the
+// sorting and the outbound scan. No other courier words a step so.
+const EMILE_STEPS = /^(?:ARRIVE TRANSITHUB|TASK ASSIGNED|ORDER SORTED|OUTBOUND SCANNED)$/;
+// Emile's clock: its feed states Toronto's offset for each scan, -05:00 in winter and -04:00 in summer, wherever the depot is.
+export const EMILE_ZONE = 'America/Toronto';
+
+/** Whether a history relays Emile's scans: it holds one of Emile's own steps (`EMILE_STEPS`). */
+export function relaysEmile(wordings: Iterable<string>): boolean {
+  for (const wording of wordings) if (EMILE_STEPS.test(wording.trim())) return true;
+  return false;
+}
+
+/**
+ * Whether a row in a history that relays Emile is Emile's scan: one of Emile's wordings, in its capitals, other than
+ * its records of the order (the waybill and the pre-alert), which its feed can state on UTC.
+ */
+export function isEmileScan(description: string): boolean {
+  const wording = description.trim();
+  const stage = /\p{Lu}/u.test(wording) && wording === wording.toUpperCase() ? emileStage(wording) : undefined;
+  return stage !== undefined && stage !== 'registered';
+}
+
+/**
+ * The clock of the delivering courier Emile's scan in a history that relays Emile (`relaysEmile`): Toronto's, whatever
+ * depot it names, in Victoria or Calgary too, or none. Undefined for another row.
+ */
+export function jsExpressEmileClock(description: string, emile: boolean): string | undefined {
+  return emile && isEmileScan(description) ? EMILE_ZONE : undefined;
 }
 
 /**

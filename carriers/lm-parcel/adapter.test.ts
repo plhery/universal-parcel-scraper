@@ -84,6 +84,7 @@ describe('LM Parcel guest history', () => {
     expect(result.events![0]).not.toHaveProperty('location'); expect(JSON.stringify(result)).not.toContain('PRIVATE');
     expect(lmParcelStage('1215', 'Out for Delivery')).toBe('out_for_delivery');
     expect(lmParcelStage('1215', 'Processing at Designated Facility')).toBe('in_transit');
+    expect(lmParcelStage('1215', 'Processing at Origin Facility')).toBe('in_transit');
     expect(lmParcelStage('1150', 'Delivery to local courier')).toBe('in_transit');
     expect(lmParcelStage('9999', 'Delivered')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'lm-parcel', providerCode: '430', description: 'Last mile tracking number assigned' })).toMatchObject({ kind: 'intentional_gap' });

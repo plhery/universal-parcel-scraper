@@ -1,5 +1,6 @@
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap, type IntentionalStatusGap } from '../../core/status/statusMap.js';
+import { DPD_DE_DAY_ANNOUNCEMENT } from '../dpd-de/status.js';
 
 const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_S_OK', { status: 'delivered', stage: 'delivered' }],
@@ -57,6 +58,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_C_WD', { status: 'exception', stage: 'exception' }],
   // The airline refused the parcel for its category, such as a liquid: it goes back to the origin facility to be sent again.
   ['FPX_C_CRLD', { status: 'exception', stage: 'exception' }],
+  // A powder found in the parcel at the origin warehouse: held there, as a restricted category.
+  ['FPX_C_CRPW', { status: 'exception', stage: 'exception' }],
 ]);
 // A partner's step filed under a code that says otherwise, or under a code no source documents, by code and
 // `normalizeStatusWording` wording: a partner can word a move between its sorting centre and the office that
@@ -84,8 +87,10 @@ const WORDING: ReadonlyMap<string, Stage> = new Map([['waybill generated', 'regi
   ['shipping order created.', 'registered'], ['shipment information received', 'registered']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
-  ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move."],
+  ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move and keeps the stage of the scan before it."],
 ]);
+// DPD Germany's delivery day relayed without a code, its estimate or the day it moved the delivery to.
+const DPD_DAY_NOTE = "DPD's delivery day relayed without a code, its estimate or the day it moved the delivery to: not a scan, so the parcel keeps the stage of the scan before it.";
 // A partner's rows that move nothing, by code (none without one) and `normalizeStatusWording` wording.
 const NOTICES: readonly IntentionalStatusGap[] = [
   { code: 'FPX_I_DRR', wording: 'customs data processed– shipment on route to destination country',
@@ -180,5 +185,8 @@ export const statusMap: CarrierStatusMap = {
     return RESTAGED.get(`${code}\u0000${wording}`) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
   },
   gaps: NOTICES,
-  gapNote: (code, wording) => (code && WORDED.has(code) ? RELAYED_NOTICES.get(wording) : undefined),
+  gapNote: (code, wording) => {
+    if (!code) return DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? DPD_DAY_NOTE : undefined;
+    return WORDED.has(code) ? RELAYED_NOTICES.get(wording) : undefined;
+  },
 };

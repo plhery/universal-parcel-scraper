@@ -915,6 +915,30 @@
       "note": "Handed to the delivering partner's depot and scanned there."
     },
     {
+      "wording": "已交仓DPD待提取上网",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Handed to DPD's depot, waiting for DPD to collect it and show its first scan."
+    },
+    {
+      "wording": "已交仓，因DPD爆仓货物积压，提取会有所延迟",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Handed to the depot; DPD's backlog delays its collection."
+    },
+    {
+      "wording": "已交仓未提取核实中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Handed to the depot and not collected yet; Shouwu is checking."
+    },
+    {
       "wording": "Picked up",
       "stage": "in_transit",
       "language": "en",
@@ -1421,6 +1445,9 @@
     {"wording": "Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "note": "La Poste's sort into the delivery round, as Colissimo's map reads it; relayed like the sort above."},
     {"wording": "Votre envoi a été distribué dans la boîte à lettres.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "note": "Delivered to the letterbox; relayed like the sort above.", "template": "delivered_mailbox"},
     {"wording": "Votre envoi a été distribué.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "note": "Delivered, naming no place; relayed like the sort above, two hours after the parcel went out for delivery."},
+    {"wording": "Votre Colissimo est en cours de traitement sur le site de tri local.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel wording of La Poste's sort at the local sorting site, relayed like the letter wording above."},
+    {"wording": "Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "La Poste's sort into the delivery round in its parcel wording (MD1), as Colissimo's map reads it."},
+    {"wording": "Votre colis est livré dans votre boite aux lettres.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Delivered to the letterbox in La Poste's parcel wording, relayed after the country's code with Shouwu's Chinese delivery label before it."},
     {"wording": "Votre envoi est disponible en point de retrait. Il y sera conservé pendant 15 jours calendaires et sera remis au destinataire sur présentation dune pièce didentité originale.", "language": "fr", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-11-26", "note": "At La Poste's pickup point after a missed round, kept fifteen days; relayed like the sort above, without the apostrophes."},
     {"wording": "Votre envoi na pas pu être distribué ce jour en raison dune situation indépendante de notre volonté. Il sera remis en distribution au plus tôt.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "note": "La Poste's round put off for its own reasons (PB1 in La Poste's map), which Shouwu relays without the apostrophes: a delay, not an attempt at the door."},
     {"wording": "Votre envoi na pas pu être distribué ce jour. Il sera remis en distribution au plus tôt. Nous vous prions daccepter nos excuses.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "note": "La Poste's round put off with an apology and no reason: a delay, not an attempt at the door."},
@@ -1541,6 +1568,60 @@
     {"wording": "Depart from facility to service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel leaving Shouwu's facility in China for the line's service provider: on the way."},
     {"wording": "…,Received,【…】Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The destination courier's depot receiving the parcel after the flight; its pattern covers any depot it names."},
     {"wording": "Parcel processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The line's last-mile partner processing the parcel at its facility, minutes before USPS's round: on the way."},
-    {"wording": "Out for delivery,Out for delivery with the U.S. Postal Service", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's round, as the line's partner words it after its own label."}
+    {"wording": "Out for delivery,Out for delivery with the U.S. Postal Service", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's round, as the line's partner words it after its own label."},
+    {
+      "wording": "Mainline dispatch leaving",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The line's trunk leg leaving, between its own hubs."
+    },
+    {
+      "wording": "Mainline dispatch arrival",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The line's trunk leg arriving, between its own hubs."
+    },
+    {
+      "wording": "Next stop destination airport",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The flight, after the hand-over to the airline."
+    },
+    {
+      "wording": "Customs broker picked it up",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The customs broker collecting the cargo after the landing, before the clearance: a hand-over, not a hold, as First Line's and Takesend's maps read it."
+    },
+    {
+      "wording": "The package has been cleared through customs",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The import release, after the landing."
+    },
+    {
+      "wording": "The package has been transferred to the service provider",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The hand-over to the delivery carrier after the clearance."
+    },
+    {"wording": "Arrived at GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "GOFO, the last-mile carrier, receiving the parcel at a regional hub."},
+    {"wording": "Departed GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "GOFO's regional hub sending the parcel on."},
+    {"wording": "Loaded on Vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "GOFO loading the parcel for its next leg, minutes before it leaves the hub: on the way, not the round."},
+    {"wording": "Customs cleared to the airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The export clearance done and the parcel sent on to the airport of departure."},
+    {"wording": "Arrived Export Airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel at the airport of departure, before its flight."},
+    {"wording": "The flight has arrived.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The flight's landing at destination, before the import clearance."}
   ]
 }

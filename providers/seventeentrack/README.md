@@ -240,6 +240,8 @@ carrier.
   row ("… on December 4, 2026 at 11:48 am", "at 3:08 pm on December 5, 2026") takes the clock its
   wording states, and in a history relaying USPS's feed its other labels ("Departed USPS Facility",
   "Arrived at Post Office", "Out for Delivery") keep 17TRACK's instant, as their sentence twins show.
+  CTT Express's notice of the parcel coming, relayed without a place, keeps Madrid's clock, as
+  HuaHan's adapter reads it.
 - FIRST LINE's group's leg (carrier key 191047, `1ST`) dates the line's rows in China and Hong
   Kong on Beijing's clock, to the second, and relays the destination's rows at their wall
   clocks under the same `+08:00`: so read, an arrival at a Paris airport came seven hours

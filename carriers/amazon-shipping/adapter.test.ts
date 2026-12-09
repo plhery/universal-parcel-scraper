@@ -8,7 +8,7 @@ import {
   normalizeAmazonShippingTrackingNumber,
   parseAmazonShippingTrackingResponse,
 } from './adapter.js';
-import { amazonShippingStatus } from './status.js';
+import { amazonShippingStatus, classifyStatus } from './status.js';
 
 const TRACKING_NUMBER = 'FR9999999981';
 
@@ -104,6 +104,24 @@ describe('Amazon Shipping France status normalization', () => {
     ['NEW_PROVIDER_STATUS', 'unknown'],
   ] as const)('maps %s to %s', (value, expected) => {
     expect(amazonShippingStatus(value)).toBe(expected);
+  });
+
+  it.each([
+    // A door attempt, after which Amazon tries again.
+    ['DELIVERY_ATTEMPTED', 'failed_attempt'],
+    ['NTH_DELIVERY_ATTEMPTED_WITH_DATE_NOT_TODAY', 'failed_attempt'],
+    // Amazon gave the delivery up, whatever the scan before it.
+    ['UNDELIVERABLE', 'exception'],
+    ['UNDELIVERABLE_UNABLE_TO_LOCATE', 'exception'],
+    ['UNDELIVERABLE_ON_RETURN_UNDELIVERABLE', 'exception'],
+    ['UNDELIVERABLE_DAMAGED', 'exception'],
+    // The parcel goes back, or has gone back, to its sender.
+    ['RETURNING_UNDELIVERABLE', 'returned'],
+    ['RETURNING_REJECTED', 'returned'],
+    ['RETURNED_DAMAGED', 'returned'],
+    ['ReadyForReturn', 'returned'],
+  ] as const)('stages %s %s', (value, stage) => {
+    expect(classifyStatus(value).stage).toBe(stage);
   });
 });
 
@@ -271,6 +289,73 @@ describe('Amazon Shipping France response normalization', () => {
     for (const value of [tied, reversed]) {
       expect(parseAmazonShippingTrackingResponse(value).events?.slice(0, 2).map((event) => event.provider_code)).toEqual(['Departed', 'Received']);
     }
+  });
+
+  it('reads an undeliverable parcel going back as Amazon does, with no day due', () => {
+    const LYON = { city: 'Lyon', countryCode: 'FR' };
+    const ready = (eventTime: string, location: Record<string, unknown> = PARIS) => ({
+      eventCode: 'ReadyForReturn', statusSummary: {}, eventTime, location,
+    });
+    const goingBack = (trackingStatus: string, status: string) => outForDeliveryWith({
+      status,
+      metadata: { trackingStatus: { stringValue: trackingStatus }, expectedDeliveryDate: { date: 'Aug 11, 2026, 6:00:00 PM' } },
+    },
+    scan('DeliveryAttempted', 'swa_rex_detail_delivery_attempted', 'Aug 11, 2026, 4:00:00 PM'),
+    // Back at the station: the arrival, Amazon giving up and the return, in one second.
+    scan('Received', 'swa_rex_arrived_at_sort_center', 'Aug 12, 2026, 6:00:00 PM'),
+    scan('Undeliverable', 'swa_rex_detail_undeliverable', 'Aug 12, 2026, 6:00:00 PM'),
+    ready('Aug 12, 2026, 6:00:00 PM'),
+    scan('Received', 'swa_rex_arrived_at_sort_center', 'Aug 12, 2026, 7:00:00 PM', LYON),
+    ready('Aug 12, 2026, 7:00:00 PM', LYON),
+    // Amazon lists the arrival and the return again within two minutes, and the departure 3 seconds apart.
+    scan('Received', 'swa_rex_arrived_at_sort_center', 'Aug 12, 2026, 7:01:27 PM', LYON),
+    ready('Aug 12, 2026, 7:01:27 PM', LYON),
+    scan('Received', 'swa_rex_arrived_at_sort_center', 'Aug 12, 2026, 7:01:51 PM', LYON),
+    scan('Departed', 'swa_rex_detail_departed', 'Aug 13, 2026, 8:59:57 PM', LYON),
+    scan('Departed', 'swa_rex_detail_departed', 'Aug 13, 2026, 9:00:00 PM', LYON),
+    // Amazon still marks the parcel undeliverable on its way back.
+    scan('Undeliverable', 'swa_rex_detail_undeliverable', 'Aug 13, 2026, 9:00:00 PM', LYON));
+
+    const returning = parseAmazonShippingTrackingResponse(goingBack('RETURNING_UNDELIVERABLE', 'Undeliverable'));
+    expect(returning).toMatchObject({
+      status: 'exception', current_stage: 'returned', last_status_text: 'Returning to sender', expected_delivery: null,
+    });
+    const read = (code: string) => returning.events?.filter((event) => event.provider_code === code)
+      .map(({ time, description, stage }) => [time, description, stage]);
+    expect(read('DeliveryAttempted')).toEqual([['2026-08-11T16:00:00Z', 'Delivery issue', 'failed_attempt']]);
+    // Amazon gives the delivery up once; on the way back the word is the return's reason.
+    expect(read('Undeliverable')).toEqual([
+      ['2026-08-13T21:00:00Z', 'Undeliverable', 'returned'],
+      ['2026-08-12T18:00:00Z', 'Undeliverable', 'exception'],
+    ]);
+    // The first of each repeat stands for it.
+    const since12 = (code: string) => read(code)?.filter(([time]) => String(time) >= '2026-08-12').map(([time]) => time);
+    expect(since12('Departed')).toEqual(['2026-08-13T20:59:57Z']);
+    expect(since12('Received')).toEqual(['2026-08-12T19:00:00Z', '2026-08-12T18:00:00Z']);
+    // The return is a scan of its own, beside the arrival it shares a second and a place with.
+    expect(read('ReadyForReturn')).toEqual([
+      ['2026-08-12T19:00:00Z', 'Returning to sender', 'returned'],
+      ['2026-08-12T18:00:00Z', 'Returning to sender', 'returned'],
+    ]);
+    expect(returning.events?.some((event) => event.description === 'Amazon Shipping update')).toBe(false);
+
+    // A summary saying undeliverable after the return names why the parcel goes back.
+    expect(parseAmazonShippingTrackingResponse(goingBack('UNDELIVERABLE', 'Undeliverable'))).toMatchObject({
+      status: 'exception', current_stage: 'returned', last_status_text: 'Returning to sender', expected_delivery: null,
+    });
+    // Before any return, it is Amazon giving the delivery up.
+    expect(parseAmazonShippingTrackingResponse(outForDeliveryWith({
+      status: 'Undeliverable',
+      metadata: { trackingStatus: { stringValue: 'UNDELIVERABLE' }, expectedDeliveryDate: { date: 'Aug 11, 2026, 6:00:00 PM' } },
+    },
+    scan('DeliveryAttempted', 'swa_rex_detail_delivery_attempted', 'Aug 11, 2026, 4:00:00 PM'),
+    scan('Undeliverable', 'swa_rex_detail_undeliverable', 'Aug 12, 2026, 6:00:00 PM')))).toMatchObject({
+      status: 'exception', current_stage: 'exception', last_status_text: 'Undeliverable', expected_delivery: null,
+    });
+    // A door attempt keeps the day Amazon names.
+    expect(parseAmazonShippingTrackingResponse(goingBack('DELIVERY_ATTEMPTED', 'DeliveryAttempted'))).toMatchObject({
+      status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery issue', expected_delivery: '2026-08-11',
+    });
   });
 
   it('takes a delivered summary only when a scan says delivered', () => {

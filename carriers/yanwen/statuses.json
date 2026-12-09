@@ -66,6 +66,22 @@
       "note": "The UK last mile's intake after the local carrier's pickup at the destination port, an hour before its depot's acceptance."
     },
     {
+      "wording": "Parcel has been received",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The Norwegian last mile's receipt after the batch's hand-over to it, an hour before its own row of it."
+    },
+    {
+      "wording": "Parcel is being loaded for transport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The same last mile's loading, at the minute of its receipt."
+    },
+    {
       "wording": "Custom Clearance in process - Import",
       "language": "en",
       "stage": "customs",
@@ -409,6 +425,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",
       "note": "USPS's sorting at one of its facilities, here beside its arrival there on the way to an overseas military post office."
+    },
+    {
+      "wording": "Processing at USPS Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "USPS's processing at one of its facilities on the way to the delivering office."
+    },
+    {
+      "wording": "Item was released by Customs and is now with Canada Post for processing",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "Canada's customs releasing the item to Canada Post, which carries it on."
+    },
+    {
+      "wording": "Arrived at hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A partner's hub on the way, named without its place."
     },
     {
       "wording": "Arrived",
@@ -1477,6 +1517,8 @@
     {"wording": "In Processing at Local Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A last mile's processing at one of its facilities, between its transit scans."},
     {"wording": "LABEL CREATED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "USPS's label relayed in capitals after Yanwen's pickup and data entry: it moves nothing, so the parcel keeps the stage it had."},
     {"wording": "PROCESSED THROUGH USPS SORT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "USPS's sort facility processing the parcel, relayed in capitals."},
+    {"wording": "Processed at the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "DHL eCommerce Netherlands's sorting centre (its PARCEL_SORTED_AT_HUB) after Yanwen's batch delivery to it, relayed without the code."},
+    {"wording": "Delivery planned at the CityHub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "DHL eCommerce Netherlands booking the delivery at its CityHub (its INFORMATION_ON_DELIVERY_TRANSMITTED), relayed without the code minutes after its sorting."},
     {"wording": "Oversea Warehouse - Inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's warehouse abroad taking the parcel in: the parcel is on its way."},
     {"wording": "Time at which your consignment was mailed", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The line's record of the parcel's posting: accepted."},
     {"wording": "Closure posting list", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The posting list the parcel is on closed for dispatch: on the way."},
@@ -1494,6 +1536,13 @@
     {"wording": "Scan receipt", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A facility's receipt scan on the way."},
     {"wording": "Parcel is on the way to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A line's transit to the destination country: on the way."},
     {"wording": "Out for Delivery, Expected Delivery by …", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The courier's round naming the hour it expects to deliver by, read as an ellipsis: the parcel is out for delivery."},
-    {"wording": "出荷準備中", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A Japanese partner preparing to ship, after Yanwen's outbound scan and before the domestic terminal's arrival: on the way."}
+    {"wording": "出荷準備中", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A Japanese partner preparing to ship, after Yanwen's outbound scan and before the domestic terminal's arrival: on the way."},
+    {"wording": "Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's take-over after Yanwen's batch handover to it: that handover, on the way, where Colis Privé's own map reads its first scan as the acceptance."},
+    {"wording": "Votre colis est arrivé sur notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's regional agency receiving the parcel, as Colis Privé's own map reads it."},
+    {"wording": "Colis reçu par le distributeur", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's driver receiving the parcel before the round, which follows as a scan of its own; relayed with its accents misread, which the adapter reads back."},
+    {"wording": "Votre colis est en cours de distribution par le livreur", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's round, as Colis Privé's own map reads it."},
+    {"wording": "Nous avons tenté de livrer votre colis.", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's missed delivery, as Colis Privé's own map reads it."},
+    {"wording": "Votre colis va être prochainement déposé en Point Relais.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé taking the parcel to a relay point after a missed delivery: not yet there, so not ready for pickup, as Colis Privé's own map reads it."},
+    {"wording": "Order data transmitted", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The last mile's pre-advice, sent before Yanwen's pickup scan: order data, not a move."}
   ]
 }

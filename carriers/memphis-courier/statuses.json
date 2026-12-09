@@ -106,6 +106,24 @@
       "language": "pt",
       "confirmedBy": "bundle",
       "note": "The tracking page's delivered step, which this code reaches; the scan's own wording is not known."
+    },
+    {
+      "code": "TRU",
+      "wording": "Encomenda em transferência entre bases operacionais no Brasil.",
+      "stage": "in_transit",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A transfer between bases in Brazil after customs released the parcel."
+    },
+    {
+      "code": "TRC",
+      "wording": "Encomenda transferida com sucesso",
+      "stage": "in_transit",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The transfer completed, hours after it started; another transfer can follow."
     }
   ]
 }

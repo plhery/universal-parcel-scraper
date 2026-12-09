@@ -234,6 +234,7 @@ describe('WanbExpress', () => {
     // An acceptance scan between the sorting centre's processing and its departure carries the parcel on.
     expect(wanbStage(null, 'A-Scan: shipment in international transit')).toBe('in_transit');
     expect(statusMap.stage(null, 'in transit to next facility.')).toBe('in_transit');
+    expect(statusMap.stage(null, 'The item has a reservation at a Posti outlet or Posti parcel locker.')).toBe('in_transit');
     expect(wanbStage(null, 'Departed from the sorting center')).toBe('in_transit');
     expect(wanbStage(null, 'Your shipment has arrived at sorting center')).toBe('in_transit');
     expect(wanbStage(null, 'Arrived at sorting center')).toBe('in_transit');

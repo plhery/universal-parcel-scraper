@@ -6,23 +6,38 @@ import type { CarrierId } from '../../generated/catalog.js';
 
 export { carrierBrand };
 
-// Accents fold to their letter, so "Turkiye" reads as the catalog's "Türkiye".
-// Letters of every script and digits; Latin letters outside a–z drop out. A name
-// in another script keys on its own letters, never on its Latin part alone.
-const key = (name: string) => name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
-  .replace(/[^\p{L}0-9]/gu, '').replace(/(?![a-z])\p{Script=Latin}/gu, '');
+/**
+ * The key a carrier name is looked up by, as `CARRIER_NAME_ALIASES` and
+ * `AMBIGUOUS_CARRIER_BRANDS` write it. Accents fold to their letter, so
+ * "Turkiye" reads as the catalog's "Türkiye". Letters of every script and
+ * digits; Latin letters outside a–z drop out. A name in another script keys on
+ * its own letters, never on its Latin part alone.
+ */
+export function carrierNameKey(name: string): string {
+  return name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^\p{L}0-9]/gu, '').replace(/(?![a-z])\p{Script=Latin}/gu, '');
+}
+const key = carrierNameKey;
 
-// These brands have several regional/service adapters. Providers write plain
-// "CTT" for both Portugal's post and CTT Express. Plain "Cirro" covers GOFO's
-// French, Italian and Dutch networks and Cirro's own cross-border line, which
-// hands parcels to national posts under their numbers. "CIRRO E-Commerce" names
-// both that line and the US company GOFO bought, whose CR series GOFO tracks.
-const AMBIGUOUS_BRANDS = ['dhl', 'dpd', 'gls', 'hermes', 'gofo', 'post', 'ctt', 'cirro', 'cirroecommerce'];
-// An alias also gives the name its carrier's clock, which moves the stored
-// instants, and so the event ids, of past scans under that name. Providers
-// name Evri International in full or by its GlobalEco tracker; plain "Evri"
-// has Evri UK's scans, on London time.
-const NAME_ALIASES: Readonly<Record<string, string>> = {
+/**
+ * The name keys (`carrierNameKey`) of brands that name no one carrier
+ * (`isAmbiguousBrandName`). These brands have several regional/service
+ * adapters. Providers write plain "CTT" for both Portugal's post and CTT
+ * Express. Plain "Cirro" covers GOFO's French, Italian and Dutch networks and
+ * Cirro's own cross-border line, which hands parcels to national posts under
+ * their numbers. "CIRRO E-Commerce" names both that line and the US company
+ * GOFO bought, whose CR series GOFO tracks.
+ */
+export const AMBIGUOUS_CARRIER_BRANDS: readonly string[] = Object.freeze(['dhl', 'dpd', 'gls', 'hermes', 'gofo', 'post', 'ctt', 'cirro', 'cirroecommerce']);
+/**
+ * The carrier each name key (`carrierNameKey`) stands for besides the catalog's
+ * names and other names, as `carrierIdFromName` reads them: providers' names
+ * and La Poste's names for its partners abroad. An alias also gives the name
+ * its carrier's clock, which moves the stored instants, and so the event ids,
+ * of past scans under that name. Providers name Evri International in full or
+ * by its GlobalEco tracker; plain "Evri" has Evri UK's scans, on London time.
+ */
+export const CARRIER_NAME_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   ups: 'ups', swisspost: 'swiss-post', laposte: 'la-poste', colissimo: 'la-poste',
   dhlecommerce: 'dhl-ecommerce', cainiao: 'aliexpress', postnl: 'spring-gds',
   asendiausa: 'asendia', asendiaunitedstates: 'asendia', finlandpost: 'posti', spainpost: 'correos-spain',
@@ -42,7 +57,7 @@ const NAME_ALIASES: Readonly<Record<string, string>> = {
   postur: 'posturinn', singaporepostlimited: 'singapore-post', malaysiapost: 'pos-malaysia',
   departmentofpostsindia: 'india-post', israelpostalcompanyltd: 'israel-post', turkishpttcorporation: 'ptt',
   cameronpostalservicescampost: 'campost', servicopostalmexicano: 'correos-de-mexico',
-};
+});
 // The postal union's shared feed, which aggregators list among a parcel's carriers.
 const FEED_NAMES = ['upu', 'universalpostalunion'];
 // Each catalog name's key and the carriers it names, built once, when a name is
@@ -63,7 +78,7 @@ function carriersNamed(): Map<string, Set<string>> {
   return carriersByName = byName;
 }
 const knownNames = () =>
-  catalogNames ??= new Set([...carriersNamed().keys(), ...Object.keys(NAME_ALIASES), ...AMBIGUOUS_BRANDS]);
+  catalogNames ??= new Set([...carriersNamed().keys(), ...Object.keys(CARRIER_NAME_ALIASES), ...AMBIGUOUS_CARRIER_BRANDS]);
 
 // Postal lookup candidates, not proof of which operator delivers a shipment.
 // Only operators whose dedicated adapter looks up mail from abroad by its S10
@@ -150,8 +165,8 @@ export function nationalPostCandidate(country: unknown): CarrierId | undefined {
 }
 
 function catalogCarrier(normalized: string): string | undefined {
-  if (AMBIGUOUS_BRANDS.includes(normalized)) return undefined;
-  if (Object.hasOwn(NAME_ALIASES, normalized)) return NAME_ALIASES[normalized];
+  if (AMBIGUOUS_CARRIER_BRANDS.includes(normalized)) return undefined;
+  if (Object.hasOwn(CARRIER_NAME_ALIASES, normalized)) return CARRIER_NAME_ALIASES[normalized];
   const matches = carriersNamed().get(normalized);
   return matches?.size === 1 ? [...matches][0] : undefined;
 }
@@ -221,7 +236,7 @@ export function isKnownCarrierName(name: string): boolean {
  * outside the catalog, and only the number can tell which.
  */
 export function isAmbiguousBrandName(name: string): boolean {
-  return AMBIGUOUS_BRANDS.includes(key(name));
+  return AMBIGUOUS_CARRIER_BRANDS.includes(key(name));
 }
 
 /**

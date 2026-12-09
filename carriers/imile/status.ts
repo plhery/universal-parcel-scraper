@@ -66,8 +66,9 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['clearance start', 'customs'],
   ['clearance processing', 'customs'],
   ['airplane clearance finish,ready to ship to', 'in_transit'],
-  // The driver is named before the parcel leaves the centre; the misspelling is iMile's.
+  // The driver is named before the parcel leaves the centre; the misspelling is iMile's, the German centres spell it right.
   ['your order has assigned delivery drvier', 'in_transit'],
+  ['your order has assigned delivery driver', 'in_transit'],
   ['dispatch task assigned to da', 'in_transit'],
   ['our delivery associate is out for delivery', 'out_for_delivery'],
   ['shipment out for delivery', 'out_for_delivery'],
@@ -131,6 +132,8 @@ const RETURN_START = /^start returning\s*[,，]\s*reason\s*:/;
 const OPENINGS: readonly (readonly [RegExp, Stage | null])[] = [
   // The origin airport's warehouse took the parcel in; the flight it books follows.
   [/^origin port warehouse receive\b/, 'in_transit'],
+  // The centre named without 【】, as a line relays iMile's German centres: "Your order has been shipped from iMile Example DC Center.".
+  [/^your order has been shipped from [\p{L}\d][\p{L}\d .-]{1,60}$/u, 'in_transit'],
   [/^flight schedule etd\b/, null],
   [SCHEDULED, null],
   [/^the driver failed to deliver\b/, 'failed_attempt'],
@@ -208,9 +211,9 @@ export function imileRelayedStage(wording: string): Stage | undefined {
  */
 const STEP_LABELS: ReadonlyMap<string, string> = new Map([
   ['order creation', '1001'], ['pick up', '2005'], ['received', '2004'],
-  ['in transit', '1002'], ['delivery', DELIVERY], ['delivered', '2060'],
+  ['in transit', '1002'], ['delivery', DELIVERY], ['delivered', '2060'], ['return handling process', RETURNING],
 ]);
-const LABELLED = /^([a-z ]{5,14}), (?=\S)/i;
+const LABELLED = /^([a-z ]{5,24}), (?=\S)/i;
 
 /**
  * The stage iMile's sentence gives a scan a line relays after iMile's step label, under the label's code:
@@ -219,7 +222,10 @@ const LABELLED = /^([a-z ]{5,14}), (?=\S)/i;
 export function imileLabelledStage(wording: string): Stage | null | undefined {
   const step = LABELLED.exec(wording.trim());
   const code = step && STEP_LABELS.get(step[1]!.toLocaleLowerCase('en-US'));
-  return code ? phraseStage(code, wording.trim().slice(step[0].length)) : undefined;
+  if (!code) return undefined;
+  const sentence = wording.trim().slice(step[0].length);
+  // On the way back the code decides, as iMile's map reads it: a centre's receipt or a hub's hand-on is the return under way.
+  return code === RETURNING ? imileMappedStage(code, sentence) : phraseStage(code, sentence);
 }
 
 /**
@@ -282,8 +288,8 @@ export const statusMap: CarrierStatusMap = {
     : imileMappedStage(code ?? '', wording) ?? (code ? undefined : imileRelayedStage(wording))),
   gaps: [
     { wording: 'the pick-up task has been cancelled.', note: 'The courier\'s collection from the sender called off, before a pickup driver is assigned again: the parcel is still with the sender, so it keeps the stage of the scan before it.' },
-    { wording: 'out of stores', note: 'A store sending the parcel out, logged without a code before iMile\'s first centre receives it; the reply does not say the store is iMile\'s, so the parcel keeps its order record\'s stage and the receipt that follows is its acceptance.' },
-    { wording: 'out of stocks', note: 'The same store dispatch as "Out of stores", worded otherwise: logged without a code before iMile\'s first centre receives the parcel, so it keeps its order record\'s stage and the receipt that follows is its acceptance.' },
+    { wording: 'out of stores', note: 'A store sending the parcel out, logged without a code before iMile\'s first centre receives it; the reply does not say the store is iMile\'s, so the parcel keeps the stage of the scan before it, its order record\'s, and the receipt that follows is its acceptance.' },
+    { wording: 'out of stocks', note: 'The same store dispatch as "Out of stores", worded otherwise: logged without a code before iMile\'s first centre receives the parcel, so the parcel keeps the stage of the scan before it, its order record\'s, and the receipt that follows is its acceptance.' },
     { code: DELIVERY, wording: 'lost order', note: 'A driver\'s reason during a delivery run, followed by the attempt\'s end; the parcel it was seen on went out again and was delivered, so it does not establish a loss.' },
     { code: DELIVERY, wording: 'the delivery method has been confirmed with the recipient as self-pickup.', note: 'The recipient chose to collect the parcel after a failed attempt; it keeps the stage of the scan before it until the pickup point has the parcel.' },
     { code: DELIVERY, wording: 'scheduled delivery', note: 'A delivery booked again, without its day, between a round out for delivery and the attempt\'s end or the next round: it moves nothing, so it keeps the stage of the scan before it.' },

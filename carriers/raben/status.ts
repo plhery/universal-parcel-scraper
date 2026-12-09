@@ -85,11 +85,11 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 
 /** Changes of plan and data that move nothing. */
 const NOTICES: ReadonlyMap<string, string> = new Map([
-  ['E55', 'A new delivery day agreed with the recipient; the goods have not moved.'],
-  ['E67', 'The shipment\'s data were updated; the goods have not moved.'],
-  ['E68', 'A new delivery day agreed with Raben\'s customer; the goods have not moved.'],
-  ['E69', 'A new collection day agreed with the sender; the goods have not moved.'],
-  ['E70', 'A notice that a collection was booked; the goods have not moved.'],
+  ['E55', 'A new delivery day agreed with the recipient; the goods have not moved, so the parcel keeps the stage of the scan before it.'],
+  ['E67', 'The shipment\'s data were updated; the goods have not moved, so the parcel keeps the stage of the scan before it.'],
+  ['E68', 'A new delivery day agreed with Raben\'s customer; the goods have not moved, so the parcel keeps the stage of the scan before it.'],
+  ['E69', 'A new collection day agreed with the sender; the goods have not moved, so the parcel keeps the stage of the scan before it.'],
+  ['E70', 'A notice that a collection was booked; the goods have not moved, so the parcel keeps the stage of the scan before it.'],
 ]);
 
 /** The stage Raben's map gives a status code. */

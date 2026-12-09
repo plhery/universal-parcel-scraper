@@ -48,6 +48,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['OFD', 'out_for_delivery'],
   ['CNA', 'failed_attempt'], // CONSIGNEE NOT AVAILABLE.
   ['PIK', 'ready_for_pickup'], // AVAILABLE FOR PICKUP.
+  // CUSTOMER FAILED TO PICK UP PACKAGE: the pickup point's hold ended with nobody collecting the parcel. No
+  // delivery attempt follows, as the wording rules' missed delivery would say: it waits on the sender or goes back.
+  ['UCL', 'exception'],
   ['DRF', 'exception'], // DELIVERY REFUSED BY ADDRESSEE.
   ['ICA', 'exception'], // INCORRECT / INCOMPLETE ADDRESS: waits for the sender to act.
   ['DEL', 'delivered'],

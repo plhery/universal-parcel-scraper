@@ -302,6 +302,22 @@ describe('YTO domestic retrieval', () => {
     expect(ended).toEqual([1000, 2000]);
   });
 
+  it('recognizes a waybill with scans, gives no verdict on an echo without scans and asks nothing for a number YTO does not issue', async () => {
+    // Synthetic: a G waybill, the form low detection leaves to recognition.
+    const waybill = 'G00000000001';
+    const scanned = fixture();
+    scanned[0].waybillNo = waybill;
+    for (const row of scanned[0].waybillProcessInfo) row.waybillNo = waybill;
+    const reply = (value: unknown) => vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify(value)));
+    const recognizer = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(recognizer(reply(scanned)).recognize!(waybill)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-01-03T10:00:00.000Z' });
+    // The feed answers a waybill not scanned yet the same way as one YTO never issued.
+    await expect(recognizer(reply([{ waybillNo: waybill }])).recognize!(waybill)).rejects.toThrow(NoHistoryError);
+    const unused = vi.fn<typeof fetch>();
+    await expect(recognizer(unused).recognize!('ABC123')).resolves.toEqual({ known: false });
+    expect(unused).not.toHaveBeenCalled();
+  });
+
   it('propagates cancellation, fractional deadlines and streaming limits', async () => {
     const unused = vi.fn<typeof fetch>();
     await expect(new YtoTracker({ fetcher: unused }).fetch(NUMBER, { signal: AbortSignal.abort() })).rejects.toThrow();

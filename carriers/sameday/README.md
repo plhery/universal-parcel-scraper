@@ -7,9 +7,7 @@ the official country sites. No key, cookie, session or browser is needed.
 
 Sameday runs two networks, each with its own site and API host: `sameday.ro` and
 `sameday.bg`. Each host knows only its own network's shipments. The adapter asks them in that
-order and keeps the first history. Romanian parcels are confirmed live. The Bulgarian host
-answers the same request in the same shape and returns the same not-found reply, but no
-Bulgarian history has been checked.
+order and keeps the first history. Parcels of both networks are confirmed live.
 
 Sameday stopped operating in Hungary, as `sameday.hu` announces. The adapter does not ask its
 host, so a failure there cannot turn the other countries' not-found into an error.
@@ -28,7 +26,9 @@ HTML, 403 and 429 replies and malformed JSON are never read as not found.
   `#` dropped. A number without a digit is refused before any request.
 - An AWB starts with `1` and a three-character client code. Detection offers Sameday when the
   code is letters, or when it holds a digit and `LN` or `LL` follows, with nine to twelve digits
-  as after a code of letters. A code of two letters and a digit is only offered as `XL`, a client
+  as after a code of letters. Both shapes also take a parcel number, the AWB and a three-digit
+  suffix from `001`, as Sameday's own SDK tests number the parcels; the suffix starts with `0`,
+  which keeps longer numbers out. A code of two letters and a digit is only offered as `XL`, a client
   seen on a Sameday parcel, with eleven digits: First Line and OnTrac print other two letters
   and digits that way. None of these shapes carries a check, so all stay low confidence.
 - The reply holds the AWB's own history, newest first, and each parcel's scans, oldest
@@ -41,7 +41,8 @@ HTML, 403 and 429 replies and malformed JSON are never read as not found.
   the states; the official Android app's state enum names them, and its labels give their
   meaning.
 - Redirection and postponement instructions can come before the pickup and say nothing about
-  where the parcel is: they keep the stage of the scan before them. A forward movement on the
+  where the parcel is: they keep the stage of the scan before them. A universal provider's copy of the
+  redirection notice keeps it too. A forward movement on the
   return leg, the scan's `inReturn` flag, is filed under returned. The AWB's `isReturn` flag
   applies to its newest scan, as the site reads it. Statuses 46 (returned) and 74 (refused by
   the recipient) take their stage under any state. A state the map does not know goes to the

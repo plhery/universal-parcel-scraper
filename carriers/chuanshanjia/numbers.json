@@ -1,5 +1,21 @@
 {
   "carrier": "chuanshanjia",
   "gap": "No public page shows a Chuanshanjia number.",
-  "records": []
+  "records": [
+    {
+      "number": "CSJ9999999998YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-08",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chuanshanjia"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked, which 17TRACK reported from CSJWL, its name for Chuanshanjia, and Chuanshanjia's tracker answered with its scans to the destination airport: CSJ, ten digits and YQ. Its serial sits far beyond the range in use."
+    }
+  ]
 }

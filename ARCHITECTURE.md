@@ -24,6 +24,15 @@ decision based on an earlier check belong to whoever calls it.
   imports no Node runtime modules.
 - `universal-parcel-scraper/node` adds the adapter registry, the transports, the telemetry
   hooks and `createTracker()`.
+- `universal-parcel-scraper/pages` gives a carrier's search and help pages with
+  `carrierPages(id)`, in Node and in browsers.
+- Core reads the carrier table through the package's `#catalog` import. Node gets the whole
+  table. A bundle built with the `browser` condition gets one without `canaryUrl`,
+  `trackingSearchUrl` and `helpUrl`, so the main and app entries carry no page only a parcel
+  screen or the canary needs. A browser reads those two pages from `/pages`, a module of their
+  own that a bundler puts in its own chunk. `core/catalog/browserCatalog.test.ts` walks the
+  static imports under each condition, and `npm run test:package` bundles the packed package
+  for a browser.
 - `universal-parcel-scraper/places` loads its gazetteer on first use.
   [Its README](places/README.md) explains how a place is chosen.
 - `universal-parcel-scraper/data/*` exposes the generated JSON contracts.
@@ -488,8 +497,8 @@ Detection then narrows to the carriers the name stands for and names the one the
 or the one its shape prefers; a number surely another carrier's keeps that carrier.
 A shop's own tracking page, run by a platform such as parcelLab
 (`<shop>.delivery-status.com`, `versand-status.de`, or the shop's own page with parcelLab's
-plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud or ParcelPanel, is no carrier's
-link. `shopTrackingLinks` finds such links in a text or an HTML email and
+plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active
+Omni's self-service page, is no carrier's link. `shopTrackingLinks` finds such links in a text or an HTML email and
 `resolveShopTrackingLink` reads each parcel's number and carrier from the link, or, for a
 parcelLab link that carries only an order and its hash, from parcelLab's anonymous API, with
 the shop's account read from its page or from a script the page loads from its own host. The
@@ -504,7 +513,8 @@ the carrier left to the number.
 A shipping email's tracking button often opens a mailing tool's click redirect instead (Emarsys'
 `nrd.php`, SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com`, Klaviyo's
 `klclick`, Salesforce Marketing Cloud's `?qs=`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
-the `/lnk/` links that end with their address in base64, as DHL eCommerce's notifications do,
+Attentive's `/e/c/`, the `/lnk/` links that end with their address in base64, as DHL eCommerce's
+notifications do,
 and parcelLab's click counter on `versand-status.de`).
 Every link of such an email, unsubscribing included, goes through it, so `shopTrackingLink`
 takes one only with the link's words, its text or the words written before it, when they read
@@ -517,7 +527,9 @@ without loading it: a carrier's link names its parcel by
 the link rules, or, on a page of the carrier's own host no rule reads, by a number only that
 carrier issues; a shop platform's link is resolved as above, any other page is unsupported.
 Amazon SES, the `/lnk/` links and parcelLab's counter write the address into the link, which is
-read with no request; a shop platform's page written so is that platform's link, words or not. Following a
+read with no request; a shop platform's page written so is that platform's link, words or not.
+`carriedLink` hands that address back, up to two levels in (an SES link that carries a `/lnk/`
+link), for an email's reader to read in the link's place like any link, words or not. Following a
 redirect counts as the reader's click in the shop's mailing statistics. A browser's fetch
 hides where a redirect leads, so these links stay unresolved there.
 Consumers bound concurrency, cache answers and

@@ -64,9 +64,9 @@ label's first fifteen characters.
   One after the parcel was posted at a drop-off point leaves it at the point and reads accepted,
   as the point's pickup on hold does; read as a registration after the posting, it would put
   the parcel in transit. A sorting centre's pickup on hold in the fleet feed
-  (`SOC_Pickup_Onhold`) reads the same way. One that found the sender had not prepared the parcel ("Remetente não
-  preparou o pedido") says SPX does not have it, posting or not: it stays registered, and the
-  posting before it reads registered too, until a collection.
+  (`SOC_Pickup_Onhold`) reads the same way. Its reason does not undo the posting: after one saying
+  the sender had not prepared the parcel ("Remetente não preparou o pedido"), SPX collects the
+  parcel from the point without a new posting.
 - The fleet feed sends a bare "Delivering", with no hub, the day the order is created: the order
   handed to SPX's delivery chain, not a round, so it reads in transit. A hub's round, whose line
   opens with that hub in brackets, or the delivery follows hours or days later. The round is out

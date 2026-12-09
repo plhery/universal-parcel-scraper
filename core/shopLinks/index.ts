@@ -2,7 +2,7 @@
  * Shop tracking-page links.
  *
  * What it is: recognizes the links shops put in shipping emails to their own tracking page, run by a platform
- * such as parcelLab, Narvar, AfterShip, Sendcloud or ParcelPanel, and a mailing tool's click redirect worded like
+ * such as parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active Omni, and a mailing tool's click redirect worded like
  * tracking, and resolves one to the carrier and tracking number of each parcel it names.
  * What it is not: no tracking. Recognition reads only the string. A link that carries its numbers resolves with no
  * request; parcelLab's order links take up to four bounded, anonymous, read-only requests to the platform (the shop's
@@ -24,6 +24,35 @@ export type {
 /** The most links one text is read for: an email prints a few dozen. */
 const MOST_LINKS = 200;
 
+/** The levels of addresses a link is read through: a mailing tool's link may carry another's, which carries the page. */
+const MOST_CARRIED_LEVELS = 2;
+
+/** A web address as an email writes it, without the punctuation that ends its sentence. */
+function webAddress(raw: string): URL | undefined {
+  try {
+    const url = new URL(raw.trim().replace(/[>'")\],;.!?]+$/, ''));
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The address a link writes into itself, read with no request and whatever its words: Amazon SES' `awstrack.me`,
+ * a `/lnk/` link's base64, as DHL eCommerce's notifications write it, and parcelLab's click counter's, up to two
+ * levels in, as an SES link that carries a `/lnk/` link. It is the address the link opens, to be read in its place
+ * like any link the email holds; a link that writes no address into itself gives none.
+ */
+export function carriedLink(raw: string): string | undefined {
+  let carried = webAddress(raw);
+  for (let level = 0; carried && level < MOST_CARRIED_LEVELS; level++) {
+    const next = carriedDestination(carried);
+    if (!next) return level ? carried.href : undefined;
+    carried = next;
+  }
+  return carried?.href;
+}
+
 /**
  * The shop tracking-page link a URL is, if it is one. A link that writes a shop platform's page into itself, as
  * parcelLab's click counter does, is that page's link. With the link's `words`, its text or the words written just
@@ -31,13 +60,8 @@ const MOST_LINKS = 200;
  * "Sendung verfolgen") and nothing reads like unsubscribing.
  */
 export function shopTrackingLink(raw: string, words?: string): ShopTrackingLink | undefined {
-  let url: URL;
-  try {
-    url = new URL(raw.trim().replace(/[>'")\],;.!?]+$/, ''));
-  } catch {
-    return undefined;
-  }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined;
+  const url = webAddress(raw);
+  if (!url) return undefined;
   const carried = carriedDestination(url);
   const shop = carried ? parcelLabLink(carried) ?? platformLink(carried) : parcelLabLink(url) ?? platformLink(url);
   return shop ?? (words === undefined ? undefined : redirectLink(url, words));

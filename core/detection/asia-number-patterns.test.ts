@@ -1916,6 +1916,21 @@ describe('Xinghe Freight waybills typed without their last letter or a digit off
   });
 });
 
+describe('Chuanshanjia CSJ waybills', () => {
+  it('suggests Chuanshanjia for CSJ, ten digits and YQ, asks its tracker, and only for that layout', () => {
+    for (const number of ['CSJ1029384756YQ', 'csj 1029 3847 56 yq']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['chuanshanjia'] });
+      expect(recognitionAskedCarriers(number), number).toContain('chuanshanjia');
+    }
+    for (const number of ['CSJ102938475YQ', 'CSJ10293847561YQ', 'CSJ1029384756CN', 'CSX1029384756YQ', 'CSJA029384756YQ']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('chuanshanjia');
+    }
+  });
+  it('reads the name 17TRACK gives it', () => {
+    for (const name of ['CSJWL', 'SZCSJWL', '川山甲', '川山甲物流']) expect(carrierIdFromName(name), name).toBe('chuanshanjia');
+  });
+});
+
 describe('DPEX air waybills', () => {
   it('offers DPEX the prefixes of its public air waybills with a passing check digit, after every other candidate', () => {
     for (const number of ['226123456786', '500123456781', '555000000015']) {

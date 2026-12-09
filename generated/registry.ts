@@ -1325,6 +1325,7 @@ import { adapter as iagCargo } from '../carriers/iag-cargo/adapter.js';
 import { adapter as ibero4Spain } from '../carriers/ibero4-spain/adapter.js';
 import { adapter as iberomail } from '../carriers/iberomail/adapter.js';
 import { adapter as ibexExpressBo } from '../carriers/ibex-express-bo/adapter.js';
+import { adapter as ibuyLogistics } from '../carriers/ibuy-logistics/adapter.js';
 import { adapter as icasaCargo } from '../carriers/icasa-cargo/adapter.js';
 import { adapter as iccCourierGr } from '../carriers/icc-courier-gr/adapter.js';
 import { adapter as iccWorldwide } from '../carriers/icc-worldwide/adapter.js';
@@ -2902,6 +2903,7 @@ import { adapter as wpGround } from '../carriers/wp-ground/adapter.js';
 import { adapter as wpeFreightServices } from '../carriers/wpe-freight-services/adapter.js';
 import { adapter as wpx } from '../carriers/wpx/adapter.js';
 import { adapter as wrea } from '../carriers/wrea/adapter.js';
+import { adapter as wtoLogistics } from '../carriers/wto-logistics/adapter.js';
 import { adapter as wulubaInternational } from '../carriers/wuluba-international/adapter.js';
 import { adapter as wusudaInternational } from '../carriers/wusuda-international/adapter.js';
 import { adapter as wynnExpress } from '../carriers/wynn-express/adapter.js';
@@ -4547,6 +4549,7 @@ export const REGISTRY: RegistryDefinition = {
     "ibero4-spain": ibero4Spain,
     "iberomail": iberomail,
     "ibex-express-bo": ibexExpressBo,
+    "ibuy-logistics": ibuyLogistics,
     "icasa-cargo": icasaCargo,
     "icc-courier-gr": iccCourierGr,
     "icc-worldwide": iccWorldwide,
@@ -6124,6 +6127,7 @@ export const REGISTRY: RegistryDefinition = {
     "wpe-freight-services": wpeFreightServices,
     "wpx": wpx,
     "wrea": wrea,
+    "wto-logistics": wtoLogistics,
     "wuluba-international": wulubaInternational,
     "wusuda-international": wusudaInternational,
     "wynn-express": wynnExpress,
@@ -8044,6 +8048,7 @@ export const REGISTRY: RegistryDefinition = {
     "ibero4-spain": "ibero4-spain",
     "iberomail": "iberomail",
     "ibex-express-bo": "ibex-express-bo",
+    "ibuy-logistics": "ibuy-logistics",
     "icasa-cargo": "icasa-cargo",
     "icc-courier-gr": "icc-courier-gr",
     "icc-worldwide": "icc-worldwide",
@@ -10017,6 +10022,7 @@ export const REGISTRY: RegistryDefinition = {
     "wpx": "wpx",
     "wrea": "wrea",
     "wse-logistics": "universal",
+    "wto-logistics": "wto-logistics",
     "wuluba-international": "wuluba-international",
     "wusuda-international": "wusuda-international",
     "wyngs": "universal",

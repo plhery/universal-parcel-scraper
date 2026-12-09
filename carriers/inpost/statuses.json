@@ -47,6 +47,7 @@
     { "code": "delivered", "language": "en", "wording": "Delivered", "stage": "delivered", "confirmedBy": "official-doc", "note": "ShipX: the parcel's journey to the recipient has ended.", "template": "delivered" },
     { "code": "returned_to_sender", "language": "en", "wording": "Returning to the sender", "stage": "returned", "confirmedBy": "official-doc", "note": "ShipX: the parcel has set off on its way back to the sender." },
     { "code": "pickup_reminder_sent_address", "language": "en", "wording": "Delivery attempted; recipient unavailable", "stage": "failed_attempt", "confirmedBy": "official-doc", "note": "ShipX: the courier did not find the recipient at the address; this is not a locker collection reminder." },
-    { "code": "rejected_by_receiver", "language": "en", "wording": "Recipient refused the parcel", "stage": "failed_attempt", "confirmedBy": "official-doc", "note": "ShipX: the recipient refused to accept the parcel." }
+    { "code": "rejected_by_receiver", "language": "en", "wording": "Recipient refused the parcel", "stage": "failed_attempt", "confirmedBy": "official-doc", "note": "ShipX: the recipient refused to accept the parcel." },
+    { "code": "LMD.9016", "language": "en", "wording": "Delivery impossible", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Hours after the parcel went out for delivery (LMD.1001): the round could not deliver it." }
   ]
 }

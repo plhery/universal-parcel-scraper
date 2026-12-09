@@ -15,7 +15,7 @@ import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW } from '../dhl/paket-rows.js';
 import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../j-and-t-de/copies.js';
 import { isMicroExpressCopy } from '../micro-express/copies.js';
-import { jsExpressChinaClock, jsExpressJapanClock } from './clock.js';
+import { jsExpressChinaClock, jsExpressEmileClock, jsExpressJapanClock, relaysEmile } from './clock.js';
 import { imileReceiver } from '../imile/parser.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { IMILE_RECEIVER, LIST_PLACE, RECEIVER } from './identity.js';
@@ -155,13 +155,18 @@ function canadianTown(location: string, label: string): boolean {
  * and the rest that do not name USPS, and those that came on a whole minute.
  * In a history whose USPS scans to the second name their towns "Town,ST", USPS's
  * rows are on their place's clock instead, labels included. Micro Express's rows,
- * copied once it delivers in Australia, are on UTC, whatever their place.
+ * copied once it delivers in Australia, are on UTC, whatever their place. In a
+ * history that relays Emile, its scans are on Toronto's clock, whatever depot
+ * they name: its own feed states that offset for each.
  * A row at a place written in Japanese is on Japan's clock, whatever its offset.
  * Null otherwise: airports' codes, other rows without a place and other
  * couriers' rows.
  */
-function scanZone(local: string, description: string, location: string, label: string, straightship: boolean, uspsFeed: UspsFeed): string | null {
+function scanZone(local: string, description: string, location: string, label: string, straightship: boolean, uspsFeed: UspsFeed,
+  emile: boolean): string | null {
   if (isMicroExpressCopy(description)) return 'UTC';
+  const toronto = jsExpressEmileClock(description, emile);
+  if (toronto) return toronto;
   if (straightship && (STRAIGHTSHIP.test(description) || canadianTown(location, label)
     || (!location && STRAIGHTSHIP_RECORD.test(description)))) return 'UTC';
   const usps = USPS.test(description) || USPS_WORDING.test(description);
@@ -200,7 +205,9 @@ export function jsExpressRowZones(rows: readonly { local: string; status: string
   const scans = rows.map(({ local, status, address }) => ({ local, label: clean(address, 120), ...jsExpressScan(status, address) }));
   const straightship = scans.some((scan) => STRAIGHTSHIP.test(scan.description));
   const uspsFeed = uspsFeedOf(scans);
-  return scans.map(({ local, description, location, label }) => description ? scanZone(local, description, location, label, straightship, uspsFeed) : null);
+  const emile = relaysEmile(scans.map((scan) => scan.description));
+  return scans.map(({ local, description, location, label }) => description
+    ? scanZone(local, description, location, label, straightship, uspsFeed, emile) : null);
 }
 
 /**
@@ -366,6 +373,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   const straightship = scans.some((scan) => STRAIGHTSHIP.test(scan.description));
   // USPS's feed to the second: on its towns' clocks when it writes them "Town,ST", else on UTC.
   const uspsFeed = uspsFeedOf(scans);
+  // Emile, delivering in Canada, states Toronto's clock for each of its scans.
+  const emile = relaysEmile(scans.map((scan) => scan.description));
   const receivers = new Map<CarrierEvent, string>();
   const events = scans.map(({ local, label, description, whole, location, offset, code, added }): CarrierEvent => {
     // A place that is the destination's country code alone names no place within it.
@@ -373,7 +382,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     // CTT Express's statuses come at the clock Chinese lines relay them on, whatever offset the row states.
     const ctt = cttExpressRelayZone(description, country === 'PT');
     const stated = ctt ? null : statedInstant(local, offset, description, added && placeless);
-    const zone = stated ? null : ctt ?? scanZone(local, description, location, label, straightship, uspsFeed) ?? gofoSiteZone(description, location, country);
+    const zone = stated ? null : ctt ?? scanZone(local, description, location, label, straightship, uspsFeed, emile)
+      ?? gofoSiteZone(description, location, country);
     const time = stated ?? (zone ? isoTime(local, zone)?.iso : placeless ? destinationInstant(local, offset, country) : undefined);
     const staged = jsExpressStage(description, code);
     // Nor does it place the row: the destination courier's waybill, made in China, gives it as its address.

@@ -73,7 +73,11 @@ const DRIVER_PICKUP = 'Pick-up from the Pickup parcelshop by DPD driver';
 const SHOP_COLLECTION_NOTE = 'Its stage depends on the scans before it. DPD writes it both when a driver collects a parcel the sender dropped at a Pickup shop and when the recipient left one there uncollected: after the parcel waited at the shop for its recipient it starts the way back.';
 // The recipient changed the delivery by phone or online ("Die Daten Ihrer Wunschzustellung wurden übermittelt").
 const DELIVERY_CHANGE = 'The data of your delivery specifications has been transmitted';
-const DELIVERY_CHANGE_NOTE = 'The recipient moved the delivery to another day, address or Pickup shop by phone or online. The parcel does not move, so the scans around it give the stage.';
+const DELIVERY_CHANGE_NOTE = 'The recipient moved the delivery to another day, address or Pickup shop by phone or online. The parcel does not move, so it keeps the stage of the scan before it.';
+// A delivery day the scan list announces: DPD's estimate, or the day it moved the delivery to. Neither is a scan; the app
+// reads the day as the estimate and drops the row.
+export const DPD_DE_DAY_ANNOUNCEMENT = /^Your parcel (?:is estimated to be delivered|delivery date has changed, it will be delivered)\b/i;
+const DAY_ANNOUNCEMENT_NOTE = "A delivery day DPD announces in the scan list, its estimate or the day it moved the delivery to, as DPD's SPE: not a scan, so the parcel keeps the stage of the scan before it.";
 // DPD's ENA recorded without its code.
 const DATA_EXCHANGE = 'We are exchanging data internally';
 const DATA_EXCHANGE_NOTE = "DPD's ENA without its code: a data exchange inside DPD's systems before the parcel reaches the origin depot, not a scan. The parcel keeps the stage it had.";
@@ -144,4 +148,5 @@ export const statusMap: CarrierStatusMap = {
     ...PORTUGUESE_NOTICES,
     ...POLISH_NOTICES,
   ],
+  gapNote: (code, wording) => (code === null && DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? DAY_ANNOUNCEMENT_NOTE : undefined),
 };

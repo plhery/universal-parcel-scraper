@@ -45,7 +45,9 @@ function scan(row: unknown, number: string): CarrierEvent {
     throw new SchemaError(PROVIDER, 'Sengi Express returned another parcel');
   }
   const description = text(row.description) ?? text(row.zhDescription);
-  const clock = typeof row.eventTime === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(row.eventTime) ? row.eventTime : undefined;
+  // Some rows give milliseconds as well (`16:31:10.475`); the page shows the clock to the second.
+  const clock = typeof row.eventTime === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?$/.test(row.eventTime)
+    ? row.eventTime.slice(0, 19) : undefined;
   if (!description || !clock || DateTime.fromISO(clock, { zone: 'UTC' }).toISO({ includeOffset: false, suppressMilliseconds: true }) !== clock) throw new SchemaError(PROVIDER, 'Sengi Express returned a row without a wording or a time');
   const code = text(row.eventCode, 16) ?? '';
   const place = text(row.location, 80);

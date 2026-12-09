@@ -42,6 +42,10 @@ container and of the parcel as that handover, in transit. So are Poste Italiane'
 first scan and DHL eCommerce's distribution centre receipt after the handover. iMile's scans in Germany, relayed without iMile's
 codes, read as iMile's map reads them. DAO's scans in Denmark come in Danish
 without DAO's codes; its terminal sort and the way to a daoSHOP are in transit.
+Colis Privé's scans in French read as Colis Privé's map reads them, its
+take-over after the handover as transit, so the way to a relay point after a
+missed delivery is not yet a parcel waiting there, whatever the category says.
+A partner's wording that came with its accents misread ("reÃ§u") is read back.
 USPS's "Shipping Label Created, USPS Awaiting Item", relayed while Yanwen still
 has the parcel in China, is a notice: it keeps the stage of the scan before it
 and loses its place, the label's US origin, where the parcel has not been.
@@ -79,6 +83,14 @@ in UTC, is read on UTC's clock. La Poste's own French sentences, relayed word
 for word, come on the local clock like the delivery under its icon, and keep
 it. Elsewhere, a scan that arrived only as its UTC copy cannot be told apart and
 keeps that clock.
+
+The last mile's scans in a country on winter time come one hour ahead of that
+country's clock: Royal Mail's 01:48 UTC as "01:48 [GMT+01]", Helthjem's
+12:06+01:00 as "12:06 [GMT+02]", each an hour before the last mile's own row.
+A placed scan after the batch's hand-over to the local carrier (LH40), under an
+offset an hour ahead of the destination's, keeps its wall clock on the
+destination's own. A country with several zones names no clock, and France
+keeps the reading above.
 
 The parcel summary provides the last-mile reference. The notes name its
 distributor and site; that carrier becomes `delivery_carrier` when the catalog

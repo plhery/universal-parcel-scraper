@@ -1021,11 +1021,11 @@ describe('USPS lookup steps', () => {
       const tracker = new USPSTracker({ trawl: ownTrawl(), fallbackProxy: PROXY, fallbackDailyBytes: Infinity, recorder });
       fetcher.mockImplementationOnce(async () => unready()).mockResolvedValueOnce(trawlReply(TIMELINE_PAGE));
       expect((await tracker.fetch(DELIVERED_NUMBER)).events).toHaveLength(5);
-      expect(records).toEqual(['trawl:maintenance:default', 'trawl:ok:residential', 'lookup:ok']);
+      expect(records).toEqual(['trawl:transport:default', 'trawl:ok:residential', 'lookup:ok']);
       // For five minutes lookups read through the proxy from the start, and its own unready answer ends the lookup.
       records.length = 0;
-      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ kind: 'maintenance' });
-      expect(records).toEqual(['trawl:maintenance:residential', 'lookup:maintenance']);
+      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ kind: 'transport', reason: 'no_session_ready' });
+      expect(records).toEqual(['trawl:transport:residential', 'lookup:transport']);
       expect(proxies(fetcher)).toEqual(['own', PROXY, PROXY]);
       // Then the own route is asked again, and loads.
       vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 5 * 60_000 + 1);
@@ -1037,14 +1037,14 @@ describe('USPS lookup steps', () => {
     it('reads no lookup again without a proxy, and rests the proxy once USPS redirects a read through it', async () => {
       const unready = () => Response.json({ error: 'No USPS browser session is ready' }, { status: 503 });
       const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => unready());
-      await expect(new USPSTracker({ trawl: ownTrawl() }).fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ kind: 'maintenance' });
+      await expect(new USPSTracker({ trawl: ownTrawl() }).fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ kind: 'transport', reason: 'no_session_ready', cause: { status: 503 } });
       expect(proxies(fetcher)).toEqual(['own']);
       fetcher.mockClear();
       const { recorder, records } = routeRecorder();
       const tracker = new USPSTracker({ trawl: ownTrawl(), fallbackProxy: PROXY, fallbackDailyBytes: Infinity, recorder });
       fetcher.mockImplementationOnce(async () => unready()).mockImplementationOnce(async () => redirected());
       await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'maintenance_page' });
-      expect(records).toEqual(['trawl:maintenance:default', 'trawl:indeterminate:residential', 'lookup:indeterminate']);
+      expect(records).toEqual(['trawl:transport:default', 'trawl:indeterminate:residential', 'lookup:indeterminate']);
       // Both routes then wait for the own pause to end.
       records.length = 0;
       await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
@@ -1070,12 +1070,12 @@ describe('USPS lookup steps', () => {
       const tracker = new USPSTracker({ trawl: ownTrawl(), fallbackProxy: PROXY, datacenterProxy: DATACENTER, recorder });
       fetcher.mockImplementationOnce(async () => unready()).mockResolvedValueOnce(trawlReply(TIMELINE_PAGE));
       expect((await tracker.fetch(DELIVERED_NUMBER)).events).toHaveLength(5);
-      expect(records).toEqual(['trawl:maintenance:default', 'trawl:ok:datacenter', 'lookup:ok']);
+      expect(records).toEqual(['trawl:transport:default', 'trawl:ok:datacenter', 'lookup:ok']);
       // The datacenter proxy with no session either rests, and the lookup reads through the fallback one.
       records.length = 0;
       fetcher.mockImplementationOnce(async () => unready()).mockResolvedValueOnce(trawlReply(TIMELINE_PAGE));
       expect((await tracker.fetch(DELIVERED_NUMBER)).events).toHaveLength(5);
-      expect(records).toEqual(['trawl:maintenance:datacenter', 'trawl:ok:residential', 'lookup:ok']);
+      expect(records).toEqual(['trawl:transport:datacenter', 'trawl:ok:residential', 'lookup:ok']);
       expect(proxies(fetcher)).toEqual(['own', DATACENTER, DATACENTER, PROXY]);
     });
 

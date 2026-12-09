@@ -251,6 +251,29 @@ describe('shop tracking-page links', () => {
     expect(parseTrackingInput('https://acme.aftership.com/order-status?order-number=1001')).toMatchObject({ confidence: 'none' });
   });
 
+  it('reads the parcel a Manhattan Active Omni tracking page names, with no request', async () => {
+    // A retailer's self-service page in the shape its shipping emails link, with made-up values.
+    const ONTRAC = '1LSQZX0123QZXA7';
+    const page = (query: string) => `https://shopx.omni.manh.com/selfservice/ui/app/tracking?orderId=100000001&${query}&orgId=XX-US&token=0a1b2c3d&externalId=0a1b`;
+    const { urls, fetcher } = recording({});
+    expect(shopTrackingLink(page(`trackingId=${ONTRAC}&carrierCode=ONTRAC`))).toEqual({ platform: 'manhattan', url: page(`trackingId=${ONTRAC}&carrierCode=ONTRAC`) });
+    await expect(resolveShopTrackingLink(page(`trackingId=${ONTRAC}&carrierCode=ONTRAC`), { fetcher })).resolves.toEqual({
+      platform: 'manhattan', status: 'resolved', parcels: [{ trackingNumber: ONTRAC, carrier: 'ontrac', confidence: 'high', courierCode: 'ontrac' }],
+    });
+    // A carrier code it does not map leaves the carrier to the number.
+    await expect(resolveShopTrackingLink(page(`trackingId=${UPS}&carrierCode=SOMECARRIER`), { fetcher })).resolves.toMatchObject({
+      platform: 'manhattan', status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups' }],
+    });
+    // The order alone names no parcel.
+    await expect(resolveShopTrackingLink(page('carrierCode=ONTRAC'), { fetcher })).resolves.toEqual({ platform: 'manhattan', status: 'unresolved', reason: 'unsupported' });
+    expect(urls).toEqual([]);
+    // Its other pages, and the same path on another host, are no tracking page.
+    for (const other of [`https://shopx.omni.manh.com/selfservice/ui/app/order?orderId=100000001&trackingId=${ONTRAC}`,
+      `https://omni.manh.com.example.org/selfservice/ui/app/tracking?trackingId=${ONTRAC}`]) {
+      expect(shopTrackingLink(other), other).toBeUndefined();
+    }
+  });
+
   it('leaves links that name an order, not a parcel, unresolved', async () => {
     for (const [link, platform] of [
       ['https://acme.narvar.com/acme/tracking?order_number=1001', 'narvar'],

@@ -1,0 +1,24 @@
+{
+  "carrier": "ibuy-logistics",
+  "records": [
+    {
+      "number": "CNIBUY231200101DE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/ibuy8.shtml",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ibuy-logistics",
+        "confidence": "high"
+      },
+      "note": "Kuaidi100's 爱拜物流 page gives it as the number to try. iBuy's waybill lookup answers it: out of the warehouse and handed to DHL's international parcel service in December 2023, with DHL's rows from the pickup in Germany to the delivery in China."
+    }
+  ]
+}

@@ -245,6 +245,8 @@ describe('DPD Poland direct tracking', () => {
       }
     }
     expect(statusMapAnswer({ carrier: 'dpd-pl', description: ' sms   Notification ' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(statusMapAnswer({ carrier: 'dpd-pl', description: 'Later delivery date agreed' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     expect(statusMapAnswer({ carrier: 'dpd-pl', description: 'Parcel collected by courier' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'dpd-pl', providerCode: 'DLV', description: 'Parcel delivered' })).toEqual({ kind: 'unknown' });
     for (const wording of ['constructor', 'toString', 'Delivered']) expect(dpdPlScanStage(wording)).toBeUndefined();

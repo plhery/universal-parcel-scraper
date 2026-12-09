@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveShopTrackingLink, shopTrackingLink } from './index.js';
+import { carriedLink, resolveShopTrackingLink, shopTrackingLink } from './index.js';
 
 // Made-up addresses in each mailing tool's documented shape; the numbers are the shop link tests' synthetic ones.
 const DHL = '00340000000000000001';
@@ -14,6 +14,7 @@ const REDIRECTS = [
   'https://trk.klclick.com/ls/click?upn=u001.abc', 'https://ctrk.klclick3.com/l/01ABC',
   'https://click.e.shop.example/?qs=0a1b2c3d4e', 'https://cl.s7.exct.net/?qs=0a1b2c3d4e',
   'https://shop.example/_t/c/v3/0a1b2c3d4e',
+  'https://shopx.e.attentivemail.com/e/c/eyJlbWFpbCI6IngifQ',
 ];
 const ORDER_LINK = 'https://hm.delivery-status.com/pl/?orderNo=9900000000001&s=0000aaaa1111bbbb2222cccc3333dddd';
 
@@ -103,6 +104,19 @@ describe('mailing tools\' click redirects', () => {
     }
   });
 
+  it('follows Attentive\'s click link to the Manhattan Active Omni page it opens, and reads that page with no further request', async () => {
+    const ATTENTIVE = 'https://shopx.e.attentivemail.com/e/c/eyJlbWFpbCI6IngifQ';
+    const ONTRAC = '1LSQZX0123QZXA7';
+    const destination = `https://shopx.omni.manh.com/selfservice/ui/app/tracking?orderId=100000001&trackingId=${ONTRAC}&carrierCode=ONTRAC&orgId=XX-US`;
+    expect(shopTrackingLink(ATTENTIVE, 'TRACK YOUR SHIPMENT')).toEqual({ platform: 'redirect', url: ATTENTIVE });
+    expect(shopTrackingLink('https://shopx.e.attentivemail.com/e/c/', 'TRACK YOUR SHIPMENT')).toBeUndefined();
+    const { urls, fetcher } = recording({ [ATTENTIVE]: to(destination, 303) });
+    await expect(resolveShopTrackingLink({ platform: 'redirect', url: ATTENTIVE }, { fetcher })).resolves.toEqual({
+      platform: 'manhattan', status: 'resolved', parcels: [{ trackingNumber: ONTRAC, carrier: 'ontrac', confidence: 'high', courierCode: 'ontrac' }],
+    });
+    expect(urls()).toEqual([ATTENTIVE]);
+  });
+
   it('reads the address Amazon SES writes into its link with no request', async () => {
     const dhl = `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${DHL}`;
     const ses = `https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent(dhl)}/1/0102018c-0a1b/0a1b2c=345`;
@@ -126,6 +140,26 @@ describe('mailing tools\' click redirects', () => {
     expect(urls()).toEqual([]);
     // A last segment that is no address is no link of this kind.
     expect(shopTrackingLink('https://secure.dhlecommerce.nl/lnk/AUkAAAbcDEF/1/ox7LabcDEF/abcDEF', 'Volg je pakket')).toBeUndefined();
+  });
+
+  it('hands back the address a link writes into itself, two levels in, with no words and no request', () => {
+    const base64 = (text: string) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const dhl = `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${DHL}`;
+    const ses = (address: string) => `https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent(address)}/1/0102018c-0a1b/0a1b2c=345`;
+    const page = 'https://my.dhlecommerce.nl/go-track-trace?role=consumer-receive&src=dhl-notification&tc=JVGL01234567890123456789';
+    const lnk = `https://secure.dhlecommerce.nl/lnk/AUkAAAbcDEF/1/ox7LabcDEF/${base64(page)}`;
+    const counter = `https://parcel-api.versand-status.de/click/0a1b2c3d/forward?to=${base64(JSON.stringify({ url: `https://www.ups.com/track?tracknum=${UPS}` }))}&sig=00ff00ff`;
+    expect(carriedLink(ses(dhl))).toBe(dhl);
+    expect(carriedLink(lnk)).toBe(page);
+    expect(carriedLink(`${lnk}.`)).toBe(page);
+    expect(carriedLink(counter)).toBe(`https://www.ups.com/track?tracknum=${UPS}`);
+    // A mailing tool's link may carry another that carries the page; a third level is left as the second gives it.
+    expect(carriedLink(ses(lnk))).toBe(page);
+    expect(carriedLink(ses(ses(lnk)))).toBe(lnk);
+    // A link that carries nothing, a redirect read only by following it, or no link at all, gives nothing.
+    for (const link of [dhl, page, EMARSYS, SENDGRID, 'https://secure.dhlecommerce.nl/lnk/AUkAAAbcDEF/1/ox7LabcDEF/abcDEF', `https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent('mailto:a@shop.example')}/1/x`, 'not a link']) {
+      expect(carriedLink(link), link).toBeUndefined();
+    }
   });
 
   it('says why a redirect names no parcel, and never loads a page that is no carrier\'s or platform\'s', async () => {

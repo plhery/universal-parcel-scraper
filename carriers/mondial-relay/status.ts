@@ -260,5 +260,5 @@ export const statusMap: CarrierStatusMap = {
     note: 'Out for delivery when the out-for-delivery milestone is dated at it, as on a home delivery, else movement: the stored scan does not keep the milestone.',
   }],
   gapNote: (code, wording) => (!code && isRequestReceipt(wording)
-    ? 'The receipt of a request about the parcel: it takes up the request, not the parcel, and moves nothing.' : undefined),
+    ? 'The receipt of a request about the parcel: it takes up the request, not the parcel, so the parcel keeps the stage of the scan before it.' : undefined),
 };

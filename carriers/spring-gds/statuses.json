@@ -287,6 +287,14 @@
       "note": "A label of PostNL's domestic tracker, with observation code M02, after the shipment was expected and before PostNL has it."
     },
     {
+      "wording": "Shipment not physically presented to PostNL",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A label of PostNL's domestic tracker, with observation code M01, weeks after the pre-advice and before a new one: PostNL still does not have the parcel."
+    },
+    {
       "wording": "Shipment received by PostNL",
       "language": "en",
       "stage": "accepted",

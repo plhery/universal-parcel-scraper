@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, CONFIG, DETAIL, HISTORY } from './adapter.js';
 import { formFields, normalizeSuperParcelNumber, parseSuperParcelTracking, readSuperParcelConfig, readSuperParcelQuery } from './parser.js';
@@ -40,6 +41,9 @@ describe('Super Parcel Track', () => {
       last_update: '2026-11-29T02:57:00+01:00', delivery_carrier: 'dpd-de', delivery_tracking_number: DPD_NUMBER, destination_country: 'DE' });
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/YT9999|NL/);
+    // DPD's data record among the line's first scans is a notice: the parcel keeps the stage of the scan before it.
+    expect(statusMapAnswer({ carrier: 'super-parcel-track', providerCode: null, description: 'Sender goods issue' }))
+      .toMatchObject({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     // A row dated after the read is not a scan yet.
     expect(parseSuperParcelTracking(history, NUMBER, found.returnedConfig, Date.parse('2026-11-28T20:00:00Z')).last_status_text).toBe('In transit.');
   });

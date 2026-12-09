@@ -6,6 +6,10 @@ import statuses from './statuses.json' with { type: 'json' };
 // The uncoded Shenzhen hub receipt can include a trailing place and country.
 const HUB_RECEIPT = /^(深圳集散中心 已收货) *, *[^,]+, *cn$/;
 
+// The airline's handling of the cargo, relayed without a code with the days JCEX expects it to take: "Airline dismantling
+// process, expected to take {days} days", "Cargo handling in progress with the airline,estimated {days} days".
+const AIRLINE_HANDLING = /^(?:airline dismantling process, expected to take|cargo handling in progress with the airline, ?estimated) \d+ ?[-–] ?\d+ days?$/;
+
 const key = (code: string | null, wording: string) => JSON.stringify([code, wording]);
 // The rows seen, by their code and `normalizeStatusWording` wording.
 const ROWS = new Map<string, Stage>(statuses.entries.filter((entry) => entry.stage)
@@ -26,7 +30,7 @@ const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording:
  */
 export function jcexStage(code: string | null, wording: string): Stage | undefined {
   const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1')));
-  if (seen || !code) return seen;
+  if (seen || !code) return seen ?? (!code && AIRLINE_HANDLING.test(wording) ? 'in_transit' : undefined);
   const mapped = Object.hasOwn(SUB_STAGES, code) ? SUB_STAGES[code] : undefined;
   if (mapped !== 'delivered') return mapped;
   const worded = classifyWording(wording, 'pending');

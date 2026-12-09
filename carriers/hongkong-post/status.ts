@@ -6,12 +6,16 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // The chatbot repeats the latest one with a full stop. "Held by customs" is
 // routine clearance that release and delivery follow. The customs information
 // submitted after "Posted" is the declaration sent ahead of the parcel, before
-// its electronic clearance and departure: not the parcel at customs.
+// its electronic clearance and departure: not the parcel at customs. So are the
+// electronic clearance and the processing for departure that names it, at the
+// processing centre before the hand-over to the carrier.
 const WORDINGS = new Map<string, ClassifiedStatus>([
   ['sender is preparing item for posting', { status: 'pending', stage: 'registered' }],
   ['posted', { status: 'in_transit', stage: 'accepted' }],
   ['customs clearance information submitted to the destination customs', { status: 'in_transit', stage: 'in_transit' }],
+  ['electronic customs cleared', { status: 'in_transit', stage: 'in_transit' }],
   ['arrived at processing centre', { status: 'in_transit', stage: 'in_transit' }],
+  ['process completed for departure (electronic customs information submitted)', { status: 'in_transit', stage: 'in_transit' }],
   ['handed over to carrier / left for destination', { status: 'in_transit', stage: 'in_transit' }],
   ['arrived at processing centre (inward office of exchange)', { status: 'in_transit', stage: 'in_transit' }],
   ['held by customs', { status: 'in_transit', stage: 'customs' }],

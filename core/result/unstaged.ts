@@ -1,4 +1,4 @@
-import { STAGES, type Stage } from '../../generated/catalog.js';
+import { STAGES, type Stage } from '#catalog';
 import { languageStageStatus } from '../status/index.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import type { CarrierEvent, CarrierResult } from './index.js';

@@ -80,7 +80,7 @@ export function airmeeLabel(code: string, row: AirmeeRow, shipment: AirmeeShipme
 export const airmeeStage = (code: string, label: string): Stage | undefined => CODED.get(key(code, label));
 
 const EDIT_NOTE = 'A change of the booked delivery or return date, or damaged packaging reported while the delivery goes on: '
-  + 'not a move, so the parcel keeps its stage.';
+  + 'not a move, so the parcel keeps the stage of the scan before it.';
 
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? CODED.get(key(code, wording)) : WORDED.get(wording)),

@@ -7,7 +7,7 @@
  * I/O; whether a parcel needs the customer's Amazon account is a catalog
  * concern and lives in `core/catalog/amazon`.
  */
-import { CARRIER_CATALOG } from '../../generated/catalog.js';
+import { CARRIER_CATALOG } from '#catalog';
 
 export const AMAZON_NUMBER_PATTERN: string = CARRIER_CATALOG['amazon-logistics'].detectionRules[0]!.pattern;
 

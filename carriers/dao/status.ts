@@ -23,6 +23,9 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['Shop/23', 'in_transit'],
   ['Shop/26', 'in_transit'],
   ['Shop/28', 'in_transit'],
+  // Sorted at the terminal, and a return parcel handed in at a daoSHOP processed there on its way to the merchant.
+  ['Shop/48', 'in_transit'],
+  ['Shop/49', 'in_transit'],
   // The parcel is on the day's delivery round.
   ['Home/31', 'out_for_delivery'],
   ['Home/61', 'failed_attempt'],

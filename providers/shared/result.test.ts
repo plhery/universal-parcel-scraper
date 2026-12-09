@@ -364,6 +364,14 @@ describe('shared provider result', () => {
       .toMatchObject({ description: 'Departed Sunyou Facility' });
   });
 
+  it("reads Sameday's redirection notice as a message, not the courier's handover it waits for", () => {
+    for (const notice of [
+      'The shipment was redirected. It will be processed according to the request as soon as it is handed over to the courier',
+      "The parcel was redirected. As soon as it is in the courier's possession, it will be processed as requested.",
+    ]) expect(event('2026-11-29T19:53:54+02:00', notice), notice).toMatchObject({ description: notice, stage: 'pending', stage_source: 'none' });
+    expect(event('2026-11-29T19:53:54+02:00', 'Handed over to the courier')?.stage).toBe('out_for_delivery');
+  });
+
   it("reads Česká pošta's alerts to the addressee as messages, not the event they name", () => {
     for (const alert of ['E-mail alert for the addressee - the consignment was sent for transportation.',
       'Email alert for the addressee - consignment delivery date.', 'SMS alert for the addressee - the consignment was deposited.']) {

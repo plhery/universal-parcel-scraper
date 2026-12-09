@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 /** One of the tracker's statuses for a shipment: its label on the page and its stage. */
 interface NextSmartShipSummary {
@@ -36,9 +37,10 @@ export function nextSmartShipCurrentStage(summary: NextSmartShipSummary | undefi
 
 /**
  * Next Smart Ship's own lines that the shared rules read otherwise. The rest is the line's and
- * the last-mile carrier's wording, relayed as each words it.
+ * the last-mile carrier's wording, relayed as each words it: the scans recorded without a code
+ * in `statuses.json`, read with the stage recorded there.
  */
-const WORDINGS: ReadonlyMap<string, Stage> = new Map([
+const OWN_WORDINGS: ReadonlyArray<readonly [string, Stage]> = [
   // The warehouse has the order and is picking it; nothing has left yet.
   ['order is being processed', 'registered'],
   // The parcel left the warehouse with the line.
@@ -48,7 +50,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // The last mile taking the parcel over, days after the warehouse shipped it.
   ['accepted at usps facility', 'in_transit'],
   ['accepted by driver for transfer', 'in_transit'],
-]);
+];
+const RECORDED: ReadonlyArray<readonly [string, Stage]> = (statuses.entries as ReadonlyArray<{ code?: string; wording: string; stage?: string }>)
+  .filter((entry) => !entry.code && entry.stage)
+  .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]);
+const WORDINGS: ReadonlyMap<string, Stage> = new Map([...RECORDED, ...OWN_WORDINGS]);
 
 export function nextSmartShipMappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(normalizeStatusWording(wording));

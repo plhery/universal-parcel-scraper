@@ -70,7 +70,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
  * keeps the stage of the scan before them.
  */
 const QUIET: ReadonlyMap<string, string> = new Map([
-  ['information', 'A note on the record, such as a weight Whistl captured or a new final-mile number; it moves nothing.'],
+  ['information', 'A note on the record, such as a new final-mile number; it moves nothing. Whistl’s processing filed under it is a scan.'],
   ['item weight changed', 'Whistl weighed the parcel again; it moves nothing.'],
   ['tracking status overdue', 'Parcelhub noticed that no scan came in time; it moves nothing.'],
   ['part delivered', 'Part of a consignment of several parcels arrived; it does not say whether this one did.'],
@@ -92,18 +92,29 @@ const QUIET: ReadonlyMap<string, string> = new Map([
 /** The key the map reads: the sub category in lower case, as Parcelhub capitalizes some twice. */
 const keyOf = (code: string) => code.trim().toLocaleLowerCase('en-GB').split(/\s+/).join(' ');
 
+/**
+ * Whistl processing the parcel at its depot, a weight captured or its format updated, which Parcelhub files under
+ * `Information` beside the parcel's receipt at the same second: "Item Processed by Whistl - Weight Captured".
+ */
+const PROCESSED = /^item processed by whistl\b/i;
+const processedScan = (code: string, wording: string) => keyOf(code) === 'information' && PROCESSED.test(wording.trim());
+
 /** The stage the map gives a Parcelhub sub category, if it gives one. */
 export function whistlCodeStage(code: string): Stage | undefined {
   return STAGES.get(keyOf(code));
 }
 
-/** Whether a sub category moves nothing, so the parcel keeps the stage of the scan before it. */
-export function whistlQuiet(code: string): boolean {
-  return QUIET.has(keyOf(code));
+/**
+ * Whether a scan moves nothing, so the parcel keeps the stage of the scan before it: one of a quiet sub category,
+ * except Whistl's processing of the parcel.
+ */
+export function whistlQuiet(code: string, wording = ''): boolean {
+  return QUIET.has(keyOf(code)) && !processedScan(code, wording);
 }
 
-/** The stage the map gives a Parcelhub sub category: a quiet one is pending. */
-function mappedStage(code: string): Stage | undefined {
+/** The stage the map gives a scan by its sub category and wording: a quiet one is pending. */
+function mappedStage(code: string, wording: string): Stage | undefined {
+  if (processedScan(code, wording)) return 'accepted';
   return whistlCodeStage(code) ?? (whistlQuiet(code) ? 'pending' : undefined);
 }
 
@@ -112,7 +123,7 @@ function mappedStage(code: string): Stage | undefined {
  * a sub category the list does not have.
  */
 export function whistlStage(code: string, wording: string): ClassifiedWording | null {
-  const mapped = mappedStage(code);
+  const mapped = mappedStage(code, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
@@ -120,6 +131,6 @@ export function whistlStage(code: string, wording: string): ClassifiedWording | 
 
 export const statusMap: CarrierStatusMap = {
   codeKey: keyOf,
-  stage: (code) => (code ? mappedStage(code) : undefined),
+  stage: (code, wording) => (code ? mappedStage(code, wording) : undefined),
   gaps: [],
 };

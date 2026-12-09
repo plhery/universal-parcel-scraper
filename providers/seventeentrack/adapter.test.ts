@@ -875,6 +875,14 @@ describe('17TRACK result parsing', () => {
       + '43000 on December 4, 2026 at 11:48 am. The item is currently in transit to the next facility.', 'COLUMBUS OH DISTRIBUTION CENTER, US');
     expect(parse17TrackResponse(reply(190003, [sentence]), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis]))
       .toEqual([['2026-12-04T16:48:00.000Z', 'America/New_York', 'place']]);
+    // CTT Express's notice, relayed without a place on Madrid's clock, as HuaHan's adapter reads it: minutes after the arrival in China.
+    expect(parse17TrackResponse(reply(190003, [
+      row('2026-11-26', '11:49:00', 'Pendiente de recepción en CTT Express', ''),
+      row('2026-11-26', '18:47:51', 'Arrived at origin facility', 'Example'),
+    ]), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-11-26T10:49:00.000Z', 'Europe/Madrid', 'carrier'],
+      ['2026-11-26T10:47:51.000Z', undefined, undefined],
+    ]);
   });
 
   it("keeps 17TRACK's instant for USPS's rows HuaHan relays, and their wording over the delivery's code", () => {
@@ -952,6 +960,21 @@ describe('17TRACK result parsing', () => {
       ['2026-11-30T17:33:15.000Z', 'in_transit'], ['2026-11-30T16:32:55.000Z', 'in_transit'], ['2026-11-30T15:53:39.000Z', 'in_transit']]);
     // Another feed keeps the offset.
     expect(parse17TrackResponse(reply(100999), number).events?.[0]?.time).toBe('2026-11-30T22:33:15.000Z');
+  });
+
+  it("reads JS Express's copies of Emile's scans on Toronto's clock, whatever depot they name or offset they state", () => {
+    // Emile's feed states Toronto's offset for each scan: on Vancouver's clock, a round in Victoria came after the lookup.
+    const row = (time: string, description: string, location: string) => ({
+      time_iso: `2026-12-08T${time}+08:00`, time_utc: null, time_raw: { date: '2026-12-08', time, timezone: '+08:00' },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const reply: Payload = { meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'CA' } },
+        tracking: { providers: [{ provider: { key: 190199, name: 'JS', country: 'CN' }, events: [
+          row('13:08:35', 'OUT FOR DELIVERY', 'Victoria'),
+          row('13:08:10', 'OUTBOUND SCANNED', 'Victoria'),
+        ] }] } } }] };
+    expect(parse17TrackResponse(reply, number).events?.map((event) => event.time)).toEqual([
+      '2026-12-08T18:08:35.000Z', '2026-12-08T18:08:10.000Z']);
   });
 
   it("reads Juxi Express's copies of a local carrier's scans abroad on their place's clock, and its own rows as labeled", () => {

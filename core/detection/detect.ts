@@ -15,7 +15,7 @@
  * and the follower is kept in `origins`. A `standalone` rule offers its
  * carrier only for a number given on its own, not one read out of a text.
  */
-import { DETECTION_RULE_IDS, type CarrierId } from '../../generated/catalog.js';
+import { DETECTION_RULE_IDS, type CarrierId } from '#catalog';
 import type { DetectionRule } from '../catalog/types.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { followsPartnerNumbers } from '../catalog/origins.js';

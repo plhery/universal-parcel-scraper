@@ -139,6 +139,13 @@ describe('Russian Post anonymous tracking', () => {
       last_status_text: 'Handover permitted' });
   });
 
+  it('reads the delivery to the addressee (2.1) as the delivery, with the leg before it', () => {
+    const body = fixture();
+    body[0]!.trackingItem.trackingHistoryItemList = [row(2, 1, 'Delivered to the addressee'), row(8, 18, 'Forwarded to the postman', '2026-03-12T09:41:17.000+07:00')];
+    expect(parseRussianPost(body, NUMBER)).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '2.1', description: 'Delivered to the addressee' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it('shows English for the acceptance labels the English feed gives in Russian', () => {
     for (const [code, russian, english] of [[7, 'Упрощенный предзаполненный', 'Simplified acceptance, pre-filled'], [8, 'Упрощенный предоплаченный', 'Simplified acceptance, prepaid']] as const) {
       const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS',

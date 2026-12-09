@@ -134,6 +134,18 @@ describe('JCEX HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/SAMPLEVILLE|99999|XYZ0000000001|00000"/);
   });
 
+  it("leaves out the partner's signer field after a delivery's wording, and GOFO's support line before it", () => {
+    const delivered = (wording: string) => parseJcex(changed('delivered', (content) => {
+      content.trackDetails[0]!.eventDetailEn = wording;
+    }), NUMBER, READ);
+    const gofo = delivered('Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-0000 -track_signperson:OK');
+    expect(gofo.events![0]).toMatchObject({ description: 'Delivered, Door/Yard.', stage: 'delivered' });
+    expect(gofo.last_status_text).toBe('Delivered, Door/Yard.');
+    expect(delivered('Delivered -track_signperson:OK').events![0]).toMatchObject({ description: 'Delivered', stage: 'delivered' });
+    // A wording of the field alone keeps it.
+    expect(delivered('-track_signperson:OK').events![0]!.description).toBe('-track_signperson:OK');
+  });
+
   it('counts a delivered code only with wording that reads as a delivery, and other wording by what it reads', () => {
     const handover = parseJcex(changed('handed-over', (content) => {
       content.trackDetails.splice(1, 3);
@@ -704,5 +716,10 @@ describe('JCEX status vocabulary', () => {
     }
     // The warehouse's receipt in China, without a code.
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description: 'Goods Receipt.' })).toEqual({ kind: 'mapped', stage: 'accepted' });
+    // The airline's handling of the cargo, with whatever range of days JCEX expects it to take.
+    for (const description of ['Airline dismantling process, expected to take 2-4 days', 'Cargo handling in progress with the airline,estimated 1–3 days']) {
+      expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description: 'Airline dismantling process' })).toEqual({ kind: 'unknown' });
   });
 });

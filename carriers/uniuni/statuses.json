@@ -92,6 +92,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "A drop-off row carries no status code."
-    }
+    },
+    {"code": "231", "wording": "Delivery attempted. We will try again in the next 24-48 hours", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The first missed delivery, with the next attempt announced."},
+    {"code": "232", "wording": "A second delivery was attempted. We will make a third attempt within the next 24-48 hours", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The second missed delivery, with a third attempt announced."}
   ]
 }

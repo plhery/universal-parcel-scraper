@@ -76,6 +76,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   Straightship's record of the parcel's data comes within a minute of the Chinese warehouse's
   inbound scan only when the one is read on UTC and the other on Beijing time, and its
   deliveries then come before the 9 pm its round promises.
+- In a history that holds one of Emile's own steps, in its capitals ("ARRIVE TRANSITHUB",
+  "OUTBOUND SCANNED"), Emile's scans are on Toronto's clock, whatever depot they name or none:
+  Emile's own feed states Toronto's offset for each scan, and on Vancouver's clock a round in
+  Victoria came after the lookup that listed it. Its record of the waybill keeps its handling.
 - USPS's scans come from three feeds. Those to the minute, with the town, state and postal code,
   are on the town's clock, as USPS's own delivery at the same minute shows. Those to the second,
   such as "Arrived at USPS Facility" at a distribution centre, are on UTC: a copy of USPS's label

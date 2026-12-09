@@ -74,6 +74,17 @@ describe('UniUni confirmed parcel formats', () => {
     }
   });
 
+  it("suggests UniUni for a Canadian shipper's SPRCA and eleven digits, and lets recognition ask its tracker", () => {
+    const rule = metadata.detection.find((candidate: { id: string }) => candidate.id === 'uniuni-11');
+    expect(rule.confidence).toBe('low');
+    expect(detectCarrierMatch('SPRCA99999999981')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['uniuni'] });
+    expect(normalizeUniuniRecognitionNumber('sprca 9999999 9981')).toBe('SPRCA99999999981');
+    for (const number of ['SPRCA9999999998', 'SPRCA999999999812', 'SPRUS99999999981', 'SPCA99999999981', 'SPRCA9999999998A']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('uniuni');
+      expect(() => normalizeUniuniRecognitionNumber(number), number).toThrow(InvalidInputError);
+    }
+  });
+
   it('keeps full identity-bound history for the compact format', () => {
     const result = normalizeCarrierResult(parseUniuni(uuscFixture(), UUSC_NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: result.last_update });

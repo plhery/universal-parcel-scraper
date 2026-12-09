@@ -4,7 +4,7 @@ import { load } from 'cheerio';
 import { recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
-import { BudgetExceededError, ChallengeError, IndeterminateError, InvalidInputError, RateLimitedError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
+import { BudgetExceededError, ChallengeError, IndeterminateError, InvalidInputError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { recoverableByDefault, runSteps, type StepContext, type StepSpec } from '../../core/runner/index.js';
@@ -167,6 +167,10 @@ function chromeLoaded(run: ChromeRun): void {
  * (`unready` in trawl/usps-tracking.mjs): HTTP 503, or 500 from a service built before it sent 503. */
 const unserved = (error: unknown): boolean => error instanceof UpstreamHttpError && [500, 503].includes(error.status)
   && /"error"\s*:\s*"No USPS browser session is ready"/.test(error.diagnostics?.body_excerpt ?? '');
+/** That answer as the lookup reports it: the browser service could not help, not USPS announcing maintenance. Its
+ * HTTP reply stays the cause. */
+const NO_SESSION_READY = 'no_session_ready';
+const noSessionReady = (error: unknown): boolean => error instanceof TransportError && error.reason === NO_SESSION_READY;
 
 type Route = NonNullable<StepRecord['networkRoute']>;
 /** A proxy the browser service reads through while its own route is paused, named by its kind in telemetry. */
@@ -601,14 +605,14 @@ export class USPSTracker {
       // none USPS let through on its own address, the lookup is read again at once through a proxy, whose
       // sessions the service keeps apart, and through the fallback one when the datacenter one has none either.
       { id: 'trawl', enabled: !!trawl && this.#proxies.length > 0,
-        recovers: error => unserved(error) && read.route === 'default' && this.#proxyRoute(trawl!) !== null, run },
+        recovers: error => noSessionReady(error) && read.route === 'default' && this.#proxyRoute(trawl!) !== null, run },
       { id: 'trawl', enabled: !!trawl && this.#proxies.length > 1,
-        recovers: error => unserved(error) && read.route === 'datacenter' && this.#proxyRoute(trawl!) !== null, run },
+        recovers: error => noSessionReady(error) && read.route === 'datacenter' && this.#proxyRoute(trawl!) !== null, run },
       // While the Chrome rests it reads a lookup the service could not, paused ones included, every
       // five minutes at most, or every minute while the service has no session ready. The read is
       // claimed as it starts, so lookups running together take one.
       ...(resting ? [{ ...browser,
-        recovers: (error: unknown) => unserved(error)
+        recovers: (error: unknown) => noSessionReady(error)
           ? Date.now() - resting.restingReadAt >= CHROME_UNSERVED_READ_MS
           : (recoverableByDefault(error) || error instanceof RateLimitedError)
             && Date.now() - resting.restingReadAt >= CHROME_RESTING_READ_MS,
@@ -707,9 +711,10 @@ export class USPSTracker {
     // lookups read through a proxy until the pause ends, when the own route is asked again. A proxy with
     // none rests for the rest of that pause.
     const page = await reading.catch((error: unknown) => {
-      if (unserved(error) && proxy) pauseRun(run, own.pausedUntil);
-      else if (unserved(error) && this.#proxies.length) pauseRun(own, Date.now() + OUTAGE_PAUSE_MS);
-      throw error;
+      if (!unserved(error)) throw error;
+      if (proxy) pauseRun(run, own.pausedUntil);
+      else if (this.#proxies.length) pauseRun(own, Date.now() + OUTAGE_PAUSE_MS);
+      throw new TransportError('USPS', 'The browser service holds no USPS session ready', { cause: error, reason: NO_SESSION_READY });
     });
     let result: CarrierResult;
     try { result = parseUSPSTrackingHtml(page.html, number); }

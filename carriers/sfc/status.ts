@@ -82,12 +82,12 @@ export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => sfcMappedStage(wording),
   gaps: [{
     wording: 'estimated time of international flight departure',
-    note: 'The departure SFC expects for the flight, written before it: no scan, so the adapter drops the row.',
+    note: 'The departure SFC expects for the flight, written before it: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.',
   }, {
     wording: 'estimated time of international flight arrival',
-    note: 'The arrival SFC expects for the flight, dated at that arrival before it: no scan, so the adapter drops the row.',
+    note: 'The arrival SFC expects for the flight, dated at that arrival before it: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.',
   }, {
     wording: NOTICE,
-    note: "Written at the same instant as the departure from SFC's warehouse: it names no step of its own.",
+    note: "Written at the same instant as the departure from SFC's warehouse: it names no step of its own, so the parcel keeps the stage of the scan before it.",
   }],
 };

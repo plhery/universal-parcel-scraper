@@ -1,0 +1,24 @@
+{
+  "carrier": "wto-logistics",
+  "records": [
+    {
+      "number": "CHNWTO9973546041400",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/logistics.shtml",
+        "date": "2026-12-08",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wto-logistics",
+        "confidence": "high"
+      },
+      "note": "Kuaidi100's 華信物流 page gives it as the number to try. WTO's track endpoint answers it: packed in Taiwan in April 2019, through customs at Pingtan, then China Post under the number the waybill ends with, delivered to a locker in Hangzhou."
+    }
+  ]
+}

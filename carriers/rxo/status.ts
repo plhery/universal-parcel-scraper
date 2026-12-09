@@ -9,7 +9,7 @@ const CODED: ReadonlyMap<string, Stage> = new Map(statuses.entries
 const WORDED: ReadonlyMap<string, Stage> = new Map(statuses.entries
   .filter((entry) => entry.code === undefined).map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
-const SERVICE_NOTE = 'An installation or repair visit after the delivery, which moves no parcel: the stage of the scan before it holds.';
+const SERVICE_NOTE = 'An installation or repair visit after the delivery, which moves no parcel, so it keeps the stage of the scan before it.';
 
 // A service visit that was not performed: its exception's wording, without the code.
 const SERVICE_EXCEPTION = /^cannot (?:perform stop|pickup\/deliver item)\b/;
