@@ -150,5 +150,8 @@ describe('SHENGAO tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Out for Delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    // The UK courier's rows on the delivery day, as the line copies them.
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'Due to be delivered today' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'Delivered to Safeplace' })).toEqual({ kind: 'mapped', stage: 'delivered' });
   });
 });

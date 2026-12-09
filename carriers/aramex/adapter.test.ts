@@ -28,6 +28,8 @@ describe('Aramex direct tracking', () => {
     const later = parseAramex(withNote("Shipment is on its way to the final destination's sorting facility and will be updated once ready for collection/delivery"), NUMBER);
     expect(later).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(later.events?.[0]?.stage).toBe('in_transit');
+    expect(classifyAramexStatus('Shipment is on its way to the sorting facility of the final destination and will be updated once ready for collection/delivery'))
+      .toEqual({ status: 'in_transit', stage: 'in_transit' });
     const readdressed = html.replace('</th></tr>\n', `</th></tr>\n${row('The delivery address has been updated')}${row('Updated delivery address required from customer')}`);
     expect(parseAramex(readdressed, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });

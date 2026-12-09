@@ -28,6 +28,8 @@ const wording: Record<string, ClassifiedStatus> = {
   'Label added to shipment, shipment now waiting to be handed to the last mile courier.': { status: 'in_transit', stage: 'in_transit' },
   // Collection or delivery is still to come.
   "Shipment is on its way to the final destination's sorting facility and will be updated once ready for collection/delivery": { status: 'in_transit', stage: 'in_transit' },
+  // The same row in other words, after the hold notes on a parcel Aramex carries for ePost Global.
+  'Shipment is on its way to the sorting facility of the final destination and will be updated once ready for collection/delivery': { status: 'in_transit', stage: 'in_transit' },
   'Shipment Confiscated by Customs Authorities': { status: 'exception', stage: 'exception' },
   'An issue was encountered which prevented the processing of this shipment This is the last update, for further information, please contact your local Aramex office': { status: 'exception', stage: 'exception' },
   // A new delivery day, with no attempt reported.

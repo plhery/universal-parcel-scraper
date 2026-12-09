@@ -58,6 +58,9 @@
     {"wording": "抵达机场", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel reaching the airport for its flight."},
     {"wording": "起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight taking off with the parcel."},
     {"wording": "Package in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The line's row for the parcel on its way."},
-    {"wording": "Arrived at … Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "An arrival at the airport it names, read as an ellipsis: on the way."}
+    {"wording": "Arrived at … Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "An arrival at the airport it names, read as an ellipsis: on the way."},
+    {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The UK courier's row on the morning of the delivery day, after the local delivery company took the parcel: on its round."},
+    {"wording": "Delivered to Safeplace", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The UK courier leaving the parcel in the safe place the recipient named: delivered."},
+    {"wording": "Parcel has been delivered successfully", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The line's own delivery row beside the UK courier's: delivered."}
   ]
 }
