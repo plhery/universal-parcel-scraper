@@ -10,8 +10,11 @@ or a browser.
    The rows hold one shipment view whose `data` object carries the number and its events.
    An unknown number gets the same page with "No tracking information for {number} is
    available at this time" instead: not found, after one request.
-   Without a caller's budget the request gets 25 seconds: in the US evening the page can take
-   about 20 seconds to render a parcel it then answers in full.
+2. `retry`: the same request once more after a reply that proves nothing (below), an HTTP 500
+   or 502, or a request that failed or ran out of its time. In the US evening the page takes
+   up to about 25 seconds to render a parcel, and about one reply in four comes without the
+   parcel's view though the next request may have it. Without a caller's budget the lookup
+   gets 45 seconds: the first request keeps 25 of them and the retry gets the rest.
 
 ## Notes
 

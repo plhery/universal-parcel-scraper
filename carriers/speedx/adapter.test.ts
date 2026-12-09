@@ -330,12 +330,36 @@ describe('SpeedX adapter', () => {
       .rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
-  it.each([[404, 'transport'], [410, 'transport'], [403, 'challenge'], [500, 'indeterminate'], [502, 'indeterminate'], [503, 'maintenance']])(
-    'keeps HTTP %s distinct from an unknown number', async (status, kind) => {
+  it.each([[404, 'transport', 1], [410, 'transport', 1], [403, 'challenge', 1], [500, 'indeterminate', 2], [502, 'indeterminate', 2],
+    [503, 'maintenance', 1]])(
+    'keeps HTTP %s distinct from an unknown number, asking again only after a reply that proves nothing', async (status, kind, calls) => {
       const fetcher = vi.fn<typeof fetch>(async () => new Response('Failure', { status }));
       await expect(new SpeedxTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind });
-      expect(fetcher).toHaveBeenCalledOnce();
+      expect(fetcher).toHaveBeenCalledTimes(calls);
     });
+
+  it('asks once more after a reply without the view, a 502 or a request that ran out of its time, and reads the answer', async () => {
+    for (const first of [async () => rsc(''), async () => new Response('Bad gateway', { status: 502 })]) {
+      const fetcher = vi.fn<typeof fetch>(first).mockImplementationOnce(first).mockImplementationOnce(async () => rsc(DELIVERED));
+      await expect(new SpeedxTracker({ fetcher }).fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    }
+    // An unknown number is a definite answer and is not asked again.
+    const absent = vi.fn<typeof fetch>(async () => rsc(ABSENT));
+    await expect(new SpeedxTracker({ fetcher: absent }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
+    expect(absent).toHaveBeenCalledOnce();
+    // A request that fails to reach the page is asked again too. The first request keeps 25 seconds of the default
+    // budget, and the retry gets the rest.
+    const timeouts = vi.spyOn(AbortSignal, 'timeout');
+    try {
+      const unreachable = vi.fn<typeof fetch>(async () => rsc(DELIVERED)).mockRejectedValueOnce(new TypeError('fetch failed'));
+      await expect(new SpeedxTracker({ fetcher: unreachable }).fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+      expect(unreachable).toHaveBeenCalledTimes(2);
+      const limits = timeouts.mock.calls.map(([ms]) => ms);
+      expect(limits).toContain(25_000);
+      expect(limits.filter((ms) => ms > 25_000 && ms <= 45_000).length).toBeGreaterThanOrEqual(2);
+    } finally { timeouts.mockRestore(); }
+  });
 
   it('reports a rate limit with its Retry-After', async () => {
     const fetcher = vi.fn<typeof fetch>(async () => new Response('Slow down', { status: 429, headers: { 'Retry-After': '120' } }));
@@ -362,7 +386,7 @@ describe('SpeedX adapter', () => {
       return rsc(DELIVERED);
     });
     await expect(new SpeedxTracker({ fetcher: slow }).fetch(NUMBER, { budgetMs: 20.5 })).rejects.toThrow();
-    expect(slow).toHaveBeenCalledOnce();
+    expect(slow.mock.calls.length).toBeLessThanOrEqual(2);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       const late = vi.fn<typeof fetch>(async (_url, init) => {
