@@ -81,7 +81,10 @@ function hasCheckedShape(number: string): boolean {
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O
  * among them is a zero typed as a letter, and a letter J one of its ones read as a letter: no
  * carrier issues YWE with a letter among fourteen digits, and YWE's tracker knows the number with
- * the digit. A Straightship Canada waybill, STRCA and thirteen digits closing with a Luhn check
+ * the digit. Its public numbers open with four zeros and a one, so YWE and thirteen digits opening
+ * with three zeros and a one is such a waybill typed with one zero fewer when its GS1 check digit,
+ * which leading zeros leave alone, holds: no carrier issues YWE and thirteen digits, and YWE's
+ * tracker knows the number only with the zero. A Straightship Canada waybill, STRCA and thirteen digits closing with a Luhn check
  * digit, reads the same without a letter S after it: no carrier issues STRCA, thirteen digits and
  * S, and Straightship's tracker knows the number only without the S. Allegro One's AD0 numbers hold no vowel after AD0, so a letter O in one
  * is a zero typed as a letter. SPX Brazil's BR numbers hold twelve digits
@@ -139,6 +142,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (/^SWENC\d{12}YQ$/.test(value)) return `SWECN${value.slice(5)}`;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;
+  const yweShort = /^YWE(0001\d{9})$/.exec(value)?.[1];
+  if (yweShort && CHECKSUMS['gs1-digits'](yweShort)) return `YWE0${yweShort}`;
   const straightship = /^(STRCA\d{13})S$/.exec(value)?.[1];
   if (straightship && CHECKSUMS['luhn-digits'](straightship)) return straightship;
   const allegro = /^AD[0O][0-9B-DF-HJ-NP-TV-XZO]{14}$/.test(value) ? value.slice(2) : '';

@@ -631,6 +631,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads YWE and thirteen digits opening 0001 as a YWE waybill typed with one leading zero fewer when its check digit holds', () => {
+    for (const [typed, waybill] of [['YWE0001999999993', 'YWE00001999999993'], ['ywe 0001 2345 6789 5', 'YWE00001234567895']] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'ywe', confidence: 'high' });
+    }
+    // A failing check digit, other leading digits and other lengths stay as typed.
+    for (const typed of ['YWE0001999999990', 'YWE0000199999994', 'YWE0002999999990', 'YWE000199999999', 'YWE00019999999993']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a Straightship Canada waybill without a letter S after its check digit', () => {
     // A public sample (carriers/straightship/numbers.json) with the S.
     for (const typed of ['STRCA6096486792700S', 'strca 6096 4867 9270 0 s']) {

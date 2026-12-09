@@ -43,7 +43,9 @@ Machine, shows a parcel's US history under such a number, and the tracker still 
 other carrier's rule takes the layout, so `ywe-1` has high confidence. The fourteen digits close with a GS1 check
 digit, which the rule asks for. A waybill typed with a letter O among its digits, as for its
 leading zeros, is read with the zero, and one with a letter J with the one it stands for: the
-tracker knows them with the digits. Yanwen's own tracker did not know the
+tracker knows them with the digits. The public numbers open with four zeros and a one, and one
+typed with a zero fewer, YWE and thirteen digits opening with three zeros and a one, is read
+with the zero when its check digit holds, which a leading zero does not change. Yanwen's own tracker did not know the
 archived number; Yanwen's US last-mile numbers of `YW`, a hub code and twelve digits stay with
 [Yanwen](../yanwen/README.md).
 
