@@ -191,7 +191,7 @@ describe('Mondial Relay app service', () => {
     expect(() => parseMondialRelayApp({ steps: [] }, UID)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('keeps the drop-off\'s stage while the headline names the leg to the agency before any scan of it', () => {
+  it('keeps the newest scan\'s stage, the drop-off\'s or the label\'s, while the headline names the leg to the agency before any scan of it', () => {
     const dropped = detail(UID, 'En transit vers notre agence');
     const dropOff = { label: 'Colis pris en charge en Point Relais', date: '2026-01-02T15:00:00Z' };
     const steps = (events: typeof dropOff[]) => [
@@ -201,6 +201,13 @@ describe('Mondial Relay app service', () => {
     dropped[0]!.detail.steps = steps([dropOff]);
     expect(parseMondialRelayApp(dropped, UID))
       .toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'En transit vers notre agence' });
+    // Before the drop-off's scan is listed, the label's stage stays.
+    dropped[0]!.detail.steps = [
+      { number: 2, status: 'Colis pris en charge', date: null, events: [] },
+      { number: 1, status: "Colis en préparation chez l'expéditeur", date: '2026-01-01T20:00:00Z',
+        events: [{ label: "Colis en préparation chez l'expéditeur", date: '2026-01-01T20:00:00Z' }] },
+    ];
+    expect(parseMondialRelayApp(dropped, UID)).toMatchObject({ current_stage: 'registered' });
     dropped[0]!.detail.steps = steps([{ label: 'Colis expédié depuis le site logistique', date: '2026-01-03T06:00:00Z' }, dropOff]);
     expect(parseMondialRelayApp(dropped, UID)).toMatchObject({ current_stage: 'in_transit' });
   });

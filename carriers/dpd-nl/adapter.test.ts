@@ -229,6 +229,8 @@ describe('DPD Netherlands status map', () => {
     expect(answer('AVAILABLE_FOR_COLLECTION', 'Ready for collection')).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     expect(answer('DELIVERED', 'Delivered')).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(answer('PARCEL_HANDED', 'Parcel handed to DPD')).toMatchObject({ kind: 'intentional_gap' });
+    // The recipient's receipt of the delivery details, after the notification that sent them: a notice, not a scan.
+    expect(answer('MSDLA', 'You received your delivery details')).toMatchObject({ kind: 'intentional_gap' });
     expect(answer(null, 'Your parcel is on its way')).toEqual({ kind: 'unknown' });
   });
 

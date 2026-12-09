@@ -42,6 +42,7 @@ const ISSUES: ReadonlyMap<string, Stage> = new Map([
   ['-1:IP01', 'failed_attempt'], // The recipient did not answer the courier.
   ['-1:IP05', 'exception'], // The recipient refused the parcel.
   ['-1:IP06', 'failed_attempt'], // The recipient had the delivery moved to another day.
+  ['-1:IP14', 'exception'], // A problem whose reason is "Others": nothing says the parcel moves on.
   ['-1:5577', 'customs'], // The recipient has not paid the duty yet.
 ]);
 

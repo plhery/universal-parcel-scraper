@@ -145,6 +145,34 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "Alibaba.com's warehouse sending the package on to the line, as universal providers relay it: it came hours after "
       + "the warehouse's outbound and dispatch scans and before the line's receipt the next day.",
   },
+  // Alibaba.com's own status keys, which ParcelsApp relays untranslated beside the notices above. The first leg ("head")
+  // brings the supplier's packages to the line's warehouse in China.
+  {
+    carrier: 'alibaba-com-logistics', wording: 'head_wait_pickup', stage: 'registered',
+    note: "The first leg waiting to collect the packages from the supplier, in the minute of the order notice: nothing moved yet.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'head_pickup', stage: 'accepted',
+    note: "The first leg collecting the packages from the supplier, hours after the order: the first movement.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'head_sign', stage: 'in_transit',
+    note: "The line's warehouse signing for the first leg's delivery, before its own arrival scan: the parcel reached the "
+      + "warehouse, not the buyer.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'confirm', stage: 'in_transit',
+    note: "The line confirming the order, in the minute its carrier returned the waybill, for a package the warehouse holds.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'pay_online', stage: 'in_transit',
+    note: "The shipping paid online, an hour after the line confirmed the order and before the warehouse sent the package "
+      + "on: the package stays at the warehouse meanwhile.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'leave warehouse', stage: 'in_transit',
+    note: "The line's warehouse sending the package on, hours after the payment.",
+  },
   {
     carrier: 'topyou', wording: 'customs clearance warehouse outbound', stage: 'in_transit',
     note: "The parcel leaving TopYou's clearance warehouse, cleared and released, for the delivering carrier, as TopYou's own map "

@@ -353,6 +353,14 @@
       "note": "The notice DPD emailed for the delivery round, not a scan; it keeps the stage of the scan before it."
     },
     {
+      "code": "MSDLA",
+      "wording": "You received your delivery details",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The recipient's receipt of the delivery details, minutes after the notification that sent them (MSDLO) and before the sender's hand-in at a pickup point: not a scan, it keeps the stage of the scan before it."
+    },
+    {
       "code": "MSO",
       "wording": "We sent you a notification",
       "language": "en",

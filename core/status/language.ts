@@ -502,8 +502,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^your shipment (?:\d{7,} )?is at the delivery location$/.test(text)) return 'in_transit';
   if (/^we['’]re sorry but we haven['’]t been able to deliver your shipment (?:\d{7,} )?as our driver was unable to gain access to the delivery address$/.test(text)) return 'failed_attempt';
   // Posta Slovenije's delivery round (N) and GLS's (INDELIVERY), as universal providers relay
-  // them without the code: each carrier's map reads the sentence as out for delivery.
+  // them without the code: each carrier's map reads the sentence as out for delivery. GLS Italy's round says it in
+  // Italian: delivery expected in the course of today.
   if (/^the item is expected to be delivered today\.?$|^(?:the )?parcel is expected to be delivered during the day\.?$/.test(text)) return 'out_for_delivery';
+  if (/^consegna prevista nel corso della giornata odierna\.?$/.test(text)) return 'out_for_delivery';
   // Posti's transport label with its reason after it, joined by a comma or a dot as WanbExpress relays them: the
   // label is the scan, as Posti's map reads it; the reason's pick-up explains it and is no new acceptance.
   if (/^(?:the )?item is in transport[,.] ?(?:the )?item was picked up from the original location\b/.test(text)) return 'in_transit';

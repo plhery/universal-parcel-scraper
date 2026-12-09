@@ -349,13 +349,17 @@ describe('Mondial Relay response normalization', () => {
       .toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
   });
 
-  it('keeps the drop-off\'s stage while the headline names the leg to the agency before any scan of it', () => {
+  it('keeps the newest scan\'s stage, the drop-off\'s or the label\'s, while the headline names the leg to the agency before any scan of it', () => {
     const fixture = syntheticSuccessFixture();
     const expedition = fixture.Expedition as Record<string, unknown>;
     expedition.SuiviContextuel = 'En transit vers notre agence';
     expedition.Evenements = [{ Date: '2026-08-30T12:00:00', Libelle: 'Colis pris en charge en Point Relais' }];
     expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL))
       .toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'En transit vers notre agence' });
+    // The headline can come before the drop-off's scan is listed: the label's stage stays until it is.
+    expedition.Evenements = [{ Date: '2026-08-29T20:00:00', Libelle: "Colis en préparation chez l'expéditeur" }];
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL))
+      .toMatchObject({ current_stage: 'registered', last_status_text: 'En transit vers notre agence' });
     expedition.Evenements = [
       { Date: '2026-08-31T08:00:00', Libelle: 'Colis expédié depuis le site logistique' },
       { Date: '2026-08-30T12:00:00', Libelle: 'Colis pris en charge en Point Relais' },

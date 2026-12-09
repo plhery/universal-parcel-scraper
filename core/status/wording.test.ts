@@ -1340,6 +1340,7 @@ describe('classifyWording', () => {
       // Posta Slovenije's and GLS's delivery rounds, relayed without their codes.
       ['The item is expected to be delivered today', 'out_for_delivery'],
       ['The parcel is expected to be delivered during the day.', 'out_for_delivery'],
+      ['Consegna prevista nel corso della giornata odierna', 'out_for_delivery'],
       ['Sender advised item dropped off at parcel locker', 'accepted'], ['Dropped off at Postbox', 'accepted'],
       ['The shipment has been taken over by one of our operators at the post office.', 'accepted'],
       ['The shipment has been taken over at the post office point', 'accepted'],

@@ -184,12 +184,13 @@ export const PROOF_OF_DELIVERY_SCAN = 'DEYY';
  * the others as in transit to an app
  * that takes such a scan as news that the parcel moves. ENA, ENV and ENZ are a data
  * exchange inside DPD's systems, worded alike; SPE a delivery estimate or a changed delivery day; MSDLO
- * the notice DPD emailed for the delivery round; MSO a notification DPD sent the
+ * the notice DPD emailed for the delivery round and MSDLA the recipient's receipt of those delivery details, minutes
+ * later; MSO a notification DPD sent the
  * recipient; MIDLI and MII the recipient's delivery instruction and MIA its
  * receipt, which can come while DPD has only the label; OTHER the guest API's
  * catch-all. Each keeps the stage of the scan before it.
  */
-export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'DOMSDLX', 'ENA', 'ENV', 'ENZ', 'SPE', 'MSDLO', 'MSO', 'MIDLI', 'MII', 'MIA', 'OTHER']);
+export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'DOMSDLX', 'ENA', 'ENV', 'ENZ', 'SPE', 'MSDLO', 'MSDLA', 'MSO', 'MIDLI', 'MII', 'MIA', 'OTHER']);
 
 const MOVES_WITHOUT_MILESTONE = "DPD's map leaves it unmapped on purpose: it moves the parcel in transit without a milestone of its own.";
 
@@ -214,6 +215,7 @@ export const statusMap: CarrierStatusMap = {
     { code: 'OTHER', note: "The guest API's catch-all, which names no movement: the parcel keeps the stage it had." },
     { code: 'SPE', note: 'A delivery estimate or a changed delivery day, not a scan: the parcel keeps the stage it had.' },
     { code: 'MSDLO', note: 'The notice DPD emailed for the delivery round, not a scan: the parcel keeps the stage it had.' },
+    { code: 'MSDLA', note: "The recipient's receipt of the delivery details DPD sent, not a scan: the parcel keeps the stage it had." },
     { code: 'MSDLX', note: 'DPD failing to send the delivery details, not a scan: the parcel keeps the stage it had.' },
     { code: 'DOMSDLX', note: 'DPD failing to send the notice that the parcel is available at a pickup point, not a scan: the parcel keeps the stage it had.' },
     { code: 'MSO', note: 'A notification DPD sent the recipient, not a scan: the parcel keeps the stage it had.' },

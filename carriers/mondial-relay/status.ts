@@ -134,15 +134,16 @@ export const isMerchantDelivery = (description: string): boolean => comparableTe
  * The headline's status over the scans, newest first, on the website and in the app alike. The
  * merchant's receipt of a parcel whose scans started a return ends that return. The headline names
  * the leg to the agency from the drop-off on, before the courier collects the parcel at the relay
- * or locker: over a newest scan that is the drop-off, the drop-off's stage stays, so the result is
- * never a step ahead of every scan.
+ * or locker, and can do so before the drop-off's scan is listed: over a newest scan that is the
+ * drop-off or the label, that scan's stage stays, so the result is never a step ahead of every scan.
  */
 export function headlineStatus(headline: string, scans: readonly ClassifiedStatus[]): ClassifiedStatus {
   const classified = classifyStatus(headline);
   if (classified.stage === 'delivered' && isMerchantDelivery(headline) && scans.some((scan) => scan.stage === 'returned')) {
     return { status: 'exception', stage: 'returned' };
   }
-  return classified.stage === 'in_transit' && scans[0]?.stage === 'accepted' ? scans[0] : classified;
+  const newest = scans[0];
+  return classified.stage === 'in_transit' && (newest?.stage === 'accepted' || newest?.stage === 'registered') ? newest : classified;
 }
 
 const LAST_LEG = 'colis en route vers le point de livraison';
