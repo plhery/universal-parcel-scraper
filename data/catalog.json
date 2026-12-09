@@ -879,6 +879,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^GM(?=\\d)(?=[0-9A-Z]*[A-Z])[0-9A-Z]{10,37}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^[0-9]{16,17}$",
         "confidence": "low"
       },
