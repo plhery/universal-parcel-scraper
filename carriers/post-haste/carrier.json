@@ -144,6 +144,7 @@
       "id": "post-haste-2",
       "pattern": "^PHC\\d{9}$",
       "confidence": "low",
+      "preferred": true,
       "servedCountriesOnly": true
     }
   ]

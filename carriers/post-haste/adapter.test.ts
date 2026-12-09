@@ -235,13 +235,14 @@ describe('Post Haste HTTP adapter', () => {
 });
 
 describe('Post Haste numbers', () => {
-  it('suggests Post Haste for PHC and nine digits beside the carriers that share three letters and nine digits', () => {
+  it('suggests Post Haste first for PHC and nine digits, keeping the carriers that share three letters and nine digits', () => {
     for (const number of ['PHC999999998', 'phc 999 999 998']) {
-      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low' });
-      expect(detectCarrierMatch(number).candidates, number).toContain('post-haste');
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['post-haste'] });
+      expect(detectCarrierMatch(number).candidates, number).toEqual(['post-haste', 'purolator', 'tnt-au']);
     }
     for (const other of ['PHC99999999', 'PHC9999999988', 'PHX999999998', 'XPHC999999998']) {
       expect(detectCarrierMatch(other).candidates, other).not.toContain('post-haste');
+      expect(detectCarrierMatch(other).preferred, other).not.toContain('post-haste');
     }
   });
 

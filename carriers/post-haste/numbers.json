@@ -177,8 +177,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "purolator",
           "post-haste",
+          "purolator",
           "tnt-au"
         ]
       },
