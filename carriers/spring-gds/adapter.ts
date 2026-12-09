@@ -97,6 +97,8 @@ const TOKEN_RENEWAL_MARGIN_MS = 5 * 60_000;
 const NOT_FOUND_MESSAGE = /barcode was not found/i;
 const INCORRECT_MESSAGE = /barcode was incorrect/i;
 const READABLE_3S = /^3S[A-Z]{4}\d{9}$/;
+// Sending's own shipment number, which Spring's portal gives a parcel Sending delivers in mainland Spain beside its barcode.
+const SENDING_NUMBER = /^78\d{10}$/;
 // The 3S barcodes the domestic tracker may hold, and the Dutch postcode it takes them with.
 const THREE_S = /^(?:(?=.{13}$|.{15}$)3S[A-Z]{1,4}\d+|3S[A-Z]{4}\d{8})$/;
 /** The numbers the domestic tracker holds: PostNL's 3S barcodes, and the S10 number of a postal item PostNL delivers. */
@@ -230,7 +232,11 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
     throw new NotFoundError(PROVIDER);
   }
   // PostNL lists mail from abroad it does not hold yet the same way: an answer about the item, without scans.
-  if (rawEvents.length === 0) throw new NoHistoryError(PROVIDER, 'PostNL lists the item without scans', { reason: 'listed' });
+  // It lists Sending's twelve digits from 78 so too, and only Sending's tracker holds their scans.
+  if (rawEvents.length === 0) {
+    throw new NoHistoryError(PROVIDER, 'PostNL lists the item without scans',
+      { reason: 'listed', ...(SENDING_NUMBER.test(requested) ? { deliveryCarrier: 'sending' } : {}) });
+  }
   const clocks = rawEvents.slice(0, 100).map(scanClock);
   const times = settleGuessedClocks(clocks, readAt.getTime());
   const read = rawEvents.slice(0, 100).map((event) => postNLStatus(event.category, event.status_description, eventCode(event.status)));

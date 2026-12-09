@@ -166,6 +166,9 @@ it; everything user-facing says PostNL.
   another series no public source shows; InPost Spain's page answers them as well. Austrian
   Post, USPS and Estafeta take twenty-two digits too, so `spring-gds-78` only suggests PostNL;
   recognition asks PostNL about that series and Austrian Post about any twenty-two digits.
+- For a parcel Sending delivers in mainland Spain, Spring's portal shows Sending's own twelve-digit
+  number from `78` beside the barcode. The endpoint lists that number without scans, so the
+  answer names Sending as the delivery carrier, and Sending's tracker supplies the history.
 - `mailingtechnology.com/tracking?tn=` (Spring GDS) and retired `postnl.post/details/{n}`
   links are recognized when pasted. New links use `/track?barcodes=`.
 - Not used: the Spring GDS portal. It shows extra internal legs for the same barcode, but it

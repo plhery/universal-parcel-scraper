@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RateLimitedError, retryAfterMsOf } from '../../core/errors/index.js';
+import { noHistoryHandoff } from '../../core/catalog/handoff.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, fetchPostNL, parsePostNLDomesticResponse, parsePostNLTrackingResponse, PostNLTracker } from './adapter.js';
@@ -582,6 +583,20 @@ describe('PostNL ambiguity and clock safety', () => {
     for (const other of ['RR999999995GB', 'CW999999990NL']) {
       expect(() => parsePostNLTrackingResponse(response(other, 'The shipment barcode was not found.'), other), other)
         .toThrow(expect.objectContaining({ kind: 'not_found' }));
+    }
+  });
+
+  it('hands a listed Sending number from 78 to Sending, and keeps other listed items without a partner', () => {
+    const listed = (item: string) => ({ data: { items: [{ item, events: [] }] } });
+    let error: unknown;
+    try { parsePostNLTrackingResponse(listed('789999999990'), '789999999990'); } catch (caught) { error = caught; }
+    expect(error).toMatchObject({ name: 'NoHistoryError', reason: 'listed', deliveryCarrier: 'sending' });
+    expect(noHistoryHandoff('spring-gds', '789999999990', error)).toEqual({ carrier: 'sending', number: '789999999990', basis: 'partner' });
+    for (const other of ['779999999990', '7899999999901', '78999999999', number]) {
+      let unpartnered: unknown;
+      try { parsePostNLTrackingResponse(listed(other), other); } catch (caught) { unpartnered = caught; }
+      expect(unpartnered, other).toMatchObject({ name: 'NoHistoryError', reason: 'listed' });
+      expect((unpartnered as { deliveryCarrier?: string }).deliveryCarrier, other).toBeUndefined();
     }
   });
 
