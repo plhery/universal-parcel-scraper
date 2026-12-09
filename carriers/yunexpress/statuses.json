@@ -411,6 +411,22 @@
       "note": "iMile's driver's run that ended before it reached the parcel, so no door was tried: a delay. The parcel back at the station after it (\"Back To DS.\") is no attempt either."
     },
     {
+      "wording": "<Uncontactable-No Answer/Switched off>",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "iMile's driver's reason after a round out for delivery: the recipient's phone did not answer or was switched off, and the parcel went back to the station undelivered."
+    },
+    {
+      "wording": "<Invalid Number>",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "iMile's driver's reason after a round out for delivery: the recipient's phone number was wrong, and the parcel went back to the station undelivered."
+    },
+    {
       "wording": "Processing at sort facility",
       "stage": "in_transit",
       "language": "en",

@@ -112,6 +112,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment sorted in sorting centre', 'in_transit'],
   ['shipment has been sorted', 'in_transit'],
   ['shipment is ready for transport to the country of destination', 'in_transit'],
+  // Observation code Q11: packed for the transport abroad, hours after the sorting and before the border.
+  ['parcel linked to packaging tool', 'in_transit'],
   // A parcel PostNL delivers abroad: the border, the destination's sorting centre, then its rounds.
   ['your parcel has crossed the border', 'in_transit'],
   // Observation code X02: the parcel in its destination country, before the sorting centre there.

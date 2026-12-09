@@ -72,6 +72,7 @@ const EVENTS: readonly (readonly [RegExp, Stage])[] = [
   [new RegExp(`^Reported picked up from ${SIC}$`, 'i'), 'accepted'],
   [/^City arrived$/i, 'in_transit'],
   [/^Unloading at dock$/i, 'in_transit'],
+  [/^Loading at dock$/i, 'in_transit'],
   [/^Unloaded from trailer$/i, 'in_transit'],
   [/^Staged to dock location$/i, 'in_transit'],
   [/^Loaded on trailer$/i, 'in_transit'],

@@ -349,6 +349,14 @@
       "note": "A label of PostNL's domestic tracker, with observation code X01: sorted for export after PostNL received the parcel."
     },
     {
+      "wording": "Parcel linked to packaging tool",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "A label of PostNL's domestic tracker, with observation code Q11: packed for the transport abroad, hours after the sorting and before the border."
+    },
+    {
       "wording": "Your parcel has crossed the border",
       "language": "en",
       "stage": "in_transit",

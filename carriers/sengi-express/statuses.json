@@ -69,6 +69,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",
       "note": "Code 100: Poste Italiane's first scan after the hand-over to it (80), on the way to the office that delivers. The parcel left China and cleared customs before it."
+    },
+    {
+      "code": "40-1",
+      "wording": "Customs Declaration Data Received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The customs declaration's data, the day after the order information and before any scan: a record, not the parcel."
     }
   ]
 }

@@ -47,6 +47,7 @@
     {"wording": "Reported picked up from [service center]", "language": "en", "stage": "accepted", "confirmedBy": "live"},
     {"wording": "City arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The pickup trailer is back at the service center."},
     {"wording": "Unloading at dock", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Loading at dock", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Loading at a service center's dock between linehaul legs, before the trailer is closed to the next one."},
     {"wording": "Unloaded from trailer", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Staged to dock location", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Loaded on trailer", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

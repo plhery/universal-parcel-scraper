@@ -215,16 +215,21 @@ describe('Hunter Express HTTP adapter', () => {
 
 describe('Hunter Express status vocabulary', () => {
   it('records every wording the map knows with the stage it gives', () => {
-    for (const entry of statuses.entries as { wording: string; stage: string }[]) {
+    for (const entry of (statuses.entries as { wording: string; stage?: string }[]).filter((listed) => listed.stage)) {
       expect(statusMapAnswer({ carrier: 'hunter-express', description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });
       expect(hunterExpressStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
   });
 
+  it('keeps the stage before a redelivery request', () => {
+    expect(statusMapAnswer({ carrier: 'hunter-express', description: 'Redelivery Requested' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(hunterExpressStage('Redelivery Requested')).toBeNull();
+  });
+
   it('leaves another wording to the shared rules', () => {
-    expect(hunterExpressMappedStage('card left')).toBeUndefined();
-    expect(hunterExpressStage('Card Left')).toEqual({ stage: 'failed_attempt', source: 'wording:language' });
+    expect(hunterExpressMappedStage('delivery attempted')).toBeUndefined();
+    expect(hunterExpressStage('Delivery Attempted')).toEqual({ stage: 'failed_attempt', source: 'wording:language' });
     expect(hunterExpressStage('Sample Wording')).toBeNull();
     expect(statusMap.stage(null, 'depot in')).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'hunter-express', description: 'Sample Wording' })).toEqual({ kind: 'unknown' });

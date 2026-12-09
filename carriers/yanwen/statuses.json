@@ -443,6 +443,14 @@
       "note": "Canada's customs releasing the item to Canada Post, which carries it on."
     },
     {
+      "wording": "Item processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "Canada Post's processing scan, relayed after Canada's customs released the item to it, before its delivery round."
+    },
+    {
       "wording": "Arrived at hub",
       "language": "en",
       "stage": "in_transit",

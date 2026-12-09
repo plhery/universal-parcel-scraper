@@ -53,6 +53,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // iMile's run that ended before it reached the parcel: no door was tried, so a delay, as WanbExpress relays it too.
   ['<Route not completed>', { status: 'in_transit', stage: 'in_transit' }],
   ['Route not completed', { status: 'in_transit', stage: 'in_transit' }],
+  // iMile's driver's reasons after a round out for delivery: the recipient's phone did not answer or was wrong, so the
+  // parcel went back to the station undelivered.
+  ['<Uncontactable-No Answer/Switched off>', FAILED_ATTEMPT],
+  ['<Invalid Number>', FAILED_ATTEMPT],
   // The sorting before import customs, and the last-mile carrier's steps it relays up to the delivery round.
   ['Processing at sort facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at destination', { status: 'in_transit', stage: 'in_transit' }],

@@ -14,6 +14,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   [normalizeStatusWording('On Delivery'), 'out_for_delivery'],
   // The status above the history once the van has left the depot.
   [normalizeStatusWording('OnDelivery, Left Depot'), 'out_for_delivery'],
+  // The driver at the address.
+  [normalizeStatusWording('At Location'), 'out_for_delivery'],
+  // Nobody to take the parcel: the driver left a card.
+  [normalizeStatusWording('Card Left'), 'failed_attempt'],
   [normalizeStatusWording('Delivered'), 'delivered'],
 ]);
 
@@ -30,8 +34,10 @@ export function hunterExpressStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
-/** Every wording seen is mapped. */
+/** Every wording seen is mapped, but the recipient's request that moves nothing. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => hunterExpressMappedStage(wording),
-  gaps: [],
+  gaps: [
+    { wording: normalizeStatusWording('Redelivery Requested'), note: 'The recipient asking for another delivery after a card was left: it moves nothing, so the parcel keeps the stage of the scan before it.' },
+  ],
 };

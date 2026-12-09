@@ -15,6 +15,20 @@ export function stone3plUnsigned(wording: string): string {
   return wording.replace(SIGNER, '').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
 }
 
+// A sea freight line's scans that carry a count, a date, a bag or a vessel; the map lists each with "…" for it. The
+// waybill made before the warehouse scans the parcel in, with the pieces scanned so far ("[0/1]"), is the order; the
+// loading, sailing and arrival forecasts and the bag and vessel named are the way there.
+const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
+  [/^the waybill has been established and is waiting for scanning upon receipt \[(?:…|\d+\/\d+)\]$/, 'registered'],
+  [/^shipment packing, bag number: \S.*$/, 'in_transit'],
+  [/^expected container loading from (?:…|\d{1,2}-\d{1,2})(?:, vessel name and voyage: \S.*)?$/, 'in_transit'],
+  [/^container stuffing completed\.{1,2} vessel: \S.*$/, 'in_transit'],
+  [/^expected (?:departure time|arrival time at destination country): \S.*$/, 'in_transit'],
+  [/^ship name and voyage: \S.*$/, 'in_transit'],
+  // The destination's customs holding the shipment, the border agency named in brackets.
+  [/^customs held \[[^\]]*\]$/, 'customs'],
+];
+
 // The place some scans name before their wording: "PLACE, Arrived at origin facility".
 const PLACE_HEAD = /^([^,\d]{2,40}), (.+)$/;
 
@@ -23,7 +37,8 @@ const PLACE_HEAD = /^([^,\d]{2,40}), (.+)$/;
  * the shared rules read, as "Returned, …", is no place, so the wording is not read without it.
  */
 export function stone3plStage(wording: string): Stage | undefined {
-  const whole = WORDINGS.get(normalizeStatusWording(wording));
+  const normalized = normalizeStatusWording(wording);
+  const whole = WORDINGS.get(normalized) ?? PATTERNS.find(([pattern]) => pattern.test(normalized))?.[1];
   if (whole) return whole;
   const [, head, tail] = PLACE_HEAD.exec(wording) ?? [];
   if (!head || !tail || head.trim().split(/\s+/).length > 3 || classifyWording(head).source !== 'none') return undefined;
