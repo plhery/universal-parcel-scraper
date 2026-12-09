@@ -2530,6 +2530,7 @@ describe('declared status maps', () => {
       ['speedpak', null, 'Arrived at GOFO Regional Hub', 'in_transit'],
       ['ups', 'SX', "Your package is in transit. We're updating plans to schedule your delivery.", 'in_transit'],
       ['ups', 'G9', 'Your package may be delayed due to a required x-ray inspection.', 'in_transit'],
+      ['ups', 'UG', "The package is being held for a future delivery date. We'll attempt to deliver on the date requested.", 'in_transit'],
       ['yanwen', null, 'Parcel is on the way to destination country', 'in_transit'],
     ] as const) expect(answer(carrier, code, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
     // Passport's map reads its wordings whatever their case; without its pickup point DPD China's notice stays unread.
