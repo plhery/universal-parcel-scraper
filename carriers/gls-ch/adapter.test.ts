@@ -200,6 +200,21 @@ describe('GLS Switzerland response normalization', () => {
     });
     expect(JSON.stringify(waiting)).not.toContain('Private Street');
     expect(JSON.stringify(waiting)).not.toMatch(/2760000000|07:00/);
+
+    // A driver who could not deliver left the parcel at a ParcelShop. The heading still reads "Not delivered", but the
+    // newest scan says the parcel is waiting at the shop.
+    const left = parcelShopFixture();
+    const notDelivered = { statusInfo: 'NOTDELIVERED', statusText: 'Not delivered', statusBar: [{ status: 'NOTDELIVERED', imageStatus: 'CURRENT',
+      imageText: 'Not delivered', statusText: 'The parcel could not be delivered.\nFor more information, please see the detailed shipment tracking below.' }] };
+    const history = left.history as JsonObject[];
+    const dropped = { ...left, progressBar: notDelivered,
+      history: [{ ...history[0]!, time: '09:13', evtDscr: 'The parcel has been delivered at the Parcelshop (see Parcelshop information).' }, ...history] };
+    expect(parseGLSSwitzerlandTrackingResponse(dropped, OFFICIAL_TEST_PARCEL_NUMBER)).toMatchObject({
+      status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Kiosk Altstetten\nBadenerstrasse 100\n8048 Zurich',
+      last_status_text: 'The parcel has been delivered at the Parcelshop (see Parcelshop information).' });
+    // Without a scan at the shop, the heading's missed delivery stands.
+    expect(parseGLSSwitzerlandTrackingResponse({ ...left, progressBar: notDelivered, history: history.slice(1) }, OFFICIAL_TEST_PARCEL_NUMBER))
+      .toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
   });
 
   it('keeps the first date of an arrival range and names the range text', () => {

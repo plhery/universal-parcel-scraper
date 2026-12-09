@@ -63,7 +63,10 @@ upstream error.
   transit, so the heading and the newest scan agree. The heading can also stay
   in transit after the newest scan puts the parcel on the day's round ("The
   parcel is expected to be delivered during the day."): the parcel is then out
-  for delivery, as the scan and the round's arrival slot say.
+  for delivery, as the scan and the round's arrival slot say. After a round that
+  could not deliver, the driver can leave the parcel at a ParcelShop. The heading
+  then stays `NOTDELIVERED`, but a newest scan at the shop makes the parcel
+  `ready_for_pickup`.
 - `CANCELED` is `exception`, as other carriers file a cancellation: the parcel
   will not be delivered. A collection order GLS calls off because the driver
   found nothing to take never reached GLS, so nothing went back to the sender;
