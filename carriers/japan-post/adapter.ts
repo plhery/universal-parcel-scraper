@@ -7,7 +7,8 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { ChallengeError, InvalidInputError, MaintenanceError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { calendarDay, countryCode, countryTimeZone, firstOccurrence } from '../../core/time/index.js';
+import { calendarDay, firstOccurrence } from '../../core/time/index.js';
+import { japanPostCountryZone } from './clock.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { japanPostStatus } from './status.js';
 
@@ -22,19 +23,6 @@ const PREFECTURES = new Set([
   'SHIMANE', 'OKAYAMA', 'HIROSHIMA', 'YAMAGUCHI', 'TOKUSHIMA', 'KAGAWA', 'EHIME', 'KOCHI', 'FUKUOKA', 'SAGA',
   'NAGASAKI', 'KUMAMOTO', 'OITA', 'MIYAZAKI', 'KAGOSHIMA', 'OKINAWA',
 ]);
-// Country names the portal prints that `countryCode` does not read.
-const COUNTRY_NAMES: Readonly<Record<string, string>> = {
-  'KOREA REP': 'KR', 'HONG KONG': 'HK', 'REPUBLIC OF SERBIA': 'RS',
-};
-// These posts also deliver on other clocks under the same country name: Spain
-// and Portugal on their islands, France in the overseas departments Japan
-// Post's France covers. A delivery scan names no office, only the country.
-const OVERSEAS_CLOCKS = new Set(['ES', 'FR', 'PT']);
-// Offices of exchange on the mainland of those countries, by the name the UPU
-// code list gives them: Correos' Madrid airport office is `MADRID AP`.
-const MAINLAND_OFFICES: Readonly<Record<string, { office: RegExp; zone: string }>> = {
-  ES: { office: /^MADRID(?: |$)/, zone: 'Europe/Madrid' },
-};
 
 // The history header states that overseas scans are in local time, the clock
 // of the post that scanned. A row's own Prefecture / Country cell settles its
@@ -42,13 +30,7 @@ const MAINLAND_OFFICES: Readonly<Record<string, { office: RegExp; zone: string }
 // when that is a mainland office of exchange of a country with other clocks.
 // Another scan's zone or the parcel's destination never does.
 function rowZone(region: string, office: string): string | null {
-  const name = region.toUpperCase();
-  if (PREFECTURES.has(name)) return 'Asia/Tokyo';
-  const code = Object.hasOwn(COUNTRY_NAMES, name) ? COUNTRY_NAMES[name]! : countryCode(name);
-  if (!code) return null;
-  if (!OVERSEAS_CLOCKS.has(code)) return countryTimeZone(code);
-  const mainland = Object.hasOwn(MAINLAND_OFFICES, code) ? MAINLAND_OFFICES[code]! : null;
-  return mainland?.office.test(office.toUpperCase()) ? mainland.zone : null;
+  return PREFECTURES.has(region.toUpperCase()) ? 'Asia/Tokyo' : japanPostCountryZone(region, office) ?? null;
 }
 
 export function normalizeJapanPostNumber(raw: string): string {

@@ -31,6 +31,7 @@ import { agencyIntake, agencyZone, cttSiteZone } from '../../carriers/ctt/clock.
 import { correosDeMexicoClock } from '../../carriers/correos-de-mexico/clock.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { daiPostRelayZone } from '../../carriers/dai-post/clock.js';
+import { japanPostCountryZone } from '../../carriers/japan-post/clock.js';
 import { IMPORT, LA_POSTE_COUNTRIES, partnerWall } from '../../carriers/la-poste/clock.js';
 import { HYWL_CHINA_ZONE, hywlInChina } from '../../carriers/hywl/clock.js';
 import { firstLineInChina } from '../../carriers/first-line/clock.js';
@@ -946,6 +947,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       if (++count > MAX_EVENTS || !isRecord(raw)) throw new SchemaError(SOURCE, '17TRACK returned invalid events');
       if (undatedScan(raw)) undated++;
       const japanOutward = reported.key === JAPAN_POST && OUTWARD_SCAN.test(text(raw.description).trim());
+      // A Japan Post row placed by its country, on that country's clock as Japan Post's adapter reads it, or null for its
+      // wall clock alone: the destination post's delivery office showed at its Beijing digits under +09:00.
+      const japanCountry = reported.key === JAPAN_POST ? japanPostCountryZone(text(raw.location)) : undefined;
       const scanPlace = japanOutward ? locatePlace(text(raw.location), { countries: ['JP'] }) : null;
       const exchange = scanPlace || (origin && (relay ? originRelayed(relay, number.slice(-2), raw) : ORIGIN_EXCHANGE.test(text(raw.description).trim())));
       const exchangeZone = !scanPlace ? origin : scanPlace.precision === 'city' ? placeTimeZone(scanPlace) : countryTimeZone(scanPlace.country);
@@ -1000,11 +1004,12 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // Correios Brazil's copy of the sending post's scan, which 17TRACK labels with Brasília's offset, and Correos de México's at the tracker's digits.
       const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || own || chile
         || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || sent !== undefined || sending !== undefined || mexican !== undefined
-        || copied !== undefined;
+        || copied !== undefined || japanCountry !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
       // A destination post's copy of the origin post's scan keeps that post's digits under whatever offset labels them, its own included.
-      const wall = stated ?? posted ?? mexican?.wall ?? (jsZone || relayed || hywl || firstLineAbroad || sending !== undefined || (relay && exchange) ? rawClock(raw)
+      const wall = stated ?? posted ?? mexican?.wall ?? (jsZone || relayed || hywl || firstLineAbroad || sending !== undefined || japanCountry !== undefined
+        || (relay && exchange) ? rawClock(raw)
         : read || season ? facilityWall(raw) : null);
       // A label its mailer wrote on UTC, which the facility's zone dates after the read, as USPS's adapter reads it.
       const scanned = facility && wall ? uspsRowZone(wall, facility, text(raw.description), now.toMillis()) : facility;
@@ -1013,7 +1018,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : jsZone ? at(jsZone, 'carrier') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
-        : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
+        : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
         : exchange ? at(exchangeZone, 'place') : arrived ? at(inbound, 'destination') : utc ? at('UTC', 'carrier')
         : polish ? at(polish, left ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
         : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier')
@@ -1055,7 +1060,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         continue;
       }
       if (wall && (abroad.has(index) || shiprocket || anjunExpress || neighbourExpress || hywl || firstLineAbroad || posted || sent !== undefined || sending !== undefined || located !== undefined
-        || juxiAbroad !== undefined || mexican !== undefined || copied !== undefined) && !zone) {
+        || juxiAbroad !== undefined || mexican !== undefined || copied !== undefined || japanCountry !== undefined) && !zone) {
         // A scan NZ Post dated abroad or India Post relays from the destination's post, a DPD China row its place does not date, or an origin post's that Correos, Correios, USPS or La Poste relays, or a
         // local carrier's that Juxi Express relays, in a country on several clocks, a Shiprocket row outside India, an Anjun Express row at a place
         // not found, a Neighbour Express row whose place names no province, a Huiyi Logistics or FIRST LINE row outside China or a Correos de México office off central time, keeps its description as a wall time.

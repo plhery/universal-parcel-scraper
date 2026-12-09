@@ -1484,6 +1484,26 @@ describe('17TRACK result parsing', () => {
     }
   });
 
+  it("reads the destination post's scans Japan Post relays on an item Japan sends on that country's clock, as Japan Post's adapter does", () => {
+    const row = (date: string, time: string, description: string, location: string) => ({
+      time_iso: `${date}T${time}+09:00`, time_utc: null, time_raw: { date, time, timezone: null },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const requested = `ZZ${'0'.repeat(8)}0JP`;
+    const parsed = (events: unknown[]) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number: requested, code: 200, shipment: {
+      latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key: 10021, name: 'Japan Post', country: 'JP' }, events }] } } }] },
+    requested).events?.map(event => [event.time, event.local_time]);
+    // China Post's delivery office at its Beijing digits under 17TRACK's +09:00; Japan Post's own office keeps the label.
+    expect(parsed([
+      row('2026-12-09', '09:32:00', 'Item out for physical delivery', 'CHINA'),
+      row('2026-12-02', '19:58:00', 'Dispatch from outward office of exchange', 'TOKYO INTERNATIONAL'),
+    ])).toEqual([['2026-12-09T01:32:00.000Z', undefined], ['2026-12-02T10:58:00.000Z', undefined]]);
+    // A country whose post also delivers on other clocks keeps the wall clock alone, as do several clocks' countries.
+    expect(parsed([
+      row('2026-12-09', '09:32:00', 'Item out for physical delivery', 'FRANCE'),
+      row('2026-12-08', '09:32:00', 'Processing at delivery post office', 'UNITED STATES OF AMERICA'),
+    ])).toEqual([[undefined, '2026-12-09T09:32:00'], [undefined, '2026-12-08T09:32:00']]);
+  });
+
   it("reads the origin post's scans Korea Post, Pakistan Post, Saudi Post and Norway Post relay on that post's clock, and their own as labeled", () => {
     const row = (offset: string) => (date: string, time: string, description: string, location: string) => ({
       time_iso: `${date}T${time}${offset}`, time_utc: null, time_raw: { date, time, timezone: null },

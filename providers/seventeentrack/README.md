@@ -308,7 +308,10 @@ carrier.
   outward exchange scans on that post's wall clock, as Japan Post's tracker shows them, and
   17TRACK labels them `+09:00`: China Post's posting came an hour before China Post's own leg
   puts it. An outward scan uses its stated place's clock. When the place is unresolved,
-  a foreign S10 issuer on a single clock supplies the zone.
+  a foreign S10 issuer on a single clock supplies the zone. A row placed by its country alone,
+  such as the destination post's delivery scans on an item Japan sends, is read on that
+  country's clock as Japan Post's adapter reads it, or keeps its wall clock where that
+  adapter keeps it: China Post's delivery office came at its Beijing digits under `+09:00`.
 - ePOST's leg for Korea Post (carrier key 11051), Pakistan Post's (16011), Saudi Post's
   (19071) and Norway Post's (14081) relay the origin post's scans the same way under `+09:00`,
   `+05:00`, `+03:00` and `+01:00`, each repeating China Post's own Beijing minute, whether 17TRACK
