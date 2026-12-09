@@ -12,6 +12,8 @@ import { validatePickupMtaaniTrackingUrl } from './urls.js';
 import { validateFreightwaysTrackingUrl } from './urls.js';
 import { validateAmazonShareUrl } from './urls.js';
 import { validateMendrixTrackingUrl } from './urls.js';
+import { validateTransOFlexTrackingUrl } from './urls.js';
+import { houseNumberText } from './houseNumber.js';
 import { DELIVERY_POSTCODE, colisPrivePostcode, deliveryPostcodeText } from './postcode.js';
 
 export {
@@ -48,6 +50,11 @@ export function carrierTakesPhoneDigits(carrierId: string, trackingNumber: strin
   return activeRequirements(carrierId, trackingNumber).some((item) => item.field === 'phoneDigits');
 }
 
+/** Whether the carrier reads the delivery address's house number for this number. */
+export function carrierTakesHouseNumber(carrierId: string, trackingNumber: string): boolean {
+  return activeRequirements(carrierId, trackingNumber).some((item) => item.field === 'houseNumber');
+}
+
 /** A capability URL as its validator keeps it, or undefined for a validator of another input. */
 function capabilityUrl(validator: CarrierInputValidator, value: string, trackingNumber: string, carrierId: string): string | undefined {
   switch (validator) {
@@ -60,6 +67,7 @@ function capabilityUrl(validator: CarrierInputValidator, value: string, tracking
     case 'freightwaysCapabilityUrl': return validateFreightwaysTrackingUrl(value, trackingNumber, carrierId);
     case 'amazonShareUrl': return validateAmazonShareUrl(value, trackingNumber);
     case 'mendrixCapabilityUrl': return validateMendrixTrackingUrl(value, trackingNumber, carrierId);
+    case 'transOFlexCapabilityUrl': return validateTransOFlexTrackingUrl(value, trackingNumber);
     default: return undefined;
   }
 }
@@ -115,6 +123,7 @@ function missingInputMessage(carrierId: string, field: CarrierInputField, requir
   const name = carrierDefinition(carrierId).displayName;
   if (field === 'trackingUrl') return `${name} requires its complete tracking URL`;
   if (field === 'phoneDigits') return `${name} requires the last four digits of a phone number`;
+  if (field === 'houseNumber') return `${name} requires the house number of the delivery address`;
   if (requirement.validator === 'swissPostcode') return `${name} requires the four-digit delivery postcode`;
   if (requirement.validator === 'francePostcode' || requirement.validator === 'germanyPostcode') {
     return `${name} requires the five-digit delivery postcode`;
@@ -130,11 +139,13 @@ export function normalizeCarrierInputs(
   trackingUrl: string,
   postcode: string,
   phoneDigits = '',
+  houseNumber = '',
 ): Record<CarrierInputField, string | null> {
   const supplied: Record<CarrierInputField, string | null> = {
     trackingUrl: trackingUrl.trim() || null,
     postcode: postcode.trim() || null,
     phoneDigits: phoneDigits.trim() || null,
+    houseNumber: houseNumber.trim() || null,
   };
   const mondialBarcode = carrierId === 'mondial-relay' && /^\d{26}$/.test(trackingNumber);
   if (mondialBarcode && !isValidMondialRelayBarcode(trackingNumber)) {
@@ -153,6 +164,9 @@ export function normalizeCarrierInputs(
       }
       if (field === 'phoneDigits') {
         throw new TypeError('Phone digits are not used for this carrier or tracking number');
+      }
+      if (field === 'houseNumber') {
+        throw new TypeError('A house number is not used for this carrier or tracking number');
       }
       throw new TypeError('A delivery postcode is not used for this carrier or tracking number');
     }
@@ -174,6 +188,7 @@ export function normalizeCarrierInputs(
       case 'freightwaysCapabilityUrl':
       case 'amazonShareUrl':
       case 'mendrixCapabilityUrl':
+      case 'transOFlexCapabilityUrl':
         supplied[field] = capabilityUrl(requirement.validator, value, trackingNumber, carrierId)!;
         break;
       case 'swissPostcode':
@@ -227,6 +242,15 @@ export function normalizeCarrierInputs(
           throw new TypeError(`${carrierDefinition(carrierId).displayName} takes the last four digits of a phone number`);
         }
         break;
+      case 'houseNumber': {
+        // Private like the phone digits: the message never repeats it.
+        const normalized = houseNumberText(value);
+        if (!normalized) {
+          throw new TypeError(`${carrierDefinition(carrierId).displayName} takes a house number such as 12, 12a or 12-14`);
+        }
+        supplied[field] = normalized;
+        break;
+      }
       default:
         requirement.validator satisfies never;
     }

@@ -1758,6 +1758,7 @@ function credential(validator: string, number: string, carrier: string): string 
     case 'paackPostcode': return '28001';
     // Made-up digits: the test never reaches a site.
     case 'phoneLastFour': return '0000';
+    case 'houseNumber': return '1';
     case 'planzerSharedUrl':
       return `https://trackandtrace.planzergroup.com/shared/sendungen/${number}?accessKey=${'A'.repeat(32)}`;
     case 'dachserCapabilityUrl':
@@ -1780,6 +1781,8 @@ function credential(validator: string, number: string, carrier: string): string 
       const host = carrierLinkRules(carrier as CarrierId).find((rule) => rule.keepsCapabilityUrl)!.domains[0];
       return `https://${host}/TrackAndTrace/tnt?Tracecode=${number}&OrderId=1`;
     }
+    case 'transOFlexCapabilityUrl':
+      return `https://www.trans-o-flex.com/sendungsverfolgung/tracking?ref=${number}&type=barcode`;
     default: throw new Error(`No synthetic credential for ${validator}`);
   }
 }
@@ -1795,6 +1798,7 @@ function carrierInputs(carrier: string): TrackingInput[] {
       const value = credential(requirement.validator, number, carrier);
       if (requirement.field === 'trackingUrl') input.trackingUrl = value;
       else if (requirement.field === 'phoneDigits') input.phoneDigits = value;
+      else if (requirement.field === 'houseNumber') input.houseNumber = value;
       else input.postcode = value;
     }
     return input;

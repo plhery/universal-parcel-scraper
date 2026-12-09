@@ -1,0 +1,27 @@
+{
+  "shipments": [
+    {
+      "id": 900002,
+      "sender": "Beispiel Versand GmbH",
+      "colli": 1,
+      "pallet": 0,
+      "refNumber": "9000000002",
+      "identCode": "",
+      "packageList": [],
+      "packageDetailList": [],
+      "eventList": {
+        "list": [
+          { "code": "KWE", "date": "2026-10-25T02:30:00", "location": "Musterstadt", "description": "Sendung im Zustellzentrum eingetroffen" },
+          { "code": "", "date": "2026-10-24T19:05:00+02:00", "location": "Beispielhausen", "description": "Sendung an trans-o-flex übergeben" }
+        ]
+      },
+      "progress": { "code": 30 },
+      "text": "",
+      "timeWindow": "Zustellzeitfenster: 26.10.2026 08:00 - 12:00 Uhr",
+      "receiver": {
+        "name123": "Erika Mustermann",
+        "address": { "postalcode": "1010", "city": "Wien", "street": "Musterweg", "houseNumber": "7/1", "country": "AT", "lat": "", "lon": "" }
+      }
+    }
+  ]
+}

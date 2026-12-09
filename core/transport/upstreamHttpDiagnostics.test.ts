@@ -113,6 +113,17 @@ it('redacts the credentials of a JSON, cut JSON or XML request body and keeps th
   }
 });
 
+it('redacts a house number from a request address and body, keeping the postcode', async () => {
+  const fetcher = async () => new Response('Refused', { status: 404 });
+  const read = await fetchBounded('https://carrier.example/shipments?ref=TEST123&zip=10115&streetno=12a&lang=de', {},
+    { provider: 'Test carrier', timeoutMs: 8000, fetcher }).catch(error => error);
+  expect(read.request.url).toBe('https://carrier.example/shipments?ref=TEST123&zip=10115&streetno=[redacted]&lang=de');
+  const posted = await fetchBounded('https://carrier.example/track', { method: 'POST',
+    body: JSON.stringify({ number: 'TEST123', postcode: '1012AB', houseNumber: '7', address: { huisnummer: '7' } }) },
+  { provider: 'Test carrier', timeoutMs: 8000, fetcher }).catch(error => error);
+  expect(posted.request.body).toBe('{"number":"TEST123","postcode":"1012AB","houseNumber":"[redacted]","address":{"huisnummer":"[redacted]"}}');
+});
+
 
 it('redacts app guest auth and CAPTCHA headers without losing the actual HTTP refusal', async () => {
   const { fetchBounded } = await import('./boundedFetch.js');

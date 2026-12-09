@@ -13,7 +13,7 @@ The engine behind [Peek](https://peektracker.com) ([GitHub](https://github.com/p
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
 <!-- GENERATED:summary -->
-**5,500+ carriers** through **3222 dedicated adapters** and **5 universal fallbacks**
+**5,500+ carriers** through **3223 dedicated adapters** and **5 universal fallbacks**
 
 <sub>3918 catalog entries · 211 countries represented</sub>
 <!-- /GENERATED:summary -->
@@ -50,7 +50,7 @@ npx universal-parcel-scraper track YOUR_TRACKING_NUMBER   # asks the carrier
 ```
 
 Add `--carrier dhl` when a number fits several carriers. Some carriers also want
-`--postcode`, `--phone-digits` or `--tracking-url`.
+`--postcode`, `--phone-digits`, `--house-number` or `--tracking-url`.
 
 ## Ways to run it
 
@@ -94,9 +94,7 @@ Besides the scans, `result` carries what the carrier shows about the parcel, suc
 `expected_delivery`, `weight_kg`, `destination_country`, the shipping service in
 `service_name` or the duties and fees an import owes in `import_charges`. A scan whose carrier
 asks the recipient to give a tax number, pay import duties or send customs documents carries
-`recipient_action`, and scans dated alike carry `tie_order`, their order from the oldest. A
-position the carrier posts on a timer while the parcel rides a vehicle, such as SF Express's
-truck near a city every four hours, carries `timed_position: true`.
+`recipient_action`, and scans dated alike carry `tie_order`, their order from the oldest.
 
 ### Browser
 
@@ -187,7 +185,7 @@ the command line's `track --source ParcelsApp` does the same.
 <!-- GENERATED:stages -->
 <img src="docs/assets/stages.svg" alt="DHL: Die Sendung wurde in das Zustellfahrzeug geladen.; Mondial Relay: En cours de livraison; Correios Brazil: Objeto saiu para entrega ao destinatário; Correos Express: EN REPARTO; Yamato Transport: 配達中; La Poste / Colissimo: DISTOU. All are filed under out_for_delivery." width="760">
 
-The carrier folders record 35,133 such statuses, each filed under one stage.
+The carrier folders record 35,138 such statuses, each filed under one stage.
 <!-- /GENERATED:stages -->
 
 Wording nobody recorded yet goes through a classifier that reads seven European languages.
@@ -205,9 +203,9 @@ Wording nobody recorded yet goes through a classifier that reads seven European 
 
 ## Privacy and limits
 
-- A lookup sends the number to the carrier, with the postcode, tracking link or phone digits
-  when the carrier asks for one. Enabled fallbacks receive the number too, and any postcode you
-  supply, never the phone digits.
+- A lookup sends the number to the carrier, with the postcode, tracking link, phone digits or
+  house number when the carrier asks for one. Enabled fallbacks receive the number too, and any
+  postcode you supply, never the phone digits or house number.
 - No telemetry. Server logs hold route names and outcomes, never parcel inputs.
 - This is scraping: carriers change their sites and turn away automated requests. Keep to the
   catalog's refresh limits and to the retry advice in errors.

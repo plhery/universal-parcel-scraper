@@ -32,8 +32,8 @@ describe('7 Hours Express tracking links', () => {
     expect(sevenHoursOrderId(link(SAMPLE, '&language=en&utm_source=sms'), SAMPLE)).toBe(SAMPLE);
     expect(sevenHoursOrderId(`https://api.7hoursexpress.com/tracking?language=cn&objectId=${SAMPLE}`, SAMPLE)).toBe(SAMPLE);
     expect(normalizeCarrierInputs('7hours-express', SAMPLE.toUpperCase(), link(SAMPLE, '&language=en'), ''))
-      .toEqual({ trackingUrl: link(SAMPLE), postcode: null, phoneDigits: null });
-    expect(normalizeCarrierInputs('7hours-express', SAMPLE.toUpperCase(), '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null });
+      .toEqual({ trackingUrl: link(SAMPLE), postcode: null, phoneDigits: null, houseNumber: null });
+    expect(normalizeCarrierInputs('7hours-express', SAMPLE.toUpperCase(), '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null, houseNumber: null });
     expect(parseTrackingInput(link(SAMPLE, '&language=en')))
       .toMatchObject({ trackingNumber: SAMPLE, carrier: '7hours-express', trackingUrl: link(SAMPLE, '&language=en') });
     for (const other of [link(OTHER), `http://api.7hoursexpress.com/tracking/?objectId=${SAMPLE}`, `https://7hoursexpress.com/tracking/?objectId=${SAMPLE}`,

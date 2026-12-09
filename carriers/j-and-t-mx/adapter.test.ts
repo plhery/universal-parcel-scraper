@@ -204,8 +204,8 @@ describe('J&T Express Mexico HTTP adapter', () => {
   it('offers the phone digits as an optional input of four digits, which the catalog validates without repeating them', () => {
     expect(activeRequirements('j-and-t-mx', DELIVERED)).toMatchObject([{ field: 'phoneDigits', validator: 'phoneLastFour',
       optional: true, showsMore: true, pattern: '^[0-9]{4}$', maxLength: 4, inputMode: 'numeric' }]);
-    expect(normalizeCarrierInputs('j-and-t-mx', DELIVERED, '', '', ` ${DIGITS} `)).toEqual({ trackingUrl: null, postcode: null, phoneDigits: DIGITS });
-    expect(normalizeCarrierInputs('j-and-t-mx', DELIVERED, '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null });
+    expect(normalizeCarrierInputs('j-and-t-mx', DELIVERED, '', '', ` ${DIGITS} `)).toEqual({ trackingUrl: null, postcode: null, phoneDigits: DIGITS, houseNumber: null });
+    expect(normalizeCarrierInputs('j-and-t-mx', DELIVERED, '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null, houseNumber: null });
     for (const digits of ['123', '12345', '12a4']) {
       expect(() => normalizeCarrierInputs('j-and-t-mx', DELIVERED, '', '', digits)).toThrow('J&T Express Mexico takes the last four digits of a phone number');
     }

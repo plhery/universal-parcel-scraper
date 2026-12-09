@@ -1,0 +1,10 @@
+{
+  "shipments": [
+    { "id": 900003, "sender": "Beispiel Versand GmbH", "refNumber": "9000000003", "identCode": "", "packageDetailList": [],
+      "eventList": { "list": [ { "code": "", "date": "2026-03-10T09:00:00", "location": "Beispielhausen", "description": "Sendung an trans-o-flex übergeben" } ] },
+      "progress": { "code": 10 }, "timeWindow": "" },
+    { "id": 900004, "sender": "Anderer Versand AG", "refNumber": "9000000004", "identCode": "", "packageDetailList": [],
+      "eventList": { "list": [ { "code": "", "date": "2026-03-11T09:00:00", "location": "Beispielhausen", "description": "Sendung ist unterwegs zum Zustellzentrum" } ] },
+      "progress": { "code": 20 }, "timeWindow": "" }
+  ]
+}

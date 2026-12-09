@@ -229,7 +229,7 @@ export function createTrackingServer(options: TrackingServerOptions = {}) {
     const text = (value: string | null | undefined) => value?.trim() ?? '';
     const postcode = text(input.postcode);
     const key = createHash('sha256').update(JSON.stringify([number, sent, route, postcode, postcode ? text(input.postcodeCountry).toUpperCase() : '',
-      text(input.trackingUrl), text(input.phoneDigits), input.language || ''])).digest('hex');
+      text(input.trackingUrl), text(input.phoneDigits), text(input.houseNumber), input.language || ''])).digest('hex');
     const previous = cache.get(key);
     if (previous && previous.until > now()) {
       if (previous.error) throw previous.error;
@@ -339,7 +339,7 @@ export function createTrackingServer(options: TrackingServerOptions = {}) {
       if (request.method !== 'POST') { json(response, 405, { error: 'Use POST' }); return; }
       const input = await body(request);
       const allowed = path === '/v1/detect' ? ['text'] : path === '/v1/recognize' ? ['number','budgetMs']
-        : ['number','carrier','postcode','postcodeCountry','trackingUrl','phoneDigits','countryHint','language','budgetMs'];
+        : ['number','carrier','postcode','postcodeCountry','trackingUrl','phoneDigits','houseNumber','countryHint','language','budgetMs'];
       if (Object.keys(input).some(key => !allowed.includes(key))) throw new HttpError(400, 'Unknown request field');
       if (path === '/v1/detect') { json(response, 200, tracker.detect(input.text as string)); return; }
       if (input.budgetMs !== undefined && (typeof input.budgetMs !== 'number' || !Number.isInteger(input.budgetMs) || input.budgetMs < 1 || input.budgetMs > 120_000)) throw new HttpError(400, 'Invalid lookup budget');
@@ -350,7 +350,8 @@ export function createTrackingServer(options: TrackingServerOptions = {}) {
       }
       const result = await tracked({ number: input.number as string, carrier: input.carrier as string | undefined,
         postcode: input.postcode as string | null | undefined, postcodeCountry: input.postcodeCountry as string | null | undefined, trackingUrl: input.trackingUrl as string | null | undefined, countryHint: input.countryHint as string | null | undefined,
-        phoneDigits: input.phoneDigits as string | null | undefined, language: input.language as string | null | undefined }, input.budgetMs, client.signal);
+        phoneDigits: input.phoneDigits as string | null | undefined,
+        houseNumber: input.houseNumber as string | null | undefined, language: input.language as string | null | undefined }, input.budgetMs, client.signal);
       json(response, 200, result);
     } catch (error) {
       // Nobody is left to read an answer.

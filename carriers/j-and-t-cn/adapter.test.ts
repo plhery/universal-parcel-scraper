@@ -202,7 +202,7 @@ describe('J&T Express China HTTP adapter', () => {
   it('offers the phone digits as an optional input of four digits', () => {
     expect(activeRequirements('j-and-t-cn', NUMBER)).toMatchObject([{ field: 'phoneDigits', validator: 'phoneLastFour',
       optional: true, showsMore: true, pattern: '^[0-9]{4}$', maxLength: 4, inputMode: 'numeric' }]);
-    expect(normalizeCarrierInputs('j-and-t-cn', NUMBER, '', '', DIGITS)).toEqual({ trackingUrl: null, postcode: null, phoneDigits: DIGITS });
+    expect(normalizeCarrierInputs('j-and-t-cn', NUMBER, '', '', DIGITS)).toEqual({ trackingUrl: null, postcode: null, phoneDigits: DIGITS, houseNumber: null });
     expect(() => normalizeCarrierInputs('j-and-t-cn', NUMBER, '', '', '00 42')).toThrow('J&T Express China takes the last four digits of a phone number');
   });
 

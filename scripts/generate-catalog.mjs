@@ -58,7 +58,7 @@ async function readAdapterFolders() {
 }
 
 const carrierInputValidators = {
-  trackingUrl: new Set(['planzerSharedUrl', 'dachserCapabilityUrl', 'instaboxCapabilityUrl', 'truskCapabilityUrl', 'sevenHoursCapabilityUrl', 'pickupMtaaniCapabilityUrl', 'freightwaysCapabilityUrl', 'amazonShareUrl', 'mendrixCapabilityUrl']),
+  trackingUrl: new Set(['planzerSharedUrl', 'dachserCapabilityUrl', 'instaboxCapabilityUrl', 'truskCapabilityUrl', 'sevenHoursCapabilityUrl', 'pickupMtaaniCapabilityUrl', 'freightwaysCapabilityUrl', 'amazonShareUrl', 'mendrixCapabilityUrl', 'transOFlexCapabilityUrl']),
   postcode: new Set([
     'swissPostcode',
     'francePostcode',
@@ -69,6 +69,7 @@ const carrierInputValidators = {
     'colisPrivePostcode',
   ]),
   phoneDigits: new Set(['phoneLastFour']),
+  houseNumber: new Set(['houseNumber']),
 };
 
 /** Structural validation: the shape is owned by core/catalog/carrier.schema.json. */

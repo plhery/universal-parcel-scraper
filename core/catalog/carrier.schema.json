@@ -343,7 +343,8 @@
           "enum": [
             "trackingUrl",
             "postcode",
-            "phoneDigits"
+            "phoneDigits",
+            "houseNumber"
           ]
         },
         "validator": {

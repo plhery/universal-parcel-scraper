@@ -550,6 +550,13 @@
             ],
             "description": "The last digits of the recipient's or sender's phone, for a carrier whose catalog entry has a phoneDigits input. Only that carrier's own lookup reads them; carriers that do not ask for them ignore them."
           },
+          "houseNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The house number of the delivery address, such as 12, 12a or 12-14, for a carrier whose catalog entry has a houseNumber input. Only that carrier's own lookup reads it; carriers that do not ask for it ignore it."
+          },
           "language": {
             "type": [
               "string",

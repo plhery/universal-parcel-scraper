@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../detection/index.js';
 import { AMAZON_STORE_COUNTRIES } from './amazon.js';
+import { houseNumberText } from './houseNumber.js';
 
 const PLANZER_SHARED_HOST = 'trackandtrace.planzergroup.com';
 const PLANZER_SHARED_PATH = /^\/shared\/sendungen\/([^/]+)\/?$/;
@@ -430,4 +431,55 @@ export function readMendrixTrackingUrl(rawUrl: string, trackingNumber: string, c
 /** A Mendrix tracking link, as the link it keeps. */
 export function validateMendrixTrackingUrl(rawUrl: string, trackingNumber: string, carrierId: string): string {
   return readMendrixTrackingUrl(rawUrl, trackingNumber, carrierId).url;
+}
+
+const TRANS_O_FLEX_HOSTS: ReadonlySet<string> = new Set(['trans-o-flex.com', 'www.trans-o-flex.com']);
+const TRANS_O_FLEX_PATH = /^\/sendungsverfolgung\/tracking\/?$/;
+
+/** What a link to trans-o-flex's guest tracker gives a lookup, with the link as it is kept. */
+export interface TransOFlexLink {
+  url: string;
+  type: 'barcode' | 'ref' | null;
+  postcode: string | null;
+  houseNumber: string | null;
+}
+
+/**
+ * A link to trans-o-flex's guest tracker for this number, as shippers send it: the number in `ref`,
+ * how the tracker reads it in `type`, and possibly the delivery postcode in `zip` and the house
+ * number in `streetno`, which the tracker fills into its form. It is kept with those parameters
+ * alone; a postcode, house number or type that is not one is left out rather than refused, since
+ * the number alone still names the parcel.
+ */
+export function readTransOFlexTrackingUrl(rawUrl: string, trackingNumber: string): TransOFlexLink {
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { throw new TypeError('Paste the complete trans-o-flex tracking link'); }
+  if (rawUrl.length > 2048 || !['https:', 'http:'].includes(url.protocol) || !TRANS_O_FLEX_HOSTS.has(url.hostname)
+    || url.username || url.password || url.port || !TRANS_O_FLEX_PATH.test(url.pathname)) {
+    throw new TypeError('trans-o-flex tracking links must open www.trans-o-flex.com/sendungsverfolgung/tracking');
+  }
+  const refs = url.searchParams.getAll('ref');
+  const number = normalizeTrackingNumber(trackingNumber);
+  if (refs.length !== 1 || normalizeTrackingNumber(refs[0]!) !== number) {
+    throw new TypeError('The trans-o-flex link must name this complete tracking number');
+  }
+  const one = (name: string) => {
+    const values = url.searchParams.getAll(name);
+    return values.length === 1 ? values[0]!.trim() : '';
+  };
+  const type = one('type');
+  const zip = one('zip');
+  const postcode = /^\d{4,5}$/.test(zip) ? zip : null;
+  const houseNumber = houseNumberText(one('streetno'));
+  const kept = new URLSearchParams({ ref: number });
+  const readType = type === 'barcode' || type === 'ref' ? type : null;
+  if (readType) kept.set('type', readType);
+  if (postcode) kept.set('zip', postcode);
+  if (houseNumber) kept.set('streetno', houseNumber);
+  return { url: `https://www.trans-o-flex.com/sendungsverfolgung/tracking?${kept}`, type: readType, postcode, houseNumber };
+}
+
+/** A trans-o-flex tracking link as it is kept (`readTransOFlexTrackingUrl`). */
+export function validateTransOFlexTrackingUrl(rawUrl: string, trackingNumber: string): string {
+  return readTransOFlexTrackingUrl(rawUrl, trackingNumber).url;
 }

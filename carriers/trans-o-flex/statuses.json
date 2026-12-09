@@ -1,4 +1,10 @@
 {
   "carrier": "trans-o-flex",
-  "entries": []
+  "entries": [
+    {"wording": "Sendung an trans-o-flex übergeben", "stage": "accepted", "language": "de", "confirmedBy": "bundle", "note": "The tracker's wording for the shipment's progress code 10, the first of its five steps: the sender handed the shipment over."},
+    {"wording": "Sendung ist unterwegs zum Zustellzentrum", "stage": "in_transit", "language": "de", "confirmedBy": "bundle", "note": "Progress code 20: on its way to the delivery centre."},
+    {"wording": "Sendung wird im Zustellzentrum bearbeitet", "stage": "in_transit", "language": "de", "confirmedBy": "bundle", "note": "Progress code 30: at the delivery centre, before the round."},
+    {"wording": "Sendung in Zustellung", "stage": "out_for_delivery", "language": "de", "confirmedBy": "bundle", "note": "Progress code 40: on the delivery round, when the tracker can show the vehicle."},
+    {"wording": "Sendung zugestellt", "stage": "delivered", "language": "de", "confirmedBy": "bundle", "note": "Progress code 50, the last step."}
+  ]
 }

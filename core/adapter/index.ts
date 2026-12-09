@@ -37,6 +37,14 @@ export interface TrackingInput {
    * adapters keep it out of errors and diagnostics.
    */
   phoneDigits?: string | null;
+  /**
+   * The house number of the delivery address for carriers that show a parcel
+   * only with it, as the catalog's `houseNumber` input asks: digits with an
+   * optional letter or range, such as `12`, `12a` or `12-14`. Private like
+   * `phoneDigits`: never sent to universal providers, and adapters keep it
+   * out of errors and diagnostics.
+   */
+  houseNumber?: string | null;
   /** @deprecated Accepted for compatibility; no adapter or provider reads it. */
   countryHint?: string | null;
   /**

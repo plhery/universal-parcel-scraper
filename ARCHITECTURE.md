@@ -218,8 +218,8 @@ alone do not give them back: `carrierTrackingNumber()` gives the
 number as its carrier knows it, for consumers to store, and the same shape under another carrier
 normalizes. A
 postcode the carrier does not read goes to the enabled fallbacks only, since ParcelsApp and
-17TRACK can ask for one. Phone digits reach only a carrier whose catalog entry asks for them,
-never a fallback, and its adapter's errors never repeat them.
+17TRACK can ask for one. Phone digits and house numbers reach only a carrier whose catalog entry
+asks for them, never a fallback, and its adapter's errors never repeat them.
 A number whose shape fits several carriers, or only
 identifies an international postal item, is settled by asking the carriers that can recognize
 it cheaply. A postal issuer is a lookup candidate, not proof of the delivery carrier.
@@ -404,9 +404,9 @@ shows. An answer without an estimate says nothing about an earlier one; a carrie
 estimate no longer holds, without a new one, marks the answer `expected_delivery_withdrawn`. An adapter with `recordsSteps` reports its own lookup, so dispatch
 does not wrap its telemetry a second time. The errors a `StepRecorder` receives keep what
 explains a failure, the tracking number, postcode or phone digits in a query or body included,
-and no credential where a serializer finds it: `UpstreamHttpError` and `UpstreamNetworkError`
+and no house number or credential where a serializer finds it: `UpstreamHttpError` and `UpstreamNetworkError`
 redact credential headers, an address's user info and fragment, and the query parameters and
-JSON, form or XML body fields named after credentials or guest verification proofs. Structured
+JSON, form or XML body fields named after credentials, house numbers or guest verification proofs. Structured
 proxy fields and incomplete JSON bodies are redacted in full. A reply's body excerpt is read by name only. `CarrierError.reason` separates expected details,
 such as Amazon Shipping's expired history, from transport failures. A record's error type is the
 error's class name; a plain `CarrierError`, which an adapter builds to keep a failure's kind without

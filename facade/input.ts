@@ -9,5 +9,6 @@ export function checkParcelFields(input: ParcelInput): void {
   }
   if (input.trackingUrl != null && typeof input.trackingUrl !== 'string') throw new TypeError('Invalid tracking URL');
   if (input.phoneDigits != null && typeof input.phoneDigits !== 'string') throw new TypeError('Invalid phone digits');
+  if (input.houseNumber != null && typeof input.houseNumber !== 'string') throw new TypeError('Invalid house number');
   if (input.language != null && (typeof input.language !== 'string' || input.language.length > 35)) throw new TypeError('Invalid language');
 }

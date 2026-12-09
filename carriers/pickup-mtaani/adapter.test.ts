@@ -102,8 +102,8 @@ describe('Pickup Mtaani replies', () => {
     expect(pickupMtaaniCode(POINT)).toBe(POINT);
     expect(pickupMtaaniCode('123456')).toBe('123456');
     expect(normalizeCarrierInputs('pickup-mtaani', stored, `https://new.pickupmtaani.com/track-package?${POINT}`, ''))
-      .toEqual({ trackingUrl: link(POINT), postcode: null, phoneDigits: null });
-    expect(normalizeCarrierInputs('pickup-mtaani', stored, '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null });
+      .toEqual({ trackingUrl: link(POINT), postcode: null, phoneDigits: null, houseNumber: null });
+    expect(normalizeCarrierInputs('pickup-mtaani', stored, '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null, houseNumber: null });
     expect(parseTrackingInput(link(POINT))).toMatchObject({ trackingNumber: POINT, carrier: 'pickup-mtaani', trackingUrl: link(POINT) });
     for (const other of [link(DOOR), `http://new.pickupmtaani.com/track-package?package=${POINT}`, `https://pickupmtaani.com/track-package?package=${POINT}`,
       `https://new.pickupmtaani.com/?package=${POINT}`, `${link(POINT)}#top`, `${link(POINT)}&x=1`, `${link(POINT)}&package=${POINT}`,

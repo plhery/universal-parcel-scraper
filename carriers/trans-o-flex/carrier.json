@@ -18,18 +18,88 @@
   "timezone": "Europe/Berlin",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "trans-o-flex",
+    "requirements": [
+      {
+        "field": "postcode",
+        "validator": "swissOrFrancePostcode",
+        "whenTrackingNumber": "^(?:\\d{10}|\\d{17}|(?!\\d{17}49)\\d{24})$",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "placeholder": "10115",
+        "help": "trans-o-flex shows a shipment only with the delivery postcode and house number. Without them, other sources are asked.",
+        "pattern": "^[0-9]{4,5}$",
+        "maxLength": 5,
+        "inputMode": "numeric",
+        "autoComplete": "postal-code"
+      },
+      {
+        "field": "houseNumber",
+        "validator": "houseNumber",
+        "whenTrackingNumber": "^(?:\\d{10}|\\d{17}|\\d{24})$",
+        "optional": true,
+        "showsMore": true,
+        "label": "House number",
+        "type": "text",
+        "placeholder": "12a",
+        "help": "trans-o-flex shows a shipment only with the house number of the delivery address. Without it, other sources are asked.",
+        "pattern": "^[0-9]{1,5}(?: ?[A-Za-z]{1,2})?(?: ?[-/] ?[0-9]{1,5}(?: ?[A-Za-z]{1,2})?)?$",
+        "maxLength": 10,
+        "inputMode": "text",
+        "autoComplete": "off"
+      },
+      {
+        "field": "trackingUrl",
+        "validator": "transOFlexCapabilityUrl",
+        "whenTrackingNumber": "^(?:\\d{10}|\\d{17}|\\d{24})$",
+        "optional": true,
+        "label": "trans-o-flex tracking link",
+        "type": "url",
+        "placeholder": "https://www.trans-o-flex.com/sendungsverfolgung/tracking?ref=…",
+        "help": "A shipper's link to the trans-o-flex tracker that carries the postcode and house number opens the shipment without typing them."
+      }
+    ],
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta",
+    "delivered_at"
+  ],
   "portal": {
     "url": "https://www.trans-o-flex.com/sendungsverfolgung/tracking?ref={trackingNumber}&type=barcode",
     "searchUrl": "https://www.trans-o-flex.com/sendungsverfolgung/tracking",
     "helpUrl": "https://www.trans-o-flex.com/ansprechpartner-kontaktieren/fragen-und-antworten/",
     "canaryUrl": "https://www.trans-o-flex.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "temperature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "discarded": [
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "temperature"
+    ],
     "unavailable": []
   },
   "links": [
@@ -38,7 +108,8 @@
         "trans-o-flex.com"
       ],
       "pathPattern": "^/sendungsverfolgung/tracking/?$",
-      "query": "(?:^|&)ref=(\\d{11}-?\\d{13})(?:&|$)"
+      "query": "(?:^|&)ref=(\\d{11}-?\\d{13})(?:&|$)",
+      "keepsCapabilityUrl": true
     },
     {
       "domains": [

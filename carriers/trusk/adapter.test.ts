@@ -45,8 +45,8 @@ describe('Trusk order links', () => {
     expect(truskOrderId(link(DELIVERED_SAMPLE), DELIVERED_SAMPLE)).toBe(DELIVERED_SAMPLE);
     expect(truskOrderId(`https://track.trusk.com/fr/${ARCHIVED_SAMPLE}?utm_source=sms`, ARCHIVED_SAMPLE.toUpperCase())).toBe(ARCHIVED_SAMPLE);
     expect(normalizeCarrierInputs('trusk', DELIVERED_SAMPLE.toUpperCase(), `https://track.trusk.com/fr/${DELIVERED_SAMPLE}/`, ''))
-      .toEqual({ trackingUrl: link(DELIVERED_SAMPLE), postcode: null, phoneDigits: null });
-    expect(normalizeCarrierInputs('trusk', DELIVERED_SAMPLE.toUpperCase(), '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null });
+      .toEqual({ trackingUrl: link(DELIVERED_SAMPLE), postcode: null, phoneDigits: null, houseNumber: null });
+    expect(normalizeCarrierInputs('trusk', DELIVERED_SAMPLE.toUpperCase(), '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null, houseNumber: null });
     expect(parseTrackingInput(link(DELIVERED_SAMPLE))).toMatchObject({ trackingNumber: DELIVERED_SAMPLE, carrier: 'trusk', trackingUrl: link(DELIVERED_SAMPLE) });
     for (const other of [link(ARCHIVED_SAMPLE), `http://track.trusk.com/${DELIVERED_SAMPLE}`, `https://trusk.com/${DELIVERED_SAMPLE}`,
       `${link(DELIVERED_SAMPLE)}?x=1`, `${link(DELIVERED_SAMPLE)}#top`, 'not a link', `https://track.trusk.com/api/order/${DELIVERED_SAMPLE}`]) {

@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { AdapterRegistry, type AdapterEnvironment, type CarrierAdapter, type TrackingContext, type TrackingInput } from '../core/adapter/index.js';
 import { runAdapter } from '../core/adapter/run.js';
 import { carrierDefinition, carrierTimezone } from '../core/catalog/index.js';
-import { carrierTakesPhoneDigits, carrierTakesPostcode, MissingCarrierInputError, normalizeCarrierInputs, normalizeDeliveryPostcode } from '../core/catalog/inputs.js';
+import { carrierTakesHouseNumber, carrierTakesPhoneDigits, carrierTakesPostcode, MissingCarrierInputError, normalizeCarrierInputs, normalizeDeliveryPostcode } from '../core/catalog/inputs.js';
 import { deliveryHandoff, noHistoryHandoff, type DeliveryHandoff } from '../core/catalog/handoff.js';
 import { directTrackingNumber } from '../core/adapter/track.js';
 import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput, validTrackingNumber } from '../core/detection/index.js';
@@ -58,6 +58,8 @@ export interface ParcelInput {
   trackingUrl?: string | null;
   /** The last digits of the recipient's or sender's phone, for a carrier whose catalog entry asks for them. */
   phoneDigits?: string | null;
+  /** The house number of the delivery address, for a carrier whose catalog entry asks for it. */
+  houseNumber?: string | null;
   /** The reader's language as a BCP 47 tag ("fr", "de-CH"), for carriers whose tracker words its scans in it. */
   language?: string | null;
   /** Ask this enabled provider alone, whatever its coverage: no recognition, carrier lookup or hand-off. */
@@ -292,9 +294,11 @@ export function createTracker(options: TrackerOptions = {}) {
     const carrierPostcode = carrierTakesPostcode(carrier, number);
     // Phone digits reach only the carrier that asks for them, never a provider.
     const phoneDigits = carrierTakesPhoneDigits(carrier, number) ? input.phoneDigits ?? '' : '';
+    // So does a house number.
+    const houseNumber = carrierTakesHouseNumber(carrier, number) ? input.houseNumber ?? '' : '';
     let fields: ReturnType<typeof normalizeCarrierInputs>;
     try {
-      fields = normalizeCarrierInputs(carrier, number, input.trackingUrl ?? '', carrierPostcode ? postcode : '', phoneDigits);
+      fields = normalizeCarrierInputs(carrier, number, input.trackingUrl ?? '', carrierPostcode ? postcode : '', phoneDigits, houseNumber);
     } catch (error) {
       // An input the carrier's catalog entry requires is the caller's to supply, as a carrier's own gate is.
       if (error instanceof MissingCarrierInputError) {
@@ -332,7 +336,7 @@ export function createTracker(options: TrackerOptions = {}) {
     const adapter = input.source ? undefined : registry.for(carrier);
     const postcodeCountry = fields.postcode && input.postcodeCountry ? { postcodeCountry: input.postcodeCountry.trim().toUpperCase() } : {};
     const directInput = { number: directTrackingNumber(carrier, input.number), postcode: fields.postcode, ...postcodeCountry, trackingUrl: fields.trackingUrl,
-      ...(fields.phoneDigits ? { phoneDigits: fields.phoneDigits } : {}), ...language };
+      ...(fields.phoneDigits ? { phoneDigits: fields.phoneDigits } : {}), ...(fields.houseNumber ? { houseNumber: fields.houseNumber } : {}), ...language };
     const directBudget = () => Math.min(remaining() + DEADLINE_SLACK_MS, 60_000);
     /** One adapter's lookup on the budget left, its answer finished as `trackCarrier` finishes it. */
     const lookUp = (id: string, registered: CarrierAdapter, lookupInput: TrackingInput, knownEstimate?: TrackingContext['knownEstimate']) => {

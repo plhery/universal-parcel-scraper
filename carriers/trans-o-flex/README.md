@@ -1,6 +1,8 @@
 # trans-o-flex
 
-trans-o-flex parcels use enabled universal providers. There is no dedicated adapter.
+trans-o-flex is a German and Austrian parcel network, much of it temperature-controlled
+pharmacy freight. The adapter reads its guest tracker, which shows a shipment only with the
+delivery postcode and house number.
 
 ## Numbers
 
@@ -21,34 +23,55 @@ only where it names trans-o-flex beside it, as in "trans-o-flex Sendungsnummer:"
 ## Links
 
 The guest tracker at `www.trans-o-flex.com/sendungsverfolgung/tracking` takes the number as
-`ref` with `type=barcode`, and fills it into its form. The visitor still types the delivery
-postcode and house number. A first visit shows the terms of use with a reCAPTCHA checkbox; the
-page only stores that they were accepted, and its lookups carry no token.
+`ref` with `type=barcode`, and fills it into its form. A shipper's link may also carry the
+delivery postcode as `zip` and the house number as `streetno`; a kept link keeps those two
+and its `type`, and the adapter reads them when none were typed. A first visit shows the terms
+of use with a reCAPTCHA checkbox; the page only stores that they were accepted, and its lookups
+carry no token.
 
 A shipper's link for a reference passes it as `ref` with `type=ref`, or no `type`, which the page
 reads as a reference, beside `zip` and `streetno`. The catalog reads ten digits from such a link as
 trans-o-flex's when it holds the postcode, and keeps the whole link, the one address that opens a
 reference with the postcode and house number filled in.
 
-## Why there is no adapter
+## Retrieval
 
 The tracker is the web version of the trans-o-flex insight receiver app. Its guest search calls
-`GET insight.tof.de/tracking/v2/shipments` with `ref`, `type`, `zip`, `streetno`, `lang` and
-`detailed`. Without both a postcode and a house number the service answers HTTP 404 "Diese
-Sendungsnummer ist mehrfach vergeben" and asks for them, for unknown numbers too, so that reply
-says nothing about the number. With both, an unknown number and a wrong address get the same
-"keine Sendungsdaten gefunden" notice. trans-o-flex describes the postcode and house number as
-the verification for guest tracking; signed-in tracking needs an account activated with a TAN
-sent by post.
+`GET insight.tof.de/tracking/v2/shipments` with `ref`, `type`, `zip`, `streetno`, `lang=de` and
+`detailed=true`, and the adapter makes the same request. The reply lists shipments with a
+progress step from 10 to 50 and their scans, newest first. Scan clocks are the tracker's own
+wall clock in Germany, read as Europe/Berlin unless the reply states an offset. The step gives
+the status; a scan with delivery code 40, 41 or 42 gives the delivery time, as the tracker's
+"Zugestellt am" does, and the delivery window gives the expected day.
 
-The Android app (`com.tof.app`) is the same client, and the build on APKPure still calls the
-retired `tracking/v1`. The sender portal `my.tof.de` needs a customer login, and the former
-tracker on `track.tof.de` no longer answers. The barcode carries the postcode but not the house
-number, which the parcel form does not collect, so trans-o-flex stays on universal providers.
-A shipper's link that includes `zip` and `streetno` is kept whole as the parcel's link, and could
-serve as an adapter's input once a live one shows the result.
+## Non-obvious choices
+
+- The postcode and house number are optional inputs that show more, so a parcel saved without
+  them still goes to the universal providers. Asked without one, the adapter refuses with
+  `input_required` before any request, because the service answers HTTP 404 "Diese
+  Sendungsnummer ist mehrfach vergeben" without both, for unknown numbers too.
+- A twenty-four-digit barcode ending in `49` and five digits carries its postcode, so only the
+  house number is asked for then. It is searched as `type=barcode`; ten and seventeen digits
+  go as `type=ref`, the tracker's default for a typed number, and need an Austrian four-digit
+  or German five-digit postcode.
+- An unknown number and a wrong address get the same "keine Sendungsdaten gefunden" notice, so
+  that reply is inconclusive, never a missing parcel.
+- With several shipments, the one whose reference, barcode or package barcode is the number is
+  kept; otherwise the answer is ambiguous.
+- The house number is private like the postcode: it stays out of errors, diagnostics and every
+  universal provider's request.
+
+## Limitations
+
+No public number has a public address beside it, so the parser follows the tracker's client
+code and its fixtures are synthetic. The meaning of scan codes other than the delivery codes is
+not published: first scans such as `KWE`, `RWE` and `BLD` are staged by their wording, and an
+unknown wording leaves the progress step to decide. The Android app (`com.tof.app`) is the same
+client, and the build on APKPure still calls the retired `tracking/v1`. The sender portal
+`my.tof.de` needs a customer login, and signed-in tracking needs an account activated with a
+TAN sent by post.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/trans-o-flex`, with `TRANS_O_FLEX_TRACKING_NUMBER`,
+`TRANS_O_FLEX_POSTCODE` and `TRANS_O_FLEX_HOUSE_NUMBER` set outside the repository.

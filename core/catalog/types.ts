@@ -11,7 +11,7 @@ import type { CarrierId } from '../../generated/catalog.js';
 import type { DetectionConfidence } from '../detection/types.js';
 
 export type CarrierTrackingMode = 'automatic' | 'link-only';
-export type CarrierInputField = 'trackingUrl' | 'postcode' | 'phoneDigits';
+export type CarrierInputField = 'trackingUrl' | 'postcode' | 'phoneDigits' | 'houseNumber';
 export type CarrierInputValidator =
   | 'planzerSharedUrl'
   | 'dachserCapabilityUrl'
@@ -22,6 +22,7 @@ export type CarrierInputValidator =
   | 'freightwaysCapabilityUrl'
   | 'amazonShareUrl'
   | 'mendrixCapabilityUrl'
+  | 'transOFlexCapabilityUrl'
   | 'swissPostcode'
   | 'francePostcode'
   | 'germanyPostcode'
@@ -29,7 +30,8 @@ export type CarrierInputValidator =
   | 'internationalPostcode'
   | 'paackPostcode'
   | 'colisPrivePostcode'
-  | 'phoneLastFour';
+  | 'phoneLastFour'
+  | 'houseNumber';
 
 /** What the "add a parcel" forms render for a carrier that needs extra input. */
 export interface CarrierInputRequirement {

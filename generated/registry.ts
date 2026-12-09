@@ -2700,6 +2700,7 @@ import { adapter as trailerBridge } from '../carriers/trailer-bridge/adapter.js'
 import { adapter as tramaco } from '../carriers/tramaco/adapter.js';
 import { adapter as transCal } from '../carriers/trans-cal/adapter.js';
 import { adapter as transExpressLk } from '../carriers/trans-express-lk/adapter.js';
+import { adapter as transOFlex } from '../carriers/trans-o-flex/adapter.js';
 import { adapter as transagueda } from '../carriers/transagueda/adapter.js';
 import { adapter as transaher } from '../carriers/transaher/adapter.js';
 import { adapter as transam } from '../carriers/transam/adapter.js';
@@ -5925,6 +5926,7 @@ export const REGISTRY: RegistryDefinition = {
     "tramaco": tramaco,
     "trans-cal": transCal,
     "trans-express-lk": transExpressLk,
+    "trans-o-flex": transOFlex,
     "transagueda": transagueda,
     "transaher": transaher,
     "transam": transam,
@@ -9754,7 +9756,7 @@ export const REGISTRY: RegistryDefinition = {
     "tramaco": "tramaco",
     "trans-cal": "trans-cal",
     "trans-express-lk": "trans-express-lk",
-    "trans-o-flex": "universal",
+    "trans-o-flex": "trans-o-flex",
     "trans-ontario": "universal",
     "trans-pack": "universal",
     "transagueda": "transagueda",
