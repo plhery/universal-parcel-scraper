@@ -108,6 +108,8 @@ describe('Lingdong International tracking adapter', () => {
     for (const description of ['Flight arrival', 'Received by local delivery company']) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The delivery partner holding the order's data, the record's first row.
+    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: 'Pre-Advised In Last Mile Carrier' })).toEqual({ kind: 'mapped', stage: 'registered' });
     for (const description of ['Scheduled flight on November 9st', 'Flight scheduled for October 28th', 'Expect flight 30th.',
       'It is expected to arrive at the local time on the 17th', 'There is a delay in the flight schedule. It is expected to arrive at the local time on the 21st']) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description)

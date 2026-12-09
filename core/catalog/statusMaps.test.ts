@@ -2508,6 +2508,7 @@ describe('declared status maps', () => {
     for (const [carrier, code, wording, stage] of [
       ['bestfulfill', 'InTransit_Other', 'The shipment is in domestic transit', 'in_transit'],
       ['cj-packet', null, 'In transit', 'in_transit'],
+      ['correios-br', 'FC/07', 'Objeto não entregue - carteiro não atendido', 'failed_attempt'],
       ['correios-br', 'FC/08', 'Sua entrega ou retirada nos Correios pode levar mais tempo do que o previsto', 'in_transit'],
       ['dpd-cn', null, 'Notification sent, parcel available in Pudo or collection point ( PUDO INFO: RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA )', 'ready_for_pickup'],
       ['dpd-pt', '712', 'ENTREGA ANTECIPADA', 'in_transit'], ['dpd-pt', '526', 'REENCAMINHAMENTO PICKUP', 'in_transit'],

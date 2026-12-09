@@ -127,6 +127,14 @@
       "note": "The same partner's local facility taking the parcel in before the delivery run, relayed without a code."
     },
     {
+      "wording": "Parcel received by destination facility.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The same partner's destination facility taking the parcel in, relayed without a code at the second of its own line coded 67, the day before the round."
+    },
+    {
       "wording": "Parcel received by Transit Facility.",
       "language": "en",
       "stage": "in_transit",

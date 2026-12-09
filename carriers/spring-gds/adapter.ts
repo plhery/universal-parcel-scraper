@@ -192,6 +192,33 @@ function scanClock(event: JsonObject): ScanClock {
   return zone && !['Europe/Madrid', 'Europe/Lisbon'].includes(zone) ? { ...local, known: wallInZone(wall, zone) } : local;
 }
 
+/** The digits a stamp is written in, without its offset label. */
+function writtenWall(raw: string): string | null {
+  const labelled = DateTime.fromISO(raw, { setZone: true });
+  return labelled.isValid ? labelled.toISO({ includeOffset: false }) : null;
+}
+
+type ObservationClock = { time: ParsedTime | null } & Pick<CarrierEvent, 'local_time' | 'time_zone' | 'time_zone_basis'>;
+
+/**
+ * A domestic observation's instant. Two kinds carry another clock than the +01:00 or +02:00 PostNL labels them with. Its
+ * export record (X01) is written in UTC digits: the destination posts state the export at those digits in UTC, an hour
+ * after the label. The arrival in the destination country, its customs and the release there (X02 to X04) are written on
+ * the destination's wall clock, read on that country's zone when it keeps one; a destination with several keeps the label.
+ */
+function observationClock(observation: JsonObject, destination: string): ObservationClock {
+  const stated = explicitOffsetTime(observation.observationDate);
+  const code = text(observation.observationCode).trim().toUpperCase();
+  const wall = stated && (code === 'X01' || DESTINATION_CLOCK_CODES.has(code)) ? writtenWall(text(observation.observationDate).trim()) : null;
+  if (!wall) return { time: stated };
+  const zone = code === 'X01' ? 'UTC' : destination !== 'NL' ? countryTimeZone(destination) : null;
+  const time = zone && !['Europe/Madrid', 'Europe/Lisbon'].includes(zone) ? wallInZone(wall, zone) : null;
+  return time ? { time, local_time: wall.replace(/\.000$/, ''), time_zone: zone!, time_zone_basis: code === 'X01' ? 'carrier' : 'destination' }
+    : { time: stated };
+}
+
+const DESTINATION_CLOCK_CODES = new Set(['X02', 'X03', 'X04']);
+
 /** Projects one `tracking-items` payload. Pure: the offline tests target this. */
 export function parsePostNLTrackingResponse(value: unknown, trackingNumber: string, readAt = new Date()): CarrierResult {
   const payload = record(value);
@@ -342,7 +369,7 @@ function domesticObservations(collo: JsonObject, observations: readonly JsonObje
  * delivery, a pick-up point or a return. Recipient, sender and route details are
  * not read. Pure: the offline tests target this.
  */
-export function parsePostNLDomesticResponse(value: unknown, trackingNumber: string): CarrierResult {
+export function parsePostNLDomesticResponse(value: unknown, trackingNumber: string, destination = 'NL'): CarrierResult {
   const colli = record(value).colli;
   if (!isRecord(colli)) throw new SchemaError(PROVIDER, 'PostNL returned an invalid domestic tracking response');
   const entries = Object.values(colli);
@@ -366,8 +393,8 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     const mapped = postNLDomesticStage(description);
     const classified: ClassifiedWording | null = mapped ? { stage: mapped, source: 'carrier_map' }
       : description ? classifyWording(description, 'in_transit') : null;
-    return { observation, description, time: explicitOffsetTime(observation.observationDate),
-      classified: classified?.source === 'none' ? null : classified };
+    const { time, ...zoned } = observationClock(observation, destination);
+    return { observation, description, time, zoned, classified: classified?.source === 'none' ? null : classified };
   });
   // PostNL can receive the parcel again a day later, after its first receipt or a self-service drop-off and a notice
   // that reads in transit: a later receipt is a movement in its network, not a step back.
@@ -387,7 +414,7 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     const atDelivery = scans.filter((scan) => scan.time?.timestamp === deliveredAt.timestamp);
     const reported = atDelivery.find((scan) => scan.classified?.stage === 'delivered') ?? (atDelivery.length === 1 ? atDelivery[0] : undefined);
     if (reported) reported.classified = { stage: 'delivered', source: 'carrier_map' };
-    else scans.unshift({ observation: {}, description: phaseMessage || 'Delivered', time: deliveredAt, classified: { stage: 'delivered', source: 'carrier_map' } });
+    else scans.unshift({ observation: {}, description: phaseMessage || 'Delivered', time: deliveredAt, zoned: {}, classified: { stage: 'delivered', source: 'carrier_map' } });
   }
   const newest = (list: typeof scans) => list.reduce<(typeof scans)[number] | undefined>((held, scan) => (
     !held || (scan.time && (!held.time || scan.time.timestamp > held.time.timestamp)) ? scan : held), undefined);
@@ -400,11 +427,11 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
       last_status_text: phaseMessage, last_update: null, ...estimate, ...unread, summary_only: true, events: [],
     };
   }
-  const events = scans.map(({ observation, description, time, classified }): CarrierEvent => {
+  const events = scans.map(({ observation, description, time, zoned, classified }): CarrierEvent => {
     const raw = text(observation.observationDate).trim().slice(0, 64);
     const code = text(observation.observationCode).trim();
     return {
-      ...(time ? { time: time.iso } : raw ? { provider_time_text: raw } : {}),
+      ...(time ? { time: time.iso, ...zoned } : raw ? { provider_time_text: raw } : {}),
       description,
       ...(/^[A-Z0-9]{1,8}$/i.test(code) ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}),
@@ -708,7 +735,7 @@ export class PostNLTracker {
       throw stripped instanceof UpstreamHttpError && stripped.status === 429 ? rateLimited(stripped, counted.tries()) : stripped;
     }
     signal.throwIfAborted();
-    return parsePostNLDomesticResponse(parseJsonBytes(bytes, 'PostNL domestic tracking'), trackingNumber);
+    return parsePostNLDomesticResponse(parseJsonBytes(bytes, 'PostNL domestic tracking'), trackingNumber, address.slice(0, 2));
   }
 
   /** The international tracker's answer, with the visitor token it needs. */

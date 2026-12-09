@@ -110,6 +110,14 @@ it; everything user-facing says PostNL.
   reading fits the processing record between its dated neighbours. Each reading stays a
   guess: it is dropped when it breaks the order of the dated scans around it or lands after
   the lookup.
+- The domestic tracker labels its observations with Amsterdam's offset, which two kinds do not
+  keep. The export record (X01) is written in UTC digits: the destination posts state the
+  export at those digits in UTC, an hour after the label, as Postal Ninja gives it. The
+  arrival in the destination country, its customs and the release there (X02 to X04) are
+  written on the destination's wall clock: under the label, parcels to Russia had these
+  records listed before the instant the label gives them. They are read on the destination's
+  zone when the country keeps one; a destination with several, Spain and Portugal included,
+  keeps the label.
 - Stamps with seven fraction digits (customs, bagging) carry a real `Z`: read as local
   times, they would break the list's order.
 - The domestic tracker's labels carry no category. The shared wording rules stage them,

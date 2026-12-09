@@ -589,16 +589,24 @@ export function parseDPDTrackingApi(
   // moved the parcel, is DPD taking it over; after a collection or an import it moves the parcel on.
   // So does the collection scan (PKY) after the sender's hand-in at a pickup point: it is the
   // driver's collection from the point, beside DODEH. The parcel taken back to the depot (DLR) right
-  // after a missed round is that round's end, not another attempt.
+  // after a missed round is that round's end, not another attempt. SPL, worded like IN_TRANSIT, right
+  // after the origin depot's inbound scan is the parcel leaving that depot, as DPD's own status then
+  // says: kept at the depot's stage, it would leave the parcel's in-transit status without a scan.
   let previous: Stage = 'registered';
+  let previousScan = '';
   for (const event of [...events].reverse()) {
-    if (NOTICE_SCANS.has(event.provider_code ?? '')) Object.assign(event, { stage: previous, stage_source: 'none' });
-    else if (event.provider_code === 'DLR' && previous === 'failed_attempt') Object.assign(event, { stage: previous, stage_source: 'none' });
+    if (NOTICE_SCANS.has(event.provider_code ?? '')) {
+      Object.assign(event, { stage: previous, stage_source: 'none' });
+      continue;
+    }
+    if (event.provider_code === 'DLR' && previous === 'failed_attempt') Object.assign(event, { stage: previous, stage_source: 'none' });
     else {
       if (event.provider_code === 'ORI' && !event.stage && previous === 'registered') event.stage = 'accepted';
       if (event.provider_code === 'PKY' && event.stage === 'accepted' && previous !== 'registered') event.stage = 'in_transit';
+      if (event.provider_code === 'SPL' && !event.stage && previousScan === 'ORI') event.stage = 'in_transit';
       previous = (event.stage as Stage | undefined) ?? classifyWording(event.description ?? '').stage;
     }
+    previousScan = event.provider_code ?? '';
   }
   const summary = events.find((event) => !NOTICE_SCANS.has(event.provider_code ?? ''));
   // Without a stage from the enumeration, the summary's own stage is the parcel's: its wording alone

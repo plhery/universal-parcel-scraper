@@ -110,7 +110,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "Scan code worded like IN_TRANSIT, seen both before and after ORI. Unmapped like IN_TRANSIT: it names no milestone of its own."
+      "note": "Scan code worded like IN_TRANSIT, seen both before and after ORI. Unmapped like IN_TRANSIT: it names no milestone of its own. Right after ORI the adapter reads it as in transit, the parcel leaving the origin depot."
     },
     {
       "code": "HUI",

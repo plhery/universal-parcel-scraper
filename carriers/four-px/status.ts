@@ -100,6 +100,11 @@ const DPD_DAY_NOTE = "DPD's delivery day relayed without a code, its estimate or
 const NOTICES: readonly IntentionalStatusGap[] = [
   { code: 'FPX_I_DRR', wording: 'customs data processed– shipment on route to destination country',
     note: "NZ Post's customs data processed for the import, before the release: administrative, so the parcel keeps the stage of the scan before it." },
+  // Correios's rows on a parcel to Brazil, relayed while the parcel is still at 4PX's facility in China.
+  { code: 'FPX_I_DR', wording: 'informações enviadas para análise da autoridade aduaneira/órgãos anuentes',
+    note: "Correios's declaration sent to Brazil's customs ahead of the import, relayed before the flight: data, not a customs hold, so the parcel keeps the stage of the scan before it, as Correios's own adapter reads it before the item reaches Brazil." },
+  { code: 'FPX_O_OUT', wording: 'objeto postado',
+    note: "Correios's record of the posting abroad, relayed after 4PX's facility sent the parcel on: no new acceptance, so the parcel keeps the stage of the scan before it." },
   { wording: 'necessita traducao',
     note: "A partner's placeholder for a row it has not translated, beside the row it stands for: it names no step, so the parcel keeps the stage of the scan before it." },
   { wording: 'common pracel status',

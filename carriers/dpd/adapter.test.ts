@@ -384,6 +384,38 @@ describe('DPD verified guest payload', () => {
     ]);
   });
 
+  it('reads SPL right after the origin depot\'s inbound scan as the parcel leaving that depot', () => {
+    const scan = (time: string, eventType: string, translation: string) => ({
+      date: '2026-12-09', time, city: 'Example', country: 'BE', translation, eventType,
+    });
+    const result = parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      status: { description: 'IN_TRANSIT' },
+      parcelHistory: [],
+      parcelEvents: [
+        scan('17:00:00', 'CNP', 'We received your labelling information'),
+        scan('18:49:28', 'ORI', 'Your parcel arrived at our depot'),
+        scan('19:21:30', 'SPL', 'Your parcel is on its way'),
+      ],
+    }, TRACKING_NUMBER, true);
+    expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([
+      ['SPL', 'in_transit'], ['ORI', 'accepted'], ['CNP', 'registered'],
+    ]);
+    expect(result.current_stage).toBe('in_transit');
+
+    // Before the origin depot, after the sender's hand-in at a pickup point, it names no movement.
+    const handedIn = parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      status: { description: 'IN_TRANSIT' },
+      parcelHistory: [],
+      parcelEvents: [
+        scan('10:00:00', 'DOPKY', 'Your parcel has been dropped off in the retrieval point'),
+        scan('10:30:00', 'SPL', 'Your parcel is on its way'),
+      ],
+    }, TRACKING_NUMBER, true);
+    expect(handedIn.events?.map((event) => [event.provider_code, event.stage])).toEqual([['SPL', undefined], ['DOPKY', 'accepted']]);
+  });
+
   it('keeps the stage of the scan before a notice that reads like a failed round, and never summarizes it', () => {
     const scan = (time: string, eventType: string, translation: string) => ({
       date: '2026-07-16', time, city: 'Example', country: 'DE', translation, eventType,

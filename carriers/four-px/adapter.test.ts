@@ -4,6 +4,8 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { readLateRegistrations } from '../../core/result/registration.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { readNewestStage } from '../../core/result/unstaged.js';
 import { adapter, FourPxTracker, parse } from './adapter.js';
 import { statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
@@ -445,6 +447,25 @@ describe('4PX result projection', () => {
     expect(statusMap.stage('FPX_NEW', normalizeStatusWording('Shipment received in Example systems (not arrive in Sampleland)'))).toBeUndefined();
     expect(statusMap.stage(null, normalizeStatusWording('Shipment received in Example warehouse'))).toBeUndefined();
     expect(statusMap.stage('FPX_NEW', 'manifest created')).toBeUndefined();
+  });
+
+  it("keeps the stage before Correios's rows relayed while the parcel is still in China", () => {
+    const payload = fixture();
+    const track = (code: string) => payload.data[0].tracks.find((raw: { tkCode: string }) => raw.tkCode === code);
+    const declared = 'Informações enviadas para análise da autoridade aduaneira/órgãos anuentes';
+    payload.data[0].tracks = [
+      { ...track('FPX_C_ADFF'), tkCode: 'FPX_O_OUT', tkDesc: 'Objeto postado', tkDateStr: '2026-03-12 23:25:42', tkTimezone: 'UTC-03:00' },
+      { ...track('FPX_C_ADFF'), tkCode: 'FPX_I_DR', tkDesc: declared, tkDateStr: '2026-03-11 05:09:00', tkTimezone: 'UTC-03:00' },
+      track('FPX_C_ADFF'), track('FPX_C_AAF'), track('FPX_L_RPIF')];
+    // Left without a stage: the map's notes say each keeps the stage of the scan before it, and the parcel reads by that scan.
+    const result = readNewestStage(normalizeCarrierResult(parse(payload, NUMBER)));
+    expect(result.events?.slice(0, 3).map((event) => [event.provider_code, event.stage])).toEqual([
+      ['FPX_O_OUT', undefined], ['FPX_I_DR', undefined], ['FPX_C_ADFF', 'in_transit']]);
+    expect(result.current_stage).toBe('in_transit');
+    for (const [providerCode, description] of [['FPX_I_DR', declared], ['FPX_O_OUT', 'Objeto postado']] as const) {
+      expect(statusMapAnswer({ carrier: 'four-px', providerCode, description }), providerCode)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    }
   });
 
   it('reads a pickup listed after the facility sent the parcel to the partner as the partner collecting it', () => {

@@ -43,6 +43,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'FC/08': { status: 'in_transit', stage: 'in_transit' },
   // A delivery unit noting that the item it expects has not reached it yet: a delay, the item still on its way.
   'BDR/09': { status: 'in_transit', stage: 'in_transit' },
+  // The postman found nobody to take the item, as BDE/02 words it, under the code its unit gives.
+  'FC/07': { status: 'exception', stage: 'failed_attempt' },
   // A unit found the address wrong before any delivery run: an address problem, not an attempt.
   'FC/04': { status: 'exception', stage: 'exception' },
   // Content that is restricted or cannot fly: the item goes on by another route, with its route correction (FC/03).

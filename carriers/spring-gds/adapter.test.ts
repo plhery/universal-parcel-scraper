@@ -901,6 +901,29 @@ describe('PostNL domestic tracker', () => {
     expect(parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 4, message: 'Synthetic phase' } })), barcode).status).toBe('out_for_delivery');
   });
 
+  it("reads PostNL's export record on its UTC digits and the destination's scans on that country's clock", () => {
+    const abroad = [
+      { observationDate: '2026-11-30T14:10:00+01:00', observationCode: 'X04', description: 'Shipment has been released from customs and forwarded to the addressee' },
+      { observationDate: '2026-11-30T14:10:00+01:00', observationCode: 'X03', description: 'Arrived in destination country, customs clearance in progress' },
+      { observationDate: '2026-11-29T09:05:00+01:00', observationCode: 'X02', description: 'Yes! Your shipment has arrived in the destination country' },
+      { observationDate: '2026-11-26T22:40:08.427+01:00', observationCode: 'X01', description: 'Shipment is ready for transport to the country of destination' },
+      { observationDate: '2026-11-25T12:00:00+01:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+    ];
+    const times = (destination: string) => parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 3, message: 'Synthetic phase' },
+      observations: abroad })), barcode, destination).events?.map((event) => [event.provider_code, event.time, event.time_zone_basis]);
+    // The destination posts state the export at X01's digits in UTC, an hour after the +01:00 label. Finland keeps one clock.
+    expect(times('FI')).toEqual([
+      ['X04', '2026-11-30T14:10:00+02:00', 'destination'], ['X03', '2026-11-30T14:10:00+02:00', 'destination'],
+      ['X02', '2026-11-29T09:05:00+02:00', 'destination'], ['X01', '2026-11-26T22:40:08.427Z', 'carrier'],
+      ['B01', '2026-11-25T12:00:00+01:00', undefined],
+    ]);
+    expect(parsePostNLDomesticResponse(reply(collo({ observations: abroad })), barcode, 'FI').events?.[0])
+      .toMatchObject({ local_time: '2026-11-30T14:10:00', time_zone: 'Europe/Helsinki' });
+    // Russia keeps several clocks and Spain's islands one of their own: their scans keep PostNL's label.
+    for (const destination of ['RU', 'ES']) expect(times(destination)?.slice(0, 3).map(([, time]) => time)).toEqual(
+      ['2026-11-30T14:10:00+01:00', '2026-11-30T14:10:00+01:00', '2026-11-29T09:05:00+01:00']);
+  });
+
   it('reads the observations the reply keeps only for its analytics, without the notes on changing the delivery', () => {
     // A parcel bound abroad: the reply's own list stops at the transport, the analytics list, oldest first, goes on to the border.
     const all = [
