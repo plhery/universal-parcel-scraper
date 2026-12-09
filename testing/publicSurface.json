@@ -170,6 +170,7 @@
       "CarrierInputField",
       "CarrierInputRequirement",
       "CarrierInputValidator",
+      "CarrierPages",
       "CarrierRequirementRule",
       "CarrierResult",
       "CarrierStatus",
@@ -403,6 +404,14 @@
       "EventPoint",
       "PlaceHints",
       "ZoneBasis"
+    ]
+  },
+  "./pages": {
+    "values": [
+      "carrierPages"
+    ],
+    "types": [
+      "CarrierPages"
     ]
   }
 }
