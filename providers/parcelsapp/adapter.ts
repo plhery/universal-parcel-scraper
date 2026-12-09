@@ -1820,9 +1820,16 @@ const REGIONAL_CLOCKS = new Set(['AU', 'CA', 'US']);
  */
 function postalCountryZone(name: unknown, location: string): string | null {
   const country = countryCode(lastPlace(location));
-  return POSTAL_FEEDS.has(nameKey(name)) && country && hasSeveralClocks(country) && !REGIONAL_CLOCKS.has(country) && !regionClock(location)
-    ? mainZone(country) : null;
+  return (POSTAL_FEEDS.has(nameKey(name)) || chinaPostFeed(name)) && country && hasSeveralClocks(country) && !REGIONAL_CLOCKS.has(country)
+    && !regionClock(location) ? mainZone(country) : null;
 }
+
+/**
+ * China Post's feed, which copies the origin post's scans abroad with that post's digits, as UPU's feed has them:
+ * an item posted in Indonesia, read on China Post's own clock, had its posting and export scans an hour before
+ * Pos Indonesia's and UPU's copies of them.
+ */
+const chinaPostFeed = (name: unknown): boolean => typeof name === 'string' && carrierIdFromName(name) === 'china-post';
 
 // A UPU office code (IMPC): two letters for its country, three for its place and one more.
 const POSTAL_OFFICE = /^([A-Z]{2})[A-Z]{3}[A-Z0-9]$/;
@@ -1932,6 +1939,11 @@ function siteZone(payload: Record<string, unknown>, state: Record<string, unknow
   if (POSTAL_FEEDS.has(key) && POSTAL_ORIGIN_LEG.test(status.trim())) {
     const origin = replyOrigin(payload, number);
     return countryTimeZone(origin) ?? (origin === 'AU' ? australianZone(location, capitals) : null) ?? undefined;
+  }
+  // China Post's copy of the origin post's leg abroad: that country's clock, or a guess for one of several clocks.
+  if (carrier === 'china-post' && POSTAL_ORIGIN_LEG.test(status.trim())) {
+    const origin = replyOrigin(payload, number);
+    if (origin && !['CN', 'HK', 'MO'].includes(origin)) return countryTimeZone(origin) ?? undefined;
   }
   // A ZIP Code alone, on an item bound for the US, is the delivery office's, and UPU
   // dates its scans there on that office's clock: China Post's copy of the delivery
@@ -2213,8 +2225,9 @@ function chinaPostTwinZones(items: readonly { name: unknown; date: unknown; loca
  * the minute of Russian Post's own acceptance on Moscow's clock and, read on ParcelsApp's UTC label,
  * three hours after it. So is a relaying post's copy of a scan in the origin country that keeps its
  * wall clock (`relayedPostZone`): HayPost's of that acceptance, in the words of IPS. So is the US
- * post's copy of a scan in Russia that its place does not date (`russianPostCopy`). Only a zone the
- * origin keeps places it, and a scan placed outside the origin is not counted.
+ * post's copy of a scan in Russia that its place does not date (`russianPostCopy`). So is China Post's
+ * copy (`chinaPostFeed`): its posting of an item from Indonesia came at the minute of Pos Indonesia's
+ * acceptance. Only a zone the origin keeps places it, and a scan placed outside the origin is not counted.
  */
 function postalTwinZones(items: readonly { name: unknown; date: unknown; location: string; offset: unknown; raw: Record<string, unknown> }[],
   zones: readonly { zone: string | null; step: ZoneStep }[], origin: string | null): (string | null)[] {
@@ -2226,7 +2239,7 @@ function postalTwinZones(items: readonly { name: unknown; date: unknown; locatio
     const carrier = typeof item.name === 'string' ? carrierIdFromName(item.name) : undefined;
     const relayed = !POSTAL_FEEDS.has(nameKey(item.name)) && origin !== null && (countryCode(relayedCountry(carrier, item.location)) === origin
       || (origin === 'RU' && russianPostCopy(carrier, relayedLabel(item.raw.status))));
-    if (zones[index]!.zone || item.offset || !key || !(relayed || (POSTAL_FEEDS.has(nameKey(item.name))
+    if (zones[index]!.zone || item.offset || !key || !(relayed || ((POSTAL_FEEDS.has(nameKey(item.name)) || chinaPostFeed(item.name))
       && POSTAL_ORIGIN_LEG.test(relayedLabel(item.raw.status).trim())))) return null;
     const twins = items.flatMap((other, at) => {
       const { zone, step } = zones[at]!;

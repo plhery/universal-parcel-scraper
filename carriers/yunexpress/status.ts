@@ -113,6 +113,16 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Delivery not possible. Forwarding in postal retail outlet', FAILED_ATTEMPT],
   ['The shipment is available for pick-up from the retail outlet as of now.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // DHL Paket's parcels abroad in its English: the export parcel centre, the hand-over to the destination's delivery
+  // organisation, its import parcel centre, the delivery depot, a round that found no one and the parcel waiting at a
+  // parcel shop, as DHL's own map reads them.
+  ['The international shipment has been processed in the export parcel center', { status: 'in_transit', stage: 'in_transit' }],
+  ['The shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.',
+    { status: 'in_transit', stage: 'in_transit' }],
+  ['The shipment has left the import parcel center in the destination country/destination area.', { status: 'in_transit', stage: 'in_transit' }],
+  ['The shipment is being prepared for delivery in the delivery depot', { status: 'in_transit', stage: 'in_transit' }],
+  ['The recipient was not present. The recipient has been notified.', FAILED_ATTEMPT],
+  ['The shipment is ready for collection from a ParcelShop/retail outlet. Please find more information here.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // The parcel sent on to the outlet the recipient chose, not ready there yet, as DHL's own map reads both.
   ['The shipment is on its way to the outlet.', { status: 'in_transit', stage: 'in_transit' }],
   ['Available for pickup shortly', { status: 'in_transit', stage: 'in_transit' }],
@@ -145,6 +155,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Request by the recipient for delivery at DHL ServicePoint', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery instruction changed to delivery at DHL ServicePoint', { status: 'in_transit', stage: 'in_transit' }],
   ['New delivery attempt on the next delivery day', { status: 'in_transit', stage: 'in_transit' }],
+  // The last mile's sorting centre after the hand-over, before its CityHub.
+  ['Processed at the sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery planned at the CityHub', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery planned in the route of the courier', { status: 'in_transit', stage: 'in_transit' }],
   ['Entered into handheld device of the courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
@@ -308,6 +320,9 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
   [/^your item has been accepted in \S.* depot$/, { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's hub receiving the parcel for the depot that delivers it, named in the wording.
   [/^we['’]ve received this parcel at the hub and will be sorted to the [^.]{1,60} delivery depot\.?$/, { status: 'in_transit', stage: 'in_transit' }],
+  // DHL Paket's parcel in the destination country, with the delivery organisation's tracker after it.
+  [/^the shipment has arrived in the destination country\/destination area\.(?: \(homepage \/ online shipment tracking: [^()]*\))?$/,
+    { status: 'in_transit', stage: 'in_transit' }],
   // A British last mile's national hub, named in brackets, between the hand-over and its trailer to the depot.
   [/^at national hub \([^()]{1,60}\)$/, { status: 'in_transit', stage: 'in_transit' }],
   [/^\d+ items? (?:has|have) been transferred to \S.* card left$/, FAILED_ATTEMPT],

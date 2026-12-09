@@ -70,12 +70,14 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // sentence: "Example DC Center,Received,【Example DC Center】Your order has been received.".
   [/^[^,【】]{1,60},received,【[^【】]{1,60}】your order has been received\.?$/, 'in_transit'],
   // A last mile in France naming its town, the milestone and a sentence for it ("Mions, Sorting Center Inbound, Your
-  // shipment has arrived at sorting center"); its delivery opens with Shouwu's 签收. The delivery carrier accepting
-  // the parcel from the sorting center moves it on: in transit.
-  [/^[^,]{1,60}, sorting center (?:inbound, your shipment has arrived at sorting center|outbound, your shipment has been processed at sorting center\b.*)$/, 'in_transit'],
-  [/^[^,]{1,60}, delivery carrier accepted, your shipment has been accepted by delivery carrier$/, 'in_transit'],
-  [/^[^,]{1,60}, out for delivery, your shipment is out for delivery$/, 'out_for_delivery'],
-  [/^(?:签收,)?[^,]{1,60}, delivery successful, your shipment has been delivered successfully$/, 'delivered'],
+  // shipment has arrived at sorting center"); its delivery opens with Shouwu's 签收. The line into Mexico gives the
+  // town and the sentence alone ("Example,Your shipment has arrived at sorting center"). The delivery carrier
+  // accepting the parcel from the sorting center moves it on: in transit.
+  [/^[^,]{1,60},(?: sorting center inbound,)? ?your shipment has arrived at sorting center$/, 'in_transit'],
+  [/^[^,]{1,60},(?: sorting center outbound,)? ?your shipment has been processed at sorting center\b.*$/, 'in_transit'],
+  [/^[^,]{1,60},(?: delivery carrier accepted,)? ?your shipment has been accepted by delivery carrier$/, 'in_transit'],
+  [/^[^,]{1,60},(?: out for delivery,)? ?your shipment is out for delivery$/, 'out_for_delivery'],
+  [/^(?:签收,)?[^,]{1,60},(?: delivery successful,)? ?your shipment has been delivered successfully$/, 'delivered'],
   // The Italian last mile's return of a parcel it could not deliver, whatever the reason it names:
   // on its way back, not yet with the sender.
   [/^back to sender for reason: \S/, 'exception'],

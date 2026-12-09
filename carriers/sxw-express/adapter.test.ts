@@ -113,6 +113,21 @@ it('maps the rows it copies from J&T Express Mexico, whatever their towns, sites
   }
 });
 
+it('maps the rows it copies from Speedaf, whatever its warehouses, sites, courier and phone', () => {
+  for (const [wording, stage] of [
+    ['[Sample warehouse] [InternationalLogistics] [InternationalLo] processing, order has been inbounded', 'in_transit'],
+    ['[Sample warehouse] [Sample warehouse] processing assembling operation', 'in_transit'],
+    ['[Sample warehouse] processing, order has been outbounded', 'in_transit'],
+    ['Received in 【SAMPLE INT】，Pick-Up Courier is【Sample Picker】', 'in_transit'],
+    ['Loaded at 【SAMPLE DC】; Departed for 【Sample Site】', 'in_transit'],
+    ['【Sample Courier】in 【Sample Site】scanned for delivery; The delivery courier is 【Sample Courier】【0000000000】.', 'out_for_delivery'],
+    ["Issue Parcel Reason【Recipient'S Phone Cannot Be Reached】", 'failed_attempt'],
+  ] as const) {
+    expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+  }
+  expect(statusMap.stage(null, normalizeStatusWording('Issue Parcel Reason【Sample reason】'))).toBeUndefined();
+});
+
 describe('SXW Express numbers', () => {
   it('takes the universal providers’ names for the forwarder', () => {
     for (const name of ['SXW', 'SXW Wuliu', 'SXW Express', '胜兴旺', '深圳胜兴旺供应链管理有限公司']) {

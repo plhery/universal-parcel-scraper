@@ -14,7 +14,7 @@ const WORDINGS = statusWordings(statuses.entries);
 export function sxwStage(_code: string | null, wording: string): Stage | undefined {
   const placed = PLACED.find(([pattern]) => pattern.test(wording));
   return WORDINGS.stage(wording) ?? WORDINGS.stage(jtMexicoKey(wording)) ?? WORDINGS.stage(wording.replace(SITE, '【…】'))
-    ?? (placed ? WORDINGS.stage(placed[1]) : undefined)
+    ?? (placed ? WORDINGS.stage(placed[1]) : undefined) ?? WORDINGS.stage(wording.replace(WAREHOUSES, '[…] '))
     ?? (ARRIVAL_NOTICE.test(wording) || DEPOTS.test(wording) ? 'in_transit' : undefined);
 }
 
@@ -34,6 +34,11 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
 // A last-mile partner's site in brackets, as the platform copies iMile's "【iMile … DC Center】Received." or J&T
 // Express Malaysia's "Package is arrived to 【…】". The map holds such a row with each site as an ellipsis.
 const SITE = /【[^【】]{1,80}】/g;
+
+// Speedaf's warehouse in China, then its line or its own name again, in square brackets before the step: "[Guangzhou
+// warehouse] [InternationalLogistics] processing, order has been inbounded". The map holds such a row with the brackets
+// as one "[…]".
+const WAREHOUSES = /^(?:\[[^[\]]{1,40}\] ?){1,3}(?=processing\b)/;
 
 // The partner's notice that a flight brought the parcel, naming the airports or carriers by their codes:
 // "XXX-Notification of arrival from XXX". The map holds it as "…-Notification of arrival from …".

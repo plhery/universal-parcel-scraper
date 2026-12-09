@@ -957,6 +957,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // DHL parcels' delivery planned after the hub's sorting, at a city hub or in a courier's route, as ParcelsApp relays it
   // hours before the depot's arrival and the delivery round.
   if (/^delivery planned (?:at the cityhub|in (?:the )?route(?: of the courier)?)[.!]?$/i.test(value)) return 'in_transit';
+  // ECMS Express's warehouse abroad, named by its airport's code, sending the parcel on to the local carrier, as ParcelsApp
+  // relays it between ECMS's tender to that carrier and the carrier's acceptance.
+  if (/^outbound from [a-z]{3} warehouse[.!]?$/i.test(value)) return 'in_transit';
   // DHL Paket's parcel sent on to its export handling, as ParcelsApp relays it between two of DHL's "prepared for onward
   // transport" scans.
   if (/^forwarded for export handling[.!]?$/i.test(value)) return 'in_transit';
@@ -1277,6 +1280,26 @@ function receiptScan(value: CarrierEvent, events: readonly CarrierEvent[]): Carr
   return carried ? value : { ...value, stage: 'accepted', stage_source: 'wording:provider' };
 }
 
+// A scan whose clock nothing placed keeps the provider's UTC label (`label`), which may be up to 14 hours off its
+// instant. Dated after a delivery by less than that, a scan on the way cannot be told to come after it: ParcelsApp's
+// "Arrived" with no place came 3 hours after the destination post's "Final delivery" on its label, 5 hours before it on
+// the destination's clock.
+const LABEL_SPAN_MS = 14 * 3_600_000;
+const ON_THE_WAY: ReadonlySet<string> = new Set(['registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery']);
+
+/** The scan that gives the parcel's stage: the newest with one, unless only unplaced scans on the way follow a delivery. */
+function deliveryKept(events: readonly CarrierEvent[]): CarrierEvent | undefined {
+  const staged = events.filter((event) => event.stage && event.stage !== 'pending');
+  const delivered = staged.findIndex((event) => event.stage === 'delivered');
+  const at = delivered > 0 ? instantOf(staged[delivered]!) : null;
+  if (at === null) return staged[0];
+  const unsure = staged.slice(0, delivered).every((event) => {
+    const when = instantOf(event);
+    return event.time_zone_basis === 'label' && ON_THE_WAY.has(event.stage!) && when !== null && when - at < LABEL_SPAN_MS;
+  });
+  return unsure ? staged[delivered] : staged[0];
+}
+
 // A timeline written to a schedule rather than scanned: rows a fixed time apart, each to within a
 // second of the one before, four or more. The step is an hour or more and not a whole number of
 // hours, which a copy of one scan read on other clocks, or a row written at one time each day,
@@ -1500,7 +1523,7 @@ export function result(events: CarrierEvent[], source: UniversalSource, preserve
   }
   // A well-formed reply with no scan left after notices proves nothing about the parcel.
   if (!unique.length) throw new IndeterminateError(source, 'No usable tracking events');
-  const currentEvent = unique.find((e) => e.stage && e.stage !== 'pending');
+  const currentEvent = deliveryKept(unique);
   const current = currentEvent?.stage as Stage | undefined;
   // Unknown wording can be displayed, but must not imply movement.
   const status: CarrierStatus = current === 'delivered' ? 'delivered'

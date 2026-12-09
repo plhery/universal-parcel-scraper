@@ -19,6 +19,10 @@
     {"wording": "In Transit, Arriving On Time", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "USPS's note while the parcel moves on schedule, copied."},
     {"wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "USPS's delivering post office, copied before the round."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "USPS's round, copied."},
-    {"wording": "Delivered, Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "USPS's delivery into a parcel locker, copied as the last row."}
+    {"wording": "Delivered, Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "USPS's delivery into a parcel locker, copied as the last row."},
+    {"code": "ARRIVAL", "wording": "Arrive at the delivery point", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The line's receipt of the parcel in China, its first scan after the order's data."},
+    {"code": "SHIPMENT", "wording": "Goods left the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The parcel leaving the line's centre in China, minutes after its receipt."},
+    {"wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "USPS's first scan, copied after the line's flight: USPS takes the parcel on, long after the line's acceptance."},
+    {"wording": "Delivered, In/At Mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "USPS's delivery into the mailbox, copied."}
   ]
 }

@@ -160,6 +160,24 @@
     {"wording": "Arrive airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "A line's parcel at the airport of departure, after its processing center."},
     {"wording": "Depart airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The flight leaving that airport."},
     {"wording": "Arrive dest airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The flight landing at the destination airport."},
-    {"wording": "Your parcel has been lodged and is awaiting customs clearance. This is a mandatory procedure for international shipments.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivering post's notice that the parcel is lodged with customs, after the flight landed and before its clearance."}
+    {"wording": "Your parcel has been lodged and is awaiting customs clearance. This is a mandatory procedure for international shipments.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivering post's notice that the parcel is lodged with customs, after the flight landed and before its clearance."},
+    {"wording": "[…] processing, order has been inbounded", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Speedaf's warehouse in China booking the parcel in, after the line's own scans; the warehouse and line names in brackets stand as one […]."},
+    {"wording": "[…] processing assembling operation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Speedaf's warehouse in China packing the parcel into a bag."},
+    {"wording": "[…] processing, order has been outbounded", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The parcel leaving Speedaf's warehouse in China."},
+    {"wording": "Clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Export clearance at the origin airport, written without a place."},
+    {"wording": "Delivery to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09"},
+    {"wording": "Cargo flight departured", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09"},
+    {"wording": "Cargo flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09"},
+    {"wording": "Customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Import clearance at the destination."},
+    {"wording": "【…】Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The destination country in brackets."},
+    {"wording": "【…】Arrived at DC Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Speedaf's warehouse in the destination country, named in brackets."},
+    {"wording": "Received in 【…】，Pick-Up Courier is【…】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Speedaf's first site in the destination country takes the parcel in after clearance, with the courier who collected it in brackets: movement there, not the first acceptance."},
+    {"wording": "Loaded at 【…】; Departed for 【…】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Between two of Speedaf's sites in the destination country."},
+    {"wording": "Arrive at Distribution【…】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09"},
+    {"wording": "Arrived at Site【…】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Speedaf's delivery site, before the round."},
+    {"wording": "【…】in 【…】scanned for delivery; The delivery courier is 【…】【…】.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Speedaf's delivery round from its site, with the courier's name and phone in brackets."},
+    {"wording": "Issue Parcel Reason【Recipient's phone cannot be reached】", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "After the delivery round: the courier could not reach the recipient by phone, as Speedaf's own \"No Answer\" issue."},
+    {"wording": "Shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-09"},
+    {"wording": "The package is being transferred to the next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09"}
   ]
 }

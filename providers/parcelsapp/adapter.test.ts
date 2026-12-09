@@ -4085,6 +4085,25 @@ describe('ParcelsApp result parsing', () => {
       .toEqual(['2026-09-29T08:06:00.000Z']);
   });
 
+  it("reads China Post's copies of the origin post's scans abroad on the origin's clock, not on China Post's", () => {
+    // Live shape: an item posted in Indonesia for China. Pos Indonesia's acceptance and UPU's copies of the posting and
+    // export scans have these digits on Jakarta's clock; read on Beijing's, China Post's copies came an hour before them.
+    const clocks = parseParcelsAppResponse({ carriers: ['Pos Indonesia', 'China Post'], originCode: 'ID', destinationCode: 'CN', states: [
+      { date: '2026-12-09T10:28:00Z', status: 'Final delivery', carrier: 1, location: 'EXAMPLE EMS, China' },
+      { date: '2026-12-01T22:43:00Z', status: 'Departed country of origin', carrier: 1, location: 'EXAMPLE, Indonesia' },
+      { date: '2026-12-01T14:08:00Z', status: 'Arrived at international sorting center in country of origin', carrier: 1, location: 'EXAMPLE, Indonesia' },
+      { date: '2026-11-30T12:48:00Z', status: 'Posting/Collection', carrier: 1, location: '10000A1' },
+      { date: '2026-11-30T12:48:29Z', status: 'Accepted', carrier: 0 },
+    ] }, number, identity()).events?.map(({ description, time, time_zone }) => [description, time, time_zone]);
+    expect(clocks).toEqual([
+      ['Final delivery', '2026-12-09T02:28:00.000Z', 'Asia/Shanghai'],
+      ['Departed country of origin', '2026-12-01T15:43:00.000Z', 'Asia/Jakarta'],
+      ['Arrived at international sorting center in country of origin', '2026-12-01T07:08:00.000Z', 'Asia/Jakarta'],
+      ['Accepted', '2026-11-30T05:48:29.000Z', 'Asia/Jakarta'],
+      ['Posting/Collection', '2026-11-30T05:48:00.000Z', 'Asia/Jakarta'],
+    ]);
+  });
+
   it("reads a postal feed's origin scan that nothing places on the clock of its copy, else of the origin post's scans at its minute", () => {
     // Live shape: an item posted in Russia, which has several clocks, for Armenia. UPU's posting has the minute of
     // Russian Post's own acceptance on Moscow's clock and of Armenia Post's copy of it; read as labeled, it came three hours late.

@@ -297,8 +297,23 @@ describe('shared provider result', () => {
       .toBe('pending');
   });
 
-  it("reads DHL Paket's export handling as ParcelsApp relays it", () => {
+  it("reads DHL Paket's export handling and ECMS Express's warehouse outbound as ParcelsApp relays them", () => {
     expect(classifyEvent('Forwarded for export handling')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(classifyEvent('Outbound from XYZ warehouse')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+  });
+
+  it('keeps a delivery against a later scan on the way whose clock nothing placed, within the label\'s span', () => {
+    const scan = (time: string, description: string, stage: string, basis?: string) => ({
+      time, description, stage, stage_source: 'wording:language', ...(basis ? { time_zone_basis: basis } : {}) });
+    const delivery = scan('2026-12-09T02:28:00.000Z', 'Final delivery', 'delivered', 'place');
+    const out = scan('2026-12-09T01:34:00.000Z', 'Item out for physical delivery', 'out_for_delivery', 'place');
+    expect(result([scan('2026-12-09T05:42:00.000Z', 'Arrived', 'in_transit', 'label'), delivery, out], 'ParcelsApp'))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // A placed scan, one more than 14 hours later, or a return after the delivery still takes the parcel's stage.
+    expect(result([scan('2026-12-09T05:42:00.000Z', 'Arrived', 'in_transit', 'place'), delivery, out], 'ParcelsApp').current_stage).toBe('in_transit');
+    expect(result([scan('2026-12-09T17:42:00.000Z', 'Arrived', 'in_transit', 'label'), delivery, out], 'ParcelsApp').current_stage).toBe('in_transit');
+    expect(result([scan('2026-12-09T05:42:00.000Z', 'Returned to sender', 'returned', 'label'), delivery, out], 'ParcelsApp').current_stage)
+      .toBe('returned');
   });
 
   it('puts a step dated by its day alone above the newest scan of its day at an earlier stage', () => {

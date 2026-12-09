@@ -178,6 +178,19 @@ it('leaves a relayed sentence the map has not seen to the shared wording rules',
   expect(parseShouwu(payload, DELIVERED).events?.[0]?.stage_source).not.toBe('carrier_map');
 });
 
+it('reads a last mile\'s sentences after its town, with its milestone or without, the delivery carrier\'s acceptance as transit', () => {
+  for (const [description, stage] of [
+    ['Sampleville,Your shipment has arrived at sorting center', 'in_transit'],
+    ['Sampleville, Sorting Center Inbound, Your shipment has arrived at sorting center', 'in_transit'],
+    ['Sampleville,Your shipment has been processed at sorting center and ready for shipping', 'in_transit'],
+    ['Sampleville,Your shipment has been accepted by delivery carrier', 'in_transit'],
+    ['Sampleville,Your shipment is out for delivery', 'out_for_delivery'],
+    ['签收,Sampleville,Your shipment has been delivered successfully', 'delivered'],
+  ] as const) {
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+  }
+});
+
 it('reads a wording the map knows after an airport\'s code, a town and country, or the country and its code', () => {
   expect(['HKG, Flight departure', 'China-Example, Parcel departed from facility', 'Example, China, Export customs declaration completed',
     'China-Example, parcel arrived at facility', 'Mainland China, CN, Arrived at origin facility', 'Mainland China CN Departed from sort facility']
