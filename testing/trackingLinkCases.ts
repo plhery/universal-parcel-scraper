@@ -3477,6 +3477,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'aquiline', number: 'AQUAA9900000009YQ',
     route: /^https:\/\/aq-track\.com\/app\/track\/AQUAA9900000009YQ$/,
     marker: /Tracking History|No tracking events available/ },
+  // The server renders the shipment under the number in its path, in the state Not Found when it has none, with HTTP 200.
+  { carrier: 'vdtrack', number: 'VD100000000001',
+    route: /^https:\/\/www\.vdtrack\.com\/tracker\/VD100000000001$/,
+    marker: /Not Found|Shipment Updates/ },
   // The page looks the number up from its script and says when it holds no package under it.
   { carrier: 'consegnia', number: 'CLC999999917',
     route: /^https:\/\/clc-express\.com\/track-delivery\?awb=CLC999999917$/,

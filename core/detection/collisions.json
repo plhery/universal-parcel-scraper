@@ -9862,6 +9862,14 @@
     "reason": "Post Haste's New Zealand parcels with PHC and nine digits fit the three letters and nine digits Purolator's and TNT Australia's low rules suggest. All three rules are low confidence; direct tracking must confirm the carrier."
   },
   {
+    "shape": "VD and twelve digits",
+    "carriers": [
+      "vdtrack",
+      "viadireta"
+    ],
+    "reason": "VDtrack issues VD and twelve digits to marketplace sellers, and ViaDireta prints the same layout in Portugal. Both rules are low confidence; VDtrack is listed and asked first, and ViaDireta is a last resort for lookups from outside Portugal."
+  },
+  {
     "shape": "EC, two letters and seven digits",
     "carriers": [
       "e-cargo",

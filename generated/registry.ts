@@ -2804,6 +2804,7 @@ import { adapter as varubud } from '../carriers/varubud/adapter.js';
 import { adapter as vascoMaritime } from '../carriers/vasco-maritime/adapter.js';
 import { adapter as vaspExpresso } from '../carriers/vasp-expresso/adapter.js';
 import { adapter as vauExpress } from '../carriers/vau-express/adapter.js';
+import { adapter as vdtrack } from '../carriers/vdtrack/adapter.js';
 import { adapter as veho } from '../carriers/veho/adapter.js';
 import { adapter as veloces } from '../carriers/veloces/adapter.js';
 import { adapter as velocite } from '../carriers/velocite/adapter.js';
@@ -6028,6 +6029,7 @@ export const REGISTRY: RegistryDefinition = {
     "vasco-maritime": vascoMaritime,
     "vasp-expresso": vaspExpresso,
     "vau-express": vauExpress,
+    "vdtrack": vdtrack,
     "veho": veho,
     "veloces": veloces,
     "velocite": velocite,
@@ -9897,6 +9899,7 @@ export const REGISTRY: RegistryDefinition = {
     "vasp-expresso": "vasp-expresso",
     "vatican-post": "universal",
     "vau-express": "vau-express",
+    "vdtrack": "vdtrack",
     "veho": "veho",
     "veloblitz": "universal",
     "veloces": "veloces",

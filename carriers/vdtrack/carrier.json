@@ -1,0 +1,79 @@
+{
+  "id": "vdtrack",
+  "displayName": "VDtrack",
+  "aliases": [
+    "VD Track"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#ff6b35"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "vdtrack",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 78
+    },
+    "localClocks": true,
+    "dateOnlyScans": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.vdtrack.com/tracker/{trackingNumber}",
+    "searchUrl": "https://www.vdtrack.com/",
+    "helpUrl": "https://www.vdtrack.com/contact",
+    "canaryUrl": "https://www.vdtrack.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "eta"
+    ],
+    "unavailable": [
+      "provider_code",
+      "service_name",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "weight",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "vdtrack.com",
+        "www.vdtrack.com"
+      ],
+      "path": "^/tracker/([^/?#]+)/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "vdtrack-1",
+      "pattern": "^VD\\d{12}$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
+}

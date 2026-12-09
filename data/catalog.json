@@ -115921,6 +115921,45 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "vdtrack": {
+    "displayName": "VDtrack",
+    "color": "#ff6b35",
+    "aliases": [
+      "VD Track"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "vdtrack",
+      "recognitionRank": 78,
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.vdtrack.com/",
+    "trackingUrlTemplate": "https://www.vdtrack.com/tracker/{trackingNumber}",
+    "trackingSearchUrl": "https://www.vdtrack.com/",
+    "helpUrl": "https://www.vdtrack.com/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "vdtrack.com",
+          "www.vdtrack.com"
+        ],
+        "path": "^/tracker/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^VD\\d{12}$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
+  },
   "veho": {
     "displayName": "Veho",
     "color": "#e84931",

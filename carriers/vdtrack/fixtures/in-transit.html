@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<link rel="icon" type="image/png" href="/public/favicon.ico">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+
+	<title>VDtrack</title>
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+	<link rel="stylesheet" href="/public/vendor/css/bootstrap.4.0.0.min.css">
+
+  <link rel="stylesheet" href="/public/vendor/css/style.sea.css">
+
+  <!-- Google fonts - Inter Variable -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:slnt,wght@-10..0,100..900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome CSS-->
+  <link rel="stylesheet" href="/public/vendor/css/font-awesome.min.css">
+  <!-- Custom Font Icons CSS-->
+  <link rel="stylesheet" href="/public/vendor/css/custom-fonticons.css">
+  <!-- Custom CSS-->
+  <link rel="stylesheet" href="/public/css/home.css">
+  <link rel="stylesheet" href="/public/css/tracker.css">
+
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+  <script src="/public/vendor/js/jquery.3.3.1.min.js"></script>
+	<script src="/public/vendor/js/popper.1.12.9.min.js" ></script>
+	<script src="/public/vendor/js/bootstrap.4.0.0.min.js"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <script src="/public/js/tracker.js"></script>
+</head>
+
+<body style="margin: 0;">
+
+  <div id="container" style="display: flex; flex-direction: column; min-height: 100vh; width: 100%;">
+    <header class="header">
+      <!-- Top bar-->
+
+      <!-- Main Navbar-->
+      <nav class="navbar navbar-expand-lg" style="padding-top: 10px;padding-bottom: 10px;">
+        <div class="container">
+          <!-- Navbar Brand --><a href="/" class="navbar-brand" style="max-width: 250px;"><img src="/public/assets/img/VDtrack_logo.png" alt="..." class="logo-img"></a>
+          <!-- Toggle Button-->
+          <button type="button" data-toggle="collapse" data-target="#navbarcollapse" aria-controls="navbarcollapse" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler"><span>Menu</span></button>
+          <!-- Navbar Menu -->
+          <div id="navbarcollapse" class="collapse navbar-collapse">
+            <ul class="navbar-nav ml-auto" style="text-align: right;">
+              <!-- Search-->
+              <li class="nav-item"><a href="/" class="nav-link active">Home</a>
+              </li>
+
+
+              <li class="nav-item"><a href="/#services" class="nav-link">About</a>
+              </li>
+              <li class="nav-item"><a href="/contact" class="nav-link">Contact</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <section style="padding-top: 20px; padding-bottom: 20px; background-color: #f7f7f7; flex: 1;">
+  <div class="container">
+    <div class="shipment-card">
+        <!-- Tracking Found State (has shipmentStatus) -->
+        <div class="tracking-header">
+          <div class="tracking-number-section">
+                <div class="status-icon in-transit-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+            <span class="tracking-number">VD329878483582</span>
+            <button class="copy-icon" data-tracking="VD329878483582" title="Copy tracking number">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2z" fill="#FF6B35"/>
+                <path d="M2 5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H2z" fill="#FF6B35"/>
+              </svg>
+            </button>
+          </div>
+          <div class="tracking-status-small">In Transit</div>
+        </div>
+
+        <div class="status-section">
+          <div class="status-display">
+            In Transit · Arriving today
+          </div>
+          <div class="progress-bar-container">
+                  <div class="progress-bar in-transit">
+                    <div class="progress-fill in-transit-fill"></div>
+                    <div class="progress-indicator in-transit-indicator"></div>
+                  </div>
+          </div>
+          <div class="local-time-note">Times are in local time of the checkpoint location.</div>
+        </div>
+
+        <div class="shipment-updates">
+          <h3 class="updates-header">
+            Shipment Updates
+            <span class="updates-subtitle">(in carrier's local time)</span>
+          </h3>
+          <div class="timeline">
+                <div class="timeline-event">
+                  <div class="timeline-marker"></div>
+                  <div class="timeline-content">
+                    <div class="event-date">Apr 2 2026 12:00 am</div>
+                    <div class="event-description">Package left the shipper facility</div>
+                    <div class="event-location">NORTH BRUNSWICK,NJ, United States of America</div>
+                  </div>
+                </div>
+                <div class="timeline-event">
+                  <div class="timeline-marker"></div>
+                  <div class="timeline-content">
+                    <div class="event-date">Apr 3 2026 12:57 am</div>
+                    <div class="event-description">Package arrived at a facility.</div>
+                    <div class="event-location">Robbinsville, NJ US</div>
+                  </div>
+                </div>
+                <div class="timeline-event">
+                  <div class="timeline-marker"></div>
+                  <div class="timeline-content">
+                    <div class="event-date">Apr 3 2026 2:58 am</div>
+                    <div class="event-description">Package left a facility.</div>
+                    <div class="event-location">Robbinsville, NJ US</div>
+                  </div>
+                </div>
+                <div class="timeline-event">
+                  <div class="timeline-marker"></div>
+                  <div class="timeline-content">
+                    <div class="event-date">Apr 3 2026 5:13 am</div>
+                    <div class="event-description">Package arrived at a carrier facility.</div>
+                    <div class="event-location">Avenel, US</div>
+                  </div>
+                </div>
+                <div class="timeline-event">
+                  <div class="timeline-marker"></div>
+                  <div class="timeline-content">
+                    <div class="event-date">Apr 3 2026 5:18 am</div>
+                    <div class="event-description">Package being processed at carrier facility.</div>
+                    <div class="event-location">Avenel, US</div>
+                  </div>
+                </div>
+                <div class="timeline-event">
+                  <div class="timeline-marker"></div>
+                  <div class="timeline-content">
+                    <div class="event-date">Apr 3 2026 10:30 am</div>
+                    <div class="event-description">Package is out for delivery.</div>
+                    <div class="event-location">Avenel, US</div>
+                  </div>
+                </div>
+          </div>
+        </div>
+    </div>
+  </div>
+</section>
+
+
+    <!-- Page Footer-->
+    <footer class="main-footer" style="padding-top: 0px; margin-top: auto;">
+      <div class="footer-content">
+        <div class="copyrights text-center">
+          <p>© 2026 <span class="text-primary">VDtrack.</span> All Rights Reserved.</p>
+        </div>
+        <div class="copyrights text-center">
+          <a href="/tos">Terms of Use & Privacy Policy</a>
+        </div>
+    </div>
+
+    </footer>
+  </div>
+</body>
+
+</html>

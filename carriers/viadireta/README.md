@@ -44,9 +44,9 @@ mainland and to the islands. Tracked through its tracking page.
 ViaDireta numbers are VD and twelve digits, or VDVD, the day the label was made as `DDMMYY`,
 and six digits. The dated layout has high confidence: no other carrier issues it, and the rule
 checks the day and month. VD and twelve digits has low confidence, and ViaDireta is a last
-resort for it when the lookup comes from another country: [VDtrack](https://www.vdtrack.com/), a tracking site shops
-give their buyers, answers numbers of that layout too, and every one the app tracked was a
-VDtrack shipment delivered in the United States that ViaDireta's page could not show. The page's
+resort for it when the lookup comes from another country: [VDtrack](../vdtrack/README.md), a
+tracking site shops give their buyers, issues numbers of that layout too and is listed first for
+them. The page's
 form shows VD and ten digits as its example, which the adapter accepts too, but no rule claims
 it: Relais Colis prints that layout.
 

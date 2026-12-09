@@ -1,0 +1,17 @@
+{
+  "carrier": "vdtrack",
+  "entries": [
+    {"code": "info-received", "stage": "registered", "language": "en", "confirmedBy": "source", "note": "A state the page's stylesheet styles: the label is made."},
+    {"code": "in-transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The page's state, shown as In Transit. It can stay so after a scan out for delivery."},
+    {"code": "out-for-delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "source", "note": "A state the page's stylesheet styles."},
+    {"code": "delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The page's state, shown as Delivered."},
+    {"code": "abnormal-status", "stage": "exception", "language": "en", "confirmedBy": "source", "note": "A state the page's stylesheet styles: a problem with the delivery."},
+    {"wording": "Package left the shipper facility", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "The shipper handed the parcel over: the first scan, dated by its day alone."},
+    {"wording": "Package arrived at a facility.", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"wording": "Package left a facility.", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"wording": "Package arrived at a carrier facility.", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The delivery station the round leaves from has the parcel."},
+    {"wording": "Package being processed at carrier facility.", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"wording": "Package is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},
+    {"wording": "Package delivered near the front door or porch.", "stage": "delivered", "language": "en", "confirmedBy": "portal"}
+  ]
+}

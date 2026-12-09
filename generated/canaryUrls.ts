@@ -3036,6 +3036,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"vasp-expresso":"https://www.vaspexpresso.pt/pt/geral/track-and-trace/"',
   '"vatican-post":"https://www.postevaticane.va/it/"',
   '"vau-express":"https://vad.itdida.com/"',
+  '"vdtrack":"https://www.vdtrack.com/"',
   '"veho":"https://track.shipveho.com/"',
   '"veloblitz":"https://www.veloblitz.ch/"',
   '"veloces":"https://tracking.veloces.app/"',

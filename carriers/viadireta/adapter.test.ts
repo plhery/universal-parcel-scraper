@@ -40,13 +40,13 @@ describe('ViaDireta numbers', () => {
     expect(parseTrackingInput(`Envio ${DATED}`)).toMatchObject({ trackingNumber: DATED, carrier: 'viadireta' });
   });
 
-  it('suggests ViaDireta for VD and twelve digits, which VDtrack issues too, and asks it last from abroad', () => {
+  it('suggests ViaDireta after VDtrack for VD and twelve digits, which VDtrack issues too, and asks it last from abroad', () => {
     for (const number of [DELIVERED, DELIVERED.toLowerCase()]) {
-      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['viadireta'] });
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['vdtrack', 'viadireta'] });
     }
-    expect(recognitionCandidates(DELIVERED, { countryHint: 'PT' })).toMatchObject([{ carrier: 'viadireta' }]);
-    expect(recognitionCandidates(DELIVERED, { countryHint: 'PT' })[0]).not.toHaveProperty('outsideCountry', true);
-    expect(recognitionCandidates(DELIVERED, { countryHint: 'US' })).toMatchObject([{ carrier: 'viadireta', outsideCountry: true }]);
+    expect(recognitionCandidates(DELIVERED, { countryHint: 'PT' })).toMatchObject([{ carrier: 'vdtrack' }, { carrier: 'viadireta' }]);
+    expect(recognitionCandidates(DELIVERED, { countryHint: 'PT' })[1]).not.toHaveProperty('outsideCountry', true);
+    expect(recognitionCandidates(DELIVERED, { countryHint: 'US' })).toMatchObject([{ carrier: 'vdtrack' }, { carrier: 'viadireta', outsideCountry: true }]);
   });
 
   it('leaves other lengths, letters and impossible dates alone', () => {

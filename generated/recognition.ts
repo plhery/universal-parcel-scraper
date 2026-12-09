@@ -569,6 +569,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "uzbekistan-post": 906,
   "valueway": 133,
   "vasp-expresso": 885,
+  "vdtrack": 78,
   "venipak": 240,
   "via-cargo": 936,
   "viadireta": 72,

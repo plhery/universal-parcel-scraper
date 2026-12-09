@@ -3382,6 +3382,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"vasp-expresso":{"trackingSearchUrl":"https://www.vaspexpresso.pt/pt/geral/track-and-trace/","helpUrl":"https://www.vaspexpresso.pt/pt/particulares/ajuda/"}',
   '"vatican-post":{"trackingSearchUrl":"https://www.postevaticane.va/it/tracking","helpUrl":"https://www.postevaticane.va/it/contatti"}',
   '"vau-express":{"trackingSearchUrl":"https://vad.itdida.com/"}',
+  '"vdtrack":{"trackingSearchUrl":"https://www.vdtrack.com/","helpUrl":"https://www.vdtrack.com/contact"}',
   '"veho":{"trackingSearchUrl":"https://track.shipveho.com/","helpUrl":"https://www.shipveho.com/customers-faq"}',
   '"veloblitz":{"trackingSearchUrl":"https://veloblitz.kuz.ch/","helpUrl":"https://www.veloblitz.ch/faq"}',
   '"veloces":{"trackingSearchUrl":"https://tracking.veloces.app/"}',

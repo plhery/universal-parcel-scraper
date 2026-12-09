@@ -1,0 +1,74 @@
+{
+  "carrier": "vdtrack",
+  "records": [
+    {
+      "number": "VD329878483582",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260403192414/https://www.vdtrack.com/tracker/VD329878483582",
+        "date": "2026-04-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "vdtrack",
+          "viadireta"
+        ]
+      },
+      "note": "An archived capture of VDtrack's own tracker page shows it in transit in New Jersey, from the shipper's hand-over in North Brunswick to a round out for delivery from Avenel."
+    },
+    {
+      "number": "VD708970962184",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261009152527/https://www.vdtrack.com/tracker/VD708970962184",
+        "date": "2026-10-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "vdtrack",
+          "viadireta"
+        ]
+      },
+      "note": "An archived capture of VDtrack's own tracker page shows it in transit through Maryland to the Dulles distribution center in Virginia."
+    },
+    {
+      "number": "VD336020770026",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261031201201/https://www.vdtrack.com/tracker/VD336020770026",
+        "date": "2026-10-31",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "vdtrack",
+          "viadireta"
+        ]
+      },
+      "note": "An archived capture of VDtrack's own tracker page shows it delivered in Berkeley, California, a day after the shipper's hand-over."
+    }
+  ]
+}

@@ -1030,6 +1030,7 @@ import { statusMap as usps } from '../../carriers/usps/status.js';
 import { statusMap as uzbekistanPost } from '../../carriers/uzbekistan-post/status.js';
 import { statusMap as valmo } from '../../carriers/valmo/status.js';
 import { statusMap as vaspExpresso } from '../../carriers/vasp-expresso/status.js';
+import { statusMap as vdtrack } from '../../carriers/vdtrack/status.js';
 import { statusMap as veho } from '../../carriers/veho/status.js';
 import { statusMap as veloces } from '../../carriers/veloces/status.js';
 import { statusMap as venipak } from '../../carriers/venipak/status.js';
@@ -1957,7 +1958,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'trackings-ge': trackingsGe, trackon, 'tracx-logis': tracxLogis, transaher, transnatur, transcorp, transmission, 'trendyol-express': trendyolExpress, trusk, tsjy, 'tst-cf-express': tstCfExpress, 'ttk-europe': ttkEurope, tufesa, 'tws-express': twsExpress,
   'ubi-smart-parcel': ubiSmartParcel, 'ukp-worldwide': ukpWorldwide, ukrposhta, unieuro,
   'united-delivery-service': unitedDeliveryService, uniuni, 'unipost-express': unipostExpress, upaya, ups, 'ural-express': uralExpress, urbano, 'urbano-ar': urbanoAr, urvaam, usps,
-  'uzbekistan-post': uzbekistanPost, valmo, 'vasp-expresso': vaspExpresso, veho, veloces, venipak, 'via-cargo': viaCargo, viadireta, viapost, 'viet-an-express': vietAnExpress, 'viettel-post': viettelPost, 'vitran-express': vitranExpress, vnlin, vnpost,
+  'uzbekistan-post': uzbekistanPost, valmo, 'vasp-expresso': vaspExpresso, vdtrack, veho, veloces, venipak, 'via-cargo': viaCargo, viadireta, viapost, 'viet-an-express': vietAnExpress, 'viettel-post': viettelPost, 'vitran-express': vitranExpress, vnlin, vnpost,
   vimenpaq, 'vinted-go': vintedGo, vipex, vozovoz, 'vrl-logistics': vrlLogistics, 'vt-freight-express': vtFreightExpress, vyang, wahana, wanbexpress, wedo, 'we-world-express': weWorldExpress, 'western-post': westernPost, whistl, 'whiz-delivery': whizDelivery, wiio, winit, 'wld-express': wldExpress, wokexp, wooliiporter, 'x-express-rs': xExpressRs, 'xde-logistics': xdeLogistics, xdp, xgs, 'xinghe-freight': xingheFreight, xingyunyi, xlcourier, 'xpo-ltl': xpoLtl, 'xpress-courier-link': xpressCourierLink, xpressbees, 'xs-express': xsExpress, 'xyl-ships': xylShips,
   'jet-global': jetGlobal,
   'srh-express': srhExpress,
