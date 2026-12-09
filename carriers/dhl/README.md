@@ -89,8 +89,10 @@ how a consumer learns that DHL holds one behind a postcode.
   prefixes from `4043383` up, where its numbers fall. Manufacturers hold
   prefixes below and among them for their own SSCCs. A number under a prefix
   with a known manufacturer, or below `4043383`, only suggests DHL, as does a
-  failing GS1 check digit. No DHL rule claims `4043366`, a wholesaler's prefix
-  seen on DB Schenker road shipments.
+  failing GS1 check digit. Under `4043464` a product sits in `40434640` while
+  DHL Paket's parcels run under `40434647`, so only `40434640` is left out. No
+  DHL rule claims `4043366`, a wholesaler's prefix seen on DB Schenker road
+  shipments.
 - Readers also type those SSCCs without their `00` application identifier.
   Eighteen digits in DHL Paket's own prefixes whose GS1 check digit holds are
   the same SSCC, so they are DHL's; the adapter asks DHL for the twenty-digit

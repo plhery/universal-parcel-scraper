@@ -29,6 +29,18 @@
       "note": "Publicly reported shipment number; the attribution was not independently verified."
     },
     {
+      "number": "00340434647999999993",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-09",
+      "expect": {
+        "carrier": "dhl",
+        "confidence": "high"
+      },
+      "note": "Made-up SSCC under 40434647, where DHL Paket's own parcels fall although a product sits under 40434640. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "00340435061352161527",
       "role": "shipment",
       "evidence": "public_shipment_report",
@@ -100,7 +112,7 @@
         "carrier": "dhl",
         "confidence": "high"
       },
-      "note": "Made-up number that follows the published format. Its serial sits far beyond the range in use. Its serial sits far beyond the range in use. Its serial sits far beyond the range in use. Its serial sits far beyond the range in use."
+      "note": "Made-up number that follows the published format. Its serial sits far beyond the range in use."
     },
     {
       "number": "JJD9999999980",
