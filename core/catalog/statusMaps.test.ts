@@ -1902,6 +1902,11 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Handed over to airline')).not.toEqual(mapped('out_for_delivery'));
   });
 
+  it("read Hongkong Post's electronic export clearance and processing for departure as its map does, not as customs", () => {
+    expect(answer('unknown', null, 'Electronic customs cleared')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'Process completed for departure (Electronic customs information submitted)')).toEqual(mapped('in_transit'));
+  });
+
   it("read Posti's transport label with its reason and Chronopost's hold for instructions as their maps do", () => {
     expect(answer('unknown', null, 'The item is in transport,The item was picked up from the original location and is on its way to be sorted.')).toEqual(mapped('in_transit'));
     expect(answer('unknown', null, 'The item is in transport. The item was picked up from the original location and is on its way to be sorted.')).toEqual(mapped('in_transit'));

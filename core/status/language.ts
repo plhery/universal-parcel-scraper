@@ -505,6 +505,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Posti's transport label with its reason after it, joined by a comma or a dot as WanbExpress relays them: the
   // label is the scan, as Posti's map reads it; the reason's pick-up explains it and is no new acceptance.
   if (/^(?:the )?item is in transport[,.] ?(?:the )?item was picked up from the original location\b/.test(text)) return 'in_transit';
+  // Hongkong Post's electronic export clearance and its processing for departure, as providers relay them: the
+  // origin's processing centre before the hand-over to the carrier, as its map reads them, not the parcel at customs.
+  if (/^electronic customs cleared$|^process completed for departure(?: \(electronic customs information submitted\))?$/.test(text)) return 'in_transit';
   // Poczta Polska's one-word statuses, which Yanwen relays in Polish beside their English: the
   // sender's data, the posting, transport, the delivery round and the delivery.
   if (Object.hasOwn(POCZTA_POLSKA_WORDS, text)) return POCZTA_POLSKA_WORDS[text];
