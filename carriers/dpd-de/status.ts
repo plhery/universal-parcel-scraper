@@ -1,5 +1,5 @@
 import type { Stage } from '../../core/status/index.js';
-import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { classifyBrtStatus } from '../brt/status.js';
 import { statusMap as chronopost } from '../chronopost/status.js';
 import { statusMap as dpd } from '../dpd/status.js';
@@ -150,3 +150,10 @@ export const statusMap: CarrierStatusMap = {
   ],
   gapNote: (code, wording) => (code === null && DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? DAY_ANNOUNCEMENT_NOTE : undefined),
 };
+
+/**
+ * Whether an app scan is one the map lists as moving nothing, such as the recipient's change to the delivery: the
+ * parcel keeps the stage of the scan before it.
+ */
+export const isDpdDeAppNotice = (wording: string): boolean =>
+  statusGapNote(statusMap, null, normalizeStatusWording(dpdDeScanKey(wording))) !== undefined;

@@ -14,7 +14,8 @@ either is not a missing parcel.
 
 The card keeps its full history in a hidden list, newest first, under the six phases of its
 progress rail. Scans name their terminal by town, state and airport code, kept as the town and
-state. Their clocks carry a day and a month without a year or a zone: the year is the latest
+state. Some name a unit's code in capitals after the wording instead, which names no place: the
+row keeps the tracker's wording and its stage comes from the wording before the code. Their clocks carry a day and a month without a year or a zone: the year is the latest
 that puts the clock no later than the next day, and scans keep their wall clocks. The parcel's
 stage is the card's last phase. The delivery scan names who took the parcel, kept as its
 signatory; the phases' headings are not scans.

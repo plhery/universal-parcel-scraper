@@ -417,6 +417,21 @@ describe('DPD Germany app projection', () => {
       .resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-05T12:31:00+01:00' });
   });
 
+  it('keeps the stage of the scan before a newest row that moves nothing, rather than the rail\'s', async () => {
+    const handedOver: Row[] = [
+      ['07.01.2026', '07:47', 'Order information has been transmitted to DPD.', 'DPD data centre'],
+      ['09.01.2026', '10:11', 'In transit.', 'Absenderstadt (DE)'],
+      ['09.01.2026', '11:36', 'The data of your delivery specifications has been transmitted', 'Musterstadt (DE)'],
+    ];
+    const result = await track('ON_THE_ROAD', handedOver);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', current_stage_source: 'carrier_map',
+      last_status_text: 'The data of your delivery specifications has been transmitted' });
+    expect(stages(result)?.slice(0, 2)).toEqual([['The data of your delivery specifications has been transmitted', undefined], ['In transit.', 'accepted']]);
+    // A newest row the map does not know still leaves the rail's stage standing.
+    await expect(track('ON_THE_ROAD', [...handedOver.slice(0, 2), ['09.01.2026', '11:36', 'A future notice', 'Musterstadt (DE)']]))
+      .resolves.toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('reads the sender booking the parcel out as before DPD has it', async () => {
     const result = await track('ACCEPTED', [
       ['01.11.2026', '22:46', 'Order information has been transmitted to DPD.', ''],

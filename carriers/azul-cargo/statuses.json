@@ -2,9 +2,10 @@
   "carrier": "azul-cargo",
   "entries": [
     {"wording": "Preparação", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "The tracker's first phase. Its scan, Encomenda enviada, names the origin terminal."},
-    {"wording": "Encomenda enviada", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "The first scan, at the origin terminal, before the parcel leaves it."},
+    {"wording": "Encomenda enviada", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "The first scan, at the origin terminal, before the parcel leaves it. It can name a unit's code in capitals after a comma in place of the terminal; the map reads the wording."},
     {"wording": "Trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The tracker's phase for the flights between terminals."},
     {"wording": "Deixou a unidade Azul Cargo Express", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Left a terminal, which the scan names."},
+    {"wording": "Embarque no veículo para transferência", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Loaded on a vehicle for the transfer between terminals, between the flights: on the way."},
     {"wording": "Saída do voo", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The flight left the terminal the scan names."},
     {"wording": "Chegada do voo", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The flight reached the terminal the scan names."},
     {"wording": "Em Separação no Destino", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The tracker's phase for sorting at the destination."},

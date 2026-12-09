@@ -129,6 +129,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Processed at the sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery planned at the CityHub', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery planned in the route of the courier', { status: 'in_transit', stage: 'in_transit' }],
+  // Its arrival at the local depot (PARCEL_ARRIVED_AT_LOCAL_DEPOT), relayed without the code at the same minute.
+  ['Arrived in your region', { status: 'in_transit', stage: 'in_transit' }],
   ['preparing_customer_collection', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's scans relayed in capitals, a last mile's processing between its transit scans, and a destination post's
   // notice that the item waits at the office its place names.

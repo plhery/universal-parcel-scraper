@@ -11,7 +11,7 @@ import { API_LABELS } from '../dpd/status.js';
 import {
   children, DpdAppService, DpdOtherCountryError, invalid, one, optional, PostcodeRejected, scalar, SessionExpired, type DpdDePartner,
 } from './service.js';
-import { DPD_DE_APP_DEPOT_SCAN, DPD_DE_DAY_ANNOUNCEMENT, dpdDeAppScanStage, dpdDeScanKey } from './status.js';
+import { DPD_DE_APP_DEPOT_SCAN, DPD_DE_DAY_ANNOUNCEMENT, dpdDeAppScanStage, dpdDeScanKey, isDpdDeAppNotice } from './status.js';
 
 /** The app's progress rail: one coarse state for the whole parcel. */
 export const DPD_DE_APP_RAIL: Readonly<Record<string, ClassifiedStatus>> = {
@@ -225,7 +225,10 @@ function reply(
   const current = events[0]!;
   const railId = scalar(one(tracking, 'LastStatusInfo'), 'StatusID', 64);
   const rail = Object.hasOwn(DPD_DE_APP_RAIL, railId) ? DPD_DE_APP_RAIL[railId] : undefined;
-  const stage = current.stage ?? rail?.stage;
+  // A newest row that moves nothing, such as the recipient's change to the delivery, leaves the parcel at the stage of
+  // the scan before it: the rail would read DPD taking the parcel over as on the way, which no scan says.
+  const kept = !current.stage && isDpdDeAppNotice(current.description ?? '') ? events.find(event => event.stage)?.stage : undefined;
+  const stage = current.stage ?? kept ?? rail?.stage;
   // The rail reads delivered once the driver leaves the parcel at a shop, where it waits for the
   // recipient. Delivered stands beside a newest scan that is a delivery or has no stage; beside
   // another, such as the shop holding the parcel or a failed attempt, the status follows that scan.

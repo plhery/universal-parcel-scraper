@@ -191,7 +191,9 @@ with [DPD Switzerland](../dpd/README.md), whose Pickup shops
   the progress rail already reads delivered while the shop holds the parcel. A
   delivered rail sets the status only beside a newest scan that is a delivery
   or has no stage; beside another, such as a failed attempt, the scan's stage
-  sets it, and no estimate is kept. DPD
+  sets it, and no estimate is kept. A newest row that moves nothing, such as
+  the recipient's change to the delivery, keeps the stage of the scan before
+  it rather than the rail's. DPD
   words a driver's collection from a shop, and the shop's note that no
   recipient collected the parcel, the same for a parcel the sender dropped
   there as for one its recipient left: after the parcel waited at the shop for

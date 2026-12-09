@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter, AzulCargoTracker, azulCargoTrackingUrl, normalizeAzulCargoNumber, parseAzulCargo } from './adapter.js';
@@ -72,6 +73,22 @@ describe('Azul Cargo Express tracking page', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: '2026-11-19',
       last_update_local: '2026-11-14T13:11:00' });
     expect(result.signed_by).toBeUndefined();
+  });
+
+  it('stages a scan that names a unit code instead of its terminal by its wording, with no place', () => {
+    const scans: Scan[] = [
+      { clock: '13 de novembro - 19:20', title: 'Embarque no veículo para transferência , Terminal de cargas Campo Grande/MS - CGR ' },
+      { clock: '13 de novembro - 14:15', title: 'Saída do voo , ABCDE ' },
+      { clock: '13 de novembro - 09:54', title: 'Encomenda enviada , ABCDE ' },
+    ];
+    const result = parseAzulCargo(page(card({ status: 'Trânsito', scans })), NUMBER, NOW);
+    expect(result.events?.map(event => [event.description, event.location, event.stage, event.stage_source])).toEqual([
+      ['Embarque no veículo para transferência', 'Campo Grande, MS', 'in_transit', 'carrier_map'],
+      ['Saída do voo , ABCDE', undefined, 'in_transit', 'carrier_map'],
+      ['Encomenda enviada , ABCDE', undefined, 'accepted', 'carrier_map'],
+    ]);
+    expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Encomenda enviada , ABCDE' })).toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Example note , ABCDE' })).toEqual({ kind: 'unknown' });
   });
 
   it('dates December scans read in January in the year before', () => {
