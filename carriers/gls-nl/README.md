@@ -19,7 +19,10 @@ with the delivery postcode.
   only when the number asked is one of them.
 - Failures drop the request and response details `fetchBounded` attaches: the address holds the
   postcode.
-- There is no recognition, since every lookup needs the postcode.
+- There is no recognition, since every lookup needs the postcode. GLS group's overview answers
+  without one, but it files a GLS Netherlands parcel number under a different GLS number, so its
+  answer cannot confirm the number asked. Only the `00` form of a GLS number from abroad comes back
+  as itself there.
 
 ## Notes
 
