@@ -173,12 +173,15 @@ class DPDAPIHttpError extends DPDAPIError {
   }
 }
 
-/** Guest replies that were Cloudflare's challenge page rather than DPD's own. */
+/** Guest replies that were Cloudflare's challenge or block page rather than DPD's own. */
 const CHALLENGED = new WeakSet<object>();
 
+// Cloudflare's interactive challenge, and the page its firewall serves a network it blocks:
+// US datacenter addresses, GitHub's runners among them, get the block page from the guest API.
 function challengePage(response: Response, bytes: Uint8Array): boolean {
   return response.headers.get('cf-mitigated') === 'challenge'
-    || /Just a moment|Enable JavaScript and cookies/i.test(decodeText(bytes.subarray(0, 20_000)));
+    || /Just a moment|Enable JavaScript and cookies|Attention Required! \| Cloudflare|Sorry, you have been blocked/i
+      .test(decodeText(bytes.subarray(0, 20_000)));
 }
 
 /** A `Retry-After` header, in seconds or as a date, in milliseconds. */

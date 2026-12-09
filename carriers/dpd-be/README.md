@@ -13,7 +13,8 @@ through the myDPD guest service with Belgium's business unit.
 - The reply must name the requested parcel and list dated milestones. A details 404, or a 400
   typed `PARCEL_NOT_FOUND`, is not found; another 400 or a reply without milestones is
   inconclusive, and malformed milestones are a schema error.
-- Cloudflare's challenge page, whatever its HTTP status, is a challenge, and HTTP 429 a rate
+- Cloudflare's challenge page, whatever its HTTP status, is a challenge, and so is the page its
+  firewall serves a network it blocks, as US datacenter addresses get; HTTP 429 is a rate
   limit. No tier follows: the Swiss consignee page is not read.
 - Recognition makes the same request and knows a number only when the reply's `shipmentBUCode`
   names DPD Belux, `034`, as the business unit that sent the parcel. Another unit's code is

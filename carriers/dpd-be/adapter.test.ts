@@ -28,6 +28,9 @@ const placed = (countryCode: string | undefined, reply = fixture('delivered.json
 const sent = (shipmentBUCode: string | undefined, countryCode = 'BE') => Response.json({ ...fixture('delivered.json'), shipmentBUCode,
   status: { ...fixture('delivered.json').status, countryCode } });
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body>Enable JavaScript and cookies to continue</body></html>';
+// The page Cloudflare's firewall serves a network it blocks, as US datacenter addresses get.
+const BLOCKED = '<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title></head><body><div id="cf-error-details">'
+  + '<h1>Sorry, you have been blocked</h1></div></body></html>';
 
 describe('DPD Belgium guest tracking', () => {
   it('reads a delivered parcel from the Belgian unit, without a postcode, and omits recipient data', async () => {
@@ -161,6 +164,7 @@ describe('DPD Belgium guest tracking', () => {
   it.each([
     { name: 'with HTTP 403', reply: () => new Response(CHALLENGE, { status: 403, headers: { 'content-type': 'text/html', 'cf-mitigated': 'challenge' } }) },
     { name: 'with HTTP 200', reply: () => new Response(CHALLENGE, { status: 200, headers: { 'content-type': 'text/html' } }) },
+    { name: 'that blocks the network', reply: () => new Response(BLOCKED, { status: 403, headers: { 'content-type': 'text/html', server: 'cloudflare' } }) },
   ])("reports Cloudflare's challenge page $name as a challenge", async ({ reply }) => {
     const fetcher = guest(reply());
     await expect(dpdBe(fetcher).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'challenge' });
