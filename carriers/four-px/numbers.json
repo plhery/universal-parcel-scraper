@@ -227,6 +227,21 @@
       "note": "Made-up number in the shape of a parcel the app tracked: OLS and thirteen digits, which 4PX's tracker answered with its scans. Its serial sits far beyond the range in use."
     },
     {
+      "number": "4PX3069999999991CN",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-09",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "four-px"
+        ]
+      },
+      "note": "Made-up number in the shape of parcels the app tracked: 4PX306, ten digits and CN, whose last digit fails the GS1 check the other 4PX numbers pass. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "OLS999999999998",
       "role": "negative",
       "evidence": "synthetic",

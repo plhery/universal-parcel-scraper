@@ -79,6 +79,11 @@
       "checksum": "gs1-digits"
     },
     {
+      "id": "four-px-306",
+      "pattern": "^4PX306\\d{10}CN$",
+      "confidence": "low"
+    },
+    {
       "id": "four-px-cainiao-reference",
       "pattern": "^LP\\d{13}CN$",
       "confidence": "low"

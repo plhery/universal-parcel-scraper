@@ -28,6 +28,9 @@ describe('check digits of numbers that carry letters', () => {
     }
     expect(checksumRejections('4PX3001521662171CN')).toEqual([{ carrier: 'four-px', rule: 'four-px-1', checksum: 'gs1-digits' }]);
     expect(checksumRejections('4XP3001521662171CN')).toEqual([{ carrier: 'four-px', rule: 'four-px-swapped', checksum: 'gs1-digits' }]);
+    // 4PX's 306 series doesn't close with the digit, so its low rule asks 4PX without the check.
+    expect(detectCarrierMatch('4PX3069999999991CN')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['four-px'] });
+    expect(detectCarrierMatch('4PX3069999999990CN')).toMatchObject({ carrier: 'four-px', confidence: 'high' });
   });
 
   it('reads the Luhn check digit of Straightship STRCA numbers', () => {

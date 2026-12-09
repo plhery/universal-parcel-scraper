@@ -4475,6 +4475,10 @@
         "checksum": "gs1-digits"
       },
       {
+        "pattern": "^4PX306\\d{10}CN$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^LP\\d{13}CN$",
         "confidence": "low"
       },
