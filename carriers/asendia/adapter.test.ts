@@ -135,13 +135,16 @@ describe('Asendia A1 reply projection', () => {
       { time: '2026-04-04T18:54:18Z', location: 'Calgary, AB, CA', description: 'Out for delivery', stage: 'out_for_delivery', provider_code: 'B12' },
     ]);
     expect(result.events?.slice(-4).map((event) => [event.time, event.provider_code, event.stage, event.location])).toEqual([
-      ['2026-04-01T18:23:26Z', 'B40', undefined, ''],
+      ['2026-04-01T18:23:26Z', 'B40', 'in_transit', ''],
       ['2026-03-31T19:36:02.723Z', '2.1', 'in_transit', 'Salt Lake City, UT, US'],
       ['2026-03-31T19:30:43.147Z', '2', 'accepted', 'Salt Lake City, UT, US'],
       ['2026-03-30T14:37:49.383Z', '1', 'registered', ''],
     ]);
+    // Broadreach's cross-dock receipt and its scan into the province's receptacle are on the way.
+    expect(result.events?.find((event) => event.provider_code === 'B9')?.stage).toBe('in_transit');
+    expect(result.events?.find((event) => event.description === 'Scanned to receptacle AB')?.stage).toBe('in_transit');
     // Partner scans without an exact mapping keep no stage for the shared rules.
-    expect(result.events?.find((event) => event.provider_code === 'B9')?.stage).toBeUndefined();
+    expect(result.events?.find((event) => event.description === 'Item received by carrier')?.stage).toBeUndefined();
   });
 
   it('keeps address lines, postal codes and the order reference out of the result', () => {

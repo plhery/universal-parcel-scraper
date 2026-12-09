@@ -890,6 +890,30 @@
       "note": "A1 partner scan wording (Broadreach B8), matched exactly; the shared rules would read it as customs."
     },
     {
+      "wording": "scanned to pallet",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A1 partner scan wording (Broadreach B40), matched exactly: the pallet loaded in the minute of Asendia's dispatch."
+    },
+    {
+      "wording": "received cross-dock",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A1 partner scan wording (Broadreach B9), matched exactly: the cross-dock's receipt, an hour before the customs release."
+    },
+    {
+      "wording": "scanned to receptacle AB",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "A1 partner scan wording (Broadreach B2.2): the item scanned into its destination province's receptacle (AB, Alberta) after the customs release; any two-letter province reads the same."
+    },
+    {
       "code": "1.2",
       "language": "en",
       "stage": "registered",

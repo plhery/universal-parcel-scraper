@@ -138,6 +138,9 @@ function scanRows(rows: unknown[], number: string): {
 
 interface Scan { event: CarrierEvent & { time: string; description: string }; timestamp: number; status?: ClassifiedStatus }
 
+// The stages a scan of the trip back to the shipper would otherwise take.
+const RETURN_TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
+
 /** The scan's UTC instant, written in the zone the page shows it in when that zone is a real one. */
 function scanTime(row: Record<string, unknown>): ParsedTime {
   const ts = field(row, 'ts', 64);
@@ -237,6 +240,18 @@ export function parseSpeedx(body: string, contentType: string | null, raw: strin
     const before = scans.slice(index + 1).find((older) => older.event.stage && older.event.stage_source !== 'none')?.event.stage;
     if (before) Object.assign(event, { stage: before, stage_source: 'none' });
   });
+  // From the return to the shipper (57303, filed under LAST_MILE_RETURNS), the scans are the trip back: SpeedX books
+  // the collection from the parcelshop under the shipper's pickup code (51005) and moves the parcel under its usual
+  // codes, so a pickup, a move or a delivery among them is the return under way.
+  let returning = false;
+  for (let index = scans.length - 1; index >= 0; index--) {
+    const scan = scans[index]!;
+    if (scan.status?.stage === 'returned') returning = true;
+    else if (returning && scan.status && RETURN_TRIP.has(scan.status.stage)) {
+      scan.status = { status: 'exception', stage: 'returned' };
+      Object.assign(scan.event, { stage: 'returned' });
+    }
+  }
   const newest = scans[0]!;
   const current = newest.status;
   // The country of the recipient's postcode, which the page's proof-of-delivery check uses.
