@@ -225,6 +225,12 @@ export function classifyStatus(description: string): ClassifiedStatus {
   // between the acceptance and the round, and the parcel waits in the network. Only the whole sentence, so a
   // longer notice is read by its own words.
   if (value === 'les instructions de livraison ont bien ete prises en compte') return { status: 'in_transit', stage: 'in_transit' };
+  // "Les instructions de livraison transmises par l'expéditeur ont bien été prises en compte": the sender answered a
+  // parcel held for its instructions, after the recipient refused it or its address needed completing, and the
+  // parcel goes on in the network to its next round or back to the sender, whose own row follows.
+  if (value === 'les instructions de livraison transmises par l expediteur ont bien ete prises en compte') {
+    return { status: 'in_transit', stage: 'in_transit' };
+  }
 
   // Wording this map does not recognize keeps the row visible without claiming
   // a milestone: the result status stays `unknown` so the lookup falls back to

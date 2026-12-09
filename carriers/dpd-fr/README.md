@@ -99,8 +99,10 @@ non-2xx statuses are indeterminate.
   ("Votre colis est livré . Colis retiré sur présentation du QR code").
 - A staged newest row, a notice included, gives the result's `current_stage`: the result status
   says `out_for_delivery` for a parcel waiting at a Pickup point too.
-- Unrecognized wording keeps the row with no `stage` and gives no `current_stage`; the result status comes
-  from the newest recognized row. `statusMap` in [status.ts](status.ts) answers the app's
+- Unrecognized wording keeps the row with no `stage`; the result status comes from the newest
+  recognized row, and `current_stage` from the newest staged row unless that is a delivery or a
+  return, which the newer row may have undone. Read by the status alone, a refusal or a hold, an
+  exception, would be a failed attempt. `statusMap` in [status.ts](status.ts) answers the app's
   review queue by the same wording.
 - The fourth cell is the depot or sorting centre. The delivered row puts "Livré au
   destinataire" there, which is no place, so that row has no location. A Pickup point's

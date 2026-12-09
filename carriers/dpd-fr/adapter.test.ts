@@ -475,6 +475,25 @@ describe('DPD France rendered tracking', () => {
     expect(result).not.toHaveProperty('current_stage');
   });
 
+  it("reads the sender's answer to a refused parcel as transit, and keeps a refusal under a newer row the map does not know", () => {
+    const refusal = "Le colis a été refusé par le destinataire, car il ne l'avait pas commandé. L'expéditeur doit nous fournir des instructions";
+    const rows: Row[] = [
+      ['09/12/2026', '11:45', "Les instructions de livraison transmises par l'expéditeur ont bien été prises en compte", ''],
+      ['08/12/2026', '16:09', refusal, 'Agence DPD de Exemple (998)'],
+      ['08/12/2026', '08:35', 'Votre colis est en cours de livraison', 'Agence DPD de Exemple (998)'],
+    ];
+    const answered = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows }), TEST_TRACKING_NUMBER);
+    expect(answered).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(statusMap.stage(null, normalizeStatusWording(rows[0]![2]))).toBe('in_transit');
+    // Read by its status alone, the refusal would be a failed attempt; its own stage leads under the unknown row.
+    const unknown = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
+      ['09/12/2026', '11:45', 'Votre colis fait l’objet d’un traitement particulier', ''], ...rows.slice(1),
+    ] }), TEST_TRACKING_NUMBER);
+    expect(unknown.events?.[0]).not.toHaveProperty('stage');
+    expect(unknown).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(resultStage(unknown)).toBe('exception');
+  });
+
   it('reports status unknown when no event wording is recognized', () => {
     const result = parseDPDFranceTrackingHtml(trackingFixture({
       outboundRows: [

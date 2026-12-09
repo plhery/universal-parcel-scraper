@@ -4,6 +4,7 @@ import { accepted, recognizeFromBrowserLookup, type AdapterFactory, type Trackin
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type CarrierStatus, type EventPoint } from '../../core/result/index.js';
+import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -12,7 +13,7 @@ import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/transport/index.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { isDeliveryStatusCell } from './identity.js';
-import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice } from './status.js';
+import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, statusMap } from './status.js';
 
 // Protocol provenance:
 // - DPD France publishes a server-rendered recipient page rather than a
@@ -272,8 +273,9 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
   const status = latest?.status ?? 'unknown';
   const lastStatusText = events[0]?.description ?? 'Tracking information received';
   // A staged newest row leads, a notice to the recipient with the stage it kept included: the result status alone
-  // says out for delivery for a parcel waiting in a Pickup point.
-  const currentStage = events[0]?.stage;
+  // says out for delivery for a parcel waiting in a Pickup point. Below a newest row the map does not know, the newest
+  // staged row does, as for the status: the status alone reads a refusal or a hold, an exception, as a failed attempt.
+  const currentStage = leadingScan(events, statusMap)?.stage;
 
   const details = $(`${detailsSelector} .tableInfosAR`).toArray().map((element) => {
     const row = $(element);
