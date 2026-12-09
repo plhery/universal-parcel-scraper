@@ -44,7 +44,7 @@ describe('Benben tracking adapter', () => {
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
       ['2026-11-18T16:10:21', 'Item in transit', 'US', undefined, 'in_transit', 'wording:language'],
       ['2026-11-16T11:07:46', 'Custom clearance completed', 'US', undefined, 'in_transit', 'wording:language'],
-      ['2026-11-15T15:27:38', 'The package is being submitted for customs clearance', 'US', undefined, 'customs', 'wording:language'],
+      ['2026-11-15T15:27:38', 'The package is being submitted for customs clearance', 'US', undefined, 'customs', 'carrier_map'],
       ['2026-11-13T19:20:46', 'Export customs declaration completed', undefined, undefined, 'in_transit', 'carrier_map'],
       ['2026-11-13T14:46:52', 'Arrived at export airport', undefined, undefined, 'in_transit', 'carrier_map'],
       ['2026-11-12T13:26:18', 'Cargo leaving the operation center', 'Warehouse', 'SHIPMENT', 'in_transit', 'carrier_map'],

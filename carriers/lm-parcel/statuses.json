@@ -41,6 +41,42 @@
       "note": "The US last mile moving the parcel on, a day after its processing at the origin facility."
     },
     {
+      "code": "1215",
+      "wording": "Parcel received by Transit Facility.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The US last mile's second wording, with a closing period: a facility of the kind it names taking the parcel in. Its local and destination facilities read alike, and so does a facility named by its code."
+    },
+    {
+      "code": "1215",
+      "wording": "Parcel departed from Local Facility.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The US last mile's second wording: the parcel leaving a facility of the kind it names; also \"Parcel departed from Facility.\"."
+    },
+    {
+      "code": "1215",
+      "wording": "In Transit to Next Facility.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The US last mile's second wording: the parcel moving on between its facilities."
+    },
+    {
+      "code": "1215",
+      "wording": "Parcel is out for delivery.",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The US last mile's second wording of its round."
+    },
+    {
       "code": "1150",
       "wording": "Delivery to local courier",
       "stage": "in_transit",

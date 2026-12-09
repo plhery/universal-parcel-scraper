@@ -128,6 +128,27 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage('Route not completed', { carrier: 'imile', provider: 'Ship24' }, true)).toBeUndefined();
   });
 
+  it("reads SpeedX's parcelshop scans after the drop, relayed without their codes, as SpeedX's map reads the codes", () => {
+    for (const [description, code, stage] of [['Waiting for collection from Parcelshop', '57701', 'ready_for_pickup'],
+      ['Self picked up from Parcelshop', '57702', 'delivered'], ['Parcel expired in Parcelshop', '57703', 'exception']] as const) {
+      expect(statusMapAnswer({ carrier: 'speedx', providerCode: code, description })).toEqual({ kind: 'mapped', stage });
+      for (const provider of ['ParcelsApp', '17TRACK', 'Ship24']) {
+        expect(scopedWordingStage(description, { carrier: 'speedx', provider }), `${provider} ${description}`).toBe(stage);
+      }
+      expect(scopedWordingStage(description, { carrier: 'yodel', provider: 'ParcelsApp' })).toBeUndefined();
+    }
+    const read = withScopedWording({
+      tracking_provider: 'ParcelsApp', status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'wording:provider',
+      discovered_carrier: 'speedx', reported_carriers: ['SpeedX'],
+      events: [
+        { time: '2026-12-09T18:02:00.000Z', description: 'Waiting for collection from Parcelshop', ...classifyEvent('Waiting for collection from Parcelshop') },
+        { time: '2026-12-09T13:10:00.000Z', description: 'Out for Delivery', stage: 'out_for_delivery', stage_source: 'wording:provider' },
+      ],
+    }, 'ParcelsApp');
+    expect(read.events?.[0]).toMatchObject({ stage: 'ready_for_pickup' });
+    expect(read).toMatchObject({ current_stage: 'ready_for_pickup' });
+  });
+
   it("reads Correios's route correction, relayed without its code under Ship24's name for Correios, as Correios's map reads it", () => {
     expect(statusMapAnswer({ carrier: 'correios-br', providerCode: 'FC/03', description: 'Objeto em correção de rota' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(scopedWordingStage('Objeto em correção de rota', { carrier: 'correios-br', provider: 'Ship24' })).toBe('in_transit');

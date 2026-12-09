@@ -9,6 +9,7 @@
     {"wording": "Export customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Export clearance done, before the flight: the parcel is not held."},
     {"wording": "Departed from export airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08"},
     {"wording": "Arrived at airport of Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08"},
+    {"wording": "The package is being submitted for customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Import clearance under way at the destination, after the landing."},
     {"wording": "Last Mile Tracking Number: …", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The line names the delivering carrier's number, read as an ellipsis: a notice, not a movement."}
   ]
 }

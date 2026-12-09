@@ -137,6 +137,10 @@ describe('classifyWording', () => {
     for (const wording of ['Paket wird gerade nicht zugestellt', 'Die Sendung wird morgen zugestellt']) {
       expect(classifyWording(wording, 'pending').stage, wording).not.toBe('out_for_delivery');
     }
+    // The local courier holding the parcel before it books the delivery: no round yet.
+    expect(classifyWording('Der Kurier hat dieses Paket zur Zustellung erhalten und wird bald eine Lieferzeit festlegen', 'pending'))
+      .toEqual({ stage: 'in_transit', source: 'wording:language' });
+    expect(trackingLanguageStage('Der Kurier hat dieses Paket zur Zustellung erhalten und wird bald eine Lieferzeit festlegen')).toBe('in_transit');
   });
 
   it("reads DHL's simplified delivery to a business customer, booked at the parcel center, as delivered", () => {

@@ -10,9 +10,13 @@ export function lmParcelStage(code: string | null, wording: string): Stage | und
   if (code === '850') return 'customs';
   const text = normalizeStatusWording(wording);
   if (code === '1215') {
-    if (text === 'out for delivery') return 'out_for_delivery';
-    if (text === 'processing at designated facility' || text === 'processing at origin facility'
-      || text === 'in transit to destination facility') return 'in_transit';
+    // The US last mile's own scans, in two wordings: with a closing period, its facilities name the kind of
+    // facility or its code ("Parcel received by Local Facility.").
+    const scan = text.replace(/\.$/, '');
+    if (scan === 'out for delivery' || scan === 'parcel is out for delivery') return 'out_for_delivery';
+    if (scan === 'processing at designated facility' || scan === 'processing at origin facility'
+      || scan === 'in transit to destination facility' || scan === 'in transit to next facility'
+      || /^parcel (?:received by|departed from) \S.*$/.test(scan)) return 'in_transit';
   }
   if (code === '1300' && /^delivered(?:[., ]|$)/.test(text)) return 'delivered';
   return undefined;

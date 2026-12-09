@@ -49,6 +49,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The delivery address corrected, filed under LAST_MILE_INTERCEPT: seen before the parcel landed,
   // and its transit went on. A fix, not a hold.
   ['57401', IN_TRANSIT],
+  // A delivery instruction added or the address updated, after the arrival at the destination facility: the
+  // recipient's note for the round, filed like the correction above. Not a hold.
+  ['57114', IN_TRANSIT],
   ['57413', EXCEPTION],
   ['57504', EXCEPTION],
   ['59116', EXCEPTION],

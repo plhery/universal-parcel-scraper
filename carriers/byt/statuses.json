@@ -22,6 +22,7 @@
     {"wording": "Package in transit to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "The flight has landed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Destination country customs clearance begins", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Import clearance under way at the destination."},
+    {"wording": "Import clearance start", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Import clearance starting at the destination, in the line's other wording."},
     {"wording": "Clearance agency picked", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Package picked up by last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Item outbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Leaving the sorting centre in China after the export release, before the bagging."},

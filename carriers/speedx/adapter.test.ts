@@ -94,6 +94,8 @@ describe('SpeedX tracking page', () => {
     expect(speedxStatus('50002', 'PICKUP')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // A corrected delivery address is a fix, whatever its intercept category says.
     expect(speedxStatus('57401', 'LAST_MILE_INTERCEPT')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    // So is a delivery instruction added or an updated address after the arrival at the destination facility.
+    expect(speedxStatus('57114', 'LAST_MILE_INTERCEPT')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // The day's delay note on a parcel not delivered that day goes out again: its code outranks an undelivered category.
     expect(speedxStatus('57409', 'LAST_MILE_UNDELIVERED')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // At a parcelshop after the round: the parcel waits for the recipient, who then collects it.

@@ -187,6 +187,20 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "SpeedX's drop at a parcelshop, as its own map reads the code: the shop's check-in and the recipient's collection "
       + "come after it. Ship24 files it under its delivered code.",
   })),
+  // The parcelshop's own scans after the drop (57701 to 57703), relayed without the code: the shared rules read the
+  // collection as a pickup from the sender and the others as movement.
+  {
+    carrier: 'speedx', wording: 'waiting for collection from parcelshop', stage: 'ready_for_pickup',
+    note: "SpeedX's parcelshop checking the parcel in after the drop (57701): it waits there for the recipient.",
+  },
+  {
+    carrier: 'speedx', wording: 'self picked up from parcelshop', stage: 'delivered',
+    note: "The recipient collecting the parcel from the parcelshop (57702), the day after its check-in.",
+  },
+  {
+    carrier: 'speedx', wording: 'parcel expired in parcelshop', stage: 'exception',
+    note: "The parcelshop's hold running out with no collection (57703); a return to the shipper follows.",
+  },
   {
     carrier: 'topyou', wording: 'customs clearance warehouse outbound', stage: 'in_transit',
     note: "The parcel leaving TopYou's clearance warehouse, cleared and released, for the delivering carrier, as TopYou's own map "

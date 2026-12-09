@@ -39,6 +39,9 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   // The day's round ended without delivering the parcel, which goes out again. It names no
   // attempt at the door: a notice does.
   'Unable to deliver today': 'in_transit',
+  // At the end of a day out for delivery, the courier could not reach the recipient: an attempt,
+  // unlike the line above.
+  'Unable to contact the recipient': 'failed_attempt',
   // The courier found the locker full and keeps the parcel.
   'No space in the parcel locker': 'failed_attempt',
   // The courier could not leave the parcel at the chosen point and takes it back.
@@ -97,6 +100,7 @@ export const ALLEGRO_ONE_POLISH: Readonly<Record<string, string>> = {
   'Termin doręczenia przesyłki został ustalony z odbiorcą': 'Parcel delivery time has been arranged with the recipient',
   'Przesyłka została wydana do doręczenia': 'Parcel has been released for delivery',
   'Brak możliwości doręczenia w dniu dzisiejszym': 'Unable to deliver today',
+  'Brak możliwości kontaktu z odbiorcą': 'Unable to contact the recipient',
   'Brak miejsca w maszynie': 'No space in the parcel locker',
   'Wybrany punkt docelowy jest niedostępny': 'Destination pick-up point is not available',
   Awizo: 'Notice',

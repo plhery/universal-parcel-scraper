@@ -44,6 +44,9 @@ it.each([
   ['The item is processed at the PostNL sorting center', 'in_transit'],
   ['The item is received by PostNL', 'in_transit'],
   ['The item will be scheduled for a new delivery attempt', 'failed_attempt'],
+  ['The item is being held, addressee being notified', 'failed_attempt'],
+  ['The item could not be delivered due to an incorrect address', 'failed_attempt'],
+  ['The item has been delivered successfully', 'delivered'],
 ] as const)('maps the PostNL relay %s to %s', (wording, stage) => {
   const html = rewrite('spring-delivered', (details) => {
     const event = details.Events[0]!;

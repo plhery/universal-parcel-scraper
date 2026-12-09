@@ -59,6 +59,11 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['the item is processed at the postnl sorting center', 'in_transit'],
   ['the item is received by postnl', 'in_transit'],
   ['the item will be scheduled for a new delivery attempt', 'failed_attempt'],
+  // The round's outcome at the door, which PostNL files under its unsuccessful deliveries: the parcel held and the
+  // addressee notified, or an address it could not deliver to; then the delivery.
+  ['the item is being held, addressee being notified', 'failed_attempt'],
+  ['the item could not be delivered due to an incorrect address', 'failed_attempt'],
+  ['the item has been delivered successfully', 'delivered'],
   // The destination post's own steps as PostNL relays them, after the arrival in the country: the way to its local
   // sorting centre, its sorting centre's arrival, and its delivery office the evening before the round.
   ['the item is on transport to the local sorting centre', 'in_transit'],

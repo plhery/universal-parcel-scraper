@@ -201,6 +201,17 @@ describe('Allegro One HTTP adapter', () => {
     }
   });
 
+  it('reads a courier who could not reach the recipient on the round as an attempt, in English and Polish', () => {
+    for (const wording of ['Unable to contact the recipient', 'Brak możliwości kontaktu z odbiorcą']) {
+      const result = parseAllegroOne({ status: [
+        { eventTimestamp: '2026-10-10T19:30:00Z', description: wording },
+        { eventTimestamp: '2026-10-10T07:00:00Z', description: 'Parcel has been released for delivery' },
+      ] }, READY);
+      expect(result.events![0]).toMatchObject({ description: wording, stage: 'failed_attempt', stage_source: 'carrier_map' });
+      expect(result).toMatchObject({ current_stage: 'failed_attempt' });
+    }
+  });
+
   it('reads a parcel taken back once its pick-up time expired as a return under way, unless it goes to a point again', () => {
     const payload = fixture('ready');
     payload.status.unshift(
