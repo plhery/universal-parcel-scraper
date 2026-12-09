@@ -28,6 +28,13 @@ gives each scan as a wall clock to the minute ("26.09.2026 15:23 Uhr"), with no
 offset, so the adapter keeps `einzelsendung`, whose timestamps state their
 offset.
 
+The public read keeps a daily call quota for each address, renewed at midnight
+UTC. Once it is spent, the read answers HTTP 403 with the time left, and the
+adapter reports a rate limit lasting until then. The catalog's `refresh` paces
+a parcel's checks, and the asks for a parcel another carrier hands over, to
+stay within it. post.at's own query still answers an address whose quota is
+spent.
+
 ## Notes
 
 Summary codes and scan codes use different vocabularies. A scan marked `IZ` can

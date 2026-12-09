@@ -2,7 +2,7 @@
 import { DateTime } from 'luxon';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
-import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -21,6 +21,17 @@ const ARRIVED = 'Sendung im Zielland angekommen';
 // the member to contact. FAN's own tracker answers the network's 24-digit barcode with the scans that follow.
 const ROMANIA = /,\s*Rumänien$/i;
 const EURODIS_BARCODE = /^\d{24}$/;
+// The public read keeps a daily call quota for each address. Spent, it answers HTTP 403 with the time left until the
+// quota renews: "Out of call volume quota. Quota will be replenished in 06:08:17.", days first when there are any.
+const SPENT_QUOTA = /Out of call volume quota\.\s*Quota will be replenished in (?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})\b/;
+
+/** The time until the address's quota renews, when the refusal says it is spent. */
+function quotaWaitMs(error: UpstreamHttpError): number | undefined {
+  const match = error.status === 403 ? SPENT_QUOTA.exec(error.diagnostics?.body_excerpt ?? '') : null;
+  if (!match) return undefined;
+  const [, days = '0', hours, minutes, seconds] = match;
+  return (((Number(days) * 24 + Number(hours)) * 60 + Number(minutes)) * 60 + Number(seconds)) * 1000;
+}
 
 type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> & { end: number };
 
@@ -168,6 +179,8 @@ export class AustrianPostTracker {
       return parseAustrianPostResponse(parseJsonBytes(bytes, PROVIDER), number);
     } catch (error) {
       if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) throw new TransportError(PROVIDER, 'Austrian Post tracking endpoint is unavailable', { cause: error });
+      const wait = error instanceof UpstreamHttpError ? quotaWaitMs(error) : undefined;
+      if (wait !== undefined) throw new RateLimitedError(PROVIDER, wait, 'Austrian Post has spent the tracking quota of this address', { cause: error });
       throw error;
     }
   }

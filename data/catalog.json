@@ -2869,7 +2869,12 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "austrian-post",
-      "recognitionRank": 830
+      "recognitionRank": 830,
+      "refresh": {
+        "minMinutes": 60,
+        "afterFailureMinutes": 60,
+        "outForDeliveryMinutes": 20
+      }
     },
     "canaryUrl": "https://www.post.at/v2/tnt/en/track-and-trace",
     "trackingUrlTemplate": "https://www.post.at/v2/tnt/en/track-and-trace",

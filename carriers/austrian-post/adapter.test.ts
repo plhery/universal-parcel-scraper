@@ -442,6 +442,26 @@ describe('Austrian Post public tracking', () => {
     await expect(new AustrianPostTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
   });
 
+  it("reads a refusal for the address's spent quota as a rate limit until the quota renews", async () => {
+    const refusal = (left: string) => new Response(
+      `\n    {\n        "statusCode": 403,\n        "message": "Out of call volume quota. Quota will be replenished in ${left}."\n    }`,
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    );
+    const spent = vi.fn<typeof fetch>().mockResolvedValue(refusal('06:08:17'));
+    await expect(new AustrianPostTracker({ fetcher: spent }).fetch(NUMBER)).rejects.toMatchObject({
+      kind: 'rate_limited', retryAfterMs: ((6 * 60 + 8) * 60 + 17) * 1000,
+    });
+    const days = vi.fn<typeof fetch>().mockResolvedValue(refusal('1.02:00:05'));
+    await expect(new AustrianPostTracker({ fetcher: days }).fetch(NUMBER)).rejects.toMatchObject({
+      kind: 'rate_limited', retryAfterMs: ((26 * 60) * 60 + 5) * 1000,
+    });
+    // Any other refusal keeps its kind, and recognition learns nothing from a spent quota.
+    const refused = vi.fn<typeof fetch>().mockResolvedValue(new Response('<html>Access denied</html>', { status: 403 }));
+    await expect(new AustrianPostTracker({ fetcher: refused }).fetch(NUMBER)).rejects.not.toMatchObject({ kind: 'rate_limited' });
+    const tracker = adapter({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(refusal('00:00:30')), trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    await expect(tracker.recognize!(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });
+  });
+
   it('rejects invalid input before network and exposes recognition for ambiguous digits', async () => {
     expect(normalizeAustrianPostNumber(` ${NUMBER} `)).toBe(NUMBER);
     expect(normalizeAustrianPostNumber(`${NUMBER}00`)).toBe(`${NUMBER}00`);

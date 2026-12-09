@@ -23,6 +23,11 @@
     ],
     "recognition": {
       "rank": 830
+    },
+    "refresh": {
+      "minMinutes": 60,
+      "afterFailureMinutes": 60,
+      "outForDeliveryMinutes": 20
     }
   },
   "capabilities": [
