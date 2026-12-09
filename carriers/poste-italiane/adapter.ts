@@ -149,6 +149,13 @@ export const REFUSED_PAUSE_MS = 2 * 60_000;
  * after every twenty searches from an address.
  */
 export const CAPTCHA_PAUSE_MS = 15 * 60_000;
+/**
+ * The most searches a tracking lookup sends for letter post Poste answers as unknown, and the pause
+ * before each further one. Its tracker answers an item it knows that way for seconds at a time: a
+ * search sent at once mostly gets the same answer, one a few seconds later often finds it.
+ */
+export const LETTER_POST_SEARCHES = 3;
+export const LETTER_POST_PAUSE_MS = 3_000;
 const HOUR_MS = 60 * 60_000;
 
 /**
@@ -359,6 +366,16 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   };
 }
 
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const done = () => { clearTimeout(timer); signal.removeEventListener('abort', ended); };
+    const ended = () => { done(); reject(signal.reason); };
+    const timer = setTimeout(() => { done(); resolve(); }, ms);
+    signal.addEventListener('abort', ended, { once: true });
+  });
+}
+
 /** Poste's search outcome for letter post it does not find: `esitoRicerca` 1 or 2 with `tipoSpedizione` C. */
 function letterPostUnknown(payload: unknown): boolean {
   return isRecord(payload) && payload.tipoSpedizione === 'C' && ['1', '2'].includes(clean(payload.esitoRicerca, 8));
@@ -375,8 +392,8 @@ export class PosteItalianeTracker {
     /** SENGI Express's lookup, asked about a code of its line Poste does not know yet. */
     sengi?: PosteItalianeSengiLookup;
     /**
-     * Search once more before taking letter post Poste answers as unknown for not found: its tracker answers an
-     * item it knows that way in about two searches in five, several in a row at times, and finds it again seconds later.
+     * Search again, a few seconds apart, before taking letter post Poste answers as unknown for not found: its
+     * tracker answers an item it knows that way in about half its searches, for seconds at a time.
      */
     askLetterPostAgain?: boolean } = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -428,7 +445,7 @@ export class PosteItalianeTracker {
     // The default budget covers the request, the pause and the one transient retry.
     const budget = lookupBudget(context, 2 * this.timeoutMs + TRANSIENT_RETRY_DELAY_MS);
     const egresses = egressesOf(this.fetcher, this.options.egressPool);
-    let askedAgain = false;
+    let unknownAnswers = 0;
     // An egress the firewall refused rests; the search goes once more through another one that has a turn.
     for (let attempt = 0; ; attempt++) {
       budget.signal.throwIfAborted();
@@ -455,10 +472,11 @@ export class PosteItalianeTracker {
       try {
         return parsePosteItalianeTrackingResponse(payload, trackingNumber);
       } catch (error) {
-        // Letter post answered as unknown is asked once more while a turn and the budget allow.
-        if (!(error instanceof NotFoundError) || askedAgain || !this.options.askLetterPostAgain || !letterPostUnknown(payload)
-          || SEARCHES.waitMs(egresses) > 0 || budget.remainingMs() <= this.timeoutMs) throw error;
-        askedAgain = true;
+        // Letter post answered as unknown is asked again after a pause while a turn and the budget allow.
+        if (!(error instanceof NotFoundError) || ++unknownAnswers >= LETTER_POST_SEARCHES || !this.options.askLetterPostAgain
+          || !letterPostUnknown(payload) || SEARCHES.waitMs(egresses) > 0
+          || budget.remainingMs() <= this.timeoutMs + LETTER_POST_PAUSE_MS) throw error;
+        await pause(LETTER_POST_PAUSE_MS, budget.signal);
       }
     }
   }

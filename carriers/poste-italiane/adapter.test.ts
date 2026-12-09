@@ -10,6 +10,7 @@ import {
   PosteItalianeTracker,
   adapter,
   CAPTCHA_PAUSE_MS,
+  LETTER_POST_PAUSE_MS,
   REFUSED_PAUSE_MS,
   SEARCHES_PER_MINUTE,
 } from './adapter.js';
@@ -802,30 +803,51 @@ describe('PosteItalianeTracker fetch', () => {
       .rejects.toMatchObject({ name: 'ChallengeError', kind: 'challenge' });
   });
 
-  it('asks once more when Poste answers letter post as unknown, and recognition searches once', async () => {
-    const number = '990000000010';
-    const unknown = { idTracciatura: number, tipoSpedizione: 'C', esitoRicerca: '2', azioni: '', actionsMap: '{}', statoDaVerificare: false };
-    const known = parcel({ idTracciatura: number, tipoSpedizione: 'C', tipoProdotto: 'RACC. GENERICHE' });
-    const flaky = () => vi.fn<typeof fetch>().mockResolvedValueOnce(response(unknown)).mockImplementation(async () => response(known));
-    const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER });
+  it('asks twice more, a few seconds apart, when Poste answers letter post as unknown, and recognition searches once', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const number = '990000000010';
+      const unknown = { idTracciatura: number, tipoSpedizione: 'C', esitoRicerca: '2', azioni: '', actionsMap: '{}', statoDaVerificare: false };
+      const known = parcel({ idTracciatura: number, tipoSpedizione: 'C', tipoProdotto: 'RACC. GENERICHE' });
+      const flaky = (unknowns: number) => {
+        const fetcher = vi.fn<typeof fetch>();
+        for (let answer = 0; answer < unknowns; answer++) fetcher.mockResolvedValueOnce(response(unknown));
+        return fetcher.mockImplementation(async () => response(known));
+      };
+      const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER });
 
-    const tracking = flaky();
-    expect(await adapter(environment(tracking)).track({ number })).toMatchObject({ current_stage: 'delivered' });
-    expect(tracking).toHaveBeenCalledTimes(2);
-    // An unknown answered twice is not found.
-    const twice = vi.fn<typeof fetch>(async () => response(unknown));
-    await expect(adapter(environment(twice)).track({ number })).rejects.toMatchObject({ kind: 'not_found' });
-    expect(twice).toHaveBeenCalledTimes(2);
-    // Recognition, a tracker not asked to, and a parcel answered as unknown search once.
-    const recognized = flaky();
-    expect(await adapter(environment(recognized)).recognize!(number)).toEqual({ known: false });
-    expect(recognized).toHaveBeenCalledTimes(1);
-    const plain = flaky();
-    await expect(new PosteItalianeTracker({ fetcher: plain }).fetch(number)).rejects.toMatchObject({ kind: 'not_found' });
-    expect(plain).toHaveBeenCalledTimes(1);
-    const expired = vi.fn<typeof fetch>(async () => response(parcel({ esitoRicerca: '2', listaMovimenti: [] })));
-    await expect(adapter(environment(expired)).track({ number: TRACKING_NUMBER })).rejects.toMatchObject({ kind: 'not_found' });
-    expect(expired).toHaveBeenCalledTimes(1);
+      // Each further search waits for the pause: one sent at once mostly gets the same answer.
+      const tracking = flaky(2);
+      const found = adapter(environment(tracking)).track({ number });
+      await vi.advanceTimersByTimeAsync(LETTER_POST_PAUSE_MS - 1);
+      expect(tracking).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(LETTER_POST_PAUSE_MS + 1);
+      expect(await found).toMatchObject({ current_stage: 'delivered' });
+      expect(tracking).toHaveBeenCalledTimes(3);
+      // An unknown answered three times is not found.
+      const always = vi.fn<typeof fetch>(async () => response(unknown));
+      const missing = expect(adapter(environment(always)).track({ number })).rejects.toMatchObject({ kind: 'not_found' });
+      await vi.advanceTimersByTimeAsync(2 * LETTER_POST_PAUSE_MS);
+      await missing;
+      expect(always).toHaveBeenCalledTimes(3);
+      // A lookup whose budget would not cover the pause and another search stops at the first answer.
+      const short = vi.fn<typeof fetch>(async () => response(unknown));
+      await expect(new PosteItalianeTracker({ fetcher: short, askLetterPostAgain: true }).fetch(number, { budgetMs: 10_000 }))
+        .rejects.toMatchObject({ kind: 'not_found' });
+      expect(short).toHaveBeenCalledTimes(1);
+      // Recognition, a tracker not asked to, and a parcel answered as unknown search once.
+      const recognized = flaky(1);
+      expect(await adapter(environment(recognized)).recognize!(number)).toEqual({ known: false });
+      expect(recognized).toHaveBeenCalledTimes(1);
+      const plain = flaky(1);
+      await expect(new PosteItalianeTracker({ fetcher: plain }).fetch(number)).rejects.toMatchObject({ kind: 'not_found' });
+      expect(plain).toHaveBeenCalledTimes(1);
+      const expired = vi.fn<typeof fetch>(async () => response(parcel({ esitoRicerca: '2', listaMovimenti: [] })));
+      await expect(adapter(environment(expired)).track({ number: TRACKING_NUMBER })).rejects.toMatchObject({ kind: 'not_found' });
+      expect(expired).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('paces the searches sent through one egress, recognition included, and pauses it after a CAPTCHA', async () => {
