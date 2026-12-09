@@ -970,14 +970,15 @@ describe('Australia Post routes, cheapest first', () => {
   }
   const refusal = () => service([capture({}, 403)]);
 
-  it('moves from the original route to a datacenter proxy, then to the residential one, recording each route', async () => {
+  it('moves from the original route to a datacenter proxy, another one, then the residential one, recording each route', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.75);
-    const { client, recorder, proxies } = routes([refusal(), refusal(), service()]);
+    const { client, recorder, proxies } = routes([refusal(), refusal(), refusal(), service()]);
     await expect(client.fetch(NUMBER)).resolves.toEqual(parse(fixture(), NUMBER));
-    expect(proxies()).toEqual([null, datacenter[1], residential]);
+    expect(proxies()).toEqual([null, datacenter[1], datacenter[0], residential]);
     const steps = recorder.step.mock.calls.map(([record]) => record).filter(record => record.step === 'trawl');
     expect(steps.map(record => [record.networkRoute, record.networkAttempt, record.outcome]))
-      .toEqual([['default', 'initial', 'challenge'], ['datacenter', 'retry', 'challenge'], ['residential', 'retry', 'ok']]);
+      .toEqual([['default', 'initial', 'challenge'], ['datacenter', 'retry', 'challenge'], ['datacenter', 'retry', 'challenge'],
+        ['residential', 'retry', 'ok']]);
     expect(JSON.stringify(recorder.step.mock.calls)).not.toMatch(/pass@/);
   });
 
@@ -991,18 +992,24 @@ describe('Australia Post routes, cheapest first', () => {
   });
 
   it('takes the proxies first in a refusal spell, the datacenter before the residential one, then the original route', async () => {
-    const { client, proxies } = routes([refusal(), refusal(), refusal(), service()], { firstRoute: 'adaptive' });
+    const { client, proxies } = routes([refusal(), refusal(), refusal(), refusal(), service()], { firstRoute: 'adaptive' });
     await expect(client.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
     now += 60_000;
     await expect(client.fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
     expect(proxies().map(value => value === residential ? 'residential' : value ? 'datacenter' : 'default'))
-      .toEqual(['default', 'datacenter', 'residential', 'datacenter']);
+      .toEqual(['default', 'datacenter', 'datacenter', 'residential', 'datacenter']);
   });
 
   it('moves on when a datacenter proxy fails to carry a read, but not when the original route does', async () => {
     const carried = routes([refusal(), service([]), service()]);
     await expect(carried.client.fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
-    expect(carried.proxies()).toEqual([null, expect.any(String), residential]);
+    const [, first, second] = carried.proxies();
+    expect(datacenter).toContain(first);
+    expect(datacenter.filter(proxy => proxy !== first)).toEqual([second]);
+    // With a single datacenter proxy, the residential one follows it.
+    const single = routes([refusal(), service([]), service()], { datacenterProxyUrls: [datacenter[0]!] });
+    await expect(single.client.fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+    expect(single.proxies()).toEqual([null, datacenter[0], residential]);
     const original = routes([service([]), service()]);
     await expect(original.client.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
     expect(original.browser).toHaveBeenCalledTimes(1);
@@ -1127,11 +1134,11 @@ describe('Australia Post routes, cheapest first', () => {
 
     it('leaves the datacenter route and the original one to carry reads once the share is spent', async () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const { client, proxies } = routes([refusal(), refusal(), service(), refusal(), refusal(), service()]);
+      const { client, proxies } = routes([refusal(), refusal(), refusal(), service(), refusal(), refusal(), refusal(), service()]);
       await expect(client.fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
       await expect(client.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
       expect(proxies().map(value => value === residential ? 'residential' : value ? 'datacenter' : 'default'))
-        .toEqual(['default', 'datacenter', 'residential', 'default', 'datacenter']);
+        .toEqual(['default', 'datacenter', 'datacenter', 'residential', 'default', 'datacenter', 'datacenter']);
     });
 
     it('can be unbounded, refuses a share that is not a positive number, and reads its setting', async () => {

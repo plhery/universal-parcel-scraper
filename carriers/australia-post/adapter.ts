@@ -437,9 +437,13 @@ export class AustraliaPostTracker {
     const deadline = performance.now() + budgetMs;
     const proxyFirst = this.firstRoute === 'residential' || (this.firstRoute === 'adaptive' && Date.now() < this.proxiesUntil);
     // Cheapest first: the original route, then the datacenter proxies, then the residential one while
-    // its share lasts; inside a refusal spell the proxies come first.
-    const proxies: Route[] = [...(this.datacenterProxies.length ? ['datacenter' as const] : []),
+    // its share lasts; inside a refusal spell the proxies come first. A second datacenter proxy follows one
+    // that was refused or failed to carry the read: DataDome refuses one address at a time, and such a
+    // read ends within seconds.
+    const datacenterReads = Math.min(this.datacenterProxies.length, 2);
+    const proxies: Route[] = [...Array.from({ length: datacenterReads }, () => 'datacenter' as const),
       ...(this.fallbackProxy ? ['residential' as const] : [])];
+    const unused = [...this.datacenterProxies];
     let order: Route[] = proxyFirst ? [...proxies, 'default'] : ['default', ...proxies];
     if (this.fallbackProxy && !this.share.affords()) {
       order = order.filter(next => next !== 'residential');
@@ -474,7 +478,7 @@ export class AustraliaPostTracker {
         && remainingMs - ROUTE_READ_MS - ROUTE_REPLY_MS >= TRAWL_TRANSPORT_ALLOWANCE_MS + RETRY_MIN_BROWSER_MS;
       const timeoutMs = capped ? ROUTE_READ_MS : available;
       const proxy = next === 'residential' ? this.fallbackProxy
-        : next === 'datacenter' ? this.datacenterProxies[Math.floor(Math.random() * this.datacenterProxies.length)]! : null;
+        : next === 'datacenter' ? unused.splice(Math.floor(Math.random() * unused.length), 1)[0]! : null;
       route = next; reads++; history = false;
       const apiUrl = australiaPostApiUrl(number);
       // A capped read ends on our side at its cap and the reply's allowance, even when the service sends
@@ -574,7 +578,7 @@ export class AustraliaPostTracker {
       // The browser reads the same gateway, so it cannot improve on an inconclusive entry.
       enabled: trawl !== null, recovers: (error) => recoverableByDefault(error) && !(error instanceof IndeterminateError),
       id: 'trawl', run: ({ signal, remainingMs, previousError }) => read(signal, remainingMs, previousError),
-    }, nextStep(1), nextStep(2)]);
+    }, nextStep(1), nextStep(2), nextStep(3)]);
   }
 }
 

@@ -45,7 +45,9 @@ passes, and international numbers ending in `AU`. Only a dated record confirms t
 `AUSTRALIA_POST_DATACENTER_PROXY_URLS` (HTTP(S) proxies separated by spaces or commas) and
 `AUSTRALIA_POST_FALLBACK_PROXY_URL` (a residential proxy) opt into more browser reads after a
 captured browser challenge, cheapest first: the original route, then one of the datacenter proxies
-at random, then the residential proxy. Each read sends the whole browser context through its proxy.
+at random, then another of them when there are several, then the residential proxy. DataDome refuses
+one address at a time, and a refused or failed datacenter read ends within seconds, so the second one
+costs little. Each read sends the whole browser context through its proxy.
 A read another route can follow gets at most 20 s of browser time while the next read still fits after
 it: answered reads take at most about 13 s, and a page that hangs on one route would otherwise hold the
 whole budget. The cap holds on our side too, a second after the browser time, when the browser
