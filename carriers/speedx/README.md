@@ -16,6 +16,9 @@ or a browser.
 ## Notes
 
 - The server answers any path, malformed numbers included, so the shape is checked first.
+- Cainiao follows the twelve-digit `SPX` numbers of AliExpress parcels from China, before SpeedX
+  has more than the label, so detection lists [AliExpress](../aliexpress/README.md) as an origin
+  beside SpeedX. The eighteen-digit ones may be other shippers' and list none.
 - `data.trackingNumber` must equal the requested number, and the unknown-number sentence
   must name it. Two different shipment objects, or a shipment next to that sentence, are a
   changed page. Every page also carries Next's generic "404: This page could not be found"

@@ -205,6 +205,66 @@ describe('partner numbers Cainiao follows', () => {
     });
   });
 
+  describe('SpeedX SPX numbers, which Cainiao follows for AliExpress parcels', () => {
+    const spx = 'SPXAAA999999999980';
+    const delivered = readFileSync(new URL('../speedx/fixtures/delivered.rsc', import.meta.url), 'utf8');
+    // SpeedX's reply before its first scan: the shipment's oldest event, the label, alone.
+    const labelled = delivered.split('\n').map((line) => {
+      const at = line.indexOf('"events":[');
+      if (at < 0) return line;
+      const start = at + '"events":'.length;
+      let depth = 0;
+      let end = start;
+      for (; end < line.length; end++) {
+        if (line[end] === '[') depth++;
+        if (line[end] === ']' && --depth === 0) break;
+      }
+      const events = JSON.parse(line.slice(start, end + 1)) as unknown[];
+      return line.slice(0, start) + JSON.stringify(events.slice(-1)) + line.slice(end + 1);
+    }).join('\n').replaceAll('SPXAAA000000000000000001', spx);
+    const scanned = delivered.replaceAll('SPXAAA000000000000000001', spx);
+    const cainiaoMoving = { ...inTransit, module: [{ ...inTransit.module[0], mailNo: spx, destCountry: 'USA' }] };
+    const cainiaoUnknown = { ...inTransit, module: [{ mailNo: spx, mailNoSource: 'EXTERNAL', detailList: [] }] };
+    const fetcher = (speedx: string, cainiao: unknown) => vi.fn<typeof fetch>((input) => Promise.resolve(
+      String(input).startsWith('https://global.cainiao.com/')
+        ? new Response(JSON.stringify(cainiao), { headers: { 'Content-Type': 'application/json' } })
+        : new Response(speedx, { headers: { 'Content-Type': 'text/x-component' } })));
+    const asked = (calls: ReturnType<typeof fetcher>) => calls.mock.calls
+      .map(([input]) => String(input).startsWith('https://global.cainiao.com/') ? 'aliexpress' : 'speedx');
+
+    it('names SpeedX and keeps Cainiao as an origin for the twelve-digit shape only', () => {
+      expect(detectCarrierMatch(spx)).toEqual({
+        carrier: 'speedx', confidence: 'high', candidates: ['speedx'], preferred: [], origins: ['aliexpress'],
+      });
+      expect(recognitionAskedCarriers(spx)).toEqual([]);
+      // The eighteen-digit numbers may be other shippers' and list no AliExpress origin.
+      expect(detectCarrierMatch('SPXLAX999999999999999980')).toMatchObject({ carrier: 'speedx', confidence: 'high' });
+      expect(detectCarrierMatch('SPXLAX999999999999999980').origins ?? []).not.toContain('aliexpress');
+    });
+
+    it('files one Cainiao follows under AliExpress while SpeedX shows only the label, proposing SpeedX', async () => {
+      const calls = fetcher(labelled, cainiaoMoving);
+      await expect(createTracker({ fetcher: calls, providers: [] }).track({ number: spx })).resolves.toMatchObject({
+        carrier: 'aliexpress', source: 'aliexpress', handoff: { carrier: 'speedx', number: spx, confirmed: true },
+      });
+      expect(asked(calls)).toEqual(['speedx', 'aliexpress', 'speedx']);
+    });
+
+    it("keeps SpeedX's label when Cainiao does not know the number", async () => {
+      const calls = fetcher(labelled, cainiaoUnknown);
+      const answer = await createTracker({ fetcher: calls, providers: [] }).track({ number: spx });
+      expect(answer).toMatchObject({ carrier: 'speedx', source: 'speedx', result: { current_stage: 'registered' } });
+      expect(answer.attempts.map(({ source, kind }) => `${source} ${kind}`)).toEqual(['speedx ok', 'aliexpress not_found']);
+    });
+
+    it('asks only SpeedX once it has scanned the parcel', async () => {
+      const calls = fetcher(scanned, cainiaoMoving);
+      await expect(createTracker({ fetcher: calls, providers: [] }).track({ number: spx }))
+        .resolves.toMatchObject({ carrier: 'speedx', source: 'speedx', result: { status: 'delivered' } });
+      expect(asked(calls)).toEqual(['speedx']);
+    });
+  });
+
   it('names AliExpress for AP and fourteen digits, a Cainiao reference no other carrier prints', () => {
     for (const value of ['AP00000000000001', 'ap 0000 0000 0000 01']) {
       expect(detectCarrierMatch(value), value).toMatchObject({ carrier: 'aliexpress', confidence: 'high' });

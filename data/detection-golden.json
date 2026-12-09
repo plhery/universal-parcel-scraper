@@ -125611,6 +125611,14 @@
     "candidates": []
   },
   {
+    "input": "SPXHOU039709256671",
+    "carrier": "speedx",
+    "confidence": "high",
+    "candidates": [
+      "speedx"
+    ]
+  },
+  {
     "input": "SPXID021249556759",
     "carrier": "spx-id",
     "confidence": "high",
