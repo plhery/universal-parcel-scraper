@@ -171,6 +171,16 @@ describe('JCEX HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: null, description: '(中文:)' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it("reads China Post's own scans JCEX relays in Chinese without a code, whatever office they name in brackets", () => {
+    for (const [description, stage] of [['物流订单已创建', 'registered'], ['中国邮政已收取邮件', 'in_transit'],
+      ['离开收寄点【离开收寄机构【示例】】', 'in_transit'], ['邮件到达处理中心【示例国际邮件处理中心】', 'in_transit'],
+      ['邮件离开处理中心【示例国际邮件处理中心】', 'in_transit'], ['邮件到达始发地海关【示例海关】，等待清关', 'in_transit'],
+      ['出口清关完成【示例海关】', 'in_transit'], ['启运', 'in_transit'], ['抵达', 'in_transit'], ['目的国清关完成【示例】', 'in_transit'],
+      ['目的地转运【示例】', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'jcex', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('keeps a wall clock whose offset its place does not have then', () => {
     const result = parseJcex(changed('delivered', (content) => {
       content.trackDetails[3]!.timeZone = '-06:00';

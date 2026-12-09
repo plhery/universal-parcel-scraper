@@ -774,6 +774,11 @@ describe('JRT tracking adapter', () => {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(answer('货物发往')).not.toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // On the road line to Europe, the entry into the European Union, whatever country and town it names; shown as written.
+    for (const description of ['已入欧盟，示例国样例', '已入欧盟,示例']) {
+      expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(jrtEnglish(null, normalizeStatusWording(description)), description).toBeUndefined();
+    }
     // The destination's customs release reads alike whatever day it expects the hand-over to the warehouse.
     for (const description of ['已清关放行，预计11/27号交仓', '已清关放行,预计12/3号交仓']) {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });

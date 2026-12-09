@@ -26,8 +26,9 @@ export function quickFortRow(text: string): { description: string; location?: st
   const before = /^((?:[^,.]{1,40},){2,6})\s*(\S.*)$/.exec(text);
   const leading = before ? placeOf(before[1]!) : undefined;
   if (before && leading !== undefined) return placed(before[2]!, leading);
-  // The English rows' place after "in" or ", serving": "Out for delivery in <town>,<postcode>,DE".
-  const within = /^(.*?)(?: in|, serving) ((?:[^,.]{1,40},){1,5}[^,.]{1,40})(\.?)$/.exec(text);
+  // The English rows' place after "in", ", serving" or the delivery station: "Out for delivery in <town>,<postcode>,DE",
+  // "Arrived at the delivery station <town>,<county>,<postcode>".
+  const within = /^(.*?)(?: in|, serving|(?<=delivery station)) ((?:[^,.]{1,40},){1,5}[^,.]{1,40})(\.?)$/.exec(text);
   const inner = within ? placeOf(within[2]!) : undefined;
   if (within && inner !== undefined) return placed(within[1]! + within[3]!, inner);
   const after = /^(.*[.!?])\s*([^.!?]*,[^.!?]*?)\.?$/.exec(text);

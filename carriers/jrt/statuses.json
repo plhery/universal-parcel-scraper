@@ -1871,6 +1871,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
       "note": "The same delivery followed by GOFO's support line, whose phone number is read as an ellipsis."
+    },
+    {
+      "wording": "已入欧盟，…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "On JRT's road line to Europe, after the Russian border and before the destination's customs release: the parcel entering the European Union, naming the country and town in Chinese."
     }
   ]
 }

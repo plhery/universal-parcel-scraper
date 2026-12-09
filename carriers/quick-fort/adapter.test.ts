@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { UniversalTracker } from '../../providers/universal.js';
 import { adapter, QUICK_FORT_ENDPOINT, QuickFortTracker } from './adapter.js';
 import { parseQuickFort } from './parser.js';
+import { quickFortRow } from './row.js';
 import { quickFortStage, statusMap } from './status.js';
 
 const NUMBER = 'QFT900000000017';
@@ -66,6 +67,23 @@ describe('Quick Fort parser', () => {
     }
     expect(statusMap.stage('', 'package leaves processing center [sampleburg]')).toBe('in_transit');
     expect(statusMap.stage('', 'arrive at airport [exampleland]')).toBe('in_transit');
+  });
+
+  it('maps the line that names a country in brackets within its rows, in its own spellings', () => {
+    for (const [wording, stage] of [['[Sampleburg CHN] The order infommation has been sent', 'registered'],
+      ['[Sampleburg CHN] Consianment Received At Transit Point', 'in_transit'],
+      ['Express delivery arrives at the Intemational processing center [EXAMPLELAND]', 'in_transit'],
+      ['The shipment leaves the Intemational processing center [EXAMPLELAND]', 'in_transit'], ['Departure Intemational Airport', 'in_transit'],
+      ['customs clearanceis in progress', 'customs'], ['About to be sent to the [XX] warehouse', 'in_transit'],
+      ['Arrived at [XX] warehouse,Sorting in progress', 'in_transit'], ['Move to the next lower-level branch office', 'in_transit']] as const) {
+      expect(quickFortStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+    }
+  });
+
+  it('takes the town, county and postcode out of the delivery station\'s arrival', () => {
+    const row = quickFortRow('Arrived at the delivery station Sampleburg,West Exampleshire,XX1 0XX');
+    expect(row).toEqual({ description: 'Arrived at the delivery station', location: 'Sampleburg, West Exampleshire' });
+    expect(quickFortStage(row.description)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
   it('takes the place out of a sentence, before or after it, without its postcode', () => {

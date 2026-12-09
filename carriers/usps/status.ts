@@ -59,8 +59,9 @@ const CUSTOMS_TERMS = ['customs', 'clearance', 'payment of charges'];
 // expects the delivery the next business day.
 // A destination post abroad checking an address it could not sort to ("Incorrect Address - Addressee's Address Being
 // Verified"), at the minute of its own row that the item was misrouted and its delivery is late: no round was tried.
+// "Rescheduled to Next Delivery Day" closes a round the same way, at the end of the day, with no attempt.
 const IN_TRANSIT_TERMS = [
-  'awaiting delivery', 'in transit', 'on its way', 'in-transit', 'arrived', 'departed', 'departure',
+  'awaiting delivery', 'rescheduled to next delivery day', 'in transit', 'on its way', 'in-transit', 'arrived', 'departed', 'departure',
   'arrival', 'processed', 'processing', 'distribution center', 'sorting facility',
   'en route', 'in route', 'forwarded', 'transferred', 'tendered to', 'dispatch', 'address being verified',
 ];

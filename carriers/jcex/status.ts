@@ -1,6 +1,7 @@
 import { classifyWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { SUB_STAGES } from '../../providers/seventeentrack/status.js';
+import { chinaPostLabel } from '../china-post/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // The uncoded Shenzhen hub receipt can include a trailing place and country.
@@ -26,10 +27,13 @@ const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording:
  * own scans after it, as delivered, so `Delivered_Other` counts only with
  * wording the shared rules read as a delivery; other wording keeps the stage
  * they read ("…, your parcel has arrived at <town> depot"), if any. A row
- * without a code is read by its wording.
+ * without a code is read by its wording, or by China Post's label for it
+ * without its places, for the post's own scans JCEX relays in Chinese
+ * ("邮件到达处理中心【…】").
  */
 export function jcexStage(code: string | null, wording: string): Stage | undefined {
-  const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1')));
+  const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1')))
+    ?? (code ? undefined : ROWS.get(key(null, normalizeStatusWording(chinaPostLabel(wording)))));
   if (seen || !code) return seen ?? (!code && AIRLINE_HANDLING.test(wording) ? 'in_transit' : undefined);
   const mapped = Object.hasOwn(SUB_STAGES, code) ? SUB_STAGES[code] : undefined;
   if (mapped !== 'delivered') return mapped;

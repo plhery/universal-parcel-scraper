@@ -71,6 +71,8 @@ describe('USPS status vocabulary', () => {
     // A Post Office counter's receipt for an item handed in, before "Departed Post Office".
     expect(uspsStage('USPS electronic receipt of item for mailing')).toBe('accepted');
     expect(uspsStage('Insufficient Address')).toBe('failed_attempt');
+    // A round closed at the end of the day without an attempt, as Awaiting Delivery is.
+    expect(uspsStage('Rescheduled to Next Delivery Day')).toBe('in_transit');
     // International mail: the destination post's unsuccessful delivery.
     expect(uspsStage('Attempted Delivery Abroad')).toBe('failed_attempt');
     expect(statusMapAnswer({ carrier: 'usps', description: 'attempted delivery abroad' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });

@@ -79,8 +79,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // the way to the recipient at the minute of its Out for delivery.
   ['Sort - loaded to trailer', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at depot', { status: 'in_transit', stage: 'in_transit' }],
-  // The delivering post office receiving the parcel, before its round.
+  // The delivering post office receiving the parcel, before its round, and holding it for collection at the
+  // recipient's request after it.
   ['Arrived at Post Office', { status: 'in_transit', stage: 'in_transit' }],
+  ['Held at Post Office, At Customer Request', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Driver enroute', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // A European last mile's hub after customs, and its depot before the round.
   ['Arrived at HUB', { status: 'in_transit', stage: 'in_transit' }],
@@ -197,6 +199,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Accepted at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Processing at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   // Ecoscooting's last mile after the hand-over to it, read as its own codes are: the
   // delivery carrier's acceptance is a hand-over between carriers.
   ['Your shipment has arrived at sorting center', { status: 'in_transit', stage: 'in_transit' }],

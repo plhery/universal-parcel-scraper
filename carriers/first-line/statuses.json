@@ -42,6 +42,8 @@
     {"wording": "Return to Sender Processed", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "USPS processing the return at the delivery office the next day; its later facility scans carry the parcel back."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-07", "note": "GOFO's delivery round, minutes after its delivery station's arrival scan."},
     {"wording": "Delivered. Position: Front Door", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The delivery after the round, naming where the parcel was left; any other place after \"Position:\" reads the same."},
-    {"wording": "Delivered, In/At Mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's delivery, naming where it left the parcel; any other place after the comma reads the same, except a return to the original sender."}
+    {"wording": "Delivered, In/At Mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's delivery, naming where it left the parcel; any other place after the comma reads the same, except a return to the original sender."},
+    {"wording": "Rescheduled to Next Delivery Day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "USPS's round ending at the end of the day without a delivery or an attempt: the delivery moves to the next delivery day, as after Awaiting Delivery."},
+    {"wording": "Available for Pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "USPS's post office holding the parcel for the recipient to collect, the day after its round."}
   ]
 }

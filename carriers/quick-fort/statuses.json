@@ -57,6 +57,16 @@
     {"wording": "customs clearance is in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The import clearance under way."},
     {"wording": "Inspection documents are being submitted", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The documents for the import inspection being filed, during the clearance."},
     {"wording": "The customs clearance is in good condition", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The clearance going ahead without a hold, before its end."},
-    {"wording": "Clearance in the destination country has been completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The import release: the parcel goes on to the last mile."}
+    {"wording": "Clearance in the destination country has been completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The import release: the parcel goes on to the last mile."},
+    {"wording": "[…] The order infommation has been sent", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The first row on another line, spelt so: the order's data sent, before any scan."},
+    {"wording": "[…] Consianment Received At Transit Point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The same line's transit point taking the parcel in, spelt so."},
+    {"wording": "Express delivery arrives at the Intemational processing center […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The same line's international processing centre, spelt so, before the flight."},
+    {"wording": "The shipment leaves the Intemational processing center […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Leaving that centre for the airport."},
+    {"wording": "Departure Intemational Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The flight leaving, spelt so."},
+    {"wording": "customs clearanceis in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The import clearance under way, written without its space."},
+    {"wording": "About to be sent to the […] warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "After the import release: the parcel on its way to the destination country's warehouse."},
+    {"wording": "Arrived at […] warehouse,Sorting in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "That warehouse taking the parcel in and sorting it."},
+    {"wording": "Move to the next lower-level branch office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The parcel sent on from that warehouse towards its delivery station."},
+    {"wording": "Arrived at the delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The delivery station that serves the recipient, whose town, county and postcode the parser takes out as its place; the round follows."}
   ]
 }

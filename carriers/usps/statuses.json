@@ -42,6 +42,7 @@
     { "wording": "Awaiting Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-03", "note": "Seen at 9 pm local time after an out-for-delivery scan with no delivery scan that day; the delivery moves to the next business day." },
     { "wording": "International Dispatch Ready", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-03", "note": "The international service center's export dispatch, beside its arrival scan, before the flight abroad." },
     { "wording": "Tracking Not Available", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-09-20", "note": "Rendered verdict banner for unknown or expired numbers; the adapter reports the unlocated unknown result, never a stage." },
-    {"wording": "Delivery Delay, Local Weather Issue", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A notice that local weather delays the delivery, after the round began: not a scan of the parcel."}
+    {"wording": "Delivery Delay, Local Weather Issue", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A notice that local weather delays the delivery, after the round began: not a scan of the parcel."},
+    {"wording": "Rescheduled to Next Delivery Day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "USPS's round ending at the end of the day without a delivery or an attempt: the delivery moves to the next delivery day, as after Awaiting Delivery."}
   ]
 }

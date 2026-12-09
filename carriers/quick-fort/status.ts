@@ -36,20 +36,19 @@ const WITHIN = [
 // A town and a three-letter country leading a row, which the parser leaves: "<town>,usa,Order information received …".
 const LEADING = /^\p{L}[\p{L}\p{M}' -]{0,39},[a-z]{3},(?=\S)/u;
 
-// The place in brackets before or after the sentence, a town with or without its country, or a country: "[<town> CHN]
-// The order information has been sent", "Package leaves processing center [<town>]", "Origin processing completed
-// [<town>].", "Arrive at Airport [<country>]".
-const BRACKETED_BEFORE = /^\[[^\]]{1,40}\] (?=\S)/;
-const BRACKETED_AFTER = / \[[^\]]{1,40}\](\.?)$/;
+// The place in brackets before, within or after the sentence, a town with or without its country, or a country:
+// "[<town> CHN] The order information has been sent", "About to be sent to the [<country>] warehouse", "Package leaves
+// processing center [<town>]", "Origin processing completed [<town>].", "Arrive at Airport [<country>]".
+const BRACKETED = /\[[^\]]{1,40}\]/g;
 
 /**
  * The key a row's `normalizeStatusWording` wording is mapped under: a city, airport or country it names becomes an
- * ellipsis, as does a place in brackets before or after it, a place the parser takes out or leaves before or within
+ * ellipsis, as does a place in brackets anywhere in it, a place the parser takes out or leaves before or within
  * the row goes, and a doubled final full stop is one.
  */
 export const quickFortScanKey = (wording: string): string => {
   const key = wording.replace(LEADING, '').replace(/\.(?:\s*\.)+$/, '.')
-    .replace(BRACKETED_BEFORE, '[…] ').replace(BRACKETED_AFTER, ' […]$1');
+    .replace(BRACKETED, '[…]');
   const within = WITHIN.find((pattern) => pattern.test(key));
   if (within) return key.replace(within, '$1$2');
   const place = PLACES.find((pattern) => pattern.test(key));

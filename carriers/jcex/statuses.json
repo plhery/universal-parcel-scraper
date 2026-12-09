@@ -60,6 +60,17 @@
     {"wording": "Notified customs broker for pickup.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "Relayed without a code: the customs broker told to collect the goods for clearance, which is still to come."},
     {"wording": "Receipt of goods at the cargo terminal.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "Relayed without a code: the airline's cargo terminal taking the goods in, on their way."},
     {"wording": "Airline dismantling process, expected to take {days} days", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed without a code: the airline breaking the cargo down after its flight, with the range of days JCEX expects it to take; its pattern covers any range."},
-    {"wording": "Cargo handling in progress with the airline,estimated {days} days", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed without a code: the airline handling the cargo, with the range of days JCEX expects it to take; its pattern covers any range."}
+    {"wording": "Cargo handling in progress with the airline,estimated {days} days", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed without a code: the airline handling the cargo, with the range of days JCEX expects it to take; its pattern covers any range."},
+    {"wording": "物流订单已创建", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Relayed without a code from China Post's feed on the postal line: the logistics order created, before JCEX's own order data."},
+    {"wording": "中国邮政已收取邮件", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "China Post's receipt on the postal line, a day after JCEX's own acceptance: the hand-over to the post."},
+    {"wording": "离开收寄点…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "China Post's office of posting sending the item on, its office in 【】."},
+    {"wording": "邮件到达处理中心…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "China Post's processing centre taking the item in, the centre in 【】."},
+    {"wording": "邮件离开处理中心…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "China Post's processing centre sending the item on."},
+    {"wording": "邮件到达始发地海关…，等待清关", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The item at the origin's customs, awaiting the export clearance: a routine step before the flight."},
+    {"wording": "出口清关完成…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The export clearance done, before the flight."},
+    {"wording": "启运", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The flight leaving, after the export clearance."},
+    {"wording": "抵达", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The flight arriving in the destination country, before the import clearance."},
+    {"wording": "目的国清关完成…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The import clearance done: the parcel goes on to the last mile."},
+    {"wording": "目的地转运…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A transfer in the destination country after the clearance, as China Post's own English gives it: In transit."}
   ]
 }

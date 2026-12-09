@@ -1384,6 +1384,8 @@
     {"wording": "The shipment has left the import parcel center in the destination country/destination area.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29"},
     {"wording": "The shipment is being prepared for delivery in the delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "Relayed from DHL Paket: the destination's delivery depot, before the round."},
     {"wording": "The recipient was not present. The recipient has been notified.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "Relayed from DHL Paket: a round that found no one; the recipient is told where the parcel goes."},
-    {"wording": "The shipment is ready for collection from a ParcelShop/retail outlet. Please find more information here.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Relayed from DHL Paket: the parcel waits at a parcel shop after the failed round."}
+    {"wording": "The shipment is ready for collection from a ParcelShop/retail outlet. Please find more information here.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Relayed from DHL Paket: the parcel waits at a parcel shop after the failed round."},
+    {"wording": "Processing at USPS Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Relayed from USPS: its facilities on the last mile."},
+    {"wording": "Held at Post Office, At Customer Request", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Relayed from USPS: the post office holding the parcel for the recipient to collect, as the recipient asked, after the round."}
   ]
 }
