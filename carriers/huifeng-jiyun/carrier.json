@@ -1,0 +1,35 @@
+{
+  "id": "huifeng-jiyun",
+  "displayName": "Huifeng Jiyun",
+  "aliases": [
+    "HF",
+    "惠风集运",
+    "Dongguan Huifeng Logistics",
+    "东莞惠风物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ce17f8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://hfast.top/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

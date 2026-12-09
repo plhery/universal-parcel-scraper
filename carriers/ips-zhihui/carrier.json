@@ -1,0 +1,36 @@
+{
+  "id": "ips-zhihui",
+  "displayName": "IPS",
+  "aliases": [
+    "Intelligent Parcel Service",
+    "深圳智慧包裹服务股份有限公司",
+    "智慧包裹"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "IN",
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#ee444a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.ipsexp.com/cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "hualiangang",
+  "displayName": "Hualiangang Logistics",
+  "aliases": [
+    "HUALIANGANG",
+    "华联港",
+    "华联港物流",
+    "深圳市华联港物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#91141c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

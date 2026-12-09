@@ -1,0 +1,37 @@
+{
+  "id": "liubei-logistics",
+  "displayName": "Liubei Logistics",
+  "aliases": [
+    "Logbay",
+    "LGB",
+    "琉贝",
+    "琉贝供应链",
+    "琉贝（上海）供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#b87333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://sys.logbay.com.cn/#/webTracking",
+    "canaryUrl": "https://sys.logbay.com.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

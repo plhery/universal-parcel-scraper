@@ -1,0 +1,35 @@
+{
+  "id": "jieshuntong",
+  "displayName": "JUST Supply Chain",
+  "aliases": [
+    "JUST",
+    "捷顺通",
+    "深圳市捷顺通供应链科技有限公司",
+    "广东捷顺通供应链科技有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#18355d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

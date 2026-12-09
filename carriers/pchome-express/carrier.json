@@ -1,0 +1,34 @@
+{
+  "id": "pchome-express",
+  "displayName": "PChome Express",
+  "aliases": [
+    "網家速配",
+    "网家速配",
+    "網家速配股份有限公司"
+  ],
+  "region": {
+    "countries": [
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#00aeeb"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://corp.pchome.tw/business-units/express/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "hha-logistics",
+  "displayName": "HHA International Logistics",
+  "aliases": [
+    "HHA",
+    "华航墨西哥物流",
+    "华航物流",
+    "华航（广东）物流科技有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "HK",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#cc3366"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.hha56.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

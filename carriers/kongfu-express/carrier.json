@@ -1,0 +1,39 @@
+{
+  "id": "kongfu-express",
+  "displayName": "Kongfu Express",
+  "aliases": [
+    "KongFu",
+    "KONGFU EXPRESS",
+    "功夫快运"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "TH",
+      "VN",
+      "MY",
+      "ID",
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#ec6615"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.kongfuexpress.com/track.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

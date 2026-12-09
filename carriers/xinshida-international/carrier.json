@@ -1,0 +1,36 @@
+{
+  "id": "xinshida-international",
+  "displayName": "Xinshida International Logistics",
+  "aliases": [
+    "NWL",
+    "新世达",
+    "新世达国际物流",
+    "莆田新世达国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1b6ddb"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://nwl.kingtrans.net/WebTrack",
+    "canaryUrl": "https://nwl.kingtrans.net/WebTrack",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

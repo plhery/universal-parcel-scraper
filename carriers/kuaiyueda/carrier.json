@@ -1,0 +1,35 @@
+{
+  "id": "kuaiyueda",
+  "displayName": "Kuaiyueda International Logistics",
+  "aliases": [
+    "kuaiyueda",
+    "KYD",
+    "快越达",
+    "快越达国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ed7020"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.kydpost.com:8082/trackIndex.htm",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

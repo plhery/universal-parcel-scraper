@@ -1,0 +1,35 @@
+{
+  "id": "jiyun-cross-border",
+  "displayName": "Jiyun Cross-border Supply Chain",
+  "aliases": [
+    "Jyun",
+    "极运",
+    "极运跨境",
+    "极运跨境供应链"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f29400"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.jiyunlog.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "luhaikong",
+  "displayName": "Land, Sea and Air Logistics",
+  "aliases": [
+    "陆海空",
+    "陆海空国际物流",
+    "陆海空加拿大专线",
+    "广州陆海空国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#ee1c25"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://gzlhk.kingtrans.net/WebTrack",
+    "canaryUrl": "https://gzlhk.kingtrans.net/WebTrack",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

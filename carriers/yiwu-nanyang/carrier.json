@@ -1,0 +1,35 @@
+{
+  "id": "yiwu-nanyang",
+  "displayName": "Yiwu Nanyang",
+  "aliases": [
+    "YWNY",
+    "南洋",
+    "义乌市南洋进出口有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff432c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://nyangexpress.com/inquiry",
+    "canaryUrl": "https://www.nyangexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
