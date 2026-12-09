@@ -420,6 +420,18 @@ describe('iMile HTTP adapter', () => {
     expect(reference.events).toHaveLength(6);
     expect(() => parseImile(changed('in-transit', (shipment) => { shipment.waybillNo = 'CNBR00000000001'; }), 'CNBR0000000000'))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(reference).not.toHaveProperty('canonical_tracking_number');
+  });
+
+  it('takes the waybill iMile answers a partner\'s reference with as the canonical number, never for a waybill asked', () => {
+    const waybill = '6999999999901';
+    const resolved = parseImile(changed('in-transit', (shipment) => { shipment.waybillNo = waybill; }), 'IM2699999999999901');
+    expect(resolved).toMatchObject({ canonical_tracking_number: waybill });
+    expect(resolved.events).toHaveLength(6);
+    expect(() => parseImile(changed('in-transit', (shipment) => { shipment.waybillNo = waybill; }), '6999999999902'))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'iMile answered for another shipment' }));
+    expect(() => parseImile(changed('in-transit', (shipment) => { shipment.waybillNo = 'IM2699999999999902'; }), 'IM2699999999999901'))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
   it('rejects a changed reply', () => {

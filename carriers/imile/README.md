@@ -47,7 +47,10 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
 - A `status` other than `success` is inconclusive, or rate limited when its message says so. A
   404 or a redirect is a moved route. Cloudflare, in front of the site, lets the package's
   default User-Agent through.
-- The shipment must echo the number asked.
+- The shipment must echo the number asked. A partner's reference, such as `IM` and sixteen digits on a
+  parcel GOFO delivers in the United States, can come back as iMile's own thirteen-digit waybill,
+  which then becomes the canonical number: iMile matches the whole reference, and one a digit off
+  gets no shipment. A waybill asked must come back itself.
 - Recognition makes the same read without Cainiao: a shipment with scans is known, the empty
   reply is not.
 

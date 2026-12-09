@@ -17,6 +17,8 @@ export const PROVIDER = 'iMile';
 export const IMILE_MAX_BYTES = 512 * 1024;
 // Letters and digits with at least one digit: iMile's own thirteen digits and the partners' references its tracker also answers.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,40}$/;
+// iMile's own waybill, thirteen digits, which its tracker can answer a partner's reference with.
+const WAYBILL = /^\d{13}$/;
 const WALL_CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const CODE = /^\d{1,6}$/;
 // How a service words a refusal to answer more requests.
@@ -217,7 +219,11 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
   const shipment = payload.resultObject;
   if (shipment === null || shipment === undefined) throw new NotFoundError(PROVIDER);
   if (!isRecord(shipment) || typeof shipment.waybillNo !== 'string') throw new SchemaError(PROVIDER, 'iMile returned a shipment without its number');
-  if (clean(shipment.waybillNo, 64).toUpperCase() !== number) throw new IndeterminateError(PROVIDER, 'iMile answered for another shipment');
+  const answered = clean(shipment.waybillNo, 64).toUpperCase();
+  // A partner's reference iMile answers with its own waybill: iMile matches the whole reference, as one a digit off gets
+  // no shipment, and its waybill becomes the canonical number. A waybill asked must come back itself.
+  const resolved = answered !== number && !WAYBILL.test(number) && WAYBILL.test(answered);
+  if (answered !== number && !resolved) throw new IndeterminateError(PROVIDER, 'iMile answered for another shipment');
   const rows = shipment.trackInfos ?? [];
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'iMile returned a shipment with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'iMile returned an oversized history');
@@ -259,6 +265,7 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
   return {
     ...summary,
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(resolved ? { canonical_tracking_number: answered } : {}),
     expected_delivery: summary.current_stage === 'delivered' || summary.current_stage === 'returned' ? null : scheduledDay(placed),
     ...(country ? { destination_country: country } : {}),
     events: placed.slice(0, MAX_EVENTS),
