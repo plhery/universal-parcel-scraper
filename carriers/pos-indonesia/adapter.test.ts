@@ -1,329 +1,199 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import delivered from './fixtures/delivered.json' with { type: 'json' };
+import older from './fixtures/older.json' with { type: 'json' };
+import outbound from './fixtures/outbound.json' with { type: 'json' };
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { createTracker } from '../../facade/index.js';
-import { adapter, POS_INDONESIA_ENDPOINT, PosIndonesiaTracker } from './adapter.js';
-import { parsePosIndonesia, posIndonesiaPayload, posIndonesiaWording } from './parser.js';
-import { posIndonesiaCodeStage, statusMap } from './status.js';
+import { TrawlClient } from '../../core/transport/trawl.js';
+import { adapter, posIndonesiaPageUrl, PosIndonesiaTracker } from './adapter.js';
+import { normalizePosIndonesiaNumber, parsePosIndonesia, posIndonesiaWording } from './parser.js';
+import { posIndonesiaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-const DOMESTIC = 'P2607019990001';
-const ABROAD = 'RR900000019ID';
-const INBOUND = 'LP900000036JP';
-const UNKNOWN = 'P2607019990002';
-type Row = Record<string, unknown>;
-type Reply = Record<string, unknown> & { connote_history: Row[] };
-const source = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
-const answer = (name: string, change: (rows: Row[], value: Reply) => void = () => {}) => {
-  const value = JSON.parse(source(`${name}.json`)) as Reply;
-  change(value.connote_history, value);
-  return value;
-};
-const json = (name: string, change?: (rows: Row[], value: Reply) => void) => JSON.stringify(answer(name, change));
-const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'application/json' } });
-const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+const NUMBER = delivered.receiptId;
+const PAGE = posIndonesiaPageUrl(NUMBER);
+const capture = (data: unknown = delivered, extra: Record<string, unknown> = {}) => ({ url: PAGE, status: 200, trackingNumberSubmitted: NUMBER,
+  headers: {}, body: JSON.stringify(data), ...extra });
+function harness(rows: unknown[] = [capture()], reason = 'pos-indonesia-reply', statusCode = 200, url = PAGE) {
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({ url, html: '', statusCode,
+    tier: 3, cookies: [], capturedResponses: rows, timings: [{ tier: 3, reason }] }), { headers: { 'content-type': 'application/json' } }));
+  const environment = { fetcher, recorder: NOOP_RECORDER, env: {}, browserExecutablePath: null, trawl: new TrawlClient('https://trawl.invalid') };
+  return { fetcher, environment, tracker: new PosIndonesiaTracker(environment) };
+}
 const rows = (result: ReturnType<typeof parsePosIndonesia>) =>
-  result.events!.map(event => [event.local_time, event.provider_code, event.stage ?? null, event.location ?? null]);
+  result.events!.map(event => [event.local_time, event.provider_code ?? null, event.stage ?? null, event.location ?? null]);
+const shipment = (journey: unknown, extra: Record<string, unknown> = {}) => ({ ...delivered, journey, ...extra });
 
-describe('Pos Indonesia tracking adapter', () => {
-  it('asks the app’s service about the whole number once, with the app’s key, and records the step', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(json('delivered')));
-    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
-    await expect(new PosIndonesiaTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' p2607-0199-90001 ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ status: 'delivered' });
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    const [url, init] = fetcher.mock.calls[0]!;
-    expect(String(url)).toBe(`${POS_INDONESIA_ENDPOINT}${DOMESTIC}`);
-    expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { Accept: 'application/json',
-      'Content-Type': 'application/json', 'X-API-KEY': expect.stringMatching(/^\w{32}$/), 'User-Agent': 'SyntheticHost/1.0' } });
-    expect(init?.body).toBeUndefined();
-    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'pos-indonesia', step: 'direct', outcome: 'ok' }));
+describe('Pos Indonesia tracker', () => {
+  it('reads an item from abroad to its delivery, newest first on the offices’ wall clocks, with who took it', () => {
+    const result = parsePosIndonesia(delivered, NUMBER);
+    expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: 'Delivered | Paket telah diterima oleh ( adi ) - ( DITERIMA REKAN KERJA )', last_update: null,
+      last_update_local: '2026-10-09T10:13:50', expected_delivery: null, service_name: 'EPacket', signed_by: 'adi' }));
+    expect(result.events).toHaveLength(11);
+    expect(rows(result).slice(0, 3)).toEqual([
+      ['2026-10-09T10:13:50', 'Delivered', 'delivered', null],
+      ['2026-10-09T09:11:41', 'On Delivery', 'out_for_delivery', null],
+      ['2026-10-08T15:39:48', 'On Shipping', 'in_transit', 'Hub DENPASAR SELATAN']]);
+    // The incoming international office receives it two seconds after the exchange office's first scan.
+    expect(rows(result).slice(-2)).toEqual([
+      ['2026-10-06T13:50:59', 'Accepted at Post Office', 'in_transit', 'Cabang INCOMING LUAR NEGERI'],
+      ['2026-10-06T13:50:57', 'On Shipping', 'in_transit', 'Hub IPC JAKARTA']]);
+    expect(result.events!.every(event => !event.time && event.description?.includes(' | '))).toBe(true);
   });
 
-  it('reads a delivered waybill newest first, on its offices’ wall clocks, with its recipient and who took it', () => {
-    const result = parsePosIndonesia(answer('delivered'), DOMESTIC);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Barang anda selesai dikirim oleh (JOKO CONTOH) dan diterima oleh budi contoh (DITERIMA YANG BERSANGKUTAN) (Diterima Sialamat)',
-      last_update: null, last_update_local: '2026-07-03T13:50:54',
-      expected_delivery: null, weight_kg: 1.25, destination_country: 'ID', history_truncated: true,
-      receiver_name: 'BUDI CONTOH', receiver_address: 'JL TELADAN NO 2\n80999', signed_by: 'budi contoh' });
-    expect(result.delivered_at).toBeUndefined();
-    expect(rows(result)).toEqual([
-      ['2026-07-03T13:50:54', 'DELIVERED', 'delivered', 'DC CONTOHJAYA'],
-      ['2026-07-03T08:20:11', 'DELIVERYRUNSHEET', 'out_for_delivery', 'DC CONTOHJAYA'],
-      ['2026-07-03T06:57:39', 'UNBAG', 'in_transit', 'DC CONTOHJAYA'],
-      ['2026-07-01T23:37:39', 'INVEHICLE', 'in_transit', 'SPP Contoh'],
-      ['2026-07-01T21:05:57', 'INLOCATION', 'in_transit', 'SPP Contoh'],
-      ['2026-07-01T15:40:02', 'INBAG', 'in_transit', 'Contohsari'],
-      ['2026-07-01T09:12:40', 'PENDING', 'accepted', 'Contohsari'],
-    ]);
-    // Each scan keeps its whole wording, with the staff member and the office's code.
-    expect(result.events!.map(event => event.description)).toEqual([
-      'Barang anda selesai dikirim oleh (JOKO CONTOH) dan diterima oleh budi contoh (DITERIMA YANG BERSANGKUTAN) (Diterima Sialamat)',
-      'Barang anda telah melewati proses DeliveryRunsheet oleh (JOKO CONTOH) di Kantor Pos DC CONTOHJAYA 8099J',
-      `Barang anda ${DOMESTIC} telah melewati proses unbagging dengan nomor bag PID9990001 oleh (RINA CONTOH) di DC CONTOHJAYA 8099J`,
-      `Barang anda ${DOMESTIC} telah melewati proses ManifestR7 dengan nomor bag PID9990001 oleh (ANDI CONTOH) di SPP Contoh 40990 dan nomor R7 9990000000001`,
-      'Barang anda telah melewati proses receiving oleh (ANDI CONTOH) di Kantor Pos SPP Contoh 40990',
-      'Barang anda telah melewati proses bagging oleh (PETUGAS POS) di Kantor Pos Contohsari 40999C1',
-      'Connote telah dibuat oleh (SITI CONTOH) di lokasi KOTACONTOH 80999',
-    ]);
-    expect(result.events!.every(event => !('time' in event))).toBe(true);
-    const kept = JSON.stringify(result);
-    // The sender, the phones, the booking code, the price and the service code are not read.
-    for (const dropped of ['TOKO', '0812', 'JL CONTOH', 'SHPE', '21000', 'PKH']) {
-      expect(kept, dropped).not.toContain(dropped);
-    }
-  });
-
-  it('reads an item sent abroad, with a scan that has neither wording nor place', () => {
-    const result = parsePosIndonesia(answer('in-transit'), ABROAD);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update_local: '2026-06-21T02:44:12',
-      weight_kg: 0.4, destination_country: 'US', history_truncated: true,
-      receiver_name: 'JANE EXAMPLE', receiver_address: '1 EXAMPLE STREET\n99999' });
+  it('reads an item sent abroad to the exchange office, its offices without their postcodes', () => {
+    const result = parsePosIndonesia(outbound, outbound.receiptId);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', service_name: 'EPacket',
+      last_status_text: 'On Shipping | Paket diproses di Hub IPC JAKARTA KTSH 19000', last_update_local: '2025-10-28T09:52:28' });
     expect(result).not.toHaveProperty('signed_by');
-    expect(rows(result)).toEqual([
-      ['2026-06-21T02:44:12', 'INVEHICLE', 'in_transit', 'JAKARTACONTOH'],
-      ['2026-06-20T18:01:13', 'INBAG', 'in_transit', null],
-      ['2026-06-20T16:50:54', 'PENDING', 'accepted', 'Contoh Group'],
-    ]);
-    expect(result.events![1]).toEqual({ local_time: '2026-06-20T18:01:13', description: 'Bagging', provider_code: 'INBAG',
-      stage: 'in_transit', stage_source: 'carrier_map' });
-    expect(result.events![2]!.description).toBe('Connote telah dibuat oleh (PETUGAS POS) di lokasi United States US');
-    // The sender is not read, and a field the service writes as "0" is nothing.
-    expect(JSON.stringify(result)).not.toMatch(/CV CONTOH|16999|S1"|CDS|\\n0/);
-    // A destination the reply gives as neither a postcode nor a country is left out.
-    for (const zone of ['', 'XX', '1234', null]) {
-      expect(parsePosIndonesia(answer('in-transit', (_, value) => { value.zone_code_to = zone; }), ABROAD).destination_country, String(zone))
-        .toBeUndefined();
-    }
-    for (const weight of [0, -5, 1.5, '400', null, 2_000_000]) {
-      expect(parsePosIndonesia(answer('in-transit', (_, value) => { value.actual_weight = weight; }), ABROAD).weight_kg, String(weight))
-        .toBeUndefined();
-    }
+    expect(rows(result).at(-1)).toEqual(['2025-10-26T18:38:31', 'Accepted at Post Office', 'in_transit', 'Cabang KOTA ADM. JAKARTA SELATAN']);
+    expect(rows(result).at(2)).toEqual(['2025-10-28T00:19:08', 'On Shipping', 'in_transit', 'Hub JAKARTASOEKARNOHATTA']);
   });
 
-  it('reads the template the service fills with nothing for an item it holds no waybill for', () => {
-    const text = source('inbound.txt');
-    expect(() => JSON.parse(text)).toThrow();
-    const result = parsePosIndonesia(posIndonesiaPayload(text), INBOUND);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-08-04T13:50:54',
-      history_truncated: true });
-    expect(result.weight_kg).toBeUndefined();
-    expect(result.destination_country).toBeUndefined();
+  it('reads an older waybill’s sentences by the step each names, and who took it', () => {
+    const result = parsePosIndonesia(older, older.receiptId);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      service_name: 'Kiriman Pos Indonesia', signed_by: 'Rizki', last_update_local: '2024-07-12T15:31:17' });
     expect(rows(result)).toEqual([
-      ['2026-08-04T13:50:54', 'DELIVERED', 'delivered', 'Pool antar mpc Contoh'],
-      ['2026-08-04T10:21:43', 'DELIVERYRUNSHEET', 'out_for_delivery', 'Pool antar mpc Contoh'],
-    ]);
-    // The empty template names no recipient; the delivery names who took the item.
-    expect(result).toMatchObject({ signed_by: 'ani' });
-    expect(result).not.toHaveProperty('receiver_name');
-    expect(result).not.toHaveProperty('receiver_address');
-    // Only the scans name the item; another item's scans are not it.
-    expect(() => parsePosIndonesia(posIndonesiaPayload(text), 'LP900000040JP')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => posIndonesiaPayload('{"connote_code":"P2607019990001",')).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(posIndonesiaPayload('\uFEFF{"message": "Data not found"}')).toEqual({ message: 'Data not found' });
+      ['2024-07-12T15:31:17', null, 'delivered', null],
+      ['2024-07-12T09:43:21', null, 'out_for_delivery', 'KC GARUT'],
+      ['2024-07-12T07:45:24', null, 'in_transit', 'KC GARUT'],
+      ['2024-07-12T07:05:04', null, 'in_transit', 'KC GARUT'],
+      ['2024-07-12T01:40:06', null, 'in_transit', 'SPP BANDUNG'],
+      ['2024-07-12T00:12:25', null, 'in_transit', 'SPP BANDUNG'],
+      ['2024-07-11T23:40:10', null, 'in_transit', 'SPP BANDUNG'],
+      ['2024-07-11T23:37:28', null, 'in_transit', 'SPP BANDUNG'],
+      ['2024-07-11T19:32:50', null, 'in_transit', 'AGEN SANGKALI'],
+      ['2024-07-11T19:30:46', null, 'in_transit', 'AGEN SANGKALI'],
+      ['2024-07-11T19:25:35', null, 'in_transit', 'AGEN SANGKALI'],
+      ['2024-07-11T19:15:58', null, 'accepted', 'AGEN SANGKALI']]);
   });
 
-  it('reads scan wording for the wording rules without staff, recipients and phone numbers', () => {
+  it('reads scan wording for the wording rules without staff, recipients and office codes', () => {
     for (const [wording, kept] of [
       ['Barang anda selesai dikirim oleh (PETUGAS POS) dan diterima oleh Ani Contoh (DITERIMA KELUARGA) (Diterima Sialamat)',
         'Barang anda selesai dikirim dan diterima'],
       ['Barang anda diterima oleh satpam', 'Barang anda diterima'],
       ['Connote telah dibuat oleh Ani Contoh di lokasi KOTACONTOH 80999', 'Connote telah dibuat di lokasi KOTACONTOH'],
       ['Barang anda gagal antar oleh Budi Contoh dengan alasan alamat tidak jelas', 'Barang anda gagal antar dengan alasan alamat tidak jelas'],
-      ['Barang anda telah melewati proses bagging oleh (A) di Kantor Pos Contoh 40999C1, hubungi 0812-3456-7890',
-        'Barang anda telah melewati proses bagging di Kantor Pos Contoh, hubungi'],
-      ['Hubungi +62 812 3456 7890 atau 6281234567890.', 'Hubungi atau.'],
-      ['Barang anda P2607019990001 telah melewati proses ManifestR7 dengan nomor bag LE999999999ID di SPP Contoh 13999 dan nomor R7 9990000000001',
-        'Barang anda P2607019990001 telah melewati proses ManifestR7 dengan nomor bag LE999999999ID di SPP Contoh dan nomor R7 9990000000001'],
       ['Diproses di DC CONTOH 4099J pada 2026-07-01', 'Diproses di DC CONTOH pada 2026-07-01'],
     ] as const) expect(posIndonesiaWording(wording), wording).toBe(kept);
   });
 
-  it('takes a history of one scan, drops repeated scans, orders scans of one second by the reply and caps long histories', () => {
-    const single = parsePosIndonesia(answer('delivered', (events, value) => {
-      (value as Record<string, unknown>).connote_history = events[0];
-    }), DOMESTIC);
-    expect(single).toMatchObject({ status: 'in_transit', current_stage: 'accepted',
-      last_status_text: 'Connote telah dibuat oleh (SITI CONTOH) di lokasi KOTACONTOH 80999' });
-    expect(single.events).toHaveLength(1);
-    const twice = parsePosIndonesia(answer('delivered', events => { events.push({ ...events.at(-1)!, id: 1 }); }), DOMESTIC);
-    expect(twice.events).toHaveLength(7);
-    // The service once logged a delivery on the second the waybill was made, before the delivery run.
-    const tied = parsePosIndonesia(answer('delivered', events => {
-      events.splice(1, 4);
-      events[2]!.date = events[0]!.date;
-    }), DOMESTIC);
-    expect(rows(tied)).toEqual([
-      ['2026-07-03T08:20:11', 'DELIVERYRUNSHEET', 'out_for_delivery', 'DC CONTOHJAYA'],
-      ['2026-07-01T09:12:40', 'DELIVERED', 'delivered', 'DC CONTOHJAYA'],
-      ['2026-07-01T09:12:40', 'PENDING', 'accepted', 'Contohsari'],
-    ]);
-    expect(tied).toMatchObject({ current_stage: 'out_for_delivery' });
-    const long = parsePosIndonesia(answer('delivered', events => {
-      events.unshift(...Array.from({ length: 120 }, (_, index) => ({ ...events[2]!,
-        date: `2026-06-${String(1 + Math.floor(index / 24)).padStart(2, '0')} ${String(index % 24).padStart(2, '0')}:00:00` })));
-    }), DOMESTIC);
-    expect(long.events).toHaveLength(100);
-    expect(long).toMatchObject({ current_stage: 'delivered', history_truncated: true });
+  it('drops repeated scans, orders scans of one second by the reply, stages new statuses by their words and caps long histories', () => {
+    const scan = { date: '2026-07-01 08:00:00', description: 'On Shipping | Paket tiba di Hub CONTOH 99999' };
+    const later = { date: '2026-07-01 08:00:00', description: 'On Delivery | Kurir Contoh sudah ditugaskan dan paket siap diantar' };
+    expect(rows(parsePosIndonesia(shipment([scan, scan, later]), NUMBER))).toEqual([
+      ['2026-07-01T08:00:00', 'On Delivery', 'out_for_delivery', null],
+      ['2026-07-01T08:00:00', 'On Shipping', 'in_transit', 'Hub CONTOH']]);
+    const unknown = parsePosIndonesia(shipment([{ date: '2026-07-01 08:00:00', description: 'Returned | Paket dikembalikan ke pengirim' }]), NUMBER);
+    expect(unknown.events?.[0]).toMatchObject({ provider_code: 'Returned', stage: 'returned', stage_source: expect.stringMatching(/^wording:/) });
+    const unread = parsePosIndonesia(shipment([{ date: '2026-07-01 08:00:00', description: 'Lorem ipsum' }]), NUMBER);
+    expect(unread).toMatchObject({ status: 'unknown', last_status_text: 'Lorem ipsum' });
+    expect(unread).not.toHaveProperty('current_stage');
+    const many = Array.from({ length: 150 }, (_, i) => ({ date: `2026-07-01 ${String(Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:00`,
+      description: `On Shipping | Paket diproses di Hub CONTOH ${i}` }));
+    expect(parsePosIndonesia(shipment(many), NUMBER).events).toHaveLength(100);
   });
 
-  it('keeps new states visible and stages them by their wording when it can', () => {
-    const result = parsePosIndonesia(answer('delivered', events => {
-      events.push(
-        { ...events.at(-1)!, date: '2026-07-04 09:00:00', connote_state: 'SOMETHINGNEW', action: 'SOMETHINGNEW', content: 'Sesuatu yang baru' },
-      );
-    }), DOMESTIC);
-    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Sesuatu yang baru' });
-    expect(result.current_stage).toBeUndefined();
-    expect(result.events![0]).toEqual({ local_time: '2026-07-04T09:00:00', location: 'DC CONTOHJAYA', description: 'Sesuatu yang baru',
-      provider_code: 'SOMETHINGNEW' });
-    const worded = parsePosIndonesia(answer('delivered', events => {
-      events.push({ ...events.at(-1)!, date: '2026-07-04 09:00:00', connote_state: '', action: 'Retur', content: 'Item returned to sender' });
-    }), DOMESTIC);
-    expect(worded.events![0]).toMatchObject({ provider_code: 'RETUR', stage: 'returned', stage_source: expect.stringMatching(/^wording:/) });
-  });
-
-  it('reads its not-found notice as a missing item, and an answer without scans apart from it', async () => {
-    expect(() => parsePosIndonesia(JSON.parse(source('not-found.json')), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(json('delivered'))).mockResolvedValueOnce(reply(source('not-found.json'), 400));
-    await expect(carrier(fetcher).recognize!(DOMESTIC)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-07-03T13:50:54', finished: true });
-    await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
-    const missing = vi.fn<typeof fetch>().mockResolvedValue(reply(source('not-found.json'), 400));
-    await expect(carrier(missing).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
-    for (const empty of [[], null, '']) {
-      expect(() => parsePosIndonesia(answer('delivered', (_, value) => { (value as Record<string, unknown>).connote_history = empty; }), DOMESTIC),
-        JSON.stringify(empty)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+  it('reads nothing as a missing item and a refused token as a challenge, and binds the reply to the whole number', () => {
+    expect(() => parsePosIndonesia({ result: 'none' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parsePosIndonesia({ result: 'code', code: 'CAPTCHA_INVALID' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
+    expect(() => parsePosIndonesia({ result: 'code', code: 'RATE_LIMITED' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parsePosIndonesia(shipment([]), NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    expect(() => parsePosIndonesia(shipment(null), NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    expect(() => parsePosIndonesia(delivered, outbound.receiptId)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parsePosIndonesia({ ...delivered, receiptId: '' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    for (const reply of [null, 'shipment', { result: 'unreadable' }, shipment('rows'), shipment([{ date: '01-07-2026 08:00', description: 'On Shipping | x' }]),
+      shipment([{ date: '2026-07-01 24:00:00', description: 'On Shipping | x' }]), shipment([{ date: '2026-07-01 08:00:00', description: '' }]),
+      shipment([{ date: '2026-07-01 08:00:00', description: 7 }]), shipment([null])]) {
+      expect(() => parsePosIndonesia(reply, NUMBER), JSON.stringify(reply)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
   });
 
-  it('binds the answer to the whole requested number', () => {
-    for (const change of [
-      (_: Row[], value: Reply) => { value.connote_code = UNKNOWN; },
-      (events: Row[]) => { events[3]!.connote_code = UNKNOWN; },
-      // The template without a waybill, with another item's scans.
-      (events: Row[], value: Reply) => { value.connote_code = ''; for (const event of events) event.connote_code = UNKNOWN; },
-    ]) expect(() => parsePosIndonesia(answer('delivered', change), DOMESTIC)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parsePosIndonesia(answer('delivered'), 'P26070199900010')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
-    expect(parsePosIndonesia(answer('delivered', (_, value) => { value.connote_code = 'p2607 0199 90001'; }), DOMESTIC).status).toBe('delivered');
+  it('asks the browser service for the tracking page and its bound reply', async () => {
+    const h = harness();
+    await expect(h.tracker.fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(h.fetcher).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(h.fetcher.mock.calls[0]?.[1]?.body))).toMatchObject({ url: `https://www.posindonesia.co.id/en/tracking/${NUMBER}`,
+      skipHttp: true, maxTier: 3, captureResponses: [PAGE] });
+    expect(adapter(h.environment)).toMatchObject({ id: 'pos-indonesia', steps: ['trawl'] });
+    expect(adapter(h.environment).recognize).toBeUndefined();
+    await expect(adapter(h.environment).recognizeWithBrowser!(NUMBER)).resolves.toMatchObject({ known: true, lastActivityLocal: '2026-10-09T10:13:50' });
+    await expect(harness([capture({ result: 'none' })]).tracker.fetch(' lp 107 221 675 jp ')).rejects.toMatchObject({ kind: 'not_found' });
+    const stopped = new AbortController(); stopped.abort();
+    await expect(h.tracker.fetch(NUMBER, { signal: stopped.signal })).rejects.toThrow();
+    await expect(h.tracker.fetch(NUMBER, { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'budget' });
   });
 
-  it('rejects malformed answers and scans', () => {
-    for (const change of [
-      (events: Row[]) => { delete events[0]!.connote_code; },
-      (events: Row[]) => { events[0]!.connote_code = 7; },
-      (events: Row[]) => { events[0]!.date = '01-07-2026 09:12:40'; },
-      (events: Row[]) => { events[0]!.date = '2026-02-30 09:12:40'; },
-      (events: Row[]) => { events[0]!.date = '2026-07-01 24:00:00'; },
-      (events: Row[]) => { events[0]!.date = null; },
-      (events: Row[]) => { events[0]!.connote_state = ''; events[0]!.action = ''; },
-      (events: Row[]) => { events[0]!.connote_state = 'not a state'; },
-      (events: Row[]) => { events[0]!.content = 5; },
-      (events: Row[]) => { (events as unknown[])[0] = 'scan'; },
-      (_: Row[], value: Reply) => { (value as Record<string, unknown>).connote_history = 'scans'; },
-      (_: Row[], value: Reply) => { value.connote_history = Array.from({ length: 501 }, () => value.connote_history[0]!); },
-      (_: Row[], value: Reply) => { value.connote_code = ''; value.connote_history = []; },
-    ]) expect(() => parsePosIndonesia(answer('delivered', change), DOMESTIC)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    for (const payload of [[], null, 'item', {}, { message: 'Something else' }, { connote_code: DOMESTIC }]) {
-      expect(() => parsePosIndonesia(payload, DOMESTIC), JSON.stringify(payload)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    }
+  it('reads the reply’s and the page’s refusals as what they are', async () => {
+    await expect(harness([capture({ result: 'code', code: 'CAPTCHA_INVALID' })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(harness([capture(null, { status: 403, body: '' })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(harness([capture(null, { body: null, error: 'challenge-html' })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(harness([capture(null, { status: 400, body: '' })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport', status: 400 });
+    await expect(harness([capture(null, { status: 500, body: '' })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', status: 500 });
+    await expect(harness([capture(null, { status: 429, body: '', headers: { 'retry-after': '60' } })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60000 });
+    await expect(harness([capture(delivered, { trackingNumberSubmitted: outbound.receiptId })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });
+    await expect(harness([capture(), capture(), capture()]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });
+    await expect(harness([capture()], 'pos-indonesia-reply', 200, posIndonesiaPageUrl(outbound.receiptId)).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });
+    await expect(harness([capture(delivered, { truncated: true })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
+    await expect(harness([capture(null, { body: null, error: 'invalid-reply' })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });
+    await expect(harness([capture(null, { body: null, error: 'body-read' })]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
+    await expect(harness([], 'pos-indonesia-capture_missing', 403).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(harness([], 'pos-indonesia-verification_unfinished').tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(harness([], 'pos-indonesia-capture_missing').tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
+    await expect(harness([], 'pos-indonesia-runtime').tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
   });
 
-  it.each([[401, 'challenge'], [403, 'challenge'], [429, 'rate_limited'], [404, 'transport'], [410, 'transport'], [500, 'indeterminate'], [503, 'maintenance']] as const)(
-    'keeps HTTP %s as %s during retrieval and recognition, without a retry', async (status, kind) => {
-      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply('{"message":"Unauthenticated, wrong X-Api-Key"}', status));
-      await expect(carrier(fetcher).track({ number: DOMESTIC })).rejects.toMatchObject({ kind });
-      await expect(carrier(fetcher).recognize!(DOMESTIC)).rejects.toMatchObject({ kind });
-      expect(fetcher).toHaveBeenCalledTimes(2);
-    });
-
-  it('keeps block pages, refused lookups and malformed replies apart from missing items', async () => {
-    for (const [body, status, kind] of [
-      ['<!DOCTYPE html><html><title>Akses Diblokir</title></html>', 200, 'challenge'],
-      ['<html><body>Access denied</body></html>', 400, 'challenge'],
-      ['Service unavailable', 200, 'schema'],
-      ['{"items":[]}', 200, 'schema'],
-      ['{"message":"The number field is required."}', 400, 'indeterminate'],
-      ['Bad request', 400, 'schema'],
-    ] as const) {
-      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(body, status));
-      await expect(carrier(fetcher).recognize!(DOMESTIC), body).rejects.toMatchObject({ kind });
-    }
-    const large = vi.fn<typeof fetch>().mockResolvedValue(new Response(new Uint8Array(600_000)));
-    await expect(carrier(large).track({ number: DOMESTIC })).rejects.toThrow('unexpectedly large');
+  it('needs the browser service', async () => {
+    await expect(new PosIndonesiaTracker({ env: {}, browserExecutablePath: null, recorder: NOOP_RECORDER, trawl: null }).fetch(NUMBER))
+      .rejects.toMatchObject({ kind: 'challenge' });
   });
 
   it('takes waybills, eleven-digit barcodes and S10 codes, and nothing else, without a request', async () => {
-    const fetcher = vi.fn<typeof fetch>();
+    const h = harness();
     for (const number of ['P2613019990001', 'P2607329990001', 'P260701999000', 'Q2607019990001', 'RR900000018ID', '1590000000',
       '159000000012', 'ABC', 'P2607019990001'.repeat(5)]) {
-      await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
-      await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
+      await expect(h.tracker.fetch(number), number).rejects.toMatchObject({ kind: 'invalid_input' });
+      await expect(adapter(h.environment).recognizeWithBrowser!(number), number).resolves.toEqual({ known: false, lastActivityAt: null });
     }
-    expect(fetcher).not.toHaveBeenCalled();
-    const any = vi.fn<typeof fetch>().mockImplementation(async () => reply(source('not-found.json'), 400));
-    for (const number of ['15900000001', 'rr 900 000 019 id', INBOUND, UNKNOWN]) {
-      await expect(carrier(any).track({ number }), number).rejects.toMatchObject({ kind: 'not_found' });
-    }
-    expect(any.mock.calls.map(([url]) => String(url).slice(POS_INDONESIA_ENDPOINT.length))).toEqual(['15900000001', ABROAD, INBOUND, UNKNOWN]);
+    expect(h.fetcher).not.toHaveBeenCalled();
+    for (const number of ['15900000001', 'rr 900 000 019 id', 'P2607019990001']) expect(normalizePosIndonesiaNumber(number)).toMatch(/^[A-Z0-9]+$/);
   });
 
-  it('tries once more after a failed connection, inside the caller’s budget', async () => {
-    const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply(json('delivered')));
-    await expect(carrier(flaky).track({ number: DOMESTIC })).resolves.toMatchObject({ status: 'delivered' });
-    expect(flaky).toHaveBeenCalledTimes(2);
-    const immediate = vi.fn<typeof fetch>().mockResolvedValue(reply(json('delivered')));
-    await expect(carrier(immediate).track({ number: DOMESTIC }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
-    await expect(carrier(immediate).track({ number: DOMESTIC }, { budgetMs: 0 })).rejects.toMatchObject({ kind: 'budget' });
-    expect(immediate).not.toHaveBeenCalled();
-    const slow = vi.fn<typeof fetch>((_input, init) => new Promise<Response>((_, reject) => {
-      init?.signal?.addEventListener('abort', () => reject(init.signal!.reason), { once: true });
-    }));
-    await expect(carrier(slow).track({ number: DOMESTIC }, { budgetMs: 20.5 }))
-      .rejects.toMatchObject({ kind: expect.stringMatching(/^(?:transport|budget)$/) });
-    expect(slow.mock.calls.length).toBeLessThanOrEqual(2);
-    expect(slow.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
-  });
-
-  it('routes a number filed under Pos Indonesia to the adapter', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(json('in-transit')));
-    const tracked = await createTracker({ fetcher, providers: [], env: {} }).track({ number: ABROAD, carrier: 'pos-indonesia' }, { budgetMs: 3000 });
-    expect(tracked).toMatchObject({ carrier: 'pos-indonesia', source: 'pos-indonesia', result: { current_stage: 'in_transit' } });
-    expect(fetcher.mock.calls.every(([url]) => String(url) === `${POS_INDONESIA_ENDPOINT}${ABROAD}`)).toBe(true);
-  });
-
-  it('is asked about waybills, which detection only suggests, and reads its links', () => {
-    expect(detectCarrierMatch(DOMESTIC)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['pos-indonesia'] });
-    expect(recognitionAskedCarriers(DOMESTIC)).toContain('pos-indonesia');
-    // No rule claims eleven-digit barcodes for it; an S10 code ending ID only suggests it.
-    expect(recognitionAskedCarriers('15900000001')).not.toContain('pos-indonesia');
-    expect(detectCarrierMatch(ABROAD)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-    expect(recognitionAskedCarriers(ABROAD)[0]).toBe('pos-indonesia');
-    for (const link of [`https://www.posindonesia.co.id/id/tracking/${DOMESTIC}`, `https://www.posindonesia.co.id/en/tracking/${DOMESTIC}`,
-      `https://www.posindonesia.co.id/id/tracking?resi=${DOMESTIC}`]) {
-      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: DOMESTIC, carrier: 'pos-indonesia', source: 'link' });
+  it('is asked in the browser phase about waybills and its own S10 items, and reads its links', () => {
+    const waybill = older.receiptId;
+    expect(detectCarrierMatch(waybill)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['pos-indonesia'] });
+    // The tracking page needs a browser for its Turnstile check, so plain HTTP recognition never asks it.
+    expect(recognitionAskedCarriers(waybill)).not.toContain('pos-indonesia');
+    expect(recognitionAskedCarriers(waybill, { phase: 'browser' })).toContain('pos-indonesia');
+    expect(recognitionAskedCarriers('RR900000019ID')).not.toContain('pos-indonesia');
+    expect(recognitionAskedCarriers('RR900000019ID', { phase: 'browser' })[0]).toBe('pos-indonesia');
+    // No rule claims eleven-digit barcodes for it.
+    expect(recognitionAskedCarriers('15900000001', { phase: 'browser' })).not.toContain('pos-indonesia');
+    for (const link of [`https://www.posindonesia.co.id/id/tracking/${waybill}`, `https://www.posindonesia.co.id/en/tracking/${waybill}`,
+      `https://www.posindonesia.co.id/id/tracking?resi=${waybill}`]) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: waybill, carrier: 'pos-indonesia', source: 'link' });
     }
   });
 });
 
 describe('Pos Indonesia status vocabulary', () => {
-  it('records every state the map knows with the stage it gives', () => {
-    const coded = statuses.entries.filter((entry): entry is typeof entry & { code: string } => 'code' in entry);
-    expect(coded.length).toBeGreaterThan(0);
-    for (const entry of coded) {
-      expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.code).toBe(entry.stage);
-      expect(posIndonesiaCodeStage(entry.code), entry.code).toBe(entry.stage);
-    }
-    // The tracking page's own wordings come without a state; the adapter does not read them.
-    for (const entry of statuses.entries.filter(entry => !('code' in entry))) {
-      expect(statusMap.stage(null, entry.wording.toLowerCase()), entry.wording).toBeUndefined();
-    }
-    for (const code of ['constructor', 'toString', '__proto__', 'NN']) expect(statusMap.stage(code, ''), code).toBeUndefined();
-    expect(statusMap.stage('inBAG', '')).toBe('in_transit');
-    expect(statusMapAnswer({ carrier: 'pos-indonesia', providerCode: 'DELIVERYRUNSHEET', description: 'Barang anda telah melewati proses DeliveryRunsheet' }))
+  it.each(statuses.entries)('maps $wording', entry => {
+    const code = 'code' in entry && entry.code ? entry.code : null;
+    const own = code !== null || entry.confirmedBy === 'live';
+    // The page's English statuses and the steps of its older sentences are its own; other trackers' wordings go to the shared rules.
+    expect(statusMap.stage(code, normalizeStatusWording(entry.wording))).toBe(own ? entry.stage : undefined);
+    if (own) expect(posIndonesiaStage(code, entry.wording)).toEqual({ stage: entry.stage, source: 'carrier_map' });
+  });
+
+  it('reads a status by its whole name only', () => {
+    for (const code of ['constructor', 'toString', '__proto__', 'delivered', 'On']) expect(statusMap.stage(code, ''), code).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'pos-indonesia', providerCode: 'On Delivery', description: 'On Delivery | Kurir Contoh sudah ditugaskan' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
 });

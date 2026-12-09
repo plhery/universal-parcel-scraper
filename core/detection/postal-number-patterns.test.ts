@@ -148,7 +148,7 @@ describe('S10-shaped numbers', () => {
   });
 
   it('asks the national posts first about the S10 numbers they issue without selecting them', () => {
-    const posts = { PK: 'pakistan-post', SA: 'saudi-post', UY: 'correo-uruguayo', KG: 'kyrgyz-post', BF: 'la-poste-burkina-faso', ID: 'pos-indonesia',
+    const posts = { PK: 'pakistan-post', SA: 'saudi-post', UY: 'correo-uruguayo', KG: 'kyrgyz-post', BF: 'la-poste-burkina-faso',
       CO: '4-72', SN: 'la-poste-senegal', MZ: 'corre' };
     for (const [country, post] of Object.entries(posts)) {
       expect(detectCarrierMatch(`rr 123 456 785 ${country}`), country).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
@@ -165,6 +165,15 @@ describe('S10-shaped numbers', () => {
     for (const number of ['EE123456789VN', 'RR123456785VN', 'CC123456785VN']) {
       expect(recognitionAskedCarriers(number), number).not.toContain('ems-vietnam');
     }
+  });
+
+  it('asks Pos Indonesia first about the S10 numbers it issues, in the browser phase only', () => {
+    expect(detectCarrierMatch('rr 123 456 785 id')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    // Its tracking page needs a browser for its Turnstile check.
+    expect(recognitionAskedCarriers('RR123456785ID')).not.toContain('pos-indonesia');
+    expect(recognitionCandidates('RR123456785ID', { phase: 'browser' })[0]).toEqual({ carrier: 'pos-indonesia', needsInput: null, preferred: true });
+    expect(recognitionAskedCarriers('RR123456789ID', { phase: 'browser' })).not.toContain('pos-indonesia');
+    expect(recognitionAskedCarriers('RR123456785AR', { phase: 'browser' })).not.toContain('pos-indonesia');
   });
 
   it('asks Australia Post, in the browser phase, and Ukrposhta first about the numbers they issue without selecting them', () => {

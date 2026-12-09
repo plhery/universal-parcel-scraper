@@ -1,0 +1,73 @@
+{
+  "result": "shipment",
+  "receiptId": "P2407110206496",
+  "product": "Kiriman Pos Indonesia",
+  "shipmentDate": "2024-07-11 19:15:55",
+  "journey": [
+    {
+      "date": "2024-07-11 19:15:58",
+      "description": "Connote telah dibuat oleh Lena (la40199c101) di lokasi AGEN SANGKALI 40199C1"
+    },
+    {
+      "date": "2024-07-11 19:25:35",
+      "description": "Paket P2407110206496 telah melewati proses Receiving oleh Sangkali di AGEN SANGKALI 40199C1 19:25"
+    },
+    {
+      "date": "2024-07-11 19:30:46",
+      "description": "Barang anda P2407110206496 telah melewati proses bagging dengan nomor bag PID52401220 oleh Sangkali (dm401991c01) di AGEN SANGKALI 40199C1"
+    },
+    {
+      "date": "2024-07-11 19:32:50",
+      "description": "Barang anda P2407110206496 telah melewati proses ManifestR7 oleh Sangkali di AGEN SANGKALI 40199C1 dengan tujuan SPP BANDUNG 40400 dan nomor R7 P20240711193148152 19:32"
+    },
+    {
+      "date": "2024-07-11 23:37:28",
+      "description": "Bag PID52401220 telah melewati proses Receiving oleh David Gunawan Ratuamas di SPP BANDUNG 40400 23:37"
+    },
+    {
+      "date": "2024-07-11 23:40:10",
+      "description": "Barang anda P2407110206496 telah melewati proses Unbagging dari bag PID52401220 oleh Aceng Sutisna (975369702) di SPP BANDUNG 40400"
+    },
+    {
+      "date": "2024-07-12 00:12:25",
+      "description": "Barang anda P2407110206496 telah melewati proses bagging dengan nomor bag PID52416847 oleh Herna Somantri (981440010) di SPP BANDUNG 40400"
+    },
+    {
+      "date": "2024-07-12 01:40:06",
+      "description": "Barang anda P2407110206496 telah melewati proses ManifestR7 oleh Muhammad Yopy Ramdhani di SPP BANDUNG 40400 dengan tujuan KC GARUT 44100 dan nomor R7 P20240711214959195 01:40"
+    },
+    {
+      "date": "2024-07-12 07:05:04",
+      "description": "Barang anda P2407110206496 telah melewati proses Unbagging dari bag PID52416847 oleh Suhardi (970319319) di KC GARUT 44100"
+    },
+    {
+      "date": "2024-07-12 07:45:24",
+      "description": "Paket P2407110206496 telah melewati proses Receiving oleh Nuryogana di KC GARUT 44100 07:45"
+    },
+    {
+      "date": "2024-07-12 09:43:21",
+      "description": "Barang P2407110206496 anda telah melewati proses DeliveryRunsheet oleh Iyus Nurjaman di KC GARUT 44100 dan diterima oleh Dede Yopi Gunawan (560009728)"
+    },
+    {
+      "date": "2024-07-12 15:31:17",
+      "description": "Barang anda P2407110206496 selesai dikirim oleh Dede Yopi Gunawan (560009728) dan diterima oleh Rizki (DITERIMA YANG BERSANGKUTAN)"
+    }
+  ],
+  "keys": [
+    "details",
+    "journey",
+    "product",
+    "receiptId"
+  ],
+  "detailKeys": [
+    "receiverAddress",
+    "receiverName",
+    "senderAddress",
+    "senderName",
+    "shipmentDate"
+  ],
+  "eventKeys": [
+    "date",
+    "description"
+  ]
+}

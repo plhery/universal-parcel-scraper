@@ -1,0 +1,61 @@
+{
+  "result": "shipment",
+  "receiptId": "LP004732712ID",
+  "product": "EPacket",
+  "shipmentDate": "2025-10-26 18:38:31",
+  "journey": [
+    {
+      "date": "2025-10-26 18:38:31",
+      "description": "Accepted at Post Office | Paket diterima di Cabang KOTA ADM. JAKARTA SELATAN"
+    },
+    {
+      "date": "2025-10-26 20:24:56",
+      "description": "Accepted at Post Office | Paket diterima di Cabang KOTA ADM. JAKARTA SELATAN"
+    },
+    {
+      "date": "2025-10-27 18:23:59",
+      "description": "On Shipping | Paket diproses di Cabang KOTA ADM. JAKARTA SELATAN"
+    },
+    {
+      "date": "2025-10-27 20:20:25",
+      "description": "Accepted at Post Office | Paket diterima di Cabang KOTA ADM. JAKARTA SELATAN"
+    },
+    {
+      "date": "2025-10-27 21:34:02",
+      "description": "On Shipping | Paket keluar dari Cabang KOTA ADM. JAKARTA SELATAN"
+    },
+    {
+      "date": "2025-10-28 00:12:43",
+      "description": "On Shipping | Paket tiba di Hub JAKARTASOEKARNOHATTA 19400"
+    },
+    {
+      "date": "2025-10-28 00:19:08",
+      "description": "On Shipping | Paket keluar dari Hub JAKARTASOEKARNOHATTA 19400"
+    },
+    {
+      "date": "2025-10-28 08:53:37",
+      "description": "On Shipping | Paket tiba di Hub IPC JAKARTA KTSH 19000"
+    },
+    {
+      "date": "2025-10-28 09:52:28",
+      "description": "On Shipping | Paket diproses di Hub IPC JAKARTA KTSH 19000"
+    }
+  ],
+  "keys": [
+    "details",
+    "journey",
+    "product",
+    "receiptId"
+  ],
+  "detailKeys": [
+    "receiverAddress",
+    "receiverName",
+    "senderAddress",
+    "senderName",
+    "shipmentDate"
+  ],
+  "eventKeys": [
+    "date",
+    "description"
+  ]
+}

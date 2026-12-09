@@ -22,20 +22,19 @@
     "mode": "automatic",
     "adapter": "pos-indonesia",
     "steps": [
-      "direct",
-      "retry"
+      "trawl"
     ],
-    "recognition": {
+    "browserRecognition": {
       "rank": 964
     },
+    "browser": true,
     "localClocks": true
   },
   "capabilities": [
     "history",
     "location",
     "provider_code",
-    "weight",
-    "destination_country"
+    "service_name"
   ],
   "portal": {
     "url": "https://www.posindonesia.co.id/id/tracking/{trackingNumber}",
@@ -52,32 +51,30 @@
       "recipient_address",
       "staff_details",
       "signatory",
-      "postcodes",
-      "payment_details"
+      "postcodes"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "weight",
-      "destination_country",
-      "recipient_name",
-      "recipient_address",
+      "service_name",
       "signatory",
       "staff_details",
       "postcodes"
     ],
     "discarded": [
-      "service_name",
       "sender_name",
-      "payment_details"
+      "recipient_name",
+      "recipient_address"
     ],
     "unavailable": [
       "eta",
       "offset_timestamps",
       "pickup_point",
-      "dimensions"
+      "dimensions",
+      "weight",
+      "destination_country"
     ]
   },
   "links": [

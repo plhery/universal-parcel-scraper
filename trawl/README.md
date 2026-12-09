@@ -70,6 +70,15 @@ maps and analytics, captures that lookup alone, and passes on the status, the da
 transport and delivery kinds and the terminals' cities from the answered page, without weights,
 cargo names, payment, addresses or phones.
 
+Pos Indonesia opens its English tracking page for the number and declines the cookie banner. The
+page runs its own Turnstile and, once the token is set, posts the number with it to the page's
+server action at the same address; the helper clicks the widget's checkbox only when Turnstile asks,
+at most three times, and leaves TRAWL's solver out, since a token it injects gets a null answer. It
+captures that one post for the whole number and passes on the receipt number, product, shipment date
+and scans with their time and words, and the key names of the reply, without sender or recipient
+names, addresses or detail links. A null answer is a number the site does not find; `CAPTCHA_INVALID`
+remains a challenge.
+
 Gintracom opens its Ecuador tracker for the guide once Cloudflare lets the page load. The page
 reads the guide from its address, gets an invisible reCAPTCHA token and posts both. The helper
 captures that lookup alone and passes on the status, the stage and the dated rows, without the

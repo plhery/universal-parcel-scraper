@@ -85,6 +85,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (carrierPage && onexBrowserNumber(url, capture)) return await runOnexBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && neighbourBrowserNumber(url, capture)) return await runNeighbourBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && magicTransBrowserNumber(url, capture)) return await runMagicTransBrowser({ ...carrierRun, signal: budget.signal })
+  if (carrierPage && posIndonesiaBrowserNumber(url, capture)) return await runPosIndonesiaBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && gintracomBrowserNumber(url, capture)) return await runGintracomBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && easyshipBrowserNumber(url, capture)) return await runEasyshipBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && transglobalBrowserNumber(url, capture)) return await runTransglobalBrowser({ ...carrierRun, signal: budget.signal,
@@ -192,6 +193,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { onexBrowserNumber, runOnexBrowser } from "../utils/onex-browser.mjs"\n'
     + 'import { neighbourBrowserNumber, runNeighbourBrowser } from "../utils/neighbour-express-browser.mjs"\n'
     + 'import { magicTransBrowserNumber, runMagicTransBrowser } from "../utils/magic-trans-browser.mjs"\n'
+    + 'import { posIndonesiaBrowserNumber, runPosIndonesiaBrowser } from "../utils/pos-indonesia-browser.mjs"\n'
     + 'import { gintracomBrowserNumber, runGintracomBrowser } from "../utils/gintracom-browser.mjs"\n'
     + 'import { easyshipBrowserNumber, runEasyshipBrowser } from "../utils/easyship-browser.mjs"\n'
     + 'import { transglobalBrowserNumber, runTransglobalBrowser } from "../utils/transglobal-express-browser.mjs"\n'

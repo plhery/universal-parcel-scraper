@@ -87777,8 +87777,9 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "pos-indonesia",
-      "recognitionRank": 964,
-      "localClocks": true
+      "browserRecognitionRank": 964,
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://www.posindonesia.co.id/id/tracking",
     "trackingUrlTemplate": "https://www.posindonesia.co.id/id/tracking/{trackingNumber}",

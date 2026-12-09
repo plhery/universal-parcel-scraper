@@ -1,69 +1,66 @@
 # Pos Indonesia
 
-Tracks Pos Indonesia waybills and postal items through the tracking service of Pos Indonesia's
-mobile app.
+Tracks Pos Indonesia waybills and postal items, sent within Indonesia, abroad or to Indonesia from abroad,
+through its tracking page.
 
 ## How it works
 
-The [tracking page](https://www.posindonesia.co.id/id/tracking) looks a number up through a
-server action that checks a Cloudflare Turnstile token. The adapter does not use it.
+1. `trawl`: the browser service opens the English tracking page, `posindonesia.co.id/en/tracking/<number>`.
+   The page runs its own Cloudflare Turnstile and, once the widget gives it a token, posts the number with
+   the token to a server action at its own address. The service's [helper](../../trawl/pos-indonesia-browser.mjs)
+   clicks the widget's checkbox when Turnstile asks and captures that one post for the whole number.
 
-The Android app asks `GET https://jembatan.posindonesia.co.id/utility/2.0.0/tracking/{number}`
-instead, with the app's key in `X-API-KEY`. The key is the same for every install. No account,
-cookie, token or browser is needed. A request that fails to reach the service is sent once more
-within the budget.
-
-The answer is the waybill, then its scans. The waybill names the number it was made for, and
-every scan names the item's number; each must be the whole requested number, because the service
-also answers for a booking code. A `Data not found` notice, sent with HTTP 400, is a missing item.
-A refused key and block pages are challenges. Other notices, an answer without scans, HTTP errors
-and malformed answers keep their own failure kinds. Recognition uses the same lookup.
+- The action answers nothing for a number the page does not find, which is not found, `CAPTCHA_INVALID`
+  for a refused token, which is a challenge, or the item: its number, product, shipment date and scans. The
+  item's number must be the whole requested number.
+- TRAWL's own Turnstile solver is left out: the action answers nothing to a token it injects.
+- The app service the Android app uses, `jembatan.posindonesia.co.id`, refuses requests from outside the app
+  before reading its key, from servers and homes alike.
 
 ## Numbers
 
-Pos Indonesia prints three layouts. Waybills are `P`, a six-digit posting date and seven digits,
-which `pos-indonesia-1` suggests, so preflight asks the service about them. Older domestic
-barcodes are eleven digits, which other carriers print too and no rule claims. International
-items carry UPU S10 numbers; the service also tracks items from abroad once Pos Indonesia handles
-them. Postal detection keeps S10 numbers with the generic postal carrier; one ending `ID` only
-suggests Pos Indonesia, which recognition asks first. An S10 item from abroad bound for Indonesia
-is handed to Pos Indonesia under the sending post's number. The adapter takes all three, an S10 number only with a
-valid check digit, and treats anything else as invalid without a request.
+Pos Indonesia prints three layouts. Waybills are `P`, a six-digit posting date and seven digits, which
+`pos-indonesia-1` suggests. Older domestic barcodes are eleven digits, which other carriers print too and no
+rule claims. International items carry UPU S10 numbers, and the page also tracks items from abroad once
+Pos Indonesia handles them. Postal detection keeps S10 numbers with the generic postal carrier; one ending
+`ID` only suggests Pos Indonesia. An S10 item from abroad bound for Indonesia is handed to Pos Indonesia under
+the sending post's number. The adapter takes all three, an S10 number only with a valid check digit, and
+treats anything else as invalid without a request.
+
+Recognition asks Pos Indonesia about waybills and its own S10 numbers in the browser phase only, since the
+page needs a browser for its check.
 
 ## Notes
 
-Each scan carries a state, an action, its wording, an offset-less clock and the office. The
-adapter maps the states it has seen; a state the map does not know goes to the shared wording
-rules. The service sorts scans by clock, and the adapter lists them newest first.
-
-Indonesia keeps three time zones and the service names none, so scan clocks stay local times.
-
-The wording names the staff member who scanned the item, and a delivery names who took it and
-how they relate to the addressee. The wording is kept as the service writes it, and who took a
-delivered item is read from it. Locations drop the office code after the office's name. A scan
-without wording reads as its action. The waybill gives the recipient's name, street and
-postcode, which are read, and its weight in grams, kept in kilograms, and its destination,
-which gives the country. Its sender, service code and price are not read.
-
-For an item it holds no waybill for, inbound items among them, the service fills its waybill
-template with nothing for numeric fields, which is not JSON. The adapter reads those fields as
-empty and keeps the scans.
+- Newer scans lead with an English status, such as `On Shipping | Paket tiba di Hub …`; the status is the
+  scan's code and gives its stage. The page repeats `Accepted at Post Office` at each branch that receives the
+  item, so it reads as in transit.
+- Older scans are an Indonesian sentence alone, which names its step: the waybill made at the counter, a
+  process at an office, the postman's run sheet or the delivery. The step gives the stage.
+- The wording is kept as the page writes it, with the staff member who scanned the item and, after a
+  delivery, who took it; who took it is read from the newest delivered scan. Locations are the last office a
+  sentence names, without its postcode or office code.
+- Indonesia keeps three time zones and the page names none, so scan clocks stay local times.
+- The reply also names the sender, the recipient and their addresses, which the helper drops, and the
+  product, which is the service name.
 
 ## Limitations
 
-The service leaves out scans the tracking page shows, and has no scans from the foreign posts an
-international item passes through, so every answer is marked as part of the history. The answer
-has no delivery estimate or pickup point. The service did not find the eleven-digit barcodes
-and some of the international items public reports give, so their coverage is unconfirmed.
+- No delivery estimate, pickup point, weight or destination country.
+- The page does not find older items: several samples in `numbers.json`, the eleven-digit barcodes among them,
+  answer nothing.
 
 ## Links
 
-The tracking form opens `posindonesia.co.id/id/tracking/{number}`, or `/en/` for the English
-page, and the library reads the number from either. Older pages passed it as `resi` on
-the tracking page, which the library also reads.
+The tracking form opens `posindonesia.co.id/id/tracking/{number}`, or `/en/` for the English page, and the
+library reads the number from either. Older pages passed it as `resi` on the tracking page, which the library
+also reads.
 
-## Live test
+## Testing
 
-Set `POS_INDONESIA_TRACKING_NUMBER` outside the repository and run
-`npm run test:carriers:live -- carriers/pos-indonesia/adapter.live.test.ts`.
-Optionally set `POS_INDONESIA_UNKNOWN_NUMBER` to check a number the service does not know.
+```sh
+FLARESOLVERR_URL=http://127.0.0.1:8191 npx vitest run --config vitest.carriers-live.config.ts carriers/pos-indonesia/adapter.live.test.ts
+```
+
+The live test tracks a public sample in `numbers.json` through the browser service at `FLARESOLVERR_URL`;
+`POS_INDONESIA_TRACKING_NUMBER` tracks another item.

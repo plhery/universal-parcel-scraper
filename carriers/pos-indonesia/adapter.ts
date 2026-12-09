@@ -1,75 +1,85 @@
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { recognizeFromBrowserLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { isPosIndonesiaNotFound, normalizePosIndonesiaNumber, parsePosIndonesia, posIndonesiaPayload, POS_INDONESIA_MAX_BYTES,
-  PROVIDER } from './parser.js';
+import { TRAWL_TRANSPORT_ALLOWANCE_MS } from '../../core/transport/trawl.js';
+import { retryAfterMs } from '../../core/transport/retryAfter.js';
+import { isRecord } from '../../core/types.js';
+import { normalizePosIndonesiaNumber, parsePosIndonesia, POS_INDONESIA_MAX_BYTES, PROVIDER } from './parser.js';
 
-// The service Pos Indonesia's mobile app tracks items with. The tracking page
-// at posindonesia.co.id asks it through a server action that checks a
-// Cloudflare Turnstile token; the app sends its own key, the same for every
-// install, and no token.
-export const POS_INDONESIA_ENDPOINT = 'https://jembatan.posindonesia.co.id/utility/2.0.0/tracking/';
-const APP_KEY = 'CpFzVJWl7MgFLWT8wL8Aqz1Jvo3zyytF'; // gitleaks:allow
-// A firewall or server error page instead of the service's JSON.
-const BLOCKED = /<html|<!doctype|akses diblokir|access denied|forbidden|just a moment/i;
+/**
+ * The English tracking page, which reads the number from its address. It runs a Cloudflare Turnstile
+ * check, then posts the number with the check's token to a server action at its own address.
+ */
+export const posIndonesiaPageUrl = (number: string): string => `https://www.posindonesia.co.id/en/tracking/${number}`;
 
 export class PosIndonesiaTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  constructor(private readonly environment: AdapterEnvironment) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    context.signal?.throwIfAborted();
     const number = normalizePosIndonesiaNumber(raw);
-    const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
-      let reply: Awaited<ReturnType<typeof fetchBounded>>;
-      try {
-        reply = await fetchBounded(`${POS_INDONESIA_ENDPOINT}${encodeURIComponent(number)}`, { method: 'GET', signal,
-          headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-API-KEY': APP_KEY,
-            'User-Agent': userAgentOf(this.options.userAgent) } },
-        { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: POS_INDONESIA_MAX_BYTES,
-          fetcher: this.options.fetcher, allowHttpStatuses: [400, 401] });
-      } catch (error) {
-        // An unknown number has its own notice; a missing route is not a missing item.
-        if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) {
-          throw new TransportError(PROVIDER, 'Pos Indonesia tracking service is unavailable', { cause: error });
-        }
-        throw error;
-      }
-      const { response, bytes } = reply;
-      if (response.status === 401) throw new ChallengeError(PROVIDER, 'Pos Indonesia refused the app’s key', { status: 401 });
-      const body = decodeText(bytes);
-      let payload: unknown;
-      try { payload = posIndonesiaPayload(body); }
-      catch (error) {
-        if (BLOCKED.test(body.slice(0, 64_000))) {
-          throw new ChallengeError(PROVIDER, 'Pos Indonesia answered with a block page', { status: response.status, cause: error });
-        }
-        throw error;
-      }
-      // HTTP 400 carries the not-found notice, and nothing else is read from it.
-      if (response.status === 400 && !isPosIndonesiaNotFound(payload)) {
-        throw new IndeterminateError(PROVIDER, 'Pos Indonesia refused the lookup', { status: 400 });
-      }
-      return parsePosIndonesia(payload, number);
-    };
-    // A request that fails to reach the service, or hangs, gets one more try:
-    // the first gets half of the budget, so the retry fits in the rest.
-    return runSteps({ carrier: 'pos-indonesia', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
-      recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
+    return runSteps({ carrier: 'pos-indonesia', recorder: this.environment.recorder, signal: context.signal,
+      budgetMs: context.budgetMs ?? 60_000 + TRAWL_TRANSPORT_ALLOWANCE_MS }, [
+      { id: 'trawl', run: ({ signal, remainingMs }) => this.browser(number, signal, remainingMs) },
     ]);
+  }
+
+  // The action needs the page's Turnstile token, so the page loads in the browser service, runs its check and posts
+  // the number itself, and the service hands back only that number's answer.
+  private async browser(number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+    const trawl = this.environment.trawl;
+    if (!trawl) throw new ChallengeError(PROVIDER, 'Pos Indonesia needs the browser tracking service');
+    const url = posIndonesiaPageUrl(number);
+    const allowance = Math.min(TRAWL_TRANSPORT_ALLOWANCE_MS, Math.max(1000, Math.floor(remainingMs / 10)));
+    const timeoutMs = Math.floor(Math.min(45_000, remainingMs - allowance));
+    if (timeoutMs < 8000) throw new BudgetExceededError(PROVIDER, remainingMs);
+    try {
+      const page = await trawl.scrape({ url, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs,
+        captureResponses: [url], settleTimeout: timeoutMs }, { provider: PROVIDER, timeoutMs, signal,
+        fetcher: this.environment.fetcher, maxBytes: 4 * POS_INDONESIA_MAX_BYTES, requireSolved: false, captureWindow: 'last' });
+      signal.throwIfAborted();
+      if (page.url !== url) throw new SchemaError(PROVIDER, 'Pos Indonesia left its tracking page');
+      const replies = page.capturedResponses.filter(row => row.url === url);
+      if (replies.length > 2) throw new SchemaError(PROVIDER, 'Pos Indonesia returned too many tracking replies');
+      if (replies.some(row => row.trackingNumberSubmitted !== number)) throw new SchemaError(PROVIDER, 'Pos Indonesia did not bind the whole tracking request');
+      const row = replies.at(-1);
+      if (row) {
+        if ([401, 403, 428, 503].includes(row.status) || row.error === 'challenge-html') {
+          throw new ChallengeError(PROVIDER, 'Pos Indonesia refused guest verification', { status: row.status });
+        }
+        const retryAfter = retryAfterMs(Object.entries(row.headers).find(([k]) => k.toLowerCase() === 'retry-after')?.[1]);
+        if (row.status === 429) throw new RateLimitedError(PROVIDER, retryAfter);
+        if (row.status !== 200) throw new UpstreamHttpError(PROVIDER, row.status, retryAfter);
+        if (row.error === 'invalid-reply') throw new SchemaError(PROVIDER, 'Pos Indonesia returned an unreadable tracking reply');
+        if (row.error || row.truncated || row.base64Encoded || typeof row.body !== 'string'
+          || new TextEncoder().encode(row.body).byteLength > POS_INDONESIA_MAX_BYTES) throw new TransportError(PROVIDER, 'Pos Indonesia returned incomplete tracking data');
+        let data: unknown; try { data = JSON.parse(row.body); } catch { throw new SchemaError(PROVIDER, 'Pos Indonesia returned an unreadable tracking reply'); }
+        return parsePosIndonesia(data, number);
+      }
+      // A page that never loaded, or a check that never let the page post the number.
+      if ([401, 403, 428, 503].includes(page.statusCode)) throw new ChallengeError(PROVIDER, 'Pos Indonesia refused its tracking page', { status: page.statusCode });
+      if (page.statusCode === 429) throw new RateLimitedError(PROVIDER);
+      if (page.statusCode >= 400) throw new UpstreamHttpError(PROVIDER, page.statusCode);
+      const timing: unknown = Array.isArray(page.raw.timings) ? page.raw.timings.at(-1) : undefined;
+      const reason = isRecord(timing) && typeof timing.reason === 'string' ? timing.reason : '';
+      if (reason.startsWith('pos-indonesia-verification')) throw new ChallengeError(PROVIDER, 'Pos Indonesia’s verification did not finish');
+      if (reason === 'pos-indonesia-runtime') throw new TransportError(PROVIDER, 'Pos Indonesia could not open its tracking page');
+      throw new TransportError(PROVIDER, 'Pos Indonesia did not capture its tracking reply');
+    } catch (error) {
+      // The outer browser-service request can contain the input or session state.
+      if (error instanceof UpstreamHttpError) throw new UpstreamHttpError(error.provider, error.status, error.retryAfterMs);
+      if (error instanceof UpstreamNetworkError) throw new UpstreamNetworkError(error.provider, error.cause);
+      throw error;
+    }
   }
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new PosIndonesiaTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  const tracker = new PosIndonesiaTracker(environment);
   return {
-    id: 'pos-indonesia', recordsSteps: true, steps: ['direct', 'retry'],
+    id: 'pos-indonesia', recordsSteps: true, steps: ['trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
-      () => accepted(() => normalizePosIndonesiaNumber(number))),
+    recognizeWithBrowser: (number, context) => recognizeFromBrowserLookup(() => tracker.fetch(number, context)),
   };
 };

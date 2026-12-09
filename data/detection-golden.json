@@ -95564,7 +95564,6 @@
       "intl-post"
     ],
     "asked": [
-      "pos-indonesia",
       "chronopost"
     ]
   },
@@ -101513,7 +101512,6 @@
       "intl-post"
     ],
     "asked": [
-      "pos-indonesia",
       "chronopost"
     ]
   },
@@ -112602,7 +112600,6 @@
       "intl-post"
     ],
     "asked": [
-      "pos-indonesia",
       "chronopost"
     ]
   },
@@ -117211,9 +117208,6 @@
     "confidence": "low",
     "candidates": [
       "pos-indonesia"
-    ],
-    "asked": [
-      "pos-indonesia"
     ]
   },
   {
@@ -117240,9 +117234,6 @@
     "confidence": "low",
     "candidates": [
       "pos-indonesia"
-    ],
-    "asked": [
-      "pos-indonesia"
     ]
   },
   {
@@ -117251,9 +117242,6 @@
     "confidence": "low",
     "candidates": [
       "pos-indonesia"
-    ],
-    "asked": [
-      "pos-indonesia"
     ]
   },
   {
@@ -117261,9 +117249,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "pos-indonesia"
-    ],
-    "asked": [
       "pos-indonesia"
     ]
   },
@@ -122518,7 +122503,6 @@
       "intl-post"
     ],
     "asked": [
-      "pos-indonesia",
       "chronopost"
     ]
   },
@@ -134752,9 +134736,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "pos-indonesia"
-    ],
-    "asked": [
       "pos-indonesia"
     ]
   },

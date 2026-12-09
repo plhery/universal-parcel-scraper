@@ -64,6 +64,7 @@ COPY depo-browser.mjs /app/packages/tiers/src/utils/depo-browser.mjs
 COPY onex-browser.mjs /app/packages/tiers/src/utils/onex-browser.mjs
 COPY neighbour-express-browser.mjs /app/packages/tiers/src/utils/neighbour-express-browser.mjs
 COPY magic-trans-browser.mjs /app/packages/tiers/src/utils/magic-trans-browser.mjs
+COPY pos-indonesia-browser.mjs /app/packages/tiers/src/utils/pos-indonesia-browser.mjs
 COPY gintracom-browser.mjs /app/packages/tiers/src/utils/gintracom-browser.mjs
 COPY easyship-browser.mjs /app/packages/tiers/src/utils/easyship-browser.mjs
 COPY transglobal-express-browser.mjs /app/packages/tiers/src/utils/transglobal-express-browser.mjs

@@ -1,90 +1,63 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
-import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode } from '../../core/time/index.js';
-import { clean, cleanScalar } from '../../core/transport/index.js';
+import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { posIndonesiaStage } from './status.js';
 
 export const PROVIDER = 'Pos Indonesia';
-// A long history is a few kilobytes.
-export const POS_INDONESIA_MAX_BYTES = 512_000;
+// The browser service's copy of the page's answer; a long history is a few kilobytes.
+export const POS_INDONESIA_MAX_BYTES = 256_000;
 
 // A waybill: P, its posting date as YYMMDD, then seven digits, as the `pos-indonesia-1` rule reads it.
 const WAYBILL = /^P\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{7}$/;
 // The older domestic barcode.
 const BARCODE = /^\d{11}$/;
-const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?$/;
-const STATE = /^[A-Z][A-Z0-9_]{0,39}$/;
+const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
+// The English status the page puts before a scan's Indonesian sentence: `On Shipping | Paket tiba di Hub …`.
+const LABELLED = /^([A-Z][A-Za-z]*(?: [A-Za-z]+){0,5}) \| (.+)$/s;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
-// The service's answer, with HTTP 400, to a number it holds nothing for.
-const NOT_FOUND = 'data not found';
 
-/** A number for Pos Indonesia's service: a waybill, an older domestic barcode or an S10 item code, Indonesian or inbound. */
+/** A number for Pos Indonesia's tracker: a waybill, an older domestic barcode or an S10 item code, Indonesian or inbound. */
 export function normalizePosIndonesiaNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
   if (WAYBILL.test(number) || BARCODE.test(number) || isValidS10TrackingNumber(number)) return number;
   throw new InvalidInputError(PROVIDER, 'Pos Indonesia numbers are waybills, eleven-digit barcodes or S10 item codes');
 }
 
-// A field the service leaves without a value, as in `"actual_weight":,`.
-const EMPTY_VALUE = /("[A-Za-z_]+":)(?=\s*[,}\]])/g;
-
-/**
- * The service's reply as JSON. For items it holds no waybill for, inbound
- * items among them, it fills its template with nothing for numeric fields,
- * which is not JSON; those fields are read as null.
- */
-export function posIndonesiaPayload(text: string): unknown {
-  const body = text.replace(/^\uFEFF/, '');
-  try { return JSON.parse(body); }
-  catch (cause) {
-    try { return JSON.parse(body.replace(EMPTY_VALUE, '$1null')); }
-    catch { throw new SchemaError(PROVIDER, 'Pos Indonesia returned invalid tracking JSON', { cause }); }
-  }
-}
-
-/** The not-found notice; the service sends it with HTTP 400. */
-export function isPosIndonesiaNotFound(payload: unknown): boolean {
-  return isRecord(payload) && clean(payload.message, 80).toLowerCase() === NOT_FOUND;
-}
-
-// Who handled or received the item. Staff come in brackets after "oleh"
-// ("by"); after a delivery, "diterima oleh" ("received by") names the
-// recipient, then how they relate to the addressee.
+// Who handled or received the item. Staff come after "oleh" ("by"), with their ID in brackets; after a
+// delivery, "diterima oleh" ("received by") names the recipient, then how they relate to the addressee.
 const STAFF = /\s*\boleh\s*\([^()]*\)/gi;
 const RECIPIENT = /\s*\bditerima\s+oleh\b[\s\S]*$/i;
 const NAMED = /\s*\boleh\b[\s\S]*?(?=\s+(?:di|dan|dengan|ke|dari)\b|$)/gi;
-// An Indonesian mobile number, written with or without the country code.
-const PHONE = /(?<![\dA-Z])(?:\+?62|0)[\s.-]?8(?:[\s.-]?\d){7,11}(?![\dA-Z])/gi;
-// An office's code after its name: its postcode, with a letter and digit for a
-// counter or agent, or four digits and a letter for a delivery centre.
+// An office's code after its name: its postcode, with a letter and digit for a counter or agent, or four
+// digits and a letter for a delivery centre.
 const OFFICE_CODE = /(?<=[A-Za-z.)])\s+(?:\d{5}(?:[A-Z]\d?)?|\d{4}[A-Z]\d?)(?=$|[\s,.;)])/g;
-// The person a delivery names after "diterima oleh", before how they relate to the addressee.
-const RECEIVER = /\bditerima\s+oleh\s+([^()]+?)\s*(?:\(|$)/i;
-// A waybill field the service leaves as "0" when it has nothing.
-const NOTHING = '0';
+// The office a scan names after "di" ("at") or "dari" ("from"), up to what the sentence adds after it.
+const PLACE = /\b(?:di|dari)\s+(?:lokasi\s+)?(?!bag\b)(.+?)(?=\s+(?:dengan|dan|oleh)\b|\s+\d{1,2}:\d{2}$|$)/gi;
+// The person a delivery names after "diterima oleh", in brackets or before how they relate to the addressee.
+const RECEIVER = /\bditerima\s+oleh\s+(?:\(\s*([^()]+?)\s*\)|([^()]+?)\s*(?:\(|$))/i;
 
 /**
- * A scan's wording as the shared wording rules read it: without the staff
- * member who scanned it, the recipient a delivery names, phone numbers and
- * office codes. The scan's description keeps the whole wording.
+ * A scan's Indonesian sentence as the shared wording rules read it: without the staff member who scanned
+ * it, the recipient a delivery names and office codes. The scan's description keeps the whole wording.
  */
 export function posIndonesiaWording(content: string): string {
   return clean(content.replace(STAFF, '').replace(RECIPIENT, ' diterima').replace(NAMED, '')
-    .replace(PHONE, '').replace(OFFICE_CODE, ''), 300).replace(/\s+([,.;:])/g, '$1');
+    .replace(OFFICE_CODE, ''), 300).replace(/\s+([,.;:])/g, '$1');
 }
 
-/** An office's name without its code. */
-function placeOf(value: unknown): string {
-  return clean(clean(value, 160).replace(OFFICE_CODE, ''), 120);
+/** The last office a sentence names, without its code. */
+function placeOf(sentence: string): string {
+  const place = [...sentence.matchAll(PLACE)].at(-1)?.[1] ?? '';
+  return clean(place.replace(OFFICE_CODE, ''), 120);
 }
 
 /** An optional text field; anything but a string is a changed reply. */
-function text(row: Record<string, unknown>, key: string, maxLength = 300): string {
+function text(row: Record<string, unknown>, key: string, maxLength = 600): string {
   const value = row[key];
   if (value === null || value === undefined) return '';
   if (typeof value !== 'string') throw new SchemaError(PROVIDER, `Pos Indonesia returned an invalid ${key}`);
@@ -92,8 +65,8 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
 }
 
 /**
- * A scan's clock: the scanning office's wall clock, without a zone. Indonesia
- * keeps three and the service names none, so it stays a local time.
+ * A scan's clock: the scanning office's wall clock, without a zone. Indonesia keeps three and the page
+ * names none, so it stays a local time.
  */
 function scanClock(row: Record<string, unknown>): string {
   const match = CLOCK.exec(text(row, 'date', 40));
@@ -108,105 +81,65 @@ function scanClock(row: Record<string, unknown>): string {
 
 interface Scan { readonly key: string; readonly event: CarrierEvent }
 
-function scanOf(row: unknown, number: string): Scan {
+function scanOf(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Pos Indonesia returned an invalid scan');
-  const code = text(row, 'connote_code', 64);
-  if (!code) throw new SchemaError(PROVIDER, 'Pos Indonesia returned a scan without the item’s number');
-  if (normalizeTrackingNumber(code).toUpperCase() !== number) throw new IndeterminateError(PROVIDER, 'Pos Indonesia answered for another shipment');
-  const action = text(row, 'action', 60);
-  const state = (text(row, 'connote_state', 40) || action).toUpperCase();
-  if (!STATE.test(state)) throw new SchemaError(PROVIDER, 'Pos Indonesia returned a scan without a valid state');
   const local = scanClock(row);
-  const content = text(row, 'content', 600);
-  const description = content || action || state;
-  const location = placeOf(row.location_name);
-  const staged = posIndonesiaStage(state, posIndonesiaWording(content) || action || state);
+  const description = text(row, 'description');
+  if (!description) throw new SchemaError(PROVIDER, 'Pos Indonesia returned a scan without wording');
+  // Newer scans lead with an English status; older ones are the sentence alone.
+  const labelled = LABELLED.exec(description);
+  const label = labelled?.[1] ?? '';
+  const sentence = labelled?.[2] ?? description;
+  const location = placeOf(sentence);
+  const staged = posIndonesiaStage(label || null, posIndonesiaWording(sentence));
   const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
     description,
-    provider_code: state,
+    ...(label ? { provider_code: label } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, state, description, location]), event };
-}
-
-/** The history rows: a list, a single row, or nothing yet. */
-function rowsOf(value: unknown): unknown[] {
-  if (value === null || value === undefined || value === '') return [];
-  if (Array.isArray(value)) {
-    if (value.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Pos Indonesia returned an oversized history');
-    return value;
-  }
-  if (isRecord(value)) return [value];
-  throw new SchemaError(PROVIDER, 'Pos Indonesia returned an invalid history');
-}
-
-/** The waybill's weight, in grams; zero or nothing when it was not weighed. */
-function weightOf(value: unknown): number | null {
-  return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 1_000_000 ? value / 1000 : null;
-}
-
-/** The country a waybill goes to: an Indonesian postcode, or a country code for an item sent abroad. */
-function destinationOf(value: unknown): string | null {
-  const zone = cleanScalar(value, 16).toUpperCase();
-  if (/^\d{5}$/.test(zone)) return 'ID';
-  return /^[A-Z]{2}$/.test(zone) ? countryCode(zone) : null;
-}
-
-/** A waybill field, empty where the service writes "0" for nothing. */
-function given(row: Record<string, unknown>, key: string, maxLength = 200): string {
-  const value = text(row, key, maxLength);
-  return value === NOTHING ? '' : value;
-}
-
-/** The waybill's recipient: their name, and their street above the postcode. */
-function recipientOf(payload: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const name = given(payload, 'connote_receiver_name', 120);
-  const street = [given(payload, 'connote_receiver_address'), given(payload, 'connote_receiver_address_detail')].filter(Boolean).join(', ');
-  const address = [street, given(payload, 'connote_receiver_zipcode', 20)].filter(Boolean).join('\n');
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  return { key: JSON.stringify([local, description]), event };
 }
 
 /**
- * The service's reply for one number: the waybill, then its history. The
- * waybill names the number it was made for, and is empty for an item the
- * service holds no waybill for; every scan names the item's number. Each must
- * be the whole requested number: the service also answers for a booking code.
- * The waybill's recipient and the person a delivery names are read; its sender,
- * service code and price are not.
+ * The tracking page's answer for one number, as the browser service passes it on: nothing for a number
+ * the page holds nothing for, a code for a refused check, or the item's number, product and scans. The
+ * item must be the whole requested number.
  */
-export function parsePosIndonesia(payload: unknown, raw: string): CarrierResult {
+export function parsePosIndonesia(reply: unknown, raw: string): CarrierResult {
   const number = normalizePosIndonesiaNumber(raw);
-  if (isPosIndonesiaNotFound(payload)) throw new NotFoundError(PROVIDER);
-  if (!isRecord(payload) || !Object.hasOwn(payload, 'connote_history')) {
-    throw new SchemaError(PROVIDER, 'Pos Indonesia did not return a tracking result');
+  if (!isRecord(reply)) throw new SchemaError(PROVIDER, 'Pos Indonesia did not return a tracking result');
+  if (reply.result === 'none') throw new NotFoundError(PROVIDER);
+  if (reply.result === 'code') {
+    if (reply.code === 'CAPTCHA_INVALID') throw new ChallengeError(PROVIDER, 'Pos Indonesia refused the verification token');
+    throw new IndeterminateError(PROVIDER, 'Pos Indonesia refused the lookup');
   }
-  const waybill = text(payload, 'connote_code', 64);
-  if (waybill && normalizeTrackingNumber(waybill).toUpperCase() !== number) {
-    throw new IndeterminateError(PROVIDER, 'Pos Indonesia answered for another shipment');
-  }
-  const rows = rowsOf(payload.connote_history);
-  if (!waybill && !rows.length) throw new SchemaError(PROVIDER, 'Pos Indonesia returned a reply that names no shipment');
+  if (reply.result !== 'shipment') throw new SchemaError(PROVIDER, 'Pos Indonesia returned an unreadable tracking result');
+  const receipt = text(reply, 'receiptId', 64);
+  if (!receipt) throw new SchemaError(PROVIDER, 'Pos Indonesia returned a result without the item’s number');
+  if (normalizeTrackingNumber(receipt).toUpperCase() !== number) throw new IndeterminateError(PROVIDER, 'Pos Indonesia answered for another shipment');
+  const rows = reply.journey === null || reply.journey === undefined ? [] : reply.journey;
+  if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Pos Indonesia returned an invalid history');
 
   const seen = new Set<string>();
   const scans: Array<{ event: CarrierEvent; order: number }> = [];
   rows.forEach((row, order) => {
-    const scan = scanOf(row, number);
+    const scan = scanOf(row);
     if (seen.has(scan.key)) return;
     seen.add(scan.key);
     scans.push({ event: scan.event, order });
   });
   if (!scans.length) throw new NoHistoryError(PROVIDER);
-  // Newest first by wall clock; of scans made the same second, the one the reply lists later.
+  // Newest first by wall clock; of scans made the same second, the one the page lists later.
   scans.sort((a, b) => String(b.event.local_time).localeCompare(String(a.event.local_time)) || b.order - a.order);
   const events = scans.map(scan => scan.event);
 
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
-  const weight = weightOf(payload.actual_weight);
-  const country = destinationOf(payload.zone_code_to);
-  const signer = stage === 'delivered' ? RECEIVER.exec(newest.description!)?.[1] : undefined;
+  const signer = stage === 'delivered' ? RECEIVER.exec(newest.description!) : null;
+  const signedBy = clean(signer?.[1] ?? signer?.[2] ?? '', 120);
+  const service = text(reply, 'product', 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
@@ -214,13 +147,8 @@ export function parsePosIndonesia(payload: unknown, raw: string): CarrierResult 
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
-    ...(weight ? { weight_kg: weight } : {}),
-    ...(country ? { destination_country: country } : {}),
-    ...recipientOf(payload),
-    ...(signer ? { signed_by: signer } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(signedBy ? { signed_by: signedBy } : {}),
     events: events.slice(0, MAX_EVENTS),
-    // The service leaves out scans the tracking page shows, and those of the
-    // foreign posts an international item passes through.
-    history_truncated: true,
   };
 }

@@ -21,7 +21,7 @@
           "pos-indonesia"
         ]
       },
-      "note": "Pos Indonesia's reply to a Media Konsumen letter about a parcel to the Sula islands gives it as the barcode; Pos Indonesia's app service finds the item."
+      "note": "Pos Indonesia's reply to a Media Konsumen letter about a parcel to the Sula islands gives it as the barcode. Pos Indonesia's app service found the item, which its tracking page no longer finds."
     },
     {
       "number": "P2312190008251",
@@ -43,7 +43,7 @@
           "pos-indonesia"
         ]
       },
-      "note": "A Media Konsumen letter about a letter sent with Pos Indonesia gives it as the resi; Pos Indonesia's app service finds the item."
+      "note": "A Media Konsumen letter about a letter sent with Pos Indonesia gives it as the resi. Pos Indonesia's app service found the item, which its tracking page no longer finds."
     },
     {
       "number": "15941320968",
@@ -73,7 +73,7 @@
           "nationex"
         ]
       },
-      "note": "A Media Konsumen letter gives it as the resi of a Paket Kilat Khusus parcel sent from a Pos Indonesia branch."
+      "note": "A Media Konsumen letter gives it as the resi of a Paket Kilat Khusus parcel sent from a Pos Indonesia branch. Pos Indonesia's tracking page does not find it."
     },
     {
       "number": "16323075978",
@@ -104,7 +104,7 @@
           "nationex"
         ]
       },
-      "note": "A Media Konsumen letter gives it as the resi of a Pos Kilat Khusus parcel."
+      "note": "A Media Konsumen letter gives it as the resi of a Pos Kilat Khusus parcel. Pos Indonesia's tracking page does not find it."
     },
     {
       "number": "17623331974",
@@ -134,7 +134,7 @@
           "nationex"
         ]
       },
-      "note": "A Media Konsumen letter gives it as the barcode of a parcel sent with PT Pos Indonesia."
+      "note": "A Media Konsumen letter gives it as the barcode of a parcel sent with PT Pos Indonesia. Pos Indonesia's tracking page does not find it."
     },
     {
       "number": "EE212938475ID",
@@ -153,7 +153,7 @@
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "Pos Indonesia's reply to a Media Konsumen letter about an item to China gives it as the barcode; Pos Indonesia's app service finds the item."
+      "note": "Pos Indonesia's reply to a Media Konsumen letter about an item to China gives it as the barcode. Pos Indonesia's app service found the item, which its tracking page no longer finds."
     },
     {
       "number": "P2208030060194",
@@ -175,7 +175,7 @@
           "pos-indonesia"
         ]
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's app service finds the item."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's app service found the item, which its tracking page no longer finds."
     },
     {
       "number": "P2407110206496",
@@ -197,7 +197,7 @@
           "pos-indonesia"
         ]
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's app service finds the item."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's tracking page finds the item."
     },
     {
       "number": "p2504170015857",
@@ -219,7 +219,7 @@
           "pos-indonesia"
         ]
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's app service finds the item. Kept in the lowercase form the lookup used."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's tracking page finds the item. Kept in the lowercase form the lookup used."
     },
     {
       "number": "RR046768837ID",
@@ -238,7 +238,7 @@
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's app service finds the item."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's tracking page finds the item."
     },
     {
       "number": "CC014356389ID",
@@ -251,13 +251,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's tracking page finds the item."
     },
     {
       "number": "LP004732712ID",
@@ -270,13 +270,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's tracking page finds the item."
     },
     {
       "number": "16574567258",
@@ -307,7 +307,7 @@
           "nationex"
         ]
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes it as the barcode; the capture was not opened. Pos Indonesia's tracking page does not find it."
     },
     {
       "number": "LP107221675JP",
@@ -326,7 +326,7 @@
         "carrier": "japan-post",
         "confidence": "high"
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes this item from Japan as the barcode; the capture was not opened. Pos Indonesia's app service finds its delivery in Indonesia."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes this item from Japan as the barcode; the capture was not opened. Pos Indonesia's tracking page finds its delivery in Indonesia."
     },
     {
       "number": "EE205187475BN",
@@ -345,7 +345,7 @@
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "An archived lookup on Pos Indonesia's own tracking page passes this item from Brunei as the barcode; the capture was not opened. Pos Indonesia's app service finds its delivery in Indonesia."
+      "note": "An archived lookup on Pos Indonesia's own tracking page passes this item from Brunei as the barcode; the capture was not opened. Pos Indonesia's tracking page finds its delivery in Indonesia."
     }
   ]
 }
