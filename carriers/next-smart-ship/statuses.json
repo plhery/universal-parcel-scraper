@@ -32,6 +32,7 @@
     {"wording": "Accepted by driver for transfer", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Australia Post moving the parcel between its facilities, after its own sorting."},
     {"wording": "Transferred", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27"},
     {"wording": "Awaiting collection at TARALGA LPO", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27"},
-    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27"}
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27"},
+    {"wording": "Manifestado,Ya tenemos todos los detalles de tu envío.", "stage": null, "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The Mexican last mile's manifest, saying it has the shipment's details, written at the minute the line's sorting centre processed the parcel: data, not a movement, so the parcel keeps the stage of the scan before it."}
   ]
 }

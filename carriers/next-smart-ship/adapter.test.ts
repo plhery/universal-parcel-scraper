@@ -196,10 +196,16 @@ describe('Next Smart Ship replies', () => {
 
 describe('Next Smart Ship status vocabulary', () => {
   it('records every status and wording with the stage it gives', () => {
-    for (const entry of statuses.entries as { code?: string; wording: string; stage: string }[]) {
+    for (const entry of statuses.entries as { code?: string; wording: string; stage?: string | null }[]) {
       if (entry.code) {
         expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.code).toBe(entry.stage);
         expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: entry.code, description: entry.wording })).toEqual({ kind: 'mapped', stage: entry.stage });
+        continue;
+      }
+      if (!entry.stage) {
+        expect(nextSmartShipStage(entry.wording), entry.wording).toBeNull();
+        expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: entry.wording }), entry.wording)
+          .toMatchObject({ kind: 'intentional_gap' });
         continue;
       }
       expect(nextSmartShipStage(entry.wording)?.stage, entry.wording).toBe(entry.stage);

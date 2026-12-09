@@ -8,7 +8,9 @@ const STATES = new Map<number, ClassifiedStatus>([
   [1870, { status: 'pending', stage: 'registered' }],
   ...[199, 1910, 4010, 195, 255, 218, 219, 200].map(code => [code, { status: 'in_transit', stage: 'in_transit' }] as [number, ClassifiedStatus]),
   [202, { status: 'out_for_delivery', stage: 'out_for_delivery' }],
-  ...[211, 231, 232].map(code => [code, { status: 'exception', stage: 'failed_attempt' }] as [number, ClassifiedStatus]),
+  // 213, the parcel back at the warehouse after an attempt failed, is in the official client's group of delivery
+  // attempts (M4) with 202, 231 and 232, not in its completed return (230).
+  ...[211, 213, 231, 232].map(code => [code, { status: 'exception', stage: 'failed_attempt' }] as [number, ClassifiedStatus]),
   ...[203, 216, 228].map(code => [code, { status: 'delivered', stage: 'delivered' }] as [number, ClassifiedStatus]),
   ...[204, 217].map(code => [code, { status: 'in_transit', stage: 'in_transit' }] as [number, ClassifiedStatus]),
   ...[206, 207, 209, 215, 222, 229, 235].map(code => [code, { status: 'exception', stage: 'exception' }] as [number, ClassifiedStatus]),

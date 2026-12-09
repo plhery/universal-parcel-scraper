@@ -55,6 +55,10 @@ const RECORDED: ReadonlyArray<readonly [string, Stage]> = (statuses.entries as R
   .filter((entry) => !entry.code && entry.stage)
   .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]);
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([...RECORDED, ...OWN_WORDINGS]);
+// A row the map lists without a stage, such as the last mile's manifest of the shipment's details: it moves nothing.
+const GAPS = (statuses.entries as ReadonlyArray<{ code?: string; wording: string; stage?: string | null; note?: string }>)
+  .flatMap((entry) => (entry.code || entry.stage ? [] : [{ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
+const NOTES: ReadonlySet<string> = new Set(GAPS.map((gap) => gap.wording));
 
 export function nextSmartShipMappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(normalizeStatusWording(wording));
@@ -64,6 +68,7 @@ export function nextSmartShipMappedStage(wording: string): Stage | undefined {
 export function nextSmartShipStage(wording: string): ClassifiedWording | null {
   const mapped = nextSmartShipMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (NOTES.has(normalizeStatusWording(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -71,5 +76,5 @@ export function nextSmartShipStage(wording: string): ClassifiedWording | null {
 /** Scans carry no code; a status is the provider code of a shipment without scans. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code === null ? nextSmartShipMappedStage(wording) : SUMMARIES.get(code)?.stage),
-  gaps: [],
+  gaps: GAPS,
 };

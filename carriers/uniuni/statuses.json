@@ -53,6 +53,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "213",
+      "wording": "Parcel returned to warehouse",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The parcel back at UniUni's warehouse after its third attempt failed, the day after the scan saying it would go back (211). The official client groups 213 with the delivery attempts, not with the return to the sender (230)."
+    },
+    {
       "code": "203",
       "wording": "Delivered",
       "language": "en",

@@ -279,6 +279,8 @@ describe('UniUni parcel history', () => {
     expect(parseUniuni(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     expect(uniuniStatus(217)).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(uniuniStatus(230)).toEqual({ status: 'exception', stage: 'returned' });
+    // Back at the warehouse after an attempt failed: the parcel has not gone back to the sender.
+    expect(uniuniStatus(213)).toEqual({ status: 'exception', stage: 'failed_attempt' });
     expect(uniuniStatus(99999)).toBeUndefined();
   });
 
