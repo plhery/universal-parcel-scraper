@@ -14,8 +14,8 @@ export class XylShipsTracker {
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
     const number = normalizeXylShipsNumber(raw);
-    // Readers type an XLWL waybill without its EX or EXP, which the tracker needs: the bare number asks with EXP, then EX.
-    const asked = /^XLWL\d{10}$/.test(number) ? [`${number}EXP`, `${number}EX`] : [number];
+    // Readers type a waybill without the suffix the tracker needs: a bare XLWL number asks with EXP, then EX, and a bare NUDE one with EX.
+    const asked = /^XLWL\d{10}$/.test(number) ? [`${number}EXP`, `${number}EX`] : /^NUDE\d{10}$/.test(number) ? [`${number}EX`] : [number];
     const readWhole = async (whole: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const url = XYL_SHIPS_ENDPOINT + '?' + new URLSearchParams({ transfer_no: whole, documentCode: whole }).toString();
       const { response, bytes } = await fetchBounded(url, { signal,

@@ -190,6 +190,19 @@ describe('XYL-Ships tracker', () => {
     expect(detectCarrierMatch(bare)).toMatchObject({ carrier: 'xyl-ships', confidence: 'high' });
   });
 
+  it('asks a NUDE waybill typed without its EX with EX, and gives the whole waybill it found', async () => {
+    const bare = 'NUDE9999999981';
+    const found = () => { const reply = fixture(); reply.data.transfer_no = `${bare}EX`; return Response.json(reply); };
+    const asked = (fetcher: ReturnType<typeof vi.fn>) => fetcher.mock.calls.map(([url]) => new URL(String(url)).searchParams.get('transfer_no'));
+    let fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(found());
+    expect(await instance(fetcher).track({ number: bare.toLowerCase() })).toMatchObject({ canonical_tracking_number: `${bare}EX` });
+    expect(asked(fetcher)).toEqual([`${bare}EX`]);
+    fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ code: -1, message: { error: '未找到对应的物流订单' } }));
+    await expect(instance(fetcher).track({ number: bare })).rejects.toMatchObject({ kind: 'not_found' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(detectCarrierMatch(bare)).toMatchObject({ carrier: 'xyl-ships', confidence: 'high' });
+  });
+
   it('refuses fragments and lists without a request, and claims NUDE, XLWL and FXLP numbers whole', async () => {
     expect(normalizeXylShipsNumber(' nude 9999 9999 80ex ')).toBe(NUMBER);
     for (const value of ['NUDE', NUMBER + ',NUDE9999999981EX', 'NUDE-9999999980EX/']) {
@@ -203,7 +216,8 @@ describe('XYL-Ships tracker', () => {
     }
     expect(detectCarrierMatch('FXLP9999999980DH')).toMatchObject({ carrier: 'xyl-ships', confidence: 'high' });
     for (const number of ['XLWL826193750EX', 'XLWL82619375040EX', 'XLWL8261937504EXPP', 'XLWL8261937504XP', 'XLWX8261937504EX',
-      'FXLP999999998DH', 'FXLP99999999800DH', 'FXLP9999999980EX', 'FXLP9999999980DHX', 'XLP9999999980DH']) {
+      'FXLP999999998DH', 'FXLP99999999800DH', 'FXLP9999999980EX', 'FXLP9999999980DHX', 'XLP9999999980DH',
+      'NUDE999999998', 'NUDE99999999800', 'NUDE9999999980EXP', 'NUDE9999999980E']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('xyl-ships');
     }
     expect(instance(vi.fn<typeof fetch>()).recognize).toBeUndefined();

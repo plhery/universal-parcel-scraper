@@ -61,6 +61,18 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape a reader typed: XLWL and ten digits without the EXP that XYL-Ships's tracker found the parcel under. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "NUDE9999999981",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-09",
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape a reader typed: NUDE and ten digits without the EX that XYL-Ships's tracker found the parcel under. Its serial sits far beyond the range in use."
     }
   ]
 }

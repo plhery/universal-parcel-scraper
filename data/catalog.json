@@ -122907,7 +122907,7 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^NUDE\\d{10}EX$",
+        "pattern": "^NUDE\\d{10}(?:EX)?$",
         "confidence": "high"
       },
       {
