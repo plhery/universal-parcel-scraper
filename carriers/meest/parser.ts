@@ -21,6 +21,8 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
 const DAY_ONLY = new Set(['00:00:00', '00:00:01']);
 // The page hides delivery attempts that could not confirm the recipient's details.
 const HIDDEN_CODE = '1628';
+// A parcel's registration with Meest.
+const REGISTERED = '100';
 // A partner feed's note of the final-mile carrier: "Delivery by BOXNOW with barcode 0000000000".
 const PARTNER = /\b(?:to be delivered to|delivery by)\s+([A-Za-z][A-Za-z0-9 .&'-]{1,40}?)(?:\s+with barcode\s+([A-Z0-9]{4,40}))?\s*\.?$/i;
 
@@ -82,6 +84,8 @@ interface Row {
   readonly transit: string;
   readonly destination: string;
   readonly hidden: boolean;
+  /** A clock in UTC rather than on a wall. */
+  readonly utc: boolean;
 }
 
 function rowOf(item: XmlNode, index: number): Row {
@@ -102,12 +106,16 @@ function rowOf(item: XmlNode, index: number): Row {
     destination: clean(field(item, 'CountryDel'), 8),
     // The page hides these, and the Chinese consolidator's own registration before Meest's.
     hidden: code === HIDDEN_CODE || (clean(field(item, 'AgentCode'), 40) === 'MCHINA' && field(item, 'ActionMessages').trim() === 'Зареєстровано'),
+    // A Chinese consolidation's registration that names only the country carries the clock AliExpress's
+    // logistics gives its last-mile notice, in UTC; the rows after it keep China's wall clock.
+    utc: code === REGISTERED && !city && country === 'CN' && local.includes('T'),
   };
 }
 
 function eventOf(row: Row): CarrierEvent {
   const stage = meestStage(row.code);
-  return { local_time: row.local, ...(row.description ? { description: row.description } : {}),
+  const clock = row.utc ? { time: `${row.local}Z`, time_zone: 'UTC', time_zone_basis: 'carrier' } : { local_time: row.local };
+  return { ...clock, ...(row.description ? { description: row.description } : {}),
     ...(row.location ? { location: row.location } : {}), provider_code: row.code,
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
 }
@@ -185,8 +193,8 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
-    last_update: null,
-    last_update_local: String(newest.local_time),
+    last_update: newest.time ?? null,
+    last_update_local: newest.local_time ?? null,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
     ...partnerOf(shown, number),

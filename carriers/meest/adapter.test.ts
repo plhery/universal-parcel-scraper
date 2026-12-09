@@ -129,7 +129,7 @@ describe('Meest HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Parcel is DELIVERED',
       last_update_local: '2026-02-10T16:22:58', destination_country: 'GR', delivery_carrier: 'box-now',
       delivery_tracking_number: REFERENCE });
-    expect(result.events!.map(event => [event.local_time, event.provider_code, event.stage, event.location])).toEqual([
+    expect(result.events!.map(event => [event.local_time ?? event.time, event.provider_code, event.stage, event.location])).toEqual([
       ['2026-02-10T16:22:58', '1622', 'delivered', 'GR'],
       ['2026-02-09T18:03:16', '1200', 'ready_for_pickup', 'GR'],
       ['2026-02-09T13:27:45', '505', 'in_transit', 'GR'],
@@ -137,11 +137,15 @@ describe('Meest HTTP adapter', () => {
       ['2026-02-07T08:46:00', '2000', 'customs', 'NL'],
       ['2026-02-07T08:31:00', '404', 'in_transit', 'NL'],
       ['2026-02-06T10:15:09', '100', 'registered', 'GR'],
-      ['2026-02-06T10:14:22', '100', 'registered', 'CN'],
+      // The Chinese consolidation's registration naming only the country comes on UTC's clock.
+      ['2026-02-06T10:14:22Z', '100', 'registered', 'CN'],
       ['2026-02-04T15:49:03', '303', 'in_transit', 'Guangzhou, CHINA'],
       ['2026-02-04T07:21:40', '202', 'in_transit', 'Guangzhou, CHINA'],
       ['2026-02-02T06:58:11', '101', 'accepted', 'Guangzhou, CHINA'],
     ]);
+    expect(result.events![7]).toMatchObject({ time: '2026-02-06T10:14:22Z', time_zone: 'UTC', time_zone_basis: 'carrier' });
+    expect(result.events![7]!.local_time).toBeUndefined();
+    expect(result.events!.filter(event => event.time)).toHaveLength(1);
     // A note without a barcode names the partner, with the number its row carries.
     const announced = xml('partner').replace(/Arrival to local HUB\. Delivery by BOXNOW with barcode \d+/, 'Arrival to local HUB');
     expect(parseMeest(announced, PARTNER)).toMatchObject({ delivery_carrier: 'box-now', delivery_tracking_number: REFERENCE });

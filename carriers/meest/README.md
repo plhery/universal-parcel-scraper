@@ -55,7 +55,9 @@ feeds report. Codes come from Meest Post's client API documentation and the trac
 
 Clocks carry no offset and are kept as local times, as the page shows them. The American
 frame reads every clock as Kyiv time, but a partner feed's rows repeat the clocks its partner's
-API gives in UTC, so no one offset fits. A clock of `00:00:00` or `00:00:01` is a day without a
+API gives in UTC, so no one offset fits. The one exception is a Chinese consolidation's
+registration (code 100) that names only `CN`: it repeats the instant AliExpress's logistics gives
+its last-mile notice, in UTC, so it is read as UTC. A clock of `00:00:00` or `00:00:01` is a day without a
 time, as the page shows it. The destination country comes from the rows when
 they agree. A partner feed's "To be delivered to" or "Delivery by … with barcode" note gives the
 delivery carrier once the catalog can place it, with that carrier's number.
