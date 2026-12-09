@@ -312,6 +312,7 @@
     {"code": "OIT", "wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivering partner's move between its sites."},
     {"code": "OIT", "wording": "Item departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel leaving one of the delivering partner's sites."},
     {"code": "OIT", "wording": "Item arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel reaching the delivering partner's next site."},
-    {"code": "DDE", "wording": "Verifying recipient's address; Possible delay", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivering partner checking the address minutes after its round began, with nothing after it for days: the delivery is held until the address is settled."}
+    {"code": "DDE", "wording": "Verifying recipient's address; Possible delay", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivering partner checking the address minutes after its round began, with nothing after it for days: the delivery is held until the address is settled."},
+    {"code": "DDE", "wording": "Package damaged", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivering partner reporting the parcel damaged."}
   ]
 }

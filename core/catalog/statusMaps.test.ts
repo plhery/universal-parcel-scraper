@@ -1908,6 +1908,19 @@ describe("universal providers' answers", () => {
     expect(answer('takesend', null, 'Shipment received at delivery branch')).toEqual(mapped('in_transit'));
   });
 
+  it("map UniUni's announced second and third attempts, GOFO's hub scans as Shouwu relays them and the other wordings the shared rules read", () => {
+    expect(answer('uniuni', '231', 'Delivery attempted. We will try again in the next 24-48 hours')).toEqual(mapped('failed_attempt'));
+    expect(answer('uniuni', '232', 'A second delivery was attempted. We will make a third attempt within the next 24-48 hours')).toEqual(mapped('failed_attempt'));
+    expect(answer('jiayou', null, 'Your parcel has been presented to Canada Border for customs review')).toEqual(mapped('customs'));
+    expect(answer('js-express', 'DDE', 'Package damaged')).toEqual(mapped('exception'));
+    for (const wording of ['Arrived at GOFO Regional Hub', 'Departed GOFO Regional Hub', 'Loaded on Vehicle']) {
+      expect(answer('shouwu', null, wording)).toEqual(mapped('in_transit'));
+    }
+    expect(answer('yanwen', null, 'Order data transmitted')).toEqual(mapped('registered'));
+    // The delivery to the addressee reads with the leg before it, as Russian Post's other deliveries.
+    expect(answer('russian-post', '2.1', 'Delivered to the addressee').kind).toBe('intentional_gap');
+  });
+
   it("read Hongkong Post's electronic export clearance and processing for departure as its map does, not as customs", () => {
     expect(answer('unknown', null, 'Electronic customs cleared')).toEqual(mapped('in_transit'));
     expect(answer('unknown', null, 'Process completed for departure (Electronic customs information submitted)')).toEqual(mapped('in_transit'));

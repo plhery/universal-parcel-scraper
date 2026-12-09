@@ -1540,6 +1540,7 @@
     {"wording": "Colis reçu par le distributeur", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's driver receiving the parcel before the round, which follows as a scan of its own; relayed with its accents misread, which the adapter reads back."},
     {"wording": "Votre colis est en cours de distribution par le livreur", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's round, as Colis Privé's own map reads it."},
     {"wording": "Nous avons tenté de livrer votre colis.", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé's missed delivery, as Colis Privé's own map reads it."},
-    {"wording": "Votre colis va être prochainement déposé en Point Relais.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé taking the parcel to a relay point after a missed delivery: not yet there, so not ready for pickup, as Colis Privé's own map reads it."}
+    {"wording": "Votre colis va être prochainement déposé en Point Relais.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé taking the parcel to a relay point after a missed delivery: not yet there, so not ready for pickup, as Colis Privé's own map reads it."},
+    {"wording": "Order data transmitted", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The last mile's pre-advice, sent before Yanwen's pickup scan: order data, not a move."}
   ]
 }

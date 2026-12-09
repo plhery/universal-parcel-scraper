@@ -1613,6 +1613,9 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
       "note": "The hand-over to the delivery carrier after the clearance."
-    }
+    },
+    {"wording": "Arrived at GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "GOFO, the last-mile carrier, receiving the parcel at a regional hub."},
+    {"wording": "Departed GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "GOFO's regional hub sending the parcel on."},
+    {"wording": "Loaded on Vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "GOFO loading the parcel for its next leg, minutes before it leaves the hub: on the way, not the round."}
   ]
 }
