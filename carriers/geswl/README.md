@@ -10,6 +10,11 @@ where Japanese carriers deliver. ParcelsApp and 17TRACK list it as ZCE.
 Its own FAQ says its waybill numbers have twelve characters without saying which, and its tracker has found
 no public one. Twelve digits would overlap Japan Post, Yamato and Sagawa, so there is no rule.
 
+Universal providers file waybills of ZCE, two letters, ten digits and YQ under ZCE, and
+[TrackShip's GESWL page](https://trackship.com/shipping-provider/geswl-express/) gives one as its example. GESWL's
+tracker counts such waybills only under "その他", without tracking, so nothing shows that GESWL issues them and that
+layout gets no rule either.
+
 ## Why there is no adapter
 
 The search box on geswl.com opens
