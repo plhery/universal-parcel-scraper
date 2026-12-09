@@ -1902,6 +1902,12 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Handed over to airline')).not.toEqual(mapped('out_for_delivery'));
   });
 
+  it("read Quantium's receipt at the delivery branch as the last leg and Magyar Posta's posting in English as accepted", () => {
+    expect(answer('unknown', null, 'Shipment received at delivery branch')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'Shipment has been received from the sender')).toEqual(mapped('accepted'));
+    expect(answer('takesend', null, 'Shipment received at delivery branch')).toEqual(mapped('in_transit'));
+  });
+
   it("read Hongkong Post's electronic export clearance and processing for departure as its map does, not as customs", () => {
     expect(answer('unknown', null, 'Electronic customs cleared')).toEqual(mapped('in_transit'));
     expect(answer('unknown', null, 'Process completed for departure (Electronic customs information submitted)')).toEqual(mapped('in_transit'));

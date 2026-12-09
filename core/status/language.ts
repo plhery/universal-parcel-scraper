@@ -508,6 +508,11 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Hongkong Post's electronic export clearance and its processing for departure, as providers relay them: the
   // origin's processing centre before the hand-over to the carrier, as its map reads them, not the parcel at customs.
   if (/^electronic customs cleared$|^process completed for departure(?: \(electronic customs information submitted\))?$/.test(text)) return 'in_transit';
+  // Quantium Solutions' receipt at the delivery branch, as Take Send relays it and providers read it: the last leg,
+  // not the first handover.
+  if (/^shipment received at (?:the )?delivery branch$/.test(text)) return 'in_transit';
+  // Magyar Posta's posting, "A küldeményt a feladótól átvettük", as providers word it in English.
+  if (/^(?:the )?shipment has been received from the sender$/.test(text)) return 'accepted';
   // Poczta Polska's one-word statuses, which Yanwen relays in Polish beside their English: the
   // sender's data, the posting, transport, the delivery round and the delivery.
   if (Object.hasOwn(POCZTA_POLSKA_WORDS, text)) return POCZTA_POLSKA_WORDS[text];

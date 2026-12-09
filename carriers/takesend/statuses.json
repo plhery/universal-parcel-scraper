@@ -285,6 +285,10 @@
     {"wording": "READY FOR DEPARTURE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel ready for its flight, after it left for overseas."},
     {"wording": "Shipment despatched to overseas", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel sent overseas from the transshipment hub."},
     {"wording": "Shipment received at transshipment hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The transshipment hub taking the parcel in after the origin hub sent it there: already under way, not the first handover."},
-    {"wording": "Next stop, airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel on its way to the destination's airport."}
+    {"wording": "Next stop, airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel on its way to the destination's airport."},
+    {"wording": "Shipment arrived at destination port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel landed in the destination country after its flight."},
+    {"wording": "IN TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel moving on in the destination country, between its arrival and its customs release."},
+    {"wording": "Shipment released from customs/ government check point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The destination's import release, with no hold before it."},
+    {"wording": "Shipment received at delivery branch", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivery branch taking the parcel in a minute after its customs release: the last leg, not the first handover."}
   ]
 }
