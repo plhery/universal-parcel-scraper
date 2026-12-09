@@ -919,7 +919,7 @@
       "mode": "automatic",
       "adapter": "ups",
       "recognitionRank": 671,
-      "recognitionPattern": "^9261\\d{22}$",
+      "recognitionPattern": "^(?:9261\\d{22}|80\\d{16})$",
       "browser": true
     },
     "canaryUrl": "https://www.ups.com/assets/resources/webcontent/en_US/terms_service.pdf",
@@ -951,6 +951,11 @@
         "pattern": "^9261\\d{22}$",
         "confidence": "low",
         "checksum": "usps"
+      },
+      {
+        "pattern": "^80\\d{16}$",
+        "confidence": "low",
+        "preferred": true
       }
     ]
   },

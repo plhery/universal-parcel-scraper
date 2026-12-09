@@ -78540,9 +78540,16 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "ups",
       "bpost",
       "ecoscooting",
       "gls-es"
+    ],
+    "preferred": [
+      "ups"
+    ],
+    "asked": [
+      "ups"
     ]
   },
   {

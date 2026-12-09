@@ -315,6 +315,24 @@ describe('FedEx Ground Economy numbers', () => {
   });
 });
 
+describe('UPS Mail Innovations sequence numbers', () => {
+  // Made-up eighteen-digit sequence numbers from 80, the start of those Mail Innovations prints.
+  it('suggests UPS first for eighteen digits from 80, and asks its API over HTTP', () => {
+    for (const number of ['800999999999990001', '803599999999999999', '8022 9999 9999 9900 01']) {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['ups'] });
+      expect(detectCarrierMatch(number).candidates[0]).toBe('ups');
+      expect(recognitionCandidates(number, { countryHint: 'MX' })[0]?.carrier).toBe('ups');
+    }
+  });
+
+  it('leaves UPS out of other eighteen digits and of 80 at another length', () => {
+    for (const number of ['810999999999990001', '080999999999990001', '80099999999999000', '8009999999999900011']) {
+      expect(detectCarrierMatch(number).candidates).not.toContain('ups');
+      expect(recognitionCandidates(number).map(({ carrier }) => carrier)).not.toContain('ups');
+    }
+  });
+});
+
 describe('Saia twelve-digit PRO numbers', () => {
   // Made-up PROs: ten digits, a 0, then the remainder of the ten divided by seven.
   it('suggests Saia when the twelfth digit checks the first ten', () => {

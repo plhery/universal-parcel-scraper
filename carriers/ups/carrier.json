@@ -24,7 +24,7 @@
     ],
     "recognition": {
       "rank": 671,
-      "pattern": "^9261\\d{22}$"
+      "pattern": "^(?:9261\\d{22}|80\\d{16})$"
     },
     "browser": true
   },
@@ -105,6 +105,12 @@
       "pattern": "^9261\\d{22}$",
       "confidence": "low",
       "checksum": "usps"
+    },
+    {
+      "id": "ups-sequence-80",
+      "pattern": "^80\\d{16}$",
+      "confidence": "low",
+      "preferred": true
     }
   ]
 }

@@ -822,13 +822,14 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "ups",
           "bpost",
           "ecoscooting",
           "gls-es"
         ]
       },
       "quarantine": true,
-      "note": "Public UPS report of a numeric identifier; the parcel adapter accepts 1Z identifiers only. The report does not establish its service."
+      "note": "Public report of an eighteen-digit number from 80 that UPS's tracker answered; detection suggests UPS first for that start. The report does not name its service."
     },
     {
       "number": "1058233044",

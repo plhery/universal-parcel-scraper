@@ -15,8 +15,10 @@ only when the last digit matches the check digit over the 15 characters after `1
 counts as its ASCII code minus 63, mod 10; weights 1, 2 from the left); a mismatch stays a
 suggestion. A letter O typed for a zero, which fails that check and holds once read as the zero, is
 read as the zero, the number UPS's tracker knows. A `9261` barcode suggests UPS after USPS, since other shippers' USPS parcels carry
-the family too. No other shape is offered for UPS: other carriers write eighteen digits too, so
-a sequence number reaches UPS when a provider names UPS for it. UPS's
+the family too. Eighteen digits from `80`, the sequence numbers Mail Innovations prints, suggest UPS
+first ([a public report](https://github.com/sailrish/shipit/issues/38)); other carriers write
+eighteen digits too, so the number stays a suggestion. Other sequence numbers reach UPS when a
+provider names UPS for them. UPS's
 [list of formats](https://web.archive.org/web/20250204191042/https://www.ups.com/us/en/support/tracking-support.page)
 names the sequence numbers and puts no letter but `T` before ten digits, so the `H`, `J`, `K` and `V` waybills of an
 open-source list stay with the carriers whose rules take them.
@@ -56,9 +58,10 @@ In practice Akamai holds `GetStatus` open until the timeout (20 s direct) for an
 browser did not establish. A deployment without a browser service therefore gets only the
 rendered status, after that wait.
 
-Recognition, for `9261` barcodes only, asks the Track API alone: one request, whose not-found
-is UPS's answer, so it never opens the browser. Without the API's credentials it fails. USPS's
-recognition needs the browser, so for these barcodes UPS answers first, over HTTP.
+Recognition, for `9261` barcodes and sequence numbers from `80` only, asks the Track API alone:
+one request, whose not-found is UPS's answer, so it never opens the browser. Without the API's
+credentials it fails. USPS's recognition needs the browser, so for these barcodes UPS answers
+first, over HTTP.
 
 ## Notes
 

@@ -238,6 +238,16 @@
     "carriers": [
       "bpost",
       "ecoscooting",
+      "ups",
+      "gls-es"
+    ],
+    "reason": "UPS's preferred rule takes 80 and sixteen digits, the sequence numbers Mail Innovations prints, which bpost and Ecoscooting match broadly; UPS comes first, and none is selected."
+  },
+  {
+    "shape": "9{18}",
+    "carriers": [
+      "bpost",
+      "ecoscooting",
       "gls-es",
       "aliexpress"
     ],
