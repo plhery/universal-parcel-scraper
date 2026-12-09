@@ -851,7 +851,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
     || /^(?:the )?item in process in office of exchange\b/.test(text)
     || /^acceptance of (?:the )?incoming (?:shipment|item|mail) at the exchange office$/.test(text)
     // China Post's office of exchange as 17TRACK words it: "In exchange office. The shipment has reached …".
-    || /^in (?:the )?exchange office\b/.test(text)) return 'in_transit';
+    || /^in (?:the )?exchange office\b/.test(text)
+    // The destination post's office of exchange holding an item (UPU's EDA), as providers word it without a reason,
+    // also a minute after customs released the item: the post has it, as Japan Post's map reads its own.
+    || /^(?:(?:the )?item )?held at (?:the )?(?:inward office of exchange|destination import office)$/.test(text)) return 'in_transit';
   // Speedy's scans as providers relay them: its courier's collection, then an
   // office's receipt and a handover to a partner abroad, as its own map reads them.
   if (/^courier pick up$/.test(text)) return 'accepted';

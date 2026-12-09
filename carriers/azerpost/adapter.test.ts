@@ -96,8 +96,9 @@ describe('Azerpost tracking adapter', () => {
       last_status_text: 'Çatdırılıb' });
     expect(delivered('Item out for physical delivery')).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'wording:language' });
     // An event neither the map nor the shared rules know stays visible without a stage; the scan before it leads.
-    expect(delivered('Held at inward office of exchange')).toMatchObject({ current_stage: 'accepted',
-      last_status_text: 'Held at inward office of exchange', events: [expect.not.objectContaining({ stage: expect.anything() }), expect.anything()] });
+    expect(delivered('Sample wording')).toMatchObject({ current_stage: 'accepted',
+      last_status_text: 'Sample wording', events: [expect.not.objectContaining({ stage: expect.anything() }), expect.anything()] });
+    expect(delivered('Held at inward office of exchange')).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'wording:language' });
   });
 
   it('reads the not-found reply bound to the number as not found, and nothing else', async () => {

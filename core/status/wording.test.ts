@@ -683,7 +683,9 @@ describe('classifyWording', () => {
     // Lines providers relay for parcels filed under no carrier: a checkpoint scan, and the pallet broken down (拆板).
     for (const line of ['Parcel scanned at checkpoint.', 'Example City IL, parcel scanned at checkpoint', 'Dismantling the board',
       // China Post's office of exchange, as a tracking service relays it.
-      'In exchange office. The shipment has reached the international logistics center of origin']) {
+      'In exchange office. The shipment has reached the international logistics center of origin',
+      // The destination's office of exchange holding an item without a reason, a minute after customs released it.
+      'Item held at inward office of exchange', 'Held at destination import office']) {
       expect(classifyWording(line, 'pending')).toEqual({ stage: 'in_transit', source: 'wording:language' });
     }
     expect(wordingStage('Delivery successful.')).toBe('delivered');
