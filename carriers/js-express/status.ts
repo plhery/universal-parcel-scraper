@@ -64,11 +64,11 @@ const CARRIER_REFERENCE = /^(departed js facility, carrier tracking number:) ?[a
 // A partner's acceptance names the country it sends the parcel on to: "Acceptance, Sent To …".
 const SENT_TO = /^(acceptance, sent to) [a-z][a-z .'-]{1,40}$/;
 
-// J&T Express Germany's scans as the destination courier open with the district in 【】 and name its sites in 【】,
-// so each place makes a new wording: emptied of those names, they take their entry.
+// J&T Express Germany's scans as the destination courier name its district and sites in 【】, mostly at the start, so
+// each place makes a new wording: emptied of those names, they take their entry.
 const BRACKETED = /【[^】]*】/g;
 const bracketedStage = (normalized: string): Stage | undefined =>
-  normalized.startsWith('【') ? WORDINGS.stage(normalized.replace(BRACKETED, '【】')) : undefined;
+  normalized.includes('【') ? WORDINGS.stage(normalized.replace(BRACKETED, '【】')) : undefined;
 
 // Its return to a hub after the parcel left it for the delivering depot names the hub in square brackets:
 // "Ihre Sendung ist zu [Beispiel HUB] zurückgekehrt.".

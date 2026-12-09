@@ -604,6 +604,8 @@ describe('JS Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DRS', description: 'Ihre Sendung ist zu [Other HUB] zurückgekehrt.' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });
     expect(jsExpressMappedStage('Ihre Sendung ist zu Sample HUB zurückgekehrt.')).toBeUndefined();
+    // Its record of the return at a site, whose names in 【】 follow the opening words.
+    expect(jsExpressStage('Die Rücksendung wurde bei 【Sample District】【Sample HUB】 erfasst.', 'DRS')).toEqual({ stage: 'exception', source: 'carrier_map' });
   });
 
   it("dates J&T Express Germany's rows by the offset they state, on Berlin's clock, and other rows as before", () => {
