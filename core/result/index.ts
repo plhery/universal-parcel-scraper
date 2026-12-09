@@ -73,6 +73,12 @@ export interface CarrierEvent extends JsonObject {
    * own order of scans it dates alike (`withTieOrder`).
    */
   tie_order?: number;
+  /**
+   * The scan is a position the carrier's system posts on a timer while the parcel rides a vehicle, such as SF
+   * Express's truck near a named city every four hours (310), not a handling of the parcel: a steady rhythm among
+   * such scans is the carrier's schedule. Only `true`; adapters set it from a carrier code that says so.
+   */
+  timed_position?: true;
 }
 
 export interface EventPoint extends JsonObject {
@@ -412,6 +418,7 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     const action = isRecipientAction(event.recipient_action) ? event.recipient_action : recipientAction(event.description);
     if (action) event.recipient_action = action;
     else delete event.recipient_action;
+    if (event.timed_position !== true) delete event.timed_position;
     return event;
   });
   withTieOrder(normalized.events);

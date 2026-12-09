@@ -83,6 +83,9 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   them; the flight's closing assurance is left out, and any other wording stays as SF gives it.
   The app lets the scan take over the row stored with the Chinese name or wording when each is
   the only one at that instant.
+- The truck's position on a long-distance run (`310`) comes on a timer, every four hours to the
+  second, each near the city it then passes, so the scan carries `timed_position: true`: a
+  check for made-up scans leaves its rhythm out.
 - A scan's `location` is the first site its remark names in brackets ("arrived at 【…】",
   "loaded at 【…】, prepare to send to 【…】"), or the place a remark waits at without them ("in
   transit at US,TX,TOWN, please wait"), read town first as `TOWN, TX, US` so its country ends it as

@@ -95,6 +95,10 @@ function englishRemark(text: string): string {
   return text;
 }
 
+// SF posts the truck's position on a long-distance run on a timer, every four hours to the second, each near the city
+// it then passes: a position report, not a handling of the shipment.
+const TIMED_POSITION_CODE = '310';
+
 // A service point's brackets can hold its street address after its name: "【<name>，Address：<address>】".
 const ADDRESS = /\s*[，,]\s*(?:address|地址)\s*[:：]/iu;
 function withoutAddresses(text: string): string {
@@ -181,6 +185,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const event: CarrierEvent = { time, provider_code: code, description,
       ...(site ? { location: site } : {}),
       ...(status ? { stage: status.stage } : {}),
+      ...(code === TIMED_POSITION_CODE ? { timed_position: true as const } : {}),
     };
     const key = JSON.stringify([local, event.description, code, reason]);
     if (!seen.has(key)) { scans.push({ local, time, status, event }); seen.add(key); }

@@ -350,6 +350,12 @@ order, reversing an oldest-first list rather than sorting it; the shared provide
 An answer that dates every scan alike numbers none. A wall clock without a zone is compared only
 with the answer's other wall clocks, read the same whatever the host's zone.
 
+A scan with `timed_position: true` is a position the carrier's system posts on a timer while the
+parcel rides a vehicle, not a handling of the parcel. Such scans come at a steady rhythm, SF
+Express's long-distance truck (`310`) every four hours to the second, so a check for made-up
+scans that looks for a regular rhythm leaves them out. An adapter sets it from a carrier code
+that says so; `normalizeCarrierResult` keeps only `true`.
+
 A result's `receiver_name`, `receiver_address`, `signed_by` and `pickup_code` hold what the
 carrier shows about the recipient: the name the parcel is addressed to, the delivery address,
 who signed for or took the parcel, and the code that releases it at a locker or point. Adapters

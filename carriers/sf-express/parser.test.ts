@@ -251,6 +251,15 @@ describe('SF Express public route parsing', () => {
     expect(plain[3]?.description).toBe('车辆正在长途运输中，请耐心等待');
   });
 
+  it("marks the truck's position on a long-distance run (310) as a timed position, and no other scan", () => {
+    const value = copy(); const routes = value.result[0]!.routes;
+    routes[2]!.opCode = '310'; routes[2]!.remark = '车辆正在长途运输中，车辆临近【样本市】，距离下一站约【120】KM，请您放心';
+    routes[3]!.opCode = '310'; routes[3]!.remark = 'The vehicle is on a long-distance run, near 【Sample City】.';
+    const events = parse(value, NUMBER).events!;
+    expect(events.filter((event) => event.timed_position).map((event) => event.provider_code)).toEqual(['310', '310']);
+    expect(events.filter((event) => event.provider_code !== '310').every((event) => !('timed_position' in event))).toBe(true);
+  });
+
   it('reads the airport cities abroad a flight remark names in Chinese in English, and places a take-off at its first airport', () => {
     const value = copy(); const routes = value.result[0]!.routes;
     routes[1]!.remark = 'The shipment flight temporary stopped in【安克雷奇】, and it will departure to 【罗克福德】 soon.';

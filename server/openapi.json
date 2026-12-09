@@ -914,6 +914,13 @@
                   "minimum": 0,
                   "description": "The scan's place among the answer's scans at its instant, from the oldest, in the carrier's order. Set only on scans that share their instant with another."
                 },
+                "timed_position": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ],
+                  "description": "Set when the scan is a position the carrier's system posts on a timer while the parcel rides a vehicle, not a handling of the parcel, so a steady rhythm among such scans is the carrier's schedule. Adapters set it from a carrier code that says so, as SF Express's 310."
+                },
                 "reporting_carrier": {
                   "type": "string",
                   "description": "The carrier a universal provider says reported the scan, by the name the provider gives it, or the catalog's where the provider's key for the carrier says more than its name."

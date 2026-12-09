@@ -306,6 +306,19 @@ describe('scans dated alike', () => {
   });
 });
 
+describe('timed positions', () => {
+  it('keep a mark set to true and drop any other value', () => {
+    const events = normalizeCarrierResult({ events: [
+      { time: '2026-03-04T10:00:00Z', description: 'Near a city', timed_position: true },
+      { time: '2026-03-04T06:00:00Z', description: 'Near a city', timed_position: 'yes' },
+      { time: '2026-03-04T02:00:00Z', description: 'Near a city', timed_position: false },
+      { time: '2026-03-03T22:00:00Z', description: 'Loaded' },
+    ] }).events!;
+    expect(events.map((event) => event.timed_position ?? null)).toEqual([true, null, null, null]);
+    expect(events.slice(1).some((event) => 'timed_position' in event)).toBe(false);
+  });
+});
+
 describe('scans the scraper staged', () => {
   it('marks a scan the adapter left without a stage, and only that one, across a second resolution', () => {
     const resolved = resolveResult({ status: 'in_transit', events: [
