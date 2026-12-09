@@ -243,8 +243,15 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     // WanbExpress's identifiers close with two letters other than YQ too; its tracker answers them.
     expect(detectCarrierMatch('WNBZZ0000000001AZ')).toMatchObject({ carrier: 'wanbexpress', confidence: 'high' });
     expect(detectCarrierMatch('JSEZZ0000000001AZ').candidates ?? []).not.toContain('wanbexpress');
-    // A prefix no catalog forwarder uses, or a code a digit short, is left to the user.
-    for (const number of ['ABCDE0000000001YQ', 'JSEJY000000001YQ', 'WNBZZ000000001YQ', 'JSWNB0000000001YQ',
+    // A JS Express waybill a digit short or long names JS Express (js-express-mistyped), for its adapter to refuse.
+    for (const number of ['JSEJY000000001YQ', 'JSEJY00000000001YQ']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'js-express', confidence: 'high', candidates: ['js-express'] });
+    }
+    for (const number of ['JSEJY00000001YQ', 'JSEJY000000000001YQ', 'JSEJ000000001YQ', 'JSEJY000000001Y']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('js-express');
+    }
+    // A prefix no other catalog forwarder uses, or another's code a digit short, is left to the user.
+    for (const number of ['ABCDE0000000001YQ', 'WNBZZ000000001YQ', 'JSWNB0000000001YQ',
       'JXCYT000000001YQ', 'JXCY0000000001YQ', 'JXCYT0000000001Y', 'FARZZ000000001YQ', 'FARZ0000000001YQ',
       'LONGM000000001YQ', 'LONGA0000000001YQ']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', candidates: [] });

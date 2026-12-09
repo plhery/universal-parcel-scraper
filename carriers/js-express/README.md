@@ -201,8 +201,11 @@ Express's own, so `js-express-1` claims the layout and the adapter takes nothing
 letter O typed among the ten digits is a zero, and a zero typed for the second letter is the
 letter O: the tracker knows such a waybill only as JS Express writes it, and
 `normalizeTrackingNumber` reads it so. So is a waybill typed with `QY` for its last two letters,
-which no carrier issues: it is read with `YQ`. The samples and their sources are in
-[`numbers.json`](numbers.json).
+which no carrier issues: it is read with `YQ`. Readers also type one digit too few or too
+many. The tracker holds no such waybill, and readers have added the whole one minutes later, so
+the adapter refuses it before asking. Since `JSE` is JS Express's own, `js-express-mistyped`
+names JS Express for it, and the refusal tells the reader to check the number. The samples and
+their sources are in [`numbers.json`](numbers.json).
 
 ## Testing
 

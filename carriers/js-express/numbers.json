@@ -180,6 +180,30 @@
         "confidence": "high"
       },
       "note": "Made-up waybill typed with its last two letters swapped, QY for YQ, as a reader typed one: JS Express's tracker answered the reader's with YQ. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JSEAA999999998YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-09",
+      "expect": {
+        "carrier": "js-express",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of waybills readers typed a digit short: JSE, two letters, nine digits and YQ. JS Express's tracker holds no such waybill, and the adapter refuses it before asking, so the reader checks the number."
+    },
+    {
+      "number": "JSEAA99999999980YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-09",
+      "expect": {
+        "carrier": "js-express",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of waybills readers typed a digit long: JSE, two letters, eleven digits and YQ. JS Express's tracker holds no such waybill, and the adapter refuses it before asking, so the reader checks the number."
     }
   ]
 }
