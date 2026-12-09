@@ -851,6 +851,14 @@
       "note": "A batch, named by its code, declared for the road to Hong Kong. Its pattern covers any batch code."
     },
     {
+      "wording": "货件转运-交香港机场",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The parcel handed over to the airport its flight leaves from, hours after the line's partner placed it there. Its pattern covers any airport."
+    },
+    {
       "wording": "已到港，安排航班中",
       "stage": "in_transit",
       "language": "zh",

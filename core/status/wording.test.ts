@@ -1223,6 +1223,7 @@ describe('classifyWording', () => {
       ['Order Submited.', 'registered'], ['Your order has been submitted', 'registered'],
       ['Shipment data uploaded', 'registered'], ['Sender preparing item', 'registered'], ['Forecast has been received', 'registered'],
       ['Sender preparing item. The sender has let us know they have despatched your item', 'registered'],
+      ['The sender is now completing the final steps to prepare your parcel for pick-up. We’ll send another update when the parcel is in the hands of an Example courier', 'registered'],
       ['Sender preparing parcel. The sender has your parcel and is preparing it for delivery with us.', 'registered'],
       ['Sender has despatched item', 'registered'], ['Sender despatching item', 'registered'],
       ['Shipping info sent to BRT', 'registered'],
