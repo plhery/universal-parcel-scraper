@@ -67,6 +67,10 @@ const CODES = new Map<string, ClassifiedStatus>([
 // from the branch that delivers, comes under FPX_D_FAD, and so does a Swedish partner's round in English.
 const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit'],
   ['FPX_D_FAD\u0000配達中', 'out_for_delivery'], ['FPX_D_FAD\u0000your parcel is out for delivery', 'out_for_delivery']]);
+// Colissimo's record of the label for the last mile in France, copied hours before 4PX's pickup: the parcel is still
+// with the sender. 4PX writes the ô as "?". It comes without a code, or under a code that relays a partner's step.
+const COLISSIMO_LABEL = ['votre colissimo va bientôt nous être confié ! il est en cours de préparation chez votre expéditeur.',
+  'votre colissimo va bient?t nous être confié ! il est en cours de préparation chez votre expéditeur.'];
 // These codes relay whatever step a partner reported, from a label to an
 // arrival in the destination country, so the wording decides the stage.
 const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
@@ -80,8 +84,9 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
 // the shared result reads such a late registration as transit. iMile's order data in
 // Italy is "Order submited.", as iMile's own map reads it, and a partner's number given to the
 // order "Tracking number allocated & order ready", in the minute of 4PX's pickup. A partner's order, as its first row,
-// can read "Shipping order created.".
-const WORDING: ReadonlyMap<string, Stage> = new Map([['waybill generated', 'registered'], ['order data transmitted', 'registered'],
+// can read "Shipping order created.". Colissimo's record of its label for the last mile in France comes under these codes too.
+const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
+  ['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
   ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
   ['shipping order created.', 'registered'], ['shipment information received', 'registered']]);
@@ -111,10 +116,7 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   ['shipment info received', 'registered'],
   // The shipment's electronic data received, in Chinese: the same notice.
   ['货物电子信息已经收到', 'registered'],
-  // Colissimo's record of the label for the last mile in France, copied hours before 4PX's pickup: the parcel is still
-  // with the sender. 4PX writes the ô as "?".
-  ['votre colissimo va bientôt nous être confié ! il est en cours de préparation chez votre expéditeur.', 'registered'],
-  ['votre colissimo va bient?t nous être confié ! il est en cours de préparation chez votre expéditeur.', 'registered'],
+  ...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
   // Export clearance started, a routine step before the flight and 4PX's coded release ("Export customs clearance
   // complete"): the parcel goes on its way, held by no customs.
   ['export customs clearance started', 'in_transit'],

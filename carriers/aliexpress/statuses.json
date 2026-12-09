@@ -715,6 +715,15 @@
       "note": ""
     },
     {
+      "code": "LM_DELIVERY_ARRIVE",
+      "wording": "Arrived at last mile station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-30",
+      "note": "The delivery carrier's station, before the parcel leaves it (LM_DELIVERY_OUTBOUND) and the round (LM_DELIVERY_DEPART)."
+    },
+    {
       "code": "LM_DELIVERY_OUTBOUND",
       "wording": "Last Mile Station Outbound",
       "language": "en",

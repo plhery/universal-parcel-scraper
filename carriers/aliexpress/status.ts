@@ -131,6 +131,8 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['OE_DEPART', 'in_transit'],
   // "Depart from transit country or district": the partner's own leg leaving the country the parcel crosses.
   ['GTMS_OE_DEPART', 'in_transit'],
+  // "Arrived at last mile station": the delivery carrier's station, before the parcel leaves it for the round.
+  ['LM_DELIVERY_ARRIVE', 'in_transit'],
   // "Last Mile Station Outbound": the parcel leaving the last-mile station, hours after the delivery carrier accepted
   // it, as GTMS_STATION_OUT leaves a facility; the round has its own code, LM_DELIVERY_DEPART.
   ['LM_DELIVERY_OUTBOUND', 'in_transit'],

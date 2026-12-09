@@ -13,7 +13,10 @@ const EVENTS: Readonly<Record<string, Stage>> = {
   18: 'accepted', // Pickup completed, No exceptions
   24: 'in_transit', // Order enroute to Metro-Hub
   23: 'in_transit', // Furniture Received by Metro-Hub
+  140: 'in_transit', // Order enroute to Final Mile Hub
   107: 'in_transit', // Reached Delivery Hub
+  // Departed Delivery Hub: the truck leaving the hub that delivers, in the morning of the day the delivery is scheduled for.
+  108: 'out_for_delivery',
   86: 'out_for_delivery', // Arrived at Delivery Location
   54: 'delivered', // Delivery Completed, No Exceptions
 };
@@ -24,6 +27,8 @@ const QUIET: Readonly<Record<string, string>> = {
   43: 'The delivery was scheduled for a week: a delivery still to come.',
   46: 'The delivery was moved to another week: a delivery still to come.',
   44: 'The delivery appointment was cancelled, and a new one is scheduled after it; it moves nothing.',
+  157: 'The order is ready for its delivery to be scheduled, at the hub that received it: a delivery still to come.',
+  143: 'The first delivery date offered to the recipient, in the minute the order became ready to schedule: a delivery still to come.',
 };
 
 /** The stage the map gives an event code, if it knows it. */

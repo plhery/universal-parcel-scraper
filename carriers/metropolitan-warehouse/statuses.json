@@ -7,10 +7,14 @@
     {"code": "18", "wording": "Pickup completed, No exceptions", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Metropolitan collected the furniture from the vendor."},
     {"code": "24", "wording": "Order enroute to Metro-Hub", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "On its way to a Metropolitan hub; the page writes the hub as Metro-<Warehouse>-Hub."},
     {"code": "23", "wording": "Furniture Received by Metro-Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Scanned into a Metropolitan hub; the page writes the hub as Metro-<Warehouse>-Hub."},
+    {"code": "140", "wording": "Order enroute to Final Mile Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "On its way from the receiving hub to the hub that delivers it."},
     {"code": "107", "wording": "Reached Delivery Hub", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "At the hub that delivers it."},
+    {"code": "108", "wording": "Departed Delivery Hub", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The truck leaving the hub that delivers, in the morning of the day the delivery was scheduled for, before the crew arrives at the address."},
     {"code": "43", "wording": "Delivery Scheduled for WEEK OF {date}", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "The delivery was scheduled for a week: a delivery still to come."},
     {"code": "46", "wording": "Delivery Rescheduled for WEEK OF {date}", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "The delivery was moved to another week: a delivery still to come."},
     {"code": "44", "wording": "Delivery Appointment Canceled", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "The delivery appointment was cancelled, and a new one is scheduled after it; it moves nothing."},
+    {"code": "157", "wording": "Ready to schedule", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The order is ready for its delivery to be scheduled, at the hub that received it: a delivery still to come."},
+    {"code": "143", "wording": "First Offered Appointment Date: {date}", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The first delivery date offered to the recipient, in the minute the order became ready to schedule: a delivery still to come."},
     {"code": "86", "wording": "Arrived at Delivery Location", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The delivery crew is at the address, before the delivery is completed."},
     {"code": "54", "wording": "Delivery Completed, No Exceptions", "stage": "delivered", "language": "en", "confirmedBy": "portal"}
   ]

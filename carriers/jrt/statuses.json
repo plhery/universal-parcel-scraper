@@ -113,6 +113,86 @@
       "note": "Copied from FedEx, which delivers the last leg."
     },
     {
+      "wording": "At destination sort facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "Copied from FedEx, which delivers the last leg: its sorting facility in the destination country, after the import release."
+    },
+    {
+      "wording": "International shipment release - Import",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "Copied from FedEx, which delivers the last leg: customs released the parcel into the destination country, which moves it on."
+    },
+    {
+      "wording": "已收取",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The Chinese row of FedEx's \"Picked up\", at the same clock and place beside it. FedEx collecting the parcel from JRT, not its first acceptance."
+    },
+    {
+      "wording": "已离开 FedEx 始发地服务站",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The Chinese row of FedEx's \"Left FedEx origin facility\", at the same clock and place beside it."
+    },
+    {
+      "wording": "到达FedEx集散中心",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The Chinese row of FedEx's \"Arrived at FedEx hub\", at the same clock and place beside it."
+    },
+    {
+      "wording": "离开FedEx集散中心",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The Chinese row of FedEx's \"Departed FedEx hub\", at the same clock and place beside it."
+    },
+    {
+      "wording": "途中",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The Chinese row of FedEx's \"On the way\", at the same clock and place beside it."
+    },
+    {
+      "wording": "国际货物放行 - 进口",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The Chinese row of FedEx's \"International shipment release - Import\", at the same clock and place beside it."
+    },
+    {
+      "wording": "抵达目的地分拣中心",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The Chinese row of FedEx's \"At destination sort facility\", at the same clock and place beside it."
+    },
+    {
+      "wording": "抵达当地 FedEx 服务站",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The Chinese row of FedEx's \"At local FedEx facility\", at the same clock and place beside it."
+    },
+    {
       "wording": "到达收货点",
       "language": "zh",
       "english": "Arrived at the receiving point",
