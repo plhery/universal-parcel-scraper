@@ -108,7 +108,9 @@ Tracked through the lookup its tracking page makes.
 
 ParcelPanel's JCEX page offers waybills of `JCZ`, ten digits and `DH`, and JCEX's tracker
 answers them. Waybills of `JCZ`, ten digits and `IN`, sent by sea to the United States, are JCEX's
-too: its tracker names such a number as the shipment's waybill and order number. `jcex-1` claims both layouts.
+too: its tracker names such a number as the shipment's waybill and order number. `jcex-1` claims both layouts. Its
+waybills of `JCE`, two letters, ten digits and `YQ`, the layout several Chinese forwarders share
+under their own three letters, are its own as well, named the same way; `jcex-yq` claims them.
 
 ## Testing
 

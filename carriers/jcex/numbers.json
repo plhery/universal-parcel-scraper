@@ -50,6 +50,18 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel a reader looked up: JCZ, ten digits and IN, which JCEX's tracker answered as the waybill and order number of a shipment sent by sea to the United States. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JCEZK9900000004YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-09",
+      "expect": {
+        "carrier": "jcex",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel a reader looked up: JCE, two letters, ten digits and YQ, which JCEX's tracker answered as the waybill and order number of an order whose information had been sent. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
     }
   ]
 }

@@ -79,6 +79,11 @@
       "id": "jcex-1",
       "pattern": "^JCZ\\d{10}(?:DH|IN)$",
       "confidence": "high"
+    },
+    {
+      "id": "jcex-yq",
+      "pattern": "^JCE[A-Z]{2}\\d{10}YQ$",
+      "confidence": "high"
     }
   ]
 }
