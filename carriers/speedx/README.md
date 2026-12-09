@@ -42,7 +42,8 @@ or a browser.
   `registered`, not `accepted` or in transit. At a parcelshop, Delivered to PUDO and Waiting for
   collection are the parcel ready for the recipient, Self picked up its collection, and Parcel expired in
   Parcelshop a hold that ran out uncollected, an exception before the return to the shipper. The drop comes
-  minutes before the shop's scan, so with that scan after it, the drop is a notice on the round. After the return to the
+  minutes before the shop's scan, so with that scan after it, the drop is a notice on the round. Ship24 relays the
+  drop without its code and files it under its delivered code; its wording reads as the map reads the code. After the return to the
   shipper, SpeedX books the collection from the shop under the shipper's pickup code, so a pickup, move or delivery
   after it is the return under way and reads as returned. Other codes stay unmapped
   for the shared wording rules. `statusMap` answers the app's review by code alone, so a code

@@ -196,13 +196,13 @@ export const adapter: AdapterFactory = environment => {
   // DPD's guest service answers for the whole group; Belgium's unit asks it alone.
   const dpd = new DPDTracker({ ...transport, country: 'BE' });
   const group = new DPDTracker({ ...transport, country: 'IT' });
-  const tracker = new BrtTracker({ ...transport, recorder: environment.recorder });
-  // Recognition reads BRT alone.
+  const relabeled: BrtRelabelLookup = (code, context) => group.originalCodeParcel(code, context);
+  // Recognition reads BRT alone, and for a code BRT labelled again, BRT's page for the BRTcode the DPD group files it under.
+  const tracker = new BrtTracker({ ...transport, recorder: environment.recorder, relabeled });
   const tracking = new BrtTracker({ ...transport, recorder: environment.recorder, origins: {
     chronopost: (number, context) => chronopost.fetch(number, context),
     dpd: (number, context) => dpd.fetch(number, '', context).then(stagedDpdLeg),
-  }, group: (number, context) => group.fetch(number, '', context),
-  relabeled: (code, context) => group.originalCodeParcel(code, context) });
+  }, group: (number, context) => group.fetch(number, '', context), relabeled });
   return { id: 'brt', recordsSteps: true, steps: ['direct', 'partner', 'group', 'relabel'],
     track: (input, context) => tracking.fetch(input.number, context, readerLanguage(input, ['it']) ?? 'en'),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeBrtNumber(number))) };

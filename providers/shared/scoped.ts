@@ -10,7 +10,8 @@ import { yieldsToWording } from '../seventeentrack/status.js';
  * the carrier a scan names (`reporting_carrier`), else the parcel's carrier (`discovered_carrier`) when the
  * provider names no other. A scan naming a carrier the catalog does not know has none. A rule outranks the
  * shared rules' reading of its wording, never a carrier's map, nor a 17TRACK sub-status except one that yields to
- * any reading of the wording, as Alibaba.com's Chinese order notice under generic transit. When a scan it reads
+ * any reading of the wording, as Alibaba.com's Chinese order notice under generic transit, nor another stage the
+ * provider's own code gave the scan unless the rule says it does (`overProviderCode`). When a scan it reads
  * becomes the newest with a stage, the result's stage follows it.
  */
 export function withScopedWording(result: CarrierResult, source: string): CarrierResult {
@@ -20,9 +21,9 @@ export function withScopedWording(result: CarrierResult, source: string): Carrie
   const parcel = typeof result.discovered_carrier === 'string' && named.length <= 1 ? result.discovered_carrier : null;
   const read = new Set<CarrierEvent>();
   const scoped = events.map((event) => {
-    if (event.stage_source === 'carrier_map' && !(source === '17TRACK' && yieldsToWording(event.provider_code ?? ''))) return event;
+    const coded = event.stage_source === 'carrier_map' && !(source === '17TRACK' && yieldsToWording(event.provider_code ?? ''));
     const carrier = typeof event.reporting_carrier === 'string' ? carrierIdFromName(event.reporting_carrier) ?? null : parcel;
-    const stage = scopedWordingStage(event.description ?? '', { carrier, provider: source });
+    const stage = scopedWordingStage(event.description ?? '', { carrier, provider: source }, coded);
     if (!stage || stage === event.stage) return event;
     const restaged = { ...event, stage, stage_source: 'wording:provider' };
     read.add(restaged);

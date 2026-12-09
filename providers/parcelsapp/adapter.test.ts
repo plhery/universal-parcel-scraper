@@ -42,6 +42,22 @@ it("reads Chronopost's scan at a partner depot on the depot's clock, by Chronopo
   ]);
 });
 
+it("reads CN Express's scans in South Africa on South Africa's clock, as its own tracker states their offset, and the rest on Beijing's", () => {
+  const result = parseParcelsAppResponse({ carriers: ['CN Express Intl'], states: [
+    { date: '2026-12-06T13:21:18Z', status: 'Released', carrier: 0, location: 'Johannesburg' },
+    { date: '2026-12-05T01:00:00Z', status: 'Departed', carrier: 0, location: 'Guangzhou' },
+    { date: '2026-12-04T23:00:00Z', status: 'Received', carrier: 0 },
+    { date: '2026-12-04T10:47:45Z', status: 'Order Created - We have been notified of your order', carrier: 0, location: 'Johannesburg' },
+  ] }, number, identity());
+  // CN Express's own reply dates the order record 10:47:45 at GMT+02:00; read on Beijing's clock it came six hours early.
+  expect(result.events?.map(({ time, time_zone }) => [time, time_zone])).toEqual([
+    ['2026-12-06T11:21:18.000Z', 'Africa/Johannesburg'],
+    ['2026-12-04T17:00:00.000Z', 'Asia/Shanghai'],
+    ['2026-12-04T15:00:00.000Z', 'Asia/Shanghai'],
+    ['2026-12-04T08:47:45.000Z', 'Africa/Johannesburg'],
+  ]);
+});
+
 it('keeps scan locations from the API while excluding a delivery-service label and Posti\'s "abroad"', () => {
   const parse = (location: unknown) => parseParcelsAppResponse({
     carriers: ['Chronopost'], states: [{ date: '2026-07-12T10:15:00Z', status: 'In transit', carrier: 0, location }],

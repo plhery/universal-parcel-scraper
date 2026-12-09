@@ -173,7 +173,9 @@ BRT labels some parcels again under a BRTcode of its own, and answers the fourte
 sender printed with the parcel-label error. The DPD group's guest service finds such a parcel by
 that code and names it as the parcel's original code: tracking then reads BRT's page for the
 BRTcode DPD gives, when DPD places the parcel in Italy. A reply naming another original code, as
-one for another parcel of the shipment can, leaves BRT's negative. Recognition reads BRT alone.
+one for another parcel of the shipment can, leaves BRT's negative. Recognition reads BRT alone, and
+for such a code BRT's page for that BRTcode too: DPD binds the code to it, and BRT holds the parcel.
+Another network's lookup need not know a code it printed once BRT has labelled the parcel again.
 
 Links to the shipment pages (`/vas/sped_…`) and the root of vas.brt.it name
 BRT; its other pages, such as pickup orders and help, name none. Any link to

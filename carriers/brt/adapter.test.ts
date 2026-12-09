@@ -6,6 +6,7 @@ import { recognitionAskedCarriers, recognitionCandidates } from '../../core/cata
 import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { BrtTracker, adapter, type BrtOriginLookup, type BrtRelabelLookup } from './adapter.js';
+import { DPDTracker } from '../dpd/adapter.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { isBrtCarrierDepot } from './depot.js';
 import { groupShipment, normalizeBrtNumber, parseBrt, partnerShipment, readBrt, stagedDpdLeg, withOnwardLeg, withOriginLeg } from './parser.js';
@@ -923,6 +924,22 @@ describe('BRT origin legs', () => {
     const controller = new AbortController();
     chronopost.mockImplementationOnce(async () => { controller.abort(); throw new Error('aborted'); });
     await expect(tracker().fetch(NUMBER, { signal: controller.signal })).rejects.not.toMatchObject({ reason: 'portal_not_found' });
+  });
+
+  it('recognizes a code BRT labelled again from BRT\'s page for the BRTcode the DPD group files it under', async () => {
+    const originalCodeParcel = vi.spyOn(DPDTracker.prototype, 'originalCodeParcel');
+    try {
+      const fetcher = vi.fn<typeof fetch>(async (url) => response(String(url).includes(`brtCode=${OTHER}`) ? html.replaceAll(NUMBER, OTHER) : negative()));
+      originalCodeParcel.mockResolvedValue(OTHER);
+      expect(await adapter(environment(fetcher)).recognize!(NUMBER)).toMatchObject({ known: true });
+      expect(originalCodeParcel).toHaveBeenCalledTimes(1);
+      expect(originalCodeParcel.mock.calls[0]![0]).toBe(NUMBER);
+      // A code the group files under no other BRTcode keeps BRT's negative.
+      originalCodeParcel.mockResolvedValue(null);
+      expect(await adapter(environment(fetcher)).recognize!(NUMBER)).toEqual({ known: false });
+    } finally {
+      originalCodeParcel.mockRestore();
+    }
   });
 
   it('wires Chronopost to its own endpoint for tracking, and recognizes from BRT alone', async () => {

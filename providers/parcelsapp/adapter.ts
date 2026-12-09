@@ -1656,6 +1656,13 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (epost !== undefined) return epost;
   // Under ePost Global's own name too, a processing center's scan is on its place's clock, not on ePost Global's home one.
   if (carrier === 'epost-global' && epostGlobalFacilityScan(status)) return undefined;
+  // CN Express states each row's offset, +02:00 on its scans in South Africa and its page's +08:00 on the rest
+  // (carriers/cn-express-za). ParcelsApp keeps the digits alone, so a scan its place puts outside China is on that place's
+  // clock: read on Beijing's, the order record in Johannesburg came six hours before CN Express's own instant of it.
+  if (carrier === 'cn-express-za') {
+    const location = scanLocation(name, state.location);
+    if (placedOutsideChina(location)) return countryTimeZone(locatePlace(location)?.country) ?? undefined;
+  }
   if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship' || carrier === 'ptt'
     || ownOffset(name, state.date, scanLocation(name, state.location)) || labeledOffsetClock(state.date, state.location)) return null;
   // FAR's tracker states each scan's offset, the origin's in China and the last-mile carrier's

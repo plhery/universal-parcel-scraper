@@ -16,6 +16,11 @@ export interface ScopedWordingRule {
   readonly stage: Stage;
   /** Why the carrier's word reads so. */
   readonly note: string;
+  /**
+   * Whether the rule also outranks the stage a provider's own status code gives the copy, where that code misreads the
+   * carrier's word. A carrier's map that reads the word stages it otherwise only when it agrees.
+   */
+  readonly overProviderCode?: boolean;
 }
 
 export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
@@ -173,6 +178,15 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     carrier: 'alibaba-com-logistics', wording: 'leave warehouse', stage: 'in_transit',
     note: "The line's warehouse sending the package on, hours after the payment.",
   },
+  // SpeedX's round leaving the parcel at a parcelshop (57204), as providers relay it without the code, bare or with the
+  // spot the driver chose: the shop then checks the parcel in and the recipient collects it there. The shared rules read
+  // the words as the delivery.
+  ...['delivered to pudo', 'delivered to pudo. position: front door', 'delivered to pudo. position: receptionist',
+    'delivered to pudo. position: meet customer'].map((wording): ScopedWordingRule => ({
+    carrier: 'speedx', wording, stage: 'ready_for_pickup', overProviderCode: true,
+    note: "SpeedX's drop at a parcelshop, as its own map reads the code: the shop's check-in and the recipient's collection "
+      + "come after it. Ship24 files it under its delivered code.",
+  })),
   {
     carrier: 'topyou', wording: 'customs clearance warehouse outbound', stage: 'in_transit',
     note: "The parcel leaving TopYou's clearance warehouse, cleared and released, for the delivering carrier, as TopYou's own map "
@@ -186,10 +200,14 @@ export interface WordingScope {
   readonly provider?: string | null;
 }
 
-/** The stage a rule scoped to the scan's carrier, and to its provider where the rule names one, gives its whole wording. */
-export function scopedWordingStage(description: string, scope: WordingScope): Stage | undefined {
+/**
+ * The stage a rule scoped to the scan's carrier, and to its provider where the rule names one, gives its whole wording;
+ * with `overProviderCode`, only a rule that outranks the provider's own status code answers.
+ */
+export function scopedWordingStage(description: string, scope: WordingScope, overProviderCode = false): Stage | undefined {
   if (!scope.carrier) return undefined;
   const wording = normalizeStatusWording(description);
   return SCOPED_WORDINGS.find((rule) => rule.carrier === scope.carrier && rule.wording === wording
-    && (!rule.providers || (!!scope.provider && rule.providers.includes(scope.provider))))?.stage;
+    && (!rule.providers || (!!scope.provider && rule.providers.includes(scope.provider)))
+    && (!overProviderCode || rule.overProviderCode === true))?.stage;
 }
