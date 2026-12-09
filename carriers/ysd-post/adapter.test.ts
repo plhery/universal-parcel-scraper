@@ -119,6 +119,12 @@ describe('YSD Post tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
   });
 
+  it('reads Canada Post’s pickup whatever city the line writes before it', () => {
+    expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: 'Sampleton,Shipment picked up by Canada Post' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: 'Port Example,Shipment picked up by Canada Post' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: 'Sampleton, Shipment picked up by Canada Post' })).toEqual({ kind: 'unknown' });
+  });
+
   it('links its plain-HTTP tracker', () => {
     expect(carrier.portal.url).toBe('http://106.55.233.167:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');

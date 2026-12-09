@@ -39,6 +39,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['we will pick up your parcel from the sender soon.', 'registered'],
   // CTT Express's notice of the parcel coming, relayed while HuaHan still has it in China.
   ['pendiente de recepción en ctt express', 'registered'],
+  // The destination carrier's scan on the way after the hand-off, relayed under ND in Chinese (运输中), on the line to
+  // CTT Express.
+  ['运输中', 'in_transit'],
   // DHL's record of the sender's data, relayed without a code before or after HuaHan's receipt in China, and the
   // order's electronic data in Chinese: records of data, not movements.
   ['the instruction data for this shipment have been provided by the sender to dhl electronically.', 'registered'],

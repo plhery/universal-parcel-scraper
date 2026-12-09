@@ -283,6 +283,24 @@ describe('shared provider result', () => {
     expect(stageOf([event('2026-03-01T08:00:00Z', 'Shipment information received', 'registered'), event('2026-03-02T16:01:10Z', shop)])).toBe('pending');
   });
 
+  it('reads a receipt relayed with its place apart as the intake when no carrier scan comes before it', () => {
+    const receipt = 'Item received at';
+    const stageOf = (events: (ReturnType<typeof event>)[]) => result(events.map((entry) => entry!), 'Postal Ninja').events
+      ?.find(({ description }) => description === receipt)?.stage;
+    // Poste Italiane's intake at a post office, before its international centre.
+    expect(stageOf([event('2026-03-02T07:51:00Z', receipt), event('2026-03-04T22:25:00Z', 'Arrived at the international processing centre')]))
+      .toBe('accepted');
+    expect(stageOf([event('2026-03-01T08:00:00Z', 'Shipment information received', 'registered'), event('2026-03-02T07:51:00Z', receipt)]))
+      .toBe('accepted');
+    // After a carrier scan, the receipt could be anywhere on the way.
+    expect(stageOf([event('2026-03-01T08:00:00Z', 'Arrived at the international processing centre'), event('2026-03-02T07:51:00Z', receipt)]))
+      .toBe('pending');
+  });
+
+  it("reads DHL Paket's export handling as ParcelsApp relays it", () => {
+    expect(classifyEvent('Forwarded for export handling')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+  });
+
   it('puts a step dated by its day alone above the newest scan of its day at an earlier stage', () => {
     const scan = (clock: string, description: string, stage: string) => ({
       ...(clock.length === 10 ? { local_time: clock } : { time: clock }), description, stage, stage_source: 'carrier_map',

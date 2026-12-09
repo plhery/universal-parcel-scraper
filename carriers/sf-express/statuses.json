@@ -132,6 +132,15 @@
       "note": "Official routes opCode 657 with this remark, after the hand-over to the round: the parcel waits at an SF CVS partner store, which contacts the recipient to deliver it or to have it collected."
     },
     {
+      "code": "33",
+      "wording": "The shipment has been returned to SF warehouse due to unsuccessful delivery, waiting for handling instructions from customer",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "Official routes opCode 33 with this remark: after a delivery that failed, the parcel waits at SF's warehouse for the customer's instructions; it is not yet returned."
+    },
+    {
       "code": "658",
       "wording": "The shipment has been claimed successfully",
       "stage": "delivered",

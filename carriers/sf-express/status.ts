@@ -89,7 +89,11 @@ const CVS_REMARK = /^The shipment has been handed over to SF CVS\b/i;
 // Code 658 follows it when the recipient collects the parcel there, at the minute of the signed-off row (80).
 const CLAIMED_REMARK = /^The shipment has been claimed successfully\.?$/i;
 
-/** Codes 8000 and 70 are ambiguous without their reason, 70, 77, 99, 517, 657 and 658 without their remark; do not default them to signed. */
+// Code 33 is read by its remark when it says the parcel went back to SF's warehouse after a delivery that failed, to
+// wait for the customer's instructions: a failed attempt, not yet a return.
+const UNDELIVERED_HELD = /^The shipment has been returned to SF warehouse due to unsuccessful delivery\b/i;
+
+/** Codes 8000 and 70 are ambiguous without their reason, 33, 70, 77, 99, 517, 657 and 658 without their remark; do not default them to signed. */
 export function sfExpressEventStatus(code: string, reason: string, remark = ''): ClassifiedStatus | undefined {
   if (code === '8000') {
     return REASONS.get(reason);
@@ -104,11 +108,12 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
   if (code === '125' && LOCKER_REMARK.test(remark.trim())) return LOCKER;
   if (code === '657') return CVS_REMARK.test(remark.trim()) ? LOCKER : undefined;
   if (code === '658') return CLAIMED_REMARK.test(remark.trim()) ? DELIVERED : undefined;
+  if (code === '33') return UNDELIVERED_HELD.test(remark.trim()) ? { stage: 'failed_attempt', status: 'exception' } : undefined;
   return CODES.get(code);
 }
 
 /**
- * What the map says about one scan by its operation code, and codes 77, 99, 125 and 517
+ * What the map says about one scan by its operation code, and codes 33, 77, 99, 125, 517, 657 and 658
  * by their remark, which is the scan's wording. Codes 8000 and 70 are read by a reason
  * the provider code does not carry, so the code alone gives them no stage.
  */

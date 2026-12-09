@@ -957,6 +957,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // DHL parcels' delivery planned after the hub's sorting, at a city hub or in a courier's route, as ParcelsApp relays it
   // hours before the depot's arrival and the delivery round.
   if (/^delivery planned (?:at the cityhub|in (?:the )?route(?: of the courier)?)[.!]?$/i.test(value)) return 'in_transit';
+  // DHL Paket's parcel sent on to its export handling, as ParcelsApp relays it between two of DHL's "prepared for onward
+  // transport" scans.
+  if (/^forwarded for export handling[.!]?$/i.test(value)) return 'in_transit';
   // DHL Parcel Spain's departure, "Salida de" and its place, as Postal Ninja translates it with the place apart: at the
   // minute of DHL eCommerce Iberia's own departure and of DHL Parcel Netherlands' copy of it.
   if (/^output of[.!]?$/i.test(value)) return 'in_transit';
@@ -1243,6 +1246,9 @@ function withoutWordingAsPlace(value: CarrierEvent): CarrierEvent {
 
 // GLS's ParcelShop scan as Postal Ninja relays it, which the wording alone leaves open.
 const PARCELSHOP_SCAN = /^the parcel has reached the parcelshop[.!]?$/i;
+// A receipt as Postal Ninja relays it with its place apart, "Item received at", which the wording alone leaves open:
+// Poste Italiane's intake at a post office, for one.
+const RECEIPT_SCAN = /^item received at[.!]?$/i;
 const PAST_LABEL = (stage: Stage | undefined) => !!stage && stage !== 'pending' && stage !== 'registered';
 
 /**
@@ -1258,6 +1264,17 @@ function parcelShopScan(value: CarrierEvent, events: readonly CarrierEvent[]): C
   });
   const stage: Stage | undefined = carried(true) ? 'ready_for_pickup' : carried(false) ? 'accepted' : undefined;
   return stage ? { ...value, stage, stage_source: 'wording:provider' } : value;
+}
+
+/** A receipt with its place apart read by the scans before it: with none, it is the carrier's intake; after one, it stays unread. */
+function receiptScan(value: CarrierEvent, events: readonly CarrierEvent[]): CarrierEvent {
+  const at = instantOf(value);
+  if (value.stage_source !== 'none' || !RECEIPT_SCAN.test(value.description ?? '') || at === null) return value;
+  const carried = events.some((other) => {
+    const when = instantOf(other);
+    return when !== null && when < at && PAST_LABEL(other.stage as Stage | undefined);
+  });
+  return carried ? value : { ...value, stage: 'accepted', stage_source: 'wording:provider' };
 }
 
 // A timeline written to a schedule rather than scanned: rows a fixed time apart, each to within a
@@ -1475,7 +1492,7 @@ export function result(events: CarrierEvent[], source: UniversalSource, preserve
   const kept = scans.filter((event) => !written.has(instantOf(event) ?? NaN)
     && !(GENERIC_TRANSIT.test(event.description ?? '') && specific.has(at(event))));
   const ordered = (preserveOrder ? kept : newestFirst(kept)).slice(0, 100);
-  const unique = ordered.map((event) => parcelShopScan(event, ordered));
+  const unique = ordered.map((event) => receiptScan(parcelShopScan(event, ordered), ordered));
   keepStages(unique);
   repeatedAcceptances(unique);
   if (!unique.length && written.size) {
