@@ -17,8 +17,8 @@ reads both codes as delivered. Other rows are read by the map, then by their Eng
 scan addresses, destinations, photos and signatures are left out.
 
 Scan clocks keep each event's stated offset, including when it differs from the destination's
-seasonal clock. Rule `neighbour-express-1` suggests Neighbour Express for N, two digits, T, a
-digit, D and ten digits, the return labels' N, four characters and R with D in R's place. The
+seasonal clock. Rule `neighbour-express-1` suggests Neighbour Express for N, two digits, T or E,
+a digit, D and ten digits, the return labels' N, four characters and R with D in R's place. The
 shipment route lists such a reference with its first row, the shipment data its own system
 generates, and UniUni's tracker lists the same reference with a cross-border shipper's notice, so
 UniUni is suggested too. HTTP recognition asks the shipment route about any reference

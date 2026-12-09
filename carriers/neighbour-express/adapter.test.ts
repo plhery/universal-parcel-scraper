@@ -216,11 +216,13 @@ describe('Neighbour Express shipment tracking', () => {
     for (const [reply, kind] of cases) await expect(shipmentHarness(reply).tracker.fetch(SHIPMENT)).rejects.toMatchObject({ kind });
   });
 
-  it('offers N, two digits, T, a digit, D and ten digits beside UniUni, and recognizes a shipment through its route', async () => {
+  it('offers N, two digits, T or E, a digit, D and ten digits beside UniUni, and recognizes a shipment through its route', async () => {
     const offered = 'N25T4D9999999974';
     expect(detectCarrierMatch(offered)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['uniuni', 'neighbour-express'] });
     expect(recognitionAskedCarriers(offered, { countryHint: 'CA' })).toEqual(expect.arrayContaining(['neighbour-express', 'uniuni']));
-    for (const other of ['N25T4R9999999974', 'N25T4D999999997', 'N25T4D99999999740', 'N5T4D9999999974', 'N25X4D9999999974']) {
+    expect(detectCarrierMatch('N25E4D9999999970')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['uniuni', 'neighbour-express'] });
+    expect(recognitionAskedCarriers('N25E4D9999999970', { countryHint: 'CA' })).toEqual(expect.arrayContaining(['neighbour-express', 'uniuni']));
+    for (const other of ['N25T4R9999999974', 'N25T4D999999997', 'N25T4D99999999740', 'N5T4D9999999974', 'N25X4D9999999974', 'N25A4D9999999974']) {
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('neighbour-express');
     }
     const known = shipmentHarness(json(shipmentFixture()));

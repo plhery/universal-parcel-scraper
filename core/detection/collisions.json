@@ -10011,7 +10011,7 @@
     "reason": "A Relais Colis CC number with twelve digits reads as fourteen hexadecimal digits, E24's numbers without their dash. The CC prefix names Relais Colis, so recognition does not ask E24."
   },
   {
-    "shape": "N, two digits, T, a digit, D and ten digits",
+    "shape": "N, two digits, T or E, a digit, D and ten digits",
     "carriers": [
       "neighbour-express",
       "uniuni"

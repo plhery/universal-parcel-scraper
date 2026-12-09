@@ -76,7 +76,7 @@
   "detection": [
     {
       "id": "neighbour-express-1",
-      "pattern": "^N\\d{2}T\\dD\\d{10}$",
+      "pattern": "^N\\d{2}[ET]\\dD\\d{10}$",
       "confidence": "low"
     }
   ]

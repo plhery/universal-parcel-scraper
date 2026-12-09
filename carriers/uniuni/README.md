@@ -57,7 +57,7 @@ United States carry `USA0` instead; no public sample shows one, but UniUni's tra
 follows them. JiaYou also writes `JY`, two digits, `CA`, two digits, `A` and nine
 digits; JiaYou's tracker and UniUni's follow those, and they suggest JiaYou, then
 UniUni. A Canadian shipper's references of `N`, two
-digits, `T`, a digit, `D` and ten digits reach both UniUni and Neighbour Express:
+digits, `T` or `E`, a digit, `D` and ten digits reach both UniUni and Neighbour Express:
 UniUni's tracker lists them with the shipper's notice and Neighbour Express's with
 its first row, so they suggest both. Another Canadian shipper's references, `SPRCA` and
 eleven digits, suggest UniUni alone: its tracker follows them, and no public page shows one.
