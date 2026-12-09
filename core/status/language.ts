@@ -394,9 +394,11 @@ const WAYBILL_CREATED = /^(?:the |your |a |new )?(?:(?:air ?|e )?way ?bill|awb|(
  */
 const CANCELLED = new RegExp(String.raw`^(?:(?:the |your |this )?(?:shipment|parcel|package|order|consignment|item|delivery|(?:shipping )?label|envoi|colis|commande|livraison|sendung|paket|auftrag|bestellung|lieferung|spedizione|pacco|ordine|consegna|envio|paquete|pedido|entrega|encomenda|objeto|przesylka|paczka|zamowienie|gonderi|kargo|siparis) )?(?:(?:has been|was|is|a ete|est|wurde|ist|e stat[oa]|e|ha sido|fue|foi|zostal[ao]?) )?(?:cancell?ed|annulee?s?|storniert|annulliert|annullat[oa]|cancelad[oa]|anulad[oa]|anulowan[aeoy]|iptal edildi)$`);
 
+// The goods JD names before its parcels: fresh food (生鲜) and cold-chain medicines (医药冷链).
+const ZH_GOODS = String.raw`(?:生[鲜鮮]|[医醫][药藥]冷[链鏈])`;
 // The start of a Chinese scan: the place in brackets, then the item ("您的邮件", "快件"), in
 // simplified or traditional characters.
-const ZH_LEAD = String.raw`^(?:【[^【】]{0,80}】 ?)?(?:[您你]的)?(?:[邮郵]件|快件|包裹|快[递遞]|[货貨]物|[订訂]单|[邮郵]包)? ?`;
+const ZH_LEAD = String.raw`^(?:【[^【】]{0,80}】 ?)?(?:[您你]的)?(?:[邮郵]件|${ZH_GOODS}?快件|包裹|快[递遞]|[货貨]物|[订訂]单|[邮郵]包)? ?`;
 // The end of its verb: the end of the scan, or a note after a comma or in brackets, such as who signed.
 const ZH_END = String.raw` ?(?:$|[，,。;；:：（(【!！])`;
 // Who signs for the recipient at the door.
@@ -886,9 +888,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // covered, as providers relay them with no carrier: in transit, like its departures on the road.
   if (/^开始长途运[输輸](?:[，,] ?距[离離]下一站 ?\d+(?:\.\d+)? ?(?:km|公里))?[。.]?$/.test(text)) return 'in_transit';
   if (/^正在长途运[输輸]中(?:[，,] ?[当當]前位[于於] ?\d+(?:\.\d+)? ?(?:km|公里))?[。.]?$/.test(text)) return 'in_transit';
-  // JD Express's delivery round (its state 11000), for fresh goods too, as providers relay it with no carrier and the
-  // courier's contact after it: out for delivery, as JD's map reads it.
-  if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:生鲜)?快件正在派送中(?:[，,。].*)?$/.test(text)) return 'out_for_delivery';
+  // JD Express's delivery round (its state 11000), for fresh goods and cold-chain medicines too, as providers relay it
+  // with no carrier and the courier's contact after it: out for delivery, as JD's map reads it.
+  if (new RegExp(String.raw`^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?${ZH_GOODS}?快件正在派送中(?:[，,。].*)?$`).test(text)) return 'out_for_delivery';
   // A Chinese domestic courier's scans, as providers relay them with no carrier and its note on whom to call after
   // them: a sorting centre sending the parcel on to the next ("快件在…转运中心,开始发往…"), an arrival at a site
   // ("已到达…转运中心"), the round with its courier ("送货途中,送货人员:…") and the courier's delivery, signed for after the

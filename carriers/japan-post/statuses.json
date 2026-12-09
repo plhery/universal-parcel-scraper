@@ -53,6 +53,14 @@
       "note": "The origin post's export clearance, relayed for an item sent to Japan."
     },
     {
+      "wording": "Held by export Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The same hold without \"Item\", relayed for an item sent to Japan: twice, days apart, between the origin's office of exchange and its dispatch."
+    },
+    {
       "wording": "Item returned from export Customs",
       "language": "en",
       "stage": "in_transit",

@@ -13,6 +13,7 @@ const STATUS = new Map<string, ClassifiedStatus>([
   // UPU's own events read it, until the item comes back from it.
   ['Item presented to export Customs', { status: 'in_transit', stage: 'customs' }],
   ['Item held by export Customs', { status: 'in_transit', stage: 'customs' }],
+  ['Held by export Customs', { status: 'in_transit', stage: 'customs' }],
   ['Item returned from export Customs', { status: 'in_transit', stage: 'in_transit' }],
   ['Item presented to import Customs', { status: 'in_transit', stage: 'customs' }],
   ['In Customs', { status: 'in_transit', stage: 'customs' }],
