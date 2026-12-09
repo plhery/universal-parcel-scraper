@@ -31967,6 +31967,10 @@
       {
         "pattern": "^9C\\d{4}J\\d{6}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^HLS\\d{11}$",
+        "confidence": "low"
       }
     ]
   },

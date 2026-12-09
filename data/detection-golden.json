@@ -107474,6 +107474,17 @@
     ]
   },
   {
+    "input": "HLS99999999999",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhlink"
+    ],
+    "asked": [
+      "dhlink"
+    ]
+  },
+  {
     "input": "HM0000000006854729TR",
     "carrier": "unknown",
     "confidence": "none",

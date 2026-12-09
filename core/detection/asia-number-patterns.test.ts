@@ -410,6 +410,15 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('asks DHLink about HLS and eleven digits on its line to Germany without naming it from the shape', () => {
+    expect(detectCarrierMatch('HLS00000000001')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
+    expect(detectCarrierMatch('hls 0000 0000 001')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
+    expect(recognitionAskedCarriers('HLS00000000001')).toEqual(['dhlink']);
+    for (const number of ['HLS0000000001', 'HLS000000000001', 'HLT00000000001', 'HL000000000001', 'HLS0000000000A', 'HLS00000000001DE']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
+    }
+  });
+
   it('asks DHLink, then YouBang, about YouBang’s YB numbers and files one both know under DHLink', () => {
     const number = 'YB9999999970CN';
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink', 'youbang-express'], preferred: ['dhlink'] });
