@@ -1556,6 +1556,11 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'der-kurier', number: '99999999999',
     route: /^https:\/\/derkurier\.de\/sendungsverfolgung\/\?d-pt-search=99999999999$/,
     marker: /die ersten 11 Paketscheinziffern/ },
+  // The tracker puts the reference from its address in its field, asks for the delivery postcode and house number,
+  // and may then drop the query from the address.
+  { carrier: 'trans-o-flex', number: '0000000001',
+    route: /^https:\/\/www\.trans-o-flex\.com\/sendungsverfolgung\/tracking(?:\?ref=0000000001&type=barcode)?$/,
+    marker: /Paketsuche/ },
   // The site's search page puts the number in its field and opens the tracking frame for it.
   { carrier: 'top-logistics-au', number: 'TPL000000000',
     route: /^https:\/\/toplogistics\.com\.au\/\?s=TPL000000000$/,
