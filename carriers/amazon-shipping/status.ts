@@ -39,6 +39,13 @@ export const UNDELIVERABLE: ClassifiedStatus = {
   description: 'Undeliverable',
 };
 
+/** The parcel goes back, or has gone back, to its sender. */
+export const RETURNING: ClassifiedStatus = {
+  status: 'exception',
+  stage: 'returned',
+  description: 'Returning to sender',
+};
+
 /** A late delivery: no exception, and no movement of its own. */
 export const DELAYED: ClassifiedStatus = {
   status: 'in_transit',
@@ -80,7 +87,7 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
     // The scan that sends an undeliverable parcel back.
     'readyforreturn',
   ])) {
-    return { status: 'exception', stage: 'returned', description: 'Returning to sender' };
+    return RETURNING;
   }
   if (includesAny(key, [
     'informationneeded',

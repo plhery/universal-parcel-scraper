@@ -62,6 +62,10 @@ Checks, before any history is read:
   "Returning to sender", a scan of its own beside the arrival it shares a second with. So are the
   summary's `RETURNING_*` and `RETURNED_*` statuses, ahead of the undeliverable, damaged or
   refused parcel they carry back.
+  Once the return has started, Amazon still marks the scans and the summary "Undeliverable" on the
+  way back: that is the reason it goes back, so they keep `returned`.
+- Amazon lists a scan again seconds later, at the same place with the same code and wording (an
+  arrival and its return three times in 90 seconds). The first within two minutes stands for them.
 - A scan's wording follows its event code. Out-for-delivery scans carry the string id of the
   delivery centre's arrival, so only in-transit scans take the arrival, sorting and departure
   wording. The final hub, "the final hub/delivery station" on Amazon's tracker, reads
