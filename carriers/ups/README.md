@@ -221,6 +221,12 @@ it can replace browser retrieval. Application configuration and tokens stay outs
 - Without API credentials or a browser service there is no history.
 - Mail Innovations barcodes of other USPS families, and their routing barcodes after `420`, are not
   accepted: no saved or public example shows UPS answering one.
+- UPS's list of formats also names twelve digits, `T` and ten digits, nine digits, a delivery
+  notice's twelve-digit reference, freight and ocean bill numbers and Mail Innovations package IDs
+  (`MI`, a six-digit customer number and the shipper's own ID). No saved or public example of
+  one exists, so nothing shows whether UPS's reply names the number asked or the parcel's `1Z`,
+  which the identity checks need to know; the adapter refuses them before any request and
+  providers serve them.
 - The proof-of-delivery link and the access point's attention name, hours and coordinates are
   in the reply but never kept; a test asserts it.
 
