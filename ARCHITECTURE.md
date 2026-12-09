@@ -506,6 +506,8 @@ carrier or brand the label names, by the words before it, between it and the num
 label itself ("DPD tracking number:", "N° de suivi DPD :", "FedEx:"), and so does a number that
 ends a line starting with a carrier's name ("FedEx Fulfilled by … - Standard Shipping: …") when
 its shape fits that carrier and no word before it names an order, phone, customer or price.
+An entry that is only a carrier's name and a number no carrier claims, either first, apart or
+glued ("01234567890128DPD"), reads the same way when the number's shape fits that carrier.
 Detection then narrows to the carriers the name stands for and names the one the number fits,
 or the one its shape prefers; a number surely another carrier's keeps that carrier.
 A carrier whose short codes many other numbers share, as Airmee's six letters and digits, can mark

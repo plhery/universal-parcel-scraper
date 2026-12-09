@@ -368,3 +368,34 @@ function namedLineNumberInText(raw: string): LabelledNumber | undefined {
   }
   return undefined;
 }
+
+// An entry that is a carrier's name and a number, either first, apart or glued: "DPD 01234567890128", "01234567890128DPD".
+// A glued name ends where the number's first digit starts, and a number glued before a name ends on a digit.
+const NAME_THEN_NUMBER = new RegExp(
+  String.raw`^(?:(?<name>${NAME_WORD}(?:[ \t]+${NAME_WORD}){0,2})(?:[ \t]*[:#-][ \t]*|[ \t]+)(?<number>(?=[A-Z]*\d)[A-Z0-9]{8,40})`
+  + String.raw`|(?<glued>\p{L}{2,20})(?<gluedNumber>\d[A-Z0-9]{7,39}))$`,
+  'iu',
+);
+const NUMBER_THEN_NAME = new RegExp(
+  String.raw`^(?:(?<number>(?=[A-Z]*\d)[A-Z0-9]{8,40})(?:[ \t]*[:#-][ \t]*|[ \t]+)(?<name>${NAME_WORD}(?:[ \t]+${NAME_WORD}){0,2})`
+  + String.raw`|(?<gluedNumber>[A-Z0-9]{7,39}\d)(?<glued>\p{L}{2,20}))$`,
+  'iu',
+);
+
+/**
+ * The number of an entry that is a carrier's name and that number and holds no number whole, read only when the
+ * number's shape fits a carrier the name stands for: "01234567890128DPD" reads as DPD's 01234567890128.
+ */
+export function numberBesideName(input: string): TrackingInputMatch | undefined {
+  if (detectCarrierMatch(input).confidence !== 'none') return undefined;
+  for (const pattern of [NAME_THEN_NUMBER, NUMBER_THEN_NAME]) {
+    const groups = pattern.exec(input)?.groups;
+    if (!groups) continue;
+    const number = groups.number ?? groups.gluedNumber!;
+    const carriers = namedCarriers(groups.name ?? groups.glued!);
+    if (carriers.length === 0 || WHOLE_PHONE.test(number) || !fitsNamedCarrier(number, carriers)) continue;
+    if (!validTrackingNumberInText(number)) continue;
+    return { trackingNumber: number, source: 'text', ...namedDetection(number, carriers) };
+  }
+  return undefined;
+}

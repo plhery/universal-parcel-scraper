@@ -1012,6 +1012,20 @@ describe('the detection engine', () => {
     ]) expect(keywordNumberInText(text), text).toBeUndefined();
   });
 
+  it("reads an entry that is a carrier's name and a number its shape fits, either first, apart or glued", () => {
+    // Synthetic number: a DPD parcel number with a German depot and a valid check character.
+    for (const entry of ['01234567890128DPD', '01234567890128 DPD', 'DPD 01234567890128', 'DPD01234567890128', 'dpd 01234567890128', 'DPD - 01234567890128']) {
+      expect(parseTrackingInput(entry), entry).toMatchObject({ trackingNumber: '01234567890128', source: 'text', carrier: 'dpd-de', confidence: 'high' });
+    }
+    // A word that is no carrier's name, a name the number's shape does not fit, and a phone number name no carrier.
+    for (const entry of ['Order 01234567890128', 'Parcel 01234567890128', 'UPS 01234567890128', 'DPD 0800123456']) {
+      expect(parseTrackingInput(entry), entry).toMatchObject({ carrier: 'unknown' });
+      expect(parseTrackingInput(entry).confidence, entry).not.toBe('high');
+    }
+    // A name and number a carrier's rule already reads whole keep that reading.
+    expect(parseTrackingInput('BRT123456789012')).toMatchObject({ trackingNumber: 'BRT123456789012', candidates: ['brt'] });
+  });
+
   it('names the carrier a label names, by the words before it, after it or as the label', () => {
     // Synthetic numbers: a DPD parcel number with a German depot and a valid check character, and twelve digits FedEx's shape fits.
     const dpd = '01234567890128';

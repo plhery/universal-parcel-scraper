@@ -10,7 +10,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { TRACKING_LINK_RULES, matchesDomain, type TrackingLinkRule } from '../catalog/linkRules.js';
-import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberMatchInText, recognizedNumberInScan, type CandidateScan } from './candidates.js';
+import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberMatchInText, numberBesideName, recognizedNumberInScan, type CandidateScan } from './candidates.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
 import { ruleFits } from './rules.js';
@@ -219,6 +219,10 @@ export function parseTrackingInput(raw: string): TrackingInputMatch {
   if (recognized) {
     return trackingMatch(recognized, input === recognized ? 'number' : 'text');
   }
+
+  // A carrier's name typed beside a number no carrier claims names its carrier: "01234567890128DPD".
+  const named = numberBesideName(input);
+  if (named) return named;
 
   // An entry that holds its number whole keeps the groups it prints apart: "Sendungsnummer 0034 0434 …".
   const whole = numberEnteredWhole(input);
