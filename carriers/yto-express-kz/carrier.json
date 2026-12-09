@@ -1,0 +1,34 @@
+{
+  "id": "yto-express-kz",
+  "displayName": "YTO Express Kazakhstan",
+  "aliases": [
+    "YTO Express (KZ)",
+    "YTO Express KZ",
+    "YTO Kazakhstan"
+  ],
+  "region": {
+    "countries": [
+      "KZ"
+    ]
+  },
+  "brand": {
+    "color": "#47086c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Almaty",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://kzyto.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

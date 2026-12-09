@@ -1,0 +1,33 @@
+{
+  "id": "zhencheng-international",
+  "displayName": "Zhencheng International Logistics",
+  "aliases": [
+    "ZCGJ",
+    "祯程国际物流",
+    "祯程（河南）国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#083878"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "banyan-logistics",
+  "displayName": "Banyan Logistics",
+  "aliases": [
+    "Woojin Interlogis",
+    "반얀로지스틱스",
+    "우진인터로지스"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#1c64f2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.banyanlogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

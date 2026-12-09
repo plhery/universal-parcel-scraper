@@ -1,0 +1,35 @@
+{
+  "id": "yingmeida",
+  "displayName": "Yingmeida Logistics",
+  "aliases": [
+    "YMD",
+    "英美达",
+    "英美达国际物流",
+    "深圳市英美达国际供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0d9488"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://logistics.ymdkeji.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

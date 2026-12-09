@@ -1,0 +1,33 @@
+{
+  "id": "txexpress",
+  "displayName": "TXExpress",
+  "aliases": [
+    "TIE XIN Express",
+    "貼心物流",
+    "貼心物流國際有限公司"
+  ],
+  "region": {
+    "countries": [
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#f3751e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "xiangzhixing-supply-chain",
+  "displayName": "Xiangzhixing Supply Chain",
+  "aliases": [
+    "XZX",
+    "象之形",
+    "河南象之形供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f22645"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

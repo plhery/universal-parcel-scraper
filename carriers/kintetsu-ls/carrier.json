@@ -1,0 +1,35 @@
+{
+  "id": "kintetsu-ls",
+  "displayName": "Kintetsu Logistics Systems",
+  "aliases": [
+    "KINTETSU LOGISTICS SYSTEMS",
+    "近鉄ロジスティクス・システムズ",
+    "近鉄ロジスティクス"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#2e50cd"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.kintetsu-ls.co.jp/",
+    "searchUrl": "https://cs.kintetsu-ls.co.jp/tr/TRGG0010/TRGG0010.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "zhongyida-international",
+  "displayName": "Zhongyida International",
+  "aliases": [
+    "ZYDGJ",
+    "钟意达",
+    "深圳市钟意达国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#fd8002"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "zeji-international",
+  "displayName": "Zeji International",
+  "aliases": [
+    "ZEJI GUOJI",
+    "泽吉国际",
+    "浙江泽吉国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#1e50ae"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

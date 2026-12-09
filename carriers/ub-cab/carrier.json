@@ -1,0 +1,34 @@
+{
+  "id": "ub-cab",
+  "displayName": "UBCab Express",
+  "aliases": [
+    "UB cab",
+    "UBCab"
+  ],
+  "region": {
+    "countries": [
+      "MN"
+    ]
+  },
+  "brand": {
+    "color": "#f58220"
+  },
+  "selectable": true,
+  "timezone": "Asia/Ulaanbaatar",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://tracking-express.ubcab.mn/mn",
+    "searchUrl": "https://tracking-express.ubcab.mn/mn",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

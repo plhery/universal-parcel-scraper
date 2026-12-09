@@ -1,0 +1,34 @@
+{
+  "id": "j-and-t-la",
+  "displayName": "J&T Express Laos",
+  "aliases": [
+    "J&T Express (LA)",
+    "J&T Express LA",
+    "J&T Laos"
+  ],
+  "region": {
+    "countries": [
+      "LA"
+    ]
+  },
+  "brand": {
+    "color": "#e60000"
+  },
+  "selectable": true,
+  "timezone": "Asia/Vientiane",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.jtexpress.la/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

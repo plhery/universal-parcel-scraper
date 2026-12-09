@@ -1,0 +1,33 @@
+{
+  "id": "imx-logis",
+  "displayName": "IMX Logis",
+  "aliases": [
+    "IMX",
+    "아이엠엑스로지스",
+    "주식회사 아이엠엑스로지스"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#ff0000"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

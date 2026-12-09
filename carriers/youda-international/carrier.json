@@ -1,0 +1,34 @@
+{
+  "id": "youda-international",
+  "displayName": "Youda International",
+  "aliases": [
+    "YOUDA",
+    "优达国际",
+    "优达（广州）国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#1e7a02"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

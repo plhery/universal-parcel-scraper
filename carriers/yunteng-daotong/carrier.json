@@ -1,0 +1,33 @@
+{
+  "id": "yunteng-daotong",
+  "displayName": "Yunteng Daotong",
+  "aliases": [
+    "YTDT",
+    "云腾道通",
+    "深圳市云腾道通供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#167ed4"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

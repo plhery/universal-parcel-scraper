@@ -1,0 +1,35 @@
+{
+  "id": "kokusai-express",
+  "displayName": "Kokusai Express",
+  "aliases": [
+    "KSE",
+    "KokusaiExpress",
+    "国際エキスプレス",
+    "株式会社国際エキスプレス"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#e31d2e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.kokusaiexpress.com/jpn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

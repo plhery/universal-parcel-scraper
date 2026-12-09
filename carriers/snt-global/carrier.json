@@ -1,0 +1,33 @@
+{
+  "id": "snt-global",
+  "displayName": "SNT Global Logistics",
+  "aliases": [
+    "SNT Global"
+  ],
+  "region": {
+    "countries": [
+      "MY",
+      "SG"
+    ]
+  },
+  "brand": {
+    "color": "#000769"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.sntglobal.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

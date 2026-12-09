@@ -15944,6 +15944,27 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "banyan-logistics": {
+    "displayName": "Banyan Logistics",
+    "color": "#1c64f2",
+    "aliases": [
+      "Woojin Interlogis",
+      "반얀로지스틱스",
+      "우진인터로지스"
+    ],
+    "countries": [
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.banyanlogistics.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "baoshihang": {
     "displayName": "Baoshihang",
     "color": "#1369c0",
@@ -39351,6 +39372,26 @@
     ],
     "detectionRules": []
   },
+  "esther-shipping": {
+    "displayName": "Esther Shipping",
+    "color": "#253dbe",
+    "aliases": [
+      "ESTHER SHIPPING",
+      "에스더쉬핑"
+    ],
+    "countries": [
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.esthershipping.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "eswatini-post": {
     "displayName": "Eswatini Post",
     "color": "#ec1d27",
@@ -42222,6 +42263,22 @@
     "canaryUrl": "https://cliente.favorita.com.br/rastreamento",
     "trackingSearchUrl": "https://cliente.favorita.com.br/rastreamento",
     "helpUrl": "https://favorita.com.br/fale-conosco",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "faxit": {
+    "displayName": "Faxit",
+    "color": "#e81818",
+    "countries": [
+      "MA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Casablanca",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://faxit.ma/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -47506,6 +47563,23 @@
     },
     "canaryUrl": "https://gkglobal.co.kr/invoice/invoice.php",
     "trackingSearchUrl": "https://gkglobal.co.kr/invoice/invoice.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "gke-logistics": {
+    "displayName": "GKE Logistics",
+    "color": "#08264a",
+    "countries": [
+      "VN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.gkelogistics.com/",
+    "trackingSearchUrl": "https://www.gkelogistics.com/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -53042,6 +53116,27 @@
     ],
     "detectionRules": []
   },
+  "hhx-logistics": {
+    "displayName": "HHX Logistics",
+    "color": "#ff782d",
+    "aliases": [
+      "HHX",
+      "杭航行",
+      "杭航行（杭州）供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://hhxlogistics.yesindustrial.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "hi-trans": {
     "displayName": "Hi-Trans Express",
     "color": "#c82027",
@@ -58131,6 +58226,26 @@
     ],
     "detectionRules": []
   },
+  "imx-logis": {
+    "displayName": "IMX Logis",
+    "color": "#ff0000",
+    "aliases": [
+      "IMX",
+      "아이엠엑스로지스",
+      "주식회사 아이엠엑스로지스"
+    ],
+    "countries": [
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "inbox-logistic": {
     "displayName": "Inbox Logistic",
     "color": "#feac00",
@@ -60249,6 +60364,27 @@
         "confidence": "low"
       }
     ]
+  },
+  "j-and-t-la": {
+    "displayName": "J&T Express Laos",
+    "color": "#e60000",
+    "aliases": [
+      "J&T Express (LA)",
+      "J&T Express LA",
+      "J&T Laos"
+    ],
+    "countries": [
+      "LA"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Vientiane",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.jtexpress.la/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "j-and-t-middle-east": {
     "displayName": "J&T Express Middle East",
@@ -65274,6 +65410,25 @@
     ],
     "detectionRules": []
   },
+  "jwtnl": {
+    "displayName": "JWTNL",
+    "color": "#16a0d2",
+    "aliases": [
+      "JW Group"
+    ],
+    "countries": [
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.jwtnl.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "jy-express": {
     "displayName": "JY Express",
     "color": "#005aa0",
@@ -66552,6 +66707,28 @@
     ],
     "detectionRules": []
   },
+  "kintetsu-ls": {
+    "displayName": "Kintetsu Logistics Systems",
+    "color": "#2e50cd",
+    "aliases": [
+      "KINTETSU LOGISTICS SYSTEMS",
+      "近鉄ロジスティクス・システムズ",
+      "近鉄ロジスティクス"
+    ],
+    "countries": [
+      "JP"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Tokyo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.kintetsu-ls.co.jp/",
+    "trackingSearchUrl": "https://cs.kintetsu-ls.co.jp/tr/TRGG0010/TRGG0010.aspx",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "kiribati-post": {
     "displayName": "Kiribati Postal Services",
     "color": "#333333",
@@ -66812,6 +66989,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "kokusai-express": {
+    "displayName": "Kokusai Express",
+    "color": "#e31d2e",
+    "aliases": [
+      "KSE",
+      "KokusaiExpress",
+      "国際エキスプレス",
+      "株式会社国際エキスプレス"
+    ],
+    "countries": [
+      "JP"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Tokyo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.kokusaiexpress.com/jpn/",
+    "linkRules": [],
     "detectionRules": []
   },
   "kolay-gelsin": {
@@ -82086,6 +82285,26 @@
     "canaryUrl": "https://www.okaken.co.jp/refer/",
     "trackingSearchUrl": "https://www.okaken.co.jp/refer/",
     "helpUrl": "https://www.okaken.co.jp/inquiry/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "okawa-express": {
+    "displayName": "Okawa Express",
+    "color": "#013467",
+    "aliases": [
+      "大川配送サービス",
+      "大川配送サービス株式会社"
+    ],
+    "countries": [
+      "JP"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Tokyo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://okawa-exp.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -103297,6 +103516,25 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "smb-express": {
+    "displayName": "SMB Express",
+    "color": "#102b57",
+    "aliases": [
+      "إس إم بي إكسبريس"
+    ],
+    "countries": [
+      "SA"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Riyadh",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://smb.express/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "smsa-express": {
     "displayName": "SMSA Express",
     "color": "#fc671a",
@@ -103378,6 +103616,26 @@
         "confidence": "low"
       }
     ]
+  },
+  "snt-global": {
+    "displayName": "SNT Global Logistics",
+    "color": "#000769",
+    "aliases": [
+      "SNT Global"
+    ],
+    "countries": [
+      "MY",
+      "SG"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kuala_Lumpur",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.sntglobal.com/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "socapost": {
     "displayName": "SOCAPOST",
@@ -115114,6 +115372,26 @@
       }
     ]
   },
+  "txexpress": {
+    "displayName": "TXExpress",
+    "color": "#f3751e",
+    "aliases": [
+      "TIE XIN Express",
+      "貼心物流",
+      "貼心物流國際有限公司"
+    ],
+    "countries": [
+      "TW"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Taipei",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "u-envios": {
     "displayName": "U-ENVIOS",
     "color": "#f8cf21",
@@ -115206,6 +115484,27 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "ub-cab": {
+    "displayName": "UBCab Express",
+    "color": "#f58220",
+    "aliases": [
+      "UB cab",
+      "UBCab"
+    ],
+    "countries": [
+      "MN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Ulaanbaatar",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://tracking-express.ubcab.mn/mn",
+    "trackingSearchUrl": "https://tracking-express.ubcab.mn/mn",
+    "linkRules": [],
     "detectionRules": []
   },
   "ubi-smart-parcel": {
@@ -122110,6 +122409,26 @@
     ],
     "detectionRules": []
   },
+  "xiangzhixing-supply-chain": {
+    "displayName": "Xiangzhixing Supply Chain",
+    "color": "#f22645",
+    "aliases": [
+      "XZX",
+      "象之形",
+      "河南象之形供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xianyu-freight": {
     "displayName": "Xianyu International Freight",
     "color": "#333333",
@@ -122746,6 +123065,27 @@
     ],
     "detectionRules": []
   },
+  "xingye-international": {
+    "displayName": "Xingye International",
+    "color": "#ff4800",
+    "aliases": [
+      "Gbox",
+      "星夜国际",
+      "星夜国际货运代理"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.xygbox.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xingyi-international": {
     "displayName": "Xingyi International Logistics",
     "color": "#ef6c00",
@@ -123184,6 +123524,27 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "xintong-international": {
+    "displayName": "Xintong International",
+    "color": "#71bc42",
+    "aliases": [
+      "XTGJ",
+      "心同国际物流",
+      "深圳市心同国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://xtgjwl168.com/single.html",
+    "linkRules": [],
     "detectionRules": []
   },
   "xinyan": {
@@ -124299,6 +124660,27 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "xyd-logistics": {
+    "displayName": "XYD Logistics",
+    "color": "#1a73e8",
+    "aliases": [
+      "SZXYD LOGISTICS",
+      "XINYIDA INT'L LOGISTICS",
+      "Shenzhen Xinyida International Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.xydfreight.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xydwl": {
     "displayName": "Xinyuda Logistics",
     "color": "#ffa626",
@@ -124747,6 +125129,27 @@
     ],
     "detectionRules": []
   },
+  "yangbaoguo": {
+    "displayName": "Yangbaoguo",
+    "color": "#fabe00",
+    "aliases": [
+      "洋包裹",
+      "洋包裹国际速运有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.yangbaoguo.com/",
+    "trackingSearchUrl": "https://www.yangbaoguo.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yaoqi-logistics": {
     "displayName": "Yaoqi Logistics",
     "color": "#d7000f",
@@ -125020,6 +125423,23 @@
     },
     "trackingUrlTemplate": "http://www.fba11.com/",
     "trackingSearchUrl": "http://www.fba11.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ydm": {
+    "displayName": "YDM",
+    "color": "#f28000",
+    "countries": [
+      "IL"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Jerusalem",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.ydm.co.il/",
+    "trackingSearchUrl": "https://status.ydm.co.il/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -125310,6 +125730,26 @@
     ],
     "detectionRules": []
   },
+  "yiding-international": {
+    "displayName": "Yiding International",
+    "color": "#1e50ae",
+    "aliases": [
+      "YD LOGISTICS",
+      "义鼎",
+      "广州义鼎国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yier-international": {
     "displayName": "Yier International Freight",
     "color": "#333333",
@@ -125548,6 +125988,26 @@
     },
     "canaryUrl": "https://yhgjwl.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://yhgjwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yihong-technology": {
+    "displayName": "Yihong Technology",
+    "color": "#0866b0",
+    "aliases": [
+      "亿宏科技",
+      "广州市亿宏科技有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.yihuawl.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -125920,6 +126380,27 @@
     ],
     "detectionRules": []
   },
+  "yinghe-international": {
+    "displayName": "Yinghe International Logistics",
+    "color": "#e72334",
+    "aliases": [
+      "Yhwl Gjwl",
+      "盈和国际物流",
+      "浙江盈和国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.yhwl.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yinghui": {
     "displayName": "Yinghui International",
     "color": "#01B1EC",
@@ -126001,6 +126482,28 @@
     },
     "canaryUrl": "https://www.yingmei5656.com/",
     "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=5b0e21e6d58a1d3e841f5720",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yingmeida": {
+    "displayName": "Yingmeida Logistics",
+    "color": "#0d9488",
+    "aliases": [
+      "YMD",
+      "英美达",
+      "英美达国际物流",
+      "深圳市英美达国际供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://logistics.ymdkeji.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -126182,6 +126685,27 @@
     },
     "canaryUrl": "https://yinrui.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://yinrui.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yinuo-supply-chain": {
+    "displayName": "Yinuo International",
+    "color": "#3f23b4",
+    "aliases": [
+      "Yinuo International",
+      "一诺",
+      "一诺供应链",
+      "广东一诺供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
     "linkRules": [],
     "detectionRules": []
   },
@@ -127087,6 +127611,27 @@
       }
     ]
   },
+  "youda-international": {
+    "displayName": "Youda International",
+    "color": "#1e7a02",
+    "aliases": [
+      "YOUDA",
+      "优达国际",
+      "优达（广州）国际物流有限公司"
+    ],
+    "countries": [
+      "CN",
+      "RU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "youdao-supply-chain": {
     "displayName": "Youdao International Supply Chain",
     "color": "#333333",
@@ -127314,6 +127859,47 @@
     },
     "canaryUrl": "https://www.upin56.com/home",
     "trackingSearchUrl": "https://www.upin56.com/home",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "youtai-international": {
+    "displayName": "Youtai International",
+    "color": "#00a0e9",
+    "aliases": [
+      "Youtai",
+      "优泰国际物流",
+      "义乌市优泰国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "youtu-express": {
+    "displayName": "YTU Express",
+    "color": "#92009c",
+    "aliases": [
+      "YTU",
+      "优途捷运",
+      "厦门优途捷运供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.youtuexpress.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -127562,6 +128148,27 @@
     "trackingUrlTemplate": "https://www.ysf56.com/track/?tracking={trackingNumber}",
     "trackingSearchUrl": "https://www.ysf56.com/track/",
     "helpUrl": "https://www.ysf56.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yto-express-kz": {
+    "displayName": "YTO Express Kazakhstan",
+    "color": "#47086c",
+    "aliases": [
+      "YTO Express (KZ)",
+      "YTO Express KZ",
+      "YTO Kazakhstan"
+    ],
+    "countries": [
+      "KZ"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Almaty",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://kzyto.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -128003,6 +128610,25 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "yueto": {
+    "displayName": "YUETO",
+    "color": "#3798fa",
+    "aliases": [
+      "悦通国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.yueto.net/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yuetu": {
     "displayName": "Yuetu International Logistics",
     "color": "#00559a",
@@ -128378,6 +129004,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "yundi-international": {
+    "displayName": "Yundi International",
+    "color": "#384888",
+    "aliases": [
+      "Yundi",
+      "云递",
+      "云递国际物流",
+      "广州市云递国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.yd-intlexpress.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yunfei-express": {
     "displayName": "Yunfei Express",
     "color": "#333333",
@@ -128408,6 +129056,26 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yunfeng-express": {
+    "displayName": "Yunfeng Express",
+    "color": "#e60013",
+    "aliases": [
+      "云锋国际物流",
+      "深圳市云锋国际物流有限责任公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.yunfeng-express.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "yunhangtong": {
@@ -128565,6 +129233,27 @@
     ],
     "detectionRules": []
   },
+  "yuns-express": {
+    "displayName": "YunS Express",
+    "color": "#986818",
+    "aliases": [
+      "YunS",
+      "远尚国际物流",
+      "深圳远尚国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.yunsexpress.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yunsu-supply-chain": {
     "displayName": "Yunsu Supply Chain",
     "color": "#c62828",
@@ -128596,6 +129285,26 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yunteng-daotong": {
+    "displayName": "Yunteng Daotong",
+    "color": "#167ed4",
+    "aliases": [
+      "YTDT",
+      "云腾道通",
+      "深圳市云腾道通供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
     "detectionRules": []
   },
   "yuntor": {
@@ -128668,6 +129377,27 @@
     "canaryUrl": "https://www.yunwuj.com/",
     "trackingUrlTemplate": "https://www.yunwuj.com/",
     "trackingSearchUrl": "https://www.yunwuj.com/index/track",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yunxi-international": {
+    "displayName": "Yunxi International Logistics",
+    "color": "#00b86b",
+    "aliases": [
+      "yunxi logistics",
+      "云汐国际物流",
+      "深圳市云汐国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://yunxishipping.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -129471,6 +130201,27 @@
     ],
     "detectionRules": []
   },
+  "zeji-international": {
+    "displayName": "Zeji International",
+    "color": "#1e50ae",
+    "aliases": [
+      "ZEJI GUOJI",
+      "泽吉国际",
+      "浙江泽吉国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN",
+      "RU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zeleris": {
     "displayName": "Zeleris",
     "color": "#9be51b",
@@ -129878,6 +130629,26 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "zhencheng-international": {
+    "displayName": "Zhencheng International Logistics",
+    "color": "#083878",
+    "aliases": [
+      "ZCGJ",
+      "祯程国际物流",
+      "祯程（河南）国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zhengbao-international": {
     "displayName": "Zhengbao International",
     "color": "#0f4c81",
@@ -130048,6 +130819,27 @@
         "confidence": "low"
       }
     ]
+  },
+  "zhenyun-international": {
+    "displayName": "Zhenyun International",
+    "color": "#0e62d2",
+    "aliases": [
+      "ZYGJ",
+      "ZhenYun",
+      "振韵",
+      "深圳市振韵国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
   },
   "zhichu": {
     "displayName": "Zhichu Supply Chain",
@@ -130431,6 +131223,27 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "zhongfei-international": {
+    "displayName": "Zhongfei International",
+    "color": "#993ae3",
+    "aliases": [
+      "ZFE",
+      "中飞",
+      "深圳市中飞国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://zhongfeiexp.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "zhongfeiyang": {
@@ -130850,6 +131663,46 @@
     ],
     "detectionRules": []
   },
+  "zhongta-logistics": {
+    "displayName": "Zhongta Logistics",
+    "color": "#48a8d8",
+    "aliases": [
+      "ZTWL",
+      "中塔物流",
+      "深圳市中塔物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.ztwlexpress.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "zhongtai-jiayun": {
+    "displayName": "Zhongtai Jiayun",
+    "color": "#128077",
+    "aliases": [
+      "ZTJYun",
+      "中泰佳运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zhongtuanyun": {
     "displayName": "Zhongtuanyun Logistics",
     "color": "#333333",
@@ -130992,6 +131845,26 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "zhongyida-international": {
+    "displayName": "Zhongyida International",
+    "color": "#fd8002",
+    "aliases": [
+      "ZYDGJ",
+      "钟意达",
+      "深圳市钟意达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
     "detectionRules": []
   },
   "zhongying-freight": {
@@ -131889,6 +132762,29 @@
         "preferred": true
       }
     ]
+  },
+  "zu-express": {
+    "displayName": "ZU Express",
+    "color": "#259c4a",
+    "aliases": [
+      "ZUEXPRESS",
+      "OBC Logistics",
+      "中乌速运",
+      "义乌市中钨货运代理有限公司"
+    ],
+    "countries": [
+      "CN",
+      "UZ"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.zuexpress.cn/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "zufall": {
     "displayName": "ZUFALL",

@@ -1,0 +1,36 @@
+{
+  "id": "zu-express",
+  "displayName": "ZU Express",
+  "aliases": [
+    "ZUEXPRESS",
+    "OBC Logistics",
+    "中乌速运",
+    "义乌市中钨货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "UZ"
+    ]
+  },
+  "brand": {
+    "color": "#259c4a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.zuexpress.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
