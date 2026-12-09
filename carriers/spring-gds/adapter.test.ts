@@ -919,8 +919,11 @@ describe('PostNL domestic tracker', () => {
     ]);
     expect(parsePostNLDomesticResponse(reply(collo({ observations: abroad })), barcode, 'FI').events?.[0])
       .toMatchObject({ local_time: '2026-11-30T14:10:00', time_zone: 'Europe/Helsinki' });
-    // Russia keeps several clocks and Spain's islands one of their own: their scans keep PostNL's label.
-    for (const destination of ['RU', 'ES']) expect(times(destination)?.slice(0, 3).map(([, time]) => time)).toEqual(
+    // Mail from the Netherlands enters Russia through Moscow's exchange offices: Russia's scans are on Moscow's clock.
+    expect(times('RU')?.slice(0, 3)).toEqual([['X04', '2026-11-30T14:10:00+03:00', 'destination'],
+      ['X03', '2026-11-30T14:10:00+03:00', 'destination'], ['X02', '2026-11-29T09:05:00+03:00', 'destination']]);
+    // Spain's islands keep a clock of their own: its scans keep PostNL's label.
+    expect(times('ES')?.slice(0, 3).map(([, time]) => time)).toEqual(
       ['2026-11-30T14:10:00+01:00', '2026-11-30T14:10:00+01:00', '2026-11-29T09:05:00+01:00']);
   });
 

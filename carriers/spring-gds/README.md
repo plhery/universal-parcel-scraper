@@ -116,7 +116,9 @@ it; everything user-facing says PostNL.
   arrival in the destination country, its customs and the release there (X02 to X04) are
   written on the destination's wall clock: under the label, parcels to Russia had these
   records listed before the instant the label gives them. They are read on the destination's
-  zone when the country keeps one; a destination with several, Spain and Portugal included,
+  zone when the country keeps one, and Russia's on Moscow's: mail from the Netherlands
+  enters Russia through the Moscow exchange offices, and those parcels' records then fall
+  before the reply. Another destination with several zones, Spain and Portugal included,
   keeps the label.
 - Stamps with seven fraction digits (customs, bagging) carry a real `Z`: read as local
   times, they would break the list's order.
