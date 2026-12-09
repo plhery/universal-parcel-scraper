@@ -1913,9 +1913,15 @@ describe("universal providers' answers", () => {
     expect(answer('uniuni', '232', 'A second delivery was attempted. We will make a third attempt within the next 24-48 hours')).toEqual(mapped('failed_attempt'));
     expect(answer('jiayou', null, 'Your parcel has been presented to Canada Border for customs review')).toEqual(mapped('customs'));
     expect(answer('js-express', 'DDE', 'Package damaged')).toEqual(mapped('exception'));
-    for (const wording of ['Arrived at GOFO Regional Hub', 'Departed GOFO Regional Hub', 'Loaded on Vehicle']) {
+    for (const wording of ['Arrived at GOFO Regional Hub', 'Departed GOFO Regional Hub', 'Loaded on Vehicle', 'Customs cleared to the airport.',
+      'Arrived Export Airport', 'The flight has arrived.']) {
       expect(answer('shouwu', null, wording)).toEqual(mapped('in_transit'));
     }
+    for (const wording of ['The panel has been removed and is awaiting customs inspection.', 'customs clearance is in progress',
+      'Inspection documents are being submitted', 'The customs clearance is in good condition']) {
+      expect(answer('quick-fort', null, wording)).toEqual(mapped('customs'));
+    }
+    expect(answer('quick-fort', null, 'Clearance in the destination country has been completed')).toEqual(mapped('in_transit'));
     expect(answer('yanwen', null, 'Order data transmitted')).toEqual(mapped('registered'));
     // The delivery to the addressee reads with the leg before it, as Russian Post's other deliveries.
     expect(answer('russian-post', '2.1', 'Delivered to the addressee').kind).toBe('intentional_gap');
