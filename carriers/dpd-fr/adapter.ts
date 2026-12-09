@@ -37,7 +37,7 @@ const DEPOT_NUMBERS = /^10\d{12}$/;
  * unit that sent a parcel: Germany's own parcels carry `001`, the Netherlands' `010`, Belgium's
  * `034` and DPD France's `038`.
  */
-const FRANCE = { country: 'FR', name: 'DPD France', carrier: 'dpd-fr', zone: TIMEZONE, sender: '038' };
+export const DPD_FRANCE_UNIT = { country: 'FR', name: 'DPD France', carrier: 'dpd-fr', zone: TIMEZONE, sender: '038' };
 const DEFAULT_TIMEOUT_MS = 90_000;
 const DIRECT_TIMEOUT_MS = 20_000;
 /** The browser service keeps its own transport allowance on top of this budget. */
@@ -450,7 +450,7 @@ export const adapter: AdapterFactory = (environment) => {
       if (OWN_LAYOUTS.test(normalized) && !DEPOT_NUMBERS.test(normalized)) {
         throw new IndeterminateError('DPD France', 'Only the trace page settles DPD France\'s own numbers');
       }
-      return { known: await group.deliversIn(number, FRANCE, context, DEPOT_NUMBERS.test(normalized)) };
+      return { known: await group.deliversIn(number, DPD_FRANCE_UNIT, context, DEPOT_NUMBERS.test(normalized)) };
     },
     // Cloudflare challenges every plain GET, so only the browser phase can ask DPD France. The trace page
     // shows only the requested parcel, on Paris time: its dated rows confirm the number.

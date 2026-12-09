@@ -24,6 +24,12 @@ asked of [Chronopost](../chronopost/README.md) under the same number, within
 the `direct` step's budget. When Chronopost returns history, the result names
 it as the delivery carrier, so the parcel is handed to Chronopost.
 
+Any other fourteen-digit parcel sent outside Poland, and not yet delivered or
+on its way back, is asked of DPD's group guest service, through Belgium's unit,
+within the same budget. When it places the parcel at a French delivery depot,
+the result names [DPD France](../dpd-fr/README.md) as the delivery carrier
+under the same number.
+
 ## Notes
 
 - Thirteen digits and a letter is DPD Poland's own waybill, so detection
@@ -89,6 +95,12 @@ it as the delivery carrier, so the parcel is handed to Chronopost.
   The other DPD units hold none of them, and Chronopost has no record of a
   parcel it does not deliver, so its history is the evidence. Its failures
   and misses leave DPD Poland's result as it is.
+- For a parcel DPD France delivers, the scans this page goes on with come
+  through DPD's group service after DPD France's trace page has them,
+  its delivery included. The trace page needs a browser, so DPD France is
+  named for the handoff rather than asked here. The group service's country
+  alone does not settle it before the delivery depot, since it can still be
+  the sender's; its failures leave DPD Poland's result as it is.
 - Recognition asks DPD Poland's tracker alone and knows a number when it
   returns history.
 
@@ -97,8 +109,8 @@ it as the delivery carrier, so the parcel is handed to Chronopost.
 Reference, dispatch code and order number searches are not supported. Depot
 codes are not places, so events carry no location. The recipient, the pickup
 point and the parcel's other packages are not read, and the page shows no
-estimate, sender or weight. Apart from Chronopost, the destination
-country's own DPD tracker is not asked.
+estimate, sender or weight. Apart from Chronopost and DPD France, the
+destination country's own DPD tracker is not named.
 
 ## Testing
 

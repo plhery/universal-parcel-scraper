@@ -6,8 +6,9 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { ChronopostTracker } from '../chronopost/adapter.js';
 import { DPDTracker } from '../dpd/adapter.js';
+import { DPD_FRANCE_UNIT } from '../dpd-fr/adapter.js';
 import { normalizeDpdPlNumber, parseDpdPl, PROVIDER, validateDpdPlBootstrap } from './parser.js';
-import { dpdPlEnglish, isDpdPlExport } from './status.js';
+import { dpdPlEnglish, isDpdPlExport, isDpdPlReturnStart } from './status.js';
 
 const ORIGIN = 'https://tracktrace.dpd.com.pl';
 const COOKIE = /^(JSESSIONID|__cf_bm)=([A-Za-z0-9._~:=+/-]{1,512})(?:;|$)/;
@@ -28,6 +29,9 @@ export type DpdPlGroupLookup = (waybill: string, context: TrackingContext) => Pr
 /** A lookup of an exported parcel's number in Chronopost's tracker. */
 export type DpdPlOnwardLookup = (number: string, context: TrackingContext) => Promise<CarrierResult>;
 
+/** Whether DPD's group-wide guest service places an exported parcel at a French delivery depot or past it. */
+export type DpdPlFranceLookup = (number: string, context: TrackingContext) => Promise<boolean>;
+
 /** The session the search page opens. It holds the page's language, which the lookup answers in. */
 function sessionCookie(response: Response): string {
   const cookies = new Map<string, string>();
@@ -42,6 +46,7 @@ function sessionCookie(response: Response): string {
 export class DpdPlTracker {
   constructor(private readonly options: {
     fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; group?: DpdPlGroupLookup; onward?: DpdPlOnwardLookup;
+    france?: DpdPlFranceLookup;
   } = {}) {}
 
   /**
@@ -50,12 +55,14 @@ export class DpdPlTracker {
    * waybill the tracker has no trace of is asked of DPD's group-wide guest
    * service, which holds some that the tracker does not show. A parcel whose
    * newest scan sends it outside Poland is asked of Chronopost, which is
-   * named as the delivery carrier when it holds the parcel.
+   * named as the delivery carrier when it holds the parcel. Otherwise an
+   * exported parcel still on its way names DPD France as its delivery carrier
+   * when DPD's group service places it at a French delivery depot.
    */
   fetch(raw: string, context: TrackingContext = {}, language: DpdPlLanguage = 'en') {
     const number = normalizeDpdPlNumber(raw);
     const budgetMs = context.budgetMs ?? 15_000;
-    const { group, onward } = this.options;
+    const { group, onward, france } = this.options;
     return runSteps({ carrier: 'dpd-pl', budgetMs, signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER },
       [{ id: 'direct', run: async ({ signal, remainingMs }) => {
         signal.throwIfAborted();
@@ -92,17 +99,30 @@ export class DpdPlTracker {
             return first;
           })
           : first;
+        const events = result.events ?? [];
+        if (!PARCEL.test(number) || !events.some(event => isDpdPlExport(event.description ?? ''))) return result;
+        const left = () => Math.floor(deadline - performance.now() - ONWARD_RESERVE_MS);
         // DPD Poland's page can end at the export scan while Chronopost goes on
         // with a parcel it delivers in France under the same fourteen digits.
         // Other DPD units hold none of its later scans, and Chronopost holds
         // no record of a parcel it does not deliver.
-        const budget = Math.floor(deadline - performance.now() - ONWARD_RESERVE_MS);
-        if (!onward || !PARCEL.test(number) || !isDpdPlExport(result.events?.[0]?.description ?? '') || budget <= 0) return result;
-        const leg = await onward(number, { signal, budgetMs: budget }).catch(() => {
+        if (onward && isDpdPlExport(events[0]?.description ?? '') && left() > 0) {
+          const leg = await onward(number, { signal, budgetMs: left() }).catch(() => {
+            signal.throwIfAborted();
+            return null;
+          });
+          if (leg?.events?.length) return { ...result, delivery_carrier: 'chronopost', delivery_tracking_number: number };
+        }
+        // For a parcel DPD France delivers, this page and DPD's group service follow DPD France's
+        // trace page late, its delivery included. The group service places the parcel at a
+        // French delivery depot; a parcel delivered or on its way back needs no other tracker.
+        if (!france || ['delivered', 'returned'].includes(result.current_stage ?? '')
+          || events.some(event => isDpdPlReturnStart(event.description ?? '')) || left() <= 0) return result;
+        const french = await france(number, { signal, budgetMs: left() }).catch(() => {
           signal.throwIfAborted();
-          return null;
+          return false;
         });
-        return leg?.events?.length ? { ...result, delivery_carrier: 'chronopost', delivery_tracking_number: number } : result;
+        return french ? { ...result, delivery_carrier: 'dpd-fr', delivery_tracking_number: number } : result;
       } }, {
         id: 'group',
         enabled: Boolean(group) && WAYBILL.test(number),
@@ -121,6 +141,7 @@ export const adapter: AdapterFactory = environment => {
     ...options,
     group: (waybill, context) => group.guest(waybill, context),
     onward: (number, context) => chronopost.fetch(number, context),
+    france: (number, context) => group.deliversIn(number, DPD_FRANCE_UNIT, context),
   });
   // Recognition reads DPD Poland's tracker alone.
   const own = new DpdPlTracker(options);

@@ -9,7 +9,7 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { detectCarrierMatch, isValidDpdParcelNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
-import { DpdPlTracker, adapter, type DpdPlOnwardLookup } from './adapter.js';
+import { DpdPlTracker, adapter, type DpdPlFranceLookup, type DpdPlOnwardLookup } from './adapter.js';
 import { normalizeDpdPlNumber, parseDpdPl, validateDpdPlBootstrap } from './parser.js';
 import { DPD_PL_POLISH, dpdPlScanStage, isDpdPlCollection, isDpdPlNotice } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -551,5 +551,76 @@ describe('DPD Poland exports that Chronopost delivers', () => {
     const controller = new AbortController();
     const onward = vi.fn<DpdPlOnwardLookup>(async () => { controller.abort(); throw new Error('synthetic cancellation'); });
     await expect(new DpdPlTracker({ fetcher: dpdPl(exported(PARCEL)), onward }).fetch(PARCEL, { signal: controller.signal })).rejects.toThrow();
+  });
+});
+
+describe('DPD Poland exports that DPD France delivers', () => {
+  const PARCEL = '13000000000002';
+  type Row = [string, string, string, string, string];
+  const EXPORT: Row[] = [
+    ['2026-07-04', '02:00:00', 'Sent outside Poland', 'Przekazano za granicę', 'ZZ2'],
+    ['2026-07-03', '18:00:00', 'Parcel received by DPD depot', 'Przyjęcie przesyłki w oddziale DPD', 'ZZ2'],
+    ['2026-07-03', '17:00:00', 'Parcel collected by courier', 'Przesyłka odebrana przez Kuriera', ''],
+  ];
+  // The destination network's scans, which the page goes on with.
+  const ABROAD: Row[] = [
+    ['2026-07-07', '08:30:00', 'Parcel dispatched to be delivered', 'Wydanie do doręczenia za granicą', ''],
+    ['2026-07-07', '07:00:00', 'Parcel received by DPD depot', 'Przyjęcie przesyłki w oddziale doręczenia za granicą', ''],
+  ];
+  const body = (rows: Row[], number = PARCEL, polish = false) => {
+    const text = history(...rows.map(([day, time, en, pl, depot]) => [day, time, polish ? pl : en, depot] as [string, string, string, string]))
+      .replaceAll(NUMBER, number);
+    return polish ? inPolish(text) : text;
+  };
+  const dpdPl = (text: string) => vi.fn<typeof fetch>(async (url) => new URL(String(url)).pathname.endsWith('/findParcel') ? page() : reply(text));
+
+  it('names DPD France for a parcel DPD\'s group service places at a French delivery depot', async () => {
+    for (const polish of [false, true]) {
+      const france = vi.fn<DpdPlFranceLookup>(async () => true);
+      const text = body([...ABROAD, ...EXPORT], PARCEL, polish);
+      const result = await new DpdPlTracker({ fetcher: dpdPl(text), france }).fetch(PARCEL, {}, polish ? 'pl' : 'en');
+      expect(result).toEqual({ ...parseDpdPl(text, PARCEL), delivery_carrier: 'dpd-fr', delivery_tracking_number: PARCEL });
+      expect(result.current_stage).toBe('out_for_delivery');
+      expect(france).toHaveBeenCalledWith(PARCEL, { signal: expect.any(AbortSignal), budgetMs: expect.any(Number) });
+      expect(deliveryHandoff('dpd-pl', PARCEL, result)).toEqual({ carrier: 'dpd-fr', number: PARCEL, basis: 'partner' });
+    }
+    // Chronopost first when the page ends at the export, then DPD France when Chronopost has no record.
+    const onward = vi.fn<DpdPlOnwardLookup>(async () => { throw new NotFoundError('Chronopost'); });
+    expect(await new DpdPlTracker({ fetcher: dpdPl(body(EXPORT)), onward, france: async () => true }).fetch(PARCEL))
+      .toMatchObject({ delivery_carrier: 'dpd-fr', delivery_tracking_number: PARCEL });
+    expect(onward).toHaveBeenCalledOnce();
+  });
+
+  it('names no one when the group service places the parcel elsewhere or fails', async () => {
+    for (const france of [async () => false, async () => { throw new Error('synthetic outage'); }]) {
+      const text = body([...ABROAD, ...EXPORT]);
+      expect(await new DpdPlTracker({ fetcher: dpdPl(text), france: vi.fn<DpdPlFranceLookup>(france) }).fetch(PARCEL))
+        .toEqual(parseDpdPl(text, PARCEL));
+    }
+  });
+
+  it('asks only about a fourteen-digit parcel sent abroad that is still on its way', async () => {
+    const france = vi.fn<DpdPlFranceLookup>(async () => true);
+    const delivered: Row = ['2026-07-07', '14:00:00', 'Parcel delivered', 'Przesyłka doręczona', ''];
+    const back: Row = ['2026-07-07', '14:00:00', 'Return of an export shipment', 'Return of an export shipment', ''];
+    for (const [number, rows] of [[PARCEL, [delivered, ...ABROAD, ...EXPORT]], [PARCEL, [back, ...ABROAD, ...EXPORT]],
+      [PARCEL, EXPORT.slice(1)], [NUMBER, [...ABROAD, ...EXPORT]]] as [string, Row[]][]) {
+      expect(await new DpdPlTracker({ fetcher: dpdPl(body(rows, number)), france }).fetch(number)).not.toHaveProperty('delivery_carrier');
+    }
+    expect(france).not.toHaveBeenCalled();
+  });
+
+  it('asks DPD\'s group service through the adapter, and lets a cancellation through', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (url) => {
+      const { hostname, pathname } = new URL(String(url));
+      if (hostname !== 'tracktrace.dpd.com.pl') return new Response('', { status: 503 });
+      return pathname.endsWith('/findParcel') ? page() : reply(body([...ABROAD, ...EXPORT]));
+    });
+    expect(await adapter(environment(fetcher)).track({ number: PARCEL })).not.toHaveProperty('delivery_carrier');
+    // The group service's lookup started, and its failure left DPD Poland's answer as it was.
+    expect(fetcher.mock.calls.some(([url]) => new URL(String(url)).hostname !== 'tracktrace.dpd.com.pl')).toBe(true);
+    const controller = new AbortController();
+    const france = vi.fn<DpdPlFranceLookup>(async () => { controller.abort(); throw new Error('synthetic cancellation'); });
+    await expect(new DpdPlTracker({ fetcher: dpdPl(body([...ABROAD, ...EXPORT])), france }).fetch(PARCEL, { signal: controller.signal })).rejects.toThrow();
   });
 });
