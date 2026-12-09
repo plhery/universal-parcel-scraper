@@ -12,8 +12,10 @@ them.
 
 The home page's tracking form posts the number to WordPress's `admin-ajax.php` as an Elementor form
 (`form_fields[tracking_number]`), without a nonce or CAPTCHA token, and renders the JSON reply's
-message as a tracking card. A number it holds nothing for answers "Aucune information trouvée". No
-found reply has been seen, so there is no adapter.
+message as a tracking card. A number it holds nothing for answers "Aucune information trouvée". When the
+tracking service behind the form fails, the reply still reports success and carries that service's
+SOAP fault in a `ptt-error` card, which is a failure, not a missing item. No found reply has been
+seen, so there is no adapter.
 
 ## Links
 
