@@ -93,6 +93,11 @@ this confirmation before they can identify the French network.
 - GLS Netherlands issues track IDs of `00` and six letters and digits too, so
   detection lists GLS France first for them at low confidence, and recognition
   confirms the French ones.
+- A parcel another GLS network sends to France has only its shipment data here until GLS
+  France scans it. GLS group's detailed history of the other network's scans needs the
+  recipient's postcode, which this reply does not give then, and GLS group's overview has a
+  progress bar but no scans, so the adapter asks neither. Providers that carry those scans
+  serve them meanwhile.
 - No weight or dimensions in the response, so those capabilities are not declared.
 - The endpoint only keeps recent parcels: older numbers answer the "no command
   found" 404.
