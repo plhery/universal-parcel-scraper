@@ -33,6 +33,10 @@ page has not shown yet are mapped from the operation list of the open-source
 [lapaygroup/RussianPost](https://github.com/lapaygroup/RussianPost/blob/master/src/StatusList.php)
 client, which names each operation in Russian.
 
+A delivery to the addressee stays the stage, and heads the status, while only sorting or transport
+scans follow it: a sorting office can scan an item days after it was handed over. Any other scan
+after the delivery, such as an arrival at a post office or a return, is the stage again.
+
 The English feed gives some acceptance attributes, the simplified pre-filled and prepaid ones,
 in Russian. Their entries in `statuses.json` give the English the adapter shows instead, and a row
 stored with the Russian label is taken over by the English one at the same instant and place.

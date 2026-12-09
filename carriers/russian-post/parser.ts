@@ -88,12 +88,16 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   const kept = events.filter((event) => !utcCopy(event, events)).reverse();
   const newest = kept[0]!;
   // The stage comes from the newest scan that is a movement: one that keeps the stage before it decides nothing.
-  const decider = kept.find((event) => event.stage && event.stage_source !== 'none') ?? newest;
+  // A delivery stays the stage while only sorting or transport follows it: the item was handed over, and a later
+  // sorting scan is a stray one.
+  const delivery = kept.findIndex((event) => event.stage === 'delivered');
+  const strayAfter = delivery > 0 && kept.slice(0, delivery).every((event) => !event.stage || event.stage === 'in_transit');
+  const decider = strayAfter ? kept[delivery]! : kept.find((event) => event.stage && event.stage_source !== 'none') ?? newest;
   const destination = typeof item.destinationCountryName === 'string' ? countryCode(item.destinationCountryName) : null;
   return { status: decider.stage ? languageStageStatus(decider.stage as Stage) : 'unknown',
     ...(decider.stage ? { current_stage: decider.stage, current_stage_source: decider.stage_source } : {}),
-    last_status_text: newest.description!, last_update: newest.time, expected_delivery: null, events: kept.slice(0, 100),
+    last_status_text: (strayAfter ? decider : newest).description!, last_update: newest.time, expected_delivery: null, events: kept.slice(0, 100),
     ...(kept.length > 100 || (Array.isArray(item.hiddenHistoryList) && item.hiddenHistoryList.length > 0) ? { history_truncated: true } : {}),
     ...(destination ? { destination_country: destination } : {}),
-    ...(newest.stage === 'delivered' ? { delivered_at: newest.time } : {}) };
+    ...(decider.stage === 'delivered' ? { delivered_at: decider.time } : {}) };
 }

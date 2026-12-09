@@ -172,6 +172,21 @@ describe('Russian Post anonymous tracking', () => {
     expect(parseRussianPost(body, NUMBER).delivered_at).toBeUndefined();
   });
 
+  it('keeps a delivery while only sorting or transport follows it, and lets a return or a notice after it move the stage', () => {
+    const body = fixture();
+    body[0]!.trackingItem.trackingHistoryItemList = [row(8, 1, 'Sorting', '2026-03-24T03:10:00.000+03:00'),
+      row(2, 1, 'Delivered to the addressee', '2026-03-13T10:00:00.000+03:00'), row(8, 2, 'Arrived at the Post office', '2026-03-12T09:41:17.000+03:00')];
+    expect(parseRussianPost(body, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: 'Delivered to the addressee', last_update: '2026-03-24T03:10:00.000+03:00', delivered_at: '2026-03-13T10:00:00.000+03:00' });
+    expect(parseRussianPost(body, NUMBER).events![0]).toMatchObject({ provider_code: '8.1', stage: 'in_transit' });
+    // A scan after the delivery that is not sorting or transport is the stage again.
+    body[0]!.trackingItem.trackingHistoryItemList.unshift(row(8, 2, 'Arrived at the Post office', '2026-03-25T09:00:00.000+03:00'));
+    expect(parseRussianPost(body, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(parseRussianPost(body, NUMBER).delivered_at).toBeUndefined();
+    body[0]!.trackingItem.trackingHistoryItemList.splice(0, 1, row(3, 1, 'Returned to the sender', '2026-03-25T09:00:00.000+03:00'));
+    expect(parseRussianPost(body, NUMBER).status).not.toBe('delivered');
+  });
+
   it('reads the hand-over at the post office after the item waited there (2.32) as its delivery, as the other deliveries', () => {
     const body = fixture();
     body[0]!.trackingItem.trackingHistoryItemList = [row(2, 32, 'Delivered', '2026-03-13T10:00:00.000+03:00'),
