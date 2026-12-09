@@ -15,7 +15,9 @@ sellers. Tracked through the lookup its tracking page makes.
 - The service matches the number case-sensitively, in capitals: `TRK` and twelve hexadecimal
   characters, or four letters, two digits, `D`, four digits and four letters. Other shapes are
   not looked up.
-- A shipment counts only when the reply names the number asked and the label `SZHYWL`.
+- A shipment counts only when the reply names the number asked and the label `SZHYWL`. One named
+  without a row is listed without a scan yet: no history, but the carrier knows the number, so
+  recognition counts it.
 - HTTP 404 with `tracking number not found` is the unknown-number answer. The web server's own
   404 page is a moved route, not a missing parcel, and redirects are not followed.
 - Recognition makes the same request.

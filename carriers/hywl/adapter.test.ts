@@ -125,8 +125,9 @@ describe('Huiyi Logistics HTTP adapter', () => {
     const china = parseHywl(fixture('delivered'), DELIVERED, Date.parse('2026-01-14T12:00:00Z'));
     expect(china).toMatchObject({ last_update: '2026-01-14T17:17:09+08:00', events: expect.any(Array) });
     expect(china.last_update_local).toBeUndefined();
-    // Every row ahead of the read: found, without scans yet.
-    expect(() => parseHywl(fixture('delivered'), DELIVERED, Date.parse('2026-01-01T00:00:00Z'))).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // Every row ahead of the read: listed, without scans yet.
+    expect(() => parseHywl(fixture('delivered'), DELIVERED, Date.parse('2026-01-01T00:00:00Z')))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate', reason: 'listed' }));
   });
 
   it('counts a shipment only when its own number and Huiyi Logistics’ label are in the reply', () => {
@@ -137,8 +138,9 @@ describe('Huiyi Logistics HTTP adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseHywl(changed('in-transit', (body) => { body.success = false; }), IN_TRANSIT, LATER))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // Its own number under its label without a row: the shipment is listed, without scans yet.
     expect(() => parseHywl(changed('in-transit', (body) => { body.events = []; }), IN_TRANSIT, LATER))
-      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate', reason: 'listed' }));
   });
 
   it('rejects a changed reply', () => {
@@ -187,6 +189,12 @@ describe('Huiyi Logistics HTTP adapter', () => {
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('TRK00000000A1B')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('recognizes a shipment Huiyi Logistics lists without a scan yet, with no activity date', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(changed('in-transit', (body) => { body.events = []; })));
+    await expect(carrier(fetcher).recognize!(IN_TRANSIT)).resolves.toEqual({ known: true, lastActivityAt: null });
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('rejects numbers Huiyi Logistics does not issue and pre-aborted lookups without a request', async () => {

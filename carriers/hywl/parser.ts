@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -148,8 +148,9 @@ export function parseHywl(payload: unknown, raw: string, readAt = Date.now()): C
     seen.add(scan.key);
     events.push(scan);
   }
-  // The page reads an empty list as "found, no scans yet".
-  if (!events.length) throw new IndeterminateError(PROVIDER, 'Huiyi Logistics has no scans for the shipment yet');
+  // The page reads an empty list as "found, no scans yet": the reply names the number under Huiyi Logistics' label, so
+  // the carrier knows it (an unknown number gets the service's 404), as it does when every row is dated after the read.
+  if (!events.length) throw new NoHistoryError(PROVIDER, 'Huiyi Logistics lists the shipment without a scan yet', { reason: 'listed' });
   // Oldest first in the reply; a stable sort keeps the order of rows on one clock.
   const sorted = events.map((scan, index) => ({ ...scan, index }))
     .sort((a, b) => (a.clock === b.clock ? b.index - a.index : a.clock < b.clock ? 1 : -1));
