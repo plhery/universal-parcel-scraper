@@ -361,6 +361,11 @@ describe('SXW Express tracking adapter', () => {
     for (const description of ['customs released - import', 'change tracking number and relabel']) {
       expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The import inspection in other words, and a sorting failure with its reason in Chinese.
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Customs Import Inspection' }))
+      .toEqual({ kind: 'mapped', stage: 'customs' });
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Sorting failed [4][分拣机欠费拦截]' }))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
     // The platform's Chinese rows show the English its other tenants give them, which the map reads too.
     expect(sxwEnglish(null, normalizeStatusWording('到达收货点'))).toBe('Arrived at the receiving point');
     expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Goods leave the operation center' }))

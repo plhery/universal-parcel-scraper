@@ -59,6 +59,11 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['the item is processed at the postnl sorting center', 'in_transit'],
   ['the item is received by postnl', 'in_transit'],
   ['the item will be scheduled for a new delivery attempt', 'failed_attempt'],
+  // The destination post's own steps as PostNL relays them, after the arrival in the country: the way to its local
+  // sorting centre, its sorting centre's arrival, and its delivery office the evening before the round.
+  ['the item is on transport to the local sorting centre', 'in_transit'],
+  ['the item has arrived at the sorting center', 'in_transit'],
+  ['the item is at the local delivery office', 'in_transit'],
   // La Poste's wording for parcels PostNL brings to France, after they left the United States.
   ['your item has been dropped off by the sender with our postal partner in the country of origin.', 'in_transit'],
   ['your item is ready to be forwarded from its foreign territory. it will be given to the carrier for forwarding.', 'in_transit'],
@@ -68,6 +73,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['the parcel has left the parcel center.', 'in_transit'],
   ['the parcel is expected to be delivered during the day.', 'out_for_delivery'],
   ['the parcel has been delivered.', 'delivered'],
+  // A customs release under the code CC, between two of GLS's parcel centers after the hand-over: the parcel goes on.
+  ['cleared customs', 'in_transit'],
   // Royal Mail's British partner, after the hand-over: its hub, depots and the collection point. Its codes are
   // Intersoft's Intelligent Shipper buckets, which file "Arrived in customs" as misrouted (ISMI).
   ['departed hub', 'in_transit'],

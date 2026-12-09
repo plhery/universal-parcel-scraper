@@ -185,6 +185,7 @@ describe('SF Express public route parsing', () => {
     expect(sfExpressEventStatus('8000', '4')).toMatchObject({ status: 'exception', stage: 'returned' });
     expect(sfExpressEventStatus('8000', '')).toBeUndefined();
     expect(sfExpressEventStatus('8000', '__proto__')).toBeUndefined();
+    expect(sfExpressEventStatus('612', '', 'Under customs clearance, please wait patiently.')).toMatchObject({ stage: 'customs' });
     expect(sfExpressSummaryStatus('__proto__', false)).toBeUndefined();
     expect(sfExpressSummaryStatus('4', true)).toMatchObject({ stage: 'returned' });
     expect(sfExpressSummaryStatus('99', true)).toMatchObject({ stage: 'in_transit' });

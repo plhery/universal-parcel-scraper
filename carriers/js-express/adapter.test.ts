@@ -1226,4 +1226,9 @@ describe('JS Express status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: usps })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(jsExpressStage(usps)?.stage).toBe('accepted');
   });
+
+  it('reads the return delivered to the returns service that takes parcels back for the sender as returned', () => {
+    expect(jsExpressStage('Returned to Pactic', 'DRS')).toEqual({ stage: 'returned', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DRS', description: 'Returned to Pactic' })).toEqual({ kind: 'mapped', stage: 'returned' });
+  });
 });

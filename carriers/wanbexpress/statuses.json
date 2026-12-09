@@ -675,6 +675,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
       "note": "The German partner's hub receipt, relayed without a code at the minute of Hermes's own sort, before the depot's departure."
+    },
+    {
+      "wording": "Picked up by Shipping Partner",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "USPS's shipping partner on a line into the United States, relayed without a code after the sorting centre's departure and before the line-haul agent's receipt: the journey going on, not an acceptance."
+    },
+    {
+      "wording": "Arrived Shipping Partner Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The same partner's facility, relayed without a code, before the flight."
+    },
+    {
+      "wording": "Departed Shipping Partner Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The same partner's facility sending the parcel on, relayed without a code, before the flight."
     }
   ]
 }

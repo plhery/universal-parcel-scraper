@@ -399,4 +399,12 @@ describe('ePost Global status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '75', description: 'The item is available at the pickuppoint' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
   });
+
+  it("reads the destination post's sorting and delivery office as PostNL relays them, and a partner's customs release, in transit", () => {
+    for (const [code, wording] of [['1211', 'The item is on transport to the local sorting centre'], ['71', 'The item has arrived at the sorting center'],
+      ['33', 'The item is at the local delivery office'], ['CC', 'Cleared Customs']]) {
+      expect(epostGlobalScanStage(wording!, code), wording).toBe('in_transit');
+      expect(statusMapAnswer({ carrier: 'epost-global', providerCode: code!, description: wording! }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+  });
 });

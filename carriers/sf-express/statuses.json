@@ -374,6 +374,13 @@
       "note": "Official Taiwan routes opCode; the remark says the shipment is under customs clearance and asks the recipient to wait patiently, before code 14's clearance completed."
     },
     {
+      "code": "612",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "Official routes opCode; the remark says the shipment is under customs clearance and asks the recipient to wait patiently. Before the first flight, with a flight after it, it is the export clearance and the parser reads it in transit, as code 605."
+    },
+    {
       "code": "10",
       "stage": "in_transit",
       "confirmedBy": "live",

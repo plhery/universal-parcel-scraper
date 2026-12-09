@@ -47,12 +47,13 @@ const CODES = new Map<string, ClassifiedStatus>([
   // A drone's hop between two stations, taken off (无人机已起飞) and landed (无人机已降落), between the first
   // station's departure and the next one's arrival. Not a flight that can take the parcel abroad.
   ...['1051', '1061'].map((code) => [code, TRANSIT] as const),
-  // Under customs clearance, or held there for an inspection (15) before code 14's clearance completed.
-  ...['605', '15', '16', '18'].map((code) => [code, { stage: 'customs', status: 'in_transit' } as const] as const),
+  // Under customs clearance, or held there for an inspection (15) before code 14's clearance completed. 612 asks the
+  // recipient to wait patiently while it lasts, as 18 does.
+  ...['605', '15', '16', '18', '612'].map((code) => [code, { stage: 'customs', status: 'in_transit' } as const] as const),
 ]);
 
 /** The codes that say a shipment is under customs clearance, at origin or at destination alike. */
-export const SF_CUSTOMS_CODES: ReadonlySet<string> = new Set(['605', '15', '16', '18']);
+export const SF_CUSTOMS_CODES: ReadonlySet<string> = new Set(['605', '15', '16', '18', '612']);
 /** The codes of a flight: taken off, at a stopover, or departed from or arrived at a transit place. */
 export const SF_FLIGHT_CODES: ReadonlySet<string> = new Set(['105', '115', '116', '10', '11', '1105', '1106']);
 

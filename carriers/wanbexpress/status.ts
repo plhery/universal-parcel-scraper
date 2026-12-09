@@ -43,6 +43,11 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['arrival at destination facility', 'in_transit'],
   // USPS's notice of a parcel still moving but behind its expected day.
   ['in transit, arriving late', 'in_transit'],
+  // USPS's shipping partner on a line into the United States, after the sorting centre's departure and before the
+  // line-haul agent's receipt and the flight: its pickup and its facility's arrival and departure, the journey going on.
+  ['picked up by shipping partner', 'in_transit'],
+  ['arrived shipping partner facility', 'in_transit'],
+  ['departed shipping partner facility', 'in_transit'],
   ['it is currently in transit to the next facility', 'in_transit'],
   ['the package is being transferred to the next facility', 'in_transit'],
   ['the shipment has been processed in the parcel center of origin', 'in_transit'],

@@ -294,6 +294,10 @@ describe('WanbExpress', () => {
     expect(wanbStage('LastMileWaitForCollection', 'Placed in Parcelshop/Parcel locker')).toBe('ready_for_pickup');
     expect(wanbStage(null, 'Shipment arrived to sorting centre / Shipment in the sorting centre')).toBe('in_transit');
     expect(wanbStage(null, 'Your parcel will soon be handed over to us! It is being prepared by the sender.')).toBe('registered');
+    // USPS's shipping partner on a line into the United States, before the flight: the journey goes on.
+    for (const wording of ['Picked up by Shipping Partner', 'Arrived Shipping Partner Facility', 'Departed Shipping Partner Facility']) {
+      expect(wanbStage(null, wording), wording).toBe('in_transit');
+    }
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: 'Consignee Contacted' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
