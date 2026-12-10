@@ -638,8 +638,10 @@ describe('Chinese fulfilment warehouse numbers', () => {
     for (const number of ['GZXH9999999980YQ', 'gzxh 0000 0000 17 yq']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'xinghe-freight', confidence: 'high' });
     }
-    // A digit short or long names Xinghe too (xinghe-freight-mistyped), for its adapter to refuse.
-    for (const number of ['GZXH00000017YQ', 'GZXH000000000017YQ', 'GZYL0000000017YQ', 'GZXH0000000017YT']) {
+    // A digit short or long names Xinghe too (xinghe-freight-mistyped), for its adapter to refuse, and another
+    // letter for the Q (xinghe-freight-last-letter), which its adapter asks with the Q in its place.
+    expect(detectCarrierMatch('GZXH0000000017YT')).toMatchObject({ carrier: 'xinghe-freight', confidence: 'high' });
+    for (const number of ['GZXH00000017YQ', 'GZXH000000000017YQ', 'GZYL0000000017YQ', 'GZXH0000000017TQ', 'GZXH0000000017YQT']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('xinghe-freight');
     }
   });

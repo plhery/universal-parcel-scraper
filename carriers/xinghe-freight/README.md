@@ -36,9 +36,11 @@ No public source shows a whole Xinghe Freight number. A parcel a universal provi
 GZXH has `GZXH`, ten digits and `YQ`, the layout of forwarders on the Hualei platform, which
 open their waybills with their own code; the corpus holds a made-up number in that shape. `GZXH`
 is the company's code, the one universal providers file it under, so the rule names Xinghe
-Freight with high confidence. Readers also type the waybill without its final `Q`:
-`xinghe-freight-truncated` names Xinghe for `GZXH`, ten digits and `Y`, and the adapter asks
-with the `Q` back. Readers also type one digit too few or too many. The tracker never holds
+Freight with high confidence. Readers also type the waybill without its final `Q`, or with
+another letter for it: `xinghe-freight-truncated` names Xinghe for `GZXH`, ten digits and `Y`,
+`xinghe-freight-last-letter` for those followed by a letter other than `Q`, and the adapter asks
+with the `Q` in its place, since every Xinghe waybill ends with `YQ`. Readers also type one digit
+too few or too many. The tracker never holds
 such a number, so the adapter refuses a `GZXH` waybill without exactly ten digits before
 asking. The reader is then told to check the number instead of waiting for scans that never
 come. Since `GZXH` is Xinghe's own code, `xinghe-freight-mistyped` names Xinghe for a waybill one

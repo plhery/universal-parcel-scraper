@@ -106209,6 +106209,14 @@
     ]
   },
   {
+    "input": "GZXH9999999980YZ",
+    "carrier": "xinghe-freight",
+    "confidence": "high",
+    "candidates": [
+      "xinghe-freight"
+    ]
+  },
+  {
     "input": "Glv39451553139",
     "carrier": "unknown",
     "confidence": "none",

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { GZYL_ORIGIN } from '../gzyl/parser.js';
@@ -39,12 +40,21 @@ describe('Xinghe Freight tracking adapter', () => {
     }
   });
 
-  it('asks for a number typed without its last letter with the Q back, and leaves other numbers as typed', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(fixture('track.json')));
-    await expect(adapter(environment(fetcher)).track({ number: NUMBER.slice(0, -1) })).resolves.toMatchObject({ current_stage: 'customs' });
-    expect(String(fetcher.mock.calls[0]![0])).toBe(`${GZYL_ORIGIN}/selectTrack.htm?documentCode=${NUMBER}`);
+  it('asks for a number typed without its last letter, or with another letter for it, with the Q in its place', async () => {
+    for (const typed of [NUMBER.slice(0, -1), `${NUMBER.slice(0, -1)}Z`]) {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(fixture('track.json')));
+      await expect(adapter(environment(fetcher)).track({ number: typed }), typed).resolves.toMatchObject({ current_stage: 'customs' });
+      expect(String(fetcher.mock.calls[0]![0]), typed).toBe(`${GZYL_ORIGIN}/selectTrack.htm?documentCode=${NUMBER}`);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'xinghe-freight', confidence: 'high' });
+    }
     expect(xingheFreightNumber('gzxh 9999999980 y')).toBe(NUMBER);
-    for (const number of [NUMBER, 'GZXH9999999980X']) expect(xingheFreightNumber(number), number).toBe(number);
+    expect(xingheFreightNumber('gzxh 9999999980 yw')).toBe(NUMBER);
+    for (const number of [NUMBER, 'GZXH9999999980X', 'GZXH9999999980ZQ', 'GZXH9999999980YQQ', 'GZXH9999999980Y1']) {
+      expect(xingheFreightNumber(number), number).toBe(number);
+    }
+    for (const number of ['GZXH9999999980ZQ', 'GZXH9999999980YQQ', 'GZXH999999998YZ', 'GZXH9999999980Y1']) {
+      expect(detectCarrierMatch(number).carrier, number).not.toBe('xinghe-freight');
+    }
   });
 
   it('refuses a waybill a digit short or long before asking, as a number Xinghe does not issue', async () => {
