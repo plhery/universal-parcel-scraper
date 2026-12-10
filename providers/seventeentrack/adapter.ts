@@ -586,6 +586,20 @@ function nzPostDestination(shipment: Record<string, unknown>, providers: unknown
 
 /** 17TRACK's carrier 3011, China Post. */
 const CHINA_POST = 3011;
+const GREATER_CHINA: ReadonlySet<string> = new Set(['CN', 'HK', 'MO', 'TW']);
+
+/**
+ * The clock of a China Post row the destination post wrote, placed by its office in that post's own script, such as
+ * Russian Post's "Москва 44": the town's, as China Post's adapter reads the destination post's rows. 17TRACK labels
+ * them with China's offset, so a Moscow row at midnight showed on the evening before. A place in Chinese is China
+ * Post's own wording, abroad or not, and a town in China, Hong Kong, Macao or Taiwan is China Post's.
+ */
+function chinaPostOfficeAbroadZone(location: string): string | undefined {
+  if (!location.trim() || /\p{Script=Han}/u.test(location)) return undefined;
+  const place = locatePlace(location);
+  return place?.precision === 'city' && !GREATER_CHINA.has(place.country) ? placeTimeZone(place) ?? undefined : undefined;
+}
+
 /** China Post's leg and those of forwarders that relay its labels: JHGJ (九好国际, 192049 in 17TRACK's carrier list) and Xuchuan's XC (191903). */
 const CHINA_POST_LABELS: ReadonlySet<unknown> = new Set([CHINA_POST, 192049, 191903]);
 /** Legs whose English wording ends with the place in brackets: Pengyou (捧友, 191878 in 17TRACK's carrier list). */
@@ -962,6 +976,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const exchange = scanPlace || (origin && (relay ? originRelayed(relay, number.slice(-2), raw) : ORIGIN_EXCHANGE.test(text(raw.description).trim())));
       const exchangeZone = !scanPlace ? origin : scanPlace.precision === 'city' ? placeTimeZone(scanPlace) : countryTimeZone(scanPlace.country);
       const arrived = destination.has(index);
+      // China Post's copy of the destination post's row, placed by its office abroad: that town's clock.
+      const postOffice = reported.key === CHINA_POST && !arrived ? chinaPostOfficeAbroadZone(text(raw.location)) : undefined;
       // The destination post's scan an origin post relays on an item it sends: that country's clock, or null for its wall clock alone.
       const copied = relay?.inward && isValidS10TrackingNumber(number) && number.slice(-2) === relay.home && relay.inward.test(text(raw.description).trim())
         ? countryTimeZone(locationCountry(raw.location) ?? recipientCountry(shipment)) : undefined;
@@ -1012,7 +1028,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const site = named ?? intake;
       // A facility's clock, CTT's, A1's UTC, NZ Post's, Poland Post's, FIC's partner's, Correos de El Salvador's, Correos de Chile's, Anjun Express's, Neighbour Express's, Shiprocket's, DAI Post's, Quick Rabbit's, Juxi Express's partner's abroad or an origin post's, on which 17TRACK puts one offset for the whole parcel.
       // Correios Brazil's copy of the sending post's scan, which 17TRACK labels with Brasília's offset, and Correos de México's at the tracker's digits.
-      const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || own || chile
+      const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || postOffice !== undefined || own || chile
         || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || sent !== undefined || sending !== undefined || mexican !== undefined
         || copied !== undefined || japanCountry !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
@@ -1029,7 +1045,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
         : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
-        : exchange ? at(exchangeZone, 'place') : arrived ? at(inbound, 'destination') : utc ? at('UTC', 'carrier')
+        : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? at(inbound, 'destination') : utc ? at('UTC', 'carrier')
         : polish ? at(polish, left ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
         : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier')
         : chile ? at(facilityZone(text(raw.location)), 'place') ?? at('America/Santiago', 'carrier')

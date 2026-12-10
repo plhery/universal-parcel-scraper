@@ -306,6 +306,10 @@ carrier.
   (阿联酋); the attempt and the hold at the delivery office (`境外投递点留存`) name none and
   count once a scan of that post comes before them, until a scan at a Chinese office has the
   item home again. La Poste's arrival at its delivery site matched that hold to the minute.
+  A copy whose location names the destination post's office in that post's own script, such as
+  Russian Post's `Москва 44`, is read on that town's clock, whatever the recipient's country:
+  on China's, a Moscow row at midnight showed on the evening before. A place in Chinese, abroad
+  or not, and a town in China, Hong Kong, Macao or Taiwan stay China Post's own.
 - Japan Post's leg (carrier key 10021) relays the origin post's acceptance, export customs and
   outward exchange scans on that post's wall clock, as Japan Post's tracker shows them, and
   17TRACK labels them `+09:00`: China Post's posting came an hour before China Post's own leg

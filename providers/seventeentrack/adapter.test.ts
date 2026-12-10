@@ -1405,6 +1405,26 @@ describe('17TRACK result parsing', () => {
     expect(times('RU')?.[1]).toEqual(['Arrival at processing center in the destination country', '2026-11-05T06:25:00.000Z']);
   });
 
+  it("reads China Post's copy of a row placed by the destination post's office on that town's clock, and a place in Chinese on China's", () => {
+    const row = (date: string, time: string, description: string, location: string) => ({
+      time_iso: `${date}T${time}+08:00`, time_utc: null, time_raw: { date, time, timezone: null },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const reply = { meta: { code: 200 }, shipments: [{ number, code: 200, shipment: {
+      latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: null } },
+      tracking: { providers: [{ provider: { key: 3011, name: 'China Post', country: 'CN' }, events: [
+        row('2026-12-05', '00:00:00', 'In transit', 'Москва 44'),
+        row('2026-11-25', '22:24:59', 'Departure from processing center', '阿拉木图'),
+        row('2026-11-20', '19:02:12', 'Departure from processing center', 'CHANGSHA'),
+      ] }] } } }] };
+    const events = parse17TrackResponse(reply, number).events!;
+    // Russian Post's Moscow office: midnight on Moscow's clock, not the evening before.
+    expect(events.map((e) => [e.time, e.time_zone, e.time_zone_basis])).toEqual([
+      ['2026-12-04T21:00:00.000Z', 'Europe/Moscow', 'place'],
+      ['2026-11-25T14:24:59.000Z', undefined, undefined],
+      ['2026-11-20T11:02:12.000Z', undefined, undefined],
+    ]);
+  });
+
   it("reads the destination post's scans placed under China Post's short name, and its place-less attempt, on its clock", () => {
     const row = (date: string, time: string, description: string) => ({
       time_iso: `${date}T${time}+08:00`, time_utc: null, time_raw: { date, time, timezone: null },
