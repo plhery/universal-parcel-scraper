@@ -21,7 +21,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 656
+    }
   },
   "capabilities": [
     "history",
@@ -124,6 +127,12 @@
       "id": "pargo-1",
       "pattern": "^PAR\\d{10}$",
       "confidence": "high"
+    },
+    {
+      "id": "pargo-b2c",
+      "pattern": "^B2C\\d{8}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
     }
   ]
 }

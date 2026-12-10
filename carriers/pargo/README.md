@@ -12,6 +12,8 @@ under its Pargo code, `PAR` and ten digits, or under the shop's waybill the orde
 2. `retry`: a read that fails to reach the tracker, or hangs, is sent once more within the budget.
    The first try gets half of it.
 
+Recognition makes the same request.
+
 - The reply's tracking code must be the whole code asked; the tracker takes it in any case.
 - A code it holds no order for gets HTTP 422 with a `validation_error` naming that code, which is
   not found. An error naming another reference is inconclusive, and any other error is a reply
@@ -35,7 +37,9 @@ under its Pargo code, `PAR` and ten digits, or under the shop's waybill the orde
 - For an order from a shop's warehouse, the shop is the sender.
 - The recipient's address, the shop's support contacts and order reference, the courier, the
   point's opening hours and photo, and the progress steps stay behind.
-- Detection suggests Pargo for `PAR` and ten digits. Shop waybills have no shape of their own.
+- Detection suggests Pargo for `PAR` and ten digits. Shop waybills have no shape of their own,
+  except `B2C` and eight digits, which its tracker answered for a shop's warehouse-to-point order
+  that DPD South Africa carried. That layout stays a low suggestion, asked only for South Africa.
 
 ## Limitations
 

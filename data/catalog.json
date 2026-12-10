@@ -94274,7 +94274,8 @@
     "timezone": "Africa/Johannesburg",
     "tracking": {
       "mode": "automatic",
-      "adapter": "pargo"
+      "adapter": "pargo",
+      "recognitionRank": 656
     },
     "canaryUrl": "https://track.pargo.co.za/",
     "trackingUrlTemplate": "https://track.pargo.co.za/?code={trackingNumber}",
@@ -94323,6 +94324,11 @@
       {
         "pattern": "^PAR\\d{10}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^B2C\\d{8}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       }
     ]
   },

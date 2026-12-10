@@ -93303,6 +93303,17 @@
     ]
   },
   {
+    "input": "B2C99999990",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "pargo"
+    ],
+    "asked": [
+      "pargo"
+    ]
+  },
+  {
     "input": "B4V92N472B",
     "carrier": "unknown",
     "confidence": "low",

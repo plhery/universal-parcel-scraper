@@ -410,6 +410,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "pandu-logistics": 683,
   "paperfly": 742,
   "paquetexpress": 35,
+  "pargo": 656,
   "passport": 55,
   "pathao-courier": 945,
   "pbt": 623,

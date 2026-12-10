@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { STATUS_MAPS } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, PargoTracker, pargoLookupUrl } from './adapter.js';
@@ -52,6 +54,16 @@ describe('Pargo numbers', () => {
     expect(normalizePargoNumber('un1234545')).toBe('UN1234545');
     for (const other of ['', 'PAR1', `${NUMBER}/x`, `${NUMBER}?a=1`, 'PAR%2F0000000', `PAR${'1'.repeat(40)}`]) {
       expect(() => normalizePargoNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
+  });
+
+  it('suggests Pargo for B2C and eight digits, a shop waybill its tracker answers, and asks it only for South Africa', () => {
+    const waybill = numbers.records.find((record) => record.evidence === 'synthetic')!.number;
+    expect(detectCarrierMatch(waybill)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['pargo'] });
+    for (const hint of ['ZA', '']) expect(recognitionAskedCarriers(waybill, hint ? { countryHint: hint } : {}), hint).toEqual(['pargo']);
+    for (const hint of ['FR', 'US']) expect(recognitionAskedCarriers(waybill, { countryHint: hint }), hint).not.toContain('pargo');
+    for (const other of ['B2C9999999', 'B2C999999990', 'B3C99999990', 'B2D99999990', 'B2C9999999X', 'XB2C99999990']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('pargo');
     }
   });
 });
