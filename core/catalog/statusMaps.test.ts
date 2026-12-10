@@ -2399,6 +2399,8 @@ describe('declared status maps', () => {
 
   it("answers customs releases, a return's awaited collection, the posting country's EDI rows and J&T Mexico's rows under YunExpress", () => {
     expect(answer('skypostal', 'CAC', 'CLEARANCE AUTHORIZED BY CUSTOMS')).toEqual(mapped('in_transit'));
+    expect(answer('shipentegra', null, 'Received into final destination country')).toEqual(mapped('in_transit'));
+    expect(answer('shipentegra', null, 'Customs cleared and lodged with local Post')).toEqual(mapped('in_transit'));
     expect(answer('js-express', 'OCE', 'DETAINED BY LOCAL CUSTOMS FOR INSPECTION')).toEqual(mapped('customs'));
     expect(answer('js-express', 'OCP', 'ITEM HAS BEEN PRESENTED TO CANADA BORDER SERVICES AGENCY FOR CUSTOMS REVIEW.')).toEqual(mapped('customs'));
     expect(answer('js-express', 'DCF', 'POST CUSTOMS EXAMINATION - GOODS RELEASED')).toEqual(mapped('in_transit'));
