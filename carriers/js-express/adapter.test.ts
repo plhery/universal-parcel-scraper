@@ -952,13 +952,21 @@ describe('JS Express tracking adapter', () => {
     expect(() => parseJsExpress({ code: -1, message: '验证码错误，请重新输入' }, DELIVERED)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseJsExpress({ code: 1, message: '非法请求' }, DELIVERED)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseJsExpress({ code: 1, data: null, message: 'Sample service notice' }, DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    const lookup = (body: string, number = UNKNOWN) => carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body))).track({ number });
+    const lookup = (body: string, number = UNKNOWN) => carrier(vi.fn<typeof fetch>(async () => reply(body))).track({ number });
     await expect(lookup(page('not-found'))).rejects.toMatchObject({ kind: 'not_found' });
     await expect(lookup('  ')).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(lookup(CLOUDFLARE)).rejects.toMatchObject({ kind: 'challenge' });
     // A web page under HTTP 200 where the JSON belongs is the tracker failing, not a changed reply.
     await expect(lookup('<html><body>Sample maintenance page</body></html>')).rejects.toMatchObject({ kind: 'transport' });
     await expect(lookup('<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body></body>\r\n</html>')).rejects.toMatchObject({ kind: 'transport' });
+    // The next lookup gets past that page; a reply that changed is not asked again.
+    const pageThenAnswer = vi.fn<typeof fetch>().mockResolvedValueOnce(reply('<html>\r\n<head><title>Sample</title></head></html>'))
+      .mockResolvedValueOnce(reply(page('delivered')));
+    await expect(carrier(pageThenAnswer).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+    expect(pageThenAnswer).toHaveBeenCalledTimes(2);
+    const plain = vi.fn<typeof fetch>(async () => reply('Sample plain notice'));
+    await expect(carrier(plain).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'schema' });
+    expect(plain).toHaveBeenCalledTimes(1);
     await expect(lookup('Sample plain notice')).rejects.toMatchObject({ kind: 'schema' });
     await expect(lookup('{"code":1,"message":"非法请求"}')).rejects.toMatchObject({ kind: 'challenge' });
     // Without the page as its referrer, the lookup prints its refusal and then answers.

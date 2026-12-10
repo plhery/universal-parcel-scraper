@@ -14,8 +14,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
    number once it has one, and the scans newest first.
    The tracker can take a dozen seconds to answer, so each request gets twenty seconds of the
    budget rather than half of it.
-2. `retry`: a lookup that fails to reach the tracker, or hangs, is sent once more within the
-   budget. A challenge leaves the rest of the budget to browser recovery.
+2. `retry`: a lookup that fails to reach the tracker, hangs or gets a web page in place of its
+   JSON is sent once more within the budget. A challenge leaves the rest of the budget to browser recovery.
 3. `trawl`: after a browser check, the optional TRAWL service opens the same guest lookup
    with `card_num` in its GET query. It reads the JSON text the browser renders and applies
    the same whole-waybill, history and clock checks. No custom browser helper is needed.
@@ -25,7 +25,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   empty reply is inconclusive. A 403, a Cloudflare check, a captcha prompt or the lookup's
   refusal alone in place of the answer is a challenge. A 404 or a redirect is a moved route.
   Another web page under HTTP 200, which the lookup sends now and then, is the tracker
-  failing, so the lookup is unavailable rather than its reply changed.
+  failing, so the lookup is tried again, and is unavailable rather than its reply changed when
+  the page comes back.
 - The reply must name the whole requested number as `jsWaybillNo`. The tracker matches whole
   numbers only.
 - The lookup also answers a shop's order number, letters then digits, with the waybill whose

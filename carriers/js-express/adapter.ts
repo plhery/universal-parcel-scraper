@@ -3,7 +3,7 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
-import { networkRetryStep } from '../../core/runner/networkRetry.js';
+import { isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
@@ -21,6 +21,8 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const GONE = [404, 410];
 // A web page, not a challenge, where the lookup's JSON belongs.
 const WEB_PAGE = /^\s*<(?:!doctype|html)\b/i;
+/** That web page: the tracker failing for a moment, which the next lookup gets past. */
+class TrackerPage extends TransportError {}
 
 /** The API serves JSON as HTML, so a browser can wrap its text in a document. */
 function browserReply(html: string): unknown {
@@ -58,20 +60,20 @@ export class JsExpressTracker {
         // Now and then the lookup answers HTTP 200 with a web page, the tracker or a gateway before it failing, and the
         // next lookup answers again: the tracker is unavailable, its JSON has not changed.
         if (error instanceof SchemaError && WEB_PAGE.test(body)) {
-          throw new TransportError(PROVIDER, 'JS Express answered with a web page instead of its lookup', { cause: error });
+          throw new TrackerPage(PROVIDER, 'JS Express answered with a web page instead of its lookup', { cause: error });
         }
         throw error;
       }
       return parseJsExpress(reply, number);
     };
     // Each request may take as long as the tracker takes to answer, within the budget: a shorter
-    // first attempt times out before a slow answer. One that fails to reach the tracker, or hangs,
-    // gets one more try in the time left, and a challenge leaves the rest to the browser.
+    // first attempt times out before a slow answer. One that fails to reach the tracker, hangs or
+    // gets that web page gets one more try in the time left, and a challenge leaves the rest to the browser.
     const lookup = ({ signal, remainingMs }: StepContext) => read(signal, Math.min(LOOKUP_MS, remainingMs));
     return runSteps({ carrier: 'js-express', budgetMs: context.budgetMs ?? (this.options.trawl ? 60_000 : 2 * LOOKUP_MS), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: lookup },
-      networkRetryStep(lookup),
+      { id: 'retry', recovers: error => error instanceof TrackerPage || isNetworkFailure(error), run: lookup },
       // The same guest lookup accepts a whole-number GET, without a form or token.
       trawlPageStep({ ...this.options, provider: PROVIDER,
         url: `${JS_EXPRESS_TRACKER}&card_num=${encodeURIComponent(number)}`, maxBytes: JS_EXPRESS_MAX_BYTES,
