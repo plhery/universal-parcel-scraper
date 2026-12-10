@@ -195,6 +195,17 @@ export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'DOMSDLX', 'E
 const MOVES_WITHOUT_MILESTONE = "DPD's map leaves it unmapped on purpose: it moves the parcel in transit without a milestone of its own.";
 
 /**
+ * The guest API's labels for the values DPD's map leaves unmapped on purpose. The parcel app copies a parcel's
+ * newest status as an undated headline without its code, so the maps of the networks that read the guest API
+ * leave the labels unmapped too.
+ */
+export const GUEST_LABEL_GAPS = [
+  { wording: 'parcel handed to dpd', note: "The label of PARCEL_HANDED, which DPD's map leaves unmapped on purpose." },
+  { wording: 'your parcel is on its way', note: "The label of IN_TRANSIT, which DPD's map leaves unmapped on purpose." },
+  { wording: 'at delivery center', note: "The label of AT_DELIVERY_CENTER, which DPD's map leaves unmapped on purpose." },
+] as const;
+
+/**
  * What the map says about one scan. A scan code or an enumeration value is all
  * it reads: the rendered page's prose has no code and gets no stage here, and
  * a code staged by its enumeration twin depends on the reply, so it is not
@@ -207,9 +218,7 @@ export const statusMap: CarrierStatusMap = {
     { code: 'IN_TRANSIT', note: MOVES_WITHOUT_MILESTONE },
     { code: 'AT_DELIVERY_CENTER', note: MOVES_WITHOUT_MILESTONE },
     { code: 'ORI', note: "DPD's map leaves it unmapped on purpose, like its twin PARCEL_HANDED, so an import that cleared customs does not step back to accepted. The adapter reads it as accepted only before anything moved the parcel." },
-    { wording: 'parcel handed to dpd', note: "The label of PARCEL_HANDED, which DPD's map leaves unmapped on purpose." },
-    { wording: 'your parcel is on its way', note: "The label of IN_TRANSIT, which DPD's map leaves unmapped on purpose." },
-    { wording: 'at delivery center', note: "The label of AT_DELIVERY_CENTER, which DPD's map leaves unmapped on purpose." },
+    ...GUEST_LABEL_GAPS,
     { wording: 'at delivery centre', note: "The label of AT_DELIVERY_CENTER as DPD's rendered pages spell it, which DPD's map leaves unmapped on purpose." },
     { code: 'SPL', note: "Worded like IN_TRANSIT and seen on both sides of the origin depot, so it names no movement of its own. The adapter reads it as in transit right after the origin depot's inbound scan, the parcel leaving that depot." },
     { code: 'OTHER', note: "The guest API's catch-all, which names no movement: the parcel keeps the stage it had." },

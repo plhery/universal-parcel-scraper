@@ -231,7 +231,9 @@ describe('DPD Netherlands status map', () => {
     expect(answer('PARCEL_HANDED', 'Parcel handed to DPD')).toMatchObject({ kind: 'intentional_gap' });
     // The recipient's receipt of the delivery details, after the notification that sent them: a notice, not a scan.
     expect(answer('MSDLA', 'You received your delivery details')).toMatchObject({ kind: 'intentional_gap' });
-    expect(answer(null, 'Your parcel is on its way')).toEqual({ kind: 'unknown' });
+    // The guest API's label for a status DPD leaves out, copied as an undated headline, stays out too.
+    expect(answer(null, 'Your parcel is on its way')).toMatchObject({ kind: 'intentional_gap' });
+    expect(answer(null, 'Picked up')).toEqual({ kind: 'unknown' });
   });
 
   it('stages every recorded status as statuses.json says', () => {

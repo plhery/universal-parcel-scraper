@@ -89,8 +89,10 @@ describe('status map answers', () => {
     expect(answer('dpd-de', 'ORDER_DATA', 'Order data transmitted')).toEqual(mapped('registered'));
     expect(answer('dpd-de', 'HANDOVER/BOX', 'Handed over to a Pickup station')).toEqual(mapped('ready_for_pickup'));
     expect(answer('dpd-de', 'RETURN_TO_SENDER', 'Return to sender')).toEqual(mapped('returned'));
-    // The Swiss page's labels are not read for German lookups.
-    expect(answer('dpd-de', null, 'Your parcel is on its way')).toEqual(unknown);
+    // The guest API's label for a status DPD leaves out, copied as an undated headline, stays out; the hand-over is
+    // also the app's scan. The Swiss page's other labels are not read for German lookups.
+    expect(answer('dpd-de', null, 'Your parcel is on its way')).toMatchObject({ kind: 'intentional_gap' });
+    expect(answer('dpd-de', null, 'Parcel handed to DPD')).toEqual(mapped('accepted'));
     expect(answer('dpd-de', null, 'Picked up')).toEqual(unknown);
   });
 

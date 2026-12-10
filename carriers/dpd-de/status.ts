@@ -2,7 +2,7 @@ import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { classifyBrtStatus } from '../brt/status.js';
 import { statusMap as chronopost } from '../chronopost/status.js';
-import { statusMap as dpd } from '../dpd/status.js';
+import { GUEST_LABEL_GAPS, statusMap as dpd } from '../dpd/status.js';
 import { statusMap as dpdAt } from '../dpd-at/status.js';
 import { statusMap as dpdPl } from '../dpd-pl/status.js';
 import { isDpdPtNotice, statusMap as dpdPt } from '../dpd-pt/status.js';
@@ -140,6 +140,9 @@ export const statusMap: CarrierStatusMap = {
     : NORMALIZED_SCANS.get(dpdDeScanKey(wording)) ?? classifyBrtStatus(wording)?.stage,
   gaps: [
     ...dpd.gaps.filter(gap => gap.code !== undefined),
+    // The guest API's labels for those codes, which the parcel app copies as an undated headline, but the hand-over,
+    // which the app also writes as its scan.
+    ...GUEST_LABEL_GAPS.filter(gap => gap.wording !== normalizeStatusWording(HANDED_TO_DPD)),
     ...AUSTRIAN_GAPS,
     ...CHRONOPOST_GAPS,
     ...[NOT_COLLECTED, DRIVER_PICKUP].map(wording => ({ wording: normalizeStatusWording(wording), note: SHOP_COLLECTION_NOTE })),
@@ -151,9 +154,14 @@ export const statusMap: CarrierStatusMap = {
   gapNote: (code, wording) => (code === null && DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? DAY_ANNOUNCEMENT_NOTE : undefined),
 };
 
+const GUEST_LABELS: ReadonlySet<string> = new Set(GUEST_LABEL_GAPS.map(gap => gap.wording));
+
 /**
  * Whether an app scan is one the map lists as moving nothing, such as the recipient's change to the delivery: the
- * parcel keeps the stage of the scan before it.
+ * parcel keeps the stage of the scan before it. The guest API's labels move the parcel without a milestone, so they
+ * are not such scans.
  */
-export const isDpdDeAppNotice = (wording: string): boolean =>
-  statusGapNote(statusMap, null, normalizeStatusWording(dpdDeScanKey(wording))) !== undefined;
+export const isDpdDeAppNotice = (wording: string): boolean => {
+  const key = normalizeStatusWording(dpdDeScanKey(wording));
+  return !GUEST_LABELS.has(key) && statusGapNote(statusMap, null, key) !== undefined;
+};
