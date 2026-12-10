@@ -106,6 +106,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['parcel departed from facility.', 'in_transit'],
   // The US line's order, before its warehouse has the parcel.
   ['shipping order created.', 'registered'],
+  // A US line's data and label, minutes after DHLink's warehouse receipt: no step back.
+  ['parcel information received', 'registered'],
+  ['label created', 'registered'],
   ['out for delivery', 'out_for_delivery'],
   // China Post hands the dispatch to the airline after taking the parcel.
   ['handed over to airlines', 'in_transit'],
