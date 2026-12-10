@@ -20,19 +20,49 @@
   "timezone": "Asia/Kuwait",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "postaplus",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://www.postaplus.com/?trackid={trackingNumber}&trackby=awb",
     "searchUrl": "https://www.postaplus.com/",
     "helpUrl": "https://www.postaplus.com/contact",
     "canaryUrl": "https://www.postaplus.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "offset_timestamps",
+      "signatory",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "signatory",
+      "remarks"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner"
+    ]
   },
   "links": [
     {

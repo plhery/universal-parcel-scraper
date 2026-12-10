@@ -1,0 +1,124 @@
+{
+ "response": "SUCCESS",
+ "responseMessage": "DATA FOUND",
+ "responseResult": [
+  {
+   "reference1": "",
+   "reference2": "",
+   "responseMessage": "DATA FOUND",
+   "shipmentNo": "100074043561",
+   "dt": [
+    {
+     "dateTime": "1/7/2023 1:25:12 PM",
+     "event": "LMA012",
+     "eventName": "Successfully Delivered",
+     "location": "KWI",
+     "locationName": "KUWAIT",
+     "note": "POD Name: Example Recipient",
+     "shipmentStatusBar": 0
+    },
+    {
+     "dateTime": "1/7/2023 12:18:51 PM",
+     "event": "wc",
+     "eventName": "WC Scan",
+     "location": "KWI",
+     "locationName": "KUWAIT",
+     "note": null,
+     "shipmentStatusBar": 0
+    },
+    {
+     "dateTime": "1/7/2023 11:46:02 AM",
+     "event": "INTL-SHPT-SIB",
+     "eventName": "SIB",
+     "location": "KWI",
+     "locationName": "KUWAIT",
+     "note": null,
+     "shipmentStatusBar": 0
+    },
+    {
+     "dateTime": "1/7/2023 11:27:36 AM",
+     "event": "INTL-SHPT-LR",
+     "eventName": "Shipment Load Received ",
+     "location": "KWI",
+     "locationName": "KUWAIT",
+     "note": null,
+     "shipmentStatusBar": 3
+    },
+    {
+     "dateTime": "1/7/2023 11:27:24 AM",
+     "event": "INTL-SHPT-FA",
+     "eventName": "Shipment Flight Arrived ",
+     "location": "KWI",
+     "locationName": "KUWAIT",
+     "note": "Flight Arrived.\r\nArrival Date:1/7/2023 8:34:00 PM",
+     "shipmentStatusBar": 3
+    },
+    {
+     "dateTime": "1/5/2023 5:41:22 PM",
+     "event": "INTL-SHPT-SFOS",
+     "eventName": "Shipment Shipped From Origin Station",
+     "location": "KWI",
+     "locationName": "KUWAIT",
+     "note": null,
+     "shipmentStatusBar": 0
+    },
+    {
+     "dateTime": "1/5/2023 4:51:41 PM",
+     "event": "SHP-RWTUPF",
+     "eventName": "Reweighed",
+     "location": "DXB",
+     "locationName": "Dubai",
+     "note": null,
+     "shipmentStatusBar": 0
+    },
+    {
+     "dateTime": "1/5/2023 4:51:41 PM",
+     "event": "INT-AS",
+     "eventName": "Received at Origin Facility",
+     "location": "DXB",
+     "locationName": "Dubai",
+     "note": null,
+     "shipmentStatusBar": 0
+    },
+    {
+     "dateTime": "1/5/2023 4:51:41 PM",
+     "event": "FMA002",
+     "eventName": "SOR",
+     "location": "DXB",
+     "locationName": "Dubai",
+     "note": null,
+     "shipmentStatusBar": 0
+    },
+    {
+     "dateTime": "1/5/2023 4:19:55 PM",
+     "event": "PU",
+     "eventName": "PU scan ",
+     "location": "DXB",
+     "locationName": "Dubai",
+     "note": null,
+     "shipmentStatusBar": 0
+    },
+    {
+     "dateTime": "1/5/2023 3:46:08 PM",
+     "event": "New-test",
+     "eventName": "New Shipment Created ",
+     "location": "DXB",
+     "locationName": "Dubai",
+     "note": null,
+     "shipmentStatusBar": 0
+    }
+   ],
+   "st": {
+    "description": null,
+    "holdAtPosta": "N",
+    "invoiceNo": "",
+    "originCountry": null,
+    "reference1": "",
+    "reference2": "",
+    "shipmentDate": "05/01/YYYY 15:01:08 T",
+    "shipmentNo": "100074043561",
+    "shipmentStatusBar": 0
+   }
+  }
+ ]
+}

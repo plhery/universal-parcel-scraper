@@ -1,26 +1,40 @@
 # PostaPlus
 
-PostaPlus parcels use enabled universal providers. There is no dedicated adapter.
+Tracks waybills of PostaPlus, a courier in Kuwait, the United Arab Emirates and Bahrain. The tracking form on the
+home page of www.postaplus.com posts its numbers to the site's own `ShipmentTracking` service.
+
+## How it works
+
+1. `direct`: one POST of `[{"ShipmentNo": number}]` to `/api/postastagingservices/ShipmentTracking`, as the home
+   page's script sends it, with `timeZoneId=UTC`. The reply has a row per waybill with a summary (`st`) and the
+   scans (`dt`), each with an event code, a wording, a station and a time. A waybill the service does not hold gets
+   `response` `FAILED` and `NO DATA FOUND` on every row, the only not-found.
+2. `retry`: the same request once more after it fails to reach the site or hangs.
+
+The service needs no key, session or CAPTCHA. Recognition asks the same lookup.
+
+## Notes
+
+- The service gives times on the zone `timeZoneId` names, a Windows zone id, and on each station's own clock
+  without one, as the page asks. Asking for UTC makes every scan an instant, so scans from stations in different
+  zones keep their order.
+- Scans are staged by their event code, else by their wording as the shipment details page shows it, else by the
+  shared wording rules.
+- A delivery's note carries the signer's name and where they signed, and other notes the flight's arrival. The
+  adapter reads no note, and drops the signer's name the details page appends to a delivery's wording.
+- The service also takes the shipper's references (`Reference1`, `Reference2`); the adapter asks by waybill only.
 
 ## Numbers
 
-PostaPlus air waybills are twelve digits. Detection does not claim them, because many carriers
-print bare twelve-digit numbers.
+PostaPlus waybills are twelve digits. Detection does not claim them, because many carriers print bare twelve-digit
+numbers: parcels reach it by an explicit carrier or a universal provider's carrier name.
 
 ## Links
 
-The home page's tracking form opens one waybill from `?trackid={number}&trackby=awb`. Older
-links use `sno` on `Customer/ShipmentDetails.aspx`; the library reads both.
-
-## Retrieval lead
-
-The home page's script posts `[{"ShipmentNo": number}]` (or `Reference1`, `Reference2`) to
-`/api/postastagingservices/ShipmentTracking`, without a key. Each waybill comes back in
-`d.ResponseResult` with a summary (`ST`) and its details (`DT`); an unknown one has `Response`
-`FAILED` and the message `NO DATA FOUND`. The public samples are no longer found, so there is no
-adapter until a found reply shows the details' fields.
+The home page's tracking form opens one waybill from `?trackid={number}&trackby=awb`. Older links use `sno` on
+`Customer/ShipmentDetails.aspx`; the library reads both.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `POSTAPLUS_TRACKING_NUMBER` (and `POSTAPLUS_UNKNOWN_NUMBER` for the not-found answer) outside the repository and
+run `npm run test:carriers:live -- carriers/postaplus`.

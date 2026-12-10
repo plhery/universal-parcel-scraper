@@ -1,0 +1,32 @@
+{
+ "response": "FAILED",
+ "responseMessage": "NO DATA FOUND",
+ "responseResult": [
+  {
+   "reference1": null,
+   "reference2": null,
+   "responseMessage": "NO DATA FOUND",
+   "shipmentNo": "100029524106",
+   "dt": null,
+   "st": null
+  },
+  {
+   "reference1": "",
+   "reference2": "",
+   "responseMessage": "NO DATA FOUND",
+   "shipmentNo": "100029524106",
+   "dt": null,
+   "st": {
+    "description": "",
+    "holdAtPosta": "",
+    "invoiceNo": "",
+    "originCountry": null,
+    "reference1": "",
+    "reference2": "",
+    "shipmentDate": "",
+    "shipmentNo": "100029524106",
+    "shipmentStatusBar": 0
+   }
+  }
+ ]
+}

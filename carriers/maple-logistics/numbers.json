@@ -2,6 +2,72 @@
   "carrier": "maple-logistics",
   "records": [
     {
+      "number": "890039832460",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/maple-logistics-express/",
+        "date": "2026-12-10",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "TrackShip's Maple Logistics page gives it as an example. Maple's tracker shows a delivered parcel with its steps, under this barcode and under its first eleven digits."
+    },
+    {
+      "number": "820000332109",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/maple-logistics-express/",
+        "date": "2026-12-10",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "TrackShip's Maple Logistics page gives it as an example. Maple's tracker shows a delivered parcel with its steps."
+    },
+    {
       "number": "0242358028",
       "role": "shipment",
       "evidence": "public_shipment_report",

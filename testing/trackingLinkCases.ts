@@ -7500,6 +7500,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'halcon-global-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   'master-delivery': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   cargo2lagos: 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  postaplus: "PostaPlus's home page is a script app that draws the waybill from its tracking service's answer as late as it draws its tracking form, after the automated check gives up.",
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

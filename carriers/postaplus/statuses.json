@@ -1,6 +1,17 @@
 {
   "carrier": "postaplus",
   "entries": [
+    {"code": "New-test", "wording": "New Shipment Created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Seen in the tracker's reply for TrackShip's PostaPlus sample."},
+    {"code": "PU", "wording": "PU scan", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen in the tracker's reply for TrackShip's PostaPlus sample. The pickup from the sender."},
+    {"code": "FMA002", "wording": "SOR", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A scan at the origin facility, logged with its arrival there; the tracker does not spell it out, so it keeps the stage of the scan before it."},
+    {"code": "INT-AS", "wording": "Received at Origin Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in the tracker's reply for TrackShip's PostaPlus sample."},
+    {"code": "SHP-RWTUPF", "wording": "Reweighed", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "The parcel weighed again at the origin facility: it keeps the stage of the scan before it."},
+    {"code": "INTL-SHPT-SFOS", "wording": "Shipment Shipped From Origin Station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in the tracker's reply for TrackShip's PostaPlus sample."},
+    {"code": "INTL-SHPT-FA", "wording": "Shipment Flight Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in the tracker's reply for TrackShip's PostaPlus sample. The flight's landing at the destination station."},
+    {"code": "INTL-SHPT-LR", "wording": "Shipment Load Received", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in the tracker's reply for TrackShip's PostaPlus sample. The flight's load received at the destination station."},
+    {"code": "INTL-SHPT-SIB", "wording": "SIB", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A scan at the destination station after the flight's load is received; the tracker does not spell it out, so it keeps the stage of the scan before it."},
+    {"code": "wc", "wording": "WC Scan", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A scan at the destination station before delivery; the tracker does not spell it out, so it keeps the stage of the scan before it."},
+    {"code": "LMA012", "wording": "Successfully Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen in the tracker's reply for TrackShip's PostaPlus sample. The tracker puts the signer's name in the scan's note, which the adapter does not read."},
     {"wording": "New Shipment", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of PostaPlus's shipment details page."},
     {"wording": "New Shipment Created", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of PostaPlus's shipment details page."},
     {"wording": "Shipment Collected", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of PostaPlus's shipment details page."},

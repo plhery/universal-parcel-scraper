@@ -1,4 +1,8 @@
 {
   "carrier": "un-line",
-  "entries": []
+  "entries": [
+    {"wording": "Departed Operations facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan leaving a facility on the way, in China or the destination country."},
+    {"wording": "Received at Operations Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan arriving at a facility, here in the destination country before delivery."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"}
+  ]
 }

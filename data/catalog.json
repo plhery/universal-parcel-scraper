@@ -82766,7 +82766,7 @@
     "timezone": "Asia/Taipei",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "maple-logistics"
     },
     "canaryUrl": "https://www.25431010.tw/",
     "trackingSearchUrl": "https://www.25431010.tw/tracking",
@@ -98300,7 +98300,7 @@
     "timezone": "Asia/Kuwait",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "postaplus"
     },
     "canaryUrl": "https://www.postaplus.com/",
     "trackingUrlTemplate": "https://www.postaplus.com/?trackid={trackingNumber}&trackby=awb",
@@ -127666,7 +127666,8 @@
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "un-line",
+      "localClocks": true
     },
     "trackingSearchUrl": "http://www.un-line.com/NewTrack.asp",
     "linkRules": [],

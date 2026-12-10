@@ -8412,5 +8412,11 @@
     "pattern": "^\\d{12}$",
     "kind": "by_design",
     "reason": "SGXpress's tracking numbers are twelve bare digits on its public sample, a shape many carriers print, and nothing in the number points to SGXpress."
+  },
+  {
+    "carrier": "un-line",
+    "pattern": "^\\d{8}$",
+    "kind": "by_design",
+    "reason": "Un-line's numbers are eight bare digits, a shape many carriers share, and nothing in the number points to Un-line."
   }
 ]

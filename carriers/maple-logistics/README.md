@@ -1,27 +1,50 @@
 # Maple Logistics
 
-Maple Logistics parcels use enabled universal providers. There is no dedicated adapter.
-
 Maple Logistics (便利帶), run by 台灣便利物流, is a Taiwanese home-delivery carrier with its own stations across the
 island; online shops such as PChome and momo ship with it. It hands some parcels on to another carrier, such as
-T-CAT, under that carrier's number. Its site is 25431010.tw.
+T-CAT, under that carrier's number. Tracked through the lookup its tracking page makes.
+
+## How it works
+
+1. `direct`: one `POST https://www.25431010.tw/tracking` with the header `Next-Action: {id}` and the body
+   `["{number}"]`, as the page calls its `checkHistory` server action. It needs no account, cookie, CAPTCHA or
+   browser.
+2. `action`: when the tracker no longer has the id, Next answers with `x-nextjs-action-not-found`, or with a page.
+   The adapter then reads the page, takes its own script chunks and reads them from the last one back, eight at
+   most and each with a size limit, until one binds an id to `checkHistory`, and asks once more with it. A page that
+   binds no new id is a changed lookup, a schema error. A read id is tried first for six hours after it last
+   answered.
+3. `retry`: a lookup that fails to reach the tracker, or hangs, is sent once more within the budget.
+
+- The reply is a React Server Components stream whose row 0 names the row holding the result: `barcode12`, the
+  parcel's twelve-digit barcode, and `history`, its steps. The barcode must be the number asked, or the number
+  asked followed by a check digit.
+- A 403 or a browser check is a challenge, a 429 a rate limit, and a redirect, a 404, a 405, a 410 or a 5xx
+  without an error row a moved or unavailable lookup.
+
+## Notes
+
+- Every visitor's page carries the same action id, which changes with each build. The chunk that builds it with
+  `createServerReference` can register other actions; only the id bound to `checkHistory` is taken.
+- Each step's `record_at` carries Taiwan's offset, so steps are instants, newest first. Steps at the same instant
+  keep the reply's order, the later one first.
+- After a hand-off a step names the other carrier in `outsource_company` and its number in `barcode`. The company
+  becomes the delivery carrier when its name is a catalog carrier's and that carrier's rules fit the number.
+
+## Limitations
+
+- An unknown number, one whose check digit fails, and a fault all make the action throw: the reply holds only an
+  error digest, with HTTP 500. The adapter reads that as inconclusive, never as not found, and declares no
+  recognition.
+- No location, ETA, weight, service, names, address or proof of delivery.
 
 ## Numbers
 
-Its waybills print ten digits (宅配單號). The barcode adds a leading `0` and a check digit: each of the eleven
-digits is multiplied by 7, 9, 1, 2, 3, 4, 5, 6, 7, 8 and 9 in turn, each product keeps its last digit, and the
-check digit is the last digit of their sum. The tracker takes either form. Bare ten digits are shared by many
-carriers, and twelve digits starting `0` are too, with a check digit the library does not compute, so there is
-no rule. The public examples are years old.
-
-## Why there is no adapter
-
-Its tracking page calls a Next.js server action: `POST https://www.25431010.tw/tracking` with the action's id in
-the `Next-Action` header, which changes with each deploy and is read from the page's script, and the number as a
-JSON array body. It answers without a session or CAPTCHA with the parcel's history, its times with Taiwan's
-offset, and the other carrier and its number after a hand-off. An unknown number, or one whose check digit
-fails, gets HTTP 500 with only an error digest, as a server fault would. The public numbers are too old for it
-to find, so no adapter has been written yet.
+Its older waybills print ten digits (宅配單號), whose barcode adds a leading `0` and a check digit; newer barcodes
+are twelve digits that start with other digits. Each of the first eleven digits is multiplied by 7, 9, 1, 2, 3, 4,
+5, 6, 7, 8 and 9 in turn, each product keeps its last digit, and the check digit is the last digit of their sum.
+The tracker takes the barcode with or without its check digit. Bare ten, eleven and twelve digits are shared by
+many carriers, so there is no detection rule. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
@@ -29,5 +52,5 @@ Its tracker has no address for a single number, so no link names it.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/maple-logistics`, with `MAPLE_LOGISTICS_TRACKING_NUMBER` set outside the
+repository.

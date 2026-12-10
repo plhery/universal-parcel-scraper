@@ -1,4 +1,10 @@
 {
   "carrier": "maple-logistics",
-  "entries": []
+  "entries": [
+    {"wording": "集貨取件", "stage": "accepted", "language": "zh-Hant", "confirmedBy": "live", "note": "Collected from the sender."},
+    {"wording": "轉運站出站", "stage": "in_transit", "language": "zh-Hant", "confirmedBy": "live", "note": "Left the transfer station."},
+    {"wording": "到著進站", "stage": "in_transit", "language": "zh-Hant", "confirmedBy": "live", "note": "Arrived at the delivering station."},
+    {"wording": "配送送件", "stage": "out_for_delivery", "language": "zh-Hant", "confirmedBy": "live", "note": "Out with the driver for delivery."},
+    {"wording": "送件完成", "stage": "delivered", "language": "zh-Hant", "confirmedBy": "live", "note": "Delivery completed."}
+  ]
 }

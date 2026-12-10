@@ -1773,6 +1773,7 @@ import { adapter as manzhouliYuanhao } from '../carriers/manzhouli-yuanhao/adapt
 import { adapter as maohong } from '../carriers/maohong/adapter.js';
 import { adapter as maotouyingInternational } from '../carriers/maotouying-international/adapter.js';
 import { adapter as mapTransportation } from '../carriers/map-transportation/adapter.js';
+import { adapter as mapleLogistics } from '../carriers/maple-logistics/adapter.js';
 import { adapter as marDafrica } from '../carriers/mar-dafrica/adapter.js';
 import { adapter as maraton } from '../carriers/maraton/adapter.js';
 import { adapter as marfret } from '../carriers/marfret/adapter.js';
@@ -2098,6 +2099,7 @@ import { adapter as postaShqiptare } from '../carriers/posta-shqiptare/adapter.j
 import { adapter as postaSlovenije } from '../carriers/posta-slovenije/adapter.js';
 import { adapter as postaSrbije } from '../carriers/posta-srbije/adapter.js';
 import { adapter as postaUganda } from '../carriers/posta-uganda/adapter.js';
+import { adapter as postaplus } from '../carriers/postaplus/adapter.js';
 import { adapter as posteItaliane } from '../carriers/poste-italiane/adapter.js';
 import { adapter as postex } from '../carriers/postex/adapter.js';
 import { adapter as posti } from '../carriers/posti/adapter.js';
@@ -2779,6 +2781,7 @@ import { adapter as ujdLogistics } from '../carriers/ujd-logistics/adapter.js';
 import { adapter as ukpWorldwide } from '../carriers/ukp-worldwide/adapter.js';
 import { adapter as ukrposhta } from '../carriers/ukrposhta/adapter.js';
 import { adapter as umacCargo } from '../carriers/umac-cargo/adapter.js';
+import { adapter as unLine } from '../carriers/un-line/adapter.js';
 import { adapter as uniconExpressUs } from '../carriers/unicon-express-us/adapter.js';
 import { adapter as unieuro } from '../carriers/unieuro/adapter.js';
 import { adapter as unionExpress } from '../carriers/union-express/adapter.js';
@@ -5016,6 +5019,7 @@ export const REGISTRY: RegistryDefinition = {
     "maohong": maohong,
     "maotouying-international": maotouyingInternational,
     "map-transportation": mapTransportation,
+    "maple-logistics": mapleLogistics,
     "mar-dafrica": marDafrica,
     "maraton": maraton,
     "marfret": marfret,
@@ -5341,6 +5345,7 @@ export const REGISTRY: RegistryDefinition = {
     "posta-slovenije": postaSlovenije,
     "posta-srbije": postaSrbije,
     "posta-uganda": postaUganda,
+    "postaplus": postaplus,
     "poste-italiane": posteItaliane,
     "postex": postex,
     "posti": posti,
@@ -6022,6 +6027,7 @@ export const REGISTRY: RegistryDefinition = {
     "ukp-worldwide": ukpWorldwide,
     "ukrposhta": ukrposhta,
     "umac-cargo": umacCargo,
+    "un-line": unLine,
     "unicon-express-us": uniconExpressUs,
     "unieuro": unieuro,
     "union-express": unionExpress,
@@ -9008,7 +9014,7 @@ export const REGISTRY: RegistryDefinition = {
     "maohong": "maohong",
     "maotouying-international": "maotouying-international",
     "map-transportation": "map-transportation",
-    "maple-logistics": "universal",
+    "maple-logistics": "maple-logistics",
     "mar-dafrica": "mar-dafrica",
     "maraton": "maraton",
     "marfret": "marfret",
@@ -9519,7 +9525,7 @@ export const REGISTRY: RegistryDefinition = {
     "posta-slovenije": "posta-slovenije",
     "posta-srbije": "posta-srbije",
     "posta-uganda": "posta-uganda",
-    "postaplus": "universal",
+    "postaplus": "postaplus",
     "poste-italiane": "poste-italiane",
     "poste-san-marino": "universal",
     "poste-srpske": "universal",
@@ -10499,7 +10505,7 @@ export const REGISTRY: RegistryDefinition = {
     "ukp-worldwide": "ukp-worldwide",
     "ukrposhta": "ukrposhta",
     "umac-cargo": "umac-cargo",
-    "un-line": "universal",
+    "un-line": "un-line",
     "uni-air": "universal",
     "unicon-express-us": "unicon-express-us",
     "unieuro": "unieuro",
