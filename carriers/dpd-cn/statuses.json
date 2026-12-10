@@ -8,6 +8,7 @@
     { "wording": "Processed for export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export processing in China before the flight; no customs hold is stated." },
     { "wording": "Shipment check weight via supplier", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "wording": "Hub sorted", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
+    { "wording": "Warehouse /Hub held", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel kept at a hub in the destination country, after its sorting there, with no reason given: on its way, as other carriers' scans held at a facility read." },
     { "wording": "Hub inbound", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "wording": "Hub out-scanned", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "live" },

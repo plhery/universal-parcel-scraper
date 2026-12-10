@@ -202,6 +202,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "LJ300",
+      "wording": "SE HA PROGRAMADO LA DEVOLUCIÓN DEL ENVÍO A ORIGEN.",
+      "language": "es",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "Under the DEVUELTO group: the parcel's return to the sender is scheduled."
+    },
+    {
       "code": "LI300",
       "wording": "EL ENVÍO HA SUFRIDO UN RETRASO Y ES POSIBLE QUE SE DEMORE LA ENTREGA. DISCULPA LAS MOLESTIAS.",
       "language": "es",

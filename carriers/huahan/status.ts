@@ -39,6 +39,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['we will pick up your parcel from the sender soon.', 'registered'],
   // CTT Express's notice of the parcel coming, relayed while HuaHan still has it in China.
   ['pendiente de recepción en ctt express', 'registered'],
+  // CTT Express's parcel sent on after it took it in, relayed under IA in its Spanish.
+  ['enviado, tu envío está en camino', 'in_transit'],
   // The destination carrier's scan on the way after the hand-off, relayed under ND in Chinese (运输中), on the line to
   // CTT Express.
   ['运输中', 'in_transit'],

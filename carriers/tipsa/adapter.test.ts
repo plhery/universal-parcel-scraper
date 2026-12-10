@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -68,6 +69,11 @@ describe('TIPSA shipment page', () => {
     // Recipient, reference, postcode, agency and proof of delivery stay out.
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|99999|Receptor|Observaciones|0\.01/);
     for (const entry of statuses.entries) expect(tipsaStatus(entry.wording)?.stage).toBe(entry.stage);
+  });
+
+  it('declares the destination agency read as a gap, since its stage comes from the scans before it', () => {
+    expect(statusMapAnswer({ carrier: 'tipsa', description: 'LECTURA EN AGENCIA DESTINO EXAMPLE' }).kind).toBe('intentional_gap');
+    expect(statusMapAnswer({ carrier: 'tipsa', description: 'TRANSITO' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
   it('reads the weight with either decimal mark and skips a masked or missing sender', () => {

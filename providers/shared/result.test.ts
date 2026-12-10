@@ -695,9 +695,14 @@ describe('shared provider result', () => {
     // A delivery day or a retail outlet the recipient chose, and a delivery planned for a weekday, are no steps either.
     for (const wording of ['Preferred day ordered.', 'The recipient has selected a retail outlet as the new delivery address.', 'Livraison prévue lundi prochain',
       'Scheduled delivery updated — We have worked with the shipper to schedule your delivery',
-      'Scheduled delivery updated, we have worked with the shipper to schedule your delivery']) {
+      'Scheduled delivery updated, we have worked with the shipper to schedule your delivery',
+      // DPD's notice of the delivery's hour, as DPD UK's map reads it.
+      'A notification has been sent to advise you when the delivery will take place between 10:40 and 11:40']) {
       expect(statusMapAnswer({ carrier: 'unknown', description: wording }), wording).toMatchObject({ kind: 'intentional_gap' });
     }
+    // DHL Parcel's hand-over to its courier for the round, before the courier's attempt.
+    expect(event('2026-11-11T07:49:00+01:00', 'Shipment handed out to courier for delivery')).toMatchObject({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
+    expect(statusMapAnswer({ carrier: 'unknown', description: 'Shipment handed out to courier for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     // A creation that names something else stays unread.
     expect(event('2026-11-11T01:45:00+01:00', 'Created return')).toMatchObject({ stage_source: 'none' });
   });

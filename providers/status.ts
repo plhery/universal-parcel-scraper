@@ -207,6 +207,10 @@ export const statusMap: CarrierStatusMap = {
     if (/^information - booking \(scheduled delivery date\)\. info: ?\S.{0,80}$/.test(wording)) {
       return 'A delivery booked for a date, as ParcelsApp relays it: a booking, not a scan, so it keeps the stage the parcel already had.';
     }
+    // DPD's notice of the delivery's hour, as Ship24 relays it from a DPD network, which DPD UK's map reads as a notice.
+    if (/^a notification has been sent to advise you when the delivery will take place(?: between \d{1,2}:\d{2} and \d{1,2}:\d{2})?\.?$/.test(wording)) {
+      return "DPD's notice of the delivery's hour, as Ship24 relays it: not a scan, so it keeps the stage the parcel already had.";
+    }
     // A delivery planned for a weekday, as ParcelsApp relays DPD's French "Livraison prévue lundi prochain".
     if (/^livraison prévue (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) prochain$/.test(wording)) {
       return 'A delivery planned for a weekday: a forecast, not a scan, so it keeps the stage the parcel already had.';

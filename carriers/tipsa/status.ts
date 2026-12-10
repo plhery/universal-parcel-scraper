@@ -52,4 +52,7 @@ export function tipsaStatus(label: string): ClassifiedStatus | undefined {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code || AGENCY_READ.test(comparable(wording)) ? undefined : tipsaStatus(wording)?.stage),
   gaps: [],
+  gapNote: (code, wording) => (!code && AGENCY_READ.test(comparable(wording))
+    ? 'The destination agency reading the parcel: in transit on its arrival, and in the round\'s stage when read again as the van '
+      + 'is loaded, so its stage comes from the scans before it.' : undefined),
 };

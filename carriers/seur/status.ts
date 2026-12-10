@@ -60,6 +60,9 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   LS857: { group: 'EN TRÁNSITO', wording: 'EN ENVÍO HA SIDO RECEPCIONADO EN LAS INSTALACIONES DE DESTINO. PRONTO SALDRÁ A REPARTO.', mapped: inTransit },
   // An agreed day or a redirection to a pickup point keeps the parcel on its way.
   LJ100: { group: 'EN TRÁNSITO', wording: 'EL ENVÍO SERÁ ENTREGADO EN LA FECHA CONCERTADA. ACTUALIZAREMOS LA SITUACIÓN.', mapped: inTransit },
+  // The return to the sender scheduled, under the DEVUELTO group, days after the address turned out not to be the
+  // recipient's and the agreed day passed.
+  LJ300: { group: 'DEVUELTO', wording: 'SE HA PROGRAMADO LA DEVOLUCIÓN DEL ENVÍO A ORIGEN.', mapped: { status: 'exception', stage: 'returned' } },
   LJ105: { group: 'EN TRÁNSITO', wording: 'LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS Y SE ENTREGARÁ EN UN PUNTO SEUR PICKUP.', mapped: inTransit },
   LD221: { group: 'EN ADUANAS', wording: 'EL ENVÍO HA LLEGADO A LA ADUANA DE DESTINO. INICIAMOS LOS TRÁMITES DE DESPACHO ADUANERO.', mapped: { status: 'in_transit', stage: 'customs' } },
   LI580: { group: 'EN ADUANAS', wording: 'EL ENVÍO ESTÁ EN GESTIÓN POR LA ADUANA. TRAMITANDO DESPACHO ADUANERO.', mapped: { status: 'in_transit', stage: 'customs' } },
