@@ -1,0 +1,36 @@
+{
+  "id": "xiamen-airlines-cargo",
+  "displayName": "Xiamen Airlines Cargo",
+  "aliases": [
+    "Xiamen Air Cargo",
+    "Xiamenair Cargo",
+    "厦航货运",
+    "厦门航空"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0a3b84"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.xiamenair.com/Cargo/English/Search.html?status=1",
+    "canaryUrl": "https://cargo.xiamenair.com/Cargo/English/Home.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

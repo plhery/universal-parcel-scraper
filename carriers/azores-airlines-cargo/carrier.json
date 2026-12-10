@@ -1,0 +1,36 @@
+{
+  "id": "azores-airlines-cargo",
+  "displayName": "Azores Airlines Cargo",
+  "aliases": [
+    "SATA Cargo",
+    "SATA Internacional",
+    "亚速尔群岛航空"
+  ],
+  "region": {
+    "countries": [
+      "PT"
+    ]
+  },
+  "brand": {
+    "color": "#002857"
+  },
+  "selectable": true,
+  "timezone": "Atlantic/Azores",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.azoresairlines.pt/en/services/cargo/cargo-tracking",
+    "helpUrl": "https://www.azoresairlines.pt/en/support/contact-us",
+    "canaryUrl": "https://www.azoresairlines.pt/en/services/cargo/cargo-tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

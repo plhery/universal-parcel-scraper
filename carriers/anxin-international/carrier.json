@@ -1,0 +1,35 @@
+{
+  "id": "anxin-international",
+  "displayName": "Anxin International Logistics",
+  "aliases": [
+    "Anxin logistics",
+    "安信国际物流",
+    "安信国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#ff6600"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.anxin-gj.com/cms/p/orders",
+    "canaryUrl": "https://www.anxin-gj.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

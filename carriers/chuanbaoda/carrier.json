@@ -1,0 +1,39 @@
+{
+  "id": "chuanbaoda",
+  "displayName": "Chuanbaoda International",
+  "aliases": [
+    "CBD",
+    "Ship Deliver",
+    "船保达",
+    "船保達",
+    "船保达国际",
+    "船保达国际物流（苏州）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1f4a9e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.ship-deliver.com/",
+    "helpUrl": "https://www.ship-deliver.com/?contact/",
+    "canaryUrl": "https://www.ship-deliver.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

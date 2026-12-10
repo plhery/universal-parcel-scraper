@@ -1,0 +1,33 @@
+{
+  "id": "skyworld-air-cargo",
+  "displayName": "SkyWorld Air Cargo",
+  "aliases": [
+    "SkyWorld AirCargo",
+    "SkyWorld Air Cargo, Inc."
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#4060b0"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.skyworldaircargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

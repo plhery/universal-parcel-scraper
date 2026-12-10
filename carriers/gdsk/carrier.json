@@ -1,0 +1,32 @@
+{
+  "id": "gdsk",
+  "displayName": "GDSK",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#af0e16"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.gdsk.de/sendungsverfolgung/",
+    "helpUrl": "https://www.gdsk.de/kontakt/",
+    "canaryUrl": "https://www.gdsk.de/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "xinyuanfa",
+  "displayName": "Xinyuanfa International Logistics",
+  "aliases": [
+    "SZXYF",
+    "鑫源发国际物流",
+    "鑫源发"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#14507f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.xyffai.com/tracking.html",
+    "helpUrl": "https://www.xyffai.com/contact.html",
+    "canaryUrl": "https://www.xyffai.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "westward-logistics",
+  "displayName": "Westward Logistics",
+  "aliases": [
+    "GZX",
+    "向西行",
+    "广州向西行国际货运代理有限公司",
+    "Xiangxixing"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#153888"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://119.29.157.172:8082/trackIndex.htm",
+    "helpUrl": "http://www.westwardlogistics.com/gywm/lxfs/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

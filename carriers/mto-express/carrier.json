@@ -1,0 +1,36 @@
+{
+  "id": "mto-express",
+  "displayName": "MTO Express",
+  "aliases": [
+    "銘東株式会社",
+    "日本銘東株式会社",
+    "銘東物流",
+    "JP銘東株式会社"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#c91a1d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.fba.jp/a/contract/",
+    "canaryUrl": "https://www.fba.jp/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

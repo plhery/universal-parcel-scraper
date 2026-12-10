@@ -1,0 +1,35 @@
+{
+  "id": "all-in-logistics",
+  "displayName": "All-in Logistics",
+  "aliases": [
+    "一站物流",
+    "深圳市一站物流股份有限公司",
+    "Yizhan Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#3080b8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.szallin.com/",
+    "helpUrl": "http://www.szallin.com/lianxiwomen28.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

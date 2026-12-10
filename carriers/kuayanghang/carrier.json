@@ -1,0 +1,35 @@
+{
+  "id": "kuayanghang",
+  "displayName": "Kuayanghang Logistics",
+  "aliases": [
+    "KYH",
+    "跨洋航国际物流",
+    "跨洋航国际物流（深圳）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0d3b66"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://kuayanghang.cn/track",
+    "canaryUrl": "https://kuayanghang.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "eva-air-cargo",
+  "displayName": "EVA Air Cargo",
+  "aliases": [
+    "EVA Airways Cargo",
+    "EVA Airways",
+    "長榮航空貨運",
+    "台湾长荣航空"
+  ],
+  "region": {
+    "countries": [
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#4a7d6b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.brcargo.com/NEC_WEB",
+    "canaryUrl": "https://www.brcargo.com/NEC_WEB",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

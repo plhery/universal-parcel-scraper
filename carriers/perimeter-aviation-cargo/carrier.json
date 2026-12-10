@@ -1,0 +1,35 @@
+{
+  "id": "perimeter-aviation-cargo",
+  "displayName": "Perimeter Aviation Cargo",
+  "aliases": [
+    "Perimeter Aviation",
+    "Perimeter Cargo"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#f36d21"
+  },
+  "selectable": true,
+  "timezone": "America/Winnipeg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.perimeter.ca/WebContent/EN/CargoTracking",
+    "helpUrl": "https://perimeter.ca/contact-us/",
+    "canaryUrl": "https://perimeter.ca/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "trans-caribbean-cargo",
+  "displayName": "Trans-Caribbean Cargo",
+  "aliases": [
+    "TransCaribbean Cargo",
+    "Trans-Caribbean Cargo Corp."
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#f4b625"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.tccargo.us/tracking/",
+    "helpUrl": "https://www.tccargo.us/contact/",
+    "canaryUrl": "https://www.tccargo.us/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

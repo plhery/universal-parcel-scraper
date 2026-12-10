@@ -1,0 +1,34 @@
+{
+  "id": "cargojet",
+  "displayName": "Cargojet",
+  "aliases": [
+    "Cargojet Airways"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#003399"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://km.cargojet.com/ords/f?p=102:857",
+    "helpUrl": "https://cargojet.com/contact/",
+    "canaryUrl": "https://cargojet.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "syrian-post",
+  "displayName": "Syrian Post",
+  "aliases": [
+    "Syria Post",
+    "المؤسسة السورية للبريد"
+  ],
+  "region": {
+    "countries": [
+      "SY"
+    ]
+  },
+  "brand": {
+    "color": "#087eb2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Damascus",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.syrianpost.gov.sy/postal-tracking",
+    "helpUrl": "https://www.syrianpost.gov.sy/contact.html",
+    "canaryUrl": "https://www.syrianpost.gov.sy/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

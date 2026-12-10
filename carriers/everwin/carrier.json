@@ -1,0 +1,34 @@
+{
+  "id": "everwin",
+  "displayName": "Everwin Global Express",
+  "aliases": [
+    "EVERWIN",
+    "Everwin Global Express Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ec7546"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.evertowin.com/Contact_us",
+    "canaryUrl": "https://www.evertowin.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

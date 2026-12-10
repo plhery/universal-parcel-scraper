@@ -1,0 +1,35 @@
+{
+  "id": "air-niugini-cargo",
+  "displayName": "Air Niugini Cargo",
+  "aliases": [
+    "Air Niugini",
+    "新几内亚航空"
+  ],
+  "region": {
+    "countries": [
+      "PG"
+    ]
+  },
+  "brand": {
+    "color": "#730053"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Port_Moresby",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.airniugini.com.pg/cargo/",
+    "helpUrl": "https://www.airniugini.com.pg/cargo/cargo-offices/",
+    "canaryUrl": "https://www.airniugini.com.pg/cargo/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

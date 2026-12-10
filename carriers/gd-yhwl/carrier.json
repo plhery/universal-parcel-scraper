@@ -1,0 +1,35 @@
+{
+  "id": "gd-yhwl",
+  "displayName": "GD YHWL",
+  "aliases": [
+    "Yinghuan Logistics",
+    "盈寰物流",
+    "广东盈寰物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0891b2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.gdyhwl.cn/track",
+    "canaryUrl": "https://www.gdyhwl.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

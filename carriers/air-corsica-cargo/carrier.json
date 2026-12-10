@@ -1,0 +1,33 @@
+{
+  "id": "air-corsica-cargo",
+  "displayName": "Air Corsica Cargo",
+  "aliases": [
+    "Air Corsica",
+    "科西嘉航空"
+  ],
+  "region": {
+    "countries": [
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#004b86"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.aircorsica.com/index%2Ephp/fret",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

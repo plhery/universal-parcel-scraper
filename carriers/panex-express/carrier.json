@@ -1,0 +1,37 @@
+{
+  "id": "panex-express",
+  "displayName": "Panex Express",
+  "aliases": [
+    "泛捷国际速递",
+    "杭州泛捷供应链管理有限公司",
+    "epanex"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "CA",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#383058"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.epanex.com/common/retrieve_express_form_track_info",
+    "helpUrl": "http://www.epanex.com/common/contact_us",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

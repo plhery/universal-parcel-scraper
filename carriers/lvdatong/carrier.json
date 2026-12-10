@@ -1,0 +1,35 @@
+{
+  "id": "lvdatong",
+  "displayName": "Lvdatong Supply Chain",
+  "aliases": [
+    "LDT",
+    "Lvdatong",
+    "绿达通",
+    "深圳市绿达通供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0a913c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://ldtgyl.cn/Contact.aspx?ClassID=9",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "saudia-cargo",
+  "displayName": "Saudia Cargo",
+  "aliases": [
+    "Saudia Airlines Cargo",
+    "沙特阿拉伯航空公司"
+  ],
+  "region": {
+    "countries": [
+      "SA"
+    ]
+  },
+  "brand": {
+    "color": "#0f2b51"
+  },
+  "selectable": true,
+  "timezone": "Asia/Riyadh",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.saudiacargo.com/en/digital-services?tab=trackShipment",
+    "helpUrl": "https://www.saudiacargo.com/en/customer-care/contact",
+    "canaryUrl": "https://www.saudiacargo.com/en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

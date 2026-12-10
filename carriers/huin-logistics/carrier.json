@@ -1,0 +1,35 @@
+{
+  "id": "huin-logistics",
+  "displayName": "HUIN Logistics",
+  "aliases": [
+    "惠恩国际",
+    "深圳市惠恩国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#009139"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.huinglobal.com/track",
+    "helpUrl": "https://www.huinglobal.com/contact",
+    "canaryUrl": "https://www.huinglobal.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

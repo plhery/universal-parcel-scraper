@@ -1,0 +1,34 @@
+{
+  "id": "national-air-cargo",
+  "displayName": "National Air Cargo",
+  "aliases": [
+    "National Airlines"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#005baa"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.nationalaircargo.com/track-your-shipment/",
+    "helpUrl": "https://www.nationalaircargo.com/about-us/global-offices-contact/",
+    "canaryUrl": "https://www.nationalaircargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

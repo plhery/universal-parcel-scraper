@@ -1,0 +1,35 @@
+{
+  "id": "jsyt-express",
+  "displayName": "JSYT Express",
+  "aliases": [
+    "锦胜运通",
+    "深圳市锦胜运通国际货运代理有限公司",
+    "深圳市晶晟国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#4d0080"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.jsytexpress.com/",
+    "helpUrl": "http://www.jsytexpress.com/about/contact/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

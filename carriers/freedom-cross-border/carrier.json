@@ -1,0 +1,38 @@
+{
+  "id": "freedom-cross-border",
+  "displayName": "Freedom Cross Border",
+  "aliases": [
+    "FREEDOM GLOBAL",
+    "Freedom SCM",
+    "飞点跨境",
+    "飞点供应链",
+    "飞点跨境供应链",
+    "广东省飞点跨境供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#279f48"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tracking.nextsls.com/trace?app=602f80023aff9771f11b020c",
+    "canaryUrl": "https://www.freedomscm.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

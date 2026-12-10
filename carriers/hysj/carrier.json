@@ -1,0 +1,33 @@
+{
+  "id": "hysj",
+  "displayName": "HYSJ",
+  "aliases": [
+    "HYSJPOST"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#cd0a0a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.hysjexpress.com/index/contact.html",
+    "canaryUrl": "https://www.hysjexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

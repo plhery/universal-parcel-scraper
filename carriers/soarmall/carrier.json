@@ -1,0 +1,35 @@
+{
+  "id": "soarmall",
+  "displayName": "SoarMall",
+  "aliases": [
+    "速猫",
+    "深圳速猫供应链科技有限公司",
+    "Shenzhen Soar Mall Supply Chain Technology Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#03abff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.soarmall.com/Cust/Index/contactUs",
+    "canaryUrl": "https://www.soarmall.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

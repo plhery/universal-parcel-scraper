@@ -1,0 +1,35 @@
+{
+  "id": "hyk-international",
+  "displayName": "HYK",
+  "aliases": [
+    "昊宏国际",
+    "昊宏国际物流",
+    "上海昊宏国际货物运输代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#050593"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.hyk-ex.com/subpage.html?id=contact",
+    "canaryUrl": "https://www.hyk-ex.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

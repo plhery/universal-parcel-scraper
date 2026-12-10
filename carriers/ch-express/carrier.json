@@ -1,0 +1,35 @@
+{
+  "id": "ch-express",
+  "displayName": "C.H. Express",
+  "aliases": [
+    "C.H. Express Inc."
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "US",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#303070"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.chexpressinc.com/index.php/en/contact",
+    "canaryUrl": "https://www.chexpressinc.com/index.php/fr",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "pan-asia-international",
+  "displayName": "Pan-Asia International",
+  "aliases": [
+    "山东泛亚国际货运有限公司",
+    "Shandong Pan-Asia International Freight",
+    "泛亚国际货运",
+    "Pan-Asia"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0058b3"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.panasiachina.com/",
+    "helpUrl": "https://www.panasiachina.com/contactUs",
+    "canaryUrl": "https://www.panasiachina.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

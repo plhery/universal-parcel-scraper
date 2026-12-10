@@ -1,0 +1,33 @@
+{
+  "id": "cangsheng",
+  "displayName": "Cangsheng Supply Chain",
+  "aliases": [
+    "CANGSHENG",
+    "苍盛供应链",
+    "浙江苍盛供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#102e6c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

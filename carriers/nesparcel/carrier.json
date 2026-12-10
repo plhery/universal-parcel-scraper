@@ -1,0 +1,34 @@
+{
+  "id": "nesparcel",
+  "displayName": "Nesparcel",
+  "aliases": [
+    "Nesparcel BV"
+  ],
+  "region": {
+    "countries": [
+      "NL",
+      "BE"
+    ]
+  },
+  "brand": {
+    "color": "#e85830"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://nesparcel.nl/contact/",
+    "canaryUrl": "https://nesparcel.nl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

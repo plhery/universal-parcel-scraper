@@ -1,0 +1,35 @@
+{
+  "id": "timisc",
+  "displayName": "TIMISC",
+  "aliases": [
+    "TIMI SC",
+    "天美国际供应链",
+    "广东天美国际供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff8c00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.timisc.com/track.htm",
+    "helpUrl": "http://www.timisc.com/contact.htm",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

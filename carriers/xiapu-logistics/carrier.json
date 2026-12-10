@@ -1,0 +1,37 @@
+{
+  "id": "xiapu-logistics",
+  "displayName": "Xiapu Logistics",
+  "aliases": [
+    "XP logistics",
+    "Harpost",
+    "夏浦物流",
+    "夏浦物流(深圳)有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1850a0"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.harpost.com/track.html",
+    "helpUrl": "https://www.harpost.com/contactus.html",
+    "canaryUrl": "https://www.harpost.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "shenzhen-airlines-cargo",
+  "displayName": "Shenzhen Airlines Cargo",
+  "aliases": [
+    "深航货运",
+    "深圳航空",
+    "Shenzhen Airlines"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ee2934"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.shenzhenair.com/szair_B2C/staticPage.action?htmlName=kfzx",
+    "canaryUrl": "https://www.shenzhenair.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

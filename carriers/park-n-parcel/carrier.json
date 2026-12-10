@@ -1,0 +1,35 @@
+{
+  "id": "park-n-parcel",
+  "displayName": "Park N Parcel",
+  "aliases": [
+    "Park and Parcel",
+    "Parknparcel"
+  ],
+  "region": {
+    "countries": [
+      "SG"
+    ]
+  },
+  "brand": {
+    "color": "#008eaa"
+  },
+  "selectable": true,
+  "timezone": "Asia/Singapore",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.parknparcel.com.sg/track/",
+    "helpUrl": "https://www.parknparcel.com.sg/contact-us/",
+    "canaryUrl": "https://www.parknparcel.com.sg/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

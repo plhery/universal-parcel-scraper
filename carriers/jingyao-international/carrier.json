@@ -1,0 +1,35 @@
+{
+  "id": "jingyao-international",
+  "displayName": "Jingyao International",
+  "aliases": [
+    "JYWL",
+    "景曜国际物流",
+    "深圳市景曜国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#cd0a0a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.jywlexpress.com/index/contact.html",
+    "canaryUrl": "https://www.jywlexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

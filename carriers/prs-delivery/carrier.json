@@ -1,0 +1,32 @@
+{
+  "id": "prs-delivery",
+  "displayName": "PRS Delivery",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "PA"
+    ]
+  },
+  "brand": {
+    "color": "#e0c040"
+  },
+  "selectable": true,
+  "timezone": "America/Panama",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://prsdelivery.com/",
+    "helpUrl": "https://prsdelivery.com/contacto/",
+    "canaryUrl": "https://prsdelivery.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

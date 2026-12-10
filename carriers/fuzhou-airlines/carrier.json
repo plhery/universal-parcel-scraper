@@ -1,0 +1,33 @@
+{
+  "id": "fuzhou-airlines",
+  "displayName": "Fuzhou Airlines",
+  "aliases": [
+    "福州航空"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#c80008"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.fuzhou-air.cn/micro/main/contactus/65040536eeba2c19b7010e2e",
+    "canaryUrl": "https://www.fuzhou-air.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

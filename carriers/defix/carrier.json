@@ -1,0 +1,35 @@
+{
+  "id": "defix",
+  "displayName": "Defix",
+  "aliases": [
+    "DEFIX",
+    "Defix.mn"
+  ],
+  "region": {
+    "countries": [
+      "MN"
+    ]
+  },
+  "brand": {
+    "color": "#64ff00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Ulaanbaatar",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://defix.mn/en/tracking",
+    "helpUrl": "https://defix.mn/en/contact",
+    "canaryUrl": "https://defix.mn/en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

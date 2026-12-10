@@ -1,0 +1,38 @@
+{
+  "id": "dex-lk",
+  "displayName": "DEX Sri Lanka",
+  "aliases": [
+    "Daraz Logistics",
+    "DEX Logistics",
+    "Dataz Express",
+    "Daraz Express Sri Lanka",
+    "DEX LK"
+  ],
+  "region": {
+    "countries": [
+      "LK"
+    ]
+  },
+  "brand": {
+    "color": "#f85606"
+  },
+  "selectable": true,
+  "timezone": "Asia/Colombo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://logistics.dex.lk/tracking",
+    "helpUrl": "https://logistics.dex.lk/support",
+    "canaryUrl": "https://logistics.dex.lk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

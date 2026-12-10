@@ -1,0 +1,35 @@
+{
+  "id": "skynet-fr",
+  "displayName": "SkyNet France",
+  "aliases": [
+    "SkyNet France.",
+    "Skynet France"
+  ],
+  "region": {
+    "countries": [
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#e52620"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.skynetfrance.fr/",
+    "helpUrl": "https://www.skynetfrance.fr/contact.php",
+    "canaryUrl": "https://www.skynetfrance.fr/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

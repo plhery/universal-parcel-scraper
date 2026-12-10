@@ -1,0 +1,34 @@
+{
+  "id": "wec-lines",
+  "displayName": "WEC Lines",
+  "aliases": [
+    "WEC Lines B.V."
+  ],
+  "region": {
+    "countries": [
+      "NL"
+    ]
+  },
+  "brand": {
+    "color": "#002856"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://weclines.com/track-and-trace/",
+    "helpUrl": "https://weclines.com/contact/",
+    "canaryUrl": "https://weclines.com/track-and-trace/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

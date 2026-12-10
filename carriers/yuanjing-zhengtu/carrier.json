@@ -1,0 +1,35 @@
+{
+  "id": "yuanjing-zhengtu",
+  "displayName": "Yuanjing Zhengtu",
+  "aliases": [
+    "JOURNEY TO VISION",
+    "愿景征途",
+    "愿景征途集团",
+    "Yuanjing Zhengtu Technology (Shenzhen) Group Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#57aad5"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.yjztu.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

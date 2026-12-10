@@ -1,0 +1,34 @@
+{
+  "id": "lam-cargo",
+  "displayName": "LAM Cargo",
+  "aliases": [
+    "Linhas Aéreas de Moçambique",
+    "莫桑比克航空"
+  ],
+  "region": {
+    "countries": [
+      "MZ"
+    ]
+  },
+  "brand": {
+    "color": "#e4002b"
+  },
+  "selectable": true,
+  "timezone": "Africa/Maputo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.lam.co.mz/en/servico-ao-cliente/client-line",
+    "canaryUrl": "https://www.lam.co.mz/en/LAM-Cargo/Trace-Tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

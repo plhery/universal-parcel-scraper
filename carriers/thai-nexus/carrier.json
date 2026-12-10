@@ -1,0 +1,35 @@
+{
+  "id": "thai-nexus",
+  "displayName": "Thai Nexus",
+  "aliases": [
+    "Thai Nexus Logistics",
+    "Thai Nexus Point Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "TH"
+    ]
+  },
+  "brand": {
+    "color": "#272262"
+  },
+  "selectable": true,
+  "timezone": "Asia/Bangkok",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tracking.thainexus.co.th/",
+    "helpUrl": "https://thainexus.co.th/en/contact",
+    "canaryUrl": "https://thainexus.co.th/en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

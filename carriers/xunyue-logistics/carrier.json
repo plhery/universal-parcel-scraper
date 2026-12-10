@@ -1,0 +1,36 @@
+{
+  "id": "xunyue-logistics",
+  "displayName": "Xunyue Logistics",
+  "aliases": [
+    "XUNYUE",
+    "Yiwu Xun Yue Logistics",
+    "迅越物流",
+    "义乌市迅越物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1a3a6d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://xunyue.hk.nextsls.com/tracking/app",
+    "canaryUrl": "https://www.xylogistics.ltd/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

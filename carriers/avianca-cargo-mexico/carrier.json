@@ -1,0 +1,35 @@
+{
+  "id": "avianca-cargo-mexico",
+  "displayName": "Avianca Cargo México",
+  "aliases": [
+    "AeroUnion",
+    "AeroUnion Air Cargo",
+    "Avianca Cargo Mexico"
+  ],
+  "region": {
+    "countries": [
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#ff0000"
+  },
+  "selectable": true,
+  "timezone": "America/Mexico_City",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.aviancacargomexico.com/icargoauportal/portal/loginFlow",
+    "canaryUrl": "https://www.aviancacargomexico.com/icargoauportal/portal/loginFlow",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

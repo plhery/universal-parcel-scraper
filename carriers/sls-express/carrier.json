@@ -1,0 +1,34 @@
+{
+  "id": "sls-express",
+  "displayName": "SLS Express",
+  "aliases": [
+    "Salasa"
+  ],
+  "region": {
+    "countries": [
+      "SA"
+    ]
+  },
+  "brand": {
+    "color": "#eb612b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Riyadh",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://sls-express.com/en/tracking",
+    "helpUrl": "https://sls-express.com/en/contact-us",
+    "canaryUrl": "https://sls-express.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

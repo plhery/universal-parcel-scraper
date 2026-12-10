@@ -1,0 +1,35 @@
+{
+  "id": "legion-express",
+  "displayName": "Legion Express",
+  "aliases": [
+    "Legion Express Pte Ltd",
+    "legionexp"
+  ],
+  "region": {
+    "countries": [
+      "SG"
+    ]
+  },
+  "brand": {
+    "color": "#29b2e7"
+  },
+  "selectable": true,
+  "timezone": "Asia/Singapore",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://legion.express/index.php?route=information/parcel_tracking",
+    "helpUrl": "https://legion.express/index.php?route=information/contact",
+    "canaryUrl": "https://legion.express/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

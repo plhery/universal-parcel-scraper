@@ -1,0 +1,33 @@
+{
+  "id": "nex-express-au",
+  "displayName": "NEX Express",
+  "aliases": [
+    "NEX Express (Australia)"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#f7931e"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://nexexpress.com.au/pages/track-shipment",
+    "canaryUrl": "https://nexexpress.com.au/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

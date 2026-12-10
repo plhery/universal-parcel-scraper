@@ -1,0 +1,35 @@
+{
+  "id": "bangtai-supply-chain",
+  "displayName": "Bangtai Supply Chain",
+  "aliases": [
+    "Fafalux",
+    "邦太供应链",
+    "深圳邦太供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0c5ee5"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.fafalux56.com/",
+    "helpUrl": "http://www.fafalux56.com/a/lianxiwomen/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

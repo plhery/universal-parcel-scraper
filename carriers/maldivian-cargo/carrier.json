@@ -1,0 +1,34 @@
+{
+  "id": "maldivian-cargo",
+  "displayName": "Maldivian Cargo",
+  "aliases": [
+    "Island Aviation Services"
+  ],
+  "region": {
+    "countries": [
+      "MV"
+    ]
+  },
+  "brand": {
+    "color": "#c60c30"
+  },
+  "selectable": true,
+  "timezone": "Indian/Maldives",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://maldivian.aero/corporate/business-services/maldivian-cargo.html",
+    "helpUrl": "https://maldivian.aero/contact/",
+    "canaryUrl": "https://maldivian.aero/corporate/business-services/maldivian-cargo.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

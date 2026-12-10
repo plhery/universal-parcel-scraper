@@ -1,0 +1,36 @@
+{
+  "id": "ab-custom",
+  "displayName": "AB Custom",
+  "aliases": [
+    "AB Custom Transports & Logistics",
+    "AB CUSTOM TRANSPORTS & LOGISTICS, S.L.",
+    "AB Custom Group"
+  ],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#e4012e"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.abcustom.es/portal/en/order-tracking",
+    "helpUrl": "https://www.abcustom.es/portal/en/contact",
+    "canaryUrl": "https://www.abcustom.es/portal/en/home",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

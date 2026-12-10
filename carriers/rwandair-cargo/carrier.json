@@ -1,0 +1,35 @@
+{
+  "id": "rwandair-cargo",
+  "displayName": "RwandAir Cargo",
+  "aliases": [
+    "RwandAir",
+    "卢旺达航空"
+  ],
+  "region": {
+    "countries": [
+      "RW"
+    ]
+  },
+  "brand": {
+    "color": "#00509e"
+  },
+  "selectable": true,
+  "timezone": "Africa/Kigali",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.rwandair.com/business-solutions/cargo-tracking/",
+    "helpUrl": "https://www.rwandair.com/connect-with-us/contact-us/",
+    "canaryUrl": "https://www.rwandair.com/business-solutions/cargo-tracking/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

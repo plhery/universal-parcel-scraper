@@ -1,0 +1,35 @@
+{
+  "id": "cimc-ads",
+  "displayName": "CIMC ADS",
+  "aliases": [
+    "中集世联达",
+    "中集世联达国际供应链有限公司",
+    "中集安达顺"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#004090"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.ads-logistics.com/?about_15/",
+    "canaryUrl": "https://www.ads-logistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "egyptair-cargo",
+  "displayName": "EGYPTAIR Cargo",
+  "aliases": [
+    "EgyptAir",
+    "埃及航空公司"
+  ],
+  "region": {
+    "countries": [
+      "EG"
+    ]
+  },
+  "brand": {
+    "color": "#003262"
+  },
+  "selectable": true,
+  "timezone": "Africa/Cairo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.egyptair-cargo.com/home.htm",
+    "canaryUrl": "https://www.egyptair-cargo.com/home.htm",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "kintetsu-world-express",
+  "displayName": "Kintetsu World Express",
+  "aliases": [
+    "KWE",
+    "KWE Global",
+    "Kintetsu World Express (KWE)",
+    "近鉄エクスプレス",
+    "Kintetsu World Express, Inc."
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#004098"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.cssplus.kwe.com/shiptrace/",
+    "canaryUrl": "https://www.kwe.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

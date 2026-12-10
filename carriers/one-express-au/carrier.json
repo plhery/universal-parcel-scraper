@@ -1,0 +1,36 @@
+{
+  "id": "one-express-au",
+  "displayName": "OneExpress",
+  "aliases": [
+    "One Express",
+    "一速递",
+    "一速递国际物流"
+  ],
+  "region": {
+    "countries": [
+      "AU",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#23164b"
+  },
+  "selectable": true,
+  "timezone": "Australia/Brisbane",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.one-express.cn/app/Index/track",
+    "canaryUrl": "https://www.one-express.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

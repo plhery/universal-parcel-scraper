@@ -1,0 +1,32 @@
+{
+  "id": "mbw-courier",
+  "displayName": "MBW Courier",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#003068"
+  },
+  "selectable": true,
+  "timezone": "America/Halifax",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.mbwcourier.ca/package-tracking",
+    "helpUrl": "https://www.mbwcourier.ca/contact",
+    "canaryUrl": "https://www.mbwcourier.ca/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

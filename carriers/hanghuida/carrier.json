@@ -1,0 +1,36 @@
+{
+  "id": "hanghuida",
+  "displayName": "Hanghuida",
+  "aliases": [
+    "HHD",
+    "航晖达",
+    "航暉達",
+    "广州航晖达国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#265e8b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://134.175.243.207:8082/trackIndex.htm",
+    "helpUrl": "http://www.hanghuida.com/gywm/lxfs/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

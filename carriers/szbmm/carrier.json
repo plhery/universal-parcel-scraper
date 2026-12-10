@@ -1,0 +1,35 @@
+{
+  "id": "szbmm",
+  "displayName": "BMM",
+  "aliases": [
+    "SZBMM",
+    "镖满满",
+    "深圳市镖满满供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#75b55d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://bmmgyl.cn/",
+    "helpUrl": "http://bmmgyl.cn/contactUs",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

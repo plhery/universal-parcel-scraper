@@ -1,0 +1,39 @@
+{
+  "id": "kwt-logistics",
+  "displayName": "KWT Logistics",
+  "aliases": [
+    "KWT",
+    "King Wah Tat Logistics",
+    "Shenzhen Jinghuada Logistics Co., Ltd",
+    "kwt56",
+    "京华达物流",
+    "京华达",
+    "深圳市京华达物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#fe6104"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.kwt56.com/logistics.php",
+    "helpUrl": "http://www.kwt56.com/contact.php",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

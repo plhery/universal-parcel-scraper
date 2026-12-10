@@ -1,0 +1,35 @@
+{
+  "id": "huiying-supply-chain",
+  "displayName": "Huiying Supply Chain",
+  "aliases": [
+    "HYGYL",
+    "慧盈供应链",
+    "深圳市慧盈供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#b89818"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.huiyingexpress.com/index/contact.html",
+    "canaryUrl": "https://huiyingexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

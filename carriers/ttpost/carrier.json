@@ -1,0 +1,35 @@
+{
+  "id": "ttpost",
+  "displayName": "TTPost",
+  "aliases": [
+    "Trinidad and Tobago Postal Corporation",
+    "Trinidad Tobago Post",
+    "Trinidad and Tobago Post"
+  ],
+  "region": {
+    "countries": [
+      "TT"
+    ]
+  },
+  "brand": {
+    "color": "#e40f06"
+  },
+  "selectable": true,
+  "timezone": "America/Port_of_Spain",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://ttpost.net/contact-us/",
+    "canaryUrl": "https://ttpost.net/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

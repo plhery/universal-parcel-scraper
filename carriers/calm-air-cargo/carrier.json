@@ -1,0 +1,35 @@
+{
+  "id": "calm-air-cargo",
+  "displayName": "Calm Air Cargo",
+  "aliases": [
+    "Calm Air",
+    "Calm Air International"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#141e41"
+  },
+  "selectable": true,
+  "timezone": "America/Winnipeg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.calmair.com/WebContent/EN/CargoTracking",
+    "helpUrl": "https://www.calmair.com/contact",
+    "canaryUrl": "https://www.calmair.com/cargo/cargo-tracker",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "quickway",
+  "displayName": "QuickWay",
+  "aliases": [
+    "悦路供应链"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#28a838"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.quickway-sc.com/track.html",
+    "helpUrl": "http://www.quickway-sc.com/contact.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

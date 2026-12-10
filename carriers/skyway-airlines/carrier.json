@@ -1,0 +1,31 @@
+{
+  "id": "skyway-airlines",
+  "displayName": "Skyway Airlines",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#194077"
+  },
+  "selectable": true,
+  "timezone": "Asia/Manila",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.skywayair.ph/tracking",
+    "canaryUrl": "https://www.skywayair.ph/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

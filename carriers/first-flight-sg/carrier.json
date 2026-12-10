@@ -1,0 +1,35 @@
+{
+  "id": "first-flight-sg",
+  "displayName": "First Flight Singapore",
+  "aliases": [
+    "FIRST FLIGHT SINGAPORE",
+    "First Flight Singapore Pte Ltd"
+  ],
+  "region": {
+    "countries": [
+      "SG"
+    ]
+  },
+  "brand": {
+    "color": "#ff6600"
+  },
+  "selectable": true,
+  "timezone": "Asia/Singapore",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.firstflight.com.sg/track-your-awbs/",
+    "helpUrl": "https://www.firstflight.com.sg/contact-us/",
+    "canaryUrl": "https://www.firstflight.com.sg/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "ast-express",
+  "displayName": "AST Express",
+  "aliases": [
+    "AST",
+    "安世通",
+    "厦门安世通国际快递物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1e3a83"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.astexpress.com/trackbill.aspx",
+    "canaryUrl": "https://www.astexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

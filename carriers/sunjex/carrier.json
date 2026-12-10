@@ -1,0 +1,38 @@
+{
+  "id": "sunjex",
+  "displayName": "Sunjex Logistics",
+  "aliases": [
+    "Sunjex",
+    "Xinjie Logistics",
+    "新杰物流",
+    "新杰物流集团股份有限公司",
+    "Sunjex Logistics Group Corporation LTD."
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e84127"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.sunjex.com/query.aspx",
+    "helpUrl": "https://www.sunjex.com/lxwm.html",
+    "canaryUrl": "https://www.sunjex.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

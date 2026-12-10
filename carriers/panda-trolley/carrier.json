@@ -1,0 +1,35 @@
+{
+  "id": "panda-trolley",
+  "displayName": "Panda Trolley",
+  "aliases": [
+    "胖达购物车",
+    "长沙胖达国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f8b010"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://pandatrolley.com/track",
+    "helpUrl": "https://pandatrolley.com/contact",
+    "canaryUrl": "https://pandatrolley.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

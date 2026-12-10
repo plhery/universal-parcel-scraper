@@ -1,0 +1,35 @@
+{
+  "id": "zelo",
+  "displayName": "Zelo",
+  "aliases": [
+    "WePickUp",
+    "SILFEL II"
+  ],
+  "region": {
+    "countries": [
+      "PT"
+    ]
+  },
+  "brand": {
+    "color": "#f20574"
+  },
+  "selectable": true,
+  "timezone": "Europe/Lisbon",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://zelo.pt/tracking",
+    "helpUrl": "https://zelo.pt/contactos",
+    "canaryUrl": "https://zelo.pt/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

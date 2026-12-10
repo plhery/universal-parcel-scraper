@@ -1,0 +1,36 @@
+{
+  "id": "cathay-cargo",
+  "displayName": "Cathay Cargo",
+  "aliases": [
+    "Cathay Pacific Cargo",
+    "國泰貨運",
+    "国泰货运"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#367878"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.cathaycargo.com/en-us/track-and-trace.html",
+    "helpUrl": "https://www.cathaycargo.com/en-us/help-and-support/enquiry-form.html",
+    "canaryUrl": "https://www.cathaycargo.com/en-us/home.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "haoyouyi",
+  "displayName": "Haoyouyi Logistics",
+  "aliases": [
+    "Haoyouyi",
+    "好又宜物流",
+    "广东好又宜物流有限公司",
+    "好又快小包"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#0293dd"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.haoyouyi.cn/contact/",
+    "canaryUrl": "https://www.haoyouyi.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

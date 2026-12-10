@@ -1,0 +1,36 @@
+{
+  "id": "hong-kong-air-cargo",
+  "displayName": "Hong Kong Air Cargo",
+  "aliases": [
+    "Hong Kong Air Cargo Carrier Limited",
+    "HK Air Cargo",
+    "香港货运航空"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#398ffc"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.hkaircargo.com/",
+    "helpUrl": "https://www.hkaircargo.com/contact-us/",
+    "canaryUrl": "https://www.hkaircargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

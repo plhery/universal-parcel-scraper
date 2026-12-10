@@ -1,0 +1,36 @@
+{
+  "id": "express-one-sk",
+  "displayName": "Express One Slovakia",
+  "aliases": [
+    "Express One (SK)",
+    "Express One SK",
+    "EXPRESS ONE SLOVAKIA, s.r.o."
+  ],
+  "region": {
+    "countries": [
+      "SK"
+    ]
+  },
+  "brand": {
+    "color": "#f07800"
+  },
+  "selectable": true,
+  "timezone": "Europe/Bratislava",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.expressone.sk/en/my-shipment/track-trace.html",
+    "helpUrl": "https://www.expressone.sk/en/contact.html",
+    "canaryUrl": "https://www.expressone.sk/en/home.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

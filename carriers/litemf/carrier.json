@@ -1,0 +1,34 @@
+{
+  "id": "litemf",
+  "displayName": "LiteMF",
+  "aliases": [
+    "LifeMF"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#249700"
+  },
+  "selectable": true,
+  "timezone": "Europe/Moscow",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://litemf.com/ru/tracking",
+    "helpUrl": "https://litemf.com/ru/contact-us",
+    "canaryUrl": "https://litemf.com/ru",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

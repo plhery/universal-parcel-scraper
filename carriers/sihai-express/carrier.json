@@ -1,0 +1,34 @@
+{
+  "id": "sihai-express",
+  "displayName": "Sihai Express",
+  "aliases": [
+    "四海捷运",
+    "福州四海捷运物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#102038"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.sihiexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

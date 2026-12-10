@@ -1,0 +1,35 @@
+{
+  "id": "zistone",
+  "displayName": "Zistone International",
+  "aliases": [
+    "ZIS",
+    "正石国际",
+    "深圳市正石供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#104080"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.zis-one.com/tracking.html",
+    "canaryUrl": "https://www.zis-one.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

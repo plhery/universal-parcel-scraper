@@ -1,0 +1,33 @@
+{
+  "id": "uzbekistan-airways-cargo",
+  "displayName": "Uzbekistan Airways Cargo",
+  "aliases": [
+    "Uzbekistan Airways",
+    "乌兹别克斯坦航空"
+  ],
+  "region": {
+    "countries": [
+      "UZ"
+    ]
+  },
+  "brand": {
+    "color": "#254a88"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tashkent",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.uzairways.com/ru",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

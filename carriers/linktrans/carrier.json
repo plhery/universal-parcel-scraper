@@ -1,0 +1,37 @@
+{
+  "id": "linktrans",
+  "displayName": "Linktrans",
+  "aliases": [
+    "联宇物流",
+    "Linktrans Logistics",
+    "广东联宇物流有限公司",
+    "联宇集团"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f08519"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://link-trans.com/track/",
+    "helpUrl": "https://link-trans.com/contact/",
+    "canaryUrl": "https://link-trans.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

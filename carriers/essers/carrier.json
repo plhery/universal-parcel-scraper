@@ -1,0 +1,47 @@
+{
+  "id": "essers",
+  "displayName": "H.Essers",
+  "aliases": [
+    "Essers"
+  ],
+  "region": {
+    "countries": [
+      "BE",
+      "NL",
+      "LU",
+      "DE",
+      "FR",
+      "ES",
+      "IT",
+      "PL",
+      "RO",
+      "MD",
+      "DK",
+      "NO",
+      "GB",
+      "TR",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#d02028"
+  },
+  "selectable": true,
+  "timezone": "Europe/Brussels",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.essers.com/contact/",
+    "canaryUrl": "https://www.essers.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

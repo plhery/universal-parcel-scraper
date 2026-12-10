@@ -1,0 +1,34 @@
+{
+  "id": "yunda-freight",
+  "displayName": "Yunda Freight",
+  "aliases": [
+    "韵达快运",
+    "Yunda Kuaiyun"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ffce00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.yunda56.com/cn/search_kjcx.php",
+    "canaryUrl": "https://www.yunda56.com/cn/index.php",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

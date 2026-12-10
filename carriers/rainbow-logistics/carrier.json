@@ -1,0 +1,34 @@
+{
+  "id": "rainbow-logistics",
+  "displayName": "Rainbow Logistics",
+  "aliases": [
+    "RAINBOW SCM CO., LIMITED",
+    "Rainbow SCM"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#1a5dc8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.imrainbow.com/tracking/",
+    "canaryUrl": "https://www.imrainbow.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

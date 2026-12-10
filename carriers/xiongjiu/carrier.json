@@ -1,0 +1,37 @@
+{
+  "id": "xiongjiu",
+  "displayName": "Xiongjiu Logistics",
+  "aliases": [
+    "XJWL",
+    "Xiongjiu",
+    "雄九物流",
+    "雄九供应链",
+    "深圳市雄九供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0263cb"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.xiongjiu168.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.xiongjiu168.com/contact.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

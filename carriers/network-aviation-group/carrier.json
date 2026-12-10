@@ -1,0 +1,35 @@
+{
+  "id": "network-aviation-group",
+  "displayName": "Network Aviation Group",
+  "aliases": [
+    "Network Airline Management",
+    "Network Airline Services"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#144a84"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://network-airline.com/track-and-trace/",
+    "helpUrl": "https://network-airline.com/contact-us/",
+    "canaryUrl": "https://network-airline.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

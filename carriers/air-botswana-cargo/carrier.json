@@ -1,0 +1,34 @@
+{
+  "id": "air-botswana-cargo",
+  "displayName": "Air Botswana Cargo",
+  "aliases": [
+    "Air Botswana",
+    "博茨瓦纳航空"
+  ],
+  "region": {
+    "countries": [
+      "BW"
+    ]
+  },
+  "brand": {
+    "color": "#0369a1"
+  },
+  "selectable": true,
+  "timezone": "Africa/Gaborone",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.airbotswana.co.bw/customer-relations",
+    "canaryUrl": "https://www.airbotswana.co.bw/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

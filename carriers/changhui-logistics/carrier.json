@@ -1,0 +1,35 @@
+{
+  "id": "changhui-logistics",
+  "displayName": "Changhui Logistics",
+  "aliases": [
+    "Changhui",
+    "昌晖物流",
+    "昌暉物流",
+    "广州昌晖国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#d9251c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.chcn56.com/Index.asp?Col5/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "virgin-australia-cargo",
+  "displayName": "Virgin Australia Cargo",
+  "aliases": [
+    "维珍澳大利亚航空"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#e10a0a"
+  },
+  "selectable": true,
+  "timezone": "Australia/Brisbane",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

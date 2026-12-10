@@ -1,0 +1,36 @@
+{
+  "id": "tongruiyuan",
+  "displayName": "Tongruiyuan International Logistics",
+  "aliases": [
+    "SZTRYWULIU",
+    "通瑞远",
+    "深圳市通瑞远国际物流有限公司",
+    "Shenzhen Tongruiyuan International Logistics Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#063b6f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.trywl.com/?contact/",
+    "canaryUrl": "https://www.trywl.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

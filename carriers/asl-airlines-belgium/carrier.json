@@ -1,0 +1,35 @@
+{
+  "id": "asl-airlines-belgium",
+  "displayName": "ASL Airlines Belgium",
+  "aliases": [
+    "ASL Airlines Cargo",
+    "比利时航空"
+  ],
+  "region": {
+    "countries": [
+      "BE"
+    ]
+  },
+  "brand": {
+    "color": "#00488c"
+  },
+  "selectable": true,
+  "timezone": "Europe/Brussels",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://aslairlines.be/",
+    "helpUrl": "https://aslairlines.be/contact/",
+    "canaryUrl": "https://aslairlines.be/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

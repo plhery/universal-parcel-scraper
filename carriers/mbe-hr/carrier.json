@@ -1,0 +1,36 @@
+{
+  "id": "mbe-hr",
+  "displayName": "MBE Croatia",
+  "aliases": [
+    "Mail Boxes Etc. Croatia",
+    "Mail Boxes Etc. Hrvatska",
+    "MBE Hrvatska"
+  ],
+  "region": {
+    "countries": [
+      "HR"
+    ]
+  },
+  "brand": {
+    "color": "#d51a00"
+  },
+  "selectable": true,
+  "timezone": "Europe/Zagreb",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.mbe.hr/tracking/",
+    "helpUrl": "https://www.mbe.hr/contact/",
+    "canaryUrl": "https://www.mbe.hr/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

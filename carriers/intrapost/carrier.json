@@ -1,0 +1,34 @@
+{
+  "id": "intrapost",
+  "displayName": "Intrapost",
+  "aliases": [
+    "Vind Mijn Zending"
+  ],
+  "region": {
+    "countries": [
+      "NL"
+    ]
+  },
+  "brand": {
+    "color": "#283f84"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://vindmijnzending.nl/",
+    "helpUrl": "https://intrapost.nl/service-en-contact/",
+    "canaryUrl": "https://intrapost.nl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

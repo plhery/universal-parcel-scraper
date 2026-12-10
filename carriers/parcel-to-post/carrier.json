@@ -1,0 +1,35 @@
+{
+  "id": "parcel-to-post",
+  "displayName": "Parcel To Post",
+  "aliases": [
+    "Parcel to Post",
+    "Parcel To Post Services Sdn Bhd"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#ed1c24"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://parceltopost.com/",
+    "helpUrl": "https://parceltopost.com/contact/",
+    "canaryUrl": "https://parceltopost.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

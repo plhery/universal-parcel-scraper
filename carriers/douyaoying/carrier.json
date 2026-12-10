@@ -1,0 +1,36 @@
+{
+  "id": "douyaoying",
+  "displayName": "Douyaoying Supply Chain",
+  "aliases": [
+    "Win all",
+    "都要赢",
+    "深圳市都要赢供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#005ca1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.dyy56.com.cn/wuliuchaxun",
+    "helpUrl": "https://www.dyy56.com.cn/contact.html",
+    "canaryUrl": "https://www.dyy56.com.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

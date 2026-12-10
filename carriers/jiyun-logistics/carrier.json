@@ -1,0 +1,37 @@
+{
+  "id": "jiyun-logistics",
+  "displayName": "Jiyun Logistics",
+  "aliases": [
+    "Jiyun logistic",
+    "jiepress",
+    "极运物流",
+    "深圳市极运物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#313793"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.poleship.com/tracking_service.html",
+    "helpUrl": "https://www.poleship.com/contactus.html",
+    "canaryUrl": "https://www.poleship.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

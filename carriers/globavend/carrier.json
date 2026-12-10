@@ -1,0 +1,35 @@
+{
+  "id": "globavend",
+  "displayName": "Globavend",
+  "aliases": [
+    "GV",
+    "Globavend Holdings Limited"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "AU",
+      "NZ"
+    ]
+  },
+  "brand": {
+    "color": "#e12265"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://globavend.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

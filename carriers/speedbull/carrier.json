@@ -1,0 +1,36 @@
+{
+  "id": "speedbull",
+  "displayName": "SpeedBull Express",
+  "aliases": [
+    "SpeedBull",
+    "速牛快递",
+    "广州速牛供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0077ff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.speedbullexpress.com/track-my-parcel",
+    "helpUrl": "https://www.speedbullexpress.com/contact",
+    "canaryUrl": "https://www.speedbullexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "signature-mail",
+  "displayName": "Signature Mail",
+  "aliases": [
+    "Signature Mail International",
+    "Signature Mail International Limited",
+    "信郵國際"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#e0142b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://signaturemail.co/Track",
+    "canaryUrl": "https://signaturemail.co/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

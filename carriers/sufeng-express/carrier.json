@@ -1,0 +1,36 @@
+{
+  "id": "sufeng-express",
+  "displayName": "Sufeng Express",
+  "aliases": [
+    "速风快递",
+    "Sufengkuaidi"
+  ],
+  "region": {
+    "countries": [
+      "AE",
+      "OM",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#3ebd6d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dubai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.dubaisf.cn/",
+    "canaryUrl": "https://www.dubaisf.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "hbt-express",
+  "displayName": "HBT Express",
+  "aliases": [
+    "HBT Parcel",
+    "HBT Logistics"
+  ],
+  "region": {
+    "countries": [
+      "JP",
+      "CA",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#e51b23"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://hbtexp.co.jp/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

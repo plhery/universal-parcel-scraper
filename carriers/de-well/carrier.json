@@ -1,0 +1,35 @@
+{
+  "id": "de-well",
+  "displayName": "De Well",
+  "aliases": [
+    "De Well Group",
+    "德威国际"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#1863dc"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://dewell.com/track-order-form",
+    "canaryUrl": "https://dewell.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "bdt-post",
+  "displayName": "BDT Post",
+  "aliases": [
+    "BDT",
+    "百达通国际",
+    "百達通國際",
+    "百达通物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0996dd"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.bdtpost.com/contact.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

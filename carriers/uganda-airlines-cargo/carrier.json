@@ -1,0 +1,34 @@
+{
+  "id": "uganda-airlines-cargo",
+  "displayName": "Uganda Airlines Cargo",
+  "aliases": [
+    "UR Cargo"
+  ],
+  "region": {
+    "countries": [
+      "UG"
+    ]
+  },
+  "brand": {
+    "color": "#c51d27"
+  },
+  "selectable": true,
+  "timezone": "Africa/Kampala",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ur-cargo.com/track-and-trace/",
+    "helpUrl": "https://ur-cargo.com/contact-us/",
+    "canaryUrl": "https://ur-cargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "baosen-suntop",
+  "displayName": "Baosen Suntop",
+  "aliases": [
+    "堡森三通",
+    "堡森三通物流",
+    "深圳市堡森三通物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#37a1c5"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.baosen.com/Contact/index.html",
+    "canaryUrl": "https://www.baosen.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

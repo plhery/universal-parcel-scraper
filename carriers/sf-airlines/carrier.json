@@ -1,0 +1,35 @@
+{
+  "id": "sf-airlines",
+  "displayName": "SF Airlines",
+  "aliases": [
+    "SF Airlines Cargo",
+    "顺丰航空",
+    "顺丰航空公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e12929"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.sf-airlines.com/track/index.html",
+    "canaryUrl": "https://www.sf-airlines.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

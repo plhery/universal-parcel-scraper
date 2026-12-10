@@ -1,0 +1,33 @@
+{
+  "id": "fly-courier",
+  "displayName": "Fly Courier",
+  "aliases": [
+    "Fly International"
+  ],
+  "region": {
+    "countries": [
+      "PK"
+    ]
+  },
+  "brand": {
+    "color": "#1bb0ce"
+  },
+  "selectable": true,
+  "timezone": "Asia/Karachi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://flycourier.com.pk/contact-us/",
+    "canaryUrl": "https://flycourier.com.pk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

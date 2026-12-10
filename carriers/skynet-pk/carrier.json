@@ -1,0 +1,35 @@
+{
+  "id": "skynet-pk",
+  "displayName": "SkyNet Pakistan",
+  "aliases": [
+    "Skynet(PK)",
+    "SkyNet Worldwide Express Pakistan"
+  ],
+  "region": {
+    "countries": [
+      "PK"
+    ]
+  },
+  "brand": {
+    "color": "#e02020"
+  },
+  "selectable": true,
+  "timezone": "Asia/Karachi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://snwwe.com/pk-en/track-shipment",
+    "helpUrl": "https://snwwe.com/pk-en/contact-us",
+    "canaryUrl": "https://snwwe.com/pk-en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

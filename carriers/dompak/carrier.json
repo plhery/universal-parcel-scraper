@@ -1,0 +1,36 @@
+{
+  "id": "dompak",
+  "displayName": "Dompak",
+  "aliases": [
+    "Dompak Inc.",
+    "Dompak Corporation"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "PL"
+    ]
+  },
+  "brand": {
+    "color": "#e31e24"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.dompak.us/sledzenie-przesylki/",
+    "helpUrl": "https://www.dompak.us/contact-us/",
+    "canaryUrl": "https://www.dompak.us/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

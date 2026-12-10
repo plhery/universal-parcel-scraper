@@ -1,0 +1,34 @@
+{
+  "id": "avianca-cargo",
+  "displayName": "Avianca Cargo",
+  "aliases": [
+    "Avianca Airlines Cargo",
+    "Tampa Cargo"
+  ],
+  "region": {
+    "countries": [
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#d9291c"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.aviancacargo.com/eng/cus/contact.aspx",
+    "canaryUrl": "https://www.aviancacargo.com/index.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

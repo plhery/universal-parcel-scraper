@@ -1,0 +1,36 @@
+{
+  "id": "dazhoutong",
+  "displayName": "Dazhoutong International",
+  "aliases": [
+    "DZTGJ",
+    "Dazhoutong",
+    "大洲通",
+    "广州大洲通国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#182e79"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://134.175.243.207:8082/trackIndex.htm",
+    "helpUrl": "http://www.dazhoutong.cn/lxwm/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

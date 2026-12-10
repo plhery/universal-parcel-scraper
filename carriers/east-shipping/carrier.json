@@ -1,0 +1,32 @@
+{
+  "id": "east-shipping",
+  "displayName": "East Shipping",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#d70006"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://east-shipping.com/track/",
+    "helpUrl": "https://east-shipping.com/contact-us/",
+    "canaryUrl": "https://east-shipping.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

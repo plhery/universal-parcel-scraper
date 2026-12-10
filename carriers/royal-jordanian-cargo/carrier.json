@@ -1,0 +1,35 @@
+{
+  "id": "royal-jordanian-cargo",
+  "displayName": "Royal Jordanian Cargo",
+  "aliases": [
+    "RJ Cargo",
+    "Royal Jordanian",
+    "皇家约旦航空"
+  ],
+  "region": {
+    "countries": [
+      "JO"
+    ]
+  },
+  "brand": {
+    "color": "#e22f1c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Amman",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://rj-cargo.com/contact_us",
+    "canaryUrl": "https://rj-cargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

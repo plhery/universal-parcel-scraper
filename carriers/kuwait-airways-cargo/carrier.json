@@ -1,0 +1,34 @@
+{
+  "id": "kuwait-airways-cargo",
+  "displayName": "Kuwait Airways Cargo",
+  "aliases": [
+    "Kuwait Airways"
+  ],
+  "region": {
+    "countries": [
+      "KW"
+    ]
+  },
+  "brand": {
+    "color": "#1c2a5b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuwait",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.kuwaitairways.com/en/cargo/tracking",
+    "helpUrl": "https://www.kuwaitairways.com/en/cargo/Pages/contactus.aspx",
+    "canaryUrl": "https://www.kuwaitairways.com/en/cargo/tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

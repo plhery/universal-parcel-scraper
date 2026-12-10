@@ -1,0 +1,36 @@
+{
+  "id": "zhicheng-international",
+  "displayName": "Zhicheng International",
+  "aliases": [
+    "Zhicheng",
+    "智诚国际",
+    "智誠國際",
+    "深圳市智诚国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ce9b40"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.zc-yt.com/track.asp",
+    "helpUrl": "http://www.zc-yt.com/contact.asp",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

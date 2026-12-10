@@ -1,0 +1,37 @@
+{
+  "id": "wedo-scm",
+  "displayName": "WEDO SCM",
+  "aliases": [
+    "WEDOEX",
+    "WeDo Logistics",
+    "运德供应链",
+    "深圳市前海运德供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f97316"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.wedoexpress.com/service_support/tracking.html",
+    "helpUrl": "https://www.wedoexpress.com/contact.html",
+    "canaryUrl": "https://www.wedoexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

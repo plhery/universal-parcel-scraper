@@ -1,0 +1,34 @@
+{
+  "id": "dimerco",
+  "displayName": "Dimerco",
+  "aliases": [
+    "Dimerco Express Group",
+    "Dimerco Express"
+  ],
+  "region": {
+    "countries": [
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#00adef"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://myhome.dimerco.com/TrackAndTrace/",
+    "canaryUrl": "https://dimerco.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

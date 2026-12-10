@@ -1,0 +1,38 @@
+{
+  "id": "challenge-group",
+  "displayName": "Challenge Group",
+  "aliases": [
+    "Challenge Airlines Cargo",
+    "Challenge Airlines",
+    "Challenge Air Cargo",
+    "CAL Cargo Air Lines"
+  ],
+  "region": {
+    "countries": [
+      "MT",
+      "IL",
+      "BE"
+    ]
+  },
+  "brand": {
+    "color": "#084789"
+  },
+  "selectable": true,
+  "timezone": "Europe/Malta",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.challenge-group.com/tracking/",
+    "canaryUrl": "https://www.challenge-group.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

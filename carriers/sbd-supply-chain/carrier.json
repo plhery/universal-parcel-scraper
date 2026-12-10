@@ -1,0 +1,35 @@
+{
+  "id": "sbd-supply-chain",
+  "displayName": "SBD Supply Chain",
+  "aliases": [
+    "SBD",
+    "势必达供应链",
+    "势必达供应链管理（东莞市）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#79abd0"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.dgsbd-scm.com/index/contact.html",
+    "canaryUrl": "https://www.dgsbd-scm.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "mailog",
+  "displayName": "Mailog",
+  "aliases": [
+    "Mailog Ltd",
+    "מיילוג",
+    "מיילוג בע\"מ",
+    "Mailog Last Mile"
+  ],
+  "region": {
+    "countries": [
+      "IL"
+    ]
+  },
+  "brand": {
+    "color": "#e81820"
+  },
+  "selectable": true,
+  "timezone": "Asia/Jerusalem",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.mailogs.com/contact",
+    "canaryUrl": "https://www.mailogs.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "farrell-transport",
+  "displayName": "Farrell Transport",
+  "aliases": [
+    "Farrelltransport",
+    "Farrell Transport Limited"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#ed3237"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://farrelltransport.com/contact-us/",
+    "canaryUrl": "https://farrelltransport.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

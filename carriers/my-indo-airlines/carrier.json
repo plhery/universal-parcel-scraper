@@ -1,0 +1,36 @@
+{
+  "id": "my-indo-airlines",
+  "displayName": "MY Indo Airlines",
+  "aliases": [
+    "My Indo Airlines Cargo",
+    "MYIndo Airlines",
+    "PT. MY Indo Airlines"
+  ],
+  "region": {
+    "countries": [
+      "ID"
+    ]
+  },
+  "brand": {
+    "color": "#f89838"
+  },
+  "selectable": true,
+  "timezone": "Asia/Jakarta",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.myindoairlines.com/trackingawb.aspx",
+    "helpUrl": "https://www.myindoairlines.com/contact-us.aspx",
+    "canaryUrl": "https://www.myindoairlines.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

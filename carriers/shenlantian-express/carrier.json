@@ -1,0 +1,37 @@
+{
+  "id": "shenlantian-express",
+  "displayName": "Shenlantian Express",
+  "aliases": [
+    "XF-lt56",
+    "深蓝天快递",
+    "厦门深蓝天快递",
+    "信丰-蓝天"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0058f8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.xf-lt56.com/WayTrack_Prop.aspx",
+    "helpUrl": "https://www.xf-lt56.com/About_prop.aspx?typeid=0&id=7097",
+    "canaryUrl": "https://www.xf-lt56.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

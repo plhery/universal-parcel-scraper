@@ -1,0 +1,37 @@
+{
+  "id": "mgoship",
+  "displayName": "Mgoship",
+  "aliases": [
+    "海豚日本仓",
+    "深圳市东行国际仓储物流有限公司",
+    "DDX株式会社"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#17658a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.mgoship.com/tracking/",
+    "helpUrl": "https://www.mgoship.com/contact/",
+    "canaryUrl": "https://www.mgoship.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

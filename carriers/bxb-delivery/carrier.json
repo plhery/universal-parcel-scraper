@@ -1,0 +1,36 @@
+{
+  "id": "bxb-delivery",
+  "displayName": "BXB",
+  "aliases": [
+    "BXB Delivery",
+    "BXB by Boxberry",
+    "ООО Биэксби Рус"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#e91010"
+  },
+  "selectable": true,
+  "timezone": "Europe/Moscow",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://bxb.delivery/ru/tracking",
+    "helpUrl": "https://bxb.delivery/ru/contact",
+    "canaryUrl": "https://bxb.delivery/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

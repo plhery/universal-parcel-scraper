@@ -1,0 +1,35 @@
+{
+  "id": "deksu",
+  "displayName": "Deksu",
+  "aliases": [
+    "德速",
+    "德速电商物流",
+    "德速电商物流（广州）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#005cda"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.deksu.com/",
+    "canaryUrl": "https://www.deksu.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

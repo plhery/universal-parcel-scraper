@@ -1,0 +1,32 @@
+{
+  "id": "dalilee",
+  "displayName": "Dalilee",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "OM",
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#10a0d8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Muscat",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://dalilee.om/customer_support.html",
+    "canaryUrl": "https://dalilee.om/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

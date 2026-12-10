@@ -1,0 +1,35 @@
+{
+  "id": "kunrun-jinchi",
+  "displayName": "Kunrun Jinchi",
+  "aliases": [
+    "KRJC",
+    "坤润金驰",
+    "坤潤金馳",
+    "深圳市坤润金驰国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#fe7f00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.kyjc-express.com/contact.php",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

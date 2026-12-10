@@ -1,0 +1,35 @@
+{
+  "id": "china-southern-cargo",
+  "displayName": "China Southern Airlines Cargo",
+  "aliases": [
+    "中国南方航空",
+    "CSN Cargo",
+    "南航货运",
+    "China Southern Cargo"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0f72ab"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://tang.csair.com/index.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

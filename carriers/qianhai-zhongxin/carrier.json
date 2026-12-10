@@ -1,0 +1,35 @@
+{
+  "id": "qianhai-zhongxin",
+  "displayName": "Qianhai Zhongxin Supply Chain",
+  "aliases": [
+    "钱海众鑫",
+    "钱海众鑫供应链集团"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f9a52b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://qhzx-express.com/?track/",
+    "helpUrl": "https://qhzx-express.com/?contact/",
+    "canaryUrl": "https://www.qhzx-express.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

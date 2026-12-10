@@ -1,0 +1,33 @@
+{
+  "id": "cosmoxx",
+  "displayName": "CosmoXX",
+  "aliases": [
+    "星际万物"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#083880"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.cosmoxx.cn/track/",
+    "canaryUrl": "https://www.cosmoxx.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "clicoh",
+  "displayName": "clicOH",
+  "aliases": [
+    "Logysto",
+    "clicOH Smart Logistics"
+  ],
+  "region": {
+    "countries": [
+      "AR",
+      "MX",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#cf86f4"
+  },
+  "selectable": true,
+  "timezone": "America/Argentina/Cordoba",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://follow.clicoh.com/",
+    "canaryUrl": "https://clicoh.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

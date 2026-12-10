@@ -1,0 +1,35 @@
+{
+  "id": "tfs-tianfusheng",
+  "displayName": "TFS TianFuSheng",
+  "aliases": [
+    "TFS",
+    "天府盛",
+    "天府盛国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0058a8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.tfs906.com/tracking/getTrack.php",
+    "helpUrl": "http://www.tfs906.com/index.php/contact.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "interparcel-nz",
+  "displayName": "Interparcel New Zealand",
+  "aliases": [
+    "Interparcel NZ",
+    "Interparcel (NZ)",
+    "nz.interparcel.com"
+  ],
+  "region": {
+    "countries": [
+      "NZ"
+    ]
+  },
+  "brand": {
+    "color": "#4579b2"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Auckland",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://nz.interparcel.com/tracking/",
+    "canaryUrl": "https://nz.interparcel.com/tracking/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
