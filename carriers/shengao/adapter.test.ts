@@ -61,7 +61,7 @@ describe('SHENGAO tracking adapter', () => {
       ['2026-03-08T16:31:00+08:00', 'Parcel arrives at Airport, Parcel Arrival', undefined, undefined, 'in_transit'],
       ['2026-03-08T11:15:00+08:00', 'Parcel is leaving Transit Airport, Parcel Leaving Port', undefined, undefined, 'in_transit'],
       ['2026-03-07T07:45:00+08:00', 'Parcel is leaving Airport, Parcel Leaving Port', undefined, undefined, 'in_transit'],
-      ['2026-03-06T19:30:00+08:00', 'Parcel departure in Transit Facility, Parcel Departure', 'Linehaul Agent', undefined, 'in_transit'],
+      ['2026-03-06T19:30:00+08:00', 'Parcel departure in Transit Facility, Parcel Departure', undefined, undefined, 'in_transit'],
       ['2026-03-06T18:40:00+08:00', 'Customs declaration completed', undefined, undefined, 'in_transit'],
       ['2026-03-05T02:10:33+08:00', 'Goods leave the operation center', '深圳', 'SHIPMENT', 'in_transit'],
       ['2026-03-05T02:04:51+08:00', 'Parcel departure in Shenzhen Sorting Centre.', 'Shenzhen', undefined, 'in_transit'],

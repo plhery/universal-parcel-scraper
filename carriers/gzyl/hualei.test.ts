@@ -9,6 +9,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
   HualeiTracker, hualeiPartner, hualeiScanText, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow,
 } from './hualei.js';
+import { hualeiPlace } from './text.js';
 import { XINGHE_FREIGHT } from '../xinghe-freight/parser.js';
 import { GZYL } from './parser.js';
 
@@ -306,6 +307,13 @@ describe('Hualei track interface', () => {
     expect(parseHualeiTrack(rows, NUMBER, GZYL, READ_AT)?.events?.map(({ time, description }) => [time, description])).toEqual([
       ['2026-03-05T00:00:00+08:00', 'Moving'], ['2026-03-04T21:07:00+08:00', 'Group, Arrived'], ['2026-03-04T21:07:00+08:00', 'Arrived'],
       ['2026-03-04T21:07:00+08:00', 'Group, Arrived'], ['2026-03-03T10:15:42+08:00', 'Departed']]);
+  });
+
+  it('keeps no place where the tracker prints a word for none', () => {
+    expect(['SYSTEM', 'US, SYSTEM, SYSTEM', 'Delivery Location', '海关', 'Linehaul Agent', 'LINEHAUL AGENT'].map((place) => hualeiPlace(place)))
+      .toEqual(['', '', '', '', '', '']);
+    expect(hualeiPlace('Shenzhen')).toBe('Shenzhen');
+    expect(hualeiPlace('Linehaul Agent Hub')).toBe('Linehaul Agent Hub');
   });
 
   it('keeps no postcode or signatory in scan text', () => {
