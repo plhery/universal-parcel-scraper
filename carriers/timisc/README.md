@@ -10,7 +10,7 @@ TrackShip's page for it gives an example of four letters and ten digits, but its
 
 ## Why there is no adapter
 
-Its tracker posts the number to `/Ajax/SunYou56/Shipping/GetShipmentStateList.aspx`, but the only public number found is not found there, so no found reply has been seen.
+Its tracker page, `http://www.timisc.com/track.htm`, posts `s=<number>` to `/Ajax/SunYou56/Shipping/GetShipmentStateList.aspx` over plain HTTP. A number it does not hold answers `{"Success":false,"Status":0,"Message":null}`; for a found one the page inserts `Message` as HTML the server renders, so the found layout is not in the page's code, and the only public number found is not found there.
 
 ## Testing
 

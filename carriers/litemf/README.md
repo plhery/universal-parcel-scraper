@@ -10,7 +10,7 @@ Its parcel numbers are LP and seven digits, as its tracking box's placeholder an
 
 ## Why there is no adapter
 
-Its tracker at `/ru/tracking?tracking_number=` renders the parcel's history in the page; no adapter has been built yet.
+Its tracker at `/ru/tracking?tracking_number=` renders the parcel's history in the page, as `li.checkpoint` items with a date, a description and a place, to a plain GET. The same page shows the recipient's first name, the pickup point's street address and a masked phone number, so no adapter reads it.
 
 ## Testing
 

@@ -10,7 +10,14 @@ Its ocean house bills are DFS and nine digits, as the demo data in its tracker's
 
 ## Why there is no adapter
 
-Its tracker calls `getTrackandTraceShipmentData` on hqesmapi.dimerco.com, but the only public number seen has expired, so no shipment reply has been seen.
+Its tracker page, `https://myhome.dimerco.com/TrackAndTrace/#/?KeyValue=<number>`, asks
+`https://hqesmapi.dimerco.com/TrackAndTraceAPI/V3NewAPIV2/CSP_ExternalWeb/getTrackandTraceShipmentData?KeyValue=<number>`
+with the number itself, with no key or cookie. A negative `ReturnMSG.errorCode` is a number it does not hold
+("Tracking Number Doesn’t Exist"). A found reply fills one of `AMSTrackingData`, `OMSTrackingData`, `DASTrackingData`,
+`TMSTrackingData` or `RMSTrackingData`, each with a `ShipmentHeader` (mode, house number, origin, destination,
+quantity, weight), `RoutingInfoData` and `MilestonesData` rows of milestone, location and date. The page shows those
+values as the API gives them, so their date format and milestone wording are not in its code, and the only public
+number, the ocean house bill in its script's demo data, has expired.
 
 ## Testing
 
