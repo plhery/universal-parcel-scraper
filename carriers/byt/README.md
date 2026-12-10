@@ -22,12 +22,16 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
 
 - The forwarder writes its scans in English: warehouse receipt and departure, export centre,
   export clearance, the hand-over to the airline, the landing and import clearance. Many rows
-  repeat their wording after `(中文:`, mostly in English again; the copy is dropped. Only the
-  warehouse rows carry a kind code (`ARRIVAL`, `SHIPMENT`), and their place, "The carrier", is
-  no place. The stage comes from the wording in [status.ts](status.ts).
+  repeat their wording after `(中文:`, mostly in English again, or in parentheses; the copy is
+  dropped. Only the warehouse rows carry a kind code (`ARRIVAL`, `SHIPMENT`), and their place,
+  "The carrier", is no place. The stage comes from the wording in [status.ts](status.ts). For
+  parcels it posts, BYT also relays China Post's scans in Chinese, read by their label without
+  the places in 【】.
 - When the warehouse changes the last-mile carrier, a row gives the new number ("the new
   tracking number is …"). A number GOFO's own high-confidence rule claims whole becomes the
-  delivery carrier's number, so GOFO can be asked for the last leg.
+  delivery carrier's number, so GOFO can be asked for the last leg. A row can also be GOFO's
+  waybill alone, written when the parcel is labelled for it: it hands the parcel to GOFO only
+  when GOFO's rule claims it, since nothing else names the carrier, and moves nothing.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back.

@@ -87,6 +87,9 @@ describe('BYT tracking adapter', () => {
     expect(splitBytRow('(中文:包裹已签收)', 'The carrier')).toEqual({ content: '包裹已签收', location: '' });
     expect(splitBytRow('Arrived at hub (Los Angeles)（中文：到达）', 'Los Angeles')).toEqual({ content: 'Arrived at hub (Los Angeles)', location: 'Los Angeles' });
     expect(splitBytRow('Package handed over to airline', '')).toEqual({ content: 'Package handed over to airline', location: '' });
+    expect(splitBytRow('Arrived at airport,waitting for departure(Arrived at airport,waitting for departure)', ''))
+      .toEqual({ content: 'Arrived at airport,waitting for departure', location: '' });
+    expect(splitBytRow('Arrived at hub (Los Angeles)', '')).toEqual({ content: 'Arrived at hub (Los Angeles)', location: '' });
   });
 
   it('hands the parcel to GOFO under the number the warehouse gives, and only to a carrier claiming it whole', () => {
@@ -102,6 +105,28 @@ describe('BYT tracking adapter', () => {
     expect(transferred.delivery_carrier ?? transferred.delivery_tracking_number).toBeUndefined();
     const none = parseBytTrack(track((record) => { record.trackDetails = record.trackDetails.filter((row) => !row.track_content.includes(GOFO)); }), NUMBER, READ_AT)!;
     expect(none.delivery_carrier ?? none.delivery_tracking_number).toBeUndefined();
+  });
+
+  it('hands the parcel to GOFO under a row that is its waybill alone, which moves nothing, and to nobody under another number', () => {
+    const bare = (waybill: string) => parseBytTrack(track((record) => {
+      for (const row of record.trackDetails) if (row.track_content.includes(GOFO)) row.track_content = waybill;
+    }), NUMBER, READ_AT)!;
+    const handed = bare(GOFO);
+    expect(handed).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: GOFO });
+    expect(handed.events!.find((event) => event.description === GOFO)).not.toHaveProperty('stage');
+    const unclaimed = bare('ZZ00000000010');
+    expect(unclaimed.delivery_carrier ?? unclaimed.delivery_tracking_number).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: GOFO }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+  });
+
+  it.each([
+    ['中国邮政已收取邮件', 'in_transit'], ['离开收寄点【离开收寄机构【示例】】', 'in_transit'], ['邮件到达处理中心【达到处理中心】', 'in_transit'],
+    ['邮件离开处理中心【离开处理中心】', 'in_transit'], ['邮件到达始发地海关【等待出口清关】，等待清关', 'in_transit'], ['抵达', 'in_transit'],
+    ['目的地转运【目的地转运】', 'in_transit'], ['出口清关完成【出口清关完成】', 'in_transit'], ['目的国清关完成【目的国清关完成】', 'in_transit'],
+    ['arrived at airport,waitting for departure(arrived at airport,waitting for departure)', 'in_transit'],
+  ])('reads the relayed scan %s', (description, stage) => {
+    expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description })).toEqual({ kind: 'mapped', stage });
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {

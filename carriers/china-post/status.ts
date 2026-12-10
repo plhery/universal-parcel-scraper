@@ -247,8 +247,9 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^(?:承运商接收|抵达)$/u, 'in_transit'],
   // Leaving the border port, after the dispatch to the carrier.
   [/^离开口岸$/u, 'in_transit'],
-  // The departure from the office of posting, after the acceptance, as Track123 relays it with the office in brackets.
-  [/^离开收寄点(?:【[^【】]+】)?$/u, 'in_transit'],
+  // The departure from the office of posting, after the acceptance, as Track123 relays it with the office in brackets,
+  // or as a forwarder relays it with China Post's own label and the town within: "离开收寄点【离开收寄机构【…】】".
+  [/^离开收寄点(?:【(?:[^【】]|【[^【】]*】)+】)?$/u, 'in_transit'],
   // The round, as Track123 relays it with its own code, the English and the place after the label, the outer bracket
   // left open: "出门投递【XX Dispatching【…】".
   [/^出门投递(?:【.+)?$/u, 'out_for_delivery'],

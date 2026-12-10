@@ -349,7 +349,8 @@ describe('China Post adapter', () => {
   });
 
   it('reads the departure from the office of posting relayed in Chinese in transit, with or without the office', () => {
-    for (const wording of ['离开收寄点【示例】', '离开收寄点']) expect(chinaPostRelayedStage(wording), wording).toBe('in_transit');
+    for (const wording of ['离开收寄点【示例】', '离开收寄点【离开收寄机构【示例】】', '离开收寄点']) expect(chinaPostRelayedStage(wording), wording).toBe('in_transit');
     expect(chinaPostRelayedStage('离开收寄点失败')).toBeUndefined();
+    expect(chinaPostRelayedStage('离开收寄点【示例】失败')).toBeUndefined();
   });
 });
