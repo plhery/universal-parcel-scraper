@@ -1104,7 +1104,7 @@ describe('JS Express tracking adapter', () => {
 
   it("takes JS Express waybills and shops' order numbers, and nothing else, without a request", async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['JSEZZ000000001YQ', 'JSEZZ00000000001YQ', 'JSEZZ0000000001YR', 'FEISH0000000001YQ', 'WNBZZ0000000001YQ',
+    for (const number of ['JSEZZ000000001YQ', 'JSEZZ00000000001YQ', 'JSEZ0000000001YQ', 'JSEZZ0000000001YR', 'FEISH0000000001YQ', 'WNBZZ0000000001YQ',
       'JSE0000000000001YQ', '12345678901', `JSEZZ${'0'.repeat(70)}YQ`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });

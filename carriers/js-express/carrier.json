@@ -84,7 +84,7 @@
     },
     {
       "id": "js-express-mistyped",
-      "pattern": "^JSE[A-Z]{2}(?:\\d{9}|\\d{11})YQ$",
+      "pattern": "^JSE(?:[A-Z]{2}(?:\\d{9}|\\d{11})|[A-Z]\\d{10})YQ$",
       "confidence": "high"
     },
     {

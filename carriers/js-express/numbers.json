@@ -204,6 +204,18 @@
         "confidence": "high"
       },
       "note": "Made-up number in the layout of waybills readers typed a digit long: JSE, two letters, eleven digits and YQ. JS Express's tracker holds no such waybill, and the adapter refuses it before asking, so the reader checks the number."
+    },
+    {
+      "number": "JSEA9999999980YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-11",
+      "expect": {
+        "carrier": "js-express",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of waybills readers typed a letter short: JSE, one letter, ten digits and YQ. JS Express's tracker holds no such waybill, and the adapter refuses it before asking, so the reader checks the number."
     }
   ]
 }
