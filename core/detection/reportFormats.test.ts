@@ -95,7 +95,7 @@ describe('evidence-backed tracking formats', () => {
     },
   );
 
-  it.each(['GM999A99BF999A99B9999F', 'GM1029384756ABCDEF', `GM1${'A029384756'.repeat(3)}102938`])(
+  it.each(['GM999A99BF999A99B9999F', 'GM1029384756ABCDEF', `GM1${'A029384756'.repeat(3)}102938`, 'GMF99AA9ADA9EB9E99B999', `GMA${'029384756B'.repeat(3)}029384`])(
     'suggests DHL eCommerce for a GM package ID with letters among its digits: %s',
     (number) => {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
@@ -103,7 +103,7 @@ describe('evidence-backed tracking formats', () => {
     },
   );
 
-  it.each(['GM1029384', 'GX1029384756', `GM${'1029384756'.repeat(3)}10293847`, 'GMA029384756B', 'GM1A2B3C4D5', `GM1${'A029384756'.repeat(3)}1029384`])('does not suggest DHL eCommerce for %s', (number) => {
+  it.each(['GM1029384', 'GX1029384756', `GM${'1029384756'.repeat(3)}10293847`, 'GMA029384756B', 'GM1A2B3C4D5', `GM1${'A029384756'.repeat(3)}1029384`, 'GMF99AA9ADA9EB9E99B', 'GMFAAAAAAAAAAAAAAAAAA', `GMA${'029384756B'.repeat(3)}0293847`])('does not suggest DHL eCommerce for %s', (number) => {
     expect(detectCarrierMatch(number).candidates).not.toContain('dhl-ecommerce');
   });
 

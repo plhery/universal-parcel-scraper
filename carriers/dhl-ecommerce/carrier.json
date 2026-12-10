@@ -127,6 +127,11 @@
       "confidence": "low"
     },
     {
+      "id": "dhl-ecommerce-gm-letter-first",
+      "pattern": "^GM[A-Z](?=[0-9A-Z]*\\d)[0-9A-Z]{17,36}$",
+      "confidence": "low"
+    },
+    {
       "id": "dhl-ecommerce-2",
       "pattern": "^[0-9]{16,17}$",
       "confidence": "low"

@@ -97,6 +97,8 @@ suggestion: Webtrack answers them, and no other carrier's rule fits.
 A `GM` number can hold letters too: DHL's [tracking API](https://developer.dhl.com/api-reference/tracking)
 calls the `GM` value a package ID the customer provides, and Webtrack answers such numbers. `GM`,
 a digit and ten to thirty-seven letters and digits with a letter among them is a low suggestion.
+So is `GM`, a letter and seventeen to thirty-six letters and digits with a digit among them: a
+package ID of twenty characters can start with a letter, while shorter codes that do are left out.
 eBay International Shipping's `EEUS` numbers, with nine digits, the destination's country
 code and a digit, are a low suggestion shared with [Asendia](../asendia/README.md): Webtrack
 answers some and Asendia's tracker others. eBay's `ESUS` numbers are
