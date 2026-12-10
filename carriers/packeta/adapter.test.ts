@@ -134,6 +134,12 @@ describe('Packeta response parsing', () => {
       packetStatusId: '31', packetStatus: 'The package is on its way',
       trackingDetails: [known, receipt, { text: 'Your parcel has arrived at the depot.', time: '2026-07-07 02:29:00' }] }) }, TRACKING_NUMBER);
     expect(moved).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'The package is on its way' });
+    // The last leg to the recipient or their point comes while the summary still reads on the way.
+    const leg = { text: 'It’s almost there! Your parcel is on its way to you.', time: '2026-07-07 09:12:00' };
+    const coming = parsePacketaTrackingResponse({ item: packet({
+      packetStatusId: '31', packetStatus: 'The package is on its way',
+      trackingDetails: [known, receipt, leg] }) }, TRACKING_NUMBER);
+    expect(coming).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: leg.text });
   });
 
   it('binds the returned barcode to the requested shipment', () => {

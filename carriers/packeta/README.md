@@ -36,7 +36,8 @@ after nine digits is CDL's order number.
 - Two independent maps: `packetStatusId` sets the parcel's stage, the canned sentences set
   each event's stage. The overall stage never borrows from the sentences, with one exception:
   `31`, ON_THE_WAY ("The package is on its way"), comes as soon as Packeta has received the
-  parcel, so while the newest scan is still that receipt, its stage and words stand. The app's
+  parcel and keeps it until the point holds the parcel, so while the newest scan is still that
+  receipt, or the last leg on its way to the recipient, its stage and words stand. The app's
   review asks the sentence map (`statusMap`), since a scan keeps no code.
 - The `packetStatusId` names come from the tracking page's own script. Only `1`, `3`
   (delivered) and the returns `5` and `21` are confirmed live; the other ids are reconstructed.

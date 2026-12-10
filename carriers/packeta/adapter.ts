@@ -36,6 +36,11 @@ const TRANSIENT_RETRY_DELAY_MS = 1_000;
 const MAX_RESPONSE_BYTES = 1_000_000;
 /** The summary's `packetStatusId` from Packeta's receipt of the parcel until it waits for its recipient. */
 const ON_THE_WAY = '31';
+// The newest scans whose stage and words stand while the summary reads ON_THE_WAY.
+const SCAN_STANDS: Readonly<Record<string, ClassifiedStatus>> = {
+  accepted: { status: 'in_transit', stage: 'accepted' },
+  out_for_delivery: { status: 'out_for_delivery', stage: 'out_for_delivery' },
+};
 const MAX_EVENTS_TO_RETURN = 20;
 
 function parsedTime(value: unknown): { iso: string; timestamp: number } | null {
@@ -140,10 +145,10 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
     moved ||= event.stage !== undefined && !['registered', 'pending'].includes(event.stage);
   }
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
-  // The summary turns to ON_THE_WAY as soon as Packeta has received the parcel, while the newest scan is still that
-  // receipt: its stage and words stand until the next scan moves the parcel on.
-  const ahead = code === ON_THE_WAY && events[0]?.stage === 'accepted';
-  const current: ClassifiedStatus | undefined = ahead ? { status: 'in_transit', stage: 'accepted' } : classified;
+  // The summary turns to ON_THE_WAY as soon as Packeta has received the parcel and keeps it until the point holds it:
+  // while the newest scan is that receipt, or the last leg on its way to the recipient, its stage and words stand.
+  const ahead = code === ON_THE_WAY ? SCAN_STANDS[String(events[0]?.stage)] : undefined;
+  const current: ClassifiedStatus | undefined = ahead ?? classified;
   const statusText = (!ahead && clean(item.packetStatus, 500)) || events[0]?.description || 'Tracking information received';
   const partner = deliveryPartner(parsed.flatMap(({ links }) => links));
   // Sender (merchant) and branchAddress (Z-BOX/partner shop) carry no
