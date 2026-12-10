@@ -70,6 +70,8 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   eingeworfen: SUMMARY.ZU,
   // A notice (RU, reason HS) of a parcel a partner abroad keeps for its recipient to collect.
   'sendung zur selbstabholung hinterlegt': SUMMARY.EB,
+  // The pickup code sent by email or text (PKI), after the parcel was ready at the outlet or pickup station.
+  'abholcode per e-mail / sms versendet': SUMMARY.EB,
   // A notice (RU) that the parcel is sent on to the recipient's new address, logged with the round that takes it there.
   'sendung wird an ihre neue adresse nachgesendet': SUMMARY.IV,
   // A notice (RU) that the parcel could not be delivered, its recipient unknown or moved, and goes back to its sender.

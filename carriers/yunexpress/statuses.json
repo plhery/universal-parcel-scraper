@@ -1390,6 +1390,8 @@
     {"wording": "Held at Post Office, At Customer Request", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Relayed from USPS: the post office holding the parcel for the recipient to collect, as the recipient asked, after the round."},
     {"wording": "【…】【…】¡Recolección exitosa!. El mensajero de J&T asignado … recolectó tu envío.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Copied from J&T Express Mexico: its courier collecting the parcel from YunExpress's hand-over point, after the scans that brought it there."},
     {"wording": "【…】Tu envío ha salido de【…】con destino a【…】", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Copied from J&T Express Mexico: the parcel leaving one of its sites for the next."},
-    {"wording": "【…】Tu envío ha llegado a【…】", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Copied from J&T Express Mexico: the parcel reaching one of its sites."}
+    {"wording": "【…】Tu envío ha llegado a【…】", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Copied from J&T Express Mexico: the parcel reaching one of its sites."},
+    {"wording": "SORTED_AT_TERMINAL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Budbee's status token in Finland, relayed as it is: sorted at its terminal, as Budbee's webhook documentation reads it."},
+    {"wording": "DELIVERED_TO_LOCKER", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Budbee's status token after its SORTED_AT_TERMINAL: the parcel put in a locker for the recipient to collect, as Budbee's webhook documentation reads it, not a delivery."}
   ]
 }

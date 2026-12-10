@@ -25,8 +25,9 @@ months.
 ## Scans and clocks
 
 Done milestones with a date and the events become the scans, newest first, on e-Cargo's wall
-clocks in Israel. No e-Cargo shipment has been seen, so the tenant has no wordings of its own: the
-shared rules stage the milestones and events they read, and the rest keep no stage.
+clocks in Israel. The milestone names the shared rules do not read are in the tenant's map
+([status.ts](status.ts)); the rules stage the other milestones and events they read, and the
+rest keep no stage.
 
 ## Numbers
 

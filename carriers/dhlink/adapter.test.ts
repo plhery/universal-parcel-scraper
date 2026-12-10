@@ -758,8 +758,8 @@ describe('DHLink status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'dhlink', providerCode: 'YC001', description: 'Package has been detained' })).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'dhlink', providerCode: null, description: 'Stocktaking delay' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
-    // A clock alone names no step.
-    for (const description of ['(13:05)', '( 9:40 )']) {
+    // A clock alone names no step, nor does the empty label for a row's Chinese.
+    for (const description of ['(13:05)', '( 9:40 )', '(中文:)']) {
       expect(statusMapAnswer({ carrier: 'dhlink', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
     }

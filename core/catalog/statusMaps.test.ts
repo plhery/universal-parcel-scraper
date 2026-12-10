@@ -1126,9 +1126,13 @@ describe('status map answers', () => {
     expect(answer('dpd-uk', null, 'The parcel has been delivered back to the sender')).toEqual(mapped('returned'));
     // Its notices get no stage: gaps, the dated ones too, that keep the stage before them.
     for (const notice of ['A notification has been sent to advise you when the delivery will take place',
-      'As requested, your parcel will now be delivered on Thu 05 November 2026 at 11:00']) {
+      'As requested, your parcel will now be delivered on Thu 05 November 2026 at 11:00',
+      'The parcel will now be delivered on an alternative date as requested']) {
       expect(answer('dpd-uk', null, notice)).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
     }
+    // Relayed by Ship24, the other day the recipient asked for is a notice too.
+    expect(answer('unknown', null, 'The parcel will now be delivered on an alternative date as requested'))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
   });
 
   it("answers Packeta by its event sentences, and not by the parcel's status wording", () => {

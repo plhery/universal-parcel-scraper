@@ -325,6 +325,8 @@ export function dhlinkRound(older: readonly { stage?: string | null }[]): boolea
 const STOCKTAKING = /^stocktaking delay\.?$/;
 // A clock alone in brackets, written after the hand-over to the airline: it names no step.
 const CLOCK_ONLY = /^\(\s*\d{1,2}[:：]\d{2}\s*\)$/;
+// A row with no wording, only the empty label for its Chinese: it names no step.
+const EMPTY_CHINESE = /^\(\s*中文\s*[:：]\s*\)$/;
 
 export const statusMap: CarrierStatusMap = {
   // The adapter stages a pending delivery by the scans before it, which a row does not keep.
@@ -335,6 +337,7 @@ export const statusMap: CarrierStatusMap = {
     ? 'The flight the parcel is booked on, any date, not a movement: the adapter drops the row and the parcel keeps the stage it had.'
     : FLIGHT_DELAY_NOTICE.test(normalizeStatusWording(wording)) ? 'A delayed flight with an estimated departure, without a movement scan.'
       : CLOCK_ONLY.test(normalizeStatusWording(wording)) ? 'A clock alone in brackets, no wording: it names no step, so the parcel keeps the stage it had.'
+      : EMPTY_CHINESE.test(normalizeStatusWording(wording)) ? 'A row with no wording, only the empty label for its Chinese: it names no step, so the parcel keeps the stage it had.'
       : STOCKTAKING.test(normalizeStatusWording(wording)) ? 'A delay while the warehouse counts its stock, not a movement: the parcel keeps the stage it had.'
       : dhlinkNotice(wording) ? "USPS's record of the label a US line made, relayed while the parcel is still in China: it moves nothing, so the parcel keeps the stage it had, and the label's town is no place the parcel has been." : undefined),
 };

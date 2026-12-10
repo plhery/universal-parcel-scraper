@@ -1,8 +1,8 @@
 import type { AdapterFactory } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
-import { classifyWording, type ClassifiedWording } from '../../core/status/index.js';
 import { LogitudeTracker, type LogitudeTenant } from '../orian/logitude.js';
+import { eCargoStage } from './status.js';
 
 /** The service behind e-Cargo's tracker page. */
 export const E_CARGO_API = 'https://tracking.e-cargo.co.il/api/CargoTrackingSearch';
@@ -15,17 +15,6 @@ export function normalizeECargoNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (!REFERENCE.test(number)) throw new InvalidInputError('e-Cargo', 'e-Cargo references are six to forty letters and digits');
   return number;
-}
-
-/**
- * No e-Cargo shipment has been seen, so the tenant has no wordings of its own: the shared rules
- * stage the milestones and events they read.
- */
-function eCargoStage(_code: string | null, ...wordings: string[]): ClassifiedWording | null {
-  const first = wordings.find(Boolean);
-  if (!first) return null;
-  const worded = classifyWording(first, 'in_transit');
-  return worded.source === 'none' ? null : worded;
 }
 
 /** e-Cargo's tenant of the Logitude tracker, which its branding bootstrap resolves to 73. */

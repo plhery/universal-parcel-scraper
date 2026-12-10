@@ -316,6 +316,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['【…】【…】¡Recolección exitosa!. El mensajero de J&T asignado … recolectó tu envío.', { status: 'in_transit', stage: 'in_transit' }],
   ['【…】Tu envío ha salido de【…】con destino a【…】', { status: 'in_transit', stage: 'in_transit' }],
   ['【…】Tu envío ha llegado a【…】', { status: 'in_transit', stage: 'in_transit' }],
+  // Budbee's status tokens in Finland, relayed as they are: its terminal's sort, then the parcel put in a locker for the
+  // recipient to collect, not delivered yet, as Budbee's webhook documentation reads them.
+  ['SORTED_AT_TERMINAL', { status: 'in_transit', stage: 'in_transit' }],
+  ['DELIVERED_TO_LOCKER', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
 ];
 
 /**

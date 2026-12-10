@@ -352,5 +352,8 @@ describe('Pošta Slovenije status vocabulary', () => {
     // The recipient's chosen delivery, recorded at the mail centre before the round to the parcel locker.
     expect(statusMapAnswer({ carrier: 'posta-slovenije', providerCode: 'MDMI', description: 'The item will be delivered according to your selected preferences' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // Sent on to the post office, where it will be ready for pickup later: still on its way.
+    expect(statusMapAnswer({ carrier: 'posta-slovenije', providerCode: 'PRE', description: 'the item has been forwarded to the post office. it will soon be available for pickup' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });

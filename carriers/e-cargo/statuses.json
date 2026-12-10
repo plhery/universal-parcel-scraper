@@ -1,4 +1,6 @@
 {
   "carrier": "e-cargo",
-  "entries": []
+  "entries": [
+    { "code": "1", "wording": "Created", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Milestone name; the code is the tenant's milestone id. The shipment's record, before e-Cargo has the goods." }
+  ]
 }

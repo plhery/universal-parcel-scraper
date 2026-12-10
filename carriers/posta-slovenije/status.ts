@@ -24,6 +24,9 @@ const CODES: Readonly<Record<string, Stage>> = {
   EMK: 'in_transit',
   EMF: 'in_transit',
   EMG: 'in_transit',
+  // Between its own postal facilities, and sent on to the post office where it will soon wait: on its way, not yet there.
+  NU: 'in_transit',
+  PRE: 'in_transit',
   // UPU's attempted, unsuccessful delivery at the address, with the customer notified.
   EMH: 'failed_attempt',
   // UPU's final delivery to the recipient, after the inward events above.

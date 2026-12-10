@@ -1667,3 +1667,7 @@ it.each(['Sono in corso delle verifiche, la spedizione al momento non può esser
     expect(wordingStage(wording)).toBe('failed_attempt');
   },
 );
+
+it('reads a pickup that will soon be available as the parcel still on its way', () => {
+  expect(wordingStage('The item has been forwarded to the post office. It will soon be available for pickup')).toBe('in_transit');
+});

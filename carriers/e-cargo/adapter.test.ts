@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { adapter, E_CARGO_API, normalizeECargoNumber } from './adapter.js';
+import { eCargoStage } from './status.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 // No e-Cargo reply has been seen: Orian's synthetic replies of the same Logitude tracker stand in, under e-Cargo's numbers.
 const orianFixture = (name: string) => readFileSync(new URL(`../orian/fixtures/${name}`, import.meta.url), 'utf8');
@@ -31,7 +34,7 @@ describe('e-Cargo tracker', () => {
     const fetcher = replying(asECargo('search.json'));
     const result = await carrier(fetcher).track({ number: 'ecsa9999990' });
     expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual([SEARCH_URL, SHIPMENT_URL]);
-    // Without wordings of its own, the shared rules stage the milestones and events they read.
+    // Its map stages Created; the shared rules stage the other milestones and events they read.
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
       last_update: null, last_update_local: '2030-03-06T14:32:00', expected_delivery: null });
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage ?? null])).toEqual([
@@ -40,7 +43,7 @@ describe('e-Cargo tracker', () => {
       ['2030-03-05T11:00:00', 'Cleared from Customs', 'customs'],
       ['2030-03-04T06:45:00', 'Arrived at Destination', 'in_transit'],
       ['2030-03-03T13:05:00', 'התרה מוקדמת', null],
-      ['2030-03-02T10:20:00', 'Created', null],
+      ['2030-03-02T10:20:00', 'Created', 'registered'],
       ['2030-03-02T10:20:00', 'Data Received', 'registered'],
     ]);
   });
@@ -56,5 +59,15 @@ describe('e-Cargo tracker', () => {
   it('recognizes a reference e-Cargo lists and declines one it does not', async () => {
     await expect(carrier(replying(asECargo('search.json'))).recognize!(NUMBER, {})).resolves.toMatchObject({ known: true, lastActivityLocal: '2030-03-06T14:32:00' });
     await expect(carrier(replying(EMPTY)).recognize!(NUMBER, {})).resolves.toEqual({ known: false });
+  });
+
+  it('records every wording its map knows with the stage it gives, and leaves the rest to the shared rules', () => {
+    for (const entry of statuses.entries) {
+      expect(eCargoStage(entry.code, entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'e-cargo', providerCode: entry.code, description: entry.wording.toLowerCase() }))
+        .toEqual({ kind: 'mapped', stage: entry.stage });
+    }
+    expect(eCargoStage(null, 'Order details received')).toEqual({ stage: 'registered', source: 'wording:language' });
+    expect(eCargoStage(null, 'Synthetic note')).toBeNull();
   });
 });

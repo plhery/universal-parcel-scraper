@@ -321,6 +321,15 @@
       "note": "A notice, with reason HS, of a parcel the partner abroad keeps for its recipient to collect."
     },
     {
+      "code": "PKI",
+      "wording": "Abholcode per E-Mail / SMS versendet",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The pickup code sent to the recipient by email or text, after the parcel was ready for collection (HIA): it still waits there."
+    },
+    {
       "code": "RU",
       "wording": "Sendung konnte nicht zugestellt werden, weil Empfänger∗in unbekannt/verzogen ist. Sendung geht zurück an Versender∗in.",
       "language": "de",

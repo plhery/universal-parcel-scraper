@@ -12,6 +12,8 @@ interface EcontScan {
 // on. A label-printed shipment waits for its sender under `prepared`.
 const SCANS = new Map<string, EcontScan>([
   ['prepared', { wording: 'Awaiting delivery to Econt', stage: 'registered' }],
+  // The sender's shipment data taken into Econt's system from another one, before Econt accepts the parcel.
+  ['imported', { wording: 'Shipment data imported', stage: 'registered' }],
   ['office', { wording: 'Arrival at an office', stage: 'in_transit' }],
   ['courier_direction', { wording: 'Received by line-haul', stage: 'in_transit' }],
   ['redirect', { wording: 'Shipment forwarding', stage: 'in_transit' }],
