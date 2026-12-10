@@ -21,7 +21,10 @@
     "adapter": "the-human-express",
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 108
+    }
   },
   "capabilities": [
     "history",

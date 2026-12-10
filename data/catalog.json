@@ -36908,6 +36908,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "dpdex",
+      "recognitionRank": 79,
       "localClocks": true
     },
     "canaryUrl": "https://client.duopudaexpress.com/track_query.aspx",
@@ -43155,6 +43156,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "express-ru",
+      "recognitionRank": 84,
       "localClocks": true
     },
     "canaryUrl": "https://www.express.ru/",
@@ -44593,6 +44595,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "fastgo",
+      "recognitionRank": 86,
       "localClocks": true
     },
     "canaryUrl": "https://www.fastgo.com.au/",
@@ -56170,6 +56173,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "hgd",
+      "recognitionRank": 91,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://139.196.154.164/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
@@ -64404,6 +64408,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "janco-express",
+      "recognitionRank": 92,
       "localClocks": true
     },
     "canaryUrl": "https://track.jancoexpress.com/cargotracking_xp/itxp/xpop/xpordertrack",
@@ -100857,7 +100862,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "rongding"
+      "adapter": "rongding",
+      "recognitionRank": 93
     },
     "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
@@ -106097,6 +106103,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "shengtu",
+      "recognitionRank": 94,
       "localClocks": true
     },
     "canaryUrl": "https://t.17track.net/",
@@ -113832,6 +113839,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "sutongst",
+      "recognitionRank": 96,
       "localClocks": true
     },
     "canaryUrl": "https://www.sutongst.com/list-1793.html",
@@ -114585,7 +114593,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "szst"
+      "adapter": "szst",
+      "recognitionRank": 97
     },
     "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
@@ -116498,6 +116507,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "tengyun",
+      "recognitionRank": 98,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://152.136.18.179:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -116963,7 +116973,8 @@
     "timezone": "Asia/Ho_Chi_Minh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "the-human-express"
+      "adapter": "the-human-express",
+      "recognitionRank": 108
     },
     "canaryUrl": "https://thehuman.express/trackings",
     "trackingUrlTemplate": "https://thehuman.express/trackings?trackings={trackingNumber}",
@@ -117390,6 +117401,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "tianzheng",
+      "recognitionRank": 109,
       "localClocks": true
     },
     "canaryUrl": "https://zstz.kingtrans.cn/WebTrack",
@@ -119489,6 +119501,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "tp-logistics-th",
+      "recognitionRank": 111,
       "localClocks": true
     },
     "canaryUrl": "https://tptrack.info/ecom/dtrack.php",
@@ -138929,6 +138942,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "zhenna",
+      "recognitionRank": 113,
       "localClocks": true
     },
     "canaryUrl": "https://t.17track.net/",

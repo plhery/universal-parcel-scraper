@@ -27,7 +27,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 98
+    }
   },
   "capabilities": [
     "history",

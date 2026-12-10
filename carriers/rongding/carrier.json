@@ -24,7 +24,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 93
+    }
   },
   "capabilities": [
     "history",

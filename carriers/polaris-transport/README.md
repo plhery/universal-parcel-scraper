@@ -14,7 +14,8 @@ answers JSON without a session, cookie or CAPTCHA.
   not be found", is not found. Another error, a reply that is not the trace and a block page keep
   their failure kinds; a 404 is a transport failure.
 - A PRO listed without a status, a pickup or a delivery is no history, with the reason `listed`.
-- Recognition makes the same request.
+- Recognition could make the same request, but the catalog gives Polaris no recognition rank: from Europe the
+  request only waits out the budget (see Network access).
 
 ## Scans and clocks
 

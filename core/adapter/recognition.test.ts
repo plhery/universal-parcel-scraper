@@ -192,6 +192,22 @@ describe('catalog recognition', () => {
     expect(declared.length).toBeGreaterThan(0);
     expect(declared.filter((id) => typeof registry.for(id)?.recognizeWithBrowser !== 'function')).toEqual([]);
   });
+  it('is declared by every carrier a low rule suggests whose adapter can recognize a number', () => {
+    // Recognition asks only ranked carriers, so one a low rule suggests and no rank names is never asked.
+    // ZTO's gateway challenges a server's probes (browser recognition only); recognition asks DHLink about
+    // Boyuan's and Tuodatong's numbers; JD's VG rule rests on an example that is no real shipment; Polaris
+    // answers no connection from Europe.
+    const unasked = new Set(['boyuan', 'jd-logistics', 'polaris-transport', 'tuodatong', 'zto']);
+    const registry = new AdapterRegistry(REGISTRY, { trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
+    const missing = readdirSync(carriersDirectory).filter((id) => {
+      let carrier: { detection?: { confidence?: string }[]; tracking?: { recognition?: unknown } };
+      try { carrier = JSON.parse(readFileSync(path.join(carriersDirectory, id, 'carrier.json'), 'utf8')); } catch { return false; }
+      return !carrier.tracking?.recognition && (carrier.detection ?? []).some((rule) => rule.confidence !== 'high')
+        && typeof registry.for(id)?.recognize === 'function';
+    });
+    expect(missing.filter((id) => !unasked.has(id))).toEqual([]);
+    expect([...unasked].filter((id) => !missing.includes(id))).toEqual([]);
+  });
 });
 
 describe('browser confirmation', () => {

@@ -93096,6 +93096,9 @@
     "confidence": "low",
     "candidates": [
       "fastgo"
+    ],
+    "asked": [
+      "fastgo"
     ]
   },
   {
@@ -93103,6 +93106,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "fastgo"
+    ],
+    "asked": [
       "fastgo"
     ]
   },
@@ -100425,6 +100431,9 @@
     "confidence": "low",
     "candidates": [
       "dpdex"
+    ],
+    "asked": [
+      "dpdex"
     ]
   },
   {
@@ -100432,6 +100441,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "dpdex"
+    ],
+    "asked": [
       "dpdex"
     ]
   },
@@ -107469,6 +107481,9 @@
     "confidence": "low",
     "candidates": [
       "hgd"
+    ],
+    "asked": [
+      "hgd"
     ]
   },
   {
@@ -107476,6 +107491,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "hgd"
+    ],
+    "asked": [
       "hgd"
     ]
   },
@@ -109060,6 +109078,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "janco-express"
+    ],
+    "asked": [
       "janco-express"
     ]
   },
@@ -116583,6 +116604,9 @@
     "confidence": "low",
     "candidates": [
       "tp-logistics-th"
+    ],
+    "asked": [
+      "tp-logistics-th"
     ]
   },
   {
@@ -119647,6 +119671,9 @@
     "confidence": "low",
     "candidates": [
       "tp-logistics-th"
+    ],
+    "asked": [
+      "tp-logistics-th"
     ]
   },
   {
@@ -119876,6 +119903,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "tp-logistics-th"
+    ],
+    "asked": [
       "tp-logistics-th"
     ]
   },
@@ -121332,6 +121362,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "rongding"
+    ],
+    "asked": [
       "rongding"
     ]
   },
@@ -125735,6 +125768,9 @@
     "confidence": "low",
     "candidates": [
       "tp-logistics-th"
+    ],
+    "asked": [
+      "tp-logistics-th"
     ]
   },
   {
@@ -125742,6 +125778,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "tp-logistics-th"
+    ],
+    "asked": [
       "tp-logistics-th"
     ]
   },
@@ -125751,6 +125790,9 @@
     "confidence": "low",
     "candidates": [
       "tp-logistics-th"
+    ],
+    "asked": [
+      "tp-logistics-th"
     ]
   },
   {
@@ -125759,6 +125801,9 @@
     "confidence": "low",
     "candidates": [
       "tp-logistics-th"
+    ],
+    "asked": [
+      "tp-logistics-th"
     ]
   },
   {
@@ -125766,6 +125811,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "tp-logistics-th"
+    ],
+    "asked": [
       "tp-logistics-th"
     ]
   },
@@ -126236,6 +126284,9 @@
     "confidence": "low",
     "candidates": [
       "shengtu"
+    ],
+    "asked": [
+      "shengtu"
     ]
   },
   {
@@ -126322,6 +126373,9 @@
     "confidence": "low",
     "candidates": [
       "sutongst"
+    ],
+    "asked": [
+      "sutongst"
     ]
   },
   {
@@ -126329,6 +126383,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "sutongst"
+    ],
+    "asked": [
       "sutongst"
     ]
   },
@@ -127049,6 +127106,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "szst"
+    ],
+    "asked": [
       "szst"
     ]
   },
@@ -127772,6 +127832,9 @@
     "confidence": "low",
     "candidates": [
       "the-human-express"
+    ],
+    "asked": [
+      "the-human-express"
     ]
   },
   {
@@ -127779,6 +127842,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "the-human-express"
+    ],
+    "asked": [
       "the-human-express"
     ]
   },
@@ -127788,6 +127854,9 @@
     "confidence": "low",
     "candidates": [
       "the-human-express"
+    ],
+    "asked": [
+      "the-human-express"
     ]
   },
   {
@@ -127796,6 +127865,9 @@
     "confidence": "low",
     "candidates": [
       "the-human-express"
+    ],
+    "asked": [
+      "the-human-express"
     ]
   },
   {
@@ -127803,6 +127875,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "the-human-express"
+    ],
+    "asked": [
       "the-human-express"
     ]
   },
@@ -128465,6 +128540,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "tianzheng"
+    ],
+    "asked": [
       "tianzheng"
     ]
   },
@@ -130884,7 +130962,8 @@
     ],
     "asked": [
       "team-global-express",
-      "post-haste"
+      "post-haste",
+      "express-ru"
     ]
   },
   {
@@ -131469,6 +131548,9 @@
     "confidence": "low",
     "candidates": [
       "express-ru"
+    ],
+    "asked": [
+      "express-ru"
     ]
   },
   {
@@ -131613,6 +131695,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "tengyun"
+    ],
+    "asked": [
       "tengyun"
     ]
   },
@@ -133863,6 +133948,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "zhenna"
+    ],
+    "asked": [
       "zhenna"
     ]
   },
