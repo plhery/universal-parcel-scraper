@@ -153,8 +153,8 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   if (/\bforwarded to the recipient's (?:latest|new|current) address\b/.test(value)) return 'in_transit';
   // "Delivery not possible" comes after the loading onto the delivery vehicle, before the parcel
   // waits at a retail outlet: a failed attempt, as the partner posts' copies of the scan read it.
-  // So is a recipient the courier could not find at the address on the parcel.
-  if (/not delivered|could not be delivered|unable to deliver|delivery attempt|delivery (?:was )?not possible|recipient could not be found\b|\bnicht\b[^.]*\bzugestellt\b|zustellversuch|nicht angetroffen/.test(value)) return 'failed_attempt';
+  // So is a recipient the courier could not find at the address on the parcel, in German for a missing doorbell label or a move.
+  if (/not delivered|could not be delivered|unable to deliver|delivery attempt|delivery (?:was )?not possible|recipient could not be found\b|\bempfänger konnte nicht gefunden werden\b|\bnicht\b[^.]*\bzugestellt\b|zustellversuch|nicht angetroffen/.test(value)) return 'failed_attempt';
   // GENERATED equivalents of DHL's existing forecast behavior: a forecast retains
   // the structured progress fallback; it cannot establish delivery or pre-advice.
   // So is "Ready for pickup next business day", written after the failed round on the way to the retail outlet, and its

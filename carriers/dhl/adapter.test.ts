@@ -493,6 +493,7 @@ describe('DHL public tracking normalization', () => {
     ['Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.', 'returned', 'exception'],
     ['Die Zustellung war nicht möglich. Die Sendung wird an den Absender zurückgesandt.', 'returned', 'exception'],
     ['The recipient could not be found at the address on the shipment.', 'failed_attempt', 'exception'],
+    ['Der Empfänger konnte nicht gefunden werden, da die Beschriftung der Klingel fehlte oder der Empfänger verzogen ist.', 'failed_attempt', 'exception'],
     ['The shipment has been delivered', 'delivered', 'delivered'],
     ['Die Sendung wurde erfolgreich zugestellt.', 'delivered', 'delivered'],
     // A day-dated history's delivery and the round before it.
