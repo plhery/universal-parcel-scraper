@@ -442,6 +442,11 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
     .test(description)) return 'in_transit';
   // An airline's receipt of the freight and its arrival notice to the forwarder, naming the flight: an air leg, no acceptance or pickup.
   if (/^(?:freight on hand|consignee notified\. flight [a-z0-9]{2}\d{1,4}[a-z]?)\.?$/i.test(description)) return 'in_transit';
+  // An airline's booking of the air waybill on a flight, with its pieces, weight and schedule: "Shipment Booked. 1 Pieces/2 kg.
+  // Flight XX0000 AAA → BBB. ETD 01-Jan-2030 01:00:00. ETA …". The shipment's data before the airline has the freight, as the
+  // airlines' own maps read their BKD; a booking of a later leg after the freight moved reads as transit, like any late registration.
+  if (/^shipment booked\. \d{1,4} pieces?\/\d{1,6}(?:[.,]\d{1,3})? ?kgs?\. flight [a-z0-9]{2}\d{1,4}[a-z]? [a-z]{3} (?:→|->) [a-z]{3}\. etd \d{1,2}-[a-z]{3}-\d{4} \d{1,2}:\d{2}(?::\d{2})?\. eta \d{1,2}-[a-z]{3}-\d{4} \d{1,2}:\d{2}(?::\d{2})?\.?$/i
+    .test(description)) return 'registered';
   // A site's scan (FedEx International Connect's 217), a hub's storage (Pactic's 15) and a last mile's registration of the parcel: on the way.
   if (/^(?:site scan|hub storage|registered by last mile carrier)\.?$/i.test(description)) return 'in_transit';
   // A parcel shop or locker holding the parcel for the recipient, as Pactic's 30 and WanbExpress's partner read it.

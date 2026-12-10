@@ -2434,6 +2434,15 @@ describe('declared status maps', () => {
     expect(answer('unknown', null, 'Delivery instructions are provided by the recipient.')).toEqual(gap);
   });
 
+  it("answers an airline's booking of the air waybill on a flight, as the providers relay it, as registered", () => {
+    expect(answer('unknown', null, 'Shipment Booked. 1 Pieces/14 kg. Flight XX0018 AAA → BBB. ETD 01-Jan-2030 20:15:00. ETA 02-Jan-2030 14:20:00'))
+      .toEqual(mapped('registered'));
+    expect(answer('unknown', null, 'Shipment Booked. 12 Pieces/120.5 kg. Flight XX6102 BBB -> CCC. ETD 3-Jan-2030 04:10. ETA 3-Jan-2030 14:10.'))
+      .toEqual(mapped('registered'));
+    // A booking without its flight or schedule says nothing of the waybill's leg.
+    expect(answer('unknown', null, 'Shipment Booked.')).not.toEqual(mapped('registered'));
+  });
+
   it("answers BH Pošta's item and háček-less import rows, DHL Freight's export preparation and JRT's airline hand-over by their own maps", () => {
     expect(answer('bh-posta', null, 'Otprema pošiljke na carinu - Uvoz')).toEqual(mapped('customs'));
     expect(answer('bh-posta', null, 'Prispijeće pošiljke u izmjenicnu poštu - Uvoz')).toEqual(mapped('in_transit'));
