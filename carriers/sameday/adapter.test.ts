@@ -90,6 +90,9 @@ describe('Sameday history', () => {
     expect(samedayStage('5', '46', false, 'Synthetic', '')).toEqual({ stage: 'returned', source: 'carrier_map' });
     expect(samedayStage('6', '74', false, 'Synthetic', '')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(samedayStage('10', '1', true, 'Synthetic', '')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    // The sender's drop-off at a pickup point, under the order's state, is Sameday holding the parcel.
+    expect(samedayStage('1', '147', false, 'Synthetic', '')).toEqual({ stage: 'accepted', source: 'carrier_map' });
+    expect(samedayStage('1', '147', true, 'Synthetic', '')).toEqual({ stage: 'returned', source: 'carrier_map' });
   });
 
   it('stages an unlisted state by its wording, and an instruction alone as pending', () => {
@@ -165,6 +168,7 @@ describe('Sameday status map', () => {
     expect(answer('10/70', 'Synthetic failed attempt')).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(answer('5/46', 'Synthetic return')).toEqual({ kind: 'mapped', stage: 'returned' });
     expect(answer('5/9', 'The parcel has been successfully delivered.')).toEqual({ kind: 'unknown' });
+    expect(answer('1/147', 'Synthetic drop-off')).toEqual({ kind: 'unknown' });
     expect(answer('99/999', 'Synthetic scan')).toEqual({ kind: 'unknown' });
     expect(answer('24/141', 'The parcel was redirected.')).toMatchObject({ kind: 'intentional_gap' });
     for (const gap of statusMap.gaps) expect(statusMap.stage(gap.code!, normalizeStatusWording('Synthetic'))).toBeUndefined();

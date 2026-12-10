@@ -278,7 +278,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   const anPost = anPostWordingStage(description);
   if (anPost) return anPost;
   // A sender's parcel left at a pick-up point for a courier to collect: an acceptance, not a parcel awaiting its recipient.
-  if (/^the (?:parcel|package) has been delivered to the pick-?up point\. a courier will pick it up\b/i.test(description)) return 'accepted';
+  // Sameday's scan, as Postal Ninja ("has been delivered … take it to storage") and ParcelsApp ("was delivered … take it
+  // to the warehouse") relay it.
+  if (/^the (?:parcel|package) (?:has been|was) (?:delivered to|handed over at) the pick-?up point\. a courier will (?:pick it up|collect it)\b/i.test(description)) return 'accepted';
   // Jadlog's words for the same hand-in at one of its points, as its own map reads them.
   if (/^seu produto foi entregue em um ponto jadlog[.!]?$/i.test(description)) return 'accepted';
   // An airline's unit load device broken down at the destination airport, the parcels awaiting the forwarder there, not

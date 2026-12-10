@@ -18,6 +18,15 @@
       "firstSeen": "2026-10-11"
     },
     {
+      "code": "1/147",
+      "wording": "The parcel was handed over at the pickup point. A courier will collect it soon and take it to the warehouse.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The sender's drop-off at a pickup point, under the order's state: Sameday holds the parcel. On the return leg the adapter files it under returned."
+    },
+    {
       "code": "2/4",
       "wording": "The sender has handed the parcel to Sameday and it will be processed in the Sameday warehouse.",
       "language": "en",

@@ -44,6 +44,9 @@ export const INSTRUCTIONS: ReadonlySet<string> = new Set(['9', '12', '24', '25',
 // refusal by the recipient.
 const RETURNED_STATUS = '46';
 const REFUSED_STATUS = '74';
+// The sender's parcel handed in at a pickup point for a courier to take to the
+// warehouse: filed under the order's state (1), but Sameday holds the parcel.
+const HANDED_IN_STATUS = '147';
 
 // A movement on the return leg (the scan's inReturn flag) brings the parcel
 // back to its sender. The app reads states 4 and 5 that way; the other
@@ -58,6 +61,7 @@ const FORWARD: ReadonlySet<Stage> = new Set(['accepted', 'in_transit', 'out_for_
 export function samedayStage(state: string, status: string, inReturn: boolean, wording: string, stateWording: string): ClassifiedWording | null {
   if (status === RETURNED_STATUS) return { stage: 'returned', source: 'carrier_map' };
   if (status === REFUSED_STATUS) return { stage: 'exception', source: 'carrier_map' };
+  if (status === HANDED_IN_STATUS) return { stage: inReturn ? 'returned' : 'accepted', source: 'carrier_map' };
   if (INSTRUCTIONS.has(state)) return null;
   const mapped = Object.hasOwn(STATES, state) ? STATES[state]! : undefined;
   if (mapped) return { stage: inReturn && FORWARD.has(mapped) ? 'returned' : mapped, source: 'carrier_map' };
@@ -85,6 +89,7 @@ export const statusMap: CarrierStatusMap = {
     const [, state, status] = match;
     if (status === RETURNED_STATUS) return 'returned';
     if (status === REFUSED_STATUS) return 'exception';
+    if (status === HANDED_IN_STATUS) return undefined;
     const mapped = Object.hasOwn(STATES, state!) ? STATES[state!] : undefined;
     return mapped && !FORWARD.has(mapped) ? mapped : undefined;
   },
