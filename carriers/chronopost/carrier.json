@@ -114,7 +114,7 @@
     },
     {
       "id": "chronopost-xr",
-      "pattern": "^X[MRUW]\\d{12}[0-9A-Z]$",
+      "pattern": "^(?:X[MRUW]|PC)\\d{12}[0-9A-Z]$",
       "confidence": "low"
     },
     {
