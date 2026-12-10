@@ -368,6 +368,8 @@ const COLLECTED = String.raw`(?:picked up|collected)`;
  * the customer, or from a pickup point, locker or counter, in each language.
  */
 const RECIPIENT_COLLECTED = new RegExp([
+  // DPD Slovakia's English scan, the whole of it: "Pickup from parcelshop by consignee".
+  String.raw`^pick ?up (?:from|at) (?:the |a |your )?(?:dpd )?(?:pick ?up )?(?:parcel ?shop|${COLLECTION_PLACE}) by (?:the )?${RECIPIENT}\.?$`,
   String.raw`\b${COLLECTED}(?: [\w'-]+){0,6}? by (?:the |a |an |its |your )?${RECIPIENT}|^you(?: have|'ve)? (?:already )?${COLLECTED} (?:your|the) (?:parcel|package|shipment|item|order)\b|\b${RECIPIENT} (?:has |have )?(?:already )?${COLLECTED}\b|\b${COLLECTED} (?:from|at|in) (?:the |a |an |its |your |our )?(?:[\w-]+ ){0,2}?${COLLECTION_PLACE}`,
   String.raw`\bretire(?:e|s|es)?\b${SENTENCE}*? par (?:le |la |l'|son |sa )?(?:destinataire|cliente?)\b|\b(?:destinataire|cliente?) a retire\b|\bretire(?:e|s|es)? (?:au |en |dans (?:le |la |l'|un |une |votre |son )|a la |a l')(?:point (?:de )?retrait|point relais|relais|consigne|locker|bureau de poste)\b`,
   String.raw`\b(?:vom|von (?:der|dem)|durch (?:den|die)) (?:empfanger(?:in)?|kunden|kundin|adressaten|adressatin)\b${SENTENCE}*?\babgeholt\b|\b(?:empfanger(?:in)?|kunde|kundin) hat\b${SENTENCE}*?\babgeholt\b|\b(?:in|aus) (?:der|dem|einer|einem|ihrer|ihrem) (?:[\w-]+ )?(?:filiale|postfiliale|packstation|paketstation|abholstation|postamt)\b${SENTENCE}*?\babgeholt\b|^abholung(?: [\w-]+){0,4}? durch (?:den |die )?(?:empfanger(?:in)?|kunden|kundin|adressaten|adressatin)\.?$`,
@@ -629,6 +631,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // way it waits there, as DPD France's own map reads "… de la disponibilité de son colis dans le relais Pickup".
   if (/\bdisponibili?te de (?:son|votre|leur) colis (?:en |au |dans (?:le |un |votre )?)(?:point (?:de )?retrait|point relais|relais|consigne|locker|bureau de poste)\b/.test(text)) return 'ready_for_pickup';
   if (/delivered (?:to|at|in(?:to)?) [^.;,]*?(?:pick ?up (?:point|location)|pudo\b|parcel ?shop|access point|packstation|parcel locker|relay point|service ?point|collection point|retrieval point)|livre (?:au|en|dans (?:le|un|votre)) (?:point (?:de )?retrait|point relais|relais|consigne|locker)|(?:est|colis|envoi) disponible (?:dans|au|en) (?:votre |le |un )?(?:point (?:de )?retrait|point relais|relais|consigne|bureau de poste)/.test(text)) return 'ready_for_pickup';
+  // DPD Slovakia's English scan for the parcel left at the shop the recipient collects it from, the whole scan:
+  // "Delivery to parcelshop".
+  if (/^deliver(?:y|ed) (?:to|at|in(?:to)?) (?:the |a |your )?(?:dpd )?(?:pick ?up )?parcel ?shop\.?$/.test(text)) return 'ready_for_pickup';
   // A driver handing the parcel to a pickup shop after an attempt, or the shop
   // taking it over, as DPD words them: "Takeover by Pickup parcel shop".
   if (/\b(?:handed over to|takeover by|taken over by) (?:the |a )?pick ?up parcel ?shop(?![a-z\d])/.test(text)) return 'ready_for_pickup';

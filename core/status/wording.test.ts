@@ -1466,6 +1466,8 @@ describe('classifyWording', () => {
       ['Goods leave the operations center', 'in_transit'],
       ['Parcel was handed over to Pickup parcel shop', 'ready_for_pickup'], ['Takeover by Pickup parcel shop', 'ready_for_pickup'],
       ['Takeover by pickup parcel shop_shop', 'ready_for_pickup'], ['Parcel handed over to DPD at the Pickup parcel shop', 'accepted'],
+      // DPD Slovakia's English scans as ParcelsApp relays them: left at the parcel shop, then collected there.
+      ['Delivery to parcelshop', 'ready_for_pickup'], ['Pickup from parcelshop by consignee', 'delivered'],
       ['Has been put into storage', 'accepted'], ['Has left the warehouse', 'in_transit'],
       ['Package left the warehouse', 'in_transit'], ['Parcel has been shipped out of the warehouse.', 'in_transit'],
       // Royal Mail's mail centre receipts as providers relay them.
@@ -1648,5 +1650,13 @@ it('classifies the loss a sender reports, and keeps its notice of a parcel on th
 it.each(['Задержано до завершения таможенного оформления', 'Export customs clearance started; customs clearance failed'])(
   'keeps a blocked clearance in customs for %s', wording => {
     expect(wordingStage(wording)).toBe('customs');
+  },
+);
+
+it.each(['Pickup from parcelshop by courier', 'Pickup from parcelshop', 'Pickup from parcelshop by consignee not possible',
+  'Delivery to parcelshop failed', 'Delivery to parcelshop requested'])(
+  'leaves %s to other rules: no collection by the recipient, nor a parcel left at the shop', wording => {
+    expect(trackingLanguageStage(wording)).not.toBe('delivered');
+    expect(trackingLanguageStage(wording)).not.toBe('ready_for_pickup');
   },
 );
