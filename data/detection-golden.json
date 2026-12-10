@@ -105511,6 +105511,17 @@
     "candidates": []
   },
   {
+    "input": "GP129999999997",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "speedaf"
+    ],
+    "asked": [
+      "speedaf"
+    ]
+  },
+  {
     "input": "GPEISP0000060731US",
     "carrier": "globalpost",
     "confidence": "high",

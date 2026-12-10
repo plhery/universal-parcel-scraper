@@ -318,6 +318,15 @@ describe('Speedaf numbers', () => {
     }
   });
 
+  it('suggests Speedaf for GP and twelve digits, a Guadeloupe number its tracker answers as its own', () => {
+    expect(detectCarrierMatch('GP129999999997')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['speedaf'] });
+    expect(recognitionAskedCarriers('GP129999999997', { countryHint: 'GP' })).toEqual(['speedaf']);
+    expect(detectCarrierMatch('GP129999999997T')).toMatchObject({ carrier: 'speedaf', confidence: 'high' });
+    for (const other of ['GP12999999999', 'GP1299999999970', 'GB129999999997']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('speedaf');
+    }
+  });
+
   it('detects twelve digits followed by T after one of its country codes as Speedaf', () => {
     for (const number of ['ZA129999999980T', 'IE120000000017T', 'ma 1200 0000 0017 t']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'speedaf', confidence: 'high' });

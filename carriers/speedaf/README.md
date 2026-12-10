@@ -76,9 +76,10 @@ The rules take only a prefix for a country where Speedaf numbers have been seen.
 detects the second layout with high confidence: no other carrier's numbers in the corpus or the
 harvested pages end in a letter after nine digits. `speedaf-12` only suggests
 Speedaf, because the same country-and-digits shape turns up in Instabox and Bring samples. It
-takes `IE`, `CV` and `CH` too: Speedaf's site lists a customer service in Ireland, its tracker
-answers numbers in that layout with Cabo Verde or Switzerland as their destination, and numbers of
-all three have been seen, but no public page shows one, so the corpus holds made-up numbers. `speedaf-12t` detects the
+takes `IE`, `CV`, `CH` and `GP` too: Speedaf's site lists a customer service in Ireland, its tracker
+answers numbers in that layout with Cabo Verde or Switzerland as their destination and a Guadeloupe
+one as its own, and numbers of all four have been seen, but no public page shows one, so the corpus
+holds made-up numbers. `speedaf-12t` detects the
 twelve digits followed by `T` with high confidence: no Instabox or Bring number ends in a letter,
 and no other carrier's number in the corpus does after one of these country codes. The samples
 and their sources are in [`numbers.json`](numbers.json).

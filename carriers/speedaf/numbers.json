@@ -785,6 +785,21 @@
       "note": "Made-up number in the shape of a Swiss one: CH and twelve digits. Speedaf's tracker lists a number in this layout with Switzerland as its destination; no public page shows one. Its serial sits far beyond the range in use."
     },
     {
+      "number": "GP129999999997",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-10",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "speedaf"
+        ]
+      },
+      "note": "Made-up number in the shape of a Guadeloupe one: GP and twelve digits. Speedaf's tracker answers a number in this layout as its own, with the parcel's warehouse, flight and customs scans; no public page shows one. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "ZA129999999980T",
       "role": "shipment",
       "evidence": "synthetic",
