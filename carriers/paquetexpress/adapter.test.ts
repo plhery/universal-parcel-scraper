@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -282,12 +282,14 @@ describe('Paquetexpress tracking adapter', () => {
         expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).toContain('paquetexpress');
       }
     }
-    // Tracking codes share their lengths with other carriers: suggested, and asked first only for a lookup in Mexico.
+    // Tracking codes share their lengths with other carriers: suggested, and asked only for a lookup in Mexico, first,
+    // or when a provider names Paquetexpress; not even last elsewhere.
     for (const number of [DELIVERED, REQUEST, '01100000001', '1234567890123']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['paquetexpress']) });
       expect(recognitionAskedCarriers(number, { countryHint: 'MX' })[0], number).toBe('paquetexpress');
+      expect(recognitionCandidates(number, { countryHint: 'ES', hint: 'paquetexpress' }).map(({ carrier }) => carrier), number).toContain('paquetexpress');
       for (const countryHint of [undefined, 'US', 'ES']) {
-        expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).not.toContain('paquetexpress');
+        expect(recognitionCandidates(number, { countryHint }).map(({ carrier }) => carrier), `${number} ${countryHint}`).not.toContain('paquetexpress');
       }
     }
     // Ten or fourteen digits, eleven outside the 01 series, and a guía's sequence of four or eight digits, are not offered.

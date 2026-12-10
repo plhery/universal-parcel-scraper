@@ -27,10 +27,10 @@ eleven-digit code seen, on the tracker's archived addresses from several years, 
 starting with 01, so `paquetexpress-2` takes eleven digits only from it. Paquetexpress publishes
 no layout or check digit for the codes, and other carriers share each of those lengths, GLS and
 PostLogistics among them, so `paquetexpress-2` only suggests Paquetexpress for a code, and
-recognition asks it about one beside the other carriers only for a parcel looked up from Mexico,
-and for any other once they have all missed the number. A guía is the issuing
-branch's code, three letters and two digits as the service names its branches, then two letters and
-a sequence. `paquetexpress-1` offers Paquetexpress for a guía at low confidence, so preflight asks
+recognition asks it about one only for a parcel looked up from Mexico or when a provider names
+it (`servedCountryLookupsOnly`): codes looked up elsewhere have been other carriers'. A guía is
+the issuing branch's code, three letters and two digits as the service names its branches, then
+two letters and a sequence. `paquetexpress-1` offers Paquetexpress for a guía at low confidence, so preflight asks
 recognition, from any country. The rule takes the five to seven digits seen in sequences, the
 adapter four to nine. Other shapes are invalid without a request.
 

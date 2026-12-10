@@ -100,7 +100,8 @@
     {
       "id": "paquetexpress-2",
       "pattern": "^(?:01\\d{9}|\\d{12,13})$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

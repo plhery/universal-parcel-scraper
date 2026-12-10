@@ -8351,7 +8351,8 @@
         "pattern": "^\\d{10}$",
         "confidence": "low",
         "rawPattern": "^\\d{10}$",
-        "checksum": "mod7"
+        "checksum": "mod7",
+        "servedCountryLookupsOnly": true
       }
     ]
   },
@@ -45005,7 +45006,8 @@
       },
       {
         "pattern": "^[2-57]\\d{12}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },
@@ -93863,7 +93865,8 @@
       },
       {
         "pattern": "^(?:01\\d{9}|\\d{12,13})$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },

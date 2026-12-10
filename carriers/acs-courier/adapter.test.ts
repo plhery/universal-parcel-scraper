@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -250,6 +251,16 @@ describe('ACS Courier HTTP adapter', () => {
       ['{"count":0,"items":[]}', 'schema']]) {
       const fetcher = site(() => new Response(body));
       await expect(carrier(fetcher).recognize!(DELIVERED)).rejects.toMatchObject({ kind });
+    }
+  });
+
+  it('is asked about ten checked digits only for a lookup from Greece or Cyprus, or when a provider names it', () => {
+    // The first nine digits modulo 7 give the tenth, as on Geniki Taxydromiki vouchers and DHL Express waybills.
+    const number = '1234567891';
+    for (const countryHint of ['GR', 'CY']) expect(recognitionAskedCarriers(number, { countryHint }), countryHint).toContain('acs-courier');
+    expect(recognitionAskedCarriers(number, { countryHint: 'DE', hint: 'acs-courier' })).toContain('acs-courier');
+    for (const countryHint of [undefined, 'DE', 'US']) {
+      expect(recognitionCandidates(number, { countryHint }).map(({ carrier }) => carrier), `${countryHint}`).not.toContain('acs-courier');
     }
   });
 

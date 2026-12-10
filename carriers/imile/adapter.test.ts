@@ -724,7 +724,8 @@ describe('iMile HTTP adapter', () => {
     expect(detectCarrierMatch(undated)).toMatchObject({ carrier: 'unknown', confidence: 'low',
       candidates: expect.arrayContaining(['imile', 'fan-courier', 'yunda', 'correos-chile']) });
     expect(detectCarrierMatch(undated).preferred ?? []).not.toContain('imile');
-    expect(recognitionAskedCarriers(undated)).toEqual(expect.arrayContaining(['imile', 'fan-courier']));
+    expect(recognitionAskedCarriers(undated)).toContain('imile');
+    expect(recognitionAskedCarriers(undated, { countryHint: 'RO' })).toEqual(expect.arrayContaining(['imile', 'fan-courier']));
     for (const number of ['300000000001', '30000000000001', '4000000000001']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('imile');
     }

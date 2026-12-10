@@ -106,7 +106,8 @@
       "pattern": "^\\d{10}$",
       "rawPattern": "^\\d{10}$",
       "confidence": "low",
-      "checksum": "mod7"
+      "checksum": "mod7",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

@@ -18,10 +18,11 @@ open-source client, in lookups archived from its tracker and in the tracker's ow
 They start with `2`, `3`, `4`, `5` or `7`, but FAN publishes no length, prefix or
 check-digit rule. Thirteen digits are shared with several posts and couriers, so a
 low-confidence rule offers FAN Courier for those starts alongside them, and recognition
-asks it first for a parcel from Romania. No other carrier's sample starts with `70`, so
-`fan-courier-2` puts FAN Courier first for the `7000` series wherever the parcel comes
-from. Archived lookups of numbers starting with `9` come back unknown, so no rule offers
-FAN Courier for them.
+asks it first for a lookup from Romania; elsewhere only a provider naming it gets it asked
+(`servedCountryLookupsOnly`). No other carrier's sample or parcel starts with `70`, so
+`fan-courier-2` puts FAN Courier first for the `7000` series and recognition asks it
+wherever the parcel comes from. Archived lookups of numbers starting with `9` come back
+unknown, so no rule offers FAN Courier for them.
 
 The tracker also takes the 24-digit barcode of a parcel the EURODIS network hands FAN in
 Romania, as EURODIS's own tracker names FAN Courier there, and answers it with the AWB FAN

@@ -95,7 +95,8 @@
     {
       "id": "fan-courier-1",
       "pattern": "^[2-57]\\d{12}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

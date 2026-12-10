@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -184,6 +185,18 @@ describe('FAN Courier retrieval', () => {
     ] as const) {
       const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(body, { status: 200 }));
       await expect(new FanCourierTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind });
+    }
+  });
+
+  it('is asked about thirteen digits only for a lookup from Romania, and about the 7000 series from anywhere', () => {
+    const shared = '2000000000001';
+    expect(recognitionAskedCarriers(shared, { countryHint: 'RO' })).toContain('fan-courier');
+    expect(recognitionAskedCarriers(shared, { countryHint: 'DE', hint: 'fan-courier' })).toContain('fan-courier');
+    for (const countryHint of [undefined, 'DE', 'US']) {
+      expect(recognitionCandidates(shared, { countryHint }).map(({ carrier }) => carrier), `${countryHint}`).not.toContain('fan-courier');
+    }
+    for (const countryHint of [undefined, 'RO', 'DE']) {
+      expect(recognitionAskedCarriers('7000000000001', { countryHint }), `${countryHint}`).toContain('fan-courier');
     }
   });
 
