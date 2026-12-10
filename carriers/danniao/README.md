@@ -31,10 +31,14 @@ that fails to reach the tracker or hangs gets one more try.
 ## Notes
 
 - Scan sentences are Cainiao's and STO's, which name the courier with a mobile, the station's phone and a
-  courtesy. The adapter keeps them without those, with the reader ZTO's relayed sentences use.
-- The actions seen so far are a Cainiao station taking the parcel in for collection (`STA_INBOUND`) and the
-  recipient collecting it there (`STA_SIGN`); the shared wording rules stage the others. The parcel's
-  `SIGN` status sets it delivered.
+  courtesy, and the trunk line's driver. The adapter keeps them without those, with the reader ZTO's relayed
+  sentences use.
+- Actions stage the scans. A shop's warehouse steps before Danniao collects the parcel (`CREATE`,
+  `FCS_SEND_STORE`, `WMS_*`, `CONSIGN`) are registered; Danniao's collection (`DANNIAO_ACCEPT`) is accepted;
+  its sites' arrivals and departures, loading and the trunk line's steps (`TMS_AC_*`, `DIS_VEHICLE`, `TRUNK_*`)
+  are in transit. A Cainiao station taking the parcel in for collection (`STA_INBOUND`) is ready for pickup and
+  the recipient collecting it there (`STA_SIGN`) delivered. The shared wording rules stage other actions. The
+  parcel's `SIGN` status sets it delivered.
 - Scan times are China wall clocks without an offset, read as `+08:00` times like the other Chinese domestic
   carriers.
 - The found reply in the tests is synthetic, in the layout of a live reply.

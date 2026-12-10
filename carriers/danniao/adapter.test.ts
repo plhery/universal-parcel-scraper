@@ -47,6 +47,24 @@ describe('Danniao Express', () => {
     expect(waiting).not.toHaveProperty('delivered_at');
   });
 
+  it("stages the shop's warehouse steps as registered, Danniao's collection as accepted and its line's moves as in transit, without the trunk driver", () => {
+    // Synthetic rows in the layout of a live reply, newest first.
+    const scans = [
+      ['您的包裹已到达【样例操作场】', 'TMS_AC_IN', 'in_transit'], ['解封', 'TRUNK_SIGN', 'in_transit'],
+      ['您的包裹正在发往分拨中心', 'TRUNK_DELIVERING', 'in_transit'], ['干线已揽收：干线司机【测试员】', 'TRUNK_ACCEPT', 'in_transit'],
+      ['您的包裹已出【示例分拨】，正在发往【样例操作场】', 'TMS_AC_OUT', 'in_transit'], ['装车', 'DIS_VEHICLE', 'in_transit'],
+      ['包裹已揽收完成', 'DANNIAO_ACCEPT', 'accepted'], ['包裹正在等待揽收', 'CONSIGN', 'registered'],
+      ['包裹已出库', 'WMS_CONFIRMED', 'registered'], ['打包完成', 'WMS_PACKAGE', 'registered'], ['打印完成', 'WMS_PRINT', 'registered'],
+      ['您的订单已入库', 'WMS_ACCEPT', 'registered'], ['您的订单预计2026-03-11 01:46:00前出库，请您耐心等待', 'FCS_SEND_STORE', 'registered'],
+      ['商品已经下单', 'CREATE', 'registered'],
+    ] as const;
+    const result = parseDanniaoReply(withRow({ logisticsStatus: 'TRANSPORT', fullTraceDetail: scans.map(([desc, action], index) =>
+      ({ desc, action, city: '', time: `2026-03-10 ${String(23 - index).padStart(2, '0')}:00:00` })) }), 'DN2026030200001');
+    expect(result.events!.map(({ provider_code, stage }) => [provider_code, stage])).toEqual(scans.map(([, action, stage]) => [action, stage]));
+    expect(result.events!.find((event) => event.provider_code === 'TRUNK_ACCEPT')!.description).toBe('干线已揽收');
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+  });
+
   it('reads both unknown answers as not found, an empty list as no history and another answer as inconclusive', () => {
     expect(() => parseDanniaoReply(missing, '621999999999999')).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseDanniaoReply(wrong, 'DNZZ00000001')).toThrow(expect.objectContaining({ kind: 'not_found' }));

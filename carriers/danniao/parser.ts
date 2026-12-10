@@ -29,12 +29,22 @@ const CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // A number of the wrong shape, and a well-shaped one the service does not hold.
 const UNKNOWN = new Set(['mailNoError', 'mailNoNoMessage']);
 
-// The scan actions seen on Danniao's tracker: a Cainiao station taking the parcel in for collection, and the
-// recipient collecting it there. Others are staged by their wording.
+// The scan actions seen on Danniao's tracker. A shop's warehouse steps before Danniao collects the parcel: the
+// order placed (CREATE), its expected dispatch (FCS_SEND_STORE), the warehouse taking the order in, printing the
+// label, packing and releasing the parcel (WMS_*) and the parcel waiting for collection (CONSIGN). Danniao's
+// collection (DANNIAO_ACCEPT); its sites' arrivals and departures (TMS_AC_IN, TMS_AC_OUT), loading (DIS_VEHICLE)
+// and the trunk line's collection, run and unsealing (TRUNK_*). A Cainiao station taking the parcel in for
+// collection, and the recipient collecting it there. Others are staged by their wording.
 const ACTIONS = new Map<string, Stage>([
+  ...['CREATE', 'FCS_SEND_STORE', 'WMS_ACCEPT', 'WMS_PRINT', 'WMS_PACKAGE', 'WMS_CONFIRMED', 'CONSIGN']
+    .map((action) => [action, 'registered'] as const),
+  ['DANNIAO_ACCEPT', 'accepted'],
+  ...['TMS_AC_IN', 'TMS_AC_OUT', 'DIS_VEHICLE', 'TRUNK_ACCEPT', 'TRUNK_DELIVERING', 'TRUNK_SIGN'].map((action) => [action, 'in_transit'] as const),
   ['STA_INBOUND', 'ready_for_pickup'],
   ['STA_SIGN', 'delivered'],
 ]);
+// The trunk line's driver, named after its collection: a person, left out as the courier is.
+const DRIVER = /[:：]?\s*干线司机【[^【】]*】/u;
 // The parcel's own status, where it settles the stage: signed for.
 const PARCEL_STAGES = new Map<string, Stage>([['SIGN', 'delivered']]);
 
@@ -77,7 +87,7 @@ export function parseDanniaoReply(body: string, raw: string): CarrierResult {
   const events: CarrierEvent[] = [];
   for (const scan of scans) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
-    const { description, city } = relayedZtoText(text(scan.desc, 2000));
+    const { description, city } = relayedZtoText(text(scan.desc, 2000).replace(DRIVER, ''));
     if (!description) continue;
     const clock = text(scan.time, 40);
     const parsed = CLOCK.test(clock) ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE) : null;
