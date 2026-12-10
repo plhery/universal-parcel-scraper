@@ -6873,7 +6873,10 @@ const laterCases: TrackingLinkCase[] = [
   // WTO's waybill page puts the number from its address in its search box and looks it up on load; an unknown one gets an alert.
   { carrier: 'wto-logistics', number: 'CHNWTO0000000000199',
     route: /^http:\/\/www\.wto-logistics\.com\.cn\/Kuaidi\/TrackQuery\?key=CHNWTO0000000000199$/,
-    marker: /运单查询[\s\S]*实时获取物流信息/ },
+    marker: /运单查询[\s\S]*实时获取物流信息/ },  // SkyNet France's tracking page draws the waybill's rows from `par_awb` under its tracking panel.
+  { carrier: 'skynet-fr', number: 'FR000421525HD',
+    route: /^https:\/\/www\.skynetfrance\.fr\/tracking\.php\?par_awb=FR000421525HD&par_ref=&par_ref_dest=$/,
+    marker: /Tracking \/ Suivi de colis[\s\S]*Expedition livrée/ },
 ];
 
 /**

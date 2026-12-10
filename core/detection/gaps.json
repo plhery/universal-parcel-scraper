@@ -4520,6 +4520,12 @@
     "reason": "Eight-digit SkyKing consignment numbers share a bare digit run that several carriers' rules already offer."
   },
   {
+    "carrier": "skynet-fr",
+    "pattern": "^FR\\d{9}HD$",
+    "kind": "open",
+    "reason": "One archived lookup shows a SkyNet France waybill as FR, nine digits and HD, and no SkyNet France page states the layout, so detection has no rule. The adapter answers explicit selection."
+  },
+  {
     "carrier": "skynet-sa",
     "pattern": "^[A-Z]{2,4}\\d{6,10}$",
     "kind": "by_design",

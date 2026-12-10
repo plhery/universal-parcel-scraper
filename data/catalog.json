@@ -109110,12 +109110,25 @@
     "timezone": "Europe/Paris",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "skynet-fr",
+      "localClocks": true
     },
     "canaryUrl": "https://www.skynetfrance.fr/",
+    "trackingUrlTemplate": "https://www.skynetfrance.fr/tracking.php?par_awb={trackingNumber}&par_ref=&par_ref_dest=",
     "trackingSearchUrl": "https://www.skynetfrance.fr/",
     "helpUrl": "https://www.skynetfrance.fr/contact.php",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.skynetfrance.fr",
+          "skynetfrance.fr"
+        ],
+        "pathPattern": "^/tracking\\.php$",
+        "params": [
+          "par_awb"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "skynet-in": {

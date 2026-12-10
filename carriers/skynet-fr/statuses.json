@@ -1,4 +1,9 @@
 {
   "carrier": "skynet-fr",
-  "entries": []
+  "entries": [
+    {"code": "En cours de prise en charge", "wording": "En cours de prise en charge / Pick up in progress", "english": "Pick-up in progress.", "stage": "registered", "language": "fr", "confirmedBy": "live", "note": "The shipper's advance notice (the note reads Asn), before the station scans the parcel in."},
+    {"code": "Arrivée centre de tri", "wording": "Arrivée centre de tri / Ckeck in", "english": "Arrived at the sorting centre.", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "note": "Scanned in at a station, named by its code (PAR)."},
+    {"code": "Livraison en cours", "wording": "Livraison en cours / Delivery in progress", "english": "Out for delivery.", "stage": "out_for_delivery", "language": "fr", "confirmedBy": "live", "note": "The note names the driver's login."},
+    {"code": "Expedition livrée", "wording": "Expedition livrée / Shipment delivered", "english": "Delivered.", "stage": "delivered", "language": "fr", "confirmedBy": "live", "note": "The note reads Fait signé."}
+  ]
 }

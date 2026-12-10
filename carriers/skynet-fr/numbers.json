@@ -1,5 +1,24 @@
 {
   "carrier": "skynet-fr",
-  "gap": "No public page shows a SkyNet France number.",
-  "records": []
+  "records": [
+    {
+      "number": "FR000421525HD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20220318205417/http://www.skynetfrance.fr/tracking.php?par_awb=FR000421525HD&par_ref=&par_ref_dest=",
+        "date": "2022-03-18",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "An archived lookup on SkyNet France's own tracker. The tracker still answers it with the same history: picked up, checked in at Paris and delivered."
+    }
+  ]
 }

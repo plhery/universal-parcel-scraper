@@ -17,19 +17,45 @@
   "timezone": "Europe/Paris",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "skynet-fr",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
+    "url": "https://www.skynetfrance.fr/tracking.php?par_awb={trackingNumber}&par_ref=&par_ref_dest=",
     "searchUrl": "https://www.skynetfrance.fr/",
     "helpUrl": "https://www.skynetfrance.fr/contact.php",
     "canaryUrl": "https://www.skynetfrance.fr/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
     "discarded": [],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.skynetfrance.fr",
+        "skynetfrance.fr"
+      ],
+      "pathPattern": "^/tracking\\.php$",
+      "params": [
+        "par_awb"
+      ]
+    }
+  ],
   "detection": []
 }

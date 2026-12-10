@@ -2450,6 +2450,7 @@ import { adapter as skybox } from '../carriers/skybox/adapter.js';
 import { adapter as skyexGr } from '../carriers/skyex-gr/adapter.js';
 import { adapter as skyjetLogistics } from '../carriers/skyjet-logistics/adapter.js';
 import { adapter as skyking } from '../carriers/skyking/adapter.js';
+import { adapter as skynetFr } from '../carriers/skynet-fr/adapter.js';
 import { adapter as skynetIn } from '../carriers/skynet-in/adapter.js';
 import { adapter as skynetSa } from '../carriers/skynet-sa/adapter.js';
 import { adapter as skynetWorldwide } from '../carriers/skynet-worldwide/adapter.js';
@@ -5690,6 +5691,7 @@ export const REGISTRY: RegistryDefinition = {
     "skyex-gr": skyexGr,
     "skyjet-logistics": skyjetLogistics,
     "skyking": skyking,
+    "skynet-fr": skynetFr,
     "skynet-in": skynetIn,
     "skynet-sa": skynetSa,
     "skynet-worldwide": skynetWorldwide,
@@ -9820,7 +9822,7 @@ export const REGISTRY: RegistryDefinition = {
     "skyex-gr": "skyex-gr",
     "skyjet-logistics": "skyjet-logistics",
     "skyking": "skyking",
-    "skynet-fr": "universal",
+    "skynet-fr": "skynet-fr",
     "skynet-in": "skynet-in",
     "skynet-my": "universal",
     "skynet-pk": "universal",
