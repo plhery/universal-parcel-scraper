@@ -98399,13 +98399,21 @@
     "timezone": "Europe/Sarajevo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "poste-srpske",
+      "recognitionRank": 669,
+      "localClocks": true
     },
-    "canaryUrl": "https://www.postesrpske.com/track/tracktracec.html",
+    "canaryUrl": "https://www.postesrpske.com/track/tracktracel.html",
     "trackingSearchUrl": "https://www.postesrpske.com/pracenje-posiljaka/",
     "helpUrl": "https://www.postesrpske.com/kontakt/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{2}\\d{9}BA$",
+        "confidence": "low",
+        "checksum": "s10"
+      }
+    ]
   },
   "postex": {
     "displayName": "PostEx",

@@ -2672,7 +2672,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"posta-uganda":"https://client.eposta.ug/tracking"',
   '"postaplus":"https://www.postaplus.com/"',
   '"poste-san-marino":"https://www.poste.sm/tracking/"',
-  '"poste-srpske":"https://www.postesrpske.com/track/tracktracec.html"',
+  '"poste-srpske":"https://www.postesrpske.com/track/tracktracel.html"',
   '"postex":"https://postex.pk/tracking"',
   '"postlog":"https://postlog.pt/pt/tracking"',
   '"postmedia-parcel-services":"https://postmediaparcelservices.com/"',

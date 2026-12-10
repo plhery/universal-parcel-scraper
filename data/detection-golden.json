@@ -101677,7 +101677,8 @@
     ],
     "asked": [
       "bh-posta",
-      "chronopost"
+      "chronopost",
+      "poste-srpske"
     ]
   },
   {
@@ -121576,6 +121577,14 @@
     ]
   },
   {
+    "input": "RG945537301HR",
+    "carrier": "hrvatska-posta",
+    "confidence": "high",
+    "candidates": [
+      "hrvatska-posta"
+    ]
+  },
+  {
     "input": "RG961086013CN",
     "carrier": "china-post",
     "confidence": "high",
@@ -122760,7 +122769,8 @@
     ],
     "asked": [
       "bh-posta",
-      "chronopost"
+      "chronopost",
+      "poste-srpske"
     ]
   },
   {
@@ -123178,7 +123188,8 @@
     ],
     "asked": [
       "bh-posta",
-      "chronopost"
+      "chronopost",
+      "poste-srpske"
     ]
   },
   {

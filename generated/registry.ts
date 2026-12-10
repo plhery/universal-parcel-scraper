@@ -2101,6 +2101,7 @@ import { adapter as postaSrbije } from '../carriers/posta-srbije/adapter.js';
 import { adapter as postaUganda } from '../carriers/posta-uganda/adapter.js';
 import { adapter as postaplus } from '../carriers/postaplus/adapter.js';
 import { adapter as posteItaliane } from '../carriers/poste-italiane/adapter.js';
+import { adapter as posteSrpske } from '../carriers/poste-srpske/adapter.js';
 import { adapter as postex } from '../carriers/postex/adapter.js';
 import { adapter as posti } from '../carriers/posti/adapter.js';
 import { adapter as postlog } from '../carriers/postlog/adapter.js';
@@ -5348,6 +5349,7 @@ export const REGISTRY: RegistryDefinition = {
     "posta-uganda": postaUganda,
     "postaplus": postaplus,
     "poste-italiane": posteItaliane,
+    "poste-srpske": posteSrpske,
     "postex": postex,
     "posti": posti,
     "postlog": postlog,
@@ -9530,7 +9532,7 @@ export const REGISTRY: RegistryDefinition = {
     "postaplus": "postaplus",
     "poste-italiane": "poste-italiane",
     "poste-san-marino": "universal",
-    "poste-srpske": "universal",
+    "poste-srpske": "poste-srpske",
     "postex": "postex",
     "posti": "posti",
     "postlog": "postlog",

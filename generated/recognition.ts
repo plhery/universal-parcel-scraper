@@ -441,6 +441,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "posta-srbije": 110,
   "posta-uganda": 674,
   "poste-italiane": 900,
+  "poste-srpske": 669,
   "postex": 745,
   "posti": 710,
   "postlogistics": 700,

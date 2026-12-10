@@ -683,9 +683,10 @@
     "carriers": [
       "bh-posta",
       "chronopost",
-      "intl-post"
+      "intl-post",
+      "poste-srpske"
     ],
-    "reason": "BH Pošta, Pošte Srpske and HP Mostar share the Bosnian issuer suffix, so it names none of them; recognition asks BH Pošta, the one with a tracker, and the postal fallback remains selected until it confirms the item."
+    "reason": "BH Pošta, Pošte Srpske and HP Mostar share the Bosnian issuer suffix, so it names none of them; recognition asks BH Pošta and Pošte Srpske, whose tracker shows the other posts' scans too but claims only an item its own offices scanned, and the postal fallback remains selected until one confirms the item."
   },
   {
     "shape": "C, E or L, a letter, 9{9}AU with a valid S10 check digit",

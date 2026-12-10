@@ -1,4 +1,14 @@
 {
   "carrier": "poste-srpske",
-  "entries": []
+  "entries": [
+    {"wording": "The item accepted in post office", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The item accepted from the sender at a post office."},
+    {"wording": "Posting / Collection", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The UPU's acceptance row, merged into the post office's when both exist."},
+    {"wording": "The item dispatched from the post office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The item sent on from a post office, the sender's or a return's."},
+    {"wording": "Departure from outward OE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The item left the office of exchange for abroad."},
+    {"wording": "The item sent abroad - Outbound", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The office of exchange sent the item abroad."},
+    {"wording": "The item arrived inbound and dispatched from the Office of Exchange", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An item from abroad passed the office of exchange."},
+    {"wording": "The item arrived in the post office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The item reached the delivery post office."},
+    {"wording": "The item in delivery process", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The item out with the postman."},
+    {"wording": "The item returned to sender", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "The delivery office sent the item back to its sender."}
+  ]
 }

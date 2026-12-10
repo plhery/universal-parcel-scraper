@@ -19,19 +19,56 @@
   "timezone": "Europe/Sarajevo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "poste-srpske",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 669
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://www.postesrpske.com/pracenje-posiljaka/",
     "helpUrl": "https://www.postesrpske.com/kontakt/",
-    "canaryUrl": "https://www.postesrpske.com/track/tracktracec.html",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "canaryUrl": "https://www.postesrpske.com/track/tracktracel.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "postcodes",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "postcodes"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "recipient_name",
+      "sender_name",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "poste-srpske-s10",
+      "pattern": "^[A-Z]{2}\\d{9}BA$",
+      "confidence": "low",
+      "checksum": "s10"
+    }
+  ]
 }

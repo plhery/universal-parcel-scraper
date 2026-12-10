@@ -42,6 +42,25 @@
         "confidence": "high"
       },
       "note": "The forum participant lists this Hungarian S10 item under Pošte Srpske and reproduces its local tracking updates. The Pošte Srpske public form timed out."
+    },
+    {
+      "number": "RG945537301HR",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.postesrpske.com/track/Json.txt",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Registered item from Croatia, returned by Pošte Srpske's Gradiška office",
+        "reportedRole": "UPU S10 item number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hrvatska-posta",
+        "confidence": "high"
+      },
+      "note": "Pošte Srpske's tracker files show this item's international events as an example of the UPU service's reply, and its tracker lists the item's rows at its offices."
     }
   ]
 }
