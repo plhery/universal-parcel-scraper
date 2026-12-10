@@ -44,11 +44,12 @@ parcel is in the guest service.
   While the van scan is the newest, the headline's whole window gives `expected_delivery_from`
   and `expected_delivery` on the van scan's day.
 - The wording is mapped whole in [status.ts](status.ts). A driver's collection accepts the
-  parcel unless an earlier scan already did or moved it. A Pickup shop's hand-over is DPD's
-  collection, in transit, after the sender dropped the parcel at the shop; otherwise it may be
-  the recipient's collection and keeps the stage before it. A rescheduled delivery keeps the
-  stage before it too. The `statusMap` lists the reschedule as an intentional gap and answers
-  unknown for the collections.
+  parcel unless an earlier scan already did or moved it. A Pickup shop's hand-over is the
+  sender's parcel taken in, accepted, after the sender dropped the parcel at the shop: it has
+  come a minute after the drop-off, hours before the driver's collection, as well as just before
+  it. Otherwise it may be the recipient's collection and keeps the stage before it. A
+  rescheduled delivery keeps the stage before it too. The `statusMap` lists the reschedule and
+  the shop's hand-over as intentional gaps and answers unknown for the driver's collection.
 
 ## Numbers
 

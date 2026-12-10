@@ -8,7 +8,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { DPD_IE_DRIVER_COLLECTION, DPD_IE_POINT_COLLECTION, DPD_IE_POINT_DROP_OFF, dpdIeScanStage, isDpdIeNotice } from './status.js';
+import { DPD_IE_DRIVER_COLLECTION, DPD_IE_POINT_COLLECTION, dpdIeScanStage, isDpdIeNotice, isDpdIePointDropOff } from './status.js';
 
 export const PROVIDER = 'DPD Ireland';
 
@@ -172,12 +172,14 @@ export function parseDpdIe(html: string, raw: string): CarrierResult {
         Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
         continue;
       }
-      stage = 'in_transit';
+      // The sender's parcel taken in at the shop, a minute after the drop-off or just before the driver's
+      // collection: DPD has it, and the driver's collection moves it.
+      stage = 'accepted';
     } else if (isDpdIeNotice(wording)) {
       Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
       continue;
     } else stage = dpdIeScanStage(wording);
-    if (same(wording, DPD_IE_POINT_DROP_OFF)) droppedAtPoint = true;
+    if (isDpdIePointDropOff(wording)) droppedAtPoint = true;
     else if (stage && stage !== 'registered' && stage !== 'accepted') droppedAtPoint = false;
     if (!stage) continue;
     Object.assign(event, { stage, stage_source: 'carrier_map' });

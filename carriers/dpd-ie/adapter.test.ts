@@ -62,8 +62,8 @@ describe('DPD Ireland direct tracking', () => {
       ['2026-03-05T06:52:00+00:00', VAN, 'Dpd Example North', 'out_for_delivery'],
       ['2026-03-04T22:17:00+00:00', NETWORK, undefined, 'in_transit'],
       ['2026-03-04T11:59:00+00:00', DPD_IE_DRIVER_COLLECTION, 'Dpd Example South', 'in_transit'],
-      // The shop hands the sender's parcel to DPD.
-      ['2026-03-04T11:58:00+00:00', DPD_IE_POINT_COLLECTION, 'Dpd Example South', 'in_transit'],
+      // The shop hands the sender's parcel over: DPD has it, and the driver's collection a minute later moves it.
+      ['2026-03-04T11:58:00+00:00', DPD_IE_POINT_COLLECTION, 'Dpd Example South', 'accepted'],
       ['2026-03-02T16:40:00+00:00', DROP_OFF, 'Dpd Example South', 'accepted'],
       ['2026-03-02T01:05:00+00:00', ORDER, undefined, 'registered'],
     ]);
@@ -197,6 +197,25 @@ describe('DPD Ireland direct tracking', () => {
     expect(() => parseDpdIe(history([RESCHEDULED, 'Web', '03/3/2026 at 9:30']), NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('reads a paid drop-off at a Pickup shop as the acceptance, the shop\'s hand-over a minute later with it, and the inbound security scan as in transit', () => {
+    const PAID = 'Pup-Cust drop off - paid';
+    const dropped = parseDpdIe(history([ORDER, 'Head Office', '01/3/2026 at 9:00'], [PAID, 'Dpd Example South', '01/3/2026 at 11:20'],
+      [DPD_IE_POINT_COLLECTION, 'Dpd Example South', '01/3/2026 at 11:21'], [DPD_IE_DRIVER_COLLECTION, 'Dpd Example South', '01/3/2026 at 17:30'],
+      [NETWORK, 'Head Office', '02/3/2026 at 2:00'], ['Security Inbound', 'Dpd Example North', '03/3/2026 at 5:10'],
+      ['DPD IE UK Inbound', 'Dpd Example North', '03/3/2026 at 7:40'], [VAN, 'Dpd Example North', '03/3/2026 at 7:55']), NUMBER);
+    expect(dropped).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    expect(dropped.events?.map(event => [event.description, event.stage, event.stage_source])).toEqual([
+      [VAN, 'out_for_delivery', 'carrier_map'], ['DPD IE UK Inbound', 'in_transit', 'carrier_map'],
+      ['Security Inbound', 'in_transit', 'carrier_map'], [NETWORK, 'in_transit', 'carrier_map'],
+      // The driver takes the parcel from the shop hours later.
+      [DPD_IE_DRIVER_COLLECTION, 'in_transit', 'carrier_map'],
+      [DPD_IE_POINT_COLLECTION, 'accepted', 'carrier_map'], [PAID, 'accepted', 'carrier_map'], [ORDER, 'registered', 'carrier_map'],
+    ]);
+    for (const [wording, stage] of [[PAID, 'accepted'], ['Security Inbound', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'dpd-ie', description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('reads the day\'s round as in transit until the van\'s scan, also after a missed delivery', () => {
     const TODAY = 'Your parcel is due for delivery later today';
     const planned = parseDpdIe(history([NETWORK, 'Head Office', '01/3/2026 at 22:00'], [TODAY, 'Dpd Example North', '02/3/2026 at 7:24']), NUMBER);
@@ -238,7 +257,10 @@ describe('DPD Ireland direct tracking', () => {
       }
     }
     expect(statusMapAnswer({ carrier: 'dpd-ie', description: ` ${RESCHEDULED.toUpperCase()} ` })).toMatchObject({ kind: 'intentional_gap' });
-    expect(statusMapAnswer({ carrier: 'dpd-ie', description: DPD_IE_POINT_COLLECTION })).toEqual({ kind: 'unknown' });
+    // The shop's hand-over reads the sender's drop-off taken in as well as a recipient's collection: the parser stages it.
+    expect(statusMapAnswer({ carrier: 'dpd-ie', description: DPD_IE_POINT_COLLECTION })).toEqual({ kind: 'intentional_gap',
+      note: expect.stringMatching(/recipient's collection/) });
+    expect(statusMapAnswer({ carrier: 'dpd-ie', description: DPD_IE_DRIVER_COLLECTION })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'dpd-ie', providerCode: 'DEL', description: 'Delivered' })).toEqual({ kind: 'unknown' });
     for (const wording of ['constructor', 'toString', `${VAN}, between 09:47 - 10`, 'Order completed']) expect(dpdIeScanStage(wording), wording).toBeUndefined();
   });
