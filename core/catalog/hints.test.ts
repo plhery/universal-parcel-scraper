@@ -413,6 +413,19 @@ describe('carrier names reported by universal providers', () => {
     expect(carrierIdFromName('SPX Express')).toBeUndefined();
   });
 
+  it('reads 17TRACK\'s names in two scripts when both halves name the same carrier', () => {
+    for (const [name, carrier] of [['Yamato (ヤマト運輸)', 'yamato'], ['Sagawa (佐川急便)', 'sagawa'], ['Seino (西濃運輸)', 'seino'],
+      ['Logen (로젠택배)', 'logen'], ['롯데글로벌로지스 (Lotte Global Logistics)', 'lotte-global'], ['Еконт (Econt)', 'econt']] as const) {
+      expect(carrierIdFromName(name), name).toBe(carrier);
+      expect(isKnownCarrierName(name), name).toBe(true);
+    }
+    // "TSL" alone is another company's short name; the Chinese half names no catalog carrier, so the pair is new.
+    expect(carrierIdFromName('天胜国际(TSL)')).toBeUndefined();
+    expect(isKnownCarrierName('天胜国际(TSL)')).toBe(false);
+    // Two halves in Latin letters stay a name and its country.
+    expect(carrierIdFromName('Royal Mail (UK)')).toBe('royal-mail');
+  });
+
   it('reads 17TRACK\'s Yunda Express entry, which it names "uda International"', () => {
     expect(carrierIdFromName('uda International')).toBe('yunda');
   });

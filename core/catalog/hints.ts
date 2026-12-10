@@ -171,6 +171,24 @@ function catalogCarrier(normalized: string): string | undefined {
   return matches?.size === 1 ? [...matches][0] : undefined;
 }
 
+// A letter of a script other than Latin: Japanese, Korean, Chinese, Cyrillic, Arabic, Thai…
+const OTHER_SCRIPT = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
+
+/**
+ * "Seino (西濃運輸)", "로젠택배 (Logen)": 17TRACK writes many carriers' names in Latin letters and in their own
+ * script, one of them in brackets. The carrier both halves name, when they name the same one. One half alone can
+ * be another company's short name, as "TSL" beside "天胜国际", so a half the catalog knows does not suffice.
+ */
+function sameInBothScripts(name: string): string | undefined {
+  const pair = /^([^()]+?)\s*\(([^()]+)\)$/u.exec(name.trim());
+  if (!pair) return undefined;
+  const [, first = '', second = ''] = pair;
+  const latin = (half: string) => /\p{Script=Latin}/u.test(half) && !OTHER_SCRIPT.test(half);
+  if (!(latin(first) && OTHER_SCRIPT.test(second)) && !(OTHER_SCRIPT.test(first) && latin(second))) return undefined;
+  const carrier = catalogCarrier(key(first));
+  return carrier && carrier === catalogCarrier(key(second)) ? carrier : undefined;
+}
+
 /** "Chronopost France", "Royal Mail (UK)": the name before a trailing country, and its ISO code. */
 function countryQualified(name: string): { base: string; country: string } | undefined {
   const words = name.replace(/[()]/g, ' ').trim().split(/\s+/);
@@ -204,7 +222,7 @@ export function brandNameCountry(name: string): { brand: string; country: string
 
 /** A name is only a lookup hint; the destination adapter still has to verify the parcel. */
 export function carrierIdFromName(name: string): string | undefined {
-  const exact = catalogCarrier(key(name));
+  const exact = catalogCarrier(key(name)) ?? sameInBothScripts(name);
   if (exact) return exact;
   // The carrier's own country names the same carrier; another country can be a
   // different company under the brand, and a multi-zone country cannot tell. A
@@ -220,14 +238,16 @@ export function carrierIdFromName(name: string): string | undefined {
 
 /**
  * Whether a reported carrier name is already in the catalog: a carrier or alias,
- * another network of a brand that has several ("DHL Express", "GLS Italy"), or
- * one of those followed by a country. A name it does not know is a carrier new
- * to us or a feed (`isCarrierFeedName`).
+ * another network of a brand that has several ("DHL Express", "GLS Italy"), one
+ * of those followed by a country, or a carrier named in two scripts ("Seino
+ * (西濃運輸)"). A name it does not know is a carrier new to us or a feed
+ * (`isCarrierFeedName`).
  */
 export function isKnownCarrierName(name: string): boolean {
   const qualified = countryQualified(name);
   return [key(name), ...(qualified ? [key(qualified.base)] : [])].some((candidate) =>
-    knownNames().has(candidate) || NETWORK_BRANDS.some((brand) => candidate.startsWith(brand)));
+    knownNames().has(candidate) || NETWORK_BRANDS.some((brand) => candidate.startsWith(brand)))
+    || sameInBothScripts(name) !== undefined;
 }
 
 /**

@@ -1,7 +1,9 @@
 {
   "id": "japan-post",
   "displayName": "Japan Post",
-  "aliases": [],
+  "aliases": [
+    "日本郵便"
+  ],
   "region": {
     "countries": [
       "JP"

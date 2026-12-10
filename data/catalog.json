@@ -4685,6 +4685,9 @@
   "japan-post": {
     "displayName": "Japan Post",
     "color": "#cc0000",
+    "aliases": [
+      "日本郵便"
+    ],
     "countries": [
       "JP"
     ],
@@ -5009,6 +5012,12 @@
   "yamato": {
     "displayName": "Yamato Transport",
     "color": "#fccf00",
+    "aliases": [
+      "Yamato",
+      "ヤマト運輸",
+      "Kuroneko Yamato",
+      "クロネコヤマト"
+    ],
     "countries": [
       "JP"
     ],
@@ -102487,7 +102496,8 @@
     "displayName": "Sagawa Express",
     "color": "#003889",
     "aliases": [
-      "佐川急便"
+      "佐川急便",
+      "Sagawa"
     ],
     "countries": [
       "JP"

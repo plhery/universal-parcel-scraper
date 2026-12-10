@@ -1,7 +1,12 @@
 {
   "id": "yamato",
   "displayName": "Yamato Transport",
-  "aliases": [],
+  "aliases": [
+    "Yamato",
+    "ヤマト運輸",
+    "Kuroneko Yamato",
+    "クロネコヤマト"
+  ],
   "region": {
     "countries": [
       "JP"
