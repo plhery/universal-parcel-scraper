@@ -16,6 +16,7 @@
     {"wording": "Your parcel’s on its way to you, almost there!", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Parcel Right's last scan before its delivery; Passport files it under the partner's delivery."},
     {"wording": "Parcel received by UniUni", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from UniUni."},
     {"wording": "Your parcel has been assigned to a delivery driver", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from UniUni."},
+    {"wording": "Parcel is out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Relayed from UniUni: its driver's round, between the driver's assignment and the delivery."},
     {"wording": "Received from prior carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Intelcom takes the parcel over from Passport."},
     {"wording": "Customs cleared", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Canada's import clearance done, before FleetOptics takes the parcel."},
     {"wording": "In transit in destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The line haul in Canada to FleetOptics' terminal."},
