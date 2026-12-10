@@ -1,0 +1,32 @@
+{
+  "id": "raes-pharmaceutical-logistics",
+  "displayName": "Raes Pharmaceutical Logistics",
+  "aliases": [
+    "Raes Logistics"
+  ],
+  "region": {
+    "countries": [
+      "BE"
+    ]
+  },
+  "brand": {
+    "color": "#ff1d25"
+  },
+  "selectable": true,
+  "timezone": "Europe/Brussels",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://raeslogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

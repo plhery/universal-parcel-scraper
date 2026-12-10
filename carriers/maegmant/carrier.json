@@ -1,0 +1,31 @@
+{
+  "id": "maegmant",
+  "displayName": "Maegmant",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#3b6fe6"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://web.maegmant.es/contacto",
+    "canaryUrl": "https://web.maegmant.es/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

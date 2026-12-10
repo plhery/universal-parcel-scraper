@@ -1,0 +1,35 @@
+{
+  "id": "master-air-express",
+  "displayName": "Master Air Express",
+  "aliases": [
+    "Master air",
+    "Master Air Express Co. Ltd."
+  ],
+  "region": {
+    "countries": [
+      "BD"
+    ]
+  },
+  "brand": {
+    "color": "#290476"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dhaka",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://masterair.net/",
+    "helpUrl": "https://masterair.net/contact.php",
+    "canaryUrl": "https://masterair.net/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

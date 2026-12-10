@@ -1,0 +1,34 @@
+{
+  "id": "phm-group",
+  "displayName": "PHM Group",
+  "aliases": [
+    "PHM Teliae"
+  ],
+  "region": {
+    "countries": [
+      "FR",
+      "CH"
+    ]
+  },
+  "brand": {
+    "color": "#102880"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://phm-group.com/en/contact/",
+    "canaryUrl": "https://phm-group.com/en/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

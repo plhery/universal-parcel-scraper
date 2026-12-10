@@ -1,0 +1,35 @@
+{
+  "id": "30post",
+  "displayName": "30POST",
+  "aliases": [
+    "30POST 数字邮局",
+    "30 Post"
+  ],
+  "region": {
+    "countries": [
+      "AU",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#093156"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.30post.com/contact.asp",
+    "canaryUrl": "https://www.30post.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

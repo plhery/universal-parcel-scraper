@@ -1,0 +1,35 @@
+{
+  "id": "ttu-paqueteria",
+  "displayName": "TTU Paquetería y Mensajería",
+  "aliases": [
+    "TTU",
+    "TTU Mensajería y Paquetería",
+    "Servicios Integrales PPGONZALEZ"
+  ],
+  "region": {
+    "countries": [
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#eb1c26"
+  },
+  "selectable": true,
+  "timezone": "America/Mexico_City",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.ttupaqueteria.com/contact/",
+    "canaryUrl": "https://www.ttupaqueteria.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

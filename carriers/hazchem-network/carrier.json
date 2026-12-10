@@ -1,0 +1,35 @@
+{
+  "id": "hazchem-network",
+  "displayName": "Hazchem Network",
+  "aliases": [
+    "The Hazchem Network",
+    "Hazapp"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#f2980e"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://hazapp.uk/track",
+    "helpUrl": "https://hazchemnetwork.co.uk/hazchem-contacts-enquiry-form/",
+    "canaryUrl": "https://hazchemnetwork.co.uk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

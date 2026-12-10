@@ -1,0 +1,33 @@
+{
+  "id": "hollywood-delivery-service",
+  "displayName": "Hollywood Delivery Service",
+  "aliases": [
+    "HDS"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#ed1d25"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.shiphds.com/contacts",
+    "canaryUrl": "https://www.shiphds.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

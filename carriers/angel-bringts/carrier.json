@@ -1,0 +1,34 @@
+{
+  "id": "angel-bringts",
+  "displayName": "ANGEL bringt's",
+  "aliases": [
+    "Angel bringts",
+    "Angel Last Mile",
+    "Angel Last Mile GmbH"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#e7366d"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://angelbringts.de/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

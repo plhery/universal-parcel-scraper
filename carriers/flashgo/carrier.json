@@ -1,0 +1,33 @@
+{
+  "id": "flashgo",
+  "displayName": "FlashGo",
+  "aliases": [
+    "FlashGo Inc"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#342777"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.flashgoinc.com/contact-us",
+    "canaryUrl": "https://www.flashgoinc.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

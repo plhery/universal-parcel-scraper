@@ -1,0 +1,32 @@
+{
+  "id": "almex",
+  "displayName": "Almex",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#bf1622"
+  },
+  "selectable": true,
+  "timezone": "America/Monterrey",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://almex.com.mx/envios/rastrear-envio/",
+    "helpUrl": "https://almex.com.mx/contacto/",
+    "canaryUrl": "https://almex.com.mx/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

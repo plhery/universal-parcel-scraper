@@ -1,0 +1,35 @@
+{
+  "id": "american-airlines-cargo",
+  "displayName": "American Airlines Cargo",
+  "aliases": [
+    "AA Cargo",
+    "美国航空公司"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0078d2"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.aacargo.com/AACargo/tracking",
+    "helpUrl": "https://www.aacargo.com/contact/cust_svc.html",
+    "canaryUrl": "https://www.aacargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

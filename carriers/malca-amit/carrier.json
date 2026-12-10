@@ -1,0 +1,46 @@
+{
+  "id": "malca-amit",
+  "displayName": "Malca-Amit",
+  "aliases": [
+    "Malca Amit"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "IL",
+      "US",
+      "GB",
+      "CH",
+      "SG",
+      "TH",
+      "CA",
+      "CN",
+      "BE",
+      "AE",
+      "IN",
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#baab48"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tracking.malca-amit.com/",
+    "helpUrl": "https://www.malca-amit.com/contact",
+    "canaryUrl": "https://www.malca-amit.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

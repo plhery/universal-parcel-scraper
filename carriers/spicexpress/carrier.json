@@ -1,0 +1,35 @@
+{
+  "id": "spicexpress",
+  "displayName": "SpiceXpress",
+  "aliases": [
+    "SpiceXpress and Logistics Private Limited",
+    "SpiceJet Cargo"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#d62f2e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.spicexpress.com/",
+    "helpUrl": "https://www.spicexpress.com/support/contact-us",
+    "canaryUrl": "https://www.spicexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

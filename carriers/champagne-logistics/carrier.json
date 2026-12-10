@@ -1,0 +1,32 @@
+{
+  "id": "champagne-logistics",
+  "displayName": "Champagne Logistics",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#e1ac00"
+  },
+  "selectable": true,
+  "timezone": "America/Phoenix",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.champagnelogistics.com/tracking/",
+    "helpUrl": "https://www.champagnelogistics.com/contact-us/",
+    "canaryUrl": "https://www.champagnelogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

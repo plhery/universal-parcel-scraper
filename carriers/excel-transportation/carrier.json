@@ -1,0 +1,33 @@
+{
+  "id": "excel-transportation",
+  "displayName": "Excel Transportation",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "CA",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0053a1"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.exceltransportation.com/quicktracking.aspx",
+    "helpUrl": "https://www.exceltransportation.com/customerservice.aspx",
+    "canaryUrl": "https://www.exceltransportation.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

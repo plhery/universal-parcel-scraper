@@ -1,0 +1,32 @@
+{
+  "id": "supreme-express",
+  "displayName": "Supreme Express",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#0f0d96"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://supremexp.com/SETrackDocPage.aspx",
+    "helpUrl": "https://supremexp.com/SEContactUsPage.aspx",
+    "canaryUrl": "https://supremexp.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

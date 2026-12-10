@@ -1,0 +1,33 @@
+{
+  "id": "dhl-supply-chain",
+  "displayName": "DHL Supply Chain",
+  "aliases": [
+    "DHL Supply Chain APAC"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#ffcc00"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://mysctrackandtrace.dhl.com/",
+    "canaryUrl": "https://mysctrackandtrace.dhl.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

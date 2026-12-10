@@ -1,0 +1,34 @@
+{
+  "id": "logic-pt",
+  "displayName": "Logic",
+  "aliases": [
+    "LOGIC, Logística Integrada SA",
+    "Logística Integrada"
+  ],
+  "region": {
+    "countries": [
+      "PT"
+    ]
+  },
+  "brand": {
+    "color": "#ec008c"
+  },
+  "selectable": true,
+  "timezone": "Europe/Lisbon",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.logic.pt/search-order/",
+    "canaryUrl": "https://www.logic.pt/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

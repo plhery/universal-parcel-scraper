@@ -1,0 +1,44 @@
+{
+  "id": "anicam-box-express",
+  "displayName": "Anicam Box Express",
+  "aliases": [
+    "Anicam Global"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "AR",
+      "BO",
+      "CL",
+      "CO",
+      "DO",
+      "GT",
+      "KY",
+      "MX",
+      "PA",
+      "PE",
+      "SV",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#ff961a"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.anicamboxexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

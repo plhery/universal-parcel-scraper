@@ -1,0 +1,40 @@
+{
+  "id": "cnw",
+  "displayName": "CNW",
+  "aliases": [
+    "Courier Network Inc",
+    "CNW Courier Network",
+    "CNW Global"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "MX",
+      "CN",
+      "HK",
+      "SG",
+      "DE",
+      "IL"
+    ]
+  },
+  "brand": {
+    "color": "#143852"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://cnwglobal.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

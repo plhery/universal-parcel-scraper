@@ -1,0 +1,34 @@
+{
+  "id": "omni-logistics",
+  "displayName": "Omni Logistics",
+  "aliases": [
+    "Mach 1"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#c8102e"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://webapps.omnilogistics.com/tracking/",
+    "helpUrl": "https://omnilogistics.com/contact-us/",
+    "canaryUrl": "https://omnilogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

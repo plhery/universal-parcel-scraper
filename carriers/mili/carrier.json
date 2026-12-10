@@ -1,0 +1,34 @@
+{
+  "id": "mili",
+  "displayName": "Mili",
+  "aliases": [
+    "Mili Express",
+    "米粒物流"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#e8691e"
+  },
+  "selectable": true,
+  "timezone": "America/Vancouver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://miliexpress.com/contact.html",
+    "canaryUrl": "https://miliexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

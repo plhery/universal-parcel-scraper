@@ -1,0 +1,31 @@
+{
+  "id": "logistify",
+  "displayName": "Logistify",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#e20a17"
+  },
+  "selectable": true,
+  "timezone": "America/Mexico_City",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://logistify.signy.mx/signy/system/custom_views/logistify_tracking/",
+    "canaryUrl": "https://www.logistify.com.mx/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

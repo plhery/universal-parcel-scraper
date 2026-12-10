@@ -1,0 +1,34 @@
+{
+  "id": "ziing",
+  "displayName": "Ziing",
+  "aliases": [
+    "Ziing Final Mile",
+    "Ziing Final Mile Inc"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#1c453b"
+  },
+  "selectable": true,
+  "timezone": "America/Edmonton",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.ziing.com/contact",
+    "canaryUrl": "https://www.ziing.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

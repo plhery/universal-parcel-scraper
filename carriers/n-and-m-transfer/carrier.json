@@ -1,0 +1,34 @@
+{
+  "id": "n-and-m-transfer",
+  "displayName": "N&M Transfer",
+  "aliases": [
+    "N&M Transfer Co., Inc.",
+    "N & M Transfer"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#253f8e"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.nmtransfer.com/contact",
+    "canaryUrl": "https://www.nmtransfer.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

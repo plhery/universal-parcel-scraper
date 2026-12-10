@@ -1,0 +1,35 @@
+{
+  "id": "tazmanian-freight",
+  "displayName": "Tazmanian Freight Systems",
+  "aliases": [
+    "Tazmanian Freight Systems, Inc.",
+    "Tazmanian Freight",
+    "Tazmanian"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#e11d07"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.tazmanian.com/Default.aspx",
+    "canaryUrl": "https://www.tazmanian.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

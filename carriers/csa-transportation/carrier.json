@@ -1,0 +1,35 @@
+{
+  "id": "csa-transportation",
+  "displayName": "CSA Transportation",
+  "aliases": [
+    "CSATRANSPORT",
+    "CSA Transport"
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0067b0"
+  },
+  "selectable": true,
+  "timezone": "America/Vancouver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.csatransportation.com/contact-us",
+    "canaryUrl": "https://www.csatransportation.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

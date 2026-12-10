@@ -1,0 +1,33 @@
+{
+  "id": "eurodifarm",
+  "displayName": "Eurodifarm",
+  "aliases": [
+    "Eurodifarm Srl"
+  ],
+  "region": {
+    "countries": [
+      "IT"
+    ]
+  },
+  "brand": {
+    "color": "#00a99d"
+  },
+  "selectable": true,
+  "timezone": "Europe/Rome",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://eurodifarm.com/contatti/",
+    "canaryUrl": "https://eurodifarm.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

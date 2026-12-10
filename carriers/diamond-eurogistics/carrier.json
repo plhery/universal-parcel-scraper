@@ -1,0 +1,33 @@
+{
+  "id": "diamond-eurogistics",
+  "displayName": "Diamond Eurogistics",
+  "aliases": [
+    "Diamond Eurogistics Limited"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#000154"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.diamondeurogistics.co.uk/contact-us",
+    "canaryUrl": "https://www.diamondeurogistics.co.uk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

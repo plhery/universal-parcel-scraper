@@ -1,0 +1,34 @@
+{
+  "id": "nti-logistics",
+  "displayName": "NTI Freight & Logistics",
+  "aliases": [
+    "NTI Logistics"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#ed1b24"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ntilogistics.com/track-your-order/",
+    "helpUrl": "https://ntilogistics.com/contact/",
+    "canaryUrl": "https://ntilogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

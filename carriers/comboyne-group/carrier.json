@@ -1,0 +1,33 @@
+{
+  "id": "comboyne-group",
+  "displayName": "Comboyne Group",
+  "aliases": [
+    "Comboyne"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#ec9243"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://comboynegroup.com/contact-details",
+    "canaryUrl": "https://comboynegroup.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

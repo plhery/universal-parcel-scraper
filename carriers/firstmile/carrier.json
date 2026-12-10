@@ -1,0 +1,31 @@
+{
+  "id": "firstmile",
+  "displayName": "FirstMile",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#85c446"
+  },
+  "selectable": true,
+  "timezone": "America/Denver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.firstmile.com/contact-us",
+    "canaryUrl": "https://www.firstmile.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "kolibri360",
+  "displayName": "Kolibri360",
+  "aliases": [
+    "Zeitfracht",
+    "Zeitfracht Medien",
+    "Kolibri 360",
+    "Kolibri 360 GmbH",
+    "Bücherwagendienst"
+  ],
+  "region": {
+    "countries": [
+      "DE",
+      "AT",
+      "CH",
+      "IT",
+      "BE",
+      "NL",
+      "LU"
+    ]
+  },
+  "brand": {
+    "color": "#b81e40"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://sendungserfassung.zeitfracht.de/nve_recherche/",
+    "canaryUrl": "https://kolibri360.de/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

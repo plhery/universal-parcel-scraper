@@ -1,0 +1,34 @@
+{
+  "id": "destiny-transportation",
+  "displayName": "Destiny Transportation",
+  "aliases": [
+    "Destiny Transportation, Inc.",
+    "Destiny LTL"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#e00828"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.destinyltl.com/contact-2/",
+    "canaryUrl": "https://www.destinyltl.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

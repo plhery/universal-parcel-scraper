@@ -1,0 +1,34 @@
+{
+  "id": "warning-group",
+  "displayName": "Warning Group",
+  "aliases": [
+    "Warning SAS"
+  ],
+  "region": {
+    "countries": [
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#c50f22"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://suivi.warning.fr/",
+    "helpUrl": "https://www.warning.fr/contact/",
+    "canaryUrl": "https://www.warning.fr/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

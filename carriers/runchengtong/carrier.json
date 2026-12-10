@@ -1,0 +1,36 @@
+{
+  "id": "runchengtong",
+  "displayName": "Runchengtong",
+  "aliases": [
+    "RCT",
+    "rct56",
+    "Shenzhen Runchengtong International Freight Forwarding Co., Ltd.",
+    "深圳市润成通国际货运代理有限公司",
+    "润成通"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#008be7"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.rct56.com/contact-us/lianxiwomen.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

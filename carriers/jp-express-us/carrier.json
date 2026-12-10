@@ -1,0 +1,35 @@
+{
+  "id": "jp-express-us",
+  "displayName": "J.P. Express",
+  "aliases": [
+    "JP Express",
+    "J P Express Service",
+    "J.P. Express Service, Inc."
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0258a0"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.myjpexpress.com/contact",
+    "canaryUrl": "https://www.myjpexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

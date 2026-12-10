@@ -1,0 +1,34 @@
+{
+  "id": "mm-tl",
+  "displayName": "MM-Transport & Logistik",
+  "aliases": [
+    "MM - Transport & Logistik GmbH",
+    "MM-TL",
+    "MM Transport & Logistik"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#cd1719"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.mm-tl.de/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

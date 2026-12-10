@@ -1,0 +1,34 @@
+{
+  "id": "transource-freightways",
+  "displayName": "Transource Freightways",
+  "aliases": [
+    "Transource Freightways Inc."
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#ab0c0c"
+  },
+  "selectable": true,
+  "timezone": "America/Vancouver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://track.transourcefreightways.com/",
+    "helpUrl": "https://transourcefreightways.com/contact",
+    "canaryUrl": "https://transourcefreightways.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

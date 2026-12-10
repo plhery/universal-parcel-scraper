@@ -1,0 +1,35 @@
+{
+  "id": "edl-cargo",
+  "displayName": "EDL Cargo Service",
+  "aliases": [
+    "EDL",
+    "EDL Express",
+    "1DL Express",
+    "EDL CARGO SERVICE LIMITED"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0093dd"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.edlexp.com/contact",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

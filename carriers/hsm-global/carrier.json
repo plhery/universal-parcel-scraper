@@ -1,0 +1,33 @@
+{
+  "id": "hsm-global",
+  "displayName": "HSM Global",
+  "aliases": [
+    "HSM Global Limited"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#15263a"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://hsmglobal-group.com/contact-us/",
+    "canaryUrl": "https://hsmglobal-group.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

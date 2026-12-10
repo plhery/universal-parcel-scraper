@@ -1,0 +1,35 @@
+{
+  "id": "cma-cgm",
+  "displayName": "CMA CGM",
+  "aliases": [
+    "CMA CGM Group",
+    "CMA CGM Air Cargo",
+    "达飞",
+    "达飞航空"
+  ],
+  "region": {
+    "countries": [
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#051039"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.cma-cgm.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

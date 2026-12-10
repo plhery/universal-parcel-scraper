@@ -1,0 +1,35 @@
+{
+  "id": "p2p-global",
+  "displayName": "Point 2 Point Global",
+  "aliases": [
+    "P2P Global",
+    "P2P"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#003e70"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.p2pg.com/tracking/",
+    "helpUrl": "https://www.p2pg.com/contact/",
+    "canaryUrl": "https://www.p2pg.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

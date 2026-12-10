@@ -1,0 +1,32 @@
+{
+  "id": "eagledhl",
+  "displayName": "EAGLEDHL Express",
+  "aliases": [
+    "EAGLEDHL"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "PR"
+    ]
+  },
+  "brand": {
+    "color": "#ffcd01"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

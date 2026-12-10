@@ -1,0 +1,35 @@
+{
+  "id": "flexport",
+  "displayName": "Flexport",
+  "aliases": [
+    "Flexport Inc.",
+    "Flexport, Inc."
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#566ae5"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://app.flexport.com/tracking",
+    "helpUrl": "https://www.flexport.com/company/contact/",
+    "canaryUrl": "https://www.flexport.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

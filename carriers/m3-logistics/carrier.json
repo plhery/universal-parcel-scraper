@@ -1,0 +1,33 @@
+{
+  "id": "m3-logistics",
+  "displayName": "M3 Logistics",
+  "aliases": [
+    "M3 Logistics Pty Ltd"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#0060c8"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://m3logistics.com/contact-us/",
+    "canaryUrl": "https://m3logistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

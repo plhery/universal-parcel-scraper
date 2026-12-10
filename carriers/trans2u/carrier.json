@@ -1,0 +1,32 @@
+{
+  "id": "trans2u",
+  "displayName": "Trans2u",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#1080f8"
+  },
+  "selectable": true,
+  "timezone": "Australia/Melbourne",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://trans2u.com/",
+    "helpUrl": "https://trans2u.com/index.php/contact/",
+    "canaryUrl": "https://trans2u.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

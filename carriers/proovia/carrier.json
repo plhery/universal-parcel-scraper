@@ -1,0 +1,35 @@
+{
+  "id": "proovia",
+  "displayName": "Proovia",
+  "aliases": [
+    "Proovia Couriers",
+    "Proovia Couriers Ltd",
+    "Proovia Delivery"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#b53133"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://proovia.delivery/",
+    "canaryUrl": "https://proovia.delivery/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

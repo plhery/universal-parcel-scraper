@@ -1,0 +1,39 @@
+{
+  "id": "rhenus-road-freight",
+  "displayName": "Rhenus Road Freight",
+  "aliases": [
+    "Roadit Rhenus Logistics"
+  ],
+  "region": {
+    "countries": [
+      "DE",
+      "FR",
+      "NL",
+      "PL",
+      "CH",
+      "ES",
+      "IT"
+    ]
+  },
+  "brand": {
+    "color": "#00499a"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://trackandtrace.roadit.rhenus.com/info/",
+    "canaryUrl": "https://www.rhenus.group/de/en/road-transport/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

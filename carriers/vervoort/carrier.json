@@ -1,0 +1,34 @@
+{
+  "id": "vervoort",
+  "displayName": "Vervoort Transport & Logistics",
+  "aliases": [
+    "Vervoort"
+  ],
+  "region": {
+    "countries": [
+      "NL",
+      "BE"
+    ]
+  },
+  "brand": {
+    "color": "#f6bf1b"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.vervoorttransport.nl/contact/",
+    "canaryUrl": "https://www.vervoorttransport.nl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

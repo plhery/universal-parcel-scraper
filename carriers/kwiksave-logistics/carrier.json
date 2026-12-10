@@ -1,0 +1,33 @@
+{
+  "id": "kwiksave-logistics",
+  "displayName": "Kwiksave Logistics",
+  "aliases": [
+    "Kwiksave"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#ee3a39"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://kwiksavecourier.com/contact/",
+    "canaryUrl": "https://kwiksavecourier.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

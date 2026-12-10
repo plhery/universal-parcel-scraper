@@ -1,0 +1,42 @@
+{
+  "id": "lagermax",
+  "displayName": "Lagermax",
+  "aliases": [
+    "Lagermax AED",
+    "Lagermax Lagerhaus und Speditions AG"
+  ],
+  "region": {
+    "countries": [
+      "AT",
+      "DE",
+      "CZ",
+      "HR",
+      "HU",
+      "RO",
+      "SK",
+      "RS",
+      "BG"
+    ]
+  },
+  "brand": {
+    "color": "#08377c"
+  },
+  "selectable": true,
+  "timezone": "Europe/Vienna",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.lagermax.com/en/service-tools/aed-colli-search",
+    "canaryUrl": "https://www.lagermax.com/en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

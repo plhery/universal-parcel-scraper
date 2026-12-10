@@ -1,0 +1,35 @@
+{
+  "id": "tyhco",
+  "displayName": "TYHCO Logistics",
+  "aliases": [
+    "TYHCO",
+    "台科"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#f47a22"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tyhco.com/track-your-package/",
+    "helpUrl": "https://tyhco.com/contact-us/",
+    "canaryUrl": "https://tyhco.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

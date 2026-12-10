@@ -1,0 +1,34 @@
+{
+  "id": "circle-logistics-ca",
+  "displayName": "Circle Logistics",
+  "aliases": [
+    "circlelogistics",
+    "圓程物流",
+    "圆程物流"
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0f52ba"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

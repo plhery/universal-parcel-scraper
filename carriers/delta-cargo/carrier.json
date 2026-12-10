@@ -1,0 +1,34 @@
+{
+  "id": "delta-cargo",
+  "displayName": "Delta Cargo",
+  "aliases": [
+    "Delta Airlines Cargo",
+    "Delta Air Lines Cargo",
+    "美国达美"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#e31837"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.deltacargo.com/Cargo/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

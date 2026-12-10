@@ -1,0 +1,34 @@
+{
+  "id": "dp-world",
+  "displayName": "DP World",
+  "aliases": [
+    "DP World Logistics",
+    "syncreon"
+  ],
+  "region": {
+    "countries": [
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#1e1450"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dubai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.logistics.dpworld.com/tracking",
+    "canaryUrl": "https://www.dpworld.com/en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

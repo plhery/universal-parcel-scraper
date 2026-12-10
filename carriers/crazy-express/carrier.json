@@ -1,0 +1,33 @@
+{
+  "id": "crazy-express",
+  "displayName": "Crazy Express",
+  "aliases": [
+    "疯狂国际快递"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#f39700"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.crazyexpress.ca/",
+    "helpUrl": "http://www.crazyexpress.ca/Contact",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

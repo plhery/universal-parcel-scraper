@@ -1,0 +1,34 @@
+{
+  "id": "setel-express",
+  "displayName": "Setel Express",
+  "aliases": [
+    "Setel Express Sdn. Bhd.",
+    "D-Two Couriers"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#00b0ff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.setel.com/business/setel-express/contact-us",
+    "canaryUrl": "https://www.setel.com/business/setel-express",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "thijs-logistiek",
+  "displayName": "Thijs Logistiek",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "NL",
+      "BE",
+      "LU"
+    ]
+  },
+  "brand": {
+    "color": "#022e61"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://thijs.nl/contact/",
+    "canaryUrl": "https://thijs.nl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

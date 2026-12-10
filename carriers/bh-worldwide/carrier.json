@@ -1,0 +1,40 @@
+{
+  "id": "bh-worldwide",
+  "displayName": "B&H Worldwide",
+  "aliases": [
+    "B&H Worldwide Ltd",
+    "B and H Worldwide"
+  ],
+  "region": {
+    "countries": [
+      "GB",
+      "US",
+      "SG",
+      "HK",
+      "DE",
+      "AU",
+      "NZ",
+      "CZ"
+    ]
+  },
+  "brand": {
+    "color": "#0072ce"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.bhworldwide.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

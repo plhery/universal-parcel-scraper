@@ -1,0 +1,36 @@
+{
+  "id": "honold",
+  "displayName": "Honold",
+  "aliases": [
+    "Honold Germany",
+    "Honold Logistik Gruppe",
+    "Honold Logistik & Immobilien Gruppe GmbH & Co. KG",
+    "Spedition Honold"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#4baf47"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://honold.net/transport/service/onlinebuchung-tracing/",
+    "canaryUrl": "https://honold.net/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "kapoklog",
+  "displayName": "Kapoklog",
+  "aliases": [
+    "Kapoklog Logistics",
+    "Kapoklog Logistics Co., Ltd.",
+    "Shenzhen Kapoklog Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#07883a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.kapoklogcn.com/contact-us",
+    "canaryUrl": "https://www.kapoklogcn.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

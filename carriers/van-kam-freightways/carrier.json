@@ -1,0 +1,35 @@
+{
+  "id": "van-kam-freightways",
+  "displayName": "Van Kam Freightways",
+  "aliases": [
+    "Van Kam",
+    "VANKAM",
+    "Van Kam Freightways Ltd."
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#e81830"
+  },
+  "selectable": true,
+  "timezone": "America/Vancouver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.vankam.com/en/general-contact.php",
+    "canaryUrl": "https://www.vankam.com/en/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

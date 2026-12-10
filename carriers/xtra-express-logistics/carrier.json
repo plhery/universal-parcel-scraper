@@ -1,0 +1,33 @@
+{
+  "id": "xtra-express-logistics",
+  "displayName": "Xtra Express Logistics",
+  "aliases": [
+    "Xtra Logistics"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#331d88"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.xtraexpress.co.uk/contact/",
+    "canaryUrl": "https://www.xtraexpress.co.uk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

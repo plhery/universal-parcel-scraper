@@ -1,0 +1,40 @@
+{
+  "id": "quick-group",
+  "displayName": "Quick Group",
+  "aliases": [
+    "Quick Group of Companies",
+    "Quick International Courier",
+    "QuickSTAT",
+    "Quickstat Courier LLC",
+    "Quick Logistics",
+    "Sterling Global Aviation Logistics",
+    "Sterling Aviation Logistics",
+    "Sterling AOG"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#003369"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.quick.aero/track-your-shipment",
+    "canaryUrl": "https://www.quick.aero/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

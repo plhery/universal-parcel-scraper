@@ -1,0 +1,34 @@
+{
+  "id": "dir-mensajeria",
+  "displayName": "DIR Mensajería",
+  "aliases": [
+    "DIR Mensajería y Transportes",
+    "DIR Mensajería y Transportes, S.L."
+  ],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#da291c"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://dirmensajeria.com/contacto/",
+    "canaryUrl": "https://dirmensajeria.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

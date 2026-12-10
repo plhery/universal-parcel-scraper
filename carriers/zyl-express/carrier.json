@@ -1,0 +1,36 @@
+{
+  "id": "zyl-express",
+  "displayName": "ZYL Express International",
+  "aliases": [
+    "ZYL",
+    "ZYL中國",
+    "ZYL中国"
+  ],
+  "region": {
+    "countries": [
+      "AU",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ec4a6c"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.zylexpress.au/contact.html",
+    "canaryUrl": "https://www.zylexpress.au/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

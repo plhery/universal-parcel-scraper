@@ -1,0 +1,34 @@
+{
+  "id": "raven-force-couriers",
+  "displayName": "Raven Force Couriers",
+  "aliases": [
+    "Raven Force Courier",
+    "Raven Force"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#b31f13"
+  },
+  "selectable": true,
+  "timezone": "America/Vancouver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://ravenforcecouriers.com/contact/",
+    "canaryUrl": "https://ravenforcecouriers.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "grigora-logistics",
+  "displayName": "Grigora Logistics",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#00afef"
+  },
+  "selectable": true,
+  "timezone": "Australia/Melbourne",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://grigoralogistics.com.au/contact/",
+    "canaryUrl": "https://grigoralogistics.com.au/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

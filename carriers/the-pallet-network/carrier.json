@@ -1,0 +1,36 @@
+{
+  "id": "the-pallet-network",
+  "displayName": "The Pallet Network",
+  "aliases": [
+    "TPN",
+    "The Pallet Network Ltd"
+  ],
+  "region": {
+    "countries": [
+      "GB",
+      "IE"
+    ]
+  },
+  "brand": {
+    "color": "#01438d"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://portal.tpnconnect.com/Tracking",
+    "helpUrl": "https://www.thepalletnetworkltd.co.uk/contact/",
+    "canaryUrl": "https://www.thepalletnetworkltd.co.uk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

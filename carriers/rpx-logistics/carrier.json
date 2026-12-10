@@ -1,0 +1,32 @@
+{
+  "id": "rpx-logistics",
+  "displayName": "RPX Logistics",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#21316a"
+  },
+  "selectable": true,
+  "timezone": "America/Vancouver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.rpxlogistics.ca/account/track-your-parcel/",
+    "helpUrl": "https://www.rpxlogistics.ca/contact/",
+    "canaryUrl": "https://www.rpxlogistics.ca/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

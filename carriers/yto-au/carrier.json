@@ -1,0 +1,35 @@
+{
+  "id": "yto-au",
+  "displayName": "YTO Express Australia",
+  "aliases": [
+    "YTO International",
+    "YTO Express (AU)",
+    "YTO Express AU"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#47086c"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.ytoexpress.com.au/service/",
+    "canaryUrl": "https://www.ytoexpress.com.au/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

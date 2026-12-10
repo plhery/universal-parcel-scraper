@@ -1,0 +1,34 @@
+{
+  "id": "envoi-ca",
+  "displayName": "Envoi",
+  "aliases": [
+    "Envoi Technologies Inc",
+    "Envoi Now"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#f6a148"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://yourenvoi.com/delivery-help",
+    "canaryUrl": "https://yourenvoi.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

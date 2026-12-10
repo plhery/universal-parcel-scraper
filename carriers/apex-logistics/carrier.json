@@ -1,0 +1,34 @@
+{
+  "id": "apex-logistics",
+  "displayName": "Apex Logistics",
+  "aliases": [
+    "Apex Logistics International"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#9a2235"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.apexglobe.com/contact.html",
+    "canaryUrl": "https://www.apexglobe.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

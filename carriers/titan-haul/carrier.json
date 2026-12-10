@@ -1,0 +1,33 @@
+{
+  "id": "titan-haul",
+  "displayName": "TITAN",
+  "aliases": [
+    "TITAN Heavy Package Delivery"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#002f7f"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://titan-haul.com/",
+    "canaryUrl": "https://titan-haul.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

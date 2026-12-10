@@ -1,0 +1,35 @@
+{
+  "id": "amm-spedition",
+  "displayName": "Amm Spedition",
+  "aliases": [
+    "AMM Spedition",
+    "Amm GmbH & Co KG Spedition"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#e87000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tt.amm-spedition.de/tracking/home.jsf",
+    "helpUrl": "https://amm-spedition.de/kontakt/",
+    "canaryUrl": "https://amm-spedition.de/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "gopeople",
+  "displayName": "GoPeople",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#004c7d"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.gopeople.com.au/tracking/",
+    "helpUrl": "https://www.gopeople.com.au/contact/",
+    "canaryUrl": "https://www.gopeople.com.au/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

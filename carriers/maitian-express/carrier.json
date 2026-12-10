@@ -1,0 +1,34 @@
+{
+  "id": "maitian-express",
+  "displayName": "Maitian Express",
+  "aliases": [
+    "MaitianEX",
+    "MAITIAN"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1d79de"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://maitianex.com/tracking/",
+    "canaryUrl": "https://maitianex.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

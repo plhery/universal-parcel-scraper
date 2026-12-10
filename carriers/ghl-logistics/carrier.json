@@ -1,0 +1,31 @@
+{
+  "id": "ghl-logistics",
+  "displayName": "GHL Logistics",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "BE"
+    ]
+  },
+  "brand": {
+    "color": "#eeba00"
+  },
+  "selectable": true,
+  "timezone": "Europe/Brussels",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://ghllogistics.be/contact/",
+    "canaryUrl": "https://ghllogistics.be/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "pack-and-track",
+  "displayName": "Pack & Track",
+  "aliases": [
+    "Pack and Track",
+    "Pack And Track Delivery Service",
+    "Pack And Track Delivery Service LLC"
+  ],
+  "region": {
+    "countries": [
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#2b3e5c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dubai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://packtrack.dispatchex.com/",
+    "helpUrl": "https://packandtracklogistics.com/contact/",
+    "canaryUrl": "https://packandtracklogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

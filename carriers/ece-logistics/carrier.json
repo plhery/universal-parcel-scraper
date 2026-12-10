@@ -1,0 +1,35 @@
+{
+  "id": "ece-logistics",
+  "displayName": "ECE Logistics",
+  "aliases": [
+    "ECE LOGISTICS Sp. z o.o."
+  ],
+  "region": {
+    "countries": [
+      "PL",
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#4491c3"
+  },
+  "selectable": true,
+  "timezone": "Europe/Warsaw",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tracking.ecelogistics.de/",
+    "helpUrl": "https://ecelogistics.pl/kontakt",
+    "canaryUrl": "https://ecelogistics.pl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

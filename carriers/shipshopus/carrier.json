@@ -1,0 +1,35 @@
+{
+  "id": "shipshopus",
+  "displayName": "ShipShopUS",
+  "aliases": [
+    "Ship Shop US",
+    "Ship & Shop & USA"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0693e3"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://shipshopus.com/index.php/tracking/",
+    "helpUrl": "https://shipshopus.com/index.php/contact/",
+    "canaryUrl": "https://shipshopus.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "bluestar-global-logistics",
+  "displayName": "Bluestar Global Logistics",
+  "aliases": [
+    "Blue Star",
+    "Bluestar"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#f36b24"
+  },
+  "selectable": true,
+  "timezone": "Australia/Melbourne",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://bluestarglobal.com.au/",
+    "helpUrl": "https://bluestarglobal.com.au/contact-us/",
+    "canaryUrl": "https://bluestarglobal.com.au/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "rude-transportation",
+  "displayName": "Rude Transportation",
+  "aliases": [
+    "Rude Transportation Co."
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#015941"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.rudetransportation.com/contact-us/",
+    "canaryUrl": "https://www.rudetransportation.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "cct-canada",
+  "displayName": "CCT Canada",
+  "aliases": [
+    "CCT CANDA",
+    "CCT Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#3d69b0"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cctcanada.com/index.php?page=tracking",
+    "helpUrl": "https://cctcanada.com/index.php?page=contact",
+    "canaryUrl": "https://cctcanada.com/index.php",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

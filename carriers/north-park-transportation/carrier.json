@@ -1,0 +1,35 @@
+{
+  "id": "north-park-transportation",
+  "displayName": "North Park Transportation",
+  "aliases": [
+    "North Park Transportation Company",
+    "North Park Transportation Co",
+    "NPT"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#56a97f"
+  },
+  "selectable": true,
+  "timezone": "America/Denver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://nopk.com/",
+    "canaryUrl": "https://nopk.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

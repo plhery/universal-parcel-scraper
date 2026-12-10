@@ -1,0 +1,35 @@
+{
+  "id": "eu-logistik",
+  "displayName": "EU-Logistik",
+  "aliases": [
+    "EU-Logistik GmbH",
+    "EU Logistik"
+  ],
+  "region": {
+    "countries": [
+      "DE",
+      "CH"
+    ]
+  },
+  "brand": {
+    "color": "#003098"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://eu-logistik.com/kontakt/",
+    "canaryUrl": "https://eu-logistik.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

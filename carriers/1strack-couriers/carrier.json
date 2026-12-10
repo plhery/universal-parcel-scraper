@@ -1,0 +1,35 @@
+{
+  "id": "1strack-couriers",
+  "displayName": "1strack",
+  "aliases": [
+    "1strack Couriers",
+    "1strack Air Freight Couriers Pvt Ltd",
+    "1strack Air Freight Courier Private Limited"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#f08020"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.1strackcouriers.com/",
+    "helpUrl": "http://www.1strackcouriers.com/Contact.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

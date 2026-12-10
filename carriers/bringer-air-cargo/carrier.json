@@ -1,0 +1,32 @@
+{
+  "id": "bringer-air-cargo",
+  "displayName": "Bringer Air Cargo",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#000080"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://bringer.smartkargo.com/FrmAWBTracking.aspx",
+    "helpUrl": "https://www.bringeraircargo.com/contact",
+    "canaryUrl": "https://www.bringeraircargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
