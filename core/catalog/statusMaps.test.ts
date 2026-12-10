@@ -2842,6 +2842,8 @@ describe('declared status maps', () => {
     expect(answer('maersk-ecommerce', '77531', 'Lastmile Notice: Parcel data updated')).toEqual(gap);
     expect(answer('gfs-express', null, 'Hub operation-Scheduled delivery')).toEqual(mapped('in_transit'));
     expect(answer('gfs-express', null, 'Hub operation-Remote area')).toEqual(mapped('in_transit'));
+    expect(answer('gfs-express', null, 'Parcel picked up from Transfer Station')).toEqual(mapped('in_transit'));
+    expect(answer('gfs-express', null, 'We are trying to deliver your order, if you have any question, please contact us')).toEqual(mapped('in_transit'));
   });
 
   it("answers the national carriers' scans Peek recorded unmapped by their own maps, and their notices as gaps", () => {
