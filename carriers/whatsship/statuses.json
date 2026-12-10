@@ -427,6 +427,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
       "note": "The same warehouse packing the parcel, before its departure scan."
+    },
+    {
+      "wording": "Shipping Label Created",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The label made before the parcel is handed over."
     }
   ]
 }

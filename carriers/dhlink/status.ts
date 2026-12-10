@@ -51,6 +51,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrive at the collection warehouse', 'accepted'],
   ['the collection warehouse has completed sorting', 'accepted'],
   ['package received & scanned at warehouse', 'accepted'],
+  // Arrived and waiting for its pallet to be broken down.
+  ['抵达待拆板', 'in_transit'],
   ['package received and scanned at warehouse', 'accepted'],
   ['parcel handed over to carrier,waiting for transportation', 'accepted'],
   // A line's collection point and its domestic warehouse, before export.

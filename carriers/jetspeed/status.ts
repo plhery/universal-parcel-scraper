@@ -62,6 +62,7 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^clearance in the destination country has been completed\.?$/, 'in_transit'],
   // The import's clearance stopped for missing documents, after the inspection it waited for: held in customs.
   [/^import clearance failed: insufficient documentation submitted\.?$/, 'customs'],
+  [/^customs clearance unsuccessful due to missing documents\.?$/, 'customs'],
   // The import's clearance waiting for documents not yet received, after the inspection's: held in customs.
   [/^customs clearance pending: required paperwork not received\.?$/, 'customs'],
   // The same hold worded as a clearance issue, the documents customs asked for incomplete.

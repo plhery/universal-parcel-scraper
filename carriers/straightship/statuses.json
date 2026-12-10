@@ -24,6 +24,7 @@
     {"wording": "Ready For Shipping", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value on older pages; it can stay after scans."},
     {"wording": "ReadyForShipping", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value; it stays while the parcel moves between stations."},
     {"wording": "Shipped", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value, seen while the parcel was on its delivery round. Universal providers relay it as a scan."},
-    {"wording": "ReturnedToSender", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value once the parcel goes back to the shipper."}
+    {"wording": "ReturnedToSender", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value once the parcel goes back to the shipper."},
+    {"wording": "Delivery in progress-Address Issue (please e-mail to make arrangement)", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The delivery stopped on an address problem: the recipient is asked to write in to arrange it."}
   ]
 }

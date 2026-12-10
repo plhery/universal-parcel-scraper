@@ -16,6 +16,8 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/^customs released$/, 'in_transit'],
   // Customs holding the parcel before its release, after a rejection or for an examination.
   [/^customs (?:rejected|held for examination)$/, 'customs'],
+  // The delivery stopped on an address problem, the recipient asked to write in to arrange it.
+  [/^delivery in progress ?- ?address issue\b/, 'exception'],
   // The first scan once the parcel reaches Straightship in Canada; a station row at the same time follows.
   [/^package received with origin scan warehouse$/, 'accepted'],
   [/^package is received at a straightship station$/, 'in_transit'],

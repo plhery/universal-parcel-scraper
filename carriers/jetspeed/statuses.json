@@ -407,6 +407,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-02",
       "note": "The line within the United States taking the parcel in, with its country and state or town after a comma."
+    },
+    {
+      "wording": "Customs clearance unsuccessful due to missing documents.",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The destination's customs holding the parcel until documents are supplied, as the import clearance failed for insufficient documentation."
     }
   ]
 }

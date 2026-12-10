@@ -924,6 +924,16 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Chunghwa Post's labels in traditional characters, as ParcelsApp relays them: the line taking the item on its way
   // ("承運商已承攬，運輸途中"), the bag closed for dispatch ("封發") and the export ("出口").
   if (/^承[运運]商已承[揽攬][，,] ?[运運][输輸]途中$|^封[发發]$|^出口$/.test(text)) return 'in_transit';
+  // Pošte Srpske's rows in Serbian Cyrillic, as universal providers relay them for an international postal item: the item
+  // taken in at a post office, dispatched from it and sent abroad on export ("… у иностранство - ИЗВОЗ").
+  if (/^пошиљка примљена у пошти$/.test(text)) return 'accepted';
+  if (/^пошиљка отпремљена (?:из поште|у иностранство(?: извоз)?)$/.test(text)) return 'in_transit';
+  // DPD Romania's sorting at a terminal or in a warehouse, and Intelcom's customs clearance starting (its own
+  // misspelling kept), as ParcelsApp relays them without their codes.
+  if (/^parcel in (?:terminal|warehouse) handling$/.test(text)) return 'in_transit';
+  if (/^start customs clearence$/.test(text)) return 'customs';
+  // Intelcom holding a parcel until it has the shipping instructions it needs, relayed without its code.
+  if (/^shipment delayed ?: ?waiting (?:for )?shipping instructions$/.test(text)) return 'exception';
   // The same courier's collection, the shop that takes the parcel in naming itself ("…店开始承运"), and its scan at a
   // shop or site with only the note after the place ("快件在…店"): accepted, then in transit.
   if (/^[^，,。；;（(]{1,40}(?:店|网点|營業部|营业部|分部)开始承运(?:$|[ ，,。；;（(])/.test(text)) return 'accepted';

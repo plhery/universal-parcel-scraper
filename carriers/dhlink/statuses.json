@@ -157,6 +157,7 @@
     {"wording": "Your package has been back to the sorting center, type: Other reason. We will arrange delivery again ASAP. Please be patient and keep in touch.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The parcel back at the sorting center after a round that failed, with the promise of another delivery: the failed attempt has its own row before it."},
     {"wording": "移交出口清关中,Transferred for export customs clearance", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "A line's hand-over for export clearance in China, after its warehouse and before the flight: still on the way out."},
     {"wording": "等待安排航班", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Waiting for a flight to be arranged, after the hand-over for export clearance."},
-    {"wording": "航班已配载", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel loaded for its flight, before the export clearance's end and the hand-over to the airline."}
+    {"wording": "航班已配载", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel loaded for its flight, before the export clearance's end and the hand-over to the airline."},
+    {"wording": "抵达待拆板", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Arrived and waiting for its pallet to be broken down."}
   ]
 }

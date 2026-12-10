@@ -1135,6 +1135,13 @@ describe('status map answers', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     // Chunghwa Post's expected arrival in the destination country, as ParcelsApp relays it, is a forecast.
     expect(answer('unknown', null, '預計抵達寄達國')).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/forecast/) });
+    for (const [carrier, description, stage] of [
+      ['hongkong-post', 'Presented to customs', 'customs'],
+      ['straightship', 'Delivery in progress-Address Issue (please e-mail to make arrangement)', 'exception'],
+      ['whatsship', 'Shipping Label Created', 'registered'], ['ptt', 'Sevk Edildi', 'in_transit'],
+      ['lingdong', 'Arrived at the sorting center', 'in_transit'],
+      ['jetspeed', 'Customs clearance unsuccessful due to missing documents.', 'customs'], ['dhlink', '抵达待拆板', 'in_transit'],
+    ] as const) expect(answer(carrier, null, description), carrier).toEqual({ kind: 'mapped', stage });
   });
 
   it("answers Packeta by its event sentences, and not by the parcel's status wording", () => {

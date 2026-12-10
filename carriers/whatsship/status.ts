@@ -26,6 +26,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
 // number agrees: 10 for the order data, 20 for the rows that move the parcel.
 const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['shipment information received', 'registered'],
+  ['shipping label created', 'registered'],
   ['shipment arrived at facility', 'in_transit'],
   ['sent to next destination', 'in_transit'],
   // The order rows of a feed numbered G26 and 950: the order's data, then the courier's collection from the sender.

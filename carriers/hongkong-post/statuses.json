@@ -12,6 +12,7 @@
     { "wording": "Customs clearance information submitted to the destination customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "Hongkong Post sending the declaration data ahead after posting, before the electronic clearance and departure: the parcel is not at customs." },
     { "wording": "Arrived at processing centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel reaching a processing centre on the way." },
     { "wording": "Electronic customs cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The electronic export clearance after posting, before and again with the processing for departure: the parcel is not at customs." },
-    { "wording": "Process completed for departure (Electronic customs information submitted)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The processing centre done with the parcel before the hand-over to the carrier." }
+    { "wording": "Process completed for departure (Electronic customs information submitted)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The processing centre done with the parcel before the hand-over to the carrier." },
+    { "wording": "Presented to customs", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The item handed to the destination's customs for clearance." }
   ]
 }

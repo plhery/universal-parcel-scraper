@@ -81,6 +81,7 @@
     {"wording": "Shipment departed from facility(中文:快件离开作业中心)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The line's departure from a facility, with its Chinese in brackets."},
     {"wording": "包裹已抵达机场报关中(中文:包裹已抵达机场报关中)", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The parcel at the origin's airport under its export declaration, before its flight: on its way, held by no customs, as the line's completed domestic declaration reads."},
     {"wording": "包裹已交航等待起飞(中文:包裹已交航等待起飞)", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The parcel handed to the airline, waiting for its flight to leave."},
-    {"wording": "包裹已经起飞(中文:包裹已经起飞)", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel's flight has taken off."}
+    {"wording": "包裹已经起飞(中文:包裹已经起飞)", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel's flight has taken off."},
+    {"wording": "Arrived at the sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel's arrival at a sorting centre on its way."}
   ]
 }
