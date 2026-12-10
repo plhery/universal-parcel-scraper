@@ -99,6 +99,13 @@ describe('DPD Austria HTTP adapter', () => {
     expect(stages(([order]) => [order!, collection(order!, '20260601150000')])).toEqual(['accepted']);
     expect(stages(([order, first]) => [order!, first!, collection(order!, '20260602160000')])).toEqual(['in_transit']);
     expect(stages((entries) => [...entries, collection(entries[0]!, '20260611090000')])).toEqual(['exception']);
+    // The sender's drop-off at the shop, worded as a recipient's hand-over, is the acceptance: the collection after it is no way back.
+    const dropOff = (entry: Scan, datetime: string) => ({ ...entry, datetime, state: { ...entry.state, datetime, name: 'HANDOVER', additionalInfo: 'CONSIGNOR_SHOP',
+      text: 'Parcel was handed over to Pickup parcel shop', textShort: 'Handed over' } });
+    expect(stages(([order]) => [order!, dropOff(order!, '20260601140000'), collection(order!, '20260601150000')])).toEqual(['in_transit']);
+    expect(parseDpdAt(changed('in-transit', (parcel) => {
+      parcel.lifecycle.entries = [parcel.lifecycle.entries[0]!, dropOff(parcel.lifecycle.entries[0]!, '20260601140000')];
+    }), IN_TRANSIT)).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
   });
 
   it('keeps a wall clock local where the country’s clock differs from Vienna’s or is not known', () => {
@@ -294,7 +301,7 @@ describe('DPD Austria status vocabulary', () => {
     // The numeric codes are DPD's group tracker's scan types, which this adapter does not read.
     const states = (statuses.entries as { code?: string; wording: string; stage?: string }[])
       .filter((entry) => entry.stage && /^[A-Z_]+(?:\/[A-Z_]+)?$/.test(entry.code ?? ''));
-    expect(states).toHaveLength(17);
+    expect(states).toHaveLength(19);
     for (const entry of states) {
       expect(statusMap.stage(entry.code!, entry.wording.toLowerCase()), entry.code).toBe(entry.stage);
       expect(dpdAtStage(entry.code!, entry.wording)?.stage, entry.code).toBe(entry.stage);

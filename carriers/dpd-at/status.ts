@@ -23,6 +23,8 @@ const NAMES: ReadonlyMap<string, Stage> = new Map([
 const QUALIFIED: ReadonlyMap<string, Stage> = new Map([
   ['HANDOVER/BOX', 'ready_for_pickup'], // Left in a Pickup station for collection.
   ['HANDOVER/SHOP', 'ready_for_pickup'], // Left at a Pickup parcelshop for collection, after an attempt.
+  ['HANDOVER/CONSIGNOR_SHOP', 'accepted'], // The sender's drop-off at a Pickup parcelshop, before a driver collects it.
+  ['HANDOVER/DPD', 'accepted'], // Handed over to DPD, as after the driver's collection from that parcelshop.
   ['TAKEOVER/SHOP', 'ready_for_pickup'], // Taken over by the Pickup parcelshop it was left at.
   ['ERROR/LOAD_ERROR', 'in_transit'], // Loaded onto the wrong vehicle: it goes through DPD's network again.
   ['ERROR/DELIVERY_ERROR', 'failed_attempt'], // Not delivered on the round: it goes back to the depot.

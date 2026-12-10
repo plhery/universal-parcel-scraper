@@ -79,6 +79,24 @@
       "note": "Left at a Pickup parcelshop for the recipient to collect, after a failed attempt."
     },
     {
+      "code": "HANDOVER/CONSIGNOR_SHOP",
+      "wording": "Parcel was handed over to Pickup parcel shop",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The sender dropped the parcel off at a Pickup parcelshop: its acceptance, which a driver's collection from the shop follows. Not the recipient's parcel waiting there, despite the same words."
+    },
+    {
+      "code": "HANDOVER/DPD",
+      "wording": "Parcel was handed over to DPD",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "Handed over to DPD, at the instant of the driver's collection from the parcelshop the sender used."
+    },
+    {
       "code": "DRIVER_PICKUP/SHOP",
       "wording": "Parcel was picked up by driver from Pickup parcel shop",
       "language": "en",
