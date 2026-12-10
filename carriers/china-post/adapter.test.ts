@@ -326,6 +326,15 @@ describe('China Post adapter', () => {
     expect(chinaPostEnglish('飞机进港，飞机进港（到达中转地）')).toBe('Plane has landed');
   });
 
+  it("reads Track123's relayed EU pre-declaration, an import cancelled abroad and the way back to China", () => {
+    expect(chinaPostRelayedStage('根据欧盟海关的要求，您的邮件正在预报关（2023年10月2日起，所有入境欧盟的航空物品类邮件需进行预报关）')).toBe('customs');
+    expect(chinaPostRelayedStage('您的邮件已通过欧盟海关的审核，发往下环节处理')).toBe('in_transit');
+    expect(chinaPostRelayedStage('境外进口取消（文件不足/不完整/不正确）')).toBe('exception');
+    expect(chinaPostRelayedStage('离开境外出口互换局(尚未抵达中国邮政)')).toBe('in_transit');
+    expect(chinaPostRelayedStage('已送交承运商')).toBe('in_transit');
+    expect(chinaPostRelayedStage('境外进口取消失败')).toBeUndefined();
+  });
+
   it('reads a transfer on the way relayed in Chinese in transit, with or without where', () => {
     for (const wording of ['目的地转运【示例】', '目的地转运', '干线中转', '中转站转运中', '邮件在该国内转运中',
       '目的地转运【Received， 【Example DC Center】Your order has been received】']) {

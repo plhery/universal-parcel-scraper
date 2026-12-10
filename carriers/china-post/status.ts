@@ -234,7 +234,15 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^邮件已在【[^【】]+】完成分拣，准备发出$/u, 'in_transit'],
   [/^邮件已乘机由【[^【】]+】飞往【[^【】]+】$/u, 'in_transit'],
   [/^【[^【】]+】已出口直封$/u, 'in_transit'],
-  [/^(?:已交承运商运输|揽投配发)$/u, 'in_transit'],
+  [/^(?:已交承运商运输|已送交承运商|揽投配发)$/u, 'in_transit'],
+  // The EU's pre-declaration of air mail bound for it, as Track123 relays it: under way, as the code table reads 预报关中,
+  // then passed, and the item sent on to the next step.
+  [/^根据欧盟海关的要求，您的邮件正在预报关(?:[（(][^()（）]*[)）])?$/u, 'customs'],
+  [/^您的邮件已通过欧盟海关的审核，发往下环节处理$/u, 'in_transit'],
+  // The destination's customs cancelling the import for its documents, with the reason in brackets: the item goes back.
+  [/^境外进口取消(?:[（(][^()（）]*[)）])?$/u, 'exception'],
+  // Leaving an office of exchange abroad for China, before China Post has the item, on its way to China.
+  [/^离开境外出口互换局(?:[（(][^()（）]*[)）])?$/u, 'in_transit'],
   [/^航空公司(?:接收|启运)$/u, 'in_transit'],
   // Track123 can give the landing twice, the second time with where it landed: "飞机进港，飞机进港（到达中转地）".
   [/^飞机进港(?:，飞机进港[（(][^()（）]{1,20}[)）])?$/u, 'in_transit'],
