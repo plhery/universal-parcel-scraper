@@ -9139,6 +9139,15 @@
     "reason": "SHEIN's package number is printed on parcels Paack and Ecoscooting deliver in Spain, and on parcels other carriers deliver elsewhere, so both low rules take it and recognition or the reader settles the carrier."
   },
   {
+    "shape": "SHEIN package number from C2",
+    "carriers": [
+      "ecoscooting",
+      "paack",
+      "cacesa"
+    ],
+    "reason": "CACESA, the customs agent that clears these parcels into Spain and Portugal, answers SHEIN's C2 package numbers under the same number, so its low rule joins Paack's and Ecoscooting's. Recognition asks Ecoscooting first, whose history goes on to the delivery, and the reader settles the carrier."
+  },
+  {
     "shape": "PDN and ten digits",
     "carriers": [
       "magyar-posta",

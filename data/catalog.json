@@ -22804,7 +22804,8 @@
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "cacesa"
+      "adapter": "cacesa",
+      "recognitionRank": 654
     },
     "canaryUrl": "https://www.cacesa.com/en/tracking",
     "trackingUrlTemplate": "https://www.cacesa.com/en/tracking?busqueda={trackingNumber}",
@@ -22821,7 +22822,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^C2\\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{8}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "cadena-courier": {
     "displayName": "Cadena Courier",

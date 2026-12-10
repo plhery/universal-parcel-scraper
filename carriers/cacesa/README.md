@@ -36,8 +36,11 @@ service its tracking page's search box calls.
   a carrier whose high-confidence rule claims it: Ecoscooting for Cainiao's `CNESP` and `CNPRT`
   numbers.
 - Universal providers name it "CACESA Logistics" (ParcelsApp) or "Cacesa Postal" (17TRACK).
-  Detection has no rules for it, since it tracks the numbers of the platforms and carriers it
-  works for.
+- It tracks the numbers of the platforms and carriers it works for, so detection names it only
+  for SHEIN's package numbers, `C2`, a date and eight digits, which its tracker answers under
+  the same number. They stay a low suggestion beside Paack's and Ecoscooting's, asked after
+  Ecoscooting, whose history goes on to the delivery, and only for Spain and Portugal. The `E2`
+  form is left out until CACESA answers one.
 
 ## Links
 

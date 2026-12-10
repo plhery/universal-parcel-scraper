@@ -420,10 +420,15 @@ describe('wave six courier rules', () => {
 });
 
 describe('SHEIN package numbers Paack and Ecoscooting deliver in Spain', () => {
-  it.each(['C26010100000001', 'E25123100000001', 'C24022900000001'])('suggests Paack and Ecoscooting for %s', (number) => {
-    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['paack', 'ecoscooting'] });
-    // Paack needs the postcode, so recognition asks only Ecoscooting.
-    expect(recognitionAskedCarriers(number)).toEqual(['ecoscooting']);
+  it.each(['C26010100000001', 'C24022900000001'])('suggests Paack, Ecoscooting and CACESA, the customs agent, for %s', (number) => {
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['paack', 'ecoscooting', 'cacesa'] });
+    // Paack needs the postcode, so recognition asks Ecoscooting, then CACESA.
+    expect(recognitionAskedCarriers(number)).toEqual(['ecoscooting', 'cacesa']);
+  });
+
+  it('suggests Paack and Ecoscooting, without CACESA, for an E number', () => {
+    expect(detectCarrierMatch('E25123100000001')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['paack', 'ecoscooting'] });
+    expect(recognitionAskedCarriers('E25123100000001')).toEqual(['ecoscooting']);
   });
 
   it.each(['C26130100000001', 'C26003100000001', 'C26013200000001', 'D26010100000001', 'C16010100000001', 'C2601010000001', 'C260101000000001'])(
@@ -431,6 +436,7 @@ describe('SHEIN package numbers Paack and Ecoscooting deliver in Spain', () => {
       expect(isSheinPackageNumber(number)).toBe(false);
       expect(detectCarrierMatch(number).candidates ?? []).not.toContain('paack');
       expect(detectCarrierMatch(number).candidates ?? []).not.toContain('ecoscooting');
+      expect(detectCarrierMatch(number).candidates ?? []).not.toContain('cacesa');
     },
   );
 
@@ -440,15 +446,15 @@ describe('SHEIN package numbers Paack and Ecoscooting deliver in Spain', () => {
     }
   });
 
-  it.each([['ES', ['ecoscooting']], ['PT', ['ecoscooting']], ['US', []], ['CA', []], ['', ['ecoscooting']]] as const)(
-    'asks Ecoscooting about one with the country hint %j only where it delivers', (countryHint, asked) => {
+  it.each([['ES', ['ecoscooting', 'cacesa']], ['PT', ['ecoscooting', 'cacesa']], ['US', []], ['CA', []], ['', ['ecoscooting', 'cacesa']]] as const)(
+    'asks Ecoscooting and CACESA about one with the country hint %j only where they work', (countryHint, asked) => {
       expect(recognitionAskedCarriers('C26010100000001', { countryHint })).toEqual(asked);
     },
   );
 
   it('leaves OnTrac out of one whose last digit passes OnTrac’s check', () => {
     expect(CHECKSUMS.ontrac('C26011599999907')).toBe(true);
-    expect(detectCarrierMatch('C26011599999907')).toMatchObject({ carrier: 'unknown', candidates: ['paack', 'ecoscooting'] });
+    expect(detectCarrierMatch('C26011599999907')).toMatchObject({ carrier: 'unknown', candidates: ['paack', 'ecoscooting', 'cacesa'] });
     expect(recognitionAskedCarriers('C26011599999907', { countryHint: 'US' })).toEqual([]);
     // OnTrac's other C numbers keep its suggestion.
     expect(detectCarrierMatch('C36011599999907').candidates ?? []).toEqual(CHECKSUMS.ontrac('C36011599999907') ? ['ontrac'] : []);

@@ -77,6 +77,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "bussgods": 867,
   "c-chez-vous": 345,
   "c3x": 757,
+  "cacesa": 654,
   "canada-post": 590,
   "canpar": 780,
   "cargus": 270,

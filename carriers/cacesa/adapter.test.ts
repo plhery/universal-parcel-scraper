@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CACESA_ENDPOINT, CacesaTracker } from './adapter.js';
@@ -61,6 +63,17 @@ describe('CACESA HTTP adapter', () => {
     expect(deliveryHandoff('cacesa', CLEARED, parseCacesa(fixture('cleared'), CLEARED)))
       .toEqual({ carrier: 'ecoscooting', number: CLEARED, basis: 'reference' });
     expect(deliveryHandoff('cacesa', NOTIFIED, parseCacesa(fixture('notified'), NOTIFIED))).toBeNull();
+  });
+
+  it('suggests CACESA for SHEIN package numbers from C2 and asks it after Ecoscooting, only for Spain and Portugal', () => {
+    const number = 'C29120199999999';
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(detectCarrierMatch(number).candidates).toEqual(expect.arrayContaining(['cacesa', 'paack', 'ecoscooting']));
+    for (const hint of ['ES', 'PT']) expect(recognitionAskedCarriers(number, { countryHint: hint }), hint).toEqual(['ecoscooting', 'cacesa']);
+    expect(recognitionAskedCarriers(number, { countryHint: 'FR' })).not.toContain('cacesa');
+    for (const other of ['E29120199999999', 'C29130199999999', 'C2912019999999', 'C291201999999990', 'C39120199999999']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('cacesa');
+    }
   });
 
   it('reads a delivered milestone as delivered and leaves incidents and unknown icons to the wording rules', () => {
