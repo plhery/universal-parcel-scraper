@@ -25,7 +25,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "The carrier’s guest result and detail view both identify the same guide. The live history shows a dated creation event."

@@ -6894,9 +6894,10 @@
       "econt",
       "paquetexpress",
       "ozon-logistics",
-      "direct-freight-express"
+      "direct-freight-express",
+      "ptt"
     ],
-    "reason": "ORLEN Paczka's parcel numbers sit inside the thirteen-digit space that Correos de Chile, Delhivery, Korea Post and Yunda match broadly; the number stays a low-confidence suggestion. FAN Courier's rule for AWBs starting with 2 joins them; recognition asks it first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia."
+    "reason": "ORLEN Paczka's parcel numbers sit inside the thirteen-digit space that Correos de Chile, Delhivery, Korea Post and Yunda match broadly; the number stays a low-confidence suggestion. FAN Courier's rule for AWBs starting with 2 joins them; recognition asks it first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia. PTT's own barcodes, 2 and twelve digits with an EAN-13 check digit, join them as a low suggestion asked only for lookups from Turkey."
   },
   {
     "shape": "210 and ten digits that pass the GS1 check and fail the Ukrposhta check, ending 7, 8 or 9",
@@ -6909,9 +6910,10 @@
       "econt",
       "paquetexpress",
       "ozon-logistics",
-      "direct-freight-express"
+      "direct-freight-express",
+      "ptt"
     ],
-    "reason": "ORLEN Paczka's parcel numbers sit inside the thirteen-digit space that Correos de Chile, Korea Post and Yunda match broadly; the number stays a low-confidence suggestion. FAN Courier's rule for AWBs starting with 2 joins them; recognition asks it first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia."
+    "reason": "ORLEN Paczka's parcel numbers sit inside the thirteen-digit space that Correos de Chile, Korea Post and Yunda match broadly; the number stays a low-confidence suggestion. FAN Courier's rule for AWBs starting with 2 joins them; recognition asks it first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia. PTT's own barcodes, 2 and twelve digits with an EAN-13 check digit, join them as a low suggestion asked only for lookups from Turkey."
   },
   {
     "shape": "210 and ten digits that pass both the GS1 and the Ukrposhta checks",
@@ -6926,9 +6928,10 @@
       "econt",
       "paquetexpress",
       "ozon-logistics",
-      "direct-freight-express"
+      "direct-freight-express",
+      "ptt"
     ],
-    "reason": "When the number also carries a valid Ukrposhta check digit, Ukrposhta joins the carriers sharing ORLEN Paczka's thirteen digits; the number stays a low-confidence suggestion. FAN Courier's rule for AWBs starting with 2 joins them; recognition asks it first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia."
+    "reason": "When the number also carries a valid Ukrposhta check digit, Ukrposhta joins the carriers sharing ORLEN Paczka's thirteen digits; the number stays a low-confidence suggestion. FAN Courier's rule for AWBs starting with 2 joins them; recognition asks it first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia. PTT's own barcodes, 2 and twelve digits with an EAN-13 check digit, join them as a low suggestion asked only for lookups from Turkey."
   },
   {
     "shape": "210 and ten digits that pass both the GS1 and the Ukrposhta checks, ending 7, 8 or 9",
@@ -6942,9 +6945,10 @@
       "econt",
       "paquetexpress",
       "ozon-logistics",
-      "direct-freight-express"
+      "direct-freight-express",
+      "ptt"
     ],
-    "reason": "When the number also carries a valid Ukrposhta check digit, Ukrposhta joins the carriers sharing ORLEN Paczka's thirteen digits; the number stays a low-confidence suggestion. FAN Courier's rule for AWBs starting with 2 joins them; recognition asks it first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia."
+    "reason": "When the number also carries a valid Ukrposhta check digit, Ukrposhta joins the carriers sharing ORLEN Paczka's thirteen digits; the number stays a low-confidence suggestion. FAN Courier's rule for AWBs starting with 2 joins them; recognition asks it first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia. PTT's own barcodes, 2 and twelve digits with an EAN-13 check digit, join them as a low suggestion asked only for lookups from Turkey."
   },
   {
     "shape": "832 and ten digits",
@@ -9448,6 +9452,21 @@
     "reason": "FAN Courier's AWBs are thirteen digits starting with 2 to 5 or 7, inside the space these carriers match broadly; its low rule joins theirs, and recognition asks FAN Courier first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia."
   },
   {
+    "shape": "13 digits starting with 2 to 5, ending 7, 8 or 9",
+    "carriers": [
+      "correos-chile",
+      "korea-post",
+      "yunda",
+      "fan-courier",
+      "econt",
+      "paquetexpress",
+      "ozon-logistics",
+      "direct-freight-express",
+      "ptt"
+    ],
+    "reason": "FAN Courier's AWBs are thirteen digits starting with 2 to 5 or 7, inside the space these carriers match broadly; its low rule joins theirs, and recognition asks FAN Courier first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia. PTT's own barcodes, 2 and twelve digits with an EAN-13 check digit, join them as a low suggestion asked only for lookups from Turkey."
+  },
+  {
     "shape": "13 digits starting with 3, ending 7, 8 or 9",
     "carriers": [
       "correos-chile",
@@ -9510,6 +9529,23 @@
     "reason": "FAN Courier's AWBs are thirteen digits starting with 2 to 5 or 7, inside the space these carriers match broadly; its low rule joins theirs, and recognition asks FAN Courier first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia."
   },
   {
+    "shape": "13 digits starting with 2 to 5 that pass the Ukrposhta check",
+    "carriers": [
+      "correos-chile",
+      "delhivery",
+      "korea-post",
+      "ukrposhta",
+      "yunda",
+      "fan-courier",
+      "econt",
+      "paquetexpress",
+      "ozon-logistics",
+      "direct-freight-express",
+      "ptt"
+    ],
+    "reason": "FAN Courier's AWBs are thirteen digits starting with 2 to 5 or 7, inside the space these carriers match broadly; its low rule joins theirs, and recognition asks FAN Courier first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia. PTT's own barcodes, 2 and twelve digits with an EAN-13 check digit, join them as a low suggestion asked only for lookups from Turkey."
+  },
+  {
     "shape": "13 digits starting with 3 that pass the Ukrposhta check",
     "carriers": [
       "correos-chile",
@@ -9567,6 +9603,22 @@
       "direct-freight-express"
     ],
     "reason": "FAN Courier's AWBs are thirteen digits starting with 2 to 5 or 7, inside the space these carriers match broadly; its low rule joins theirs, and recognition asks FAN Courier first from Romania. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia."
+  },
+  {
+    "shape": "eight digits starting with 2 to 5, four digits and one digit joined by hyphens",
+    "carriers": [
+      "correos-chile",
+      "delhivery",
+      "korea-post",
+      "ozon-logistics",
+      "yunda",
+      "fan-courier",
+      "econt",
+      "paquetexpress",
+      "direct-freight-express",
+      "ptt"
+    ],
+    "reason": "FAN Courier's AWBs are thirteen digits starting with 2 to 5 or 7, inside the space these carriers match broadly; its low rule joins theirs, and recognition asks FAN Courier first from Romania. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia. PTT's own barcodes, 2 and twelve digits with an EAN-13 check digit, join them as a low suggestion asked only for lookups from Turkey."
   },
   {
     "shape": "810, a dash and eight digits",

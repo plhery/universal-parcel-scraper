@@ -271,6 +271,16 @@ describe('PTT tracking adapter', () => {
     expect(recognitionAskedCarriers('ZZ000000006TR')).not.toContain('ptt');
     expect(recognitionAskedCarriers('RR000000014DE')).not.toContain('ptt');
   });
+
+  it('is asked about thirteen digits from 2 with an EAN-13 check digit, only for a parcel in Turkey', () => {
+    expect(detectCarrierMatch('2000000000008').candidates).toContain('ptt');
+    expect(recognitionAskedCarriers('2000000000008', { countryHint: 'TR' })).toContain('ptt');
+    expect(recognitionAskedCarriers('2000000000008')).not.toContain('ptt');
+    expect(recognitionAskedCarriers('2000000000008', { countryHint: 'FR' })).not.toContain('ptt');
+    // A wrong check digit, or another first digit, is not a PTT barcode.
+    expect(detectCarrierMatch('2000000000001').candidates).not.toContain('ptt');
+    expect(detectCarrierMatch('3000000000007').candidates).not.toContain('ptt');
+  });
 });
 
 describe('PTT status vocabulary', () => {

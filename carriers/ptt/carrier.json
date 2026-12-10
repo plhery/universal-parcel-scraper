@@ -84,6 +84,13 @@
       "confidence": "high"
     },
     {
+      "id": "ptt-2",
+      "pattern": "^2\\d{12}$",
+      "confidence": "low",
+      "checksum": "gs1",
+      "servedCountryLookupsOnly": true
+    },
+    {
       "id": "ptt-s10",
       "pattern": "^[A-Z]{2}\\d{9}TR$",
       "confidence": "low",

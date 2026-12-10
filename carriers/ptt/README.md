@@ -35,7 +35,10 @@ mistyped code as having no movements.
 items it issues (`ptt-own`: C, E, L or R first, `TR` last, a passing check digit), which its
 service answers. The issuer of other S10 codes does not establish who delivers them, so detection
 keeps those with the generic postal carrier and the low-confidence `ptt-s10` rule makes preflight
-ask PTT about them. Thirteen digits are shared with several carriers, so no rule claims them.
+ask PTT about them. Thirteen digits are shared with several carriers, so no rule claims them. PTT's
+own thirteen-digit barcodes start with 2, GS1's range for numbers kept inside one company, and end
+in an EAN-13 check digit: the low-confidence `ptt-2` rule offers PTT for those, and preflight asks
+it only about parcels in Turkey.
 
 ## Notes
 

@@ -99640,6 +99640,12 @@
         "confidence": "high"
       },
       {
+        "pattern": "^2\\d{12}$",
+        "confidence": "low",
+        "checksum": "gs1",
+        "servedCountryLookupsOnly": true
+      },
+      {
         "pattern": "^[A-Z]{2}\\d{9}TR$",
         "confidence": "low",
         "checksum": "s10",

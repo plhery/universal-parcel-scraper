@@ -26,7 +26,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "The label number the client tests of Depo's own PrestaShop module, published on depo.sk, print a label for. Depo's tracker knows it as a parcel registered by a shop."

@@ -27,7 +27,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "A recipient named Ambro Express and published the shipment number in a GlobKurier review. The carrier's tracker returned a delivery scan dated 2026-09-03."
@@ -58,7 +59,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "A recipient named Ambro Express and published the shipment number in a GlobKurier review. The carrier's tracker returned a delivery scan dated 2026-08-04."
@@ -89,7 +91,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "A recipient named Ambro Express and published the shipment number in a GlobKurier review. The carrier's tracker returned a delivery scan dated 2026-04-28."

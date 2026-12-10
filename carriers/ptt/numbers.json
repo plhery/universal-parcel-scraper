@@ -24,7 +24,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "A complaint on Şikayetvar's PTT Kargo page gives it as the parcel's tracking number. PTT's shipment query returns its history; no rule claims thirteen digits."
@@ -52,7 +53,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "A complaint on Şikayetvar's PTT Kargo page gives it as the parcel's tracking number."
@@ -96,7 +98,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "A complaint on Şikayetvar's PTT Kargo page gives it as the parcel's barcode number."
@@ -185,7 +188,8 @@
           "econt",
           "fan-courier",
           "ozon-logistics",
-          "paquetexpress"
+          "paquetexpress",
+          "ptt"
         ]
       },
       "note": "A complaint on Şikayetvar's PTT Kargo page gives it as the parcel's tracking number."
