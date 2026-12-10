@@ -109206,9 +109206,11 @@
     "timezone": "Asia/Karachi",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "skynet-pk",
+      "localClocks": true
     },
     "canaryUrl": "https://snwwe.com/pk-en",
+    "trackingUrlTemplate": "https://www.snwwe.com/pk-en/track-shipment?AWB={trackingNumber}",
     "trackingSearchUrl": "https://snwwe.com/pk-en/track-shipment",
     "helpUrl": "https://snwwe.com/pk-en/contact-us",
     "linkRules": [],

@@ -26,6 +26,7 @@ import { statusMap as rosaliaExpress } from '../../carriers/rosalia-express/stat
 import { statusMap as icasaCargo } from '../../carriers/icasa-cargo/status.js';
 import { statusMap as flowProgressiveLogistics } from '../../carriers/flow-progressive-logistics/status.js';
 import { statusMap as astralAviation } from '../../carriers/astral-aviation/status.js';
+import { statusMap as skynetPk } from '../../carriers/skynet-pk/status.js';
 import { statusMap as paqmex } from '../../carriers/paqmex/status.js';
 import { statusMap as parcelninja } from '../../carriers/parcelninja/status.js';
 import { statusMap as cnExpressZa } from '../../carriers/cn-express-za/status.js';
@@ -1969,7 +1970,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'yurtici-kargo': yurticiKargo, zajel, zajil, zecheng, zeleris, 'zhongzhou-logistics': zhongzhouLogistics, 'zoom-ve': zoomVe, 'zr-express': zrExpress, zxsy,
   'bob-go': bobGo, dypaq, navex, 'x-trac': xTrac, 'big-smart': bigSmart, deliveright, 'pelican-express': pelicanExpress,
   'a-hartrodt': aHartrodt, 'air-europa-cargo': airEuropaCargo, navlungo, genei, parcel2go, 'ots-astracon': otsAstracon,
-  'cesco-logistics': cescoLogistics, 'rosalia-express': rosaliaExpress, 'icasa-cargo': icasaCargo, 'flow-progressive-logistics': flowProgressiveLogistics, parcelninja, cootranstame, paqmex, 'astral-aviation': astralAviation, 'ibex-express-bo': ibexExpressBo, 'ibuy-logistics': ibuyLogistics, 'wto-logistics': wtoLogistics, redecarga, 'paqueteria-vencedor': paqueteriaVencedor,
+  'cesco-logistics': cescoLogistics, 'rosalia-express': rosaliaExpress, 'icasa-cargo': icasaCargo, 'flow-progressive-logistics': flowProgressiveLogistics, parcelninja, cootranstame, paqmex, 'astral-aviation': astralAviation, 'skynet-pk': skynetPk, 'ibex-express-bo': ibexExpressBo, 'ibuy-logistics': ibuyLogistics, 'wto-logistics': wtoLogistics, redecarga, 'paqueteria-vencedor': paqueteriaVencedor,
   'sendy-express': sendyExpress,
   arriival,
   'spc-worldwide-express': spcWorldwideExpress, xendnow,

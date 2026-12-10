@@ -17,18 +17,45 @@
   "timezone": "Asia/Karachi",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "skynet-pk",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
+    "url": "https://www.snwwe.com/pk-en/track-shipment?AWB={trackingNumber}",
     "searchUrl": "https://snwwe.com/pk-en/track-shipment",
     "helpUrl": "https://snwwe.com/pk-en/contact-us",
     "canaryUrl": "https://snwwe.com/pk-en",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "service",
+      "destination"
+    ],
+    "discarded": [
+      "reference",
+      "event_notes",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
   },
   "links": [],
   "detection": []

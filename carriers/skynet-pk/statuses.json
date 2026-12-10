@@ -1,4 +1,16 @@
 {
   "carrier": "skynet-pk",
-  "entries": []
+  "entries": [
+    {"code": "Shipment Information Received", "wording": "Shipment Information Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The shipper's data, before SkyNet holds the parcel."},
+    {"code": "Collection", "wording": "Collection", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The courier collected the parcel from the shipper."},
+    {"code": "Held in Branch", "wording": "Held in Branch", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Event type Case 4.1, which the tracking page shows as an exception notice; its detail gives the reason, such as waiting for the next flight."},
+    {"code": "Sorted to Destination", "wording": "Sorted to Destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Bagged at the origin hub for the destination."},
+    {"code": "In Transit to Destination", "wording": "In Transit to Destination", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "Message Sent to Recipient", "wording": "Message Sent to Recipient", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A notice that the network wrote to the recipient, such as a request to pay duties: it keeps the stage of the scan before it."},
+    {"code": "Arrived Hub", "wording": "Arrived Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Event type Case 3: a hub on the way or at destination."},
+    {"code": "On Hold - Customs - Awaiting Clearance", "wording": "On Hold - Customs - Awaiting Clearance", "stage": "customs", "language": "en", "confirmedBy": "live"},
+    {"code": "Released From Customs", "wording": "Released from Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Import customs released the parcel."},
+    {"code": "Out for Delivery", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Event type Case 4.2."},
+    {"code": "Proof of Delivery", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Event type Case 5, the tracking page's delivered banner."}
+  ]
 }

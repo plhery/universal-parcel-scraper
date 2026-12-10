@@ -1,5 +1,77 @@
 {
   "carrier": "skynet-pk",
-  "gap": "No public page shows a SkyNet Pakistan number.",
-  "records": []
+  "records": [
+    {
+      "number": "000349325410",
+      "role": "shipment",
+      "evidence": "merchant_published_example",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/skynetworldwide/",
+        "date": "2026-10-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "metropolitan-warehouse",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "ParcelPanel's SkyNet Worldwide Express page offers it as a sample number. SkyNet Pakistan's tracking page answers it with a parcel collected in Karachi and delivered in Canada."
+    },
+    {
+      "number": "173011266985",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260303130334/https://www.snwwe.com/pk-en/track-shipment?AWB=173011266985",
+        "date": "2026-03-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "An archived SkyNet Pakistan tracker link. The tracking page now answers it with no service, destination or events, its answer for a number it holds nothing under."
+    }
+  ]
 }
