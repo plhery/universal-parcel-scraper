@@ -130,7 +130,9 @@ shipment → `SchemaError`.
 - From the drop-off on, the headline reads "En transit vers notre agence", up to two days
   before the courier's first scan of the leg and sometimes before the drop-off's scan is listed.
   Over a newest scan that is the drop-off or the label, that scan's stage stays, so the result is
-  never a step ahead of every scan. The app's
+  never a step ahead of every scan. The website's headline can also lag: it still read "Colis pris
+  en charge par Mondial Relay" after a hub's scans while the app read the leg to the relay. Over a
+  newest scan in transit, a headline that reads the parcel taken in or announced gives way to it. The app's
   `stepHint` is read as the website's headline is, here and below. The headline has no clock
   of its own: the app's `tracingDate` is that of the newest event, and `tracingCode` its kind.
 - The history can list the receipt of a request about the parcel ("Nous avons bien pris en charge

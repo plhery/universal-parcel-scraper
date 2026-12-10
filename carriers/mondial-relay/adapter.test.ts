@@ -367,6 +367,23 @@ describe('Mondial Relay response normalization', () => {
     expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'in_transit' });
   });
 
+  it("lets a hub's scan lead over a website headline that still reads the parcel taken in", () => {
+    const fixture = syntheticSuccessFixture();
+    const expedition = fixture.Expedition as Record<string, unknown>;
+    expedition.SuiviContextuel = 'Colis pris en charge par Mondial Relay';
+    expedition.Evenements = [
+      { Date: '2026-08-31T19:44:00', Libelle: 'Prise en charge de votre colis sur notre site logistique de HUB EXEMPLE.' },
+      { Date: '2026-08-31T15:41:00', Libelle: 'Colis en cours de traitement sur le site HUB EXEMPLE' },
+      { Date: '2026-08-31T12:48:00', Libelle: "Colis en préparation chez l'expéditeur" },
+    ];
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({
+      status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Colis pris en charge par Mondial Relay',
+    });
+    // Over the label alone, the headline's hand-in stands.
+    expedition.Evenements = [{ Date: '2026-08-31T12:48:00', Libelle: "Colis en préparation chez l'expéditeur" }];
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'accepted' });
+  });
+
   it('reads the receipt of a request about the parcel as moving nothing', () => {
     const fixture = syntheticSuccessFixture();
     const expedition = fixture.Expedition as Record<string, unknown>;

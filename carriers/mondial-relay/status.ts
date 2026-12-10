@@ -136,6 +136,9 @@ export const isMerchantDelivery = (description: string): boolean => comparableTe
  * the leg to the agency from the drop-off on, before the courier collects the parcel at the relay
  * or locker, and can do so before the drop-off's scan is listed: over a newest scan that is the
  * drop-off or the label, that scan's stage stays, so the result is never a step ahead of every scan.
+ * The website's headline can also lag its own scans, still reading "Colis pris en charge par Mondial
+ * Relay" after a hub's scans while the app already reads the leg to the relay: over a newest scan in
+ * transit, a headline that reads the parcel taken in or announced gives way to that scan.
  */
 export function headlineStatus(headline: string, scans: readonly ClassifiedStatus[]): ClassifiedStatus {
   const classified = classifyStatus(headline);
@@ -143,7 +146,8 @@ export function headlineStatus(headline: string, scans: readonly ClassifiedStatu
     return { status: 'exception', stage: 'returned' };
   }
   const newest = scans[0];
-  return classified.stage === 'in_transit' && (newest?.stage === 'accepted' || newest?.stage === 'registered') ? newest : classified;
+  if (classified.stage === 'in_transit' && (newest?.stage === 'accepted' || newest?.stage === 'registered')) return newest;
+  return (classified.stage === 'accepted' || classified.stage === 'registered') && newest?.stage === 'in_transit' ? newest : classified;
 }
 
 const LAST_LEG = 'colis en route vers le point de livraison';
