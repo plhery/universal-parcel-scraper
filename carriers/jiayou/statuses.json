@@ -126,6 +126,13 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Your package has been picked up from the port.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The parcel collected from the destination's seaport after the vessel docks, on its way to the delivery partner: not the first pickup in China."
+    },
+    {
       "wording": "Your parcel is being sent from USA to Canada",
       "language": "en",
       "stage": "in_transit",

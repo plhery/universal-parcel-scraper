@@ -6,7 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, JIAYOU_CAPTCHA, JIAYOU_PAGE, JIAYOU_SEARCH, jiayouCodeRefused, JiayouTracker, normalizeJiayouNumber,
   parseJiayouReply } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
-import { statusMap } from './status.js';
+import { jiayouStage, statusMap } from './status.js';
 
 const text = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const DELIVERED = text('delivered.json');
@@ -116,6 +116,8 @@ describe('JiaYou Express', () => {
     expect(statusMap.gapNote!(null, 'your parcel has expected to take off at 2026-08-27 07:00:00')).toMatch(/booked/);
     expect(statusMap.gapNote!(null, 'delivered')).toBeUndefined();
     expect(statusMap.stage(null, 'your parcel has arrived at the destination seaport')).toBe('in_transit');
+    // Collected from the destination's seaport, not the first pickup in China.
+    expect(jiayouStage('Your package has been picked up from the port.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
   it('reads an entry without rows as not found, a wrong or expired code as refused, and drops rows after the lookup', () => {

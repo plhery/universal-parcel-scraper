@@ -284,6 +284,10 @@ describe('Lingdong International tracking adapter', () => {
     for (const [description, stage] of [['In transito', 'in_transit'], ['In transito, la spedizione è in transito', 'in_transit'], ['In consegna', 'out_for_delivery'], ['Consegnata, la spedizione è stata consegnata', 'delivered']] as const) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description })).toEqual({ kind: 'mapped', stage });
     }
+    // The line's rows in Chinese with the same Chinese in brackets: at the airport, handed to the airline, the flight taken off.
+    for (const description of ['包裹已抵达机场报关中(中文:包裹已抵达机场报关中)', '包裹已交航等待起飞(中文:包裹已交航等待起飞)', '包裹已经起飞(中文:包裹已经起飞)']) {
+      expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     expect(carrier.portal.url).toBe('http://tms.lingdong56.com:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
