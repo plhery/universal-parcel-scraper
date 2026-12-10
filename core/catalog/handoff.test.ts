@@ -253,6 +253,9 @@ describe('an origin that follows the parcel under its delivery carrier\'s number
         .toEqual({ carrier: 'jiayou', number: reference, basis: 'reference' });
     }
     expect(deliveryHandoff('aliexpress', reference, { destination_country: 'US' })).toBeNull();
+    // JiaYou names UniUni as the delivering carrier, which takes the parcel under the same reference.
+    expect(deliveryHandoff('jiayou', reference, { delivery_carrier: 'uniuni' }))
+      .toEqual({ carrier: 'uniuni', number: reference, basis: 'partner' });
     // JiaYou's references name it, with Cainiao before it.
     expect(detectCarrierMatch('JY99CAA0U999990001')).toMatchObject({ carrier: 'jiayou', confidence: 'high', origins: ['aliexpress'] });
     expect(detectCarrierMatch('GV99CAA0D999990001').candidates).toEqual(['jiayou']);
