@@ -52,8 +52,8 @@ describe('GCX tracker', () => {
       'delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit',
     ]);
     expect(result.events!.some(event => event.time)).toBe(false);
-    // The delivery company is not a catalog carrier, so no hand-off is named.
-    expect(result).not.toHaveProperty('delivery_carrier');
+    // The delivery company is YDM, which the catalog lists, and its link is YDM's own status page.
+    expect(result).toMatchObject({ delivery_carrier: 'ydm' });
   });
 
   it('reads a confiscation after a customs hold, past the notice to the recipient', () => {
