@@ -537,6 +537,8 @@ describe('HuaHan status map', () => {
       ['IA', 'Departure to country of destination', 'in_transit'],
       [null, 'Arrival from abroad', 'in_transit'],
       ['CA', 'In transport', 'in_transit'],
+      // The local carrier's sorting centre, the day after the hand-over to it.
+      ['CA', 'Processed at the sorting center', 'in_transit'],
       ['FI', 'Unsuccessful (physical) delivery', 'failed_attempt'],
       ['FI', 'Not Delivered - addressee not present- message left', 'failed_attempt'],
     ] as const) {

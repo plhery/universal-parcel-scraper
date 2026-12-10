@@ -137,6 +137,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['out for delivery, your shipment is out for delivery', 'out_for_delivery'],
   // USPS's delivery office taking the parcel in, under CA, the day before its delivery.
   ['arrived at post office', 'in_transit'],
+  // The local carrier's sorting centre, under CA, the day after HuaHan gave it the parcel.
+  ['processed at the sorting center', 'in_transit'],
   // The Canadian line's air partner in China, relayed without a code days after HuaHan's departure from its origin facility:
   // its pickup, its transit point, its shipment to the airport and the export release, then the flight's arrival in Canada
   // and the import clearance under way. HuaHan accepted the parcel first, so the pickup is a hand-over on the way.

@@ -105,7 +105,8 @@ describe('Lingdong International tracking adapter', () => {
     ]);
     expect(events.slice(3).find((event) => event.stage)?.stage).toBe('in_transit');
     // The app reads the English half shown alone by the same map, the flight booked as a notice.
-    for (const description of ['Flight arrival', 'Received by local delivery company']) {
+    // GOFO's loading at its hub and its transfer to the next one are transit too.
+    for (const description of ['Flight arrival', 'Received by local delivery company', 'Loaded on Vehicle', 'In Transit to Next Facility']) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     // The delivery partner holding the order's data, the record's first row.
