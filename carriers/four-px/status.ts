@@ -64,9 +64,11 @@ const CODES = new Map<string, ClassifiedStatus>([
 // A partner's step filed under a code that says otherwise, or under a code no source documents, by code and
 // `normalizeStatusWording` wording: a partner can word a move between its sorting centre and the office that
 // delivers as "In transit" under 4PX's delivery code, days before the round. Sagawa's round in Japan, "配達中"
-// from the branch that delivers, comes under FPX_D_FAD, and so does a Swedish partner's round in English.
+// from the branch that delivers, comes under FPX_D_FAD, and so does a Swedish partner's round in English. DHL's
+// record of the parcel on its way to DHL, relayed without a code beside it, also comes under FPX_O_MSCAN.
 const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit'],
-  ['FPX_D_FAD\u0000配達中', 'out_for_delivery'], ['FPX_D_FAD\u0000your parcel is out for delivery', 'out_for_delivery']]);
+  ['FPX_D_FAD\u0000配達中', 'out_for_delivery'], ['FPX_D_FAD\u0000your parcel is out for delivery', 'out_for_delivery'],
+  ['FPX_O_MSCAN\u0000the shipment is in transit to dhl', 'in_transit']]);
 // Colissimo's record of the label for the last mile in France, copied hours before 4PX's pickup: the parcel is still
 // with the sender. 4PX writes the ô as "?". It comes without a code, or under a code that relays a partner's step.
 const COLISSIMO_LABEL = ['votre colissimo va bientôt nous être confié ! il est en cours de préparation chez votre expéditeur.',

@@ -143,10 +143,11 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Loaded on the delivery vehicle (OF, and OD before OT), and out for delivery.
   ['OF', 'out_for_delivery'], ['OD', 'out_for_delivery'], ['OT', 'out_for_delivery'],
   // Receiver absent, absent again at the final attempt, business closed, the payment due at the door not
-  // received (51, a second attempt the next business day), diverted to an access point after a failed attempt, or
-  // an access point that could not take the parcel, tried again the next business day (7A).
+  // received (51, a second attempt the next business day), diverted to an access point after a failed attempt, an
+  // access point that could not take the parcel, tried again the next business day (7A), or the receiver missed
+  // again at the second attempt, a final one the next business day (KX).
   ['48', 'failed_attempt'], ['49', 'failed_attempt'], ['G3', 'failed_attempt'], ['51', 'failed_attempt'], ['5R', 'failed_attempt'],
-  ['7A', 'failed_attempt'],
+  ['7A', 'failed_attempt'], ['KX', 'failed_attempt'],
   // The receiver's or company's name is wrong, the receiver has moved, or the driver needs directions to the address
   // (A9), which holds the delivery until UPS has the right name, the new address or the directions (A7's later wording,
   // once it has the address, is in transit).

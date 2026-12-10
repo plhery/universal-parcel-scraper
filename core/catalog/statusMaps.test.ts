@@ -2421,6 +2421,19 @@ describe('declared status maps', () => {
     expect(answer('yunexpress', null, '【Example Town】Tu envío ha llegado a【MEXICO.SC】')).toEqual(mapped('in_transit'));
   });
 
+  it("answers UPS's second missed delivery, 4PX's coded copy of DHL's way to DHL, JS Express's line rows, PTT's foreign domestic dispatch and the recipient's instructions ParcelsApp relays", () => {
+    expect(answer('ups', 'KX', 'We missed you again. A final attempt will be made the next business day.')).toEqual(mapped('failed_attempt'));
+    expect(answer('four-px', 'FPX_O_MSCAN', 'The shipment is in transit to dhl')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', '到达收货点')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', '过港中')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', '航班已飞，待落地')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', '航班已落地，清关中')).toEqual(mapped('customs'));
+    expect(answer('js-express', 'OIT', 'Shipment arrived at facility')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', 'Shipment departed from facility')).toEqual(mapped('in_transit'));
+    expect(answer('ptt', null, 'Gönderi Yurt Içi Merkezine Sevk Edildi Send item to domestic location (Inb)')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'Delivery instructions are provided by the recipient.')).toEqual(gap);
+  });
+
   it("answers BH Pošta's item and háček-less import rows, DHL Freight's export preparation and JRT's airline hand-over by their own maps", () => {
     expect(answer('bh-posta', null, 'Otprema pošiljke na carinu - Uvoz')).toEqual(mapped('customs'));
     expect(answer('bh-posta', null, 'Prispijeće pošiljke u izmjenicnu poštu - Uvoz')).toEqual(mapped('in_transit'));

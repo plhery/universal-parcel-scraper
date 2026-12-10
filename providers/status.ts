@@ -49,6 +49,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['change address and delivery date', "CTT Express's offer to change the delivery address and day, as ParcelsApp relays it after the shipment scan; CTT's own history has no such scan: not a scan."],
   ['preferred day ordered.', "DHL's note of a delivery day the recipient booked, as Ship24 relays it: not a scan."],
   ['delivery instructions added', "A note that the recipient left delivery instructions, as Apple Express logs it and ParcelsApp relays it: not a scan."],
+  ['delivery instructions are provided by the recipient.', "The delivering carrier's record that the recipient gave delivery instructions, as ParcelsApp relays it: not a scan."],
   ['we have received the authority to leave your parcel without a signature.',
     "A note of the recipient's authority to leave the parcel without a signature, as ParcelsApp relays it: not a scan."],
   ['the recipient has selected a retail outlet as the new delivery address.', "DHL's note of a retail outlet the recipient chose for the delivery, as Ship24 relays it: a choice, not a movement."],

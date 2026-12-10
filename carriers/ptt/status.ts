@@ -45,6 +45,9 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // "Gonderi (Gelen) alip verme merkezinde alindi Receive item at office of exchange (Inb)": the destination country's
   // exchange office receiving an item PTT sent abroad, before its customs, relayed with the English beside it.
   [/\balip verme merkezinde alindi\b/, 'in_transit'],
+  // "Gönderi Yurt Içi Merkezine Sevk Edildi Send item to domestic location (Inb)": that post sending it on to a domestic
+  // centre after its customs, in its own words rather than PTT's "TRANSFER SÜRECİNDE".
+  [/\byurt ici merkezine sevk edildi\b/, 'in_transit'],
 ];
 
 /** Lower case with Turkish letters folded to Latin ones: "İL İÇİ" and "il ici" read alike. */
