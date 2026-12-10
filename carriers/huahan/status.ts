@@ -165,6 +165,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // The last mile planning the parcel on a courier's round, relayed without a code before the courier takes it out, in DHL
   // eCommerce's words, which its own map reads as transit.
   ['delivery planned in the route of the courier', 'in_transit'],
+  // The same last mile's arrival in the recipient's region, relayed without a code before the courier's round.
+  ['arrived in your region', 'in_transit'],
   // GOFO's regional hub taking the parcel in on the American line, under IA at the minute of HuaHan's own code for it,
   // then loading it on a vehicle for the next hub, relayed without a code at the minute of GOFO's own code for that,
   // and leaving the hub, under CB as well as GOFO's code: a departure, not the round, which comes after.

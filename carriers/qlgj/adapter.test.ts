@@ -123,6 +123,11 @@ describe('Qilin International tracking adapter', () => {
     // The booked flight's day and the airport it lands at are read as an ellipsis. The booked flight is a forecast: it
     // keeps the stage of the scan before it.
     expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description: 'Arrived at Sample Town Airport' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // China Post's labels on its leg name the place or office in 【】, read as an ellipsis.
+    for (const [description, stage] of [['邮件到达处理中心【示例市】', 'in_transit'], ['启运【HK】', 'in_transit'],
+      ['邮件离开【示例营业部】，正在发往【样例中心】', 'in_transit'], ['目的国清关完成【ATH】', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
     for (const description of ['Estimated departure is March 5th', 'Estimated arrival date is March 22nd', 'Expected flight on Mar. 5th']) {
       expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });

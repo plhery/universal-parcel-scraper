@@ -71,6 +71,7 @@
     {"wording": "Awaiting international departure", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Departed country/region of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "20", "wording": "Die Sendung wurde im Briefzentrum bearbeitet.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Deutsche Post's sorting at a mail centre, relayed in German on a line it delivers."},
-    {"code": "15", "wording": "Received at office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The item at an office of exchange between two transit rows: already under way, not the first handover."}
+    {"code": "15", "wording": "Received at office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The item at an office of exchange between two transit rows: already under way, not the first handover."},
+    {"code": "20", "wording": "Courier is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The courier's round, in English beside its Italian."}
   ]
 }

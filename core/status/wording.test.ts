@@ -1437,6 +1437,8 @@ describe('classifyWording', () => {
       ['包裹已到达示例仓库', 'in_transit'], ['包裹已到达【示例驿站】', 'ready_for_pickup'],
       ['快件已从示例发出', 'in_transit'], ['快件已从【示例转运中心】发出，准备发往【样例】', 'in_transit'], ['快件已从示例驿站取出', 'delivered'],
       ['运输中', 'in_transit'], ['包裹运输途中', 'in_transit'],
+      // Chunghwa Post's line taking the item on its way, the bag closed for dispatch and the export, in traditional characters.
+      ['承運商已承攬，運輸途中', 'in_transit'], ['封發', 'in_transit'], ['出口', 'in_transit'],
       // Australia Post's lodgement and its landing in a country, as providers relay them without a carrier.
       ['Item lodged', 'accepted'], ['Landed in Sample Country', 'in_transit'], ['Landed in', 'in_transit'],
       // Its sender's lodgement, and its approval of the shipping information.

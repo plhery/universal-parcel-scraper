@@ -215,6 +215,150 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
       "note": "The hand-over to the delivering carrier, after the import clearance."
+    },
+    {
+      "wording": "Barcode scanning",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The sorting centre's scan of the parcel after it took the parcel in."
+    },
+    {
+      "wording": "Packaged",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The parcel packed for its flight, after China Post's leg in China."
+    },
+    {
+      "wording": "Leaving Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The parcel leaving the sorting centre for the airport."
+    },
+    {
+      "wording": "Export customs declaration completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The export declaration done, before the flight: on its way, held by no customs."
+    },
+    {
+      "wording": "Hand over to airline",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The parcel handed to the airline at the origin's airport."
+    },
+    {
+      "wording": "Next stop, airport of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The flight leaving for the destination's airport."
+    },
+    {
+      "wording": "The package is being submitted for customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The parcel presented to the destination's customs after it landed."
+    },
+    {
+      "wording": "The package has been cleared through customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The destination's customs releasing the parcel."
+    },
+    {
+      "wording": "The parcel was redirected. The courier will deliver it to the pick-up point soon.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "A notice that the parcel goes to a pick-up point, on its way there: not yet waiting for the recipient."
+    },
+    {
+      "wording": "中国邮政已收取邮件",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "China Post taking the parcel in on the line's leg through its network, after the line's own acceptance."
+    },
+    {
+      "wording": "邮件到达处理中心【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "China Post's arrival at a processing centre, the place in 【】."
+    },
+    {
+      "wording": "邮件离开处理中心【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "China Post's departure from a processing centre, the place in 【】."
+    },
+    {
+      "wording": "邮件已在【…】完成分拣，准备发出",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "China Post's office done sorting the item, ready to send it on."
+    },
+    {
+      "wording": "邮件离开【…】，正在发往【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "China Post's office sending the item on to the next centre."
+    },
+    {
+      "wording": "出口清关完成【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The export clearance done at the place in 【】: on its way, held by no customs."
+    },
+    {
+      "wording": "启运【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The item leaving the place in 【】 on its flight."
+    },
+    {
+      "wording": "抵达【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The item arriving at the airport in 【】."
+    },
+    {
+      "wording": "目的国清关完成【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The destination country's customs releasing the item, at the airport in 【】."
     }
   ]
 }

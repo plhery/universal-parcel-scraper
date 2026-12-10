@@ -216,6 +216,10 @@ export const statusMap: CarrierStatusMap = {
     if (/^the parcel will now be delivered on an alternative date as requested\.?$/.test(wording)) {
       return "DPD UK's notice of another delivery day the recipient asked for, as Ship24 relays it: not a scan, so it keeps the stage the parcel already had.";
     }
+    // Chunghwa Post's expected arrival in the destination country ("預計抵達寄達國"), as ParcelsApp relays it.
+    if (/^[预預][计計]抵[达達][寄][达達][国國]$/.test(wording)) {
+      return "Chunghwa Post's expected arrival in the destination country, as ParcelsApp relays it: a forecast, not a scan, so it keeps the stage the parcel already had.";
+    }
     // A delivery planned for a weekday, as ParcelsApp relays DPD's French "Livraison prévue lundi prochain".
     if (/^livraison prévue (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) prochain$/.test(wording)) {
       return 'A delivery planned for a weekday: a forecast, not a scan, so it keeps the stage the parcel already had.';

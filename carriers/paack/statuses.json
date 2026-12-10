@@ -146,6 +146,22 @@
       "note": "History step with no label and no status, kept off the timeline, after a PaackGo Point was assigned; the page has no text for it. It states no movement and keeps the stage of the scan before it."
     },
     {
+      "code": "sp031",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "History step with no label and no status, kept off the timeline, at the instant of Paack's first scan at origin; the page has no text for it. It states no movement and keeps the stage of the scan before it."
+    },
+    {
+      "code": "sp043",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "History step with no label and no status, kept off the timeline, seconds after a delivery issue; the page has no text for it. It states no movement and keeps the stage of the scan before it."
+    },
+    {
       "code": "sp021",
       "language": "en",
       "stage": null,

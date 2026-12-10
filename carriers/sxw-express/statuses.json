@@ -186,6 +186,7 @@
     {"wording": "【…】in 【…】scanned for delivery; The delivery courier is 【…】【…】.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Speedaf's delivery round from its site, with the courier's name and phone in brackets."},
     {"wording": "Issue Parcel Reason【Recipient's phone cannot be reached】", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "After the delivery round: the courier could not reach the recipient by phone, as Speedaf's own \"No Answer\" issue."},
     {"wording": "Shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-09"},
-    {"wording": "The package is being transferred to the next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09"}
+    {"wording": "The package is being transferred to the next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09"},
+    {"wording": "Processing at Designated Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel processed at a facility after it landed, before its next leg."}
   ]
 }

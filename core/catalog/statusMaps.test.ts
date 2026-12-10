@@ -1133,6 +1133,8 @@ describe('status map answers', () => {
     // Relayed by Ship24, the other day the recipient asked for is a notice too.
     expect(answer('unknown', null, 'The parcel will now be delivered on an alternative date as requested'))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    // Chunghwa Post's expected arrival in the destination country, as ParcelsApp relays it, is a forecast.
+    expect(answer('unknown', null, '預計抵達寄達國')).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/forecast/) });
   });
 
   it("answers Packeta by its event sentences, and not by the parcel's status wording", () => {

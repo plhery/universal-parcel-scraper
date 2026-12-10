@@ -11,7 +11,10 @@ const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is |expected fligh
 // The flight's landing names the airport: "Arrived at Sample Airport". The name becomes an ellipsis.
 const AIRPORT = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
 
-const key = (wording: string): string => wording.replace(ESTIMATED_DAY, '$1…').replace(AIRPORT, '$1…$2');
+// China Post's labels on its leg name a place or an office in 【】: "邮件到达处理中心【东莞市】". The name becomes an ellipsis.
+const BRACKETED = /【[^【】]+】/g;
+
+const key = (wording: string): string => wording.replace(ESTIMATED_DAY, '$1…').replace(AIRPORT, '$1…$2').replace(BRACKETED, '【…】');
 
 /** The stage Qilin's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
 export function qlgjStage(_code: string | null, wording: string): Stage | undefined {

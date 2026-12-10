@@ -1647,6 +1647,8 @@
     {"wording": "Enviado, Te entregaremos tu envío lo antes posible.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The Spanish last mile's first row after the flight: the parcel sent on, to be delivered as soon as possible."},
     {"wording": "Released From Import Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's import customs releasing the parcel, after the clearance row: it moves on."},
     {"wording": "The shipment has been sent to the next station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner sending the parcel on after the import release."},
-    {"wording": "Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner receiving the parcel at a facility on the way."}
+    {"wording": "Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner receiving the parcel at a facility on the way."},
+    {"wording": "Arrived to HU HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The local courier's hub in Hungary taking the parcel in, after the hand-over to that courier."},
+    {"wording": "Data Received Data transferred and received by carrier", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel's data reaching the carrier, before it has the parcel."}
   ]
 }
