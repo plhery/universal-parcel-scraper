@@ -298,7 +298,8 @@ describe('an origin that follows the parcel under its delivery carrier\'s number
 describe('a label around one of Poste Italiane\'s parcel codes', () => {
   // Vinted Go and Cainiao follow a parcel for Italy under three letters and Poste's code.
   const labels = [['vinted-go', 'ABC1UW2DEFGHI34J', '1UW2DEFGHI34J'], ['vinted-go', 'FMP1UW2ABCDEFGHI', '1UW2ABCDEFGHI'],
-    ['aliexpress', 'RTZ5P00D99999980', '5P00D99999980'], ['aliexpress', 'FMP5P00D99999980', '5P00D99999980']] as const;
+    ['aliexpress', 'RTZ5P00D99999980', '5P00D99999980'], ['aliexpress', 'FMP5P00D99999980', '5P00D99999980'],
+    ['aliexpress', 'APT5P00D99999980', '5P00D99999980']] as const;
 
   it('asks Poste Italiane about the code alone, whoever follows the label and wherever it says the parcel goes', () => {
     for (const [carrier, label, code] of labels) {
