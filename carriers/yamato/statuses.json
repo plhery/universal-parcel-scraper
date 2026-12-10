@@ -16,6 +16,20 @@
       "note": "Exact label returned by the public Yamato domestic tracking form."
     },
     {
+      "wording": "海外荷物受付",
+      "language": "ja",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "Exact label the public tracking form shows for a parcel taken in abroad, before its flight to or from Japan."
+    },
+    {
+      "wording": "海外発送",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Exact label the public tracking form shows for a parcel sent on between countries."
+    },
+    {
       "wording": "配達完了",
       "language": "ja",
       "stage": "delivered",

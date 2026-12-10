@@ -829,6 +829,8 @@ describe('Shouwu International status vocabulary', () => {
     // or without its closing full stop.
     for (const [wording, stage] of [['Arrived at AB CENTER', 'in_transit'], ['The package has arrived at terminal (T2).', 'in_transit'],
       ['Delivered by Mailbox, Example note: No. If you have any questions, please contact the carrier', 'delivered'],
+      ['Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-0000', 'delivered'],
+      ['Delivered, Front Door. For delivery issues and tracking support, contact GOFO', 'delivered'],
       ['Parcel received by local Facility', 'in_transit'], ['Parcel departed from facility.', 'in_transit'],
       ['Arrived at destination airport', 'in_transit'], ['Arrived at GOFO Regional Destination Facility', 'in_transit'],
       ['The driver is out for delivery', 'out_for_delivery'], ['Arrived At Warehouse', 'in_transit']] as const) {

@@ -203,13 +203,14 @@ export function classifyAsendiaA1Event(
 }
 
 // Broadreach's scan of the item into its destination province's receptacle after the customs release ("Scanned to
-// receptacle AB", Alberta).
+// receptacle AB", Alberta), and the item on its way to a town in the province ("In transit to Example, BC").
 const PROVINCE_RECEPTACLE = /^scanned to receptacle [a-z]{2}$/;
+const TO_PROVINCE_TOWN = /^in transit to [a-z][a-z ]{1,40} [a-z]{2}$/;
 
 function partnerWording(description: string): ClassifiedAsendiaStatus | undefined {
   const wording = comparableText(description);
   if (Object.hasOwn(PARTNER_WORDING, wording)) return PARTNER_WORDING[wording];
-  return PROVINCE_RECEPTACLE.test(wording) ? IN_TRANSIT : undefined;
+  return PROVINCE_RECEPTACLE.test(wording) || TO_PROVINCE_TOWN.test(wording) ? IN_TRANSIT : undefined;
 }
 
 /** Asendia's own codes: A1's, its manual entries' and FullTrack's, which no two sources share. */

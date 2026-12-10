@@ -9,6 +9,7 @@
     {"wording": "At Location", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The driver at the address, minutes after the van left the depot and before the card."},
     {"wording": "Card Left", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Nobody to take the parcel at the address: the driver left a card."},
     {"wording": "Redelivery Requested", "unmapped": true, "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The recipient asking for another delivery after the card: it moves nothing, so the parcel keeps the stage of the scan before it."},
+    {"wording": "Redelivery Arranged", "unmapped": true, "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Another delivery booked after the card, before the next run: it moves nothing, so the parcel keeps the stage of the scan before it."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal"}
   ]
 }

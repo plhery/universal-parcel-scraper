@@ -143,6 +143,8 @@ describe('Asendia A1 reply projection', () => {
     // Broadreach's cross-dock receipt and its scan into the province's receptacle are on the way.
     expect(result.events?.find((event) => event.provider_code === 'B9')?.stage).toBe('in_transit');
     expect(result.events?.find((event) => event.description === 'Scanned to receptacle AB')?.stage).toBe('in_transit');
+    expect(classifyAsendiaA1Event('Broadreach', 'B10', 'In transit to Example Town, BC')).toMatchObject({ stage: 'in_transit' });
+    expect(classifyAsendiaA1Event('Broadreach', 'B10', 'In transit to')).toBeNull();
     // Partner scans without an exact mapping keep no stage for the shared rules.
     expect(result.events?.find((event) => event.description === 'Item received by carrier')?.stage).toBeUndefined();
   });

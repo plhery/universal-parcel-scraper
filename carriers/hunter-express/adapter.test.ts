@@ -222,9 +222,9 @@ describe('Hunter Express status vocabulary', () => {
     }
   });
 
-  it('keeps the stage before a redelivery request', () => {
-    expect(statusMapAnswer({ carrier: 'hunter-express', description: 'Redelivery Requested' })).toMatchObject({ kind: 'intentional_gap' });
-    expect(hunterExpressStage('Redelivery Requested')).toBeNull();
+  it.each(['Redelivery Requested', 'Redelivery Arranged'])('keeps the stage before the redelivery notice %s', (wording) => {
+    expect(statusMapAnswer({ carrier: 'hunter-express', description: wording })).toMatchObject({ kind: 'intentional_gap' });
+    expect(hunterExpressStage(wording)).toBeNull();
   });
 
   it('leaves another wording to the shared rules', () => {

@@ -693,7 +693,9 @@ describe('shared provider result', () => {
       expect(statusMapAnswer({ carrier: 'unknown', description: wording }), wording).toMatchObject({ kind: 'intentional_gap' });
     }
     // A delivery day or a retail outlet the recipient chose, and a delivery planned for a weekday, are no steps either.
-    for (const wording of ['Preferred day ordered.', 'The recipient has selected a retail outlet as the new delivery address.', 'Livraison prévue lundi prochain']) {
+    for (const wording of ['Preferred day ordered.', 'The recipient has selected a retail outlet as the new delivery address.', 'Livraison prévue lundi prochain',
+      'Scheduled delivery updated — We have worked with the shipper to schedule your delivery',
+      'Scheduled delivery updated, we have worked with the shipper to schedule your delivery']) {
       expect(statusMapAnswer({ carrier: 'unknown', description: wording }), wording).toMatchObject({ kind: 'intentional_gap' });
     }
     // A creation that names something else stays unread.

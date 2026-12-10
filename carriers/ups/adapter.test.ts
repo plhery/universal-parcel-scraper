@@ -522,6 +522,15 @@ describe('UPS structured response', () => {
     expect(taxId.events?.map((event) => [event.provider_code, event.stage_source, event.recipient_action ?? null])).toEqual([
       ['B5', 'carrier_map', 'tax_id'], ['Z1', 'carrier_map', null],
     ]);
+    // Live wording: clearance waits for an import licence, which the receiver supplies.
+    const licence = parseUPSTrackingResponse(withScans([
+      scan('BJ', 'An import license is required for clearance. Awaiting information from the customer.', '20260807 13:02:12'),
+      scan('Z1', 'Your package is prepared for clearance.', '20260806 18:20:00'),
+    ]), TRACKING_NUMBER, TODAY);
+    expect(licence).toMatchObject({ current_stage: 'customs', current_stage_source: 'carrier_map' });
+    expect(licence.events?.map((event) => [event.provider_code, event.stage_source, event.recipient_action ?? null])).toEqual([
+      ['BJ', 'carrier_map', 'documents'], ['Z1', 'carrier_map', null],
+    ]);
     // Live order: the warehouse scan minutes after the hold puts the held parcel away; the hold still decides.
     const stored = parseUPSTrackingResponse(withScans([
       scan('WH', 'Warehouse Scan', '20260807 13:07:40'),

@@ -50,6 +50,8 @@ describe('Yamato parser', () => {
     ['引渡', 'in_transit', 'in_transit'],
     ['委託先引渡', 'in_transit', 'in_transit'],
     ['返品完了', 'exception', 'returned'],
+    ['海外荷物受付', 'in_transit', 'accepted'],
+    ['海外発送', 'in_transit', 'in_transit'],
   ])('maps the documented current label %s without completing an intermediary handoff', (wording, status, stage) => {
     const $ = load(fixture());
     $('.tracking-invoice-block-state-title').text(wording);

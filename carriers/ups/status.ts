@@ -135,8 +135,10 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Prepared for clearance, duties or taxes due, the parcel held until the
   // receiver pays them, the importer's identification number awaited for clearance, a government agency's hold
   // pending its release (ER, which unlike VK has not been seen releasing), and the sender's commodity classification
-  // awaited for the international documents (XV), and a delay for a government agency's hold (E4).
+  // awaited for the international documents (XV), a delay for a government agency's hold (E4), and the import licence
+  // awaited from the customer for clearance (BJ).
   ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'], ['XV', 'customs'], ['E4', 'customs'],
+  ['BJ', 'customs'],
   // The import charges collected from the receiver at the door instead, seconds after 7F: the parcel
   // goes on, and nothing is asked of the receiver before it moves. Those charges paid or billed: the parcel goes on.
   ['1C', 'in_transit'], ['1D', 'in_transit'],
@@ -169,9 +171,12 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['KM', 'delivered'], ['2W', 'delivered'], ['YC', 'delivered'], ['8Q', 'delivered'], ['F4', 'delivered'],
 ]);
 
-/** Duties or taxes due and the parcel held until the receiver pays them, and the importer's identification number awaited. */
+/**
+ * Duties or taxes due and the parcel held until the receiver pays them, the importer's identification number awaited,
+ * and the import licence awaited from the customer.
+ */
 const ACTION_CODES: ReadonlyMap<string, RecipientAction> = new Map<string, RecipientAction>([
-  ['7F', 'duties'], ['OQ', 'duties'], ['B5', 'tax_id'],
+  ['7F', 'duties'], ['OQ', 'duties'], ['B5', 'tax_id'], ['BJ', 'documents'],
 ]);
 
 /** What a scan's `actCode` asks the receiver to do, whatever the wording beside it. */

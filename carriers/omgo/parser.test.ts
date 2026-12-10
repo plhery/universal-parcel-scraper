@@ -91,6 +91,13 @@ describe('OMGO tracking parser', () => {
     expect(omgoStage(entry.wording)).toBe(entry.stage);
   });
 
+  it.each([
+    ['Parcel received at Example City Sorting Centre.', 'accepted'], ['Parcel received at Sorting Centre.', 'accepted'],
+    ['Parcel processed at Sorting Centre.', 'in_transit'], ['Parcel departure in Sorting Centre.', 'in_transit'],
+  ])('reads the sorting centre with or without its city: %s', (wording, stage) => {
+    expect(omgoStage(wording)).toBe(stage);
+  });
+
   it('rejects malformed JSON and blocked HTML distinctly', () => {
     expect(() => parseOmgoTrackingJson('{', NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseOmgoTrackingJson('<html><title>Just a moment...</title></html>', NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));

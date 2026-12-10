@@ -914,6 +914,14 @@
       "note": "A1 partner scan wording (Broadreach B2.2): the item scanned into its destination province's receptacle (AB, Alberta) after the customs release; any two-letter province reads the same."
     },
     {
+      "wording": "In transit to Example, BC",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "A1 partner scan wording (Broadreach B10): the item on its way to a town in its destination province (BC, British Columbia); any town and two-letter province read the same."
+    },
+    {
       "code": "1.2",
       "language": "en",
       "stage": "registered",

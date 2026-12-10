@@ -63,6 +63,9 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^arrived at [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
   // A last mile's delivery to the letterbox, followed by its delivery note and its contact details.
   [/^delivered by mailbox(?:, |$)/, 'delivered'],
+  // GOFO's delivery with where it left the parcel, followed by its support line and phone number:
+  // "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at …".
+  [/^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b/, 'delivered'],
   // A last mile's delivery with where it left the parcel in brackets, and its receipt naming its depot's code.
   [/^parcel has been delivered\.\s*\([^)]{1,60}\)$/, 'delivered'],
   [/^parcel received by in [a-z0-9]{2,12}$/, 'in_transit'],

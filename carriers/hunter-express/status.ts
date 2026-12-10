@@ -26,18 +26,25 @@ export function hunterExpressMappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(wording);
 }
 
-/** A scan's stage: the map, else the shared wording rules, else nothing. */
+// The recipient's requests after a card was left, and the redelivery booked for them: they move nothing.
+const GAPS = [
+  { wording: normalizeStatusWording('Redelivery Requested'), note: 'The recipient asking for another delivery after a card was left: it moves nothing, so the parcel keeps the stage of the scan before it.' },
+  { wording: normalizeStatusWording('Redelivery Arranged'), note: 'Another delivery booked after a card was left, before the next run: it moves nothing, so the parcel keeps the stage of the scan before it.' },
+];
+const GAP_WORDINGS = new Set(GAPS.map((gap) => gap.wording));
+
+/** A scan's stage: the map, else the shared wording rules, else nothing; a wording that moves nothing has none. */
 export function hunterExpressStage(wording: string): ClassifiedWording | null {
-  const mapped = hunterExpressMappedStage(normalizeStatusWording(wording));
+  const normalized = normalizeStatusWording(wording);
+  const mapped = hunterExpressMappedStage(normalized);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (GAP_WORDINGS.has(normalized)) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 
-/** Every wording seen is mapped, but the recipient's request that moves nothing. */
+/** Every wording seen is mapped, but the redelivery notices that move nothing. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => hunterExpressMappedStage(wording),
-  gaps: [
-    { wording: normalizeStatusWording('Redelivery Requested'), note: 'The recipient asking for another delivery after a card was left: it moves nothing, so the parcel keeps the stage of the scan before it.' },
-  ],
+  gaps: GAPS,
 };
