@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { chunghwaPostReturnStage, chunghwaPostStage, EXPORT_CANCELLED, EXPORTED } from './status.js';
+import { chunghwaPostReturnStage, chunghwaPostStage, EXPECTED_ARRIVAL, EXPORT_CANCELLED, EXPORTED } from './status.js';
 
 export const PROVIDER = 'Chunghwa Post';
 const TAIWAN = 'Asia/Taipei';
@@ -145,7 +145,8 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
 /**
  * The shorter list the tracker answers UC letter post with: the item and its rows, newest first, each a status, a
  * country and a clock. A row in Taiwan, or naming no country, is dated on Taiwan's clock. A row naming another
- * country keeps its wall clock, and a row without a clock is left out.
+ * country keeps its wall clock. A row without a clock, a step still to come, is left out, and so is the forecast
+ * arrival in the destination country, which is no scan.
  */
 function parseList(list: unknown[], number: string): CarrierResult {
   if (list.length !== 1 || !isRecord(list[0]) || typeof list[0].mailno !== 'string' || list[0].mailno.trim().toUpperCase() !== number) {
@@ -159,7 +160,7 @@ function parseList(list: unknown[], number: string): CarrierResult {
     const description = text(row, 'status');
     if (!description) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan status');
     const written = text(row, 'proc_datetime', 40);
-    if (!written) continue;
+    if (!written || description === EXPECTED_ARRIVAL) continue;
     const parsed = DateTime.fromFormat(written, 'yyyy/MM/dd HH:mm', { zone: 'UTC' });
     if (!parsed.isValid || parsed.toFormat('yyyy/MM/dd HH:mm') !== written) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan clock');
     const localTime = parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");

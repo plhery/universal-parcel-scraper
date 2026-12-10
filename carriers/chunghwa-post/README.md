@@ -43,7 +43,8 @@ form.
 
 UC letter post comes back in a shorter list of a status, a country and a clock for each row. A row
 in Taiwan, or naming no country, is dated on `Asia/Taipei`; a row naming another country keeps its
-wall clock, and a row without a clock is left out.
+wall clock. A row without a clock is a step still to come and is left out, and so is the forecast
+arrival in the destination country (`預計抵達寄達國`): it is dated, but it is no scan.
 
 ## Returns
 

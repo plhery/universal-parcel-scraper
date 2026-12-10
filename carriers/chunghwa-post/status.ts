@@ -1,11 +1,13 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /** The export is cancelled and the item goes back to its sender; the parser reads the scans after it so. */
 export const EXPORT_CANCELLED = '出口國際郵件交寄註銷';
 export const EXPORTED = '已出口－資料詳如右方';
 /** The export, as the shorter list for UC letter post words it. */
 export const EXPORTED_SHORT = '出口';
+/** The arrival in the destination country the shorter list forecasts: a planned step, dated, but not a scan. */
+export const EXPECTED_ARRIVAL = '預計抵達寄達國';
 const WORDING = new Map<string, Stage>([
   ['交寄郵件', 'accepted'], ['運輸途中', 'in_transit'], ['安排投遞中', 'in_transit'],
   ['郵件投遞中', 'out_for_delivery'], ['到達出口互換局', 'in_transit'], [EXPORTED, 'in_transit'],
@@ -13,7 +15,7 @@ const WORDING = new Map<string, Stage>([
   ['離開寄達國互換局', 'in_transit'], ['離開寄達地互換局', 'in_transit'], ['到達寄達國投遞局', 'in_transit'], ['到達寄達地投遞局', 'in_transit'], ['投遞不成功', 'failed_attempt'], ['投遞成功', 'delivered'],
   [EXPORT_CANCELLED, 'exception'],
   // The shorter list the tracker answers UC letter post with.
-  ['承運商已承攬，運輸途中', 'in_transit'], ['封發', 'in_transit'], [EXPORTED_SHORT, 'in_transit'], ['預計抵達寄達國', 'in_transit'],
+  ['承運商已承攬，運輸途中', 'in_transit'], ['封發', 'in_transit'], [EXPORTED_SHORT, 'in_transit'],
   ['抵達寄達國互換局', 'in_transit'],
 ]);
 /**
@@ -56,4 +58,7 @@ export function chunghwaPostScan(label: string): ChunghwaPostScan | undefined {
     ...(wording === EXPORT_CANCELLED ? { returnLeg: true as const } : {}),
     ...(stage === 'accepted' || wording === EXPORTED || wording === EXPORTED_SHORT ? { returnEnds: true as const } : {}) };
 }
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => WORDING.get(wording), gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => WORDING.get(wording),
+  gaps: [{ wording: normalizeStatusWording(EXPECTED_ARRIVAL), note: 'The arrival in the destination country forecast for the item: a planned step, not a scan, so it moves nothing.' }],
+};

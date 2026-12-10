@@ -69,7 +69,7 @@ describe('Chunghwa Post mobile guest protocol', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
-  it('reads the shorter list the tracker answers UC letter post with, on Taiwan\'s clock in Taiwan only', () => {
+  it('reads the shorter list the tracker answers UC letter post with, on Taiwan\'s clock in Taiwan only, without its forecast', () => {
     const number = 'UC999999987TW';
     const list = (mailno = number, event: unknown[] = [
       { proc_datetime: '                ', dest: '瑞士', status: '抵達寄達國互換局' },
@@ -80,10 +80,9 @@ describe('Chunghwa Post mobile guest protocol', () => {
     ]) => [{ header: { OutputType: 'Screen' }, body: { host_rs: null, incorrectList: null, cptCheck: false, iType: 8,
       list: [{ mailno, event }] } }, end];
     const result = parseChunghwaPostMobile(list(), number);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: '預計抵達寄達國',
-      last_update: null, last_update_local: '2026-01-04T13:20:00' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: '出口',
+      last_update: '2026-01-02T01:05:00Z', last_update_local: '2026-01-02T09:05:00' });
     expect(result.events).toEqual([
-      { local_time: '2026-01-04T13:20:00', description: '預計抵達寄達國', location: '瑞士', stage: 'in_transit', stage_source: 'carrier_map' },
       { time: '2026-01-02T01:05:00Z', local_time: '2026-01-02T09:05:00', description: '出口', location: '臺灣', stage: 'in_transit', stage_source: 'carrier_map' },
       { time: '2026-01-01T00:46:00Z', local_time: '2026-01-01T08:46:00', description: '封發', location: '臺灣', stage: 'in_transit', stage_source: 'carrier_map' },
       { time: '2026-01-01T00:20:00Z', local_time: '2026-01-01T08:20:00', description: '承運商已承攬，運輸途中', stage: 'in_transit', stage_source: 'carrier_map' },
