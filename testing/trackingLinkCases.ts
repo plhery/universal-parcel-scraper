@@ -7407,6 +7407,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   usps: 'tools.usps.com answers automated Chrome with an anti-bot script instead of the page',
   'xpo-ltl': 'the shipment page asks for a reCAPTCHA checkbox before it shows a result, so number forwarding cannot be verified',
   'yol-kargo': 'yolkargo.com.tr sends a number it does not know to Ful Kargo\'s tracker, another network\'s page, and its shipment numbers run in sequence, so only a known shipment reaches Yol Kargo\'s own page',
+  'turkish-cargo': 'The tracking page names the prefix and serial as separate query parameters, which the link template cannot split, and PerimeterX refuses scripted browsers, so the catalog links to the empty tracking page.',
   'turkon-line': 'the tracking page takes a number only from its search box, behind a Cloudflare check, so the link opens the page alone',
   'quick-fort': 'An unknown number gets a notice that sends the browser back to the home page after three seconds, and no public number opens an order page.',
   pigeonship: 'An unknown number gets the site\'s general "Page not found" page, and no public number opens an order page.',

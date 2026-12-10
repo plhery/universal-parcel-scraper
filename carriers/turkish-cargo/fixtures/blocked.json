@@ -1,0 +1,11 @@
+{
+  "appId": "PXLcNRgVGq",
+  "jsClientSrc": "/LcNRgVGq/init.js",
+  "customLogo": "https://www.turkishcargo.com/logo/turkish-cargo-logo.svg",
+  "firstPartyEnabled": true,
+  "vid": "",
+  "uuid": "00000000-0000-0000-0000-000000000000",
+  "hostUrl": "/LcNRgVGq/xhr",
+  "blockScript": "/LcNRgVGq/captcha/captcha.js?a=c&u=00000000-0000-0000-0000-000000000000&v=&m=0&h=UE9TVA==",
+  "altBlockScript": "https://captcha.px-cloud.net/PXLcNRgVGq/captcha.js?a=c&u=00000000-0000-0000-0000-000000000000&v=&m=0&h=UE9TVA=="
+}

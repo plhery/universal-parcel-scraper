@@ -2759,6 +2759,7 @@ import { adapter as tuojieSupplyChain } from '../carriers/tuojie-supply-chain/ad
 import { adapter as tuomeida } from '../carriers/tuomeida/adapter.js';
 import { adapter as tuoshengInternational } from '../carriers/tuosheng-international/adapter.js';
 import { adapter as tupaq } from '../carriers/tupaq/adapter.js';
+import { adapter as turkishCargo } from '../carriers/turkish-cargo/adapter.js';
 import { adapter as turkonLine } from '../carriers/turkon-line/adapter.js';
 import { adapter as tuskLogistics } from '../carriers/tusk-logistics/adapter.js';
 import { adapter as tusou } from '../carriers/tusou/adapter.js';
@@ -5998,6 +5999,7 @@ export const REGISTRY: RegistryDefinition = {
     "tuomeida": tuomeida,
     "tuosheng-international": tuoshengInternational,
     "tupaq": tupaq,
+    "turkish-cargo": turkishCargo,
     "turkon-line": turkonLine,
     "tusk-logistics": tuskLogistics,
     "tusou": tusou,
@@ -10243,6 +10245,7 @@ export const REGISTRY: RegistryDefinition = {
     "tuozhouda": "universal",
     "tupaq": "tupaq",
     "turbo-eg": "universal",
+    "turkish-cargo": "turkish-cargo",
     "turkmenpost": "universal",
     "turkon-line": "turkon-line",
     "tusass": "universal",

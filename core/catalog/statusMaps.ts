@@ -1444,6 +1444,7 @@ import { statusMap as tocinda } from '../../carriers/tocinda/status.js';
 import { statusMap as dragonfe } from '../../carriers/dragonfe/status.js';
 import { statusMap as nanbeiExpress } from '../../carriers/nanbei-express/status.js';
 import { statusMap as kalittaAir } from '../../carriers/kalitta-air/status.js';
+import { statusMap as turkishCargo } from '../../carriers/turkish-cargo/status.js';
 import { statusMap as iagCargo } from '../../carriers/iag-cargo/status.js';
 import { statusMap as huaxiaExpress } from '../../carriers/huaxia-express/status.js';
 import { statusMap as hongshuExpress } from '../../carriers/hongshu-express/status.js';
@@ -2130,6 +2131,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   dragonfe,
   'nanbei-express': nanbeiExpress,
   'kalitta-air': kalittaAir,
+  'turkish-cargo': turkishCargo,
   'iag-cargo': iagCargo,
   'huaxia-express': huaxiaExpress,
   'hongshu-express': hongshuExpress,

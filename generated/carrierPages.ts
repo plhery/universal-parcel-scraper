@@ -3604,6 +3604,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"tuosheng-international":{"trackingSearchUrl":"https://tsgj.ollogistic.com/tracking"}',
   '"tupaq":{"trackingSearchUrl":"https://app.iplus.com.do/tupaq/fe/lg-es/ut/Estatus.aspx","helpUrl":"https://www.tupaq.com.do/contacto"}',
   '"turbo-eg":{"trackingSearchUrl":"https://turbo.info/en/track","helpUrl":"https://turbo.info/en/contact"}',
+  '"turkish-cargo":{"trackingSearchUrl":"https://www.turkishcargo.com/en/cargo-tracking"}',
   '"turkmenpost":{"trackingSearchUrl":"https://post.tm/tracking"}',
   '"turkon-line":{"trackingSearchUrl":"https://myturkonline.turkon.com/tracking","helpUrl":"https://turkon.com/en/contact"}',
   '"tusass":{"trackingSearchUrl":"https://www.tusass.gl/en/track-and-trace/","helpUrl":"https://www.tusass.gl/en/support/private/"}',

@@ -1,0 +1,92 @@
+{
+  "status": "SUCCESS",
+  "errorCode": null,
+  "message": "Shipment tracking fetched successfully.",
+  "result": {
+    "shipmentTrackings": [
+      {
+        "actualStatus": "In Transit",
+        "actualStatusDate": null,
+        "actualStatusStation": "MAD",
+        "bookingFlightDetails": [
+          {
+            "carrierCode": "TK",
+            "destinationCode": "IST",
+            "eta": "14-Mar-2026 20:40:00",
+            "etd": "14-Mar-2026 14:55:00",
+            "flightBookingStatus": "C",
+            "flightDate": "14-Mar-2026",
+            "flightNumber": "1858",
+            "originCode": "MAD",
+            "pieces": 3,
+            "volume": 0.42,
+            "weight": 61
+          },
+          {
+            "carrierCode": "TK",
+            "destinationCode": "NBO",
+            "eta": "15-Mar-2026 06:10:00",
+            "etd": "15-Mar-2026 01:25:00",
+            "flightBookingStatus": "C",
+            "flightDate": "15-Mar-2026",
+            "flightNumber": "0607",
+            "originCode": "IST",
+            "pieces": 3,
+            "volume": 0.42,
+            "weight": 61
+          }
+        ],
+        "destination": "NAIROBI AIRPORT",
+        "destinationCode": "NBO",
+        "latestAcceptanceTime": "14-Mar-2026 10:55:00",
+        "masterDocumentNumber": "12345686",
+        "origin": "MADRID AIRPORT",
+        "originCode": "MAD",
+        "pieces": 3,
+        "product": null,
+        "shipmentPrefix": "235",
+        "trackingDiagramDetails": [],
+        "trackingHistoryDetails": [
+          {
+            "actualDatetime": "12-Mar-2026 09:14:27.118",
+            "actualPieces": null,
+            "actualWeight": null,
+            "ata": null,
+            "description": "Shipment Booked",
+            "eta": "14-Mar-2026 20:40:00",
+            "etd": "14-Mar-2026 14:55:00",
+            "flightDetails": null,
+            "flightNo": "TK1858",
+            "pieceDetails": null,
+            "plannedPieces": 3,
+            "plannedWeight": 61,
+            "station": "MAD",
+            "status": "BKD",
+            "vehicleType": "A"
+          },
+          {
+            "actualDatetime": "12-Mar-2026 09:14:27.118",
+            "actualPieces": null,
+            "actualWeight": null,
+            "ata": null,
+            "description": "Shipment Booked",
+            "eta": "15-Mar-2026 06:10:00",
+            "etd": "15-Mar-2026 01:25:00",
+            "flightDetails": null,
+            "flightNo": "TK0607",
+            "pieceDetails": null,
+            "plannedPieces": 3,
+            "plannedWeight": 61,
+            "station": "IST",
+            "status": "BKD",
+            "vehicleType": "A"
+          }
+        ],
+        "volume": 0.42,
+        "volumeUnit": "B",
+        "weight": 61,
+        "weightUnit": "KG"
+      }
+    ]
+  }
+}

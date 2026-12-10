@@ -1,0 +1,30 @@
+{
+  "status": "SUCCESS",
+  "errorCode": null,
+  "message": "Shipment tracking fetched successfully.",
+  "result": {
+    "shipmentTrackings": [
+      {
+        "actualStatus": null,
+        "actualStatusDate": null,
+        "actualStatusStation": null,
+        "bookingFlightDetails": [],
+        "destination": "OSLO AIRPORT",
+        "destinationCode": null,
+        "latestAcceptanceTime": null,
+        "masterDocumentNumber": "70680105",
+        "origin": "HO CHI MINH CITY AIRPORT",
+        "originCode": null,
+        "pieces": 1,
+        "product": null,
+        "shipmentPrefix": "235",
+        "trackingDiagramDetails": [],
+        "trackingHistoryDetails": [],
+        "volume": null,
+        "volumeUnit": null,
+        "weight": 0.3,
+        "weightUnit": "KG"
+      }
+    ]
+  }
+}

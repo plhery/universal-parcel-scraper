@@ -1,0 +1,185 @@
+{
+  "carrier": "turkish-cargo",
+  "records": [
+    {
+      "number": "235-38214105",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/08dbe45ce8582870.json",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "A USDA APHIS inspection report at Los Angeles names this air waybill for cats flown by Turkish Airlines from Moscow through Istanbul. Turkish Cargo's tracker returned the same route, ending with the shipment notified for delivery at Los Angeles.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      }
+    },
+    {
+      "number": "235-36022254",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/52c982cbe845094c.json",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "A USDA APHIS inspection report at San Francisco names this air waybill among those for dogs on a Turkish Airlines flight from Istanbul. Turkish Cargo's tracker returned a delivered shipment from Yerevan to Vienna under it.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "Turkish Cargo reuses serials, so its tracker now answers this waybill with a later shipment than the one the report names."
+    },
+    {
+      "number": "235-35940166",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/52c982cbe845094c.json",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "A USDA APHIS inspection report at San Francisco names this air waybill among those for dogs on a Turkish Airlines flight from Istanbul. Turkish Cargo's tracker returned a delivered shipment from Gaziantep to Istanbul under it.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "Turkish Cargo reuses serials, so its tracker now answers this waybill with a later shipment than the one the report names."
+    },
+    {
+      "number": "235-38699150",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/e77ea004b1e0e7c4.json",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "A USDA APHIS inspection report on a cargo facility serving Turkish Airlines names this air waybill for dogs flown from Kyiv through Istanbul. Turkish Cargo's tracker returned a delivered shipment from Düsseldorf to Almaty under it.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "old-dominion",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "Turkish Cargo reuses serials, so its tracker now answers this waybill with a later shipment than the one the report names."
+    },
+    {
+      "number": "235-70680105",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/93058755daafdce0.json",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "A USDA APHIS inspection report names this air waybill for cats on an inbound Turkish Airlines flight from Istanbul. Turkish Cargo's tracker lists a waybill from Ho Chi Minh City to Oslo under it without any status.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "Turkish Cargo reuses serials, so its tracker now answers this waybill with a later shipment than the one the report names."
+    },
+    {
+      "number": "235-67264584",
+      "role": "negative",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/ee6c256afd5d8481.json",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "A USDA APHIS inspection report on a cargo facility serving Turkish Airlines names this air waybill for dogs flown from Kyiv through Istanbul.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "Turkish Cargo's tracker no longer finds this older waybill."
+    }
+  ]
+}

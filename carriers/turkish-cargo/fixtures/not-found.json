@@ -1,0 +1,8 @@
+{
+  "status": "SUCCESS",
+  "errorCode": null,
+  "message": "Shipment tracking fetched successfully.",
+  "result": {
+    "shipmentTrackings": []
+  }
+}

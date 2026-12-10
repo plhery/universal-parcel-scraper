@@ -1,0 +1,12 @@
+{
+  "carrier": "turkish-cargo",
+  "entries": [
+    {"code": "BKD", "wording": "Shipment Booked", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "One row for each booked flight, dated when the booking was last written, which can be after the goods moved. The adapter keeps it only while no movement is listed."},
+    {"code": "RCS", "wording": "Shipment Accepted", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"code": "DEP", "wording": "Shipment Departed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "ARR", "wording": "Shipment Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "RCF", "wording": "Shipment Received From Flight", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "NFD", "wording": "Shipment Notified For Delivery", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The consignee or its agent collects the goods from the cargo terminal. Away from the waybill's destination the parser files it in transit."},
+    {"code": "DLV", "wording": "Shipment Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Handed to the consignee or its agent at the cargo terminal. Away from the waybill's destination the parser files it in transit."}
+  ]
+}

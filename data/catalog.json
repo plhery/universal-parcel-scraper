@@ -122163,6 +122163,40 @@
     ],
     "detectionRules": []
   },
+  "turkish-cargo": {
+    "displayName": "Turkish Cargo",
+    "color": "#C90C0F",
+    "aliases": [
+      "Turkish Airlines Cargo",
+      "THY Cargo",
+      "TK Cargo"
+    ],
+    "countries": [
+      "TR"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Istanbul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "turkish-cargo",
+      "localClocks": true,
+      "browser": true
+    },
+    "canaryUrl": "https://www.turkishcargo.com/en/cargo-tracking",
+    "trackingUrlTemplate": "https://www.turkishcargo.com/en/cargo-tracking",
+    "trackingSearchUrl": "https://www.turkishcargo.com/en/cargo-tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "www.turkishcargo.com",
+          "turkishcargo.com"
+        ],
+        "pathPattern": "^/(?:[a-z]{2}/)?cargo-tracking/?$",
+        "query": "^(?=(?:.*&)?awbPrefix=235(?:&|$))(?:.*&)?awbNumber=(\\d{8})(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "turkmenpost": {
     "displayName": "Turkmenpost",
     "color": "#0198ff",

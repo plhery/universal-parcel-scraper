@@ -3268,6 +3268,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"tuozhouda":"https://tuozhouda.com/"',
   '"tupaq":"https://app.iplus.com.do/tupaq/fe/lg-es/ut/Estatus.aspx"',
   '"turbo-eg":"https://turbo.info/en/track"',
+  '"turkish-cargo":"https://www.turkishcargo.com/en/cargo-tracking"',
   '"turkmenpost":"https://post.tm/"',
   '"turkon-line":"https://myturkonline.turkon.com/tracking"',
   '"tusass":"https://www.tusass.gl/en/track-and-trace/"',

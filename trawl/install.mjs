@@ -91,6 +91,10 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (carrierPage && transglobalBrowserNumber(url, capture)) return await runTransglobalBrowser({ ...carrierRun, signal: budget.signal,
     waitCloudflare: waitPaxelCloudflare })
   if (carrierPage && turkonBrowserNumber(url, capture)) return await runTurkonBrowser({ ...carrierRun, signal: budget.signal })
+  // Through a proxy Turkish Cargo's helper opens its whole context there, for an address PerimeterX lets through.
+  if (carrierRequest && turkishCargoBrowserNumber(url, capture)) return await runTurkishCargoBrowser({ ...carrierRun, signal: budget.signal, ...(proxyUrl ? {
+    openContext: () => newWanbContext(handle.browser, { proxy: proxyUrl, onCreated: handle.noteTemporaryContext,
+      requestReplacement: handle.requestBrowserReplacement }) } : {}) })
   if (carrierPage && hapagBrowserNumber(url, capture)) return await runHapagBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && onlogExpressBrowserNumber(url, capture)) return await runOnlogExpressBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && flashCourierRequest(url, capture)) return await runFlashCourierGuest({ ...carrierRun, signal: budget.signal, validateTarget: validateOutboundUrl ? address => budget.run(() => validateOutboundUrl(address)) : undefined })
@@ -198,6 +202,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { easyshipBrowserNumber, runEasyshipBrowser } from "../utils/easyship-browser.mjs"\n'
     + 'import { transglobalBrowserNumber, runTransglobalBrowser } from "../utils/transglobal-express-browser.mjs"\n'
     + 'import { turkonBrowserNumber, runTurkonBrowser } from "../utils/turkon-line-browser.mjs"\n'
+    + 'import { turkishCargoBrowserNumber, runTurkishCargoBrowser } from "../utils/turkish-cargo-browser.mjs"\n'
     + 'import { hapagBrowserNumber, runHapagBrowser } from "../utils/hapag-lloyd-browser.mjs"\n'
     + 'import { onlogExpressBrowserNumber, runOnlogExpressBrowser } from "../utils/onlog-express-browser.mjs"\n'
     + 'import { flashCourierRequest, runFlashCourierGuest } from "../utils/flash-courier-guest.mjs"\n'

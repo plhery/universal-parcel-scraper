@@ -5116,6 +5116,11 @@
     "reason": "Sixteen-digit Tuffnells numbers share their shape with other carriers' numeric numbers, so the shape cannot name Tuffnells."
   },
   {
+    "carrier": "turkish-cargo",
+    "kind": "open",
+    "reason": "The public tracker confirms the master air waybill prefix and serial. The eleven-digit number shares a shape with other carriers."
+  },
+  {
     "carrier": "turkon-line",
     "pattern": "^TRKU\\d{8}$",
     "kind": "open",

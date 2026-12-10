@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Hapag-Lloyd, Biman and Kuwait Post. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Biman and Kuwait Post. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -98,6 +98,10 @@ the page's search box and presses Enter. The page then asks for the booking's mi
 each container's moves, as a guest. The helper lets only those two lookups for the whole number
 out, captures the containers' moves, and passes on the events and ports without weights,
 dangerous goods, reefer settings, vessels or voyages.
+Turkish Cargo's tracking page reads the waybill from its address and posts its search. The helper
+keeps that search's reply only when its body names the whole waybill, and keeps a PerimeterX refusal
+by its status alone, without its tokens; the page does not search again after one. Through a
+request's proxy the helper opens its whole context there.
 Speedy opens MySpeedy's English tracker for the number. The page passes its Turnstile check and
 asks the tracking endpoint for the number with its token. The helper keeps that one reply, the
 missing-resource page of a number Speedy does not know, or the 406 of a refused token.
