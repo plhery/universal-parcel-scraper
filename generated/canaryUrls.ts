@@ -1804,6 +1804,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"jlog":"https://jlog.co.za/tracking/"',
   '"jne":"https://www.jne.co.id/tracking-package"',
   '"johnny-air-cargo":"https://johnnyaircargo.ph/tracking"',
+  '"jomalls":"https://parcelsapp.com/en"',
   '"jomkirim":"https://courier.jomkirim.com/shipment/tracking"',
   '"joodex":"https://www.joodex.com/"',
   '"joom-logistics":"https://joomlogistics.com/en/track"',

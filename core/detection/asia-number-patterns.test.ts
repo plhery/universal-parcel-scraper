@@ -1962,3 +1962,13 @@ describe('DPEX air waybills', () => {
     }
   });
 });
+
+describe('Jomalls waybills', () => {
+  it('names Jomalls for JMWL, ten digits and YQ, and reads the names ParcelsApp and 17TRACK give it', () => {
+    expect(detectCarrierMatch('JMWL9999999981YQ')).toMatchObject({ carrier: 'jomalls', confidence: 'high', candidates: ['jomalls'] });
+    for (const number of ['JMWL999999998YQ', 'JMWL99999999981YQ', 'JMWX9999999981YQ', 'JMWL9999999981']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('jomalls');
+    }
+    for (const name of ['Jomall', 'Jomalls', '九猫国际物流']) expect(carrierIdFromName(name), name).toBe('jomalls');
+  });
+});

@@ -1,0 +1,42 @@
+{
+  "id": "jomalls",
+  "displayName": "Jomalls",
+  "aliases": [
+    "Jomall",
+    "JMWL",
+    "jomalls360",
+    "九猫国际物流",
+    "九貓國際物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff9200"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://parcelsapp.com/en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "jomalls-1",
+      "pattern": "^JMWL\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
+}

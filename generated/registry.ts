@@ -8490,6 +8490,7 @@ export const REGISTRY: RegistryDefinition = {
     "jne": "jne",
     "jnj-express": "universal",
     "johnny-air-cargo": "universal",
+    "jomalls": "universal",
     "jomkirim": "jomkirim",
     "joodex": "universal",
     "joom-logistics": "joom-logistics",
