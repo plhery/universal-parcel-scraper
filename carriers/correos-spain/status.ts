@@ -80,6 +80,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'H01R424V': { status: 'exception', stage: 'failed_attempt' },
   // Held at the office for the recipient to collect: observed live.
   'G01L020V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  // The same wording for a pickup point (PUDO) the round left the parcel at.
+  'GPUDO01V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // The pickup window closed: the parcel goes back to the sender.
   'L03D320R': { status: 'exception', stage: 'returned' },
   // The sender left the parcel in a Citypaq locker; Correos admits it later.
