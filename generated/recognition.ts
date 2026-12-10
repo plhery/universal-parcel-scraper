@@ -126,6 +126,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "cyprus-post": 60,
   "d-express": 819,
   "dai-post": 62,
+  "danniao": 542,
   "danske-fragtmaend": 873,
   "dao": 515,
   "day-ross": 38,

@@ -7,6 +7,7 @@
     "丹鸟",
     "丹鸟速递",
     "丹鸟快递",
+    "菜鸟速递",
     "浙江丹鸟物流科技有限公司"
   ],
   "region": {
@@ -25,7 +26,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 542
+    }
   },
   "capabilities": [
     "history",
@@ -61,5 +65,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "danniao-1",
+      "pattern": "^6[12]\\d{13}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

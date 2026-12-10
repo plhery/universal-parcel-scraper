@@ -1333,6 +1333,17 @@
     "reason": "A passing GS1 check digit adds FedEx to BRT and Yunda, which accept any fifteen digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
   },
   {
+    "shape": "Fifteen digits from 61 or 62 that pass the GS1 check",
+    "carriers": [
+      "brt",
+      "fedex",
+      "yunda",
+      "ozon-logistics",
+      "danniao"
+    ],
+    "reason": "A passing GS1 check digit adds FedEx to BRT and Yunda, which accept any fifteen digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Danniao's waybills, 61 or 62 and thirteen more digits, join them as a low suggestion asked only for lookups from China."
+  },
+  {
     "shape": "Fifteen digits outside DPD France's 0/1 prefixes and STO's 77 range that fail the GS1 check",
     "carriers": [
       "brt",
@@ -1340,6 +1351,16 @@
       "ozon-logistics"
     ],
     "reason": "BRT parcel IDs and Yunda's fifteen-digit rule both accept any fifteen digits and neither carries a check digit, so the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
+  },
+  {
+    "shape": "Fifteen digits from 61 or 62 that fail the GS1 check",
+    "carriers": [
+      "brt",
+      "yunda",
+      "ozon-logistics",
+      "danniao"
+    ],
+    "reason": "BRT parcel IDs and Yunda's fifteen-digit rule both accept any fifteen digits and neither carries a check digit, so the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Danniao's waybills, 61 or 62 and thirteen more digits, join them as a low suggestion asked only for lookups from China."
   },
   {
     "shape": "Fifteen digits starting 8880",

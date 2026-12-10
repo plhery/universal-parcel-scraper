@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDanniaoReply } from './parser.js';
 
@@ -14,6 +16,18 @@ const withRow = (changes: Record<string, unknown>) => JSON.stringify({ ...reply,
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Danniao Express', () => {
+  it('suggests Danniao for fifteen digits from 61 or 62 and asks it first only about a parcel in China', () => {
+    for (const number of ['611999999999990', '621999999999990']) {
+      expect(detectCarrierMatch(number).candidates, number).toContain('danniao');
+      expect(recognitionAskedCarriers(number, { countryHint: 'CN' })[0], number).toBe('danniao');
+      expect(recognitionAskedCarriers(number, { countryHint: 'FI' }), number).not.toContain('danniao');
+      expect(recognitionAskedCarriers(number), number).not.toContain('danniao');
+    }
+    for (const other of ['631999999999990', '601999999999990', '61199999999999', '6119999999999900']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('danniao');
+    }
+  });
+
   it('reads the scans newest first as China times, once each, without people, phones or courtesies, staged by action or the shared wording rules', () => {
     const result = parseDanniaoReply(found, ' dn2026030200001 ');
     expect(result.events!.map(({ time, description, location, provider_code, stage }) => [time, description, location, provider_code, stage])).toEqual([

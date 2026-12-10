@@ -3,14 +3,17 @@
 Danniao Express parcels are tracked on its own tracker.
 
 Danniao Express (丹鸟速递), run by Zhejiang Danniao Logistics Technology in Hangzhou, delivers
-parcels in China. It began as Cainiao's own delivery brand and now runs on STO Express's
-systems, with its own tracker and waybill numbers. Its site is danniao.com.
+parcels in China. It began as Cainiao's own delivery brand, which shoppers know as Cainiao Express
+(菜鸟速递), and now runs on STO Express's systems, with its own tracker and waybill numbers. Its site
+is danniao.com.
 
 ## Numbers
 
 Its waybill numbers are fifteen digits, as the label example in its archived open-platform documentation and
-the numbers kuaidi.com's Danniao page lists show. Many Chinese carriers print fifteen bare digits, so no rule
-offers Danniao.
+the numbers kuaidi.com's Danniao page lists show. Those numbers start with 61 or 62, and so does a parcel its
+tracker answered that a reader filed as Cainiao Express. Many Chinese carriers print fifteen bare digits, so the
+rule for 61 or 62 and thirteen more digits is low confidence, and recognition asks Danniao only about a parcel
+in China, first among the Chinese carriers whose rules take the number, since none of their numbers starts so.
 
 ## How it works
 

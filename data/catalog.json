@@ -32511,6 +32511,7 @@
       "丹鸟",
       "丹鸟速递",
       "丹鸟快递",
+      "菜鸟速递",
       "浙江丹鸟物流科技有限公司"
     ],
     "countries": [
@@ -32520,7 +32521,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "danniao"
+      "adapter": "danniao",
+      "recognitionRank": 542
     },
     "canaryUrl": "https://www.danniao.com/",
     "trackingUrlTemplate": "https://www.danniao.com/?mailNoList={trackingNumber}",
@@ -32536,7 +32538,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^6[12]\\d{13}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "danske-fragtmaend": {
     "displayName": "Danske Fragtmænd",
