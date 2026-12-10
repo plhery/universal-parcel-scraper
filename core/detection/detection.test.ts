@@ -789,6 +789,18 @@ describe('the detection engine', () => {
     expect(detectCarrierMatch('12345999998').candidates).toEqual(expect.arrayContaining(['gls-ch', 'gls-de', 'gls-fr']));
   });
 
+  it("offers GLS for GLS Denmark's own numbers, twelve digits from 0 with a GS1 check digit", () => {
+    // The group's check digit adds one to the GS1 sum, so a Danish number never passes it.
+    expect(isValidGlsParcelNumber('043918274651')).toBe(false);
+    expect(detectCarrierMatch('043918274651').candidates[0]).toBe('gls-de');
+    // A number that also passes DHL's check keeps DHL beside it, both ahead of the unchecked rules.
+    expect(detectCarrierMatch('022751390841').candidates.slice(0, 2)).toEqual(['dhl', 'gls-de']);
+    expect(detectCarrierMatch('043918274651').candidates).not.toContain('gls-ch');
+    // Another check digit, or another first digit, is no Danish number.
+    expect(detectCarrierMatch('043918274652').candidates).not.toContain('gls-de');
+    expect(detectCarrierMatch('143918274658').candidates).not.toContain('gls-de');
+  });
+
   it('keeps GLS to its 11- and 12-digit parcel numbers', () => {
     expect(detectCarrierMatch('123459999981').candidates).toEqual(expect.arrayContaining(['gls-ch', 'gls-de']));
     expect(detectCarrierMatch('1234567890123').candidates).not.toEqual(expect.arrayContaining(['gls-ch']));

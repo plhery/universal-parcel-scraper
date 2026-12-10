@@ -1264,6 +1264,11 @@
         "checksum": "gls"
       },
       {
+        "pattern": "^0\\d{11}$",
+        "confidence": "low",
+        "checksum": "gs1"
+      },
+      {
         "pattern": "^[A-Z]{6}$",
         "confidence": "low"
       }

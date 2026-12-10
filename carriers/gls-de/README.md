@@ -25,6 +25,10 @@ postcode optional: without one, the overview's status is the whole answer, marke
   (weights 3, 1, 3, … from the right, plus one). Nine other carriers share
   the 12-digit shape, so detection offers GLS for it only when that digit
   passes. GLS numbers are never 13 or 14 digits.
+- GLS Denmark prints its own numbers: twelve digits from `0`, ending in a GS1 check digit, the
+  same sum without the group's added one, so they never pass the group's check. The group's
+  service finds a Danish parcel by one and keeps it under its Track ID, so detection offers GLS
+  for that shape too, ahead of the carriers whose numbers carry no check.
 - HTTP 404 is a not-found when the body has GLS's `lastError: E000` for an expired
   parcel or `E206` for a number it does not know. On the detail request, `E609` or
   `E800` means the postcode does not match the parcel the overview found: it is

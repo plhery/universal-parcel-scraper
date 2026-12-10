@@ -52,6 +52,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "dpd-fr",
           "mondial-relay",
           "colis-prive",
@@ -120,6 +121,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "dpd-fr",
           "mondial-relay",
           "colis-prive",
@@ -296,6 +298,7 @@
         "confidence": "low",
         "candidates": [
           "sf-express",
+          "gls-de",
           "dpd-fr",
           "mondial-relay",
           "colis-prive",

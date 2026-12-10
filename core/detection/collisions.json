@@ -4202,6 +4202,30 @@
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. interrapidisimo takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting with 0, 1 or 250 that pass the mod 7 and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "gls-de"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. interrapidisimo takes numbers of this shape too. gls-de takes numbers of this shape too."
+  },
+  {
     "shape": "Twelve digits starting with 00 that pass the FedEx and mod 7 checks",
     "carriers": [
       "brt",
@@ -5549,6 +5573,26 @@
     "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "gls-de"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. gls-de takes numbers of this shape too."
+  },
+  {
     "shape": "Twelve digits starting with 00 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
     "carriers": [
       "brt",
@@ -5588,6 +5632,27 @@
       "interrapidisimo"
     ],
     "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. interrapidisimo takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "gls-de"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. interrapidisimo takes numbers of this shape too. gls-de takes numbers of this shape too."
   },
   {
     "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, passing DHL eCommerce Poland's check",
@@ -6145,6 +6210,27 @@
     "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Identcode check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "gls-de"
+    ],
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. gls-de takes numbers of this shape too."
+  },
+  {
     "shape": "Twelve digits starting with 00 that pass the Identcode and Poste Italiane checks",
     "carriers": [
       "brt",
@@ -6565,6 +6651,28 @@
     "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. interrapidisimo takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting with 00 that pass the Purolator check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "metropolitan-warehouse",
+      "mondial-relay",
+      "mrw",
+      "purolator",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "gls-de"
+    ],
+    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. interrapidisimo takes numbers of this shape too. gls-de takes numbers of this shape too."
+  },
+  {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Purolator check",
     "carriers": [
       "brt",
@@ -6664,6 +6772,27 @@
       "interrapidisimo"
     ],
     "reason": "A passing Saia check digit adds Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250, with a 0 before the last, that pass the Saia check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "saia",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "gls-de"
+    ],
+    "reason": "A passing Saia check digit adds Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. interrapidisimo takes numbers of this shape too. gls-de takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the FedEx and Identcode checks",

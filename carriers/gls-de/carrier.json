@@ -154,6 +154,12 @@
       "checksum": "gls"
     },
     {
+      "id": "gls-de-4",
+      "pattern": "^0\\d{11}$",
+      "confidence": "low",
+      "checksum": "gs1"
+    },
+    {
       "id": "gls-de-3",
       "pattern": "^[A-Z]{6}$",
       "confidence": "low"

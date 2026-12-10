@@ -573,6 +573,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "dpd-fr",
           "mondial-relay",
           "colis-prive",
