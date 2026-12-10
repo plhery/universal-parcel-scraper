@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {locateJtSlider,readJtDragState} from './j-and-t-br-slider.mjs';
-import {boundJtRequest,summarizeJtBody,runJtGuest,selectJtHistory,jAndTBrBrowserNumber,runJAndTBrBrowser} from './j-and-t-br-browser.mjs';
+import {boundJtRequest,summarizeJtBody,runJtGuest,selectJtHistory,jAndTBrBrowserNumber,runJAndTBrBrowser,JT_FIELD} from './j-and-t-br-browser.mjs';
 
 function fixture({target=200,duplicate=null,scale=2}={}) {
   const width=360,height=180,size=60,y=55;
@@ -124,6 +124,11 @@ test('generation ignores drag x but rejects refreshed assets, crop and ancestor 
     nodes[1].style.opacity='.5';assert.equal(readJtDragState(),null);
   }finally{globalThis.document=oldDocument;globalThis.getComputedStyle=oldStyle;}
 });
+test('finds the tracking field by its placeholder before and after it took order numbers, and not the batch box',()=>{
+  assert.match('Digite o código de rastreio',JT_FIELD);
+  assert.match('Digite o rastreio ou n° do pedido',JT_FIELD);
+  assert.doesNotMatch('Insira nº do conhecimento, chave da fatura ou nº do pedido, separados por vírgulas/ponto e vírgula, máx. 30. Sem consultas mistas.',JT_FIELD);
+});
 function browserHarness({staleAt=Infinity,cancelAt=Infinity,replies,lateContext=false}={}){
   const controller=new AbortController(),frame={},listeners=new Map();
   let moves=0,ups=0,closed=0,guardCalls=0,replacement=0,routeHandler;
@@ -132,7 +137,7 @@ function browserHarness({staleAt=Infinity,cancelAt=Infinity,replies,lateContext=
   const request={url:()=>API,method:()=> 'POST',frame:()=>frame,postDataJSON:()=>({waybillNos:[TEST_NUMBER],ticket:'synthetic',captcha:'synthetic'})};
   const page={setDefaultTimeout(){},route:async(_,r)=>{routeHandler=r;},on:(k,v)=>listeners.set(k,v),off:k=>listeners.delete(k),
     goto:async()=>({status:()=>200}),url:()=>PAGE,mainFrame:()=>frame,
-    getByPlaceholder:()=>({waitFor:async()=>{},fill:async()=>{},press:async()=>{}}),locator:()=>({isVisible:async()=>true}),
+    getByPlaceholder:placeholder=>{assert.equal(placeholder,JT_FIELD);return {waitFor:async()=>{},fill:async()=>{},press:async()=>{}};},locator:()=>({isVisible:async()=>true}),
     evaluate:async fn=>{
       if(typeof fn==='string')return inspection;
       if(fn.name==='readJtDragState'){guardCalls++;if(guardCalls===cancelAt)controller.abort();return{generation:guardCalls>=staleAt?'g2':'g1',pieceX:moves?12:0,knobX:moves?12:0};}

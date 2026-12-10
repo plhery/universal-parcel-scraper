@@ -3,6 +3,9 @@ import { readJtSlider, locateJtSlider, readJtDragState } from './j-and-t-br-slid
 const PAGE='https://www.jtexpress.com.br/trajectoryQuery';
 const API='https://official.jtjms-br.com/official/logisticsTracking/queryPodTracking';
 const WIDGET='#tcaptcha_transform_dy';
+// The tracking field, by its placeholder: "Digite o código de rastreio", then, once it took order numbers
+// too, "Digite o rastreio ou n° do pedido". The batch box beside it starts "Insira".
+export const JT_FIELD=/^Digite o (?:código de )?rastreio\b/;
 const CLOCK=/^20\d{2}[-/]\d{2}[-/]\d{2}[ T]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?$/;
 export const JT_BR_API = API;
 export function jAndTBrBrowserNumber(raw, capture = {}) {
@@ -133,7 +136,7 @@ export async function runJtGuest({handle,number,maxTimeout=90000,signal,installP
     const navigation=await page.goto(PAGE,{waitUntil:'domcontentloaded',timeout:left(20000)});proof.pageStatus=navigation?.status();
     if(page.url()!==PAGE)throw Error('J&T tracking page moved');
     proof.browser=await page.evaluate(()=>navigator.userAgent);
-    const field=page.getByPlaceholder('Digite o código de rastreio',{exact:true});
+    const field=page.getByPlaceholder(JT_FIELD);
     await field.waitFor({state:'visible',timeout:left(15000)});await field.fill(number,{timeout:left(2500)});await field.press('Enter',{timeout:left(2500)});
     let lastSignature=null;
     while(!trackingComplete){
