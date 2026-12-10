@@ -54,8 +54,8 @@ The tracker finds a number only as it was filed: in upper case and, for numbers 
 with them. The adapter takes four to forty letters and digits, at least one a digit. Lookups drop
 hyphens, so a reference in the hyphenated layout (two letters and three digits, a date, four digits)
 is asked with them restored, then as given. Most numbers it tracks are other carriers', so its
-only rule is a low one for its own layout, six letters, a digit, two letters, three digits and five
-letters, which universal providers may not know; recognition asks its tracker about it. Parcels a
+only rule is a low one for its own layouts, six letters, a digit, two letters, then three digits and
+five letters or two digits and six letters, which universal providers may not know; recognition asks its tracker about it. Parcels a
 universal provider names Joom Logistics may be unknown to its tracker. The samples and their sources
 are in [`numbers.json`](numbers.json); the tracker drops a parcel some years after its delivery, so
 the older ones, the hyphenated one among them, are no longer found live and their captured replies

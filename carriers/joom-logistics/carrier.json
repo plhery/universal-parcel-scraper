@@ -79,7 +79,7 @@
   "detection": [
     {
       "id": "joom-logistics-1",
-      "pattern": "^[A-Z]{6}\\d[A-Z]{2}\\d{3}[A-Z]{5}$",
+      "pattern": "^(?=[A-Z0-9]{17}$)[A-Z]{6}\\d[A-Z]{2}\\d{2,3}[A-Z]{5,6}$",
       "confidence": "low"
     }
   ]

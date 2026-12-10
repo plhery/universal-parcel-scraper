@@ -253,6 +253,21 @@
         ]
       },
       "note": "Made-up number in the layout of a parcel the app tracked from China to Germany, which Joom Logistics' tracker files under the number itself and answers with its own scans while Ship24 and 17TRACK did not know it: six letters, a digit, two letters, three digits and five letters. No public page shows a whole number in this layout."
+    },
+    {
+      "number": "QWRTZP9LK99XVBNMQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-10",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "joom-logistics"
+        ]
+      },
+      "note": "Made-up number in the layout of a parcel the app tracked to Great Britain, which Joom Logistics' tracker files under the number itself and answers with its own scans: six letters, a digit, two letters, two digits and six letters. No public page shows a whole number in this layout."
     }
   ]
 }

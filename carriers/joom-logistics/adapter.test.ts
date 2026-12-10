@@ -34,6 +34,7 @@ const GOFO = 'GFCA01071289947136';
 const FIVE_POST = '99970849367338';
 // Synthetic: Joom Logistics' own layout, six letters, a digit, two letters, three digits and five letters.
 const OWN = 'QWRTZP9LK999XVBNM';
+const OWN_SIX = 'QWRTZP9LK99XVBNMQ';
 
 const json = (body: unknown, init: ResponseInit = {}) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
   { ...init, headers: { 'Content-Type': 'application/json; charset=utf-8', ...init.headers } });
@@ -360,10 +361,13 @@ describe('Joom Logistics HTTP adapter', () => {
     expect(ended).toEqual([60, 120]);
   });
 
-  it('offers its own layout to recognition at low confidence, and no other number', () => {
-    expect(parseTrackingInput(OWN)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['joom-logistics'] });
-    expect(recognitionAskedCarriers(OWN, { countryHint: 'DE' })).toContain('joom-logistics');
-    for (const number of [OWN.slice(1), `${OWN}X`, `${OWN.slice(0, 6)}X${OWN.slice(7)}`, `${OWN.slice(0, 12)}9${OWN.slice(13)}`, US, RU, GOFO, FIVE_POST]) {
+  it('offers its own layouts to recognition at low confidence, and no other number', () => {
+    for (const own of [OWN, OWN_SIX]) {
+      expect(parseTrackingInput(own), own).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['joom-logistics'] });
+      expect(recognitionAskedCarriers(own, { countryHint: 'DE' }), own).toContain('joom-logistics');
+    }
+    for (const number of [OWN.slice(1), `${OWN}X`, `${OWN.slice(0, 6)}X${OWN.slice(7)}`, `${OWN.slice(0, 12)}9${OWN.slice(13)}`,
+      `${OWN_SIX.slice(0, 10)}X${OWN_SIX.slice(11)}`, `${OWN_SIX}Q`, 'QWRTZP9LK9XVBNMQQ', US, RU, GOFO, FIVE_POST]) {
       expect(parseTrackingInput(number).candidates ?? [], number).not.toContain('joom-logistics');
       expect(parseTrackingInput(number).carrier, number).not.toBe('joom-logistics');
     }
