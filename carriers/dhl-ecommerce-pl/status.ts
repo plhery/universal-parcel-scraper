@@ -64,6 +64,8 @@ const SCAN_STAGES: readonly [RegExp, Stage][] = [
   [/^(?:The shipment has been dropped off at depot by the sender\.|Przesyłka została nadana przez nadawcę w oddziale DHL\.)$/i, 'accepted'],
   // Posted and waiting for the courier to collect it from the sender, before DHL's terminal has it.
   [/^Shipment sent in DHL is waiting for courier pick-up\.?$/i, 'registered'],
+  // The same, left by the sender at a DHL POP point for the courier to collect.
+  [/^Przesyłka nadana w Punkcie DHL POP oczekuje na odbiór przez kuriera DHL\.?$/i, 'registered'],
   // Sorting on the way, at a hub and again at the delivery depot, which the page words two ways in English.
   [/^(?:The shipment is handled in Sorting Center|The shipment is processed at sorting center|Przesyłka jest obsługiwana w Centrum Sortowania)\.?$/i, 'in_transit'],
   [/^(?:The shipment has reached DHL terminal\.|Przesyłka dotarła do oddziału nadawczego DHL Parcel ?\.)$/i, 'accepted'],
