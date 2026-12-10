@@ -1436,7 +1436,7 @@
       "mode": "automatic",
       "adapter": "dpd-fr",
       "recognitionRank": 693,
-      "recognitionPattern": "^[01]\\d{13}$",
+      "recognitionPattern": "^[01]\\d{13}[A-Z]?$",
       "browserRecognitionRank": 700,
       "browserRecognitionPattern": "^(?:10\\d{12}|250\\d{13})$",
       "browser": true
@@ -1483,6 +1483,11 @@
       {
         "pattern": "^(?:[01]\\d{11,14}|250\\d{9,11})$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^[01]\\d{13}[A-Z]$",
+        "confidence": "low",
+        "checksum": "dpd"
       }
     ]
   },

@@ -1,6 +1,7 @@
 
 import { load } from 'cheerio';
 import { accepted, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type CarrierStatus, type EventPoint } from '../../core/result/index.js';
@@ -110,13 +111,19 @@ function nextWorkingDay(day: string): string {
  * Labels print a `250` parcel number with a GS1 check digit as a sixteenth
  * digit. The trace page takes that form and shows the fifteen-digit number, so
  * it is looked up by those fifteen digits; a wrong check digit is a typo.
+ * DPD prints its fourteen-digit parcel numbers with a check character after
+ * them, a letter for most: a matching letter is dropped, and a wrong one is a
+ * typo. Fifteen digits stay as typed, since DPD France has fifteen-digit numbers
+ * of its own and the trace page takes the check digit too.
  * DPD France also tracks eighteen-digit numbers beginning `1660`.
  */
 export function normalizeDPDFranceTrackingNumber(raw: string): string {
-  const value = raw.replace(/[\s.-]/g, '');
+  const value = raw.replace(/[\s.-]/g, '').toUpperCase();
   if (/^250\d{13}$/.test(value) && hasGs1CheckDigit(value)) return value.slice(0, 15);
+  const parcel = /^[01]\d{13}[A-Z]$/.test(value) ? dpdParcelNumber(value) : null;
+  if (parcel) return parcel;
   if (!/^(?:[01]\d{11,14}|250\d{9,12}|1660\d{14})$/.test(value)) {
-    throw new InvalidInputError('DPD France', 'DPD France tracking numbers must start with 0, 1, or 250 and contain 12 to 15 digits, or start with 1660 and contain 18');
+    throw new InvalidInputError('DPD France', 'DPD France tracking numbers must start with 0, 1, or 250 and contain 12 to 15 digits, or start with 1660 and contain 18; a fourteen-digit number may end with its check character');
   }
   return value;
 }

@@ -3740,9 +3740,10 @@
       "dpd-pl",
       "dpd-uk",
       "dpd-pt",
-      "dpd-at"
+      "dpd-at",
+      "dpd-fr"
     ],
-    "reason": "DPD Poland prints the same check character after its fourteen-digit parcel numbers, whose 13 range it is listed first for. The other DPD networks track the same parcel and Chronopost delivers DPD parcels under the same label, so direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "DPD Poland prints the same check character after its fourteen-digit parcel numbers, whose 13 range it is listed first for. The other DPD networks track the same parcel and Chronopost delivers DPD parcels under the same label, so direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD France tracks fourteen digits led by 0 or 1 and takes them with their check character, so it is offered as well."
   },
   {
     "shape": "Fifteen digits starting with 0 or 1 that end in their DPD check digit and fail the GS1 check",
@@ -8804,7 +8805,7 @@
     "reason": "SEUR's twenty-one-digit references share the length. Both stay low-confidence suggestions and recognition confirms the carrier."
   },
   {
-    "shape": "Fourteen digits and their DPD check character",
+    "shape": "Fourteen digits led by 2 to 9 and their DPD check character",
     "carriers": [
       "chronopost",
       "dpd",
@@ -8813,7 +8814,20 @@
       "dpd-uk",
       "dpd-at"
     ],
-    "reason": "DPD prints a check character after the parcel number, and Chronopost delivers DPD parcels under the same label. DPD Portugal is listed first for its own depots (0955 to 0988). Direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "DPD prints a check character after the parcel number, and Chronopost delivers DPD parcels under the same label. Direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+  },
+  {
+    "shape": "Fourteen digits led by 0 or 1 and their DPD check character",
+    "carriers": [
+      "chronopost",
+      "dpd",
+      "dpd-de",
+      "dpd-pt",
+      "dpd-uk",
+      "dpd-at",
+      "dpd-fr"
+    ],
+    "reason": "DPD prints a check character after the parcel number, and Chronopost delivers DPD parcels under the same label. DPD Portugal is listed first for its own depots (0955 to 0988). DPD France tracks fourteen digits led by 0 or 1 and takes them with their check character. Direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",

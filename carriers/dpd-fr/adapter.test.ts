@@ -6,6 +6,7 @@ import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import {
   DPDFranceChallengeError,
   DPDFranceTracker,
@@ -148,6 +149,27 @@ describe('DPD France tracking input', () => {
     for (const value of ['166100000000000017', '340000000000000014', '1660000000000000171']) {
       expect(() => normalizeDPDFranceTrackingNumber(value)).toThrow('12 to 15 digits');
     }
+  });
+
+  it('looks a label\'s fourteen digits up without the check letter DPD prints after them', () => {
+    expect(normalizeDPDFranceTrackingNumber('1999 9999 9999 99 Y')).toBe('19999999999999');
+    expect(normalizeDPDFranceTrackingNumber('19999999999999y')).toBe('19999999999999');
+    expect(dpdFranceTrackingUrl('19999999999999Y')).toBe('https://trace.dpd.fr/fr/trace/19999999999999');
+    // A letter that is not the check character is a typo, not another parcel.
+    expect(() => normalizeDPDFranceTrackingNumber('19999999999999Z')).toThrow('12 to 15 digits');
+    // DPD France numbers start with 0 or 1.
+    expect(() => normalizeDPDFranceTrackingNumber('29999999999999S')).toThrow('12 to 15 digits');
+    // Fifteen digits stay as typed: DPD France has fifteen-digit numbers, and the trace page takes a check digit too.
+    expect(normalizeDPDFranceTrackingNumber('060800000000014')).toBe('060800000000014');
+  });
+
+  it('is offered for fourteen digits led by 0 or 1 and their check letter, and for no other letter', () => {
+    const candidates = (value: string) => detectCarrierMatch(value).candidates ?? [];
+    expect(candidates('19999999999999Y')).toContain('dpd-fr');
+    expect(candidates(`${DEPOT_NUMBER}C`)).toContain('dpd-fr');
+    expect(candidates('19999999999999Z')).not.toContain('dpd-fr');
+    expect(candidates('29999999999999S')).not.toContain('dpd-fr');
+    expect(candidates('1999999999999Y')).not.toContain('dpd-fr');
   });
 
   it('rejects unsafe or non-France identifiers', () => {
@@ -843,6 +865,19 @@ describe('DPD France adapter factory', () => {
     groupReply('DE', 'DELIVERED', { unit: '038' });
     await expect(adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} })
       .recognize!(GROUP_NUMBER, { budgetMs: 15_000 })).resolves.toEqual({ known: true });
+  });
+
+  it('recognizes a label\'s fourteen digits and check letter by the digits', async () => {
+    expect(recognitionCandidates(`${DEPOT_NUMBER}C`).map((candidate) => candidate.carrier)).toContain('dpd-fr');
+    const fetcher = groupReply('DE', 'DELIVERED', { number: DEPOT_NUMBER, unit: '038' });
+    const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} });
+    await expect(instance.recognize!(`${DEPOT_NUMBER}C`, { budgetMs: 15_000 })).resolves.toEqual({ known: true });
+    expect(String(fetcher.mock.calls[3]![0])).toContain(DEPOT_NUMBER);
+    expect(String(fetcher.mock.calls[3]![0])).not.toContain(`${DEPOT_NUMBER}C`);
+    // A wrong check letter asks nothing.
+    fetcher.mockClear();
+    await expect(instance.recognize!(`${DEPOT_NUMBER}D`, { budgetMs: 15_000 })).resolves.toEqual({ known: false });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('reads an ex-Exapaq depot\'s number under another unit as it reads that unit\'s numbers', async () => {

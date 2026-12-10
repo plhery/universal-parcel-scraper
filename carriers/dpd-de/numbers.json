@@ -93,6 +93,7 @@
         "candidates": [
           "dpd-de",
           "dpd",
+          "dpd-fr",
           "chronopost",
           "dpd-at",
           "dpd-pt",
@@ -361,6 +362,7 @@
         "confidence": "low",
         "candidates": [
           "dpd",
+          "dpd-fr",
           "chronopost",
           "dpd-at",
           "dpd-de",
@@ -389,6 +391,7 @@
         "candidates": [
           "dpd-pl",
           "dpd",
+          "dpd-fr",
           "chronopost",
           "dpd-at",
           "dpd-de",

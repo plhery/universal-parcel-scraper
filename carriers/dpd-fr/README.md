@@ -49,6 +49,12 @@ non-2xx statuses are indeterminate.
   France first and the adapter looks the parcel up by its fifteen digits. The
   trace page shows those, or for some parcels the label form, which the adapter
   reads as the same number. Other sixteen-digit numbers are refused.
+- Labels print DPD's fourteen-digit parcel numbers with a check character after
+  them, most often a letter. When the letter matches, detection suggests DPD
+  France for numbers led by 0 or 1 and the adapter looks the parcel up by the
+  fourteen digits; a wrong letter is a typo. Fifteen digits stay as typed: DPD
+  France has fifteen-digit numbers of its own, and the trace page takes the
+  check digit too.
 - DPD France also tracks eighteen-digit numbers beginning `1660`; universal
   providers read their history from it, and the adapter takes them. Detection
   does not offer DPD France for them, as other carriers' numbers share the length.

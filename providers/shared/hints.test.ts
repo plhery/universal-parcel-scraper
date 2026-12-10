@@ -171,9 +171,10 @@ describe('carrier names reported by universal providers', () => {
   });
 
   it('names the network of a brand the number points to when the one named has no rule for it', () => {
-    // A DPD UK depot's number with its check character, which DPD France's numbers never carry.
-    expect(universalCarrierHints(['DPD France'], '15501000324679R')).toEqual({ reported_carriers: ['DPD France'], discovered_carrier: 'dpd-uk' });
-    // Without the check character DPD France's rule fits the number too, so its name stands.
+    // A DPD UK depot's number with its check character, which DPD Poland's rules leave to the others.
+    expect(universalCarrierHints(['DPD Poland'], '15501000324679R')).toEqual({ reported_carriers: ['DPD Poland'], discovered_carrier: 'dpd-uk' });
+    // DPD France's rules take fourteen digits led by 0 or 1, with or without the check character, so its name stands.
+    expect(universalCarrierHints(['DPD France'], '15501000324679R').discovered_carrier).toBe('dpd-fr');
     expect(universalCarrierHints(['DPD France'], '15501000324679').discovered_carrier).toBe('dpd-fr');
     // A network whose rule fits keeps its name.
     expect(universalCarrierHints(['DPD Germany'], '15501000324679R').discovered_carrier).toBe('dpd-de');

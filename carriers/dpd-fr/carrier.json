@@ -23,7 +23,7 @@
     ],
     "recognition": {
       "rank": 693,
-      "pattern": "^[01]\\d{13}$"
+      "pattern": "^[01]\\d{13}[A-Z]?$"
     },
     "browser": true,
     "browserRecognition": {
@@ -115,6 +115,12 @@
       "id": "dpd-fr-2",
       "pattern": "^(?:[01]\\d{11,14}|250\\d{9,11})$",
       "confidence": "low"
+    },
+    {
+      "id": "dpd-fr-5",
+      "pattern": "^[01]\\d{13}[A-Z]$",
+      "confidence": "low",
+      "checksum": "dpd"
     }
   ]
 }
