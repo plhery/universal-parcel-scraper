@@ -2322,15 +2322,15 @@ describe("universal providers' answers", () => {
     // DPD Poland's messages to the recipient as ParcelsApp relays them.
     for (const wording of ['Email notification', 'SMS notification']) expect(answer('unknown', null, wording)).toEqual(gap);
     for (const wording of ['Shipment parameters updated', 'Tax ID. Form received', 'Keine weiteren Details erforderlich', 'Filiale / Agentur',
-      'Benachrichtigt', 'Receiver notified', 'In progress', 'Delivery cannot be changed', 'PIOS notice', 'Update on your parcel', 'Carrier update', '110', 'Item received', 'Package received', 'Received.', 'Received', 'Shipped', 'Driver assigned',
+      'Benachrichtigt', 'Receiver notified', 'In progress', 'Delivery cannot be changed', 'PIOS notice', 'Update on your parcel', 'Carrier update', '110', '4500', 'Item received', 'Package received', 'Received.', 'Received', 'Shipped', 'Driver assigned',
       'Parcel is with the driver', 'Not received from retailer', 'Pickup document attached', 'Delivery branch. Rescheduling',
-      'Parcel to be taken to a Yodel Store', 'The parcel has reached the ParcelShop', 'Barcode scanning', 'Packaged', 'Ready for dispatch',
+      'Parcel to be taken to a Yodel Store', 'The parcel has reached the ParcelShop', 'Barcode scanning', 'Packaged', 'Ready for dispatch', 'Prepared for dispatch',
       'Customer Documentation Cut-off', 'All Import Documents Received']) expect(answer('unknown', null, wording), wording).toEqual(gap);
-    // Only the whole wording: a receipt that names its receiver, or another number, is not left out.
+    // Only the whole wording: a receipt that names its receiver, or a number with words, is not left out.
     for (const wording of ['Item received by Royal Mail']) expect(answer('unknown', null, wording), wording).toEqual(mapped('accepted'));
     // Royal Mail's sender drop-offs, relayed without their carrier.
     for (const wording of ['Sender advised item dropped off at parcel locker', 'Dropped off at Postbox']) expect(answer('unknown', null, wording), wording).toEqual(mapped('accepted'));
-    for (const wording of ['111', 'Received at Example Store']) expect(answer('unknown', null, wording), wording).toEqual(unknown);
+    for (const wording of ['4500 Example', 'Received at Example Store']) expect(answer('unknown', null, wording), wording).toEqual(unknown);
   });
 });
 

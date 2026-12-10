@@ -56,7 +56,6 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['pios notice', "PostNL's notice, as ParcelsApp relays it beside its receipt of the shipment, without its content: no step of its own."],
   ['update on your parcel', 'A heading that names no step.'],
   ['carrier update', "Cainiao's placeholder wording, which ParcelsApp relays for its notices and its transit sorting centers' scans alike: it names no movement."],
-  ['110', "A bare code relayed in place of a scan's wording: it names no step."],
   // Scans whose wording alone cannot settle the step: who received the parcel, which side shipped or
   // released it, whether a driver collects or delivers, or which forwarder's warehouse scanned it.
   ['item received', 'A bare receipt that names no receiver: ParcelsApp reads it by its place, the wording alone cannot.'],
@@ -88,6 +87,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['pack start', "An order's packing begun, by a shop's warehouse or a forwarder's: the wording does not say whose."],
   ['invoiced', 'An order invoiced: a billing step, not a scan.'],
   ['ready for dispatch', "A parcel made ready to go, by a shop before any carrier has it or by a carrier on its way: the wording does not say whose."],
+  ['prepared for dispatch', "A parcel prepared to go, by a shop before any carrier has it or by a carrier on its way: the wording does not say whose."],
   ['returns', "A bare returns scan: a courier bringing the parcel back to its depot after a round, as BUFFALO's between two rounds, or a return to the sender: the wording does not say which."],
   ['exceptional parcel returned', "A forwarder's line, relayed between export and import clearance for parcels that went on to the last-mile carrier: the wording does not say what went back, or where."],
   ['common pracel status', 'A placeholder relayed beside Poczta Polska\'s scans, misspelt as it comes: it names no step.'],
@@ -189,6 +189,8 @@ export const statusMap: CarrierStatusMap = {
     if (/^package research case closed(?:, [^,]{1,60}){0,2}$/.test(wording)) {
       return "USPS's closing of a customer's missing-mail search, as ParcelsApp relays it with a place: not a scan, so it keeps the stage the parcel already had.";
     }
+    // A code relayed in place of a scan's wording, such as 110 or 4500.
+    if (/^\d{1,6}$/.test(wording)) return "A bare code relayed in place of a scan's wording: it names no step.";
     if (LOCAL_POST_NUMBER.test(wording)) {
       return "ParcelsApp's note of the local post's number for the parcel: not a scan, so it keeps the stage the parcel already had.";
     }
