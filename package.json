@@ -96,6 +96,9 @@
     "saxes": "^6.0.0",
     "undici": "^8.12.3"
   },
+  "overrides": {
+    "css-what": "^8.1.0"
+  },
   "peerDependencies": {
     "playwright-core": "1.63.0",
     "sharp": "0.35.5",
