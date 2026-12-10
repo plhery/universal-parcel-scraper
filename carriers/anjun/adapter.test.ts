@@ -5,7 +5,8 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, ANJUN_API, ANJUN_EXPRESS_API, anjunClock, anjunToken, AnjunTracker } from './adapter.js';
+import type { TrawlClient } from '../../core/transport/trawl.js';
+import { adapter, ANJUN_API, ANJUN_EXPRESS_API, ANJUN_EXPRESS_PAGE, anjunClock, anjunToken, AnjunTracker } from './adapter.js';
 import { anjunWording, normalizeAnjunNumber, parseAnjun, parseAnjunExpress } from './parser.js';
 import { anjunStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -375,6 +376,125 @@ describe('Anjun HTTP adapter', () => {
     const recognized = routed(tracker, express);
     await carrier(recognized).recognize!(DELIVERED);
     for (const asked of [inChina, recognized]) expect(asked.mock.calls.every(([url]) => String(url).startsWith(ANJUN_API))).toBe(true);
+  });
+
+  describe('Anjun Express behind SafeLine’s script check', () => {
+    // The firewall's answer to a request without the cookies its script sets.
+    const check = () => reply('<html><script src="https://challenge.rivers.chaitin.cn/challenge/v2/challenge.js"></script></html>',
+      { status: 468, headers: { 'Content-Type': 'text/html' } });
+    const PASSED = [{ name: 'sl-session', value: 'pass', domain: 'track.anjunexpress.com', path: '/' },
+      { name: 'sl-challenge-jwt', value: 'jwt', domain: '.anjunexpress.com', path: '/' },
+      { name: 'elsewhere', value: 'unrelated', domain: 'example.com', path: '/' }];
+    const browser = (cookies: Row[] | (() => Row[]) = PASSED) => ({ scrape: vi.fn().mockImplementation(async () => ({ url: ANJUN_EXPRESS_PAGE,
+      html: '<html><body>Verification Complete</body></html>', cookies: typeof cookies === 'function' ? cookies() : cookies,
+      userAgent: 'SyntheticBrowser/1.0', tier: 3, statusCode: 468, capturedResponses: [], raw: {} })) });
+    // Anjun Express answers the check until a request carries the session the browser was given.
+    const gated = (tracker: () => Response, express: () => Response, session = 'sl-session=pass') =>
+      vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+        if (!String(url).startsWith(ANJUN_EXPRESS_API)) return tracker();
+        return String((init?.headers as Record<string, string> | undefined)?.Cookie ?? '').includes(session) ? express() : check();
+      });
+    const withBrowser = (fetcher: typeof fetch, trawl: ReturnType<typeof browser> | null, recorder = NOOP_RECORDER) =>
+      adapter({ fetcher, recorder, env: {}, trawl: trawl as unknown as TrawlClient | null, browserExecutablePath: null });
+    const notFound = () => reply(fixture('not-found'));
+    const noScans = () => reply({ code: 500, msg: '无此单号轨迹信息!', data: '', extra: '' });
+    const expressCalls = (fetcher: ReturnType<typeof gated>) => fetcher.mock.calls.filter(([url]) => String(url) === ANJUN_EXPRESS_API);
+
+    it('reports the check as a challenge, never as a missing parcel, without the browser service', async () => {
+      for (const tracker of [notFound, noScans]) {
+        await expect(withBrowser(gated(tracker, () => reply(fixture('express-in-transit'))), null).track({ number: DOMESTIC }))
+          .rejects.toMatchObject({ kind: 'challenge', status: 468 });
+      }
+      // The tracker behind the same check is a challenge too, which the browser service is not asked about.
+      const trawl = browser();
+      await expect(withBrowser(vi.fn<typeof fetch>().mockImplementation(async () => check()), trawl).track({ number: DOMESTIC }))
+        .rejects.toMatchObject({ kind: 'challenge', status: 468 });
+      expect(trawl.scrape).not.toHaveBeenCalled();
+    });
+
+    it('passes the check once in the browser, asks Anjun Express again with its cookies, and sends them while they last', async () => {
+      const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+      const trawl = browser();
+      const fetcher = gated(notFound, () => reply(fixture('express-in-transit')));
+      const anjun = withBrowser(fetcher, trawl, recorder);
+      await expect(anjun.track({ number: DOMESTIC })).resolves.toMatchObject({ status: 'in_transit' });
+      expect(trawl.scrape).toHaveBeenCalledTimes(1);
+      const [request] = trawl.scrape.mock.calls[0]!;
+      expect(request).toMatchObject({ url: ANJUN_EXPRESS_PAGE, skipHttp: true, maxTier: 3 });
+      expect(JSON.stringify(request)).not.toContain(DOMESTIC);
+      // Only the host's own cookies go, with the browser's user agent.
+      expect(expressCalls(fetcher).at(-1)![1]!.headers).toMatchObject({ Cookie: 'sl-session=pass; sl-challenge-jwt=jwt', 'User-Agent': 'SyntheticBrowser/1.0' });
+      expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'brazil', outcome: 'challenge' }));
+      expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', outcome: 'ok', fallbackFrom: 'brazil' }));
+      // The next lookups, recognition's included, send the cookies straight away and open no browser.
+      fetcher.mockClear();
+      await expect(anjun.track({ number: DOMESTIC })).resolves.toMatchObject({ status: 'in_transit' });
+      await expect(anjun.recognize!(DOMESTIC)).resolves.toMatchObject({ known: true });
+      expect(trawl.scrape).toHaveBeenCalledTimes(1);
+      expect(expressCalls(fetcher)).toHaveLength(2);
+      // Once its cookies expire, or after half an hour, the browser passes the check again.
+      let clock = Date.UTC(2026, 2, 1);
+      const expiring = () => PASSED.map((cookie) => ({ ...cookie, expires: clock / 1_000 + 600 }));
+      for (const [cookies, minutes] of [[expiring, 10], [() => PASSED, 30]] as const) {
+        const start = clock;
+        const lapsing = browser(cookies);
+        const again = new AnjunTracker({ fetcher: gated(notFound, () => reply(fixture('express-in-transit'))),
+          trawl: lapsing as unknown as TrawlClient, now: () => clock });
+        await again.fetch(DOMESTIC);
+        clock = start + (minutes - 1) * 60_000;
+        await again.fetch(DOMESTIC);
+        expect(lapsing.scrape).toHaveBeenCalledTimes(1);
+        clock = start + minutes * 60_000;
+        await again.fetch(DOMESTIC);
+        expect(lapsing.scrape).toHaveBeenCalledTimes(2);
+      }
+    });
+
+    it('keeps the challenge when the check stays, and the tracker’s answer when Anjun Express has no scans either', async () => {
+      // A browser that got no session from the firewall, or a session the firewall no longer takes.
+      await expect(withBrowser(gated(notFound, () => reply(fixture('express-in-transit'))), browser(PASSED.slice(2))).track({ number: DOMESTIC }))
+        .rejects.toMatchObject({ kind: 'challenge' });
+      const stale = gated(notFound, () => reply(fixture('express-in-transit')), 'sl-session=renewed');
+      const trawl = browser();
+      const anjun = withBrowser(stale, trawl);
+      await expect(anjun.track({ number: DOMESTIC })).rejects.toMatchObject({ kind: 'challenge', status: 468 });
+      // The refused session is dropped, so the next lookup passes the check afresh.
+      await anjun.track({ number: DOMESTIC }).catch(() => undefined);
+      expect(trawl.scrape).toHaveBeenCalledTimes(2);
+      expect(expressCalls(stale).map(([, init]) => (init!.headers as Record<string, string>).Cookie)).toEqual([undefined, 'sl-session=pass; sl-challenge-jwt=jwt',
+        undefined, 'sl-session=pass; sl-challenge-jwt=jwt']);
+      await expect(withBrowser(gated(notFound, () => reply(fixture('express-unknown'))), browser()).track({ number: UNKNOWN }))
+        .rejects.toMatchObject({ kind: 'not_found', name: 'NotFoundError' });
+      await expect(withBrowser(gated(noScans, () => reply(fixture('express-unknown'))), browser()).track({ number: UNKNOWN }))
+        .rejects.toMatchObject({ name: 'NoHistoryError' });
+    });
+
+    it('leaves the browser closed for recognition', async () => {
+      const trawl = browser();
+      await expect(withBrowser(gated(notFound, () => reply(fixture('express-in-transit'))), trawl).recognize!(DOMESTIC))
+        .rejects.toMatchObject({ kind: 'challenge' });
+      expect(trawl.scrape).not.toHaveBeenCalled();
+    });
+
+    it('adds Anjun Express’s scans behind the check when the browser fits in the budget, and leaves the tracker’s answer otherwise', async () => {
+      const tracker = () => reply(changed('delivered', (rows, body) => {
+        body.data = rows.filter((row) => row.stateCode !== 'arrival_at_destination_airport');
+      }));
+      const express = () => reply(changed('express-in-transit', (rows) => {
+        rows[0]!.trackNo = DELIVERED;
+        rows[0]!.nodeDataList = [{ address: '', dateTime: '11-03-2026 10:21:40', status: 'despacho aduaneiro', statusCode: 'clearance_successful',
+          problemType: '', statusDetail: 'CROSS_BORDER', content: null, timezone: null }];
+      }));
+      const trawl = browser();
+      const result = await withBrowser(gated(tracker, express), trawl).track({ number: DELIVERED });
+      expect(trawl.scrape).toHaveBeenCalledTimes(1);
+      expect(result.events!.map((event) => event.provider_code)).toContain('clearance_successful');
+      const short = browser();
+      const alone = await withBrowser(gated(tracker, express), short).track({ number: DELIVERED }, { budgetMs: 20_000 });
+      expect(short.scrape).not.toHaveBeenCalled();
+      expect(alone).toMatchObject({ status: 'delivered' });
+      expect(alone.events!.map((event) => event.provider_code)).not.toContain('clearance_successful');
+    });
   });
 
   it('reads Anjun Express’s scans day first on their wall clocks, with their places as town and state only', () => {

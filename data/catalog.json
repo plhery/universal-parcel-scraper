@@ -12288,7 +12288,8 @@
       "mode": "automatic",
       "adapter": "anjun",
       "recognitionRank": 954,
-      "localClocks": true
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://anjuntrack.com/trajectory",
     "trackingUrlTemplate": "https://anjuntrack.com/trackQuery?t={trackingNumber}",

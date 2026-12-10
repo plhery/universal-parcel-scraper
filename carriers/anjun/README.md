@@ -17,14 +17,18 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
    the tracking page on `anjunexpress.com` sends it, with the same `token`. Anjun Express's
    service knows parcels sent within Brazil that the tracker never sees. It answers a number it
    has no scans for with an empty record, so the tracker's answer stands then.
-4. Within `direct` or `retry`, once the tracker's history of a parcel from abroad has reached
+4. `trawl`: when Anjun Express answers with its firewall's check, the browser service opens
+   `https://track.anjunexpress.com/`, whose script passes it, and the `brazil` request is sent
+   again with the cookies the browser got and its user agent.
+5. Within `direct` or `retry`, once the tracker's history of a parcel from abroad has reached
    Brazil, the same request to Anjun Express, within at most 5 s and half of what is left of the budget. Its page lists the
    flight's arrival in Brazil and the customs clearance, which the tracker leaves out: scans whose
-   code the tracker lacks are added. Its failure or silence leaves the tracker's answer as it is.
+   code the tracker lacks are added. A firewall check there is passed in the browser too when it
+   fits in the budget with a share left over. Its failure or silence leaves the tracker's answer as it is.
 
 - The request needs a `token` header: the time in Beijing as `yyyy-MM-dd HH:mm:ss`, encrypted
   with the RSA public key in the page's script, the same for every visitor. The adapter builds
-  it for each request. No cookie, account or browser is needed.
+  it for each request. The tracker needs no cookie, account or browser.
 - Without the header, or with a time more than a few minutes off, the service answers an empty
   HTTP 403, which the adapter reports as a refusal. A host whose clock drifts gets the same.
 - The page first asks `/open/website/orderPackageType` for each number, which only echoes the
@@ -33,7 +37,12 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
   the tracker knows before its first scan gets `无此单号轨迹信息!` ("no tracking information for
   this number") instead, which is no history. Any other non-200 `code`, such as `轨迹接口异常`
   ("trace service error"), is inconclusive.
-- A SafeLine firewall sits in front of the service. Its block page is reported as a challenge.
+- A SafeLine firewall sits in front of both services. Its block page is reported as a challenge.
+  In front of Anjun Express it answers every request without its cookies with HTTP 468 and a
+  script check, also reported as a challenge. A plain client does not pass the script; a browser
+  does in a few seconds. The cookies it gets are kept in memory for at most 30 minutes, or until
+  they expire or the check comes back, and serve the lookups made meanwhile, recognition's
+  included. Recognition never opens the browser.
 - The history must echo the number asked.
 - Recognition makes the same requests, without the one for the scans the tracker lacks.
 
