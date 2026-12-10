@@ -416,6 +416,32 @@ describe('ParcelsApp YTO scans', () => {
     ] }, number, identity()).events?.[0]).toMatchObject({ description: '範例中心國際快捷股, 到達出口互換局, 後續處理方式:退回', stage: 'pending' });
   });
 
+  it("reads China Post's scans a forwarder relays after their town and postcode as China Post's relayed wordings", () => {
+    const rows: Array<[status: string, stage: string]> = [
+      ['航空公司接收', 'in_transit'],
+      ['示例市 100000, 已交承运商运输', 'in_transit'],
+      ['示例市 100000, 邮件离开【示例市国际互换局】，正在发往下一站', 'in_transit'],
+      ['示例市 100000, 【示例市国际互换局】已出口直封', 'in_transit'],
+      ['示例市 100000, 送交出口海关', 'customs'],
+      ['示例市 100000, 邮件已在【示例市国际公司营业部】完成分拣，准备发出', 'in_transit'],
+      ['示例市 100000, 中国邮政已收取邮件', 'accepted'],
+      // The forwarder platform's own row for the order's data, before the parcel.
+      ['货物电子信息已经收到', 'registered'],
+    ];
+    const parsed = parseParcelsAppResponse({ carriers: ['Example Forwarder'], states: rows.map(([status], index) => ({
+      date: `2026-11-0${9 - index}T10:00:00Z`, status, carrier: 0, location: '' })) }, number, identity());
+    expect(parsed.events?.map((event) => [event.description, event.stage, event.stage_source]))
+      .toEqual(rows.map(([status, stage]) => [status, stage, 'wording:provider']));
+    for (const [description, stage] of rows) {
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+      // As a review keys the wording, its digits as "#".
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: description.replace(/\d+/g, '#') }), description)
+        .toEqual({ kind: 'mapped', stage });
+    }
+    // A town without a postcode is no such place.
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: '示例市, 送交出口海关' }).kind).not.toBe('mapped');
+  });
+
   it("reads Chunghwa Post's relayed delivery after a cancelled export as the item returned", () => {
     const states = (...rows: Array<[string, string]>) => rows.map(([date, status]) => ({ date, status, carrier: 0, location: '' }));
     const cancelled = parseParcelsAppResponse({ carriers: ['Chunghwa Post'], states: states(
@@ -4923,6 +4949,22 @@ describe('ParcelsApp direct lookup', () => {
     // A carrier's scan in those words is still a scan.
     fetcher.mockResolvedValue(reply({ states: [{ ...notice, carrier: 0 }, { date: '2026-11-08T10:00:00+00:00', status: 'Shipment information received', carrier: 0 }], carriers: ['Sample Post'], status: 'transit' }));
     await expect(new ParcelsAppTracker({ fetcher: withParcelsAppPage(fetcher) }).fetch(number)).resolves.toMatchObject({ events: expect.any(Array) });
+  });
+
+  it("leaves out its check of the number's length for a carrier it guessed, which is no scan and says nothing of the parcel", async () => {
+    const typo = { date: '2026-11-09T13:52:03+00:00', status: 'You made a typo when entering the number. One more digit is needed, there must be 10 digits.' };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply({ states: [typo], status: 'transit' }));
+    // A reply with nothing else holds no usable events: inconclusive, neither a miss nor an invalid number, and no browser retry.
+    await expect(new ParcelsAppTracker({ fetcher: withParcelsAppPage(fetcher), trawl: new TrawlClient('http://browser.test', fetcher) }).fetch(number))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'No usable tracking events' });
+    expect(fetcher).toHaveBeenCalledOnce();
+    // Filed under a carrier it guessed, or worded otherwise, it is left out too, and the scans beside it stay.
+    for (const status of [typo.status, 'You made a typo when entering the number.', 'Two more digits are needed, there must be 12 digits.']) {
+      const parsed = parseParcelsAppResponse({ carriers: ['Sample Post'], states: [{ ...typo, status, carrier: 0 },
+        { date: '2026-11-08T10:00:00+00:00', status: 'Shipment information received', carrier: 0 }] }, number, identity());
+      expect(parsed.events?.map((event) => event.description), status).toEqual(['Shipment information received']);
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: status }), status).toMatchObject({ kind: 'intentional_gap' });
+    }
   });
 
   it.each([{ correctId: 'OTHER123', ...announced }, { states: [{}] }, { states: [null] }, { states: Array(1001).fill({}) }, { uuid: 'unfinished' }])('rejects aliases, malformed and intermediate replies', async (payload) => {

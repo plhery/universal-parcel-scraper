@@ -65,6 +65,10 @@ export function text(value: unknown): string {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, 500) : '';
 }
 
+// ParcelsApp's check of the number against the length of a carrier it guessed: "You made a typo when entering the number.
+// One more digit is needed, there must be 10 digits." It says nothing of the parcel.
+const NUMBER_TYPO = /^you made a typo when entering the (?:tracking )?number\b|^(?:one|two|three|\d{1,2}) more digits? (?:is|are) needed\b|\bthere must be \d{1,2} digits\b/i;
+
 // Universal sites mix carrier events with UI notices and data updates. Notices must not
 // manufacture a shipment timestamp or make an electronic announcement look like movement.
 // The drop-off place or delivery day a recipient books with Hermes, which Hermes keeps out of
@@ -79,10 +83,10 @@ export function text(value: unknown): string {
 // designated as a reception option for this shipment.", "Für diese Sendung wurde ein Liefertag als
 // Empfangsoption vorgemerkt.", "The preferred day delivery on 05.12.2026 was ordered by Recipient..".
 // Nor does Canada Post's "Photo available", which Ordertracker relays as a row at the delivery's second: the
-// delivery photo, not a step.
+// delivery photo, not a step. Nor does ParcelsApp's check of the number's length, returned as a row (`NUMBER_TYPO`).
 export function isNotice(description: string): boolean {
   return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^data prevista de entrega[.!]?$|^photo available[.!]?$/i.test(description)
-    || DHL_BOOKED_OPTION.test(description);
+    || DHL_BOOKED_OPTION.test(description) || NUMBER_TYPO.test(description);
 }
 
 // Labels providers put where a place belongs: a feed's system user ("US, SYSTEM, SYSTEM", "SYSTEM, [US]"),
@@ -436,6 +440,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
     return read === 'in_transit' || (read === 'exception' && CUSTOMS_REFUSAL.test(description)) ? read : 'customs';
   }
   if (/instruction data.*provided.*electronically|instruction data transmitted\b|electronic information|information (?:received|submitted)|label (?:created|printed)|pre.?advice|shipment announced/i.test(description)) return 'registered';
+  // The same in Chinese, a forwarder platform's row for the order's data received before the parcel ("货物电子信息已经收到"),
+  // as 4PX's, PWB's and JRT's maps read it.
+  if (/^货物电子信息已经收到[.。]?$/u.test(description)) return 'registered';
   if (/will be transported to the destination country/i.test(description)) return 'in_transit';
   // ParcelsApp's whole rows for parcels under no carrier map. The shipment's data, before the parcel enters the network.
   if (/^pending entry into network\.?$/i.test(description)) return 'registered';
@@ -1065,8 +1072,16 @@ export function isMessageRow(description: string): boolean {
     || DPD_PL_NOTICE.test(wording) || REDIRECT_NOTICE.test(wording);
 }
 
+// A forwarder's feed, as ParcelsApp relays it, gives China Post's scans with the town and its six-digit postcode before
+// the wording: "示例市 100000, 中国邮政已收取邮件". They are the scan's place, not its words. A review that keys the
+// wording with its digits as "#" reads the postcode as one.
+const CHINA_POST_TOWN = /^\p{Script=Han}{2,12}\s?(?:\d{6}|#)\s?[,，]\s?(?=\S)/u;
+
 /** Retain the decision before delivery wording is redacted or a stage is projected. */
 export function classifyEvent(description: string, declared?: Stage): { stage: Stage; stage_source: string } {
+  // A China Post scan after its town and postcode reads as its wording does.
+  const town = CHINA_POST_TOWN.exec(description);
+  if (town) return classifyEvent(description.slice(town[0].length), declared);
   if (isMessageRow(description)) return { stage: 'pending', stage_source: 'none' };
   const specific = sourceEventStage(description, false);
   if (specific) return { stage: specific, stage_source: 'wording:provider' };

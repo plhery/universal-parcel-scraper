@@ -67,6 +67,10 @@ Other outcomes:
 - A reply whose only state is ParcelsApp's own check of the number's form, "One digit is
   missing from the tracking number." with no carrier or place, is an invalid input: the
   number as typed cannot be found, and it is no scan.
+- Its check of the number against the length of a carrier it guessed, "You made a typo when
+  entering the number. One more digit is needed, there must be 10 digits.", is no scan under
+  any carrier and is left out. A reply with nothing else has no usable events, which is
+  inconclusive: the length is the guessed carrier's, so it says nothing of the parcel.
 - A reply that only asks for a postcode raises `input_required`. Browser recovery cannot
   submit a postcode and never retries a known input gate. A gate row names the carrier
   asking, as a scan does (`states[].carrier`); when every gate names the same one and it

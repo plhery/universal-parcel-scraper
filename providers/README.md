@@ -112,7 +112,8 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   carrier's time zone is passed too. It is used only for scans with no trustworthy zone of
   their own. So is the carrier's catalog id: 17TRACK asks again for that carrier when its own
   detection finds no history from it ([its README](seventeentrack/README.md)).
-- UI notices (postcode or country prompts, sign-in requests, "no information"), the
+- UI notices (postcode or country prompts, sign-in requests, "no information", ParcelsApp's
+  check of the number's length), the
   recipient's delivery preferences and the drop-off place or delivery day they book, DHL's detail line "Keine weiteren Details
   erforderlich" ("no further details required"), 17FEIA's estimated departure and the
   flight DHLink, Intel-Valley or Mayi Yinfu book, written before the flight, never become
@@ -154,7 +155,8 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   appends to its warehouse in China ("Shanghai, United States"), and the town and ZIP code
   China Post's feed adds after a US facility's town and state.
 - One wording-to-stage vocabulary serves all providers. Unmatched wording stays
-  `pending` and never inherits the shipment's stage. GLS's "The parcel has reached the
+  `pending` and never inherits the shipment's stage. A China Post scan a forwarder relays
+  after its town and postcode ("示例市 100000, 中国邮政已收取邮件") reads as its wording does. GLS's "The parcel has reached the
   ParcelShop" is read by the scans around it: after a carrier scan the parcel waits for
   collection, before one it is the sender's drop-off. [status.ts](status.ts) declares it,
   with 17TRACK's sub-statuses, as the status map `statusMapAnswer()` asks for the scans the
