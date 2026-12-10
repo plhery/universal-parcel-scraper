@@ -82,8 +82,15 @@ function chinaPostAbroad(details: readonly unknown[]): Map<number, Abroad> {
  */
 export function parseTrack123Response(payload: unknown, number: string, code = 'fedex', readAt = Date.now()): CarrierResult {
   if (!isRecord(payload) || typeof payload.code !== 'string') throw new SchemaError(SOURCE, 'Unreadable tracking reply');
-  // A rejected guest request says nothing about shipment existence.
-  if (payload.code !== '00000') throw new IndeterminateError(SOURCE, 'The guest tracking request was refused', { reason: 'guest_refused' });
+  // A rejected guest request says nothing about shipment existence. Its code, B0001 for an address that asked too
+  // often, and Track123's words for it, without the number, name the refusal.
+  if (payload.code !== '00000') {
+    const compact = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const said = typeof payload.msg === 'string' ? payload.msg.trim().slice(0, 120) : '';
+    const words = said && !/\d{5,}/.test(said) && !compact(said).includes(compact(number)) ? `: ${said}` : '';
+    const refusal = /^[A-Z0-9_]{1,30}$/.test(payload.code) ? payload.code : 'unlisted code';
+    throw new IndeterminateError(SOURCE, `The guest tracking request was refused (${refusal}${words})`, { reason: 'guest_refused' });
+  }
   const records = isRecord(payload.data) ? payload.data.landWaybillLists : null;
   if (!Array.isArray(records) || records.length !== 1 || !isRecord(records[0])) throw new SchemaError(SOURCE, 'No unique shipment');
   const shipment = records[0];

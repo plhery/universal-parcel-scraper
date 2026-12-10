@@ -31,7 +31,12 @@ describe('Track123 public courier history', () => {
     }
   });
   it('does not turn rejection, polling or absent history into not-found', () => {
-    expect(() => parseTrack123Response({ code: 'B0001' }, NUMBER)).toThrow(/refused/);
+    expect(() => parseTrack123Response({ code: 'B0001' }, NUMBER)).toThrow(expect.objectContaining({
+      kind: 'indeterminate', reason: 'guest_refused', message: 'The guest tracking request was refused (B0001)' }));
+    // Track123's words for the refusal come along, unless they repeat the number or hold a long digit run.
+    expect(() => parseTrack123Response({ code: 'B0001', msg: 'System busy' }, NUMBER)).toThrow('The guest tracking request was refused (B0001: System busy)');
+    expect(() => parseTrack123Response({ code: 'A0400', msg: `No ${NUMBER}` }, NUMBER)).toThrow('The guest tracking request was refused (A0400)');
+    expect(() => parseTrack123Response({ code: 'A0400', msg: 'Order 123456' }, NUMBER)).toThrow('The guest tracking request was refused (A0400)');
     const payload = fixture(); payload.data.landWaybillLists[0]!.querying = true;
     expect(() => parseTrack123Response(payload, NUMBER)).toThrow(/retrieving/);
     payload.data.landWaybillLists[0]!.querying = false; payload.data.landWaybillLists[0]!.localDetails = [];

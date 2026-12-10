@@ -102,11 +102,22 @@ export async function postTrack123({ url, body, headers, timeoutMs, maxBytes }) 
   }
 }
 
-/** Only public history fields leave the browser; no verification or recipient data. */
-export function track123Data(payload) {
+// Track123's words for a refused request: short printable text.
+const REFUSAL = /^[^\p{Cc}<>]{1,120}$/u;
+
+/** Track123's words for a refused request, so the adapter can name the refusal; null with the number asked or any long digit run. */
+function refusal(payload, number) {
+  const words = typeof payload?.msg === 'string' ? payload.msg.trim() : '';
+  if (payload?.code === '00000' || !REFUSAL.test(words) || /\d{5,}/.test(words)) return null;
+  return number && words.toUpperCase().replace(/[^A-Z0-9]/g, '').includes(number) ? null : words;
+}
+
+/** Only public history fields, and a refusal's words, leave the browser; no verification or recipient data. */
+export function track123Data(payload, number = '') {
   const pick = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
     ? Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]])) : null;
-  return { code: typeof payload?.code === 'string' && /^[A-Z0-9_]{1,30}$/.test(payload.code) ? payload.code : null,
+  const msg = refusal(payload, number);
+  return { code: typeof payload?.code === 'string' && /^[A-Z0-9_]{1,30}$/.test(payload.code) ? payload.code : null, ...(msg ? { msg } : {}),
     data: { landWaybillLists: Array.isArray(payload?.data?.landWaybillLists)
       ? payload.data.landWaybillLists.slice(0, 10).map(value => ({
         ...pick(value, ['trackingNo', 'localProviderCode', 'localProviderName', 'localProviderEnName', 'querying',
@@ -192,7 +203,7 @@ export async function runTrack123Browser({ url, capture, handle, tier, maxTimeou
       let data;
       if (entry.status === 0) entry.error = 'track123-request-failed';
       else if (typeof reply.text === 'string') {
-        try { data = JSON.parse(reply.text); entry.body = JSON.stringify(track123Data(data)); }
+        try { data = JSON.parse(reply.text); entry.body = JSON.stringify(track123Data(data, number)); }
         catch { entry.error = 'track123-unreadable'; }
       }
       entries.push(entry);

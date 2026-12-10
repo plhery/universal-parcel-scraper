@@ -32,6 +32,11 @@ test('only history fields leave the service', () => {
     localDetails: [{ trackingNo: number, eventTime: '2026-01-08 10:00:00', recipient: 'private' }],
   }] } });
   assert.ok(!JSON.stringify(payload).includes('private'));
+  // A refusal's words leave too, except with the number asked or a long run of digits.
+  assert.equal(track123Data({ code: 'B0001', msg: 'System busy' }, number).msg, 'System busy');
+  assert.equal(track123Data({ code: 'A0400', msg: `No ${number}` }, number).msg, undefined);
+  assert.equal(track123Data({ code: 'A0400', msg: 'Order 123456' }, number).msg, undefined);
+  assert.equal(track123Data({ code: 'A0400', msg: '<b>x</b>' }, number).msg, undefined);
 });
 
 test('the request key hashes the time and the body with the pages\' altered MD5', () => {
@@ -140,7 +145,7 @@ test('polls with the shipment\'s courier id and no ticket until Track123 has fin
 
 test('a reply that is refused, unreadable, oversized or about another shipment is the last word', async () => {
   for (const [reply, expected] of [
-    [{ status: 200, text: JSON.stringify({ code: 'B0001', msg: 'System busy' }) }, { status: 200, body: { code: 'B0001', data: { landWaybillLists: null } } }],
+    [{ status: 200, text: JSON.stringify({ code: 'B0001', msg: 'System busy' }) }, { status: 200, body: { code: 'B0001', msg: 'System busy', data: { landWaybillLists: null } } }],
     [{ status: 429 }, { status: 429, body: null }],
     [{ status: 0 }, { status: 0, body: null, error: 'track123-request-failed' }],
     [undefined, { status: 0, body: null, error: 'track123-request-failed' }],
