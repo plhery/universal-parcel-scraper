@@ -60,8 +60,20 @@ function json(body: string): unknown {
   }
 }
 
-/** The cookies and browser identity that passed SafeLine's check, which Anjun Express's lookups then send. */
-export interface AnjunExpressPass { current?: { cookie: string; userAgent: string; until: number } }
+/**
+ * The cookies and browser identity that passed SafeLine's check, which Anjun Express's lookups then send,
+ * and the browser opening one, which lookups that meet the check meanwhile wait for.
+ */
+export interface AnjunExpressPass { current?: { cookie: string; userAgent: string; until: number }; opening?: Promise<void> }
+
+/** The promise's outcome, or the signal's reason once it aborts first. */
+async function until<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  signal.throwIfAborted();
+  let leave!: () => void;
+  const left = new Promise<never>((_resolve, reject) => { leave = () => reject(signal.reason as Error); });
+  signal.addEventListener('abort', leave, { once: true });
+  try { return await Promise.race([promise, left]); } finally { signal.removeEventListener('abort', leave); }
+}
 
 export class AnjunTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; now?: () => number;
@@ -71,11 +83,34 @@ export class AnjunTracker {
 
   private readonly pass: AnjunExpressPass;
 
+  /** The pass while it lasts. */
+  private valid(): AnjunExpressPass['current'] {
+    const pass = this.pass.current;
+    return pass && pass.until > (this.options.now?.() ?? Date.now()) ? pass : undefined;
+  }
+
+  /**
+   * A pass of SafeLine's check: the one a browser another lookup opened is getting, else this lookup's own,
+   * also when that browser failed.
+   */
+  private async unlock(signal: AbortSignal, remainingMs: number): Promise<void> {
+    const started = performance.now();
+    const opening = this.pass.opening;
+    if (opening && await until(opening.then(() => true, () => false), signal) && this.valid()) return;
+    const own = this.open(signal, remainingMs - (performance.now() - started));
+    this.pass.opening = own;
+    try {
+      await own;
+    } finally {
+      if (this.pass.opening === own) this.pass.opening = undefined;
+    }
+  }
+
   /**
    * Opens Anjun Express's page in the browser service, whose script passes SafeLine's check, and keeps the
    * cookies it was given for that host with the browser's user agent. The page holds no number.
    */
-  private async unlock(signal: AbortSignal, remainingMs: number): Promise<void> {
+  private async open(signal: AbortSignal, remainingMs: number): Promise<void> {
     const timeoutMs = Math.floor(Math.min(BROWSER_MS, remainingMs - TRAWL_TRANSPORT_ALLOWANCE_MS - MIN_EXPRESS_MS));
     if (timeoutMs < MIN_BROWSER_MS) throw new BudgetExceededError(PROVIDER, remainingMs);
     const page = await this.options.trawl!.scrape({ url: ANJUN_EXPRESS_PAGE, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs,
@@ -117,7 +152,7 @@ export class AnjunTracker {
     // Anjun Express's page asks its own service, with the same token, for the one number.
     // A browser's pass of SafeLine's check goes with it while it lasts.
     const askExpress = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
-      const pass = this.pass.current && this.pass.current.until > (this.options.now?.() ?? Date.now()) ? this.pass.current : undefined;
+      const pass = this.valid();
       const { response, bytes } = await fetchBounded(ANJUN_EXPRESS_API, { method: 'POST', signal, headers: {
         Accept: 'application/json, text/plain, */*', 'Content-Type': 'application/json', 'Accept-Language': 'pu',
         token: anjunToken(this.options.now?.()), 'User-Agent': pass?.userAgent ?? userAgentOf(this.options.userAgent),

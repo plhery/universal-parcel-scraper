@@ -469,6 +469,40 @@ describe('Anjun HTTP adapter', () => {
         .rejects.toMatchObject({ name: 'NoHistoryError' });
     });
 
+    it('has lookups that meet the check together wait for the browser one opened, and open their own when it failed', async () => {
+      const slow = (results: Row[][]) => {
+        const trawl = browser();
+        trawl.scrape.mockImplementation(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          return { url: ANJUN_EXPRESS_PAGE, html: '', cookies: results.shift() ?? PASSED, userAgent: 'SyntheticBrowser/1.0', tier: 3,
+            statusCode: 468, capturedResponses: [], raw: {} };
+        });
+        return trawl;
+      };
+      const shared = slow([PASSED]);
+      const anjun = withBrowser(gated(notFound, () => reply(fixture('express-in-transit'))), shared);
+      const together = await Promise.all([anjun.track({ number: DOMESTIC }), anjun.track({ number: DOMESTIC }), anjun.track({ number: DOMESTIC })]);
+      expect(together.map((result) => result.status)).toEqual(['in_transit', 'in_transit', 'in_transit']);
+      expect(shared.scrape).toHaveBeenCalledTimes(1);
+      // A browser that got no session fails its own lookup; the one waiting for it opens another.
+      const failing = slow([PASSED.slice(2), PASSED]);
+      const again = withBrowser(gated(notFound, () => reply(fixture('express-in-transit'))), failing);
+      const settled = await Promise.allSettled([again.track({ number: DOMESTIC }), again.track({ number: DOMESTIC })]);
+      expect(settled.map((outcome) => outcome.status)).toEqual(['rejected', 'fulfilled']);
+      expect(failing.scrape).toHaveBeenCalledTimes(2);
+      // A lookup that stops waiting leaves the opening to the others.
+      const opening = slow([PASSED]);
+      const tracker = new AnjunTracker({ fetcher: gated(notFound, () => reply(fixture('express-in-transit'))), trawl: opening as unknown as TrawlClient });
+      const first = tracker.fetch(DOMESTIC);
+      await vi.waitFor(() => expect(opening.scrape).toHaveBeenCalledTimes(1));
+      const stopped = new AbortController();
+      const waiting = tracker.fetch(DOMESTIC, { signal: stopped.signal });
+      stopped.abort(new Error('stopped'));
+      await expect(waiting).rejects.toBeTruthy();
+      await expect(first).resolves.toMatchObject({ status: 'in_transit' });
+      expect(opening.scrape).toHaveBeenCalledTimes(1);
+    });
+
     it('leaves the browser closed for recognition', async () => {
       const trawl = browser();
       await expect(withBrowser(gated(notFound, () => reply(fixture('express-in-transit'))), trawl).recognize!(DOMESTIC))

@@ -42,7 +42,8 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
   script check, also reported as a challenge. A plain client does not pass the script; a browser
   does in a few seconds. The cookies it gets are kept in memory for at most 30 minutes, or until
   they expire or the check comes back, and serve the lookups made meanwhile, recognition's
-  included. Recognition never opens the browser.
+  included. Lookups that meet the check while the browser is passing it wait for that pass,
+  and open their own only if it fails. Recognition never opens the browser.
 - The history must echo the number asked.
 - Recognition makes the same requests, without the one for the scans the tracker lacks.
 
