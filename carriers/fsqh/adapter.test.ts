@@ -61,6 +61,17 @@ describe('Foshan Qianhe tracking adapter', () => {
     }
   });
 
+  it('reads the warehouse rows the platform stamped as it wrote them on its Beijing clock, whatever place they name', () => {
+    // A made-up warehouse code in English, in place of the city in Chinese.
+    const payload = JSON.parse(own('track.json').replaceAll('"track_location": "广州"', '"track_location": "NY"'));
+    const result = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
+    const row = (description: string) => result.events?.find((event) => event.description === description);
+    expect(row('Package received and scanned at warehouse')).toMatchObject({ time: '2026-05-13T19:07:22+08:00', location: 'NY' });
+    expect(row('Package departed from the warehouse')).toMatchObject({ time: '2026-05-13T21:25:25+08:00', location: 'NY' });
+    // A row copied from abroad, written later than its clock, keeps its wall clock.
+    expect(row('Arrived at US IL Chicago O\'Hare International Airport')).not.toHaveProperty('time');
+  });
+
   it('names Royal Mail on the line to Britain and shows the line’s Chinese rows in English', () => {
     const result = parseHualeiTrack(JSON.parse(own('gb-line.json')), GB_NUMBER, FSQH, READ_AT)!;
     expect(result).toMatchObject({

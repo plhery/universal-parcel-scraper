@@ -20,7 +20,8 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
 ## Notes
 
 - Rows in China, placed in Chinese, at `CN` or nowhere, or worded in Chinese, are read on Beijing's
-  clock. The rows the line copies from abroad, an airport, warehouse or hub named in English, keep
+  clock, and so is a row the platform stamped as it wrote it, its clock its writing's to the second:
+  the warehouse's receipt and departure, which can name the warehouse in English. The rows the line copies from abroad, an airport, warehouse or hub named in English, keep
   their place's wall clock, and GOFO's label is read on Pacific time, as on other lines into the
   United States.
 - A record holds the delivery carrier's number in its transfer field without naming a channel:
