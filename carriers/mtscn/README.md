@@ -55,7 +55,7 @@ a private shipping agent called MTS, and Meiteshun's tracker answers every one o
 of N, the order's date and time and seven digits, which the app tracked, came back as Meiteshun's
 own waybills, so `mtscn-2` suggests Meiteshun for that shape and preflight asks its tracker.
 A waybill typed with a letter O among its digits is read with a zero, which the tracker knows,
-and one typed without FS gets it back: the tracker finds no waybill without it.
+and one typed without FS or without its A gets it back: the tracker finds no waybill without it.
 
 ## Testing
 

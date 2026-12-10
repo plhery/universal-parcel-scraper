@@ -597,6 +597,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads MTS, nine digits and FS as a Meiteshun waybill typed without its A', () => {
+    for (const [typed, waybill] of [['MTS999999999FS', 'AMTS999999999FS'], ['mts 9999 9999o fs', 'AMTS999999990FS']] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'mtscn', confidence: 'high' });
+    }
+    // Only the A goes back: another letter before MTS, or anything off Meiteshun's length or ending, stays as typed.
+    for (const typed of ['BMTS999999999FS', 'MTS99999999FS', 'MTS9999999999FS', 'MTS999999999FX', 'MTX999999999FS', 'MTS999999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed after OMG before thirteen digits as the letter O OMGO\'s waybills hold there', () => {
     for (const typed of ['OMG00000000999999', 'omg0 0000 0009 99999']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('OMGO0000000999999');
