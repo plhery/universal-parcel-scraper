@@ -1,0 +1,32 @@
+{
+  "id": "air-vanuatu",
+  "displayName": "Air Vanuatu",
+  "aliases": [
+    "瓦努阿图航空"
+  ],
+  "region": {
+    "countries": [
+      "VU"
+    ]
+  },
+  "brand": {
+    "color": "#114d97"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Efate",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.airvanuatu.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

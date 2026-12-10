@@ -1,0 +1,32 @@
+{
+  "id": "air-caledonie",
+  "displayName": "Air Calédonie",
+  "aliases": [
+    "喀里多尼亚航空"
+  ],
+  "region": {
+    "countries": [
+      "NC"
+    ]
+  },
+  "brand": {
+    "color": "#0082c3"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Noumea",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.air-caledonie.nc/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "porter-express",
+  "displayName": "Porter Express",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "KW",
+      "QA",
+      "AE",
+      "BH"
+    ]
+  },
+  "brand": {
+    "color": "#404048"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuwait",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.porterex.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

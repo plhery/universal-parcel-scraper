@@ -1,0 +1,32 @@
+{
+  "id": "air-austral-cargo",
+  "displayName": "Air Austral Cargo",
+  "aliases": [
+    "Air Austral"
+  ],
+  "region": {
+    "countries": [
+      "RE"
+    ]
+  },
+  "brand": {
+    "color": "#00a6d5"
+  },
+  "selectable": true,
+  "timezone": "Indian/Reunion",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.air-austral.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

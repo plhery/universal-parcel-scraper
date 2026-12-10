@@ -1,0 +1,34 @@
+{
+  "id": "pickupp-tw",
+  "displayName": "Pickupp Taiwan",
+  "aliases": [
+    "Pickupp (TW)",
+    "皮卡物流科技"
+  ],
+  "region": {
+    "countries": [
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#ef3b3b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tw.pickupp.io/tracking",
+    "canaryUrl": "https://tw.pickupp.io/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

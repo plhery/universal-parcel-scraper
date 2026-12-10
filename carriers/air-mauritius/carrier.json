@@ -1,0 +1,32 @@
+{
+  "id": "air-mauritius",
+  "displayName": "Air Mauritius",
+  "aliases": [
+    "毛里求斯航空"
+  ],
+  "region": {
+    "countries": [
+      "MU"
+    ]
+  },
+  "brand": {
+    "color": "#c0082a"
+  },
+  "selectable": true,
+  "timezone": "Indian/Mauritius",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.airmauritius.com/en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

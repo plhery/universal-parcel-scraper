@@ -1,0 +1,33 @@
+{
+  "id": "eteen",
+  "displayName": "ETEEN Logistics",
+  "aliases": [
+    "ETEEN"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#2563eb"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.eteenlog.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

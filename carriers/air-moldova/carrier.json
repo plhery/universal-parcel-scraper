@@ -1,0 +1,32 @@
+{
+  "id": "air-moldova",
+  "displayName": "Air Moldova",
+  "aliases": [
+    "摩尔多瓦航空"
+  ],
+  "region": {
+    "countries": [
+      "MD"
+    ]
+  },
+  "brand": {
+    "color": "#0e2b8d"
+  },
+  "selectable": true,
+  "timezone": "Europe/Chisinau",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.airmoldova.md/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

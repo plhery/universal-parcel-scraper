@@ -1,0 +1,32 @@
+{
+  "id": "air-burkina",
+  "displayName": "Air Burkina",
+  "aliases": [
+    "布基纳航空"
+  ],
+  "region": {
+    "countries": [
+      "BF"
+    ]
+  },
+  "brand": {
+    "color": "#f02e31"
+  },
+  "selectable": true,
+  "timezone": "Africa/Ouagadougou",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://air-burkina.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

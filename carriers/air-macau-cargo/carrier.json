@@ -1,0 +1,34 @@
+{
+  "id": "air-macau-cargo",
+  "displayName": "Air Macau Cargo",
+  "aliases": [
+    "Air Macau",
+    "澳门航空",
+    "澳門航空"
+  ],
+  "region": {
+    "countries": [
+      "MO"
+    ]
+  },
+  "brand": {
+    "color": "#c8102e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Macau",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.airmacau.com.mo/en/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "bird-system",
+  "displayName": "Bird System",
+  "aliases": [
+    "飞鸟国际"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "GB",
+      "US",
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#0091d5"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.birdsystemgroup.com/",
+    "canaryUrl": "https://www.birdsystemgroup.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

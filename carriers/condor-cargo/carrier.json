@@ -1,0 +1,34 @@
+{
+  "id": "condor-cargo",
+  "displayName": "Condor Cargo",
+  "aliases": [
+    "Condor Airlines",
+    "Condor Flugdienst Cargo",
+    "神鹰航空"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#f9b000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.condor.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

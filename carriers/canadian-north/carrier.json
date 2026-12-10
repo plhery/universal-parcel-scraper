@@ -1,0 +1,32 @@
+{
+  "id": "canadian-north",
+  "displayName": "Canadian North",
+  "aliases": [
+    "Canadian North Cargo"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#cf102d"
+  },
+  "selectable": true,
+  "timezone": "America/Edmonton",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://canadiannorth.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

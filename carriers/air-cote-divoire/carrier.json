@@ -1,0 +1,32 @@
+{
+  "id": "air-cote-divoire",
+  "displayName": "Air Côte d'Ivoire",
+  "aliases": [
+    "Air Côte d’Ivoire Cargo"
+  ],
+  "region": {
+    "countries": [
+      "CI"
+    ]
+  },
+  "brand": {
+    "color": "#2e6a31"
+  },
+  "selectable": true,
+  "timezone": "Africa/Abidjan",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.aircotedivoire.com/en/freight/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

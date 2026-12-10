@@ -1,0 +1,36 @@
+{
+  "id": "air-menzies",
+  "displayName": "Air Menzies International",
+  "aliases": [
+    "AMI",
+    "Air Menzies"
+  ],
+  "region": {
+    "countries": [
+      "GB",
+      "AU",
+      "NZ",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#003876"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://airmenzies.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

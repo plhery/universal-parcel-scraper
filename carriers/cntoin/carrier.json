@@ -1,0 +1,32 @@
+{
+  "id": "cntoin",
+  "displayName": "CNTOIN",
+  "aliases": [
+    "CNTOIN 印度专线"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#003a8b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "vietnam-airlines-cargo",
+  "displayName": "Vietnam Airlines Cargo",
+  "aliases": [
+    "Vietnam Airlines",
+    "越南航空"
+  ],
+  "region": {
+    "countries": [
+      "VN"
+    ]
+  },
+  "brand": {
+    "color": "#016c98"
+  },
+  "selectable": true,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.vietnamairlines.com/vn/en/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

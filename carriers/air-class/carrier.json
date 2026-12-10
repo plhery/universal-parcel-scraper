@@ -1,0 +1,32 @@
+{
+  "id": "air-class",
+  "displayName": "Air Class",
+  "aliases": [
+    "Air Class Líneas Aéreas"
+  ],
+  "region": {
+    "countries": [
+      "UY"
+    ]
+  },
+  "brand": {
+    "color": "#d11b16"
+  },
+  "selectable": true,
+  "timezone": "America/Montevideo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://airclass.com.uy/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

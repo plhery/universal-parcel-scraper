@@ -1,0 +1,32 @@
+{
+  "id": "aus-express",
+  "displayName": "AUSExpress",
+  "aliases": [
+    "華世達"
+  ],
+  "region": {
+    "countries": [
+      "TW",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#ffae02"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

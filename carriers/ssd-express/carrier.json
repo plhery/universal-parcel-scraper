@@ -1,0 +1,36 @@
+{
+  "id": "ssd-express",
+  "displayName": "SSD",
+  "aliases": [
+    "Ssd",
+    "Susuda Express",
+    "Inner Mongolia Susuda Express",
+    "内蒙古速速达快递有限公司",
+    "速速达"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#00c3ff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://ssd.nmrhzk.cn/deliver/ssd/index.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

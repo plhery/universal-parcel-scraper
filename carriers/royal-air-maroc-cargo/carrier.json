@@ -1,0 +1,33 @@
+{
+  "id": "royal-air-maroc-cargo",
+  "displayName": "Royal Air Maroc Cargo",
+  "aliases": [
+    "Royal Air Maroc",
+    "摩洛哥皇家航空"
+  ],
+  "region": {
+    "countries": [
+      "MA"
+    ]
+  },
+  "brand": {
+    "color": "#c1272d"
+  },
+  "selectable": true,
+  "timezone": "Africa/Casablanca",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.royalairmaroc.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

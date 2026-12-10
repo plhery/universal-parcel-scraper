@@ -1,0 +1,33 @@
+{
+  "id": "oman-air-cargo",
+  "displayName": "Oman Air Cargo",
+  "aliases": [
+    "Oman Air Cargo Services",
+    "阿曼航空公司"
+  ],
+  "region": {
+    "countries": [
+      "OM"
+    ]
+  },
+  "brand": {
+    "color": "#b5985a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Muscat",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://cargo.omanair.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

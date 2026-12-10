@@ -1,0 +1,33 @@
+{
+  "id": "pafeite-logistics",
+  "displayName": "Pafeite Logistics",
+  "aliases": [
+    "PaFeiTe",
+    "帕菲特物流",
+    "广州市帕菲特物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0b2148"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

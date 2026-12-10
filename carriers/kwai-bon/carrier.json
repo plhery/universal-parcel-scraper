@@ -1,0 +1,35 @@
+{
+  "id": "kwai-bon",
+  "displayName": "Kwai Bon",
+  "aliases": [
+    "Kwai Bon Transport",
+    "桂邦運輸有限公司",
+    "桂邦运输"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ef5303"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.kwaibon.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

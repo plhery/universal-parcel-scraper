@@ -1,0 +1,35 @@
+{
+  "id": "smartwings-cargo",
+  "displayName": "Smartwings Cargo",
+  "aliases": [
+    "Smartwings",
+    "SmartWings",
+    "Czech Airlines Cargo",
+    "CSA Cargo"
+  ],
+  "region": {
+    "countries": [
+      "CZ"
+    ]
+  },
+  "brand": {
+    "color": "#f18c00"
+  },
+  "selectable": true,
+  "timezone": "Europe/Prague",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://cargo.smartwings.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

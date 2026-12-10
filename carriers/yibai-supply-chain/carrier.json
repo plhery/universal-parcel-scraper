@@ -1,0 +1,33 @@
+{
+  "id": "yibai-supply-chain",
+  "displayName": "Yibai Supply Chain",
+  "aliases": [
+    "YIBAI",
+    "易佰",
+    "义乌市易佰供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#2c58ab"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

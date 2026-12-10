@@ -1,0 +1,34 @@
+{
+  "id": "air-baltic-cargo",
+  "displayName": "airBaltic Cargo",
+  "aliases": [
+    "Air Baltic Cargo",
+    "波罗的海航空"
+  ],
+  "region": {
+    "countries": [
+      "LV"
+    ]
+  },
+  "brand": {
+    "color": "#cdda32"
+  },
+  "selectable": true,
+  "timezone": "Europe/Riga",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.airbaltic.com/en/cargo",
+    "canaryUrl": "https://www.airbaltic.com/en/cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

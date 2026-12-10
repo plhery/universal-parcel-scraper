@@ -1,0 +1,34 @@
+{
+  "id": "ana-cargo",
+  "displayName": "ANA Cargo",
+  "aliases": [
+    "ANA Cargo All Nippon Airways",
+    "All Nippon Airways Cargo",
+    "日本全日空航空公司"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#20409a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.anacargo.jp/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

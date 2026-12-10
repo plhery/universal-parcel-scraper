@@ -1,0 +1,34 @@
+{
+  "id": "japo-transport",
+  "displayName": "JAPO-transport",
+  "aliases": [
+    "JAPO Transport",
+    "JAPO-transport s.r.o.",
+    "JAPO autodoprava"
+  ],
+  "region": {
+    "countries": [
+      "CZ"
+    ]
+  },
+  "brand": {
+    "color": "#ffcd00"
+  },
+  "selectable": true,
+  "timezone": "Europe/Prague",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.japotransport.cz/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

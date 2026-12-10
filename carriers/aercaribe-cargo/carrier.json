@@ -1,0 +1,33 @@
+{
+  "id": "aercaribe-cargo",
+  "displayName": "AerCaribe Cargo",
+  "aliases": [
+    "Aercaribe Cargo"
+  ],
+  "region": {
+    "countries": [
+      "CO",
+      "PE"
+    ]
+  },
+  "brand": {
+    "color": "#6b1140"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://aercaribe.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

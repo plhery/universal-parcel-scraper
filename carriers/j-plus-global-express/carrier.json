@@ -1,0 +1,34 @@
+{
+  "id": "j-plus-global-express",
+  "displayName": "J+ Global Express",
+  "aliases": [
+    "J+ Global Express Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "IN",
+      "LK",
+      "PK"
+    ]
+  },
+  "brand": {
+    "color": "#00529b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

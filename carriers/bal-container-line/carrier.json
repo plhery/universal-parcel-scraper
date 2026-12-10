@@ -1,0 +1,34 @@
+{
+  "id": "bal-container-line",
+  "displayName": "BAL Container Line",
+  "aliases": [
+    "博亚国际海运有限公司(BAL)"
+  ],
+  "region": {
+    "countries": [
+      "SG",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e50012"
+  },
+  "selectable": true,
+  "timezone": "Asia/Singapore",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.bal.cn/index.html",
+    "canaryUrl": "https://www.bal.cn/index.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

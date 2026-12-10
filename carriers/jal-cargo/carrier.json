@@ -1,0 +1,34 @@
+{
+  "id": "jal-cargo",
+  "displayName": "JAL Cargo",
+  "aliases": [
+    "JAL Japan Airlines Cargo",
+    "Japan Airlines Cargo",
+    "日本航空公司"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#cc0000"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.jal.co.jp/en/jalcargo/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

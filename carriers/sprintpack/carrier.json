@@ -1,0 +1,36 @@
+{
+  "id": "sprintpack",
+  "displayName": "SprintPack",
+  "aliases": [
+    "欧速通国际物流",
+    "欧速通"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "BE",
+      "US",
+      "GB",
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#7db422"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

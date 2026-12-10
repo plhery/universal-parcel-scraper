@@ -1,0 +1,33 @@
+{
+  "id": "caribbean-airlines-cargo",
+  "displayName": "Caribbean Airlines Cargo",
+  "aliases": [
+    "Caribbean Airlines"
+  ],
+  "region": {
+    "countries": [
+      "TT"
+    ]
+  },
+  "brand": {
+    "color": "#e86aaa"
+  },
+  "selectable": true,
+  "timezone": "America/Port_of_Spain",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.caribbean-airlines.com/#/track",
+    "canaryUrl": "https://cargo.caribbean-airlines.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

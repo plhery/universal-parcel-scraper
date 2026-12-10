@@ -1,0 +1,30 @@
+{
+  "id": "servientrega-ecuador",
+  "displayName": "Servientrega Ecuador",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "EC"
+    ]
+  },
+  "brand": {
+    "color": "#009a44"
+  },
+  "selectable": true,
+  "timezone": "America/Guayaquil",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.servientrega.com.ec/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

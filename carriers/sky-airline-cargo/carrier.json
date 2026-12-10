@@ -1,0 +1,34 @@
+{
+  "id": "sky-airline-cargo",
+  "displayName": "SKY Airline Cargo",
+  "aliases": [
+    "SKY Airline",
+    "天空航空",
+    "SKY Cargo"
+  ],
+  "region": {
+    "countries": [
+      "CL"
+    ]
+  },
+  "brand": {
+    "color": "#2a2a86"
+  },
+  "selectable": true,
+  "timezone": "America/Santiago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://cargo.skyairline.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

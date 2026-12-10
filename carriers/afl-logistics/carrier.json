@@ -1,0 +1,32 @@
+{
+  "id": "afl-logistics",
+  "displayName": "AFL Logistics",
+  "aliases": [
+    "AFL LOGISTICS"
+  ],
+  "region": {
+    "countries": [
+      "KH"
+    ]
+  },
+  "brand": {
+    "color": "#004ecc"
+  },
+  "selectable": true,
+  "timezone": "Asia/Phnom_Penh",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.afllog.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

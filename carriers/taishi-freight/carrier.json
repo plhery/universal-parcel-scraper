@@ -1,0 +1,33 @@
+{
+  "id": "taishi-freight",
+  "displayName": "TaiShi Freight",
+  "aliases": [
+    "TaiShi",
+    "泰实货运",
+    "广州泰实货运有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1c2088"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

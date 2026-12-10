@@ -1,0 +1,30 @@
+{
+  "id": "bahrain-post",
+  "displayName": "Bahrain Post",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "BH"
+    ]
+  },
+  "brand": {
+    "color": "#e0241a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Bahrain",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.bahrain.bh/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

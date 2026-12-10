@@ -1,0 +1,32 @@
+{
+  "id": "cayman-airways",
+  "displayName": "Cayman Airways",
+  "aliases": [
+    "Cayman Airways Cargo"
+  ],
+  "region": {
+    "countries": [
+      "KY"
+    ]
+  },
+  "brand": {
+    "color": "#b1182d"
+  },
+  "selectable": true,
+  "timezone": "America/Cayman",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.caymanairways.com/cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

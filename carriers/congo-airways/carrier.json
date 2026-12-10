@@ -1,0 +1,30 @@
+{
+  "id": "congo-airways",
+  "displayName": "Congo Airways",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "CD"
+    ]
+  },
+  "brand": {
+    "color": "#1d80c4"
+  },
+  "selectable": true,
+  "timezone": "Africa/Kinshasa",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.congoairways.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

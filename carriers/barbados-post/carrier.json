@@ -1,0 +1,32 @@
+{
+  "id": "barbados-post",
+  "displayName": "Barbados Postal Service",
+  "aliases": [
+    "Barbados Post"
+  ],
+  "region": {
+    "countries": [
+      "BB"
+    ]
+  },
+  "brand": {
+    "color": "#e20004"
+  },
+  "selectable": true,
+  "timezone": "America/Barbados",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://bps.gov.bb/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "qingniao-supply-chain",
+  "displayName": "Qingniao Supply Chain",
+  "aliases": [
+    "Bluebird",
+    "Qingniao",
+    "青鸟供应链",
+    "浙江青鸟供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#2a2977"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.shop-qn.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

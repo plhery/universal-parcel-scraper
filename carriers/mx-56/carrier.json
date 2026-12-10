@@ -1,0 +1,39 @@
+{
+  "id": "mx-56",
+  "displayName": "M&X Cargo",
+  "aliases": [
+    "M&X cargo",
+    "M&X international freight agency",
+    "曼科斯国际货运代理",
+    "广州曼科斯国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "TH",
+      "MY",
+      "VN",
+      "PH",
+      "ID"
+    ]
+  },
+  "brand": {
+    "color": "#5874d8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "pickupp-my",
+  "displayName": "Pickupp Malaysia",
+  "aliases": [
+    "Pickupp MY",
+    "Pickupp (MY)"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#ef3b3b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://my.pickupp.io/tracking/",
+    "canaryUrl": "https://my.pickupp.io/tracking/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

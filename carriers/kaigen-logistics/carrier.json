@@ -1,0 +1,35 @@
+{
+  "id": "kaigen-logistics",
+  "displayName": "Kaigen Logistics",
+  "aliases": [
+    "Kaigenlogistics",
+    "Kaigen",
+    "海源国际货运",
+    "浙江海源国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#409eff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.kaigenlogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

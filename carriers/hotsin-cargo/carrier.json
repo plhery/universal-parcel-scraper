@@ -1,0 +1,33 @@
+{
+  "id": "hotsin-cargo",
+  "displayName": "Hotsin Cargo",
+  "aliases": [
+    "HOTSIN",
+    "Shenzhen Hotsin Cargo Int'l Forwarding",
+    "深圳市和兴国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#db2d36"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

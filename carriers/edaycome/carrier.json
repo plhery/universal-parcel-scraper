@@ -1,0 +1,39 @@
+{
+  "id": "edaycome",
+  "displayName": "eDayCome",
+  "aliases": [
+    "宜日达",
+    "eDayCome Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "SG",
+      "MY",
+      "TH",
+      "PH",
+      "VN",
+      "ID"
+    ]
+  },
+  "brand": {
+    "color": "#16a34a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.edaycome.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
