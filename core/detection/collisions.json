@@ -4803,6 +4803,16 @@
     "reason": "Without a GS1 check digit Canada Post, Correos Express and Evri UK drop out; the remaining 16-digit candidates stay a low-confidence suggestion. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
+    "shape": "16 digits opening with 26 or 27 and a month, that fail the GS1 check",
+    "carriers": [
+      "dhl-ecommerce",
+      "tnt",
+      "xcargo",
+      "correos-express"
+    ],
+    "reason": "Correos Express also issues shipment references without a GS1 check digit that open with the year and month they were issued in, and its tracker answers them. Its rule for them is low-confidence beside the other 16-digit candidates; a shop's order number or another carrier's date-led reference can take the same digits."
+  },
+  {
     "shape": "9{16} starting with 9451162004 that fails the GS1 check",
     "carriers": [
       "dhl-ecommerce",

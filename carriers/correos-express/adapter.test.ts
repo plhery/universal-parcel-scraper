@@ -6,6 +6,8 @@ import { normalizeCarrierResult, type CarrierResult } from '../../core/result/in
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import type { StepRecord } from '../../core/telemetry/index.js';
 import { resultTimezone } from '../../core/time/result.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { universalCarrierHints } from '../../providers/shared/hints.js';
 import { CorreosExpressTracker, adapter } from './adapter.js';
 import {
@@ -812,5 +814,21 @@ describe('Ship24 naming Correos de España', () => {
       .toEqual({ reported_carriers: ['Correos de España'], discovered_carrier: 'correos-express' });
     expect(universalCarrierHints(['Correos de España'], sample('correos-spain', /^[A-Z]{2}\d{9}ES$/)))
       .toMatchObject({ discovered_carrier: 'correos-spain' });
+  });
+});
+
+describe('Correos Express references led by the year and month', () => {
+  const DATED = '2612999999999990';
+
+  it('are offered without a GS1 check digit, and asked about for Spain', () => {
+    expect(detectCarrierMatch(DATED).candidates).toContain('correos-express');
+    expect(recognitionAskedCarriers(DATED, { countryHint: 'ES' })).toContain('correos-express');
+    for (const number of ['2600999999999990', '2613999999999990', '2812999999999990', '3212999999999990', '261299999999990', '26129999999999900']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('correos-express');
+    }
+  });
+
+  it('take a provider\'s Correos Spain name as Correos Express', () => {
+    expect(universalCarrierHints(['Correos Spain'], DATED)).toEqual({ reported_carriers: ['Correos Spain'], discovered_carrier: 'correos-express' });
   });
 });

@@ -43,6 +43,7 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
+          "correos-express",
           "tnt",
           "xcargo"
         ]
