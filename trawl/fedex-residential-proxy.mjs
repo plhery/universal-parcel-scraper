@@ -163,21 +163,59 @@ export function retryPoolSize(value) {
 /**
  * Hands each new browser context the gateway fewest live contexts use, in turn from a random
  * start: lookups running at once leave from different addresses, and each address takes its share.
+ * FedEx's edge refuses some exits for hours while it accepts others: a gateway whose new contexts it
+ * refuses `edgeAfter` times in a row sits out `edgeBenchMs`, doubled each time it is set aside again
+ * up to `edgeBenchMaxMs`, and a quarter of the gateways, at least four, always stay in the turn.
  */
 export class GatewayRotation {
-  #uses; #next; #benched; #now;
-  constructor(gateways, { start = Math.floor(Math.random() * gateways.length), now = Date.now, benchMs = 60 * 60_000 } = {}) {
+  #uses; #next; #benched; #now; #refused; #edgeUntil; #edgeBenches;
+  constructor(gateways, { start = Math.floor(Math.random() * gateways.length), now = Date.now, benchMs = 60 * 60_000,
+    edgeAfter = 3, edgeBenchMs = 2 * 60 * 60_000, edgeBenchMaxMs = 8 * 60 * 60_000 } = {}) {
     if (!gateways.length) throw new Error('Set FEDEX_RETRY_PROXY_URL to the proxy gateway');
     this.gateways = gateways;
     this.benchMs = benchMs;
+    this.edgeAfter = edgeAfter;
+    this.edgeBenchMs = edgeBenchMs;
+    this.edgeBenchMaxMs = edgeBenchMaxMs;
+    this.floor = Math.min(gateways.length, Math.max(4, Math.ceil(gateways.length / 4)));
     this.#uses = gateways.map(() => 0);
     this.#benched = gateways.map(() => -Infinity);
+    this.#refused = gateways.map(() => 0);
+    this.#edgeUntil = gateways.map(() => -Infinity);
+    this.#edgeBenches = gateways.map(() => 0);
     this.#now = now;
     this.#next = ((start % gateways.length) + gateways.length) % gateways.length;
   }
 
   /** The live contexts on each gateway, by position. */
   get uses() { return [...this.#uses]; }
+
+  /** How many gateways are in the turn, and set aside for a refused login (`login`) or for FedEx's refusals (`edge`). */
+  get standing() {
+    const now = this.#now();
+    const login = this.#benched.filter(until => until > now).length;
+    const edge = this.#edgeUntil.filter((until, index) => until > now && this.#benched[index] <= now).length;
+    return { open: this.gateways.length - login - edge, edge, login };
+  }
+
+  /**
+   * Scores the gateway at `index` by the first lookup of a new context on it, which FedEx's edge `accepted` or refused,
+   * and gives the time it is set aside for when this refusal sets it aside. The first new context after that is a
+   * probe: one more refusal sets it aside again, for twice as long, and an acceptance clears its record.
+   */
+  score(index, accepted) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.gateways.length) return undefined;
+    if (accepted) {
+      this.#refused[index] = 0; this.#edgeBenches[index] = 0; this.#edgeUntil[index] = -Infinity;
+      return undefined;
+    }
+    if (++this.#refused[index] < this.edgeAfter) return undefined;
+    const ms = Math.min(this.edgeBenchMaxMs, this.edgeBenchMs * 2 ** Math.min(this.#edgeBenches[index], 16));
+    this.#edgeBenches[index]++;
+    this.#refused[index] = this.edgeAfter - 1;
+    this.#edgeUntil[index] = this.#now() + ms;
+    return ms;
+  }
 
   /**
    * Sets the gateway at `index` aside for `benchMs`: one that refuses the login, as an exit dropped from the account's
@@ -191,7 +229,15 @@ export class GatewayRotation {
   take() {
     const count = this.gateways.length;
     const now = this.#now();
-    const open = this.#benched.map(until => until <= now);
+    const login = this.#benched.map(until => until <= now);
+    const open = login.map((free, index) => free && this.#edgeUntil[index] <= now);
+    // Too few left in the turn: those FedEx set aside that come back soonest are taken meanwhile, so the pool never shrinks to nothing.
+    const short = this.floor - open.filter(Boolean).length;
+    if (short > 0) {
+      const waiting = open.flatMap((free, index) => !free && login[index] ? [index] : [])
+        .sort((a, b) => this.#edgeUntil[a] - this.#edgeUntil[b] || a - b);
+      for (const index of waiting.slice(0, short)) open[index] = true;
+    }
     const usable = open.includes(true) ? open : open.map(() => true);
     let best = -1;
     for (let step = 0; step < count; step++) {

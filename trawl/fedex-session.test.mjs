@@ -645,6 +645,25 @@ test('a refused lookup is submitted once and ends its context, new or kept', asy
   await f.close();
 });
 
+test('scores the gateway of each new context the edge accepted or refused, but no API refusal or kept session', async () => {
+  const scores = [];
+  let position = 5;
+  const f = fixture([EDGE, {}, EDGE, { status: 403 }, EDGE], { onGatewayScore: fields => scores.push([fields.gateway, fields.accepted]) });
+  const run = () => f.run(NUMBER, { maxTimeout: 40_000, gateway: () => position });
+  await run();
+  position = 6;
+  await run();
+  // The kept session refused: its gateway let it in once, and the next context takes another.
+  await run();
+  position = 7;
+  await run();
+  assert.deepEqual(scores, [[5, false], [6, true]]);
+  // Scoring that fails never changes the lookup.
+  const failing = fixture([EDGE], { onGatewayScore: () => { throw new Error('score'); } });
+  assert.equal((await failing.run(NUMBER, { gateway: () => 8 })).status, 'success');
+  await f.close(); await failing.close();
+});
+
 test('keeps an idle working session for two hours by default', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const reports = [], f = fixture([], { onSessionEnd: fields => reports.push(fields) });

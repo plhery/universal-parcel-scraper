@@ -519,13 +519,25 @@ while every one is serving a lookup it answers 503 with `Retry-After`. The image
 TRAWL's pool as the primary service's install step does, so a lookup goes to a browser
 holding a verified FedEx session, else to any browser; either way, to the one used least
 recently. Verified browsers thus take turns, and none idles out.
-FedEx's edge refuses about two new sessions in three while it works. Once twelve in a row end
-unaccepted the worker treats its exits as refused altogether and paces new sessions: one per
-wait, from thirty seconds doubling to five minutes with each further refusal. A lookup that
-would need a new session in between is answered 403 at once, with no context and no tunnel,
-which the adapter reads as the challenge it is and does not retry; kept sessions still serve.
-The first acceptance ends the pacing. The `fedex.session` warning of a paced new session counts
-the lookups turned away before it, and `fedex_retry_requests_total` counts them as `paced`.
+FedEx's edge accepts about one new session in five while it works. Once 22 in a row end
+unaccepted, a run that chance gives less than once in a hundred, the worker treats its exits as
+refused altogether and paces new sessions: one per wait, from thirty seconds doubling to five
+minutes with each further refusal. A lookup that would need a new session in between is
+answered 403 at once, with no context and no tunnel. The consumer receives it as an
+`UpstreamHttpError` of kind `challenge` ("TRAWL while fetching FedEx returned HTTP 403"), which
+the adapter does not retry; kept sessions still serve. The first acceptance ends the pacing.
+The `fedex.session` warning of a paced new session counts the lookups turned away before it, and
+`fedex_retry_requests_total` counts them as `paced`.
+
+The edge refuses some exits for hours while it accepts others. A gateway whose new contexts it
+refuses three times in a row sits out two hours, then its next new context is a probe: another
+refusal sets it aside again for twice as long, up to eight hours, and an acceptance clears its
+record. Refusals by FedEx's API rather than its edge, and those of kept sessions, do not count.
+A quarter of the gateways, and at least four, always stay in the turn: when fewer are left, those
+set aside that come back soonest are taken meanwhile. The `fedex.gateway-benched` warning names
+the gateway by its position and gives the time it sits out, and `fedex_retry_gateways` counts
+the gateways in the turn (`open`) and set aside for the edge's refusals (`edge`) or a refused
+login (`login`).
 
 `FEDEX_RETRY_ROUTE` names the worker's route, `residential` (the default) or `datacenter`,
 in its proof, health, metrics and browser pool. `FEDEX_RETRY_PROXY_URL` names one
@@ -551,7 +563,8 @@ the number of gateways and the browsers kept. Run one worker per route and use
 [FedEx adapter](../carriers/fedex/README.md) describes.
 
 A gateway that refuses tunnels, as when its pinned exit goes offline, makes every lookup
-fail after its deadline. The `fedex.gateway-refusal` warning counts a lookup's refused
+fail after its deadline; one that refuses the login (407) sits out an hour, unless every
+gateway does. The `fedex.gateway-refusal` warning counts a lookup's refused
 tunnels, those for the page and API among them, and gives the gateway's last status and
 the plain-token reason it names in an `x-…-reason` header, such as Webshare's
 `x-webshare-reason`.

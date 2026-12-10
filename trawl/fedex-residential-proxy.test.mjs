@@ -286,6 +286,50 @@ test('a gateway that refused the login is set aside for a while, unless every ga
   assert.deepEqual(rotation.uses, [2, 2, 2]);
 });
 
+test('a gateway whose new contexts the edge keeps refusing sits out, twice as long each time, and comes back as a probe', () => {
+  let now = 0;
+  const gateways = ['g0', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7'];
+  const rotation = new GatewayRotation(gateways, { start: 0, now: () => now, edgeBenchMs: 1000, edgeBenchMaxMs: 3000 });
+  const taken = count => Array.from({ length: count }, () => { const item = rotation.take(); item.release(); return item.index; });
+  assert.equal(rotation.score(0, false), undefined);
+  assert.equal(rotation.score(0, false), undefined);
+  assert.equal(rotation.score(0, true), undefined);
+  // An acceptance ends a run: three refusals in a row set the gateway aside.
+  assert.equal(rotation.score(0, false), undefined);
+  assert.equal(rotation.score(0, false), undefined);
+  assert.equal(rotation.score(0, false), 1000);
+  assert.deepEqual(rotation.standing, { open: 7, edge: 1, login: 0 });
+  assert.ok(!taken(14).includes(0));
+  now = 1000;
+  assert.deepEqual(rotation.standing, { open: 8, edge: 0, login: 0 });
+  assert.ok(taken(8).includes(0));
+  // Its first new context back is a probe: one refusal sets it aside again, for twice as long, up to the longest.
+  assert.equal(rotation.score(0, false), 2000);
+  assert.equal(rotation.score(0, false), 3000);
+  // An acceptance clears its record.
+  assert.equal(rotation.score(0, true), undefined);
+  assert.deepEqual(rotation.standing, { open: 8, edge: 0, login: 0 });
+  assert.equal(rotation.score(0, false), undefined);
+  for (const index of [-1, 8, 0.5, '0']) assert.equal(rotation.score(index, false), undefined);
+});
+
+test('a quarter of the gateways, at least four, stay in the turn while the edge refuses the others', () => {
+  let now = 0;
+  const rotation = new GatewayRotation(['g0', 'g1', 'g2', 'g3', 'g4', 'g5'], { start: 0, now: () => now, edgeBenchMs: 1000, benchMs: 5000 });
+  assert.equal(rotation.floor, 4);
+  assert.equal(new GatewayRotation(Array.from({ length: 38 }, (_, index) => `g${index}`)).floor, 10);
+  assert.equal(new GatewayRotation(['g0', 'g1']).floor, 2);
+  const refuse = index => { for (let step = 0; step < 3; step++) rotation.score(index, false); };
+  refuse(2); now = 100; refuse(0); now = 200; refuse(1);
+  const taken = count => new Set(Array.from({ length: count }, () => { const item = rotation.take(); item.release(); return item.index; }));
+  // Three left in the turn: the gateway set aside that comes back soonest is taken meanwhile.
+  assert.deepEqual([...taken(8)].sort(), [2, 3, 4, 5]);
+  // One more set aside for its login: two of those the edge refused are taken, never the one refusing the login.
+  rotation.bench(3);
+  assert.deepEqual([...taken(8)].sort(), [0, 2, 4, 5]);
+  assert.deepEqual(rotation.standing, { open: 2, edge: 3, login: 1 });
+});
+
 test('browser waits are counted in cumulative buckets', () => {
   const histogram = new WaitHistogram([0.1, 1]);
   for (const seconds of [0.05, 0.5, 3, -1, Number.NaN]) histogram.observe(seconds);

@@ -1,7 +1,7 @@
 /* global Bun */
 // Run with Bun inside the same pinned image as the primary TRAWL service.
 import { BrowserPool } from '../../../browser/src/pool.ts';
-import { fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
+import { FEDEX_PACE_AFTER, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
 import { keepFedExSpares, warmFedExSession } from './fedex-warmup.mjs';
 import { GatewayRotation, LeaseKeeper, WaitHistogram, containerMemory, createFedExResidentialProxy, retryGateways, retryPoolSize,
   retryRoute } from './fedex-residential-proxy.mjs';
@@ -19,7 +19,7 @@ const leases = new LeaseKeeper({ capacity: poolSize });
 let unleasedTunnels = 0;
 let active = 0;
 // Requests taken, those answered 503 because every browser was busy, and those among the taken that were turned away
-// while FedEx refused the whole pool (`FEDEX_PACE_AFTER`).
+// while FedEx refused the whole pool (`FEDEX_PACE_AFTER` in a row).
 const requests = { accepted: 0, busy: 0, paced: 0 };
 const browserWait = new WaitHistogram();
 
@@ -39,8 +39,14 @@ const pool = new BrowserPool({ poolSize, recycleAfterTemporaryContexts: 0, conte
 // The image's pool is patched to send a lookup to a browser whose FedEx session is verified, else to the one least
 // recently used, so each warm browser keeps its session (fedexBrowserPool); it consults this shared instance.
 const sessions = fedexSessions;
-// A dozen new sessions refused in a row is a pool FedEx refuses altogether: new ones are then paced (fedex-session.mjs).
-sessions.pace(12);
+// A long run of new sessions refused is a pool FedEx refuses altogether: new ones are then paced (fedex-session.mjs).
+sessions.pace(FEDEX_PACE_AFTER);
+// Each new context's first lookup scores its gateway: one the edge keeps refusing sits out a while (GatewayRotation).
+// The gateway is named by its position, from 1, never by its address or login.
+sessions.scoreGateways(({ gateway, accepted }) => {
+  const benchedMs = rotation.score(gateway - 1, accepted);
+  if (benchedMs) console.warn(JSON.stringify({ level: 'warn', event: 'fedex.gateway-benched', gateway, benchedMs, ...rotation.standing }));
+});
 const proxies = new Set();
 const bindings = new WeakMap();
 let stopping = false;
@@ -113,6 +119,8 @@ function metrics() {
     '# TYPE fedex_retry_proxy_unleased_tunnels_total counter', `fedex_retry_proxy_unleased_tunnels_total{${labels}} ${unleasedTunnels}`,
     '# TYPE fedex_retry_requests_total counter',
     ...Object.entries(requests).map(([outcome, count]) => `fedex_retry_requests_total{${labels},outcome="${outcome}"} ${count}`),
+    '# TYPE fedex_retry_gateways gauge',
+    ...Object.entries(rotation.standing).map(([state, count]) => `fedex_retry_gateways{${labels},state="${state}"} ${count}`),
     '# TYPE fedex_retry_pool_browsers gauge', `fedex_retry_pool_browsers{${labels}} ${poolSize}`,
     '# TYPE fedex_retry_pool_live gauge', `fedex_retry_pool_live{${labels}} ${stats.live}`,
     '# TYPE fedex_retry_active_lookups gauge', `fedex_retry_active_lookups{${labels}} ${active}`,

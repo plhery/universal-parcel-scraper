@@ -88,10 +88,12 @@ async function bounded(promise, ms, message) {
 // costs one read, as a new one does, so a working session is kept for a long time.
 export const FEDEX_SESSION_IDLE_MS = 2 * 60 * 60_000;
 export const FEDEX_SESSION_MAX_AGE_MS = 8 * 60 * 60_000;
-// The edge refuses about two new sessions in three while it works, so a dozen in a row with none accepted is a pool
-// it refuses altogether: forty exits were refused for hours, each new context costing a page load through the proxy
-// and the caller thirteen seconds. Past that run one new session is tried per wait, which doubles to the longest
-// with each further refusal; lookups in between are turned away at once, and the first acceptance ends it.
+// The edge accepts about one new session in five while it works, so 22 in a row with none accepted, a run that
+// chance gives less than once in a hundred (0.8 ** 22), is a pool it refuses altogether: forty exits were refused
+// for hours, each new context costing a page load through the proxy and the caller thirteen seconds. Past that run
+// one new session is tried per wait, which doubles to the longest with each further refusal; lookups in between are
+// turned away at once, and the first acceptance ends it.
+export const FEDEX_PACE_AFTER = 22;
 export const FEDEX_PACE_MS = 30_000;
 export const FEDEX_PACE_MAX_MS = 5 * 60_000;
 const gatewayPosition = value => Number.isSafeInteger(value) && value >= 1 && value <= 1024 ? value : undefined;
@@ -112,7 +114,7 @@ export class FedExSessions {
     settleMs = 250, incompleteSettleMs = 1_000, onRefusal = reportRefusal, onSessionEnd = reportSessionEnd,
     holdMaxLookups = FEDEX_HOLD_MAX_LOOKUPS, holdMaxAgeMs = FEDEX_HOLD_MAX_AGE_MS,
     holdMaxMemoryShare = FEDEX_HOLD_MAX_MEMORY_SHARE, onHold = reportHold, onSession = reportSession,
-    paceAfter = Infinity, paceMs = FEDEX_PACE_MS, paceMaxMs = FEDEX_PACE_MAX_MS } = {}) {
+    paceAfter = Infinity, paceMs = FEDEX_PACE_MS, paceMaxMs = FEDEX_PACE_MAX_MS, onGatewayScore = () => {} } = {}) {
     this.idleMs = idleMs;
     this.maxAgeMs = maxAgeMs;
     this.closeMs = closeMs;
@@ -129,10 +131,20 @@ export class FedExSessions {
     this.paceAfter = paceAfter;
     this.paceMs = paceMs;
     this.paceMaxMs = paceMaxMs;
+    // Off unless the caller scores its gateways, as the retry worker does (`scoreGateways`).
+    this.onGatewayScore = onGatewayScore;
   }
 
   /** Paces new sessions after `after` in a row ended unaccepted; Infinity turns it off. */
   pace(after) { this.paceAfter = Number.isSafeInteger(after) && after > 0 ? after : Infinity; }
+
+  /** Gives `score` the gateway position of each new context whose first lookup FedEx's edge accepted or refused. */
+  scoreGateways(score) { this.onGatewayScore = typeof score === 'function' ? score : () => {}; }
+
+  #scoreGateway(session, accepted) {
+    if (session.gateway === undefined) return;
+    try { this.onGatewayScore({ gateway: session.gateway, accepted }); } catch { /* Scoring must not change tracking. */ }
+  }
 
   // Whether a new session must wait: the pool is refused altogether and the last one tried is too recent.
   #paced() { return this.#unaccepted >= this.paceAfter && Date.now() < this.#nextNewAt; }
@@ -330,6 +342,7 @@ export class FedExSessions {
           ...(result.capturedResponses.length > 1 ? { responses: result.capturedResponses.length } : {}) });
         this.#unaccepted = 0;
         this.#acceptedAt = Date.now();
+        this.#scoreGateway(session, true);
       }
       if (session.verified) session.lastVerifiedAt = activity.successAt = Date.now();
       const rejected = result.capturedResponses.find(entry => [401, 403].includes(entry.status));
@@ -346,6 +359,8 @@ export class FedExSessions {
             ...(result.capturedResponses.length > 1 ? { responses: result.capturedResponses.length, recovered: session.verified } : {}) });
         } catch { /* Diagnostics must not change tracking or cleanup. */ }
       }
+      // A new context the edge itself refused counts against its gateway; FedEx's API refusing the call does not.
+      if (rejected?.error === 'fedex-edge-denial' && !reused && !session.verified) this.#scoreGateway(session, false);
       if (!session.verified) await this.#discard(browser, session, handle.requestBrowserReplacement, ending);
       return { tier, status: 'success', statusCode: 200, durationMs: Date.now() - started,
         effectiveUrl: url, ...result, cookies: [], reason: reused ? 'fedex-session-reused' : 'fedex-session-new' };
