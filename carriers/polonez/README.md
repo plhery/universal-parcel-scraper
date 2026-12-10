@@ -16,7 +16,8 @@ history is inconclusive because the portal removes old shipments.
 The newer JSON iframe omits scans and shifts some clocks, so it is not the source
 of history. No account, recipient credential, browser or CAPTCHA is needed for the
 XML route. Network failures get one recorded retry within the caller's budget;
-an expired cached salt gets one refresh. HTTP errors and malformed replies keep
+an expired cached salt gets one refresh. Meest's result code `100`, its backend
+unreachable for every label, is maintenance. HTTP errors and malformed replies keep
 their failure kinds.
 
 ## Interpretation

@@ -182,9 +182,11 @@ describe('Meest HTTP adapter', () => {
     expect(() => parseMeest(hidden, DOMESTIC)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
 
-  it('reads an empty table as not found and a refused lookup as inconclusive', () => {
+  it('reads an empty table as not found, a refused lookup as inconclusive and an unreachable backend as maintenance', () => {
     expect(() => parseMeest(xml('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseMeest(xml('error'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    const down = xml('error').replace('<code>101</code>', '<code>100</code>').replace('<name>Помилка</name>', '<name>Помилка підключення</name>');
+    expect(() => parseMeest(down, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'maintenance' }));
   });
 
   it('binds the reply to the whole requested number and refuses a changed shape', () => {

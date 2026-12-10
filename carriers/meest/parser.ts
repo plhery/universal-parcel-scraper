@@ -1,7 +1,7 @@
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -10,6 +10,11 @@ import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
 import { CODE, meestStage } from './status.js';
 
 export const PROVIDER = 'Meest';
+/**
+ * The portal's result code for a lookup its backend could not run, "Помилка підключення" (connection error). It
+ * comes for every number at once while Meest's system is unreachable: the service is down, whatever the number.
+ */
+export const MEEST_PORTAL_DOWN = '100';
 // A long history is some tens of kilobytes.
 export const MEEST_MAX_BYTES = 1_000_000;
 
@@ -142,7 +147,7 @@ function destinationOf(rows: readonly Row[]): string | undefined {
 
 /**
  * The XML reply of the tracker's `get.php?what=tracking` lookup: an `errors`
- * code (000 for a lookup that ran) and a `result_table` with every row that
+ * code (000 for a lookup that ran, 100 for a backend it could not reach) and a `result_table` with every row that
  * names the number, oldest first. An empty table is a number Meest does not
  * know, or one whose history it no longer keeps. Each row carries the
  * parcel's numbers, its clock, place, code and wording in Ukrainian, English
@@ -156,6 +161,7 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
   if (!root || root.name !== 'return') throw new SchemaError(PROVIDER, 'Meest returned an unexpected tracking reply');
   const code = clean(one(one(root, 'errors'), 'code').text, 8);
   if (!/^\d{1,6}$/.test(code)) throw new SchemaError(PROVIDER, 'Meest returned a reply without its result code');
+  if (code === MEEST_PORTAL_DOWN) throw new MaintenanceError(PROVIDER, "Meest's tracker could not reach its system");
   if (code !== '000') throw new IndeterminateError(PROVIDER, `Meest's tracker answered with error ${code}`);
   const table = one(root, 'result_table');
   const items = children(table, 'items');

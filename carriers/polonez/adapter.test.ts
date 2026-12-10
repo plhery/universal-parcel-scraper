@@ -109,6 +109,7 @@ describe('Polonez bound guest history', () => {
   });
 
   it('keeps empty retained history and upstream errors inconclusive', () => {
+    expect(() => parsePolonez(xml.replace('<code>000</code>', '<code>100</code>'), NUMBER)).toThrow(expect.objectContaining({ kind: 'maintenance' }));
     for (const body of [fixture('empty.xml'), xml.replace('<code>000</code>', '<code>101</code>')]) {
       expect(() => parsePolonez(body, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }

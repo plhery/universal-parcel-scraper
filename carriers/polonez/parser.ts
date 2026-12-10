@@ -1,12 +1,13 @@
 import { isPolonezReference } from '../../core/detection/polonez.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
-import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
+import { MEEST_PORTAL_DOWN } from '../meest/parser.js';
 import { statusMap } from './status.js';
 
 export const PROVIDER = 'Polonez';
@@ -87,6 +88,8 @@ export function parsePolonez(xml: string, raw: string): CarrierResult {
   const errors = one(root, 'errors');
   const code = field(errors, 'code');
   if (!/^\d{1,6}$/.test(code)) throw new SchemaError(PROVIDER, 'Polonez returned no result code');
+  // Meest's shared backend unreachable, for every label at once.
+  if (code === MEEST_PORTAL_DOWN) throw new MaintenanceError(PROVIDER, 'The guest tracker could not reach its system');
   if (code !== '000') throw new IndeterminateError(PROVIDER, 'The guest tracker did not complete its lookup');
   const table = one(root, 'result_table');
   const items = children(table, 'items');

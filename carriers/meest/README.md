@@ -16,8 +16,9 @@ the page and asks once more; a 400 for a fresh salt is a transport failure. No a
 CAPTCHA or browser is needed.
 
 The XML reply has a result code and a table of every row that names the number as Meest's own,
-the sender's, the label's or a partner's reference. A code other than `000` is inconclusive and
-an empty table is not found. Every row must name the requested number. A number found only as a
+the sender's, the label's or a partner's reference. Code `100`, "connection error", comes for
+every number while the portal cannot reach Meest's system, and is maintenance. Any other code
+than `000` is inconclusive, and an empty table is not found. Every row must name the requested number. A number found only as a
 partner's reference, such as the one a final-mile locker network gave the parcel, brings that
 parcel's rows under its own number and is inconclusive. Block pages, HTTP errors and malformed
 replies keep their own failure kinds. Recognition uses the same lookup.
