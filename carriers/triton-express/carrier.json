@@ -1,0 +1,84 @@
+{
+  "id": "triton-express",
+  "displayName": "Triton Express",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#fed03d"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "triton-express",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "service_name"
+  ],
+  "portal": {
+    "url": "https://login.tritonexpress.co.za/triton/trackit?waybillNo={trackingNumber}&pUser=PUBLIC&pLevel=P",
+    "searchUrl": "https://www.tritonexpress.co.za/triton-online/quick-track",
+    "helpUrl": "https://www.tritonexpress.co.za/contact",
+    "canaryUrl": "https://login.tritonexpress.co.za/quicktrack.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name",
+      "origin",
+      "destination",
+      "customer_reference",
+      "awb_date",
+      "signatory",
+      "delivered_at",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "customer_reference",
+      "awb_date",
+      "signatory",
+      "delivered_at",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "login.tritonexpress.co.za"
+      ],
+      "pathPattern": "^/triton/trackit$",
+      "params": [
+        "waybillNo"
+      ]
+    }
+  ],
+  "detection": []
+}

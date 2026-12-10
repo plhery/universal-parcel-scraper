@@ -1,0 +1,150 @@
+<html>
+<head>
+<title>Triton Express</title>
+<title></title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<link href="https://login.tritonexpress.co.za/TritonExpress.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.style4 {font-size: 9}
+body {
+	margin-left: 00px;
+	margin-top: 0px;
+	margin-right: 0px;
+	margin-bottom: 0px;
+}
+.style5 {
+	font-family: Arial, Helvetica, sans-serif;
+	font-weight: bold;
+}
+-->
+</style>
+<SCRIPT LANGUAGE="JavaScript" src="https://login.tritonexpress.co.za/util1.js">
+</SCRIPT>
+<SCRIPT LANGUAGE="JavaScript" >
+function validatepage() {
+        var sw = window.document.enterWB.myswitch.value;
+        if (sw <= " "){
+	  	var mycollectionNo = window.document.enterWB.collectionNo.value
+		var itemsEntered = 0
+  		if (!window.document.enterWB.waybillNo.value == " ") {
+			itemsEntered += 1 }
+	  	if (!window.document.enterWB.xrefNo.value == " ") {
+			itemsEntered += 1 }
+	  	if (!window.document.enterWB.collectionNo.value == " ") {
+			itemsEntered += 1 }
+	  	if (!window.document.enterWB.additionalRefNo.value == " ") {
+			itemsEntered += 1 }
+  			if (itemsEntered == 0) {
+  				alert("You MUST enter a waybill number \r\n OR customer reference number \r\n OR a collection request number  \r\n OR an additional reference number") ;
+                        	return(false)}
+	}
+}
+</SCRIPT>
+</head>
+<body topmargin="0" leftmargin="1" >
+<table width="750" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <td><table width="100%" border="0" cellspacing="7" cellpadding="7">
+        <tr class="style4">
+          <td><table width="100%" border="0" cellspacing="2" cellpadding="0">
+            <tr>
+              <td><h4 class="style5">Track and Trace</h4></td>
+            </tr>
+            <tr>
+              <td><hr size="1" /></td>
+            </tr>
+          </table>            </td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr>
+  <td>
+    <table width="100%" border="0" cellspacing="7" cellpadding="7">
+      <form name="enterWB" action="https://login.tritonexpress.co.za/triton/trackit" onsubmit="return requiredp()" name="enterWB" target="_self">
+      <tr valign="top" >
+        <td> 
+          <table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+            <tr class="style4">
+              <td align="left" colspan="2">
+                 <b>No information
+                    could be found for your selection criteria.
+                    Please re-enter the information.</b>
+                    <br><br>
+              </td>
+           </tr>
+           <tr class="style4">
+             <td width="45%" align="right">
+                Enter the Waybill Number:&nbsp;
+             </td>
+             <td width="45%" align="left">
+               <input type="text" size="15" maxlength="15" name="waybillNo" tabindex="1"
+               onFocus="this.select()"
+               onChange="this.value=this.value.toUpperCase()">
+             </td>
+           </tr>	
+           <tr>
+             <td height="10"></td>
+           </tr>
+           <tr class="style4">
+             <td width="45%" align="right" >
+                or Collection request Number:&nbsp;
+             </td>
+             <td width="45%" align="left">
+               <input type="text" size="15" maxlength="11" name="collectionNo" tabindex="1"
+                 onFocus="this.select()"
+                 onChange="this.value=this.value.toUpperCase()">
+             </td>
+           </tr>
+           <tr>
+              <td height="10"></td>
+           </tr>
+           <tr class="style4">
+             <td width="45%" align="right">
+               or Customer Reference Number:&nbsp;
+             </td> 
+             <td width="45%" align="left">
+               <input type="text" size="15" maxlength="15" name="xrefNo" tabindex="1"
+               onFocus="this.select()"
+               onChange="this.value=this.value.toUpperCase()">
+             </td>
+          </tr>
+           <tr>
+              <td height="25"></td>
+           </tr>
+           <tr class="style4">
+              <td align="center" colspan="2" height="10"><b>Use the below search if you have multiple reference numbers on your waybill</b></td>
+           </tr>
+           <tr>
+              <td height="10"></td>
+           </tr>
+           <tr class="style4">
+             <td width="45%" align="right">
+               or Additional Reference Number:&nbsp;
+             </td> 
+             <td width="45%" align="left">
+               <input type="text" size="15" maxlength="15" name="additionalRefNo" tabindex="1"
+               onFocus="this.select()"
+               onChange="this.value=this.value.toUpperCase()">
+             </td>
+          </tr>
+          <tr class="style4">
+             <td colspan="2" align="center">
+               <br><br>
+               <input type="hidden" name="pUser" size="10" value="PUBLIC">
+               <input type="hidden" name="pLevel" size="10" value="P">
+               <input type="hidden" name="myswitch" size="2">
+               <input type="submit" name="BtnSubmit" value="Submit">						
+               <input type="reset" name="resetBtn" value="Reset">
+               <input type="submit" name="resetBtn" value="Contact Service Centre" onclick="servuser()">
+             </td>
+          </tr>
+       </td>
+    </tr>
+</form>
+</table>
+</td>
+</tr>
+</table>
+</body>
+</html>

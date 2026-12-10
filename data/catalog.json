@@ -125786,6 +125786,35 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "triton-express": {
+    "displayName": "Triton Express",
+    "color": "#fed03d",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "triton-express"
+    },
+    "canaryUrl": "https://login.tritonexpress.co.za/quicktrack.html",
+    "trackingUrlTemplate": "https://login.tritonexpress.co.za/triton/trackit?waybillNo={trackingNumber}&pUser=PUBLIC&pLevel=P",
+    "trackingSearchUrl": "https://www.tritonexpress.co.za/triton-online/quick-track",
+    "helpUrl": "https://www.tritonexpress.co.za/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "login.tritonexpress.co.za"
+        ],
+        "pathPattern": "^/triton/trackit$",
+        "params": [
+          "waybillNo"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "trivialscore": {
     "displayName": "Trivialscore",
     "color": "#2c52a4",

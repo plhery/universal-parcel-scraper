@@ -3657,6 +3657,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"trexity":{"trackingSearchUrl":"https://tracking.trexity.com/","helpUrl":"https://trexity.com/contact/"}',
   '"tribex-courier":{"trackingSearchUrl":"https://app.tribexcourier.al/apps/package-tracking","helpUrl":"https://tribexcourier.al/kontakt/"}',
   '"trilhos-dinamicos":{"trackingSearchUrl":"https://trilhosdinamicos.pt/pt/tracking"}',
+  '"triton-express":{"trackingSearchUrl":"https://www.tritonexpress.co.za/triton-online/quick-track","helpUrl":"https://www.tritonexpress.co.za/contact"}',
   '"trivialscore":{"trackingSearchUrl":"https://trivialscore.pt/pt/tracking"}',
   '"trobud":{"trackingSearchUrl":"https://trobudno.opter.cloud/TT"}',
   '"tromso-budbil-sentral":{"trackingSearchUrl":"https://tbsno.opter.cloud/tt","helpUrl":"https://tbs.no/kontakt/"}',

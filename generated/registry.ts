@@ -2744,6 +2744,7 @@ import { adapter as transsourense } from '../carriers/transsourense/adapter.js';
 import { adapter as trasladarc } from '../carriers/trasladarc/adapter.js';
 import { adapter as trendyolExpress } from '../carriers/trendyol-express/adapter.js';
 import { adapter as trilhosDinamicos } from '../carriers/trilhos-dinamicos/adapter.js';
+import { adapter as tritonExpress } from '../carriers/triton-express/adapter.js';
 import { adapter as trivialscore } from '../carriers/trivialscore/adapter.js';
 import { adapter as trobud } from '../carriers/trobud/adapter.js';
 import { adapter as tromsoBudbilSentral } from '../carriers/tromso-budbil-sentral/adapter.js';
@@ -5990,6 +5991,7 @@ export const REGISTRY: RegistryDefinition = {
     "trasladarc": trasladarc,
     "trendyol-express": trendyolExpress,
     "trilhos-dinamicos": trilhosDinamicos,
+    "triton-express": tritonExpress,
     "trivialscore": trivialscore,
     "trobud": trobud,
     "tromso-budbil-sentral": tromsoBudbilSentral,
@@ -10442,6 +10444,7 @@ export const REGISTRY: RegistryDefinition = {
     "tribex-courier": "universal",
     "trilhos-dinamicos": "trilhos-dinamicos",
     "trinity-airways": "universal",
+    "triton-express": "triton-express",
     "trivialscore": "trivialscore",
     "trobud": "trobud",
     "tromso-budbil-sentral": "tromso-budbil-sentral",

@@ -8418,5 +8418,11 @@
     "pattern": "^\\d{8}$",
     "kind": "by_design",
     "reason": "Un-line's numbers are eight bare digits, a shape many carriers share, and nothing in the number points to Un-line."
+  },
+  {
+    "carrier": "triton-express",
+    "pattern": "^[A-Z]{3}\\d{8}$",
+    "kind": "by_design",
+    "reason": "Triton Express waybills seen are three letters and eight digits, a shape many carriers share, and nothing in the number points to Triton."
   }
 ]

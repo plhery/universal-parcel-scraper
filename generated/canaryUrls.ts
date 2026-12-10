@@ -3416,6 +3416,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"tribex-courier":"https://app.tribexcourier.al/apps/package-tracking"',
   '"trilhos-dinamicos":"https://trilhosdinamicos.pt/pt/tracking"',
   '"trinity-airways":"https://www.trinityairways.com/"',
+  '"triton-express":"https://login.tritonexpress.co.za/quicktrack.html"',
   '"trivialscore":"https://trivialscore.pt/pt/tracking"',
   '"trobud":"https://trobudno.opter.cloud/TT"',
   '"tromso-budbil-sentral":"https://tbsno.opter.cloud/tt"',

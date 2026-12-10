@@ -1,0 +1,12 @@
+{
+  "carrier": "triton-express",
+  "entries": [
+    {"wording": "DATE COLLECTED", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The collection from the sender, at the origin branch's town."},
+    {"wording": "DESP. TO DESTINATION BRANCH", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Dispatched by road towards the branch that delivers, from a branch on the way."},
+    {"wording": "RECEIVED AT DESTINATION BRANCH", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "ON DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Loaded for delivery; it repeats on each day the branch tries again."},
+    {"wording": "DELIVERED SUCCESFULLY", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The tracker's own spelling."},
+    {"wording": "POD INFORMATION AVAILABLE", "unmapped": true, "language": "en", "confirmedBy": "live", "note": "The proof of delivery filed after the delivery: not a movement, so it keeps the stage of the scan before it."},
+    {"wording": "POD IMAGE AVAILABLE", "unmapped": true, "language": "en", "confirmedBy": "live", "note": "The scanned proof of delivery filed after the delivery: not a movement, so it keeps the stage of the scan before it."}
+  ]
+}

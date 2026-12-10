@@ -6881,6 +6881,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'skynet-fr', number: 'FR000421525HD',
     route: /^https:\/\/www\.skynetfrance\.fr\/tracking\.php\?par_awb=FR000421525HD&par_ref=&par_ref_dest=$/,
     marker: /Tracking \/ Suivi de colis[\s\S]*Expedition livrée/ },
+  // The public form's lookup renders the waybill at its address; an unknown one gets the form again with its notice.
+  { carrier: 'triton-express', number: 'HER00000001',
+    route: /^https:\/\/login\.tritonexpress\.co\.za\/triton\/trackit\?waybillNo=HER00000001&pUser=PUBLIC&pLevel=P$/,
+    marker: /No information could be found for your selection criteria/, forwarding: { notFound: /No information could be found for your selection criteria/ } },
 ];
 
 /**
