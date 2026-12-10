@@ -8,7 +8,8 @@
     "countries": [
       "SA",
       "KW",
-      "AE"
+      "AE",
+      "ZA"
     ]
   },
   "brand": {
@@ -21,7 +22,10 @@
     "adapter": "gfs-express",
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 241
+    }
   },
   "capabilities": [
     "history",
@@ -71,6 +75,11 @@
       "id": "gfs-express-3",
       "pattern": "^CGX\\d{8}$",
       "confidence": "high"
+    },
+    {
+      "id": "gfs-express-4",
+      "pattern": "^GE\\d{13}$",
+      "confidence": "low"
     }
   ]
 }

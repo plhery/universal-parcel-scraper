@@ -231,6 +231,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "geis": 90,
   "geniki-taxydromiki": 140,
   "geodis-pl": 994,
+  "gfs-express": 241,
   "global99": 593,
   "globalexp": 88,
   "gls-at": 604,

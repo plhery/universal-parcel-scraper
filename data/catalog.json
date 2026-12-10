@@ -49978,13 +49978,15 @@
     "countries": [
       "SA",
       "KW",
-      "AE"
+      "AE",
+      "ZA"
     ],
     "selectable": true,
     "timezone": "Asia/Riyadh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "gfs-express"
+      "adapter": "gfs-express",
+      "recognitionRank": 241
     },
     "canaryUrl": "https://track.gfsxpress.com/",
     "trackingUrlTemplate": "https://track.gfsxpress.com/#/track-order?trackingStr={trackingNumber}",
@@ -50010,6 +50012,10 @@
       {
         "pattern": "^CGX\\d{8}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^GE\\d{13}$",
+        "confidence": "low"
       }
     ]
   },

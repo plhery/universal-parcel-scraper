@@ -105204,6 +105204,17 @@
     "candidates": []
   },
   {
+    "input": "GE9999999999999",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gfs-express"
+    ],
+    "asked": [
+      "gfs-express"
+    ]
+  },
+  {
     "input": "GEL-2026-000001",
     "carrier": "unknown",
     "confidence": "none",
