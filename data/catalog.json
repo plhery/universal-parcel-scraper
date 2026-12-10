@@ -109454,8 +109454,10 @@
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "skyworld-air-cargo",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://www.skyworldaircargo.com/",
     "trackingSearchUrl": "http://www.skyworldaircargo.com/",
     "linkRules": [],
     "detectionRules": []

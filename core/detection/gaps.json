@@ -4562,6 +4562,11 @@
     "reason": "Twelve bare digits are printed by many carriers, SkyNet's network among them, and nothing in the number points to SkyQuick."
   },
   {
+    "carrier": "skyworld-air-cargo",
+    "kind": "open",
+    "reason": "Select SkyWorld Air Cargo for its air waybills. It books cargo under several airlines' prefixes, an eleven-digit shape many carriers print."
+  },
+  {
     "carrier": "slgtrax",
     "pattern": "^\\d{14}$",
     "kind": "by_design",

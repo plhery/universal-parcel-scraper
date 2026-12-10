@@ -6891,6 +6891,7 @@ const laterCases: TrackingLinkCase[] = [
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   aiwenqi: "Aiwenqi's tracking page reads no number from its address: it looks up what is typed in its box, so the link opens the empty search page.",
   wrea: "WREA's search box reads no number from its address: it looks up what is typed in it, so the link opens the site's home page.",
+  'skyworld-air-cargo': "SkyWorld Air Cargo's tracking boxes read no number from the address: they post what is typed in them, so the link opens the home page with the boxes.",
   ydkj: "YDKJ's tracking box reads no number from its address: its home page posts what is typed in it, so the link opens the home page with the box.",
   tengxin: "TENGXIN's tracking page reads no number from its address: it posts what is typed in its box, so the link opens the empty tracking page.",
   yunwujie: "YUNWUJIE's tracking page reads no number from its address, and the server answers its path with HTTP 404 before the page's script draws it, so the link opens the empty tracking page.",

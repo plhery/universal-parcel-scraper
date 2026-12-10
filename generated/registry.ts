@@ -2458,6 +2458,7 @@ import { adapter as skynetWorldwide } from '../carriers/skynet-worldwide/adapter
 import { adapter as skypostal } from '../carriers/skypostal/adapter.js';
 import { adapter as skyquick } from '../carriers/skyquick/adapter.js';
 import { adapter as skystockServices } from '../carriers/skystock-services/adapter.js';
+import { adapter as skyworldAirCargo } from '../carriers/skyworld-air-cargo/adapter.js';
 import { adapter as slgtrax } from '../carriers/slgtrax/adapter.js';
 import { adapter as slicity } from '../carriers/slicity/adapter.js';
 import { adapter as slkd } from '../carriers/slkd/adapter.js';
@@ -5700,6 +5701,7 @@ export const REGISTRY: RegistryDefinition = {
     "skypostal": skypostal,
     "skyquick": skyquick,
     "skystock-services": skystockServices,
+    "skyworld-air-cargo": skyworldAirCargo,
     "slgtrax": slgtrax,
     "slicity": slicity,
     "slkd": slkd,
@@ -9834,7 +9836,7 @@ export const REGISTRY: RegistryDefinition = {
     "skyquick": "skyquick",
     "skystock-services": "skystock-services",
     "skyway-airlines": "universal",
-    "skyworld-air-cargo": "universal",
+    "skyworld-air-cargo": "skyworld-air-cargo",
     "sl56": "universal",
     "slgtrax": "slgtrax",
     "slicity": "slicity",

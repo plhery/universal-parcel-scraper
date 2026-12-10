@@ -1,5 +1,36 @@
 {
   "carrier": "skyworld-air-cargo",
-  "gap": "No public page shows a SkyWorld Air Cargo number.",
-  "records": []
+  "records": [
+    {
+      "number": "906-12148802",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "http://www.skyworldaircargo.com/",
+        "date": "2026-12-10",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "The home page's two tracking boxes give it as their example. Its tracker answers it with a booking at Miami and the cargo's departure from Miami on a flight to Guayaquil."
+    }
+  ]
 }

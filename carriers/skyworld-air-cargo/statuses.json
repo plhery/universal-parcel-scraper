@@ -1,4 +1,19 @@
 {
   "carrier": "skyworld-air-cargo",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Booked",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "Space booked on a flight at the origin station, before the cargo is accepted."
+    },
+    {
+      "wording": "Cargo departed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The flight left the station; its comment names the flight and the route."
+    }
+  ]
 }
