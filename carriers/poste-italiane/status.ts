@@ -110,6 +110,8 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
     case 'in lavorazione per la consegna':
       return { status: 'in_transit', stage: 'in_transit' };
     case 'sono in corso delle verifiche sulla spedizione. contatta assistenza':
+    // The same checks, worded as the delivery they hold up: not a delivery.
+    case 'sono in corso delle verifiche, la spedizione al momento non può essere consegnata':
       return { status: 'exception', stage: 'failed_attempt' };
     case 'disponibile per il ritiro dal giorno lavorativo successivo alla data indicata':
     // A parcel left at a PuntoPoste or locker, to collect within the time the notice gives.

@@ -1660,3 +1660,10 @@ it.each(['Pickup from parcelshop by courier', 'Pickup from parcelshop', 'Pickup 
     expect(trackingLanguageStage(wording)).not.toBe('ready_for_pickup');
   },
 );
+
+it.each(['Sono in corso delle verifiche, la spedizione al momento non può essere consegnata', 'La spedizione non è stata consegnata',
+  'Il pacco non è ancora stato consegnato', 'Spedizione non consegnata'])(
+  'reads an Italian delivery negated across its auxiliaries as a failed delivery, not the delivery, for %s', wording => {
+    expect(wordingStage(wording)).toBe('failed_attempt');
+  },
+);

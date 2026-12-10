@@ -269,6 +269,7 @@ describe('Poste Italiane response parsing', () => {
       ['a breve disponibile per il ritiro', 'in_transit', 'in_transit'],
       ["a breve disponibile per il ritiro entro i termini indicati sull'avviso", 'in_transit', 'in_transit'],
       ['sono in corso delle verifiche sulla spedizione. contatta assistenza', 'exception', 'failed_attempt'],
+      ['Sono in corso delle verifiche, la spedizione al momento non può essere consegnata', 'exception', 'failed_attempt'],
     ];
     for (const [wording, status, stage] of cases) {
       expect(classifyPosteItalianeStatus(wording)).toEqual({ status, stage });
