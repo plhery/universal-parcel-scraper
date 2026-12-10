@@ -111,6 +111,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Pick-up was successful.', { status: 'in_transit', stage: 'in_transit' }],
   ['The shipment has been processed in the parcel center of origin', { status: 'in_transit', stage: 'in_transit' }],
   ['The shipment has been processed in the destination parcel center', { status: 'in_transit', stage: 'in_transit' }],
+  // A trunk run's loading or the round's alike; readDhlRoundLoading reads the round's from the scan before it.
   ['Loaded to movement / tour vehicle', { status: 'in_transit', stage: 'in_transit' }],
   // Its vehicle's arrival at the delivery depot, before the loading for the round, and its round that reached no one.
   ['Movement / tour vehicle arrived', { status: 'in_transit', stage: 'in_transit' }],
@@ -440,6 +441,32 @@ export function keepBrokerAfterClearance(events: readonly CarrierEvent[]): void 
     if (IMPORT_CLEARED.has(wording)) cleared = true;
     if (event.stage) before = event;
   }
+}
+
+// DHL's loading of a vehicle, relayed in English, words a trunk run and a delivery round alike. The round's loading
+// follows the destination parcel centre's processing or the vehicle's arrival at the delivery depot; a trunk run's
+// follows the export parcel centre or another trunk run, or shares the destination parcel centre's second as its run
+// on from there does. DHL's own row at the round's second says the parcel is in the delivery vehicle.
+const DHL_LOADING = normalizeStatusWording('Loaded to movement / tour vehicle');
+const BEFORE_ROUND = new Set(['The shipment has been processed in the destination parcel center', 'Movement / tour vehicle arrived']
+  .map(normalizeStatusWording));
+
+/**
+ * Reads DHL's relayed loading as out for delivery where the scan before it, at an earlier time, is one the round
+ * follows. The scans are given newest first; returns the scans it changed.
+ */
+export function readDhlRoundLoading(events: readonly CarrierEvent[]): Set<CarrierEvent> {
+  const changed = new Set<CarrierEvent>();
+  // The feed's wall clock; only the newest scan also states an offset.
+  const clock = (event: CarrierEvent) => (event.local_time ?? event.time ?? '').slice(0, 19);
+  for (const [index, event] of events.entries()) {
+    if (event.stage !== 'in_transit' || normalizeStatusWording(event.description ?? '') !== DHL_LOADING) continue;
+    const before = events.slice(index + 1).find((scan) => clock(scan) !== clock(event));
+    if (!before || !BEFORE_ROUND.has(normalizeStatusWording(before.description ?? ''))) continue;
+    event.stage = 'out_for_delivery';
+    changed.add(event);
+  }
+  return changed;
 }
 
 // DPD's data records, relayed with the depot that will receive the parcel while it is still in China: no place it has been.

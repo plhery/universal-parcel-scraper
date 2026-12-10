@@ -131,7 +131,11 @@ courier partner's acceptance; only the latest event's delivered code marks a
 delivery. A relayed notice, such as a reminder that failed to send, gets no
 stage, and the scan before it gives the status. DPD's "POD available" is one: it
 follows a failed attempt as well as a delivery. "Handed over to the courier"
-follows DHL Parcel Netherlands, which files it as out for delivery. A parcel its sender
+follows DHL Parcel Netherlands, which files it as out for delivery. DHL's "Loaded to
+movement / tour vehicle" words a trunk run and the delivery round alike: it is out for
+delivery after the destination parcel centre's processing or the vehicle's arrival at the
+depot, at an earlier time, as DHL's own row at that second says, and in transit after
+anything else, including that processing at the same second. A parcel its sender
 brings to the origin facility has no pick-up scan, so that facility's arrival, when no
 scan moved the parcel before it, is the acceptance.
 

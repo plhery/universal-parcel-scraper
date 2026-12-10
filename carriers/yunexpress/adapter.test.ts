@@ -182,6 +182,31 @@ describe('YunExpress captured response projection', () => {
     expect(attempted.events![0]).toMatchObject({ stage_source: 'none' });
   });
 
+  it("reads DHL's relayed loading as the round after the destination parcel centre or the depot's arrival, else as a trunk run", () => {
+    const payload = (...scans: [string, string][]) => {
+      const reply = fixture();
+      const item = reply.ResultList[0];
+      item.TrackData.ProcessGroupList.splice(0, 0, ...scans.map(([date, content]) => ({ ProcessDetailList: [{ ProcessDate: date, ProcessContent: `${content}----DE`, IsSignature: false, Comments: [], marks: [] }] })));
+      Object.assign(item.TrackInfo.LastTrackEvent, { ProcessDate: scans[0]![0], ProcessContent: scans[0]![1], ProcessLocation: 'DE' });
+      return reply;
+    };
+    const loading = 'Loaded to movement / tour vehicle';
+    const centre = 'The shipment has been processed in the destination parcel center';
+    // DHL's own rows at these seconds say the parcel was loaded into the delivery vehicle.
+    for (const before of [centre, 'Movement / tour vehicle arrived']) {
+      const round = parse(payload(['2026-03-26T07:59:07', loading], ['2026-03-26T01:48:02', before]), NUMBER);
+      expect(round, before).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+      expect(round.events!.slice(0, 2).map((event) => event.stage), before).toEqual(['out_for_delivery', 'in_transit']);
+    }
+    // A trunk run on from the export parcel centre, and on from the destination parcel centre at its second.
+    for (const scans of [[[`2026-03-26T20:21:00`, loading], ['2026-03-26T20:21:00', centre], ['2026-03-25T02:15:11', loading]],
+      [['2026-03-26T20:21:00', centre], ['2026-03-26T20:21:00', loading], ['2026-03-25T02:15:11', loading]]] as [string, string][][]) {
+      const trunk = parse(payload(...scans), NUMBER);
+      expect(trunk.current_stage).toBe('in_transit');
+      expect(trunk.events!.slice(0, 3).map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit']);
+    }
+  });
+
   it("names no place for DPD's data record, relayed with the depot that will receive the parcel", () => {
     const reply = fixture();
     const item = reply.ResultList[0];

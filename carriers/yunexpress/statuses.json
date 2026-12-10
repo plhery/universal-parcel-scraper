@@ -525,7 +525,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
-      "note": "Relayed from DHL: loaded onto a vehicle between its parcel centres, as after the export parcel centre. DHL words the delivery round otherwise."
+      "note": "Relayed from DHL for a trunk run and the delivery round alike, as DHL's own row at the same second shows. The adapter reads the round's, after the destination parcel centre or the vehicle's arrival at the depot, as out for delivery."
     },
     {
       "wording": "Movement / tour vehicle arrived",

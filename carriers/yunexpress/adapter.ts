@@ -19,7 +19,7 @@ import { chinaPostAirline, chinaPostDestinationScan } from '../china-post/status
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, yunExpressOriginLeg } from './clock.js';
-import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressNotice, keepBrokerAfterClearance, withoutMarkup, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
+import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressNotice, keepBrokerAfterClearance, readDhlRoundLoading, withoutMarkup, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const API = 'https://services.yuntrack.com/Track/Query';
 const MAX_BYTES = 1_000_000;
@@ -355,6 +355,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   keepBrokerAfterClearance(events);
   // iMile's parcel back at its station after a run that never reached it is no attempt.
   readImileStationReturns(events);
+  // DHL's relayed loading of the round's vehicle, told from a trunk run's by the scan before it.
+  if (decider && readDhlRoundLoading(events).has(decider)) current = { status: 'out_for_delivery', stage: 'out_for_delivery' };
   if (decider && current && decider.stage !== current.stage && decider.stage === 'in_transit') current = { status: 'in_transit', stage: 'in_transit' };
   // A parcel its sender brings to the origin facility has no pick-up: that facility's arrival, the first scan to move
   // it, is YunExpress taking it in.
