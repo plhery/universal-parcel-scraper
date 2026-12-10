@@ -28,7 +28,10 @@ parcel abroad gives it its own number, which the tracker shows beside YDH's.
 
 - Scans keep their wall clocks, in the tracker's order. Their `time_zone` is not read: scans in
   the United States are all labelled GMT-08:00 whatever the place and season, and so are
-  Chinese warehouse scans on such a parcel.
+  Chinese warehouse scans on such a parcel. J&T Express Germany's rows, which the tracker copies
+  in German once it has the parcel, are an hour behind UTC, as for [PRD](../prd/README.md): that
+  gives the instant J&T Express Germany's own tracker gives the same scan, to the second, where
+  Berlin's clock would put them two hours early. Their delivery's neighbour is left out of the wording.
 - YDH files its milestones and its partner's with a code, whatever the wording: YDH's own in
   Chinese or English, the partner's relayed in its language. A scan is staged by its code,
   else by the wording recorded in [statuses.json](statuses.json), then the shared rules. DD

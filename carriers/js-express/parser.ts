@@ -13,7 +13,7 @@ import { readLateAcceptances } from '../../providers/shared/acceptance.js';
 import { countryZones, hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW } from '../dhl/paket-rows.js';
-import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../j-and-t-de/copies.js';
+import { isJAndTGermanyCopy, jAndTGermanyCopyTime, withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
 import { isMicroExpressCopy } from '../micro-express/copies.js';
 import { jsExpressChinaClock, jsExpressEmileClock, jsExpressJapanClock, relaysEmile } from './clock.js';
 import { imileReceiver } from '../imile/parser.js';
@@ -103,7 +103,9 @@ export function normalizeJsExpressNumber(raw: string): string {
  * type; with `receiver` the clause stays.
  */
 export function jsExpressScan(status: string, address: string, { receiver = false } = {}): { description: string; location: string } {
-  let description = clean(receiver ? clean(status, 300) : clean(status, 300).replace(IMILE_RECEIVER, ''));
+  // The neighbour who took a parcel is no receiver: J&T Express Germany's German delivery names them.
+  const wording = withoutJAndTGermanyNeighbour(clean(status, 300));
+  let description = clean(receiver ? wording : wording.replace(IMILE_RECEIVER, ''));
   let location = clean(address, 120);
   const place = PLACE.exec(description);
   if (place && location && clean(place[1]).toLowerCase().startsWith(location.toLowerCase())) {

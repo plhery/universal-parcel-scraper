@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import type { CarrierEvent } from '../../core/result/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 
 /**
@@ -26,3 +27,21 @@ export function jAndTGermanyCopyTime(local: string, offset: string = J_AND_T_GER
   const stated = explicitOffsetTime(`${local}${offset}`);
   return stated ? DateTime.fromISO(stated.iso, { setZone: true }).setZone('Europe/Berlin').toISO({ suppressMilliseconds: true }) ?? undefined : undefined;
 }
+
+/**
+ * A scan a line's tracker gives as a wall clock without an offset: when it is J&T Express Germany's row copied in
+ * German, its instant at the copies' offset, shown on Berlin's clock, in place of the wall clock.
+ */
+export function jAndTGermanyCopyClock(event: CarrierEvent): CarrierEvent {
+  const time = event.local_time && isJAndTGermanyCopy(event.description ?? '') ? jAndTGermanyCopyTime(event.local_time) : undefined;
+  if (!time) return event;
+  const dated: CarrierEvent = { time, ...event };
+  delete dated.local_time;
+  return dated;
+}
+
+// The neighbour who took a delivered parcel, whom J&T Express Germany's delivered row names in 【】.
+const NEIGHBOUR = /\s*Der Name des Nachbarn ist\s*【[^】]*(?:】|$)\s*\.?/gu;
+
+/** A row's wording without the name of the neighbour who took the parcel, as J&T Express Germany's German row gives it. */
+export const withoutJAndTGermanyNeighbour = (wording: string): string => wording.replace(NEIGHBOUR, ' ').replace(/\s+/g, ' ').trim();

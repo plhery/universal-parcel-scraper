@@ -8,6 +8,7 @@ import type { ClassifiedWording } from '../../core/status/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
 
 // The rtb56 tracking platform Shenzhen forwarders run their trackers on. Each
 // forwarder has its own host; the request and the reply are the same.
@@ -95,10 +96,10 @@ export function rtb56Clock(row: Record<string, unknown>, provider: string): { lo
   return instant ? { local, instant } : { local };
 }
 
-/** A scan's wording without whoever took a delivered parcel, and its place without postcodes. */
+/** A scan's wording without whoever took a delivered parcel, or the neighbour J&T Express Germany names, and its place without postcodes. */
 export function rtb56Wording(row: Record<string, unknown>, provider: string): { description: string; location: string } {
   const wording = rtb56Text(row, 'track_description_en', provider) || rtb56Text(row, 'track_description', provider);
-  const description = clean(/^delivered\b/i.test(wording) ? wording.replace(RECEIVER, '') : wording, 300);
+  const description = clean(/^delivered\b/i.test(wording) ? wording.replace(RECEIVER, '') : withoutJAndTGermanyNeighbour(wording), 300);
   const location = clean(rtb56Text(row, 'track_location', provider, 120).replace(POSTCODE_RUN, '$1'), 120).replace(/^[\s,;:]+|[\s,;:]+$/g, '');
   // A placeholder such as "--" names no place.
   return { description, location: /[\p{L}\p{N}]/u.test(location) ? location : '' };

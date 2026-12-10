@@ -205,6 +205,24 @@ describe('YDH numbers', () => {
 });
 
 describe('YDH status vocabulary', () => {
+  it("dates J&T Express Germany's copied rows an hour behind UTC, as its own tracker gives them, and keeps the neighbour who took the parcel out of the wording", () => {
+    const copied = parseYdh(changed((item) => {
+      item.details = [
+        scan('2026-03-20 07:33:34', 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】Der Name des Nachbarn ist 【Sample Neighbour】'),
+        scan('2026-03-20 06:19:04', 'Die Sendung von 【S.SMP001】 in 【Sample Town】 ist unterwegs zur Zustellung.'),
+        scan('2026-03-20 03:16:07', '【Sample Town】Die Sendung hat【Sample HUB】verlassen. Weiterversand nach【S.SMP001】'),
+        scan('2026-03-18 09:15:00', '交付当地快递'),
+      ];
+    }), DELIVERED);
+    expect(copied.events!.map((event) => [event.time, event.local_time, event.stage])).toEqual([
+      ['2026-03-20T09:33:34+01:00', undefined, 'delivered'],
+      ['2026-03-20T08:19:04+01:00', undefined, 'out_for_delivery'],
+      ['2026-03-20T05:16:07+01:00', undefined, 'in_transit'],
+      [undefined, '2026-03-18T09:15:00', undefined]]);
+    expect(copied.events![0]!.description).toBe('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】');
+    expect(JSON.stringify(copied)).not.toContain('Sample Neighbour');
+  });
+
   it("reads a German partner's round and the missed delivery after it, its places in brackets", () => {
     for (const [wording, code, stage] of [
       ['Die Sendung von 【Sample Town】 in 【Example Town】 ist unterwegs zur Zustellung.Bei Fragen oder Problemen wenden Sie sich bitte an <0>', '', 'out_for_delivery'],
