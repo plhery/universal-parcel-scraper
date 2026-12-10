@@ -9,9 +9,13 @@
     {"wording": "预计配载航班…月…日,Expected flight on …", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The flight the parcel is loaded for, naming its day in both halves (\"11月11日\", \"November 11th\"); the map reads each day as an ellipsis. The flight is still to come."},
     {"wording": "Package in transit to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight left."},
     {"wording": "Package arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight landed."},
+    {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The last-mile partner abroad recording the flight's landing, in capitals, the same minute as PWB's own row: the parcel is on its way."},
     {"wording": "目的港已提货 Delivery has been made at the destination port", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Collected from the airline at the destination airport, before import clearance: not a delivery to the recipient."},
+    {"wording": "COLLECTED FROM AIRPORT TERMINAL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The last-mile partner abroad collecting the parcel from the airline's terminal, the same minute as PWB's collection at the destination port, before import clearance."},
     {"wording": "Customs import clearance completed, awaiting pickup by local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Package picked up by last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The last-mile partner took the parcel over; its own tracking takes it from there."},
+    {"wording": "SHIPMENT RECEIVED IN DEPOT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The last-mile partner abroad taking the parcel in at one of its depots after the pickup, sometimes once a day at each: the parcel is on its way to the recipient."},
+    {"wording": "DELIVERED", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The last-mile partner abroad delivering the parcel, in capitals, after its depot scans."},
     {"wording": "In transito, La spedizione è in transito", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The Italian last-mile partner's row, relayed: the parcel is in transit."}
   ]
 }

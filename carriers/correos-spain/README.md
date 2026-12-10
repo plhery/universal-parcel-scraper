@@ -60,7 +60,9 @@ Correos de Chile (`correos-chile`) are separate carriers.
   `codEvento`, the only field the status map reads.
 - Only `codEvento` is mapped, never the `desTextoResumen` prose. Each event keeps it as
   `provider_code`, so the app reviews an unmapped scan by its code. `statusMap` answers by code,
-  and by wording only for `G01L020V`, which the queue held before events kept their code.
+  and by wording only for `G01L020V`, which the queue held before events kept their code. It
+  leaves `A1234568`, a row whose only text is that placeholder-like code, without a stage on
+  purpose: the parcel keeps the stage of the scan before it.
 - The localizador words its scans in the language `codIdioma` names, whatever `Accept-Language`
   says: English, Spanish, Portuguese or French, and Spanish for any other code, Catalan, Galician
   and Basque included. Codes and clocks are the same in each. A scan stored in one language takes

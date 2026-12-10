@@ -477,6 +477,17 @@ describe('HuaHan status map', () => {
     // DPD's depot scans under CA are read by their words, like IA's.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'CA', description: 'In Transit, Scanned By DPD At parcel delivery centre.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // GOFO's regional hub on the American line taking the parcel in and loading it for the next hub, with a code or without.
+    for (const [code, description] of [['IA', 'Arrived at GOFO Regional Hub'], [null, 'Loaded on Vehicle'], ['200', 'Loaded on Vehicle']] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(huahanStage(code ?? '', description), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
+    // Its departure from the hub under CB, HuaHan's out-for-delivery code, is still a departure.
+    for (const code of ['CB', '411', null] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description: 'Departed GOFO Regional Hub' }), String(code))
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'CB', description: 'Out for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
 
   it('reads USPS\'s relayed facility scans by their words, even under its last-step codes', () => {

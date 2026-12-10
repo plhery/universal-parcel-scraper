@@ -78,6 +78,7 @@
     { "code": "I01H230V", "wording": "Returned to the sender in the Post Office", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-05", "note": "Handed back to the sender at an office." },
     { "code": "O130000V", "wording": "En proceso de devolución", "language": "es", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-05", "note": "The delivery unit holds it for return at the sender's request." },
     { "code": "L031070R", "wording": "En proceso de devolución", "language": "es", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-05", "note": "Returned for missing customs documents." },
-    { "code": "L03D240R", "wording": "Recipient unknown", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-05", "note": "Recipient unknown at the address; the item goes back to the sender." }
+    { "code": "L03D240R", "wording": "Recipient unknown", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-05", "note": "Recipient unknown at the address; the item goes back to the sender." },
+    { "code": "A1234568", "wording": "A1234568", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A row whose only text is its placeholder-like code, on an item from abroad: at the minute of a sorting scan the sending post shows, and again days later just before \"En reparto\". No scan wording and no step, so the parcel keeps the stage of the scan before it." }
   ]
 }

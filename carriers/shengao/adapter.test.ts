@@ -134,6 +134,35 @@ describe('SHENGAO tracking adapter', () => {
     expect(stages()).toEqual(['accepted', 'in_transit', 'in_transit']);
   });
 
+  it('keeps the stage of the scan before a row shown by its place alone, a country\'s code, and before a booked flight', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const rows: Array<[string, string, string]> = [
+      ['2026-03-06 09:00:00', 'Expected flight date is 3-8.', ''],
+      ['2026-03-05 20:00:00', 'Package being sent to the airport for flight arrangement.', ''],
+      ['2026-03-05 18:30:00', '', 'CN'],
+      ['2026-03-05 18:30:00', 'Package has been packed and shipped.', ''],
+      ['2026-03-05 12:00:00', 'exit customs clearance complete', ''],
+      ['2026-03-04 02:00:00', '货物离开操作中心', ''],
+      ['2026-03-03 10:00:00', '到达收货点', ''],
+    ];
+    record.trackDetails = rows.map(([date, content, location], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_content: content, track_kind: '', track_location: location }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
+    const result = parseShengaoTrack(payload, NUMBER, READ_AT)!;
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.slice(0, 4).map(({ description, location, stage, stage_source }) => [description, location, stage, stage_source])).toEqual([
+      ['Expected flight date is 3-8.', undefined, 'in_transit', 'none'],
+      ['Package being sent to the airport for flight arrangement.', undefined, 'in_transit', 'carrier_map'],
+      ['CN', undefined, 'in_transit', 'none'],
+      ['Package has been packed and shipped.', undefined, 'in_transit', 'carrier_map'],
+    ]);
+    for (const description of ['CN', 'Expected flight date is 11-20.']) {
+      expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    }
+  });
+
   it('maps every wording it lists, in Chinese and in the English it shows, and the app reads the map', () => {
     for (const entry of ENTRIES) {
       expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);

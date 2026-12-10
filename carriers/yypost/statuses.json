@@ -1,6 +1,7 @@
 {
   "carrier": "yypost",
   "entries": [
+    {"wording": "Waybill created. Tracking will update upon carrier receipt.", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The waybill's data, the record's first row, before the warehouse in Shenzhen takes the parcel in: a record of data, not a movement."},
     {"wording": "create, Shipment order created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The onward network's shipment order, recorded once the parcel has left the warehouse."},
     {"wording": "Has been put into storage", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Taken into YYpost's warehouse in Shenzhen."},
     {"wording": "Has left the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

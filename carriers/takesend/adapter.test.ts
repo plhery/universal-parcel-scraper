@@ -218,6 +218,13 @@ describe('Take Send status vocabulary', () => {
       expect(takesendStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
     expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
+    // The import declaration under way after the landing is customs; a transit country, a processing centre and a
+    // transit facility on the way are transit, the first in the tracker's spelling.
+    expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: 'The package is being submitted for customs clearance' }))
+      .toEqual({ kind: 'mapped', stage: 'customs' });
+    for (const description of ['Arrive attransit country or district.', 'Arrived processing center', 'Parcel outbound from transit facility']) {
+      expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 });
 

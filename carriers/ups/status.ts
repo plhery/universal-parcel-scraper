@@ -94,13 +94,15 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['Q0', 'registered'], ['ZS', 'accepted'], ['Q2', 'in_transit'], ['Q3', 'in_transit'], ['Q4', 'in_transit'],
   ['AR', 'in_transit'], ['OC', 'in_transit'], ['DP', 'in_transit'], ['DS', 'in_transit'], ['YP', 'in_transit'], ['HL', 'in_transit'],
   ['EP', 'in_transit'], ['IP', 'in_transit'],
+  // A location scan, the same minute as a facility's arrival scan (OC) after the label: the parcel at that facility.
+  ['LM', 'in_transit'],
   // A cross-border feed's milestones, in three digits on a parcel from abroad: received into UPS possession at the
   // origin, then its departure, its customs clearance and its confirmed arrival in the destination country.
   ['002', 'accepted'], ['005', 'in_transit'], ['009', 'in_transit'], ['007', 'in_transit'],
   // A notice that the package is on its way, without a facility, UPS planning the delivery or forwarding the
-  // parcel to its facility in the destination city (I8), the package in transit while UPS schedules its delivery (SX),
-  // and its delivery to be rescheduled (02).
-  ['DA', 'in_transit'], ['I8', 'in_transit'], ['SX', 'in_transit'], ['02', 'in_transit'],
+  // parcel to its facility in the destination city (I8, and 77 in the same words after an arrival scan), the package
+  // in transit while UPS schedules its delivery (SX), and its delivery to be rescheduled (02).
+  ['DA', 'in_transit'], ['I8', 'in_transit'], ['77', 'in_transit'], ['SX', 'in_transit'], ['02', 'in_transit'],
   // Delays and new delivery plans: a late flight, a possible delay, a new
   // plan, a delivery a day early, a Saturday delivery requested, a day's delay for weather
   // or for a labor dispute outside UPS, a delivery a business day later than expected, and

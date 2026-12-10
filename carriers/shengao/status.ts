@@ -42,17 +42,23 @@ export function shengaoStage(_code: string | null, wording: string): Stage | und
 /** The English the adapter shows for a row the platform words only in Chinese, by its `normalizeStatusWording` wording. */
 export const shengaoEnglish = (_code: string | null, wording: string): string | undefined => WORDINGS.english(scanKey(wording));
 
+// A row without words, which the tracker shows by its place alone, a country's two-letter code ("CN"), at the minute
+// of the line's scan beside it.
+const PLACE_ONLY = /^[a-z]{2}$/;
+
 /**
  * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: the flight booked or
- * estimated before it flies. A forecast, not a movement, so it keeps the stage of the scan before it.
+ * estimated before it flies, a forecast, not a movement; or a row without words shown by its place alone. Either keeps
+ * the stage of the scan before it.
  */
-export const isShengaoNotice = (wording: string): boolean => WORDINGS.unstaged(scanKey(wording));
+export const isShengaoNotice = (wording: string): boolean => PLACE_ONLY.test(wording) || WORDINGS.unstaged(scanKey(wording));
 
 const FORECAST_NOTE = 'A flight booked or estimated before it flies: a forecast, so the parcel keeps the stage of the scan before it.';
+const PLACE_ONLY_NOTE = 'A row without words, shown by its place alone, a country\'s code: the parcel keeps the stage it had.';
 
 export const statusMap: CarrierStatusMap = {
   stage: shengaoStage,
   gaps: [],
-  gapNote: (_code, wording) => (isShengaoNotice(wording) ? FORECAST_NOTE
+  gapNote: (_code, wording) => (PLACE_ONLY.test(wording) ? PLACE_ONLY_NOTE : isShengaoNotice(wording) ? FORECAST_NOTE
     : imileLabelledStage(wording) === null ? 'A line iMile relays that moves nothing, such as a stock count: the parcel keeps the stage it had.' : undefined),
 };

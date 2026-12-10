@@ -24,7 +24,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   Shenzhen sorting centre through the flights and customs, and the last-mile partner's in the
   destination country, all without a kind code. iMile's copied rows are its step label, a comma
   and its sentence, which iMile's map reads. The line's rows that book or estimate a flight's day
-  are forecasts: the parcel keeps the stage of the row before them.
+  are forecasts: the parcel keeps the stage of the row before them. So does a row without words,
+  which the tracker shows by its place alone, a country's code.
 - Another line writes its rows in Chinese and English. Its domestic warehouse's receipt follows
   SHENGAO's own receipt and departure, so it is in transit, not a second acceptance.
 - Every row is read on the platform's Beijing clock, the partner's copied rows too: the platform

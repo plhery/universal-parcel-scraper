@@ -145,11 +145,14 @@ const UNCODED_SCANS: ReadonlyMap<string, string> = new Map([
   ['a disposición del destinatario', 'G01L020V'],
 ]);
 
-/** What the map says about one scan, by its `codEvento`. */
+/** What the map says about one scan, by its `codEvento`. A row whose only text is its placeholder-like code is no scan. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     const key = code ? code.toLocaleUpperCase('en-US') : UNCODED_SCANS.get(wording);
     return key ? classifyCorreosSpainStatus(key)?.stage : undefined;
   },
-  gaps: [],
+  gaps: [
+    { code: 'A1234568', note: 'A row whose only text is its placeholder-like code, written beside the scans of an item from abroad and '
+      + 'again before its round: no scan wording and no step, so the parcel keeps the stage of the scan before it.' },
+  ],
 };

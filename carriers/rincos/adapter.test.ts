@@ -147,6 +147,8 @@ describe('Rincos rendered history', () => {
     expect(rincosStage('On Its Way to Rincos Sorting Center')?.stage).toBe('registered');
     // The partner's origin facility after the hand-over: Rincos's pickup was the acceptance.
     expect(rincosStage('Arrived at origin facility')?.stage).toBe('in_transit');
+    // The flight landing abroad after its departure from Korea.
+    expect(rincosStage('International flight has arrived')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(rincosStage('Uncatalogued milestone')).toBeNull();
   });
 });

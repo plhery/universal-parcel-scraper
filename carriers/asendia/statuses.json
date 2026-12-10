@@ -922,6 +922,14 @@
       "note": "A1 partner scan wording (Broadreach B10): the item on its way to a town in its destination province (BC, British Columbia); any town and two-letter province read the same."
     },
     {
+      "wording": "Shipment transmitted to carrier",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "A1 partner scan wording (Broadreach B2.1), matched exactly: the shipment's data passed on to the carrier that delivers it, the minute Asendia processes the item and before its sorting. A record of data, not a movement, as that carrier's own receipt of the data reads."
+    },
+    {
       "code": "1.2",
       "language": "en",
       "stage": "registered",

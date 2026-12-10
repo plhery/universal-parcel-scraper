@@ -325,6 +325,7 @@ describe('Asendia A1 status vocabulary', () => {
     ['BROADREACH API', 'B13', 'Delivered', 'delivered', 'delivered'],
     ['BROADREACH API', 'B12', 'Out for delivery', 'out_for_delivery', 'out_for_delivery'],
     ['BROADREACH API', 'B8', 'Customs released', 'in_transit', 'in_transit'],
+    ['BROADREACH API', 'B2.1', 'Shipment transmitted to carrier', 'pending', 'registered'],
   ] as const)('maps %s %s %s', (source, code, description, status, stage) => {
     expect(classifyAsendiaA1Event(source, code, description)).toEqual({ status, stage });
   });

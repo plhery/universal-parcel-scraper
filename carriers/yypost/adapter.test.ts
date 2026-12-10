@@ -297,6 +297,9 @@ describe('YYpost status vocabulary', () => {
         .toEqual({ kind: 'mapped', stage: entry.stage });
       expect(yypostStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
+    // The waybill's data before the warehouse takes the parcel in.
+    expect(statusMapAnswer({ carrier: 'yypost', providerCode: null, description: 'Waybill created. Tracking will update upon carrier receipt.' }))
+      .toEqual({ kind: 'mapped', stage: 'registered' });
     expect(statusMapAnswer({ carrier: 'yypost', providerCode: null, description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
     expect(statusMap.stage('QGWC', 'flight arrival')).toBeUndefined();
     for (const wording of ['constructor', 'toString', 'Sample Status Note']) expect(yypostStage(wording), wording).toBeNull();

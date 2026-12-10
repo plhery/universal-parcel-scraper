@@ -65,6 +65,8 @@ describe('Chunghwa Post international tracking', () => {
     expect(statusMap.stage('6', '離開進口局')).toBe('in_transit');
     // An item from abroad at its delivery office in Taiwan.
     expect(statusMap.stage('7', '到達寄達地投遞局')).toBe('in_transit');
+    // The item leaving the destination's office of exchange for its delivery office.
+    expect(statusMap.stage('F', '離開寄達地互換局')).toBe('in_transit');
   });
 
   it('stages delivery, an unsuccessful attempt and the steps before them in the destination country', () => {

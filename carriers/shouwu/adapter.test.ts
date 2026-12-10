@@ -848,6 +848,9 @@ describe('Shouwu International status vocabulary', () => {
       ['【NAP 03】 Back To DS.', 'failed_attempt'], ['【Example Transit Center】Order Closed.', 'exception']] as const) {
       expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
+    // A last mile's wrong address at its station, with no round before it: a problem with the address, read by the map.
+    expect(shouwuStage('<Wrong address>')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: '<Wrong address>' })).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: 'Preparing' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'shouwu', providerCode: 'TRACE_STATUS_SAMPLE', description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
     for (const wording of ['constructor', 'toString', 'Sample Status Note', 'Preparing']) expect(shouwuStage(wording), wording).toBeNull();

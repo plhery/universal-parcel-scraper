@@ -19,8 +19,9 @@ export function sxwStage(_code: string | null, wording: string): Stage | undefin
 }
 
 // Rows that name a depot, a branch or a reference, each found by the entry that holds them as an ellipsis or without
-// the reference: Packeta's depots and branches, PPL's depot, the delivering carrier's waybill, and GOFO's delivery
-// with where it left the parcel and its support contact, which the platform can cut short.
+// the reference: Packeta's depots and branches, PPL's depot, the delivering carrier's waybill, GOFO's delivery
+// with where it left the parcel and its support contact, which the platform can cut short, and the line's processing
+// centre before the flight, its place in brackets or after the step ("… (Hong Kong)", "… shipment Hong Kong").
 const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b/,
     'delivered, …. for delivery issues & tracking support, contact gofo at …'],
@@ -29,6 +30,8 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^your parcel has arrived at the depot .{1,160}\. we[’']re now preparing it for delivery\.?$/,
     'your parcel has arrived at the depot …. we’re now preparing it for delivery.'],
   [/^waybill generated for [a-z]{0,4}-?\d{6,30}$/, 'waybill generated for'],
+  [/^parcel received in processing centre \([a-z][a-z .'-]{1,40}\)$/, 'parcel received in processing centre (…)'],
+  [/^the item is ready for shipment [a-z][a-z .'-]{1,40}$/, 'the item is ready for shipment …'],
 ];
 
 // A last-mile partner's site in brackets, as the platform copies iMile's "【iMile … DC Center】Received." or J&T

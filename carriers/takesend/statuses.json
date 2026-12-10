@@ -226,6 +226,14 @@
       "note": "The line's customs broker collecting the cargo from the airline after the landing, before the clearance row: a hand-over, not a hold."
     },
     {
+      "wording": "The package is being submitted for customs clearance",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The destination's import declaration under way after the arrival at its airport, before the row that clears the parcel: the parcel is in customs."
+    },
+    {
       "wording": "The package has been cleared through customs",
       "stage": "in_transit",
       "language": "en",
@@ -289,6 +297,9 @@
     {"wording": "Shipment arrived at destination port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel landed in the destination country after its flight."},
     {"wording": "IN TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel moving on in the destination country, between its arrival and its customs release."},
     {"wording": "Shipment released from customs/ government check point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The destination's import release, with no hold before it."},
-    {"wording": "Shipment received at delivery branch", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivery branch taking the parcel in a minute after its customs release: the last leg, not the first handover."}
+    {"wording": "Shipment received at delivery branch", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivery branch taking the parcel in a minute after its customs release: the last leg, not the first handover."},
+    {"wording": "Arrive attransit country or district.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel reaching a country or district it passes through on its way, in the tracker's spelling with no space after \"at\"."},
+    {"wording": "Arrived processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A processing centre on the way taking the parcel in: not the first handover."},
+    {"wording": "Parcel outbound from transit facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel leaving a transit facility for its next leg."}
   ]
 }

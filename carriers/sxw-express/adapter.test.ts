@@ -371,6 +371,11 @@ describe('SXW Express tracking adapter', () => {
     for (const description of ['Preparing for customer collection', 'Order received from the sender']) {
       expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The line's processing centre before the flight, its place in brackets or after the step.
+    for (const description of ['Parcel received in processing centre (Hong Kong)', 'Parcel received in processing centre (Example)',
+      'The item is ready for shipment Hong Kong']) {
+      expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     // The platform's Chinese rows show the English its other tenants give them, which the map reads too.
     expect(sxwEnglish(null, normalizeStatusWording('到达收货点'))).toBe('Arrived at the receiving point');
     expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Goods leave the operation center' }))

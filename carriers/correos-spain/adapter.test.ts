@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sameInstantIdentityPolicy } from '../../app.js';
+import { sameInstantIdentityPolicy, statusMapAnswer } from '../../app.js';
 import { IndeterminateError, NotFoundError, SchemaError, InvalidInputError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
@@ -139,6 +139,11 @@ describe('Correos Spain response parsing', () => {
     // wording and records where the final stage came from.
     expect(unknown.events?.[0]).toMatchObject({ description: 'Algo nuevo', provider_code: 'Z999999Z' });
     expect(unknown.events?.[0]?.stage).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'correos-spain', providerCode: 'Z999999Z', description: 'Algo nuevo' })).toEqual({ kind: 'unknown' });
+    // A row whose only text is its placeholder-like code is no scan: the map leaves it without a stage on purpose.
+    expect(statusMapAnswer({ carrier: 'correos-spain', providerCode: 'A1234568', description: 'A1234568' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    expect(statusMapAnswer({ carrier: 'correos-spain', providerCode: null, description: 'A1234568' })).toEqual({ kind: 'unknown' });
   });
 
   it('reads the relayed "In delivery" hold after a missed delivery as waiting for collection', () => {

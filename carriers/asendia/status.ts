@@ -178,6 +178,9 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   'received cross dock': IN_TRANSIT,
   // USPS before it holds the item: a label, not a scan.
   'pre shipment usps awaiting item': REGISTERED,
+  // Broadreach passing the shipment's data on to the carrier that delivers it, the minute Asendia processes the item:
+  // a record of data, not a movement, like that carrier's own receipt of the data.
+  'shipment transmitted to carrier': REGISTERED,
   // DAI Post, which delivers cross-border parcels in Australia, New Zealand and Singapore.
   'your parcel is ready for pick up': READY_FOR_PICKUP,
   'it s happening your parcel will be delivered today get ready': OUT_FOR_DELIVERY,

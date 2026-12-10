@@ -77,6 +77,11 @@ describe('PWB tracking adapter', () => {
     expect(statusMap.stage(null, normalizeStatusWording('预计配载航班12月2日,Expected flight on December 2nd'))).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'pwb', providerCode: null, description: '目的港已提货 Delivery has been made at the destination port' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The last-mile partner abroad, relayed in capitals: its airport, depot and delivery rows.
+    for (const [description, stage] of [['ARRIVED AT DESTINATION AIRPORT', 'in_transit'], ['COLLECTED FROM AIRPORT TERMINAL', 'in_transit'],
+      ['SHIPMENT RECEIVED IN DEPOT', 'in_transit'], ['DELIVERED', 'delivered']] as const) {
+      expect(statusMapAnswer({ carrier: 'pwb', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
     expect(statusMapAnswer({ carrier: 'pwb', providerCode: 'ARRIVAL', description: 'synthetic arrival' })).toEqual({ kind: 'unknown' });
     expect(carrier.portal.url).toBe('http://www.pwbpost.com:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
