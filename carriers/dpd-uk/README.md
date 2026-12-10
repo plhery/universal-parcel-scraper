@@ -88,9 +88,13 @@ on HTTP.
   or `Sender`, comes from the same UK system. Both are dated on
   `Europe/London`; a time the clocks skip in spring keeps its wall clock, and
   a repeated autumn time reads as its first occurrence.
-- Scans of partner networks abroad and of Pickup shops keep their wall clocks
-  in `local_time`, since no source gives their offset. The last update is the
-  newest scan's instant when it has one, else its wall clock.
+- A DPD network abroad that the row names with its country ("Dpd (schweiz) Ag")
+  records on that country's wall clock: DPD's group service gives the same
+  scans with that country's offset. Such a row is read on the country's clock
+  when it keeps one, beside its wall clock. Other partners' and Pickup shops'
+  scans keep their wall clocks in `local_time`, since no source gives their
+  offset. The last update is the newest scan's instant when it has one, else
+  its wall clock.
 - History stays in the page's newest-first order. Exact repeated scans are
   collapsed, and only a nonempty history produces a successful result.
 - Parcel handles and recipient details remain outside the result and errors.

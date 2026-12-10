@@ -115,6 +115,10 @@ No account, cookie, fingerprint or issued token is used.
   history, as [HuaHan](../../carriers/huahan/README.md)'s adapter reads them: after `Has been given to local
   carrier`, Landmark Global's relay is on US Central time and another partner's on the destination's clock
   when it keeps one, and Landmark's record of the sender's data is on Landmark's clock too.
+- `dpd-uk-tracking` names the network that recorded a scan as its location. A DPD network
+  abroad named with its country ("Dpd (schweiz) Ag") gives its wall clock without an offset,
+  which is read on that country's clock, as [DPD UK](../../carriers/dpd-uk/README.md)'s adapter
+  reads it; `dpd-tracking`'s placeless copy at the same minute takes the same clock.
 - `ems-tracking` and `upu-tracking` give a US delivery office's scans of an item bound for the
   US ("Out for delivery") at a ZIP Code alone. They are read in the ZIP's state, as ParcelsApp's
   copy is; five digits on another feed or another country's item are no ZIP Code.

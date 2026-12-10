@@ -29,6 +29,7 @@ import { isRecord } from '../../core/types.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
+import { dpdNetworkZone } from '../../carriers/dpd-uk/clock.js';
 import { gofoScanZone } from '../../carriers/gofo/clock.js';
 import { huahanRelayZones } from '../../carriers/huahan/clock.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
@@ -248,6 +249,43 @@ const RELABELLED_FEEDS: Readonly<Record<string, Omit<Feed, 'code'>>> = {
 const HISTORY_FEEDS: ReadonlyMap<string, (statuses: readonly string[], journey: Journey) => readonly (string | null)[]> = new Map([
   ['hh-exp-cn-tracking', (statuses, journey) => huahanRelayZones(statuses.map((description) => ({ description })), journey.destination)],
 ]);
+
+/**
+ * Feeds whose location names the network that recorded a scan, not a place: DPD UK's names DPD's networks
+ * abroad ("Dpd (schweiz) Ag"), whose scans keep their countries' clocks (carriers/dpd-uk/clock.ts). DPD's group
+ * feed relays the same network's scans without a place, to the second, at the minute DPD UK's copy gives.
+ */
+const RECORDER_FEEDS: ReadonlyMap<string, { zone: (recorder: string) => string | null; relay: string }> =
+  new Map([['dpd-uk-tracking', { zone: dpdNetworkZone, relay: 'dpd-tracking' }]]);
+
+/** A scan's offset-less wall clock to the minute. */
+const wallMinute = (timestamp: unknown): string | null => typeof timestamp === 'string' && !EXPLICIT_OFFSET_PATTERN.test(timestamp)
+  ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.exec(timestamp)?.[0] ?? null : null;
+
+/** The clocks of the networks the recorder feeds' scans name, by scan, and of their relays' copies. */
+function recorderZones(events: readonly unknown[]): Map<unknown, string> {
+  const zones = new Map<unknown, string>();
+  const fed = (scan: unknown, code: string): scan is Record<string, unknown> =>
+    isRecord(scan) && isRecord(scan.courier) && scan.courier.crawler_code === code;
+  for (const [code, { zone, relay }] of RECORDER_FEEDS) {
+    const minutes = new Map<string, string | null>();
+    for (const scan of events) {
+      if (!fed(scan, code) || typeof scan.location !== 'string' || scan.location.length > 120) continue;
+      const read = zone(scan.location);
+      const minute = wallMinute(scan.timestamp);
+      if (!read || !minute) continue;
+      zones.set(scan, read);
+      minutes.set(minute, minutes.has(minute) && minutes.get(minute) !== read ? null : read);
+    }
+    for (const scan of events) {
+      if (!fed(scan, relay) || (typeof scan.location === 'string' && scan.location.trim())) continue;
+      const minute = wallMinute(scan.timestamp);
+      const read = minute ? minutes.get(minute) : null;
+      if (read) zones.set(scan, read);
+    }
+  }
+  return zones;
+}
 
 /** The zones the history feeds give their scans, by scan. */
 function historyZones(events: readonly unknown[], journey: Journey): Map<unknown, string> {
@@ -651,6 +689,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
   const numbers = parcelNumbers(data, number);
   const named = data.events.some((raw) => isRecord(raw) && namedNumbers(raw).some((value) => numbers.has(value)));
   const histories = historyZones(data.events, journey);
+  const recorders = recorderZones(data.events);
   const readings: Reading[] = [];
   for (const raw of data.events) {
     if (!isRecord(raw)) throw new SchemaError(SOURCE, 'Ship24 returned an invalid event');
@@ -684,7 +723,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const unnamed = feed || (forwarding && isRecord(raw.courier) && raw.courier.crawler_code === 'mainfreight-tracking');
     // Correos's copy of an origin post's scan takes that post's clock, or keeps its wall clock.
     const sent = wall ? correosOriginCopy(raw, journey) : undefined;
-    const placed = !wall ? null : carrierZone(relayed) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw))
+    const placed = !wall ? null : carrierZone(relayed) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw)) ?? carrierZone(recorders.get(raw))
       ?? (sent !== undefined ? carrierZone(sent) : placedZone(journey, raw, wall, feed)
         ?? (unnamed ? null : carrierZone(scanCourierZone(journey, raw, wall) ?? namedZone(journey, wall))));
     readings.push({ event: parsed, wall, feed, country: feed?.country ?? locationCountry(raw.location), zone: placed?.zone ?? null, basis: placed?.basis,

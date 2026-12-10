@@ -558,6 +558,20 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       '2026-10-14T10:00:00.000Z', '2026-10-12T08:33:42.000Z', '2026-09-21T13:16:14.000Z']);
   });
 
+  it('reads DPD UK\'s rows of a DPD network abroad, and DPD\'s placeless copies at their minute, on that country\'s clock', () => {
+    const uk = { crawler_code: 'dpd-uk-tracking', country_code: 'UK', translation: { name: 'DPD UK' } };
+    const dpd = { crawler_code: 'dpd-tracking', country_code: null, translation: { name: 'DPD' } };
+    const parsed = parseShip24Response({ data: { tracking_number: number, events: [
+      { timestamp: '2026-12-08T07:31:44', status: 'At delivery center', courier: dpd },
+      { timestamp: '2026-12-08T07:31:00', location: 'Dpd (schweiz) Ag', status: 'The parcel has arrived at the delivery depot', courier: uk },
+      { timestamp: '2026-12-01T09:12:00', location: 'DPD', status: 'Your parcel has left our sortation facility', courier: uk },
+      { timestamp: '2026-11-30T15:05:10', status: 'Parcel handed', courier: dpd },
+    ] } }, number, 'Europe/London');
+    expect(parsed.events?.map((event) => [event.time, event.time_zone])).toEqual([
+      ['2026-12-08T06:31:44.000Z', 'Europe/Zurich'], ['2026-12-08T06:31:00.000Z', 'Europe/Zurich'],
+      ['2026-12-01T09:12:00.000Z', 'Europe/London'], ['2026-11-30T15:05:10.000Z', 'Europe/London']]);
+  });
+
   it('takes the offset of any other feed as sent', () => {
     expect(feed('example-tracking', 'Example Courier', [['2026-10-10T12:43:21-05:00', 'EXAMPLE TOWN ON']])).toEqual(['2026-10-10T17:43:21.000Z']);
   });

@@ -8,6 +8,7 @@ import { classifyWording, languageStageStatus } from '../../core/status/index.js
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { dpdNetworkZone } from './clock.js';
 import { dpdUkWording, isDpdUkNotice, withoutDriverName } from './wording.js';
 
 export const PROVIDER = 'DPD UK';
@@ -180,27 +181,36 @@ function publicDescription(value: unknown): string {
  * DPD's group tracking service gives the scans of DPD's own network with
  * London's offset, at the wall clocks this feed shows. The sender's data
  * record, under the account's display name or `Sender`, comes from the same
- * UK system. Partner networks abroad and Pickup shops may keep another clock.
+ * UK system. A DPD network abroad keeps its country's clock (`dpdNetworkZone`);
+ * other partners and Pickup shops may keep another.
  */
 function onUkClock(recorder: string, sender: string): boolean {
   return recorder === 'DPD' || recorder === 'Sender' || (sender !== '' && recorder === sender);
 }
 
-/** A UK wall clock's instant, unless the clocks skip it when summer time starts. */
-function ukTime(local: string): string | undefined {
-  const placed = isoTime(local, 'Europe/London');
+/** A wall clock's instant in a zone, unless the clocks skip it when summer time starts. */
+function zonedTime(local: string, zone: string): string | undefined {
+  const placed = isoTime(local, zone);
   return placed?.iso.startsWith(local) ? placed.iso : undefined;
 }
 
-function clockFields(clock: string, uk: boolean): Partial<Pick<CarrierEvent, 'time' | 'local_time' | 'provider_time_text'>> {
+type ClockFields = Partial<Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis' | 'provider_time_text'>>;
+
+/** A row's clock: on London's for the UK system's records, on the country's of a DPD network abroad that names it. */
+function clockFields(clock: string, recorder: string, sender: string): ClockFields {
   const shape = /^(\d{4}-\d{2}-\d{2})[ T]((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(Z|[+-]\d{2}:?\d{2})?$/.exec(clock);
   if (!shape) return { provider_time_text: clock };
   const iso = `${shape[1]}T${shape[2]}${shape[3] ?? ''}`;
   if (!DateTime.fromISO(iso, { zone: 'UTC', setZone: true }).isValid) return { provider_time_text: clock };
   if (!shape[3]) {
     const local = `${shape[1]}T${shape[2]}`;
-    const time = uk ? ukTime(local) : undefined;
-    return time ? { time } : { local_time: local };
+    if (onUkClock(recorder, sender)) {
+      const time = zonedTime(local, 'Europe/London');
+      return time ? { time } : { local_time: local };
+    }
+    const zone = dpdNetworkZone(recorder);
+    const time = zone ? zonedTime(local, zone) : undefined;
+    return time ? { time, local_time: local, time_zone: zone!, time_zone_basis: 'carrier' } : { local_time: local };
   }
   const offset = /[+-](\d{2}):?(\d{2})$/.exec(iso);
   if (offset && (Number(offset[1]) > 14 || Number(offset[2]) > 59 || (Number(offset[1]) === 14 && Number(offset[2]) !== 0))) {
@@ -228,7 +238,7 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     if (!description || !clock || typeof row.eventDate !== 'string' || row.eventDate.length > 64) throw new SchemaError(PROVIDER, 'DPD UK returned an incomplete scan');
     const classification = classifyDpdUkWording(description);
     // `eventLocation` names the network or the sender that recorded the scan, not a place.
-    return { description, ...clockFields(clock, onUkClock(clean(row.eventLocation, 120), sender)),
+    return { description, ...clockFields(clock, clean(row.eventLocation, 120), sender),
       ...(classification.source !== 'none' ? { stage: classification.stage, stage_source: classification.source } : {}) };
   });
   let handedIn = false;

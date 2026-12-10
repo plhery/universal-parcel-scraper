@@ -62,6 +62,31 @@ describe('DPD UK public history projection', () => {
     expect(project(payload).last_update_local).toBeUndefined();
   });
 
+  it('dates the rows of a DPD network abroad on the clock of the country its name gives', () => {
+    const payload = fixture('partner');
+    payload.history.data[0].eventLocation = 'Dpd Polska Sp. Z O.o.';
+    payload.history.data[1].eventLocation = 'Dpd Local';
+    payload.history.data[2].eventLocation = 'Dpd (schweiz) Ag';
+    const result = project(payload);
+    expect(result.events![0]).toMatchObject({ time: '2026-08-04T11:20:00+02:00', local_time: '2026-08-04T11:20:00',
+      time_zone: 'Europe/Warsaw', time_zone_basis: 'carrier' });
+    expect(result.events![1]).toMatchObject({ local_time: '2026-08-04T07:40:00' });
+    expect(result.events![1]?.time).toBeUndefined();
+    expect(result.events![2]).toMatchObject({ time: '2026-07-31T03:10:00+02:00', time_zone: 'Europe/Zurich', time_zone_basis: 'carrier' });
+    expect(result).toMatchObject({ last_update: '2026-08-04T11:20:00+02:00', delivered_at: '2026-08-04T11:20:00+02:00' });
+  });
+
+  it.each([
+    ['2026-12-08 07:31:00', '2026-12-08T07:31:00+01:00'],
+    ['2026-03-29 02:30:00', undefined],
+  ])('reads a Swiss network row at %s on Switzerland\'s clock', (clock, time) => {
+    const payload = fixture('partner');
+    Object.assign(payload.history.data[2], { eventDate: clock, eventLocation: 'Dpd (schweiz) Ag' });
+    const event = project(payload).events![2]!;
+    expect(event.time).toBe(time);
+    expect(event.local_time).toBe(clock.replace(' ', 'T'));
+  });
+
   it.each([
     ['2026-03-29 00:30:00', '2026-03-29T00:30:00+00:00'],
     ['2026-03-29 01:30:00', undefined],
