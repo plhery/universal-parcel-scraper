@@ -37,6 +37,11 @@ const YEAR_FIRST = /^(\d{4})([-/])(\d{2})\2(\d{2})$/;
 const MONTH_FIRST = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const CLOCK = /^(\d{2}):(\d{2})(?::(\d{2}))?$/;
 const CLOCK_12 = /^(\d{2}):(\d{2})(?::(\d{2}))? ?([AP])\.?M\.?$/i;
+// A row's note as the page shows it under the wording: where the row happened, a town or a facility,
+// and on a delivery the place the parcel was left after " - ", as "Town - Door". A place is a few words
+// of letters; a note with a digit or more words can be an address or a gate code.
+const PLACE_PART = /^\p{L}[\p{L}\p{M}.'’&-]*(?: \p{L}[\p{L}\p{M}.'’&-]*){0,3}$/u;
+const MAX_PLACE = 60;
 
 /** An order's tracking number: its order id in capitals, as detection keeps it. */
 export function normalizeSevenHoursNumber(raw: string): string {
@@ -118,9 +123,18 @@ function wallClock(date: unknown, time: unknown): string {
   return local;
 }
 
+/** A row's note as its place, as the carrier writes it, when it names a place and nothing more. */
+function placeOf(note: unknown): string | undefined {
+  const text = clean(note, MAX_PLACE + 1);
+  if (!text || text.length > MAX_PLACE) return undefined;
+  const parts = text.split(' - ');
+  return parts.length <= 2 && parts.every((part) => PLACE_PART.test(part)) ? text : undefined;
+}
+
 /**
- * One row: its wall clock and its wording. The note beside it, the delivery photos and the driver's
- * and delivery address's coordinates can show the recipient's home, and are never read.
+ * One row: its wall clock, its wording and its place, read from the note beside it. A note that is
+ * not a place, the delivery photos and the driver's and delivery address's coordinates can show the
+ * recipient's home, and are never read.
  */
 function eventOf(row: unknown): CarrierEvent {
   if (!isRecord(row)) return invalid('7 Hours Express returned an invalid row');
@@ -128,7 +142,8 @@ function eventOf(row: unknown): CarrierEvent {
   const description = typeof row.text === 'string' ? clean(row.text, 300) : '';
   if (!description) return invalid('7 Hours Express returned a row without its wording');
   const stage = sevenHoursStage(description);
-  return { local_time: local, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+  const location = placeOf(row.note);
+  return { local_time: local, ...(location ? { location } : {}), description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
 }
 
 /**

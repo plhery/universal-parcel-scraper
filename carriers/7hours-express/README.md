@@ -9,7 +9,7 @@ same day or the next with its own fleet. Its site is 7hoursexpress.com.
 `api.7hoursexpress.com/tracking/?objectId=<order>`. The page's script posts the order id and a
 language to the Parse cloud function `queryOrderV2` on the same host, with the application id
 the page gives every visitor and no session, token or CAPTCHA. The adapter sends the same
-request in English and reads the order's rows: a date, a time and a wording each.
+request in English and reads the order's rows: a date, a time, a wording and a note each.
 
 - The order id is a case-sensitive record id of letters and digits, and a tracking number keeps
   it only in capitals, which the service answers as an invalid tracking number. So the adapter
@@ -29,8 +29,11 @@ request in English and reads the order's rows: a date, a time and a wording each
   coordinates and keeps the last photo. Rows are ordered by their clocks, and rows of one clock
   in the reverse of the reply's order.
 - A row's wording has a stage only once `statuses.json` records it.
-- The note beside a row, the delivery photos and the driver's and delivery address's coordinates
-  are never read.
+- The page shows each row's note under its wording. A note names where the row happened, a town
+  or a facility, and on a delivery where the parcel was left after " - ", as "Town - Door"; it is
+  kept as written as the row's place. A note with a digit, a comma or more than four words to a
+  side can be an address or a gate code, and is not read. The delivery photos and the driver's
+  and delivery address's coordinates are never read.
 
 ## Limitations
 

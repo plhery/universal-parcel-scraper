@@ -45,6 +45,7 @@
       "status",
       "history",
       "scan_times",
+      "location",
       "remarks",
       "proof_of_delivery",
       "coordinates"
@@ -52,7 +53,8 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "location"
     ],
     "discarded": [
       "remarks",
@@ -60,7 +62,6 @@
       "coordinates"
     ],
     "unavailable": [
-      "location",
       "eta"
     ]
   },

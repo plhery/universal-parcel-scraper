@@ -8,4 +8,4 @@ Express's tracking page makes, asked in English.
 - `not-found.json`: the reply, with HTTP 400, for an order id the service does not know, which is
   also its reply for the public sample in capitals.
 - `rows.json`: a synthetic reply in the shape the tracking page's script reads, with invented
-  wordings, notes, photo links and coordinates.
+  wordings, notes naming a place and notes that do not, photo links and coordinates.
