@@ -241,7 +241,9 @@ carrier.
   wording states, and in a history relaying USPS's feed its other labels ("Departed USPS Facility",
   "Arrived at Post Office", "Out for Delivery") keep 17TRACK's instant, as their sentence twins show.
   CTT Express's notice of the parcel coming, relayed without a place, keeps Madrid's clock, as
-  HuaHan's adapter reads it.
+  HuaHan's adapter reads it. So do the delivering carrier's rows after the hand-off ("Has been
+  given to local carrier") that name no place: they are on the destination's clock where it keeps
+  one, as HuaHan's adapter and Ship24 read them, except in Landmark Global's relay.
 - FIRST LINE's group's leg (carrier key 191047, `1ST`) dates the line's rows in China and Hong
   Kong on Beijing's clock, to the second, and relays the destination's rows at their wall
   clocks under the same `+08:00`: so read, an arrival at a Paris airport came seven hours

@@ -864,8 +864,8 @@ describe('17TRACK result parsing', () => {
     const row = (date: string, time: string, description: string, location: string) => ({
       time_iso: `${date}T${time}+08:00`, time_utc: null, time_raw: { date, time, timezone: null },
       description, location, stage: null, sub_status: 'InTransit_Other' });
-    const reply = (key: number, events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
-      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'US' } },
+    const reply = (key: number, events: unknown[], country = 'US'): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country } },
         tracking: { providers: [{ provider: { key, name: 'HuaHan Logistics', country: 'CN' }, events }] } } }] });
     const parsed = parse17TrackResponse(reply(190003, [
       row('2026-11-24', '16:43:00', 'Parcel is out for delivery.', 'Newark,NJ,07101,US'),
@@ -895,6 +895,18 @@ describe('17TRACK result parsing', () => {
     ]), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
       ['2026-11-26T10:49:00.000Z', 'Europe/Madrid', 'carrier'],
       ['2026-11-26T10:47:51.000Z', undefined, undefined],
+    ]);
+    // The delivering carrier's rows after the hand-off name no place: the destination's clock, as HuaHan's adapter reads them.
+    expect(parse17TrackResponse(reply(190003, [
+      row('2026-12-10', '07:20:00', 'Arrived in your region', ''),
+      row('2026-12-09', '23:30:00', 'Processed at the sorting center', ''),
+      row('2026-12-08', '14:44:40', 'Has been given to local carrier', 'NL'),
+      row('2026-11-25', '09:30:37', 'Shipment information received', ''),
+    ], 'NL'), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-12-10T06:20:00.000Z', 'Europe/Amsterdam', 'destination'],
+      ['2026-12-09T22:30:00.000Z', 'Europe/Amsterdam', 'destination'],
+      ['2026-12-08T13:44:40.000Z', 'Europe/Amsterdam', 'place'],
+      ['2026-11-25T01:30:37.000Z', undefined, undefined],
     ]);
   });
 
