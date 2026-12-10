@@ -366,6 +366,22 @@
       "note": "The German partner's arrival at a hub or depot, named or given by its site code, after the district in 【】, relayed without a code: on the way, as JS Express and PRD read J&T Express Germany's same row. An arrival at a shop, station, locker or post office is left unread."
     },
     {
+      "wording": "【…】Die Sendung hat【…】verlassen. Weiterversand nach【…】",
+      "stage": "in_transit",
+      "language": "de",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The German partner's departure from a hub or depot for the next site, both named or given by their site codes in 【】 after the district, relayed without a code: on the way, as PRD reads J&T Express Germany's same row."
+    },
+    {
+      "wording": "到达转运中心",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "\"Arrived at the transfer centre\", in China before the flight, relayed without a code: on the way."
+    },
+    {
       "wording": "Additional information: delivery date and time window updated by courier.",
       "unmapped": true,
       "language": "en",

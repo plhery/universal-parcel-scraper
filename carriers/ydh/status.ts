@@ -21,12 +21,14 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
 /**
  * A German partner's rows as YDH relays them, its depots and towns in brackets: its arrival at a hub or depot, named
  * or given by its site code ("【…】Die Sendung ist bei【… HUB】 angekommen."), as JS Express and PRD read J&T Express
- * Germany's same row, its round, given with the number to call ("Die Sendung … ist unterwegs zur Zustellung. Bei
+ * Germany's same row, its departure for the next site ("【…】Die Sendung hat【… HUB】verlassen. Weiterversand nach【…】"),
+ * its round, given with the number to call ("Die Sendung … ist unterwegs zur Zustellung. Bei
  * Fragen …"), and the missed delivery after it, which YDH files under DDRH ("[Recipient not found]"). An arrival at
  * a shop, station, locker or post office is left unread.
  */
 const PARTNER: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/\bdie sendung ist bei ?【(?![^】]*(?:shop|station|locker|filiale|punkt))[^】]{1,80}】 ?angekommen\.?$/i, 'in_transit'],
+  [/\bdie sendung hat ?【[^】]{1,80}】 ?verlassen\. ?weiterversand nach ?【[^】]{1,80}】\.?$/i, 'in_transit'],
   [/\bdie sendung (?:von .{1,80} )?ist unterwegs zur zustellung\b/i, 'out_for_delivery'],
   [/\[recipient not found\]\.?$/i, 'failed_attempt'],
 ];
