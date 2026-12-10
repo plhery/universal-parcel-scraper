@@ -64275,7 +64275,8 @@
     "timezone": "UTC",
     "tracking": {
       "mode": "automatic",
-      "adapter": "intelcom"
+      "adapter": "intelcom",
+      "recognitionRank": 578
     },
     "canaryUrl": "https://dragonflyshipping.ca/en/track-your-package/",
     "trackingUrlTemplate": "https://dragonflyshipping.ca/en/track-your-package/?tracking-id={trackingNumber}",

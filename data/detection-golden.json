@@ -98656,6 +98656,9 @@
     "confidence": "low",
     "candidates": [
       "intelcom"
+    ],
+    "asked": [
+      "intelcom"
     ]
   },
   {
@@ -98663,6 +98666,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "intelcom"
+    ],
+    "asked": [
       "intelcom"
     ]
   },

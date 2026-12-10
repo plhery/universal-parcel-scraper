@@ -290,6 +290,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "inpost": 820,
   "integral-pack": 644,
   "intel-valley": 66,
+  "intelcom": 578,
   "interrapidisimo": 969,
   "islandwide-express": 52,
   "israel-post": 81,

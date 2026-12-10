@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { IntelcomTracker } from './adapter.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter, IntelcomTracker } from './adapter.js';
 import { normalizeIntelcomNumber, parseIntelcom } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -213,5 +215,19 @@ describe('Canadian Intelcom / Dragonfly retrieval', () => {
   it.each([[403, 'challenge'], [404, 'transport'], [429, 'rate_limited']])('does not confuse HTTP %s with a not-found response', async (status, kind) => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('Failure', { status: Number(status) }));
     await expect(new IntelcomTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind });
+  });
+});
+
+describe('Intelcom recognition', () => {
+  const CRIN = 'CRIN00000000000000';
+  const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+  const reply = (body: unknown) => vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(body)));
+
+  it('asks the tracking service about a CRIN number, which it knows from the sender\'s notice', async () => {
+    for (const hint of ['CA', '']) expect(recognitionAskedCarriers(CRIN, hint ? { countryHint: hint } : {}), hint).toEqual(['intelcom']);
+    const known = fixture(); known.data.result.tracking_id = CRIN;
+    await expect(adapter(environment(reply(known))).recognize!(CRIN)).resolves.toMatchObject({ known: true });
+    await expect(adapter(environment(reply({ success: false, data: { code: 'not_found', result: null } }))).recognize!(CRIN))
+      .resolves.toEqual({ known: false });
   });
 });

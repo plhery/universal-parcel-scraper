@@ -22,7 +22,10 @@
     "adapter": "intelcom",
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 578
+    }
   },
   "capabilities": [
     "history",
