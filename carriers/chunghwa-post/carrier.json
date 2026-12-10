@@ -70,7 +70,7 @@
   "detection": [
     {
       "id": "chunghwa-post-1",
-      "pattern": "^(?:[CELR][A-Z]|F[TZ])\\d{9}TW$",
+      "pattern": "^(?:[CELR][A-Z]|F[TZ]|UC)\\d{9}TW$",
       "confidence": "high",
       "checksum": "s10"
     },

@@ -10,7 +10,7 @@ import { chunghwaPostReturnStage, chunghwaPostStage, EXPORT_CANCELLED, EXPORTED 
 
 export const PROVIDER = 'Chunghwa Post';
 const TAIWAN = 'Asia/Taipei';
-export const isSupportedChunghwaPostNumber = (number: string): boolean => /^(?:[CELR][A-Z]\d{9}[A-Z]{2}|(?:F[TZ]|UH)\d{9}TW)$/.test(number);
+export const isSupportedChunghwaPostNumber = (number: string): boolean => /^(?:[CELR][A-Z]\d{9}[A-Z]{2}|(?:F[TZ]|U[CH])\d{9}TW)$/.test(number);
 export function normalizeChunghwaPostNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (!isSupportedChunghwaPostNumber(number)) {
@@ -111,6 +111,7 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
   if (body.incorrectList != null && !Array.isArray(body.incorrectList)) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid validation result');
   if (Array.isArray(body.incorrectList) && body.incorrectList.length) throw new IndeterminateError(PROVIDER, 'Chunghwa Post cannot query this postal reference');
   const host = body.host_rs;
+  if (host == null && Array.isArray(body.list)) return parseList(body.list, number);
   if (!isRecord(host) || host.Status !== 'S' || typeof host.MAILNO !== 'string' || host.MAILNO.trim().toUpperCase() !== number) {
     throw new IndeterminateError(PROVIDER, 'Chunghwa Post did not return the requested item');
   }
@@ -139,4 +140,40 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
     provider_code: newest.provider_code!, last_status_text: newest.description!, last_update: newest.time ?? null,
     last_update_local: newest.local_time!, expected_delivery: null, events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}) };
+}
+
+/**
+ * The shorter list the tracker answers UC letter post with: the item and its rows, newest first, each a status, a
+ * country and a clock. A row in Taiwan, or naming no country, is dated on Taiwan's clock. A row naming another
+ * country keeps its wall clock, and a row without a clock is left out.
+ */
+function parseList(list: unknown[], number: string): CarrierResult {
+  if (list.length !== 1 || !isRecord(list[0]) || typeof list[0].mailno !== 'string' || list[0].mailno.trim().toUpperCase() !== number) {
+    throw new IndeterminateError(PROVIDER, 'Chunghwa Post did not return the requested item');
+  }
+  const rows = list[0].event;
+  if (!Array.isArray(rows) || rows.length > 500) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid history');
+  const events: CarrierEvent[] = [];
+  for (const row of rows) {
+    if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan');
+    const description = text(row, 'status');
+    if (!description) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan status');
+    const written = text(row, 'proc_datetime', 40);
+    if (!written) continue;
+    const parsed = DateTime.fromFormat(written, 'yyyy/MM/dd HH:mm', { zone: 'UTC' });
+    if (!parsed.isValid || parsed.toFormat('yyyy/MM/dd HH:mm') !== written) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan clock');
+    const localTime = parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+    const location = text(row, 'dest', 100);
+    const time = !location || location === '臺灣' ? taiwanInstant(localTime) : undefined;
+    const classified = chunghwaPostStage(description);
+    events.push({ ...(time ? { time } : {}), local_time: localTime, description, ...(location ? { location } : {}),
+      ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
+  }
+  if (!events.length) throw new NoHistoryError(PROVIDER);
+  const newest = events[0]!;
+  const stage = newest.stage as Stage | undefined;
+  return { status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source ?? 'carrier_map' } : {}),
+    last_status_text: newest.description!, last_update: newest.time ?? null, last_update_local: newest.local_time!,
+    expected_delivery: null, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

@@ -69,6 +69,34 @@ describe('Chunghwa Post mobile guest protocol', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('reads the shorter list the tracker answers UC letter post with, on Taiwan\'s clock in Taiwan only', () => {
+    const number = 'UC999999987TW';
+    const list = (mailno = number, event: unknown[] = [
+      { proc_datetime: '                ', dest: '瑞士', status: '抵達寄達國互換局' },
+      { proc_datetime: '2026/01/04 13:20', dest: '瑞士', status: '預計抵達寄達國' },
+      { proc_datetime: '2026/01/02 09:05', dest: '臺灣', status: '出口' },
+      { proc_datetime: '2026/01/01 08:46', dest: '臺灣', status: '封發' },
+      { proc_datetime: '2026/01/01 08:20', dest: '', status: '承運商已承攬，運輸途中' },
+    ]) => [{ header: { OutputType: 'Screen' }, body: { host_rs: null, incorrectList: null, cptCheck: false, iType: 8,
+      list: [{ mailno, event }] } }, end];
+    const result = parseChunghwaPostMobile(list(), number);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: '預計抵達寄達國',
+      last_update: null, last_update_local: '2026-01-04T13:20:00' });
+    expect(result.events).toEqual([
+      { local_time: '2026-01-04T13:20:00', description: '預計抵達寄達國', location: '瑞士', stage: 'in_transit', stage_source: 'carrier_map' },
+      { time: '2026-01-02T01:05:00Z', local_time: '2026-01-02T09:05:00', description: '出口', location: '臺灣', stage: 'in_transit', stage_source: 'carrier_map' },
+      { time: '2026-01-01T00:46:00Z', local_time: '2026-01-01T08:46:00', description: '封發', location: '臺灣', stage: 'in_transit', stage_source: 'carrier_map' },
+      { time: '2026-01-01T00:20:00Z', local_time: '2026-01-01T08:20:00', description: '承運商已承攬，運輸途中', stage: 'in_transit', stage_source: 'carrier_map' },
+    ]);
+    expect(() => parseChunghwaPostMobile(list('UC999999973TW'), number)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseChunghwaPostMobile(list(number, []).map((row, index) => index ? row : { ...row, body: { ...row.body, list: [] } }), number))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: expect.stringContaining('requested item') }));
+    expect(() => parseChunghwaPostMobile(list(number, [{ proc_datetime: '2026/02/30 08:20', dest: '臺灣', status: '封發' }]), number))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseChunghwaPostMobile(list(number, [{ proc_datetime: '        ', dest: '瑞士', status: '抵達寄達國互換局' }]), number))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+  });
+
   it('keeps explicit whole-bound absence and rate limits terminal', async () => {
     const missing = [{ header: { OutputType: 'Message' }, body: { msgData: `${NUMBER}|CH|Z993|資料不存在！` } }, end];
     const fetcher = mockFlow(missing); const solveCaptcha = vi.fn();

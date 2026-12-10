@@ -243,6 +243,37 @@
       "note": "Looked up on Chunghwa Post's own tracker, as an archived address shows; the capture was not opened. The former domestic lookup on postserv.post.gov.tw."
     },
     {
+      "number": "UC931513415TW",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260930203312/https://global.cainiao.com/newDetail.htm?mailNoList=UC931513415TW",
+        "date": "2026-09-30",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "chunghwa-post",
+        "confidence": "high"
+      },
+      "note": "A lookup on Cainiao's global tracker archived by the Wayback Machine. The TW suffix names Chunghwa Post, the postal operator of Taiwan."
+    },
+    {
+      "number": "UC999999987TW",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-10",
+      "expect": {
+        "carrier": "chunghwa-post",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of Taiwan-issued UC letter post, which the tracker answered with its shorter list: the carrier's acceptance, dispatch, export and the destination country. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "UH999999987TW",
       "role": "shipment",
       "evidence": "synthetic",

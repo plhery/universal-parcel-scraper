@@ -128713,13 +128713,18 @@
   },
   {
     "input": "UC931513415TW",
-    "carrier": "intl-post",
+    "carrier": "chunghwa-post",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "chronopost"
+      "chunghwa-post"
+    ]
+  },
+  {
+    "input": "UC999999987TW",
+    "carrier": "chunghwa-post",
+    "confidence": "high",
+    "candidates": [
+      "chunghwa-post"
     ]
   },
   {

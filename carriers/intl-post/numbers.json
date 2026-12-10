@@ -272,25 +272,6 @@
       "note": "A lookup on Cainiao's global tracker archived by the Wayback Machine. The HU suffix names the postal operator of Hungary, which has no adapter here."
     },
     {
-      "number": "UC931513415TW",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://web.archive.org/web/20260930203312/https://global.cainiao.com/newDetail.htm?mailNoList=UC931513415TW",
-        "date": "2026-09-30",
-        "dateKind": "capture",
-        "access": "indexed_excerpt"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "intl-post",
-        "confidence": "high"
-      },
-      "note": "A lookup on Cainiao's global tracker archived by the Wayback Machine. The TW suffix names the postal operator of Taiwan, which has no adapter here."
-    },
-    {
       "number": "ZA587200125LV",
       "role": "shipment",
       "evidence": "public_shipment_report",

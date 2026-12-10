@@ -41,6 +41,10 @@ on that country's local time, so a row abroad, which names the country and links
 keeps its wall clock in `local_time`, as does a row whose branch code is missing or of another
 form.
 
+UC letter post comes back in a shorter list of a status, a country and a clock for each row. A row
+in Taiwan, or naming no country, is dated on `Asia/Taipei`; a row naming another country keeps its
+wall clock, and a row without a clock is left out.
+
 ## Returns
 
 A cancelled export (出口國際郵件交寄註銷) is an exception: the item goes back to its sender, who
@@ -58,7 +62,10 @@ number is known, so that suffix and check digit follow its other series.
 The tracker's notes say U letter post cannot be followed online, so detection leaves UH items
 with international mail and its UH rule is low-confidence. The adapter still takes them when
 Chunghwa Post is named: the tracker answered one with the scan a universal provider had. A
-successful reply must confirm the whole item. Other U series remain unsupported.
+successful reply must confirm the whole item. The tracker does follow UC letter post: it answered
+one with the carrier's acceptance, the dispatch, the export and the destination country, the
+rows a universal provider relayed. So detection names Chunghwa Post for UC items issued in
+Taiwan too; its answer ends at the destination country. Other U series remain unsupported.
 
 Mail from abroad keeps the sending post's number. Chunghwa Post's
 [ePacket page](https://www.post.gov.tw/post/internet/Postal/index.jsp?ID=1499060698896) says
@@ -70,7 +77,7 @@ label, which its tracker cannot read.
 ## Limitations
 
 The direct path supports international EMS, parcel, registered and tracked-letter S10 items,
-and Taiwan-issued FT and FZ express items and UH letter post.
+and Taiwan-issued FT and FZ express items and UC and UH letter post.
 It refuses other postal services, numeric domestic references and proprietary mainland
 formats as invalid input before any request; enabled universal providers follow them.
 The tracker retains six months of history, and destination posts can withhold scans. Its
