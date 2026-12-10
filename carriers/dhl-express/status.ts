@@ -100,6 +100,16 @@ export function withPieceDeliveries<T extends { description?: string; stage?: st
   return read;
 }
 
+/** Events newest first, a delivery after the return to the shipper being that return's delivery to the shipper. */
+export function withReturnDeliveries<T extends { stage?: string; stage_source?: string }>(events: T[]): T[] {
+  let returned = false;
+  return [...events].reverse().map((event) => {
+    if (returned && event.stage === 'delivered') return { ...event, stage: 'returned', stage_source: 'carrier_map' };
+    if (event.stage === 'returned') returned = true;
+    return event;
+  }).reverse();
+}
+
 const ON_HOLD = 'shipment is on hold';
 const CLEARANCE_STEP = 'clearance event';
 const WAIT_STEP = 'scheduled to depart on the next planned movement';

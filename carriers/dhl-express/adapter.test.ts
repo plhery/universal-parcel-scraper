@@ -89,6 +89,25 @@ describe('DHL Express projection', () => {
     expect(statusMapAnswer({ carrier: 'dhl-express', providerCode: null, description: partial }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
+  it('reads a delivery after the return to the shipper as the return, in every feed', () => {
+    const web = payload();
+    web.results[0]!.checkpoints = [
+      { description: 'Delivered', date: 'Tuesday, October 13, 2026', time: '05:13', location: 'EXAMPLE CITY - USA' },
+      { description: 'Returned to shipper', date: 'Monday, October 12, 2026', time: '03:04', location: 'EXAMPLE TOWN - FRANCE' },
+      { description: 'Shipment is on hold', date: 'Friday, October 09, 2026', time: '11:20', location: 'EXAMPLE TOWN - FRANCE' },
+      { description: 'Shipment picked up', date: 'Friday, October 02, 2026', time: '17:18', location: 'EXAMPLE CITY - USA' },
+    ];
+    const result = parse(web, number);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivered' });
+    expect(result.signed_by).toBeUndefined();
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'returned', 'exception', 'accepted']);
+    expect(parse(payload(), number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    const unified = unifiedPayload();
+    unified.shipments[0]!.events.splice(1, 0, { description: 'Returned to shipper', statusCode: 'failure', status: 'RT', timestamp: '2026-10-04T03:04:00+02:00' });
+    const read = parseUnified(Object.assign(unified, { shipments: [{ ...unified.shipments[0]!, estimatedTimeOfDelivery: '2026-10-06' }] }), number);
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivered', expected_delivery: null });
+    expect(read.events?.map((event) => event.stage)).toEqual(['returned', 'returned', 'out_for_delivery', 'accepted']);
+  });
   it('reads a hold written in the same minute as a clearance step as that customs hold, beside the wait for transport as transit, and a hold alone as a problem', () => {
     const web = payload();
     web.results[0]!.checkpoints = [

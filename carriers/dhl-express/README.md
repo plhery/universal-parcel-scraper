@@ -152,6 +152,8 @@ parcel waits in clearance, is that customs hold; one in the same minute as "Sche
 depart on the next planned movement" is that routine wait, in transit; a hold alone is a
 problem. Holds are read before the notes, so a note after a customs hold stays in customs
 whichever of the minute's two scans DHL lists first.
+A delivery after "Returned to shipper" hands the parcel back to the shipper, so it is the
+return's end, `returned`, rather than the consignee's delivery.
 
 ## Limits
 
