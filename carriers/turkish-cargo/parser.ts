@@ -23,6 +23,8 @@ const CODE = /^[A-Z]{3}$/;
 const FLIGHT = /^[A-Z0-9]{2}\d{1,5}[A-Z]?$/;
 const CLOCK = /^(\d{1,2})-([A-Za-z]{3})-(\d{4}) (\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,6})?)?$/;
 const MAX_ROWS = 500;
+/** Turkish Cargo's home clock, which its booking records keep. */
+const HOME = 'Europe/Istanbul';
 const MAX_LEGS = 50;
 // PerimeterX answers a refused request with its block JSON, or a page titled so.
 const BLOCK = /"appId"\s*:\s*"PX|px-captcha|captcha\.px-cloud\.net|<title>\s*Access to this page has been denied/i;
@@ -85,6 +87,16 @@ function stationClock(local: string, station: string): Pick<CarrierEvent, 'local
   return time ? { local_time: local, time, time_zone: zone!, time_zone_basis: 'place' } : { local_time: local };
 }
 
+/**
+ * A booking's wall clock, read on Turkish Cargo's own clock in Istanbul: its record is written by the
+ * booking system, whatever station the leg starts at, as a booking ParcelsApp copied at the same second shows.
+ */
+function bookingClock(local: string): Pick<CarrierEvent, 'local_time' | 'time' | 'time_zone' | 'time_zone_basis'> {
+  const instant = firstOccurrence(DateTime.fromISO(local, { zone: HOME }));
+  const time = instant.isValid ? instant.toISO({ suppressMilliseconds: true }) : null;
+  return time ? { local_time: local, time, time_zone: HOME, time_zone_basis: 'carrier' } : { local_time: local };
+}
+
 /** A planned step at a station: its instant with the station's offset, else its wall clock. */
 function plannedClock(local: string, station: string): Pick<PlannedEvent, 'time' | 'local_time'> {
   const clock = stationClock(local, station);
@@ -109,8 +121,8 @@ function rowOf(value: unknown): Row {
 }
 
 function eventOf(row: Row, destination: string): CarrierEvent {
-  // The booking's time is when its record was written, on a clock the reply does not name.
-  const clock = row.code === BOOKED ? { local_time: row.local } : stationClock(row.local, row.station);
+  // The booking's time is when its record was written, on the carrier's clock rather than the station's.
+  const clock = row.code === BOOKED ? bookingClock(row.local) : stationClock(row.local, row.station);
   let stage = turkishCargoStage(row.code);
   // A notice or a delivery away from the destination is a step on the way.
   if (destination && row.station && row.station !== destination && (stage === 'ready_for_pickup' || stage === 'delivered')) stage = 'in_transit';

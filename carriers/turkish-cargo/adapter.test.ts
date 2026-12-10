@@ -69,11 +69,12 @@ describe('Turkish Cargo air waybills', () => {
     expect(current_stage).toBe('in_transit');
   });
 
-  it('keeps a booking that nothing followed yet, on its unnamed clock, with its flights planned', () => {
+  it('keeps a booking that nothing followed yet, on the carrier\'s Istanbul clock, with its flights planned', () => {
     expect(parseTurkishCargo(fixture('booked'), booked)).toEqual({
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', last_status_text: 'Shipment Booked', provider_code: 'BKD',
-      last_update: null, last_update_local: '2026-03-12T09:14:27',
-      events: [{ local_time: '2026-03-12T09:14:27', description: 'Shipment Booked', provider_code: 'BKD', location: 'MAD', stage: 'registered', stage_source: 'carrier_map' }],
+      last_update: '2026-03-12T09:14:27+03:00', last_update_local: '2026-03-12T09:14:27',
+      events: [{ local_time: '2026-03-12T09:14:27', time: '2026-03-12T09:14:27+03:00', time_zone: 'Europe/Istanbul', time_zone_basis: 'carrier',
+        description: 'Shipment Booked', provider_code: 'BKD', location: 'MAD', stage: 'registered', stage_source: 'carrier_map' }],
       planned_events: [
         { time: '2026-03-14T14:55:00+01:00', description: 'Departure, flight TK1858', location: 'MAD', stage: 'in_transit' },
         { time: '2026-03-14T20:40:00+03:00', description: 'Arrival, flight TK1858', location: 'IST', stage: 'in_transit' },
