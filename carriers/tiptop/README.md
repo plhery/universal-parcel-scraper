@@ -13,8 +13,9 @@ Its tracking numbers read `YHC`, twelve digits and `CN`, as the example on a tra
 shows. The prefix spells Yihao, the company's name, and 17TRACK's TipTop service answers numbers of
 this shape with their history from Yiwu to the destination country, so the rule is high
 confidence. 17TRACK's TipTop service also answers a number of `YH`, twelve digits and `CN`; two
-letters are a short prefix, so that rule is low confidence and only suggests TipTop. The enabled
-universal providers answer.
+letters are a short prefix, and 17TRACK lists another Chinese forwarder as YH,
+[Yihong Technology](../yihong-technology/README.md), whose numbers no public page shows, so that
+rule is low confidence and only suggests TipTop. The enabled universal providers answer.
 
 ## Why there is no adapter
 
