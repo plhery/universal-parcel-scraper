@@ -40,6 +40,8 @@ const CODES = new Map<string, ClassifiedStatus>([
     .map((code) => [code, TRANSIT] as const),
   // In transit, on the road, on a flight or at a stopover, departed or arrived.
   ...['98', '208', '649', '310', '115', '116', '302', '305', '570'].map((code) => [code, TRANSIT] as const),
+  // Departed from one place on the way to a distribution centre (690), and arrived at one (691, 快件到达).
+  ...['690', '691'].map((code) => [code, TRANSIT] as const),
   // An international leg: departed from or arrived at a transit place on a flight, and waiting at one.
   ...['10', '11', '1105', '1106'].map((code) => [code, TRANSIT] as const),
   // A distribution centre's security check passed, logged beside its loading scan (30).

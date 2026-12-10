@@ -478,5 +478,7 @@ export function stagedDpdLeg(result: CarrierResult): CarrierResult {
     if (stage) attempted = stage === 'failed_attempt';
     return stage === event.stage ? event : { ...event, stage };
   }).reverse();
-  return { ...result, events };
+  // DPD reads the parcel's stage from its summary scan; one its map left unstaged gets the stage given it here.
+  const summary = result.current_stage ? undefined : events.find((event) => event.description === result.last_status_text);
+  return { ...result, ...(summary?.stage ? { current_stage: summary.stage } : {}), events };
 }

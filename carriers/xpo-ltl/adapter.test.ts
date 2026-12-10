@@ -265,5 +265,8 @@ describe('XPO status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'xpo-ltl', providerCode: null, description: 'Schedule departed from XAA to XBB' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'xpo-ltl', providerCode: null, description: 'Shortage reported at destination' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'xpo-ltl', providerCode: null, description: 'Schedule arrived' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'xpo-ltl', providerCode: null, description: 'Exempted from service - Other type of service exemption' }))
+      .toMatchObject({ kind: 'intentional_gap' });
   });
 });

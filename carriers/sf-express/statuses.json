@@ -346,6 +346,20 @@
       "note": "Official Taiwan routes opCode; the remark reads \"Vehicle departed\", between a centre's departure and the next centre's arrival."
     },
     {
+      "code": "690",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The remark says the shipment departed from one place on its way to a distribution centre."
+    },
+    {
+      "code": "691",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The remark (快件到达) says the shipment arrived at a distribution centre."
+    },
+    {
       "code": "605",
       "stage": "customs",
       "confirmedBy": "live",

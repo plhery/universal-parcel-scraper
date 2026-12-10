@@ -700,6 +700,8 @@ describe('shared provider result', () => {
       'A notification has been sent to advise you when the delivery will take place between 10:40 and 11:40']) {
       expect(statusMapAnswer({ carrier: 'unknown', description: wording }), wording).toMatchObject({ kind: 'intentional_gap' });
     }
+    // A bare heading, as Ship24 relays it for Asendia parcels, names no step.
+    expect(statusMapAnswer({ carrier: 'unknown', description: 'Information' })).toMatchObject({ kind: 'intentional_gap' });
     // DHL Parcel's hand-over to its courier for the round, before the courier's attempt.
     expect(event('2026-11-11T07:49:00+01:00', 'Shipment handed out to courier for delivery')).toMatchObject({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
     expect(statusMapAnswer({ carrier: 'unknown', description: 'Shipment handed out to courier for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });

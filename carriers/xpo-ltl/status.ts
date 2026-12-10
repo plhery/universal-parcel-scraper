@@ -57,6 +57,12 @@ const SUMMARY_GAPS: readonly IntentionalStatusGap[] = [
   { code: '35', note: 'A follow-up to a possible delay notification; the scans give the stage.' },
 ];
 
+/** History rows that say nothing about where the freight is. */
+const EVENT_GAPS: readonly IntentionalStatusGap[] = [
+  { wording: 'exempted from service - other type of service exemption',
+    note: 'The shipment taken out of XPO\'s on-time service measure, a notice rather than a scan: the parcel keeps the stage of the scan before it.' },
+];
+
 // A service center's code, as the history names origins, destinations and terminals.
 const SIC = '[A-Z0-9]{3}';
 
@@ -78,7 +84,8 @@ const EVENTS: readonly (readonly [RegExp, Stage])[] = [
   [/^Loaded on trailer$/i, 'in_transit'],
   [new RegExp(`^Closed to ${SIC}$`, 'i'), 'in_transit'],
   [/^Closed for delivery$/i, 'in_transit'],
-  [new RegExp(`^Schedule (?:departed|arrived) from ${SIC} to ${SIC}$`, 'i'), 'in_transit'],
+  // The page can leave the service centers off a schedule's arrival.
+  [new RegExp(`^Schedule (?:departed|arrived)(?: from ${SIC} to ${SIC})?$`, 'i'), 'in_transit'],
   [/^Designated as Trap Trailer$/i, 'in_transit'],
   [new RegExp(`^Held on trap trailer - .{1,120}from ${SIC}$`, 'i'), 'in_transit'],
   [/^City loading at dock$/i, 'in_transit'],
@@ -106,5 +113,5 @@ export function xpoLtlEventStage(description: string): Stage | undefined {
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? SUMMARY.get(code) : xpoLtlEventStage(wording)),
-  gaps: SUMMARY_GAPS,
+  gaps: [...SUMMARY_GAPS, ...EVENT_GAPS],
 };

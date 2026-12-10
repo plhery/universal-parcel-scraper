@@ -54,6 +54,7 @@
     {"wording": "Closed to [service center]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The trailer is closed for the next service center."},
     {"wording": "Schedule departed from [service center] to [service center]", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Schedule arrived from [service center] to [service center]", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Schedule arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A schedule's arrival without its service centers."},
     {"wording": "Designated as Trap Trailer", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A trailer that holds freight at the destination for a later delivery."},
     {"wording": "Held on trap trailer - Customer Requested Consolidated Delivery from [service center]", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Held on trap trailer - Held for Protective Service - from [service center]", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
@@ -65,6 +66,7 @@
     {"wording": "Final delivered from [service center]", "language": "en", "stage": "delivered", "confirmedBy": "live"},
     {"wording": "System unload of final delivered pro", "language": "en", "confirmedBy": "live", "note": "XPO's system takes the delivered shipment off its trailer; the adapter leaves the row out."},
     {"wording": "PRO Inquiry", "language": "en", "confirmedBy": "live", "note": "Someone looked the PRO up; the adapter leaves the row out."},
-    {"wording": "Record updated", "language": "en", "confirmedBy": "live", "note": "The shipment record was saved; the adapter leaves the row out."}
+    {"wording": "Record updated", "language": "en", "confirmedBy": "live", "note": "The shipment record was saved; the adapter leaves the row out."},
+    {"wording": "Exempted from service - Other type of service exemption", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The shipment taken out of XPO's on-time service measure; a notice that keeps the stage of the scan before it."}
   ]
 }

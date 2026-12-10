@@ -765,6 +765,21 @@ describe('BRT origin legs', () => {
       ['failed_attempt', 'none'], ['failed_attempt', undefined], ['in_transit', undefined], ['accepted', undefined]]);
   });
 
+  it('gives the DPD leg the stage of the summary scan it staged, when DPD gave the parcel none', () => {
+    const coded = (code: string, description: string, clock: string, stage?: string) => ({ ...scan(description, clock, stage), provider_code: code });
+    const unstagedLeg = (result: CarrierResult) => { const copy = { ...result }; delete copy.current_stage; return copy; };
+    const unstaged = unstagedLeg(partner(coded('IN_TRANSIT', 'Your parcel is on its way', '2026-01-17T00:53:00+01:00'),
+      coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T15:50:00Z', 'accepted')));
+    expect(stagedDpdLeg(unstaged)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Your parcel is on its way' });
+    // So does BRT's answer while it has only the shipping data.
+    const result = withOriginLeg(brt([preAdvice('2026-01-12T10:10:00')], 'pending'), stagedDpdLeg(unstaged));
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Your parcel is on its way' });
+    // A stage DPD gave the parcel stands, and a summary left unstaged gives none.
+    expect(stagedDpdLeg({ ...unstaged, current_stage: 'accepted' }).current_stage).toBe('accepted');
+    const early = unstagedLeg(partner(coded('SPL', 'Your parcel is on its way', '2026-01-12T09:00:00Z')));
+    expect(stagedDpdLeg(early).current_stage).toBeUndefined();
+  });
+
   it("gives BRT's own scans the stage its status map gives their label", () => {
     const events = parseBrt(html, NUMBER).events!;
     expect(events.some((event) => event.stage === 'delivered')).toBe(true);

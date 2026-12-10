@@ -257,6 +257,14 @@
       "note": "The import's clearance waiting for documents it has not received, after the parcel waited for its inspection: held in customs."
     },
     {
+      "wording": "Clearance issue: Documents required by customs are incomplete.",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The same hold worded as a clearance issue, the documents customs asked for incomplete: held in customs."
+    },
+    {
       "wording": "Out for delivery in Example Town,AA1 1AA Example County,UNITED KINGDOM",
       "stage": "out_for_delivery",
       "language": "en",

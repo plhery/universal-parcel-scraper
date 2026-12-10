@@ -2940,6 +2940,7 @@ describe('declared status maps', () => {
       ['js-express', 'DDE', 'Route not completed', 'in_transit'],
       ['aliexpress', 'LM_DELIVERY_OUTBOUND', 'Last Mile Station Outbound', 'in_transit'],
       ['jetspeed', null, 'Customs clearance pending: required paperwork not received.', 'customs'],
+      ['jetspeed', null, 'Clearance issue: Documents required by customs are incomplete.', 'customs'],
       ['jetspeed', null, 'Example Town,00000 Out for Delivery', 'out_for_delivery'],
       ['jetspeed', null, 'Example Town,EXA,00000,Delivered 1 Example Road', 'delivered'],
       ['singapore-post', 'DI', 'Released from Custom', 'in_transit'],

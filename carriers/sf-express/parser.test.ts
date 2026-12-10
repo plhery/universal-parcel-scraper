@@ -113,6 +113,8 @@ describe('SF Express public route parsing', () => {
       ['302', '', 'in_transit', 'in_transit'], // Departed for the next centre
       ['305', '', 'in_transit', 'in_transit'], // Arrived at a centre
       ['570', '', 'in_transit', 'in_transit'], // Vehicle departed, between two centres
+      ['690', '', 'in_transit', 'in_transit'], // Departed on the way to a distribution centre
+      ['691', '', 'in_transit', 'in_transit'], // Arrived at a distribution centre
       ['605', '', 'customs', 'in_transit'], // Under customs clearance
       ['16', '', 'customs', 'in_transit'], // Under customs clearance, please wait
       ['18', '', 'customs', 'in_transit'], // Under customs clearance, please wait patiently, before code 14's completion
