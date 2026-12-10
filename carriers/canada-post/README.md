@@ -2,7 +2,7 @@
 
 Tracks parcel PINs and Canadian postal numbers through the public tracking application's anonymous JSON service. Mail arriving from abroad is tracked under the sending post's postal number. Delivery-notice and numeric reference lookups resolve one parcel PIN before retrieving its history.
 
-Checksum validation prevents malformed postal references from selecting this adapter. A 16-digit PIN ends in a GS1 check digit: one that fails is not suggested, and a valid one stays a suggestion because other carriers share the length.
+Checksum validation prevents malformed postal references from selecting this adapter. A 16-digit PIN ends in a GS1 check digit: one that fails is not suggested, and a valid one stays a suggestion because other carriers share the length. A delivery notice card is fifteen digits from 10 with no check digit; detection suggests Canada Post for it, and recognition asks Canada Post last for a lookup from another country, since BRT, DPD France and other carriers share the length.
 
 ## How retrieval works
 

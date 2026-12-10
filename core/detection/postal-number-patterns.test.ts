@@ -3,7 +3,7 @@ import { recognitionAskedCarriers, recognitionCandidates } from '../catalog/reco
 import { isCttExpressTrackingNumber } from './cttExpress.js';
 import { checksumRejections, detectCarrierMatch, parseTrackingInput } from './index.js';
 import { carrierIdFromName } from '../catalog/hints.js';
-import { askedOnlyWhenNamed } from '../testing/recognition.js';
+import { askedOnlyWhenNamed, outsideCountryLast } from '../testing/recognition.js';
 
 describe('S10-shaped numbers', () => {
   it.each(['RR999999987TY', 'RR999999987MI', 'RR999999987XX', 'RR999999987GO', 'RR999999987YW', 'RR999999987CS', 'RR999999987EN', 'RR999999987MB',
@@ -509,6 +509,17 @@ describe('Singapore Post and Canada Post numbers beyond the S10 form', () => {
   it('asks Canada Post first for sixteen digits passing the GS1 check in Canada, and among the first without a hint', () => {
     expect(recognitionAskedCarriers('7000000000000016', { countryHint: 'CA' })[0]).toBe('canada-post');
     expect(recognitionAskedCarriers('7000000000000016')).toContain('canada-post');
+  });
+
+  it('suggests Canada Post for delivery notice cards, fifteen digits from 10, asked last for a lookup from another country', () => {
+    const notice = '104000000000001';
+    expect(detectCarrierMatch(notice).candidates).toContain('canada-post');
+    expect(recognitionAskedCarriers(notice, { countryHint: 'CA' })[0]).toBe('canada-post');
+    expect(recognitionAskedCarriers(notice)).toContain('canada-post');
+    expect(outsideCountryLast(notice, 'canada-post', { countryHint: 'DE' })).toBe(true);
+    for (const number of ['114000000000001', '894000000000001', '10400000000001']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('canada-post');
+    }
   });
 });
 

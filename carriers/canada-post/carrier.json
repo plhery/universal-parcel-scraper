@@ -84,6 +84,12 @@
       "checksum": "gs1"
     },
     {
+      "id": "canada-post-3",
+      "pattern": "^10\\d{13}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    },
+    {
       "id": "canada-post-2",
       "pattern": "^[A-Z]{2}\\d{9}CA$",
       "confidence": "high",

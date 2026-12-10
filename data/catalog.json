@@ -3810,6 +3810,11 @@
         "checksum": "gs1"
       },
       {
+        "pattern": "^10\\d{13}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      },
+      {
         "pattern": "^[A-Z]{2}\\d{9}CA$",
         "confidence": "high",
         "checksum": "s10"

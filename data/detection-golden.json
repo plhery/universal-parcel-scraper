@@ -16617,6 +16617,7 @@
       "fedex",
       "dpd-fr",
       "brt",
+      "canada-post",
       "yunda",
       "ozon-logistics"
     ],
@@ -16624,7 +16625,8 @@
       "fedex"
     ],
     "asked": [
-      "brt"
+      "brt",
+      "canada-post"
     ]
   },
   {
@@ -17565,11 +17567,13 @@
     "candidates": [
       "dpd-fr",
       "brt",
+      "canada-post",
       "yunda",
       "ozon-logistics"
     ],
     "asked": [
-      "brt"
+      "brt",
+      "canada-post"
     ]
   },
   {
