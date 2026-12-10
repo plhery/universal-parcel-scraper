@@ -1104,6 +1104,25 @@ describe('the detection engine', () => {
     expect(followsTaxLabel('VAT reg. no. BE0123456789', 13)).toBe(true);
   });
 
+  it("reads no company number after a register's label, as a business's legal footer prints it", () => {
+    // Synthetic: a Swedish company number written with its country's code, the shape of Amazon's numbers.
+    expect(detectCarrierMatch('SE0123456789')).toMatchObject({ carrier: 'amazon-logistics', confidence: 'high' });
+    for (const text of [
+      'Handelsregister: SE0123456789', 'Company number: SE0123456789', 'Registre du commerce: SE0123456789', 'Org.nr SE0123456789',
+      'Acme AB\nOrg. nr. SE0123456789\nVAT: SE012345678901', 'Company Reg. No. SE0123456789', 'Registered number: SE0123456789',
+      'KvK-nummer: NL0123456789', 'RCS Paris B FR0123456789', 'Registergericht: Amtsgericht München HRB DE0123456789',
+      'Organisationsnummer: SE0123456789', 'KRS: PL0123456789', 'REGON PL0123456789',
+    ]) {
+      expect(recognizedNumberInText(text), text).toBeUndefined();
+      expect(parseTrackingInput(text), text).toMatchObject({ carrier: 'unknown', candidates: [] });
+    }
+    // A shipping label stays read, and so does a number after a word that only names a company.
+    for (const text of ['Sendungsnummer: SE0123456789', 'Delivery company DPD SE0123456789', 'Company: SE0123456789 tracking']) {
+      expect(recognizedNumberInText(text), text).toBe('SE0123456789');
+    }
+    expect(followsTaxLabel('Our organisation ships SE0123456789', 23)).toBe(false);
+  });
+
   it("reads no country code and ten digits that a hyphen and a digit continue, as a firm's number in a footer", () => {
     // Synthetic: a firm's own number in Amazon's shape, printed with one more digit after a hyphen.
     for (const text of ['Acme GmbH · DE0123456789-1', 'Acme GmbH\nDE0123456789-1\nwww.example.com', 'ID DE 01234 56789-1']) {

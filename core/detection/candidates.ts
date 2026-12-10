@@ -82,14 +82,32 @@ const TAX_LABEL = new RegExp(
   'iu',
 );
 
+// A company register's label, which an email's legal footer prints beside the VAT line: "Handelsregister:", "Company
+// number:", "KvK-nummer", "Org.nr". A Swedish company number written with its country's code is the shape of Amazon's
+// numbers too. Generic words name the register only with a word for the number: "Company number", not "company".
+const REGISTER_WORDS = [
+  String.raw`handelsregister(?:nummer)?`, 'registernummer', 'hr[ab]', String.raw`companies\s+house`,
+  String.raw`company(?:\s+reg(?:istration|istered|\.)?)?\s*(?:number|no|nr|n[°º])`, String.raw`registered(?:\s+company)?\s*(?:number|no|nr)`,
+  'siren', 'siret', 'kvk', String.raw`kamer\s+van\s+koophandel`, 'organisationsnummer', 'organisasjonsnummer', String.raw`org\.?\s*(?:nr|no)`,
+  'krs', 'regon', 'rea', String.raw`cvr`, 'y-tunnus',
+].join('|');
+// A register that names its court or city before the number: "RCS Paris B", "Registro Mercantil de Madrid".
+const PLACED_REGISTER_WORDS = String.raw`rcs|registre\s+du\s+commerce(?:\s+et\s+des\s+soci[eé]t[eé]s)?|registergericht|registro\s+mercantil`;
+const REGISTER_LABEL = new RegExp(
+  String.raw`(?<![\p{L}0-9])(?:${REGISTER_WORDS}|(?:${PLACED_REGISTER_WORDS})(?:[\s,:]+\p{L}[\p{L}'’-]*){0,3})`
+  + String.raw`(?:[\s.\-/]*(?:${TAX_QUALIFIERS})(?!\p{L}))*[\s.,]*[:#]?\s*$`,
+  'iu',
+);
+
 /**
- * Whether the number starting at `index` of a text follows a tax or company number's label on its line, as a
- * business's VAT number does in its signature: "BTW: BE0123456789". Such a number is no tracking number, whatever
- * carrier its shape fits.
+ * Whether the number starting at `index` of a text follows a tax number's or a company register's label on its line,
+ * as a business's VAT and company numbers do in its signature: "BTW: BE0123456789", "Org.nr SE0123456789". Such a
+ * number is no tracking number, whatever carrier its shape fits.
  */
 export function followsTaxLabel(text: string, index: number): boolean {
   const lineStart = text.lastIndexOf('\n', index - 1) + 1;
-  return TAX_LABEL.test(text.slice(Math.max(lineStart, index - 48), index));
+  const before = text.slice(Math.max(lineStart, index - 48), index);
+  return TAX_LABEL.test(before) || REGISTER_LABEL.test(before);
 }
 
 /**
