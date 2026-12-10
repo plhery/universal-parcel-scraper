@@ -192,6 +192,12 @@
       "preferred": true
     },
     {
+      "id": "dhlink-hgd",
+      "pattern": "^HGD[A-Z]{2}\\d{10}YQ$",
+      "confidence": "low",
+      "preferred": true
+    },
+    {
       "id": "dhlink-9c-j",
       "pattern": "^9C\\d{4}J\\d{6}$",
       "confidence": "low"

@@ -38,7 +38,9 @@ page makes.
   names it, but only universal providers track Juxi, so DHLink's preferred rule still has recognition ask DHLink, on
   the lines it has carried parcels for: `US`, `YI`, `YT`, `ZI` and `ZO`. Most Juxi parcels on those lines are not
   DHLink's either, and their serials don't tell which are, so each costs a recognition request; the other lines have
-  given DHLink none. Their rules are low confidence, so
+  given DHLink none. HGD's waybills, `HGD`, two letters, ten digits and `YQ`, are on the same platform: DHLink
+  holds HGD's rows with their China clock, and adds the last-mile carrier and its number that HGD's tracker leaves out, so a
+  preferred rule has recognition take DHLink over [HGD](../hgd/README.md) when both know a number. Their rules are low confidence, so
   DHLink is asked before it is named, except YLUS's: every parcel seen with such a number has been
   DHLink's, some for days before its first scan, so that rule names DHLink at once. Providers name XZG, QYEXP, Asus International and YLE for their
   numbers, so they are aliases and their hint asks DHLink. The two letters `YF` are too thin a mark of a

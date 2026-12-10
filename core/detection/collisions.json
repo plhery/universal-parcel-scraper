@@ -9901,6 +9901,14 @@
     "reason": "YouBang Express's line runs on DHLink: DHLink's tracker holds YouBang's warehouse rows at the same clocks and the rest of the journey, where YouBang's shows scripted rows. Both rules are low-confidence; DHLink's is preferred, so recognition files a number both know under DHLink and one only YouBang knows under YouBang."
   },
   {
+    "shape": "HGD, two letters, ten digits and YQ",
+    "carriers": [
+      "dhlink",
+      "hgd"
+    ],
+    "reason": "HGD's waybills run on DHLink's platform too: DHLink's tracker holds HGD's rows dated on China's clock and adds the last-mile carrier and its number, which HGD's tracker leaves out. Both rules are low-confidence; DHLink's is preferred, so recognition files a number both know under DHLink and one only HGD knows under HGD."
+  },
+  {
     "shape": "TDT, ten digits and CN",
     "carriers": [
       "dhlink",

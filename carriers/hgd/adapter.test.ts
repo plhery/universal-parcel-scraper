@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HGD_API, HGD_SITE, HgdTracker, hgdLookupUrl } from './adapter.js';
 import { normalizeHgdNumber, parseHgd } from './parser.js';
@@ -106,5 +108,13 @@ describe('HGD tracking lookup', () => {
     expect(hgdStage('Package handed over to airline')).toMatchObject({ stage: 'in_transit' });
     expect(hgdStage('仓库作业')).toBeNull();
     expect(statusMap.stage(null, '快件出仓')).toBe('in_transit');
+  });
+
+  it('asks DHLink first, whose answer adds the last-mile carrier, and HGD when DHLink does not know the waybill', () => {
+    expect(detectCarrierMatch(UNKNOWN)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink', 'hgd'] });
+    for (const hint of ['US', 'GB', '']) expect(recognitionAskedCarriers(UNKNOWN, hint ? { countryHint: hint } : {}), hint).toEqual(['dhlink', 'hgd']);
+    for (const number of ['HGD0000000000YQ', 'HGDZZ000000000YQ', 'HGDZ10000000000YQ', 'HGDZZ0000000000YT', 'XHGDZZ0000000000YQ']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('dhlink');
+    }
   });
 });

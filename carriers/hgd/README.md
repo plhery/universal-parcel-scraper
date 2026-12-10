@@ -43,7 +43,9 @@ its own tracking server, a Neoman GInfo system, whose waybills on its dedicated 
 HGD's waybills are HGD, two letters, ten digits and YQ, a layout Hualei forwarders share with
 their own letters. HGD's tracker answers both public samples and a parcel an app reader tracked,
 which [DHLink](../dhlink/README.md) carried and knew too, so a low-confidence rule has recognition
-ask HGD. The samples and their source are in [`numbers.json`](numbers.json).
+ask HGD. DHLink's answer holds the same rows dated on China's clock and adds the last-mile carrier and
+its number, which HGD's tracker leaves out, so recognition asks DHLink first and HGD when DHLink does
+not know the number. The samples and their source are in [`numbers.json`](numbers.json).
 
 ## Testing
 

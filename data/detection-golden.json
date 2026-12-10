@@ -107284,9 +107284,14 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "dhlink",
       "hgd"
     ],
+    "preferred": [
+      "dhlink"
+    ],
     "asked": [
+      "dhlink",
       "hgd"
     ]
   },
@@ -107295,9 +107300,14 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "dhlink",
       "hgd"
     ],
+    "preferred": [
+      "dhlink"
+    ],
     "asked": [
+      "dhlink",
       "hgd"
     ]
   },
