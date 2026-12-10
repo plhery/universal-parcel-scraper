@@ -69,7 +69,9 @@ function hasCheckedShape(number: string): boolean {
  * zero typed as a letter. GOFO's GFUS and GFCA waybills go on
  * with a zero, so a letter O there is that zero: no carrier issues GFUS or GFCA,
  * a letter O and thirteen digits, and GOFO's tracker knows the number with the
- * zero. OMGO's waybills hold the letter O after OMG and thirteen digits after it, so a zero
+ * zero. JiaYou's references, JY or GV and two digits, go on with CAA0, a letter and nine digits,
+ * so a letter O after CAA is that zero: no carrier issues them with CAAO, and JiaYou's tracker
+ * knows the number with the zero. OMGO's waybills hold the letter O after OMG and thirteen digits after it, so a zero
  * there is that letter typed as a digit: no carrier issues OMG and fourteen digits, and OMGO's
  * tracker knows the number with the letter. Meiteshun Logistics' AMTS waybills hold nine digits before FS, so a letter O
  * among them is a zero typed as a letter: no carrier issues AMTS, a letter O and eight
@@ -137,6 +139,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (jrtZero?.[1]!.includes('O')) return `JRT${jrtZero[1]!.replace(/O/g, '0')}MM`;
   const gofo = /^(GF(?:US|CA))O(\d{13})$/.exec(value);
   if (gofo) return `${gofo[1]}0${gofo[2]}`;
+  const jiayou = /^((?:JY|GV)\d{2}CAA)O([A-Z]\d{9})$/.exec(value);
+  if (jiayou) return `${jiayou[1]}0${jiayou[2]}`;
   const omgo = /^OMG0(\d{13})$/.exec(value);
   if (omgo) return `OMGO${omgo[1]}`;
   const meiteshun = /^AMTS([\dO]{9})(FS)?$/.exec(value);

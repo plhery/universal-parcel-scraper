@@ -537,6 +537,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a letter O typed after CAA as the zero of a JiaYou reference', () => {
+    for (const [typed, reference] of [['jy99caaod999990001', 'JY99CAA0D999990001'], ['GV99 CAAO U999 990001', 'GV99CAA0U999990001']] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(reference);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'jiayou', confidence: 'high' });
+    }
+    // Only JY or GV, right after CAA, at the reference's own length: anything else stays as typed.
+    for (const typed of ['JY99CAAOD99999000', 'JY99CAAOD9999900011', 'JY99CAAO9999990001', 'AB99CAAOD999990001', 'JY99USAOD999990001']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a letter O in an Allegro One AD0 number as a zero', () => {
     for (const typed of ['ado jdfz5hczx7sb3g', 'ADOJDFZ5HCZX7SB3G', 'AD0JDFZ5HCZX7SBOG', 'ADOJDFZ5HCZXOSB3G']) {
       expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'allegro-one', confidence: 'high' });
