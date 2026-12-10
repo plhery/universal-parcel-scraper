@@ -1,0 +1,34 @@
+{
+  "id": "gx-airlines",
+  "displayName": "GX Airlines",
+  "aliases": [
+    "北部湾航空",
+    "广西北部湾航空有限责任公司",
+    "Beibu Gulf Airlines"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e60023"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.gxairlines.com/stdair/homepage",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

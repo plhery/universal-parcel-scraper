@@ -1,0 +1,37 @@
+{
+  "id": "unitedfly",
+  "displayName": "UnitedFly",
+  "aliases": [
+    "LHJ",
+    "聯航捷國際物流",
+    "聯航捷國際物流有限公司",
+    "联航捷国际物流"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ca5725"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://hkunitedfly.com/track",
+    "canaryUrl": "https://hkunitedfly.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

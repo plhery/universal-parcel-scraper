@@ -1,0 +1,32 @@
+{
+  "id": "sunclass-airlines-cargo",
+  "displayName": "Sunclass Airlines Cargo",
+  "aliases": [
+    "Sunclass Airlines"
+  ],
+  "region": {
+    "countries": [
+      "DK"
+    ]
+  },
+  "brand": {
+    "color": "#fe8c00"
+  },
+  "selectable": true,
+  "timezone": "Europe/Copenhagen",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://se.sunclassairlines.dk/om-sunclass-airlines/frakt-ad-hoc",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

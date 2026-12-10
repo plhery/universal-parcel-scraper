@@ -1,0 +1,34 @@
+{
+  "id": "somon-air-cargo",
+  "displayName": "Somon Air Cargo",
+  "aliases": [
+    "Somon Air",
+    "Сомон Эйр",
+    "索蒙航空"
+  ],
+  "region": {
+    "countries": [
+      "TJ"
+    ]
+  },
+  "brand": {
+    "color": "#ffaa00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dushanbe",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.somonair.com/ru",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

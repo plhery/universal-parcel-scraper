@@ -1,0 +1,34 @@
+{
+  "id": "netlogix",
+  "displayName": "Netlogix",
+  "aliases": [
+    "Netlogix Group"
+  ],
+  "region": {
+    "countries": [
+      "NZ",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#131c45"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Auckland",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.netlogixgroup.com/contact-us",
+    "canaryUrl": "https://www.netlogixgroup.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "med-africa-logistics",
+  "displayName": "Med Africa Logistics",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "MA"
+    ]
+  },
+  "brand": {
+    "color": "#e97118"
+  },
+  "selectable": true,
+  "timezone": "Africa/Casablanca",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://medafrica-log.com/contact-us/",
+    "canaryUrl": "https://medafrica-log.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

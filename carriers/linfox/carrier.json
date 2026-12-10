@@ -1,0 +1,41 @@
+{
+  "id": "linfox",
+  "displayName": "Linfox",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "AU",
+      "NZ",
+      "TH",
+      "KH",
+      "HK",
+      "IN",
+      "ID",
+      "LA",
+      "MY",
+      "SG",
+      "VN"
+    ]
+  },
+  "brand": {
+    "color": "#be2228"
+  },
+  "selectable": true,
+  "timezone": "Australia/Melbourne",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.linfox.com/contact/",
+    "canaryUrl": "https://www.linfox.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

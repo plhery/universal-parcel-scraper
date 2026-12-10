@@ -1,0 +1,36 @@
+{
+  "id": "jet-f",
+  "displayName": "JET-F",
+  "aliases": [
+    "JET-F WORLDWIDE EXPRESS",
+    "捷豐國際物流",
+    "捷豐國際物流股份有限公司"
+  ],
+  "region": {
+    "countries": [
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.jet-f.com/searchod/search",
+    "helpUrl": "https://www.jet-f.com/contactus",
+    "canaryUrl": "https://www.jet-f.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

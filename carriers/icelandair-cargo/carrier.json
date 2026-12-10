@@ -1,0 +1,34 @@
+{
+  "id": "icelandair-cargo",
+  "displayName": "Icelandair Cargo",
+  "aliases": [
+    "Icelandair",
+    "冰岛航空"
+  ],
+  "region": {
+    "countries": [
+      "IS"
+    ]
+  },
+  "brand": {
+    "color": "#001b71"
+  },
+  "selectable": true,
+  "timezone": "Atlantic/Reykjavik",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.icelandaircargo.is/en/about-us/our-team/",
+    "canaryUrl": "https://www.icelandaircargo.is/en/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

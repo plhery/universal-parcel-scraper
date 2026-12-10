@@ -1,0 +1,33 @@
+{
+  "id": "asky-airlines",
+  "displayName": "ASKY Airlines",
+  "aliases": [
+    "ASKY",
+    "ASKY航空"
+  ],
+  "region": {
+    "countries": [
+      "TG"
+    ]
+  },
+  "brand": {
+    "color": "#517842"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lome",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.flyasky.com/tg/fr",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

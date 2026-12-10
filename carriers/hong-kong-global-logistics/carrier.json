@@ -1,0 +1,39 @@
+{
+  "id": "hong-kong-global-logistics",
+  "displayName": "Hong Kong Global International Logistics",
+  "aliases": [
+    "Global Logistics",
+    "HONG KONG GLOBAL TNTERNATIONAL LOGISTICS LIMITED",
+    "香港环球国际物流有限公司",
+    "香港環球國際物流有限公司",
+    "香港环球国际快运有限公司"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f7b500"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.huanqiuabc.com/cms",
+    "helpUrl": "https://www.huanqiuabc.com/cms/p/contact",
+    "canaryUrl": "https://www.huanqiuabc.com/cms",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

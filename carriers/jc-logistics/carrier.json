@@ -1,0 +1,34 @@
+{
+  "id": "jc-logistics",
+  "displayName": "JC Logistics",
+  "aliases": [
+    "景昌进出口",
+    "景昌物流",
+    "深圳市景昌进出口有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.jc6688.cn/Index/about.html?type=2",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

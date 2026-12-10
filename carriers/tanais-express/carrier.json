@@ -1,0 +1,35 @@
+{
+  "id": "tanais-express",
+  "displayName": "Tanais Express",
+  "aliases": [
+    "Tanais",
+    "Танаис",
+    "АО «ТАНАИС»"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#e67926"
+  },
+  "selectable": true,
+  "timezone": "Europe/Moscow",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://tanais.express/pages/contacts/",
+    "canaryUrl": "https://tanais.express/services/express/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "gosend",
+  "displayName": "GoSend",
+  "aliases": [
+    "Gojek",
+    "PT GoTo Gojek Tokopedia Tbk"
+  ],
+  "region": {
+    "countries": [
+      "ID"
+    ]
+  },
+  "brand": {
+    "color": "#00880d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Jakarta",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.gojek.com/en-id/gosend",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

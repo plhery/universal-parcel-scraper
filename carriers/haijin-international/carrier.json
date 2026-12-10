@@ -1,0 +1,35 @@
+{
+  "id": "haijin-international",
+  "displayName": "Haijin International Logistics",
+  "aliases": [
+    "Ocean king",
+    "海金国际物流",
+    "海金国际物流（厦门）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://hjgjwl.com/",
+    "canaryUrl": "https://hjgjwl.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

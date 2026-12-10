@@ -1,0 +1,33 @@
+{
+  "id": "nice-express",
+  "displayName": "Nice Express",
+  "aliases": [
+    "NICE",
+    "NICE AL MARRI EXPRESS CO, LLC"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

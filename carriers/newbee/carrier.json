@@ -1,0 +1,36 @@
+{
+  "id": "newbee",
+  "displayName": "NEWBEE",
+  "aliases": [
+    "New Bee International Freight",
+    "新蜂国际货运",
+    "新蜂国际物流",
+    "新蜜蜂国际货运(广州)有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#ff5e14"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.newbee888.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

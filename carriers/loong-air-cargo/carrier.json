@@ -1,0 +1,35 @@
+{
+  "id": "loong-air-cargo",
+  "displayName": "Loong Air Cargo",
+  "aliases": [
+    "Loong Air",
+    "Loongair",
+    "长龙航空",
+    "浙江长龙航空股份有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#4abfd1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.loongair.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

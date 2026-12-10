@@ -1,0 +1,33 @@
+{
+  "id": "rich-mom",
+  "displayName": "Rich Mom",
+  "aliases": [
+    "ริช มัม"
+  ],
+  "region": {
+    "countries": [
+      "TH",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Bangkok",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.wearerichmom.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

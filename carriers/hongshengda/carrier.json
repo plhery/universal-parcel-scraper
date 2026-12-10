@@ -1,0 +1,34 @@
+{
+  "id": "hongshengda",
+  "displayName": "Hongshengda International Freight",
+  "aliases": [
+    "hsd",
+    "鸿盛达",
+    "深圳鸿盛达国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.hsd-ex.com/contact.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

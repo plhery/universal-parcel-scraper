@@ -1,0 +1,33 @@
+{
+  "id": "georgian-airways-cargo",
+  "displayName": "Georgian Airways Cargo",
+  "aliases": [
+    "Georgian Airways",
+    "格鲁吉亚航空"
+  ],
+  "region": {
+    "countries": [
+      "GE"
+    ]
+  },
+  "brand": {
+    "color": "#e92337"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tbilisi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://georgian-airways.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

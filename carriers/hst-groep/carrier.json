@@ -1,0 +1,35 @@
+{
+  "id": "hst-groep",
+  "displayName": "HST Groep",
+  "aliases": [
+    "HST Online",
+    "HST",
+    "HST Sea & Airfreight"
+  ],
+  "region": {
+    "countries": [
+      "NL"
+    ]
+  },
+  "brand": {
+    "color": "#e42313"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.hst.nl/contact/",
+    "canaryUrl": "https://www.hst.nl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "flywin-international",
+  "displayName": "Flywin International",
+  "aliases": [
+    "凤盈国际",
+    "深圳凤盈国际"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1e4a8c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://flywin-international.com/track",
+    "helpUrl": "https://flywin-international.com/contact",
+    "canaryUrl": "https://flywin-international.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

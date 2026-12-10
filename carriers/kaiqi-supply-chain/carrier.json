@@ -1,0 +1,35 @@
+{
+  "id": "kaiqi-supply-chain",
+  "displayName": "Kaiqi Supply Chain",
+  "aliases": [
+    "凯琦供应链",
+    "深圳市凯琦供应链管理有限公司",
+    "kqgyl"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0066ff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.kqgyl.com/gykq/",
+    "canaryUrl": "https://www.kqgyl.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

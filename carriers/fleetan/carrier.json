@@ -1,0 +1,36 @@
+{
+  "id": "fleetan",
+  "displayName": "Fleetan",
+  "aliases": [
+    "飞坦数字物流",
+    "飞坦(深圳)数字物流科技有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "SA",
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.fleetan.com/#/tracking",
+    "canaryUrl": "https://www.fleetan.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

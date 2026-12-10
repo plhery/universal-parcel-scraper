@@ -1,0 +1,35 @@
+{
+  "id": "mea-cargo",
+  "displayName": "MEA Cargo",
+  "aliases": [
+    "Middle East Airlines Cargo",
+    "Middle Eastern Airlines Cargo",
+    "Middle East Airlines – Air Liban",
+    "MEA"
+  ],
+  "region": {
+    "countries": [
+      "LB"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Beirut",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.mea.com.lb/english/plan-and-book/cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

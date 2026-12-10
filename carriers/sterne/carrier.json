@@ -1,0 +1,33 @@
+{
+  "id": "sterne",
+  "displayName": "Groupe STERNE",
+  "aliases": [
+    "STERNE"
+  ],
+  "region": {
+    "countries": [
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.groupe-sterne.com/fr/nous-contacter/",
+    "canaryUrl": "https://www.groupe-sterne.com/fr/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

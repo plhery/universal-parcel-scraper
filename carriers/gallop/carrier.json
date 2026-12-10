@@ -1,0 +1,34 @@
+{
+  "id": "gallop",
+  "displayName": "Gallop",
+  "aliases": [
+    "ТОО «Gallop»"
+  ],
+  "region": {
+    "countries": [
+      "KZ"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Almaty",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://gallop.kz/tracking",
+    "helpUrl": "https://gallop.kz/contacts",
+    "canaryUrl": "https://gallop.kz/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

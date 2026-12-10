@@ -1,0 +1,33 @@
+{
+  "id": "sherpa",
+  "displayName": "Sherpa",
+  "aliases": [
+    "Sherpa Express"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#0097a9"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.sherpa.net.au/contact",
+    "canaryUrl": "https://www.sherpa.net.au/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

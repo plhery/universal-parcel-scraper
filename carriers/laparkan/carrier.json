@@ -1,0 +1,42 @@
+{
+  "id": "laparkan",
+  "displayName": "Laparkan",
+  "aliases": [
+    "Laparkan Trading Limited",
+    "Laparkan Airways"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "GY",
+      "JM",
+      "TT",
+      "BB",
+      "AG",
+      "SR",
+      "PA"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://acct.laparkan.com/mobileLPK/trkMobile/trkMobile?event=TRKMOBILE100",
+    "helpUrl": "https://laparkan.com/contact-us/",
+    "canaryUrl": "https://laparkan.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

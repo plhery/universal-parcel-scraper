@@ -1,0 +1,37 @@
+{
+  "id": "uniserve",
+  "displayName": "Uniserve",
+  "aliases": [
+    "Uniserve Netherlands",
+    "Uniserve Netherlands B.V.",
+    "OTX Logistics",
+    "OTX Logistics B.V.",
+    "Uniserve Group"
+  ],
+  "region": {
+    "countries": [
+      "GB",
+      "NL"
+    ]
+  },
+  "brand": {
+    "color": "#da291c"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://uniserve.co.uk/uniserve-netherlands/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

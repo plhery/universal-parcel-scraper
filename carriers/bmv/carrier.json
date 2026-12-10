@@ -1,0 +1,35 @@
+{
+  "id": "bmv",
+  "displayName": "BMV",
+  "aliases": [
+    "Groupe BMV",
+    "BMV Groupe"
+  ],
+  "region": {
+    "countries": [
+      "FR",
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.groupebmv.com/contact/",
+    "canaryUrl": "https://www.groupebmv.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

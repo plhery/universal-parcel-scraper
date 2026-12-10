@@ -1,0 +1,35 @@
+{
+  "id": "sparqle",
+  "displayName": "Sparqle",
+  "aliases": [
+    "Sparqle B.V."
+  ],
+  "region": {
+    "countries": [
+      "NL",
+      "BE",
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#2d2a4c"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tracking.sparqle.com/",
+    "canaryUrl": "https://www.sparqle.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

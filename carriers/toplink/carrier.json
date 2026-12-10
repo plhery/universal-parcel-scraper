@@ -1,0 +1,35 @@
+{
+  "id": "toplink",
+  "displayName": "Toplink",
+  "aliases": [
+    "兔链国际",
+    "广州市兔链国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.gz-toplink.com/gzcx",
+    "helpUrl": "https://www.gz-toplink.com/lxwm",
+    "canaryUrl": "https://www.gz-toplink.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

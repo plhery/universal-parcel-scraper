@@ -1,0 +1,34 @@
+{
+  "id": "starlux-cargo",
+  "displayName": "STARLUX Cargo",
+  "aliases": [
+    "STARLUX Airlines",
+    "星宇航空",
+    "STARLUX Airlines Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.starlux-airlines.com/en-Global",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "western-air-express",
+  "displayName": "Western Air Express",
+  "aliases": [
+    "Express Air Cargo"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "America/Boise",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://westernairexpress.com/contact/",
+    "canaryUrl": "https://westernairexpress.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

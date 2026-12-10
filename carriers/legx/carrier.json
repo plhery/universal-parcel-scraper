@@ -1,0 +1,37 @@
+{
+  "id": "legx",
+  "displayName": "LEGX",
+  "aliases": [
+    "LG EXPRESS",
+    "LUCEE GLOBAL EXPRESS",
+    "LEGX 全球速递",
+    "LGEX"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff6b00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.lgexp.cn/tracking",
+    "helpUrl": "https://www.lgexp.cn/contact",
+    "canaryUrl": "https://www.lgexp.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

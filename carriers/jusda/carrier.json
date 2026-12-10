@@ -1,0 +1,37 @@
+{
+  "id": "jusda",
+  "displayName": "JUSDA",
+  "aliases": [
+    "准时达",
+    "准时达国际供应链",
+    "准时达国际供应链管理有限公司",
+    "Jusda International",
+    "JUSDA Global"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#fabf00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.jusdaglobal.com/contact/",
+    "canaryUrl": "https://www.jusdaglobal.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

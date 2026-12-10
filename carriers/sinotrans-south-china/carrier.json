@@ -1,0 +1,36 @@
+{
+  "id": "sinotrans-south-china",
+  "displayName": "Sinotrans South China",
+  "aliases": [
+    "Sinotrans South",
+    "中国外运华南",
+    "中国外运华南有限公司",
+    "湾区通"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://sc.y2t.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

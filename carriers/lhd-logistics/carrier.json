@@ -1,0 +1,34 @@
+{
+  "id": "lhd-logistics",
+  "displayName": "LHD Logistics",
+  "aliases": [
+    "LHD International Logistics",
+    "LHD"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1a2d4e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://lhdlogistics.com/contact/",
+    "canaryUrl": "https://lhdlogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "tunisair-cargo",
+  "displayName": "Tunisair Cargo",
+  "aliases": [
+    "Tunisair",
+    "突尼斯航空"
+  ],
+  "region": {
+    "countries": [
+      "TN"
+    ]
+  },
+  "brand": {
+    "color": "#e4011c"
+  },
+  "selectable": true,
+  "timezone": "Africa/Tunis",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.tunisair.com/en/cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

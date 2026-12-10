@@ -1,0 +1,34 @@
+{
+  "id": "mbe-de",
+  "displayName": "MBE Germany",
+  "aliases": [
+    "Mail Boxes Etc. Germany",
+    "MBE Deutschland",
+    "Mail Boxes Etc. Deutschland"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#e20613"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.mbe.de/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

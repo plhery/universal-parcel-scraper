@@ -1,0 +1,34 @@
+{
+  "id": "africa-world-airlines",
+  "displayName": "Africa World Airlines",
+  "aliases": [
+    "AWA",
+    "非洲世界航空"
+  ],
+  "region": {
+    "countries": [
+      "GH"
+    ]
+  },
+  "brand": {
+    "color": "#e60000"
+  },
+  "selectable": true,
+  "timezone": "Africa/Accra",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.flyafricaworld.com/contact",
+    "canaryUrl": "https://www.flyafricaworld.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

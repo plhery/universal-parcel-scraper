@@ -1,0 +1,38 @@
+{
+  "id": "weaving-x",
+  "displayName": "Weaving-X",
+  "aliases": [
+    "위빙-X",
+    "Jupiter Labs",
+    "주피터랩스",
+    "주피터랩스 주식회사",
+    "Jupiter Labs Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "KR",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ee3b36"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.jupiterlabs.co.kr/contact",
+    "canaryUrl": "https://www.jupiterlabs.co.kr/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

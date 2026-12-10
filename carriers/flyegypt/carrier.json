@@ -1,0 +1,33 @@
+{
+  "id": "flyegypt",
+  "displayName": "flyEgypt",
+  "aliases": [
+    "埃及飞行航空"
+  ],
+  "region": {
+    "countries": [
+      "EG"
+    ]
+  },
+  "brand": {
+    "color": "#00253e"
+  },
+  "selectable": true,
+  "timezone": "Africa/Cairo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://flyegypt.com/contactus",
+    "canaryUrl": "https://flyegypt.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

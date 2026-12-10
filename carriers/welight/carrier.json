@@ -1,0 +1,35 @@
+{
+  "id": "welight",
+  "displayName": "Welight",
+  "aliases": [
+    "威来特",
+    "深圳威来特供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#0067b8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tracking.nextsls.com/trace?app=681891c381cc222490786c3a",
+    "helpUrl": "http://www.welight-exp.com/?pages_5/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

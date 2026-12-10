@@ -1,0 +1,34 @@
+{
+  "id": "mai-cargo",
+  "displayName": "MAI Cargo",
+  "aliases": [
+    "Myanmar Airways International",
+    "MAI",
+    "缅甸国际航空"
+  ],
+  "region": {
+    "countries": [
+      "MM"
+    ]
+  },
+  "brand": {
+    "color": "#034ea2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Yangon",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.maiair.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

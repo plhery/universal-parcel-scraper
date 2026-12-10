@@ -1,0 +1,35 @@
+{
+  "id": "haotu-international",
+  "displayName": "Haotu International Logistics",
+  "aliases": [
+    "皓途国际物流",
+    "义乌市皓途国际物流有限公司",
+    "HT"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0143d5"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.haotuguojiwuliu.com/p-contact.html",
+    "canaryUrl": "https://www.haotuguojiwuliu.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

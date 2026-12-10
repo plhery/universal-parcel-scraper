@@ -1,0 +1,35 @@
+{
+  "id": "sas-cargo",
+  "displayName": "SAS Cargo",
+  "aliases": [
+    "SAS Scandinavian Airlines Cargo",
+    "SAS Cargo Group"
+  ],
+  "region": {
+    "countries": [
+      "DK",
+      "SE",
+      "NO"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Europe/Copenhagen",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.sascargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

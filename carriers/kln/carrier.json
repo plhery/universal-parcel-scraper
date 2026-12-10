@@ -1,0 +1,38 @@
+{
+  "id": "kln",
+  "displayName": "KLN",
+  "aliases": [
+    "KLN Logistics Group",
+    "Kerry Logistics Network",
+    "Kerry Logistics",
+    "嘉里物流",
+    "Kerry EAS Logistics"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ed6d00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.kln.com/en/contacts/",
+    "canaryUrl": "https://www.kln.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

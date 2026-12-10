@@ -1,0 +1,33 @@
+{
+  "id": "french-bee",
+  "displayName": "French bee",
+  "aliases": [
+    "法国蜜蜂航空"
+  ],
+  "region": {
+    "countries": [
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#13529f"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.frenchbee.com/fr/contactez-nous",
+    "canaryUrl": "https://www.frenchbee.com/fr",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

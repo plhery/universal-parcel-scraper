@@ -1,0 +1,34 @@
+{
+  "id": "solomon-airlines-cargo",
+  "displayName": "Solomon Airlines Cargo",
+  "aliases": [
+    "Solomon Airlines",
+    "所罗门航空"
+  ],
+  "region": {
+    "countries": [
+      "SB"
+    ]
+  },
+  "brand": {
+    "color": "#212061"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Guadalcanal",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.flysolomons.com/contact-us",
+    "canaryUrl": "https://www.flysolomons.com/explore/cargo-and-freight",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

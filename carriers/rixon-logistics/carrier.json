@@ -1,0 +1,34 @@
+{
+  "id": "rixon-logistics",
+  "displayName": "Rixon Logistics",
+  "aliases": [
+    "域迅物流",
+    "Rixon Logistics Ltd"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#64b243"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.rixonhk.com/en/contact_us.html",
+    "canaryUrl": "https://www.rixonhk.com/en/index.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

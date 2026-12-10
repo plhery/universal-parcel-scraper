@@ -1,0 +1,38 @@
+{
+  "id": "sitc",
+  "displayName": "SITC",
+  "aliases": [
+    "SITC Shipping Lines",
+    "SITC Container Lines",
+    "海丰国际",
+    "海丰集运",
+    "SITC International Holdings Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0099cc"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ebusiness.sitcline.com/#/topMenu/cargoTrack",
+    "canaryUrl": "https://www.sitc.com/en/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

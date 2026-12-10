@@ -1,0 +1,35 @@
+{
+  "id": "unihom",
+  "displayName": "UniHom",
+  "aliases": [
+    "壹家集运"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "NZ"
+    ]
+  },
+  "brand": {
+    "color": "#f10e0e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.jiadaojy.cn/postdh.php",
+    "helpUrl": "https://www.jiadaojy.cn/about_us.php",
+    "canaryUrl": "https://www.jiadaojy.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

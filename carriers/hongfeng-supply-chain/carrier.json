@@ -1,0 +1,36 @@
+{
+  "id": "hongfeng-supply-chain",
+  "displayName": "Hong Feng International Supply Chain",
+  "aliases": [
+    "鸿风国际供应链",
+    "鸿风国际",
+    "鸿风国际供应链（深圳）有限公司",
+    "SHENG HONG International Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff9c25"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.shipshiping.com/#/tracking",
+    "canaryUrl": "https://www.shipshiping.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

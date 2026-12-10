@@ -1,0 +1,33 @@
+{
+  "id": "dominica-post",
+  "displayName": "Dominica Post",
+  "aliases": [
+    "General Post Office Dominica"
+  ],
+  "region": {
+    "countries": [
+      "DM"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "America/Dominica",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.dominica.gov.dm/government-directory",
+    "canaryUrl": "https://www.dominica.gov.dm/government-directory",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

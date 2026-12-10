@@ -1,0 +1,33 @@
+{
+  "id": "kpost",
+  "displayName": "Kpost",
+  "aliases": [
+    "Kpost KW",
+    "Kpost Courier Co."
+  ],
+  "region": {
+    "countries": [
+      "KW"
+    ]
+  },
+  "brand": {
+    "color": "#03173d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuwait",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.kpost-kw.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

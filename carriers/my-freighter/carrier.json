@@ -1,0 +1,35 @@
+{
+  "id": "my-freighter",
+  "displayName": "My Freighter",
+  "aliases": [
+    "My Freighter Cargo",
+    "MFX"
+  ],
+  "region": {
+    "countries": [
+      "UZ"
+    ]
+  },
+  "brand": {
+    "color": "#fc3c04"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tashkent",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://myf.global/track_trace",
+    "helpUrl": "https://myf.global/contacts",
+    "canaryUrl": "https://myf.global/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

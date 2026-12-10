@@ -1,0 +1,34 @@
+{
+  "id": "javit",
+  "displayName": "Javit",
+  "aliases": [
+    "javit Argentina"
+  ],
+  "region": {
+    "countries": [
+      "AR"
+    ]
+  },
+  "brand": {
+    "color": "#009bdb"
+  },
+  "selectable": true,
+  "timezone": "America/Argentina/Buenos_Aires",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://javit.com.ar/",
+    "helpUrl": "https://javit.com.ar/u/contact",
+    "canaryUrl": "https://javit.com.ar/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

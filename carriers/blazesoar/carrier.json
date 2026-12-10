@@ -1,0 +1,36 @@
+{
+  "id": "blazesoar",
+  "displayName": "BLAZESOAR",
+  "aliases": [
+    "OSOO",
+    "BLAZESOAR INTERNATIONAL SUPPLY CHAIN LIMITED",
+    "熾騰國際供應鏈有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "SA",
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#16b777"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.osoosa.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

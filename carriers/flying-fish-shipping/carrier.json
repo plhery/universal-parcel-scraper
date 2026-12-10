@@ -1,0 +1,35 @@
+{
+  "id": "flying-fish-shipping",
+  "displayName": "Flying Fish Shipping",
+  "aliases": [
+    "文鳐科技",
+    "文鳐供应链",
+    "上海文鳐供应链科技有限公司",
+    "FFL"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://ffl-tech.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

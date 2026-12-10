@@ -1,0 +1,31 @@
+{
+  "id": "vpd",
+  "displayName": "VPD",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "BE"
+    ]
+  },
+  "brand": {
+    "color": "#12284c"
+  },
+  "selectable": true,
+  "timezone": "Europe/Brussels",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.vpd.eu/contact",
+    "canaryUrl": "https://www.vpd.eu/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

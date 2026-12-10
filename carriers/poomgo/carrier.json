@@ -1,0 +1,35 @@
+{
+  "id": "poomgo",
+  "displayName": "Poomgo",
+  "aliases": [
+    "품고",
+    "Dohands Co., Ltd.",
+    "(주)두핸즈"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#004bcc"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tracking.poomgo.com/en",
+    "canaryUrl": "https://poomgo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

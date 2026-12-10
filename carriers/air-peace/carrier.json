@@ -1,0 +1,34 @@
+{
+  "id": "air-peace",
+  "displayName": "Air Peace",
+  "aliases": [
+    "Air Peace Limited",
+    "和平航空"
+  ],
+  "region": {
+    "countries": [
+      "NG"
+    ]
+  },
+  "brand": {
+    "color": "#004296"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lagos",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://flyairpeace.com/help-and-contact/",
+    "canaryUrl": "https://flyairpeace.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

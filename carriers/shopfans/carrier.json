@@ -1,0 +1,33 @@
+{
+  "id": "shopfans",
+  "displayName": "Shopfans",
+  "aliases": [
+    "Шопфанс"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#007ab1"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://shopfans.ru/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

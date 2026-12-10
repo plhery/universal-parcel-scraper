@@ -1,0 +1,37 @@
+{
+  "id": "suyoda",
+  "displayName": "Suyoda",
+  "aliases": [
+    "速邮达",
+    "韩国韵达",
+    "운달코리아",
+    "Yunda Korea",
+    "青岛润亨丰国际贸易有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.suyoda.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

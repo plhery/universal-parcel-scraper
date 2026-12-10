@@ -1,0 +1,34 @@
+{
+  "id": "orcargo",
+  "displayName": "ORCARGO",
+  "aliases": [
+    "ORCargo",
+    "DM Transport Solutions GmbH"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#21333e"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.orcargo.de/",
+    "canaryUrl": "https://www.orcargo.de/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

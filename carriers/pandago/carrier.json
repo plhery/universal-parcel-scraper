@@ -1,0 +1,33 @@
+{
+  "id": "pandago",
+  "displayName": "pandago",
+  "aliases": [
+    "foodpanda pandago"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#d70f64"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://pandago.hk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

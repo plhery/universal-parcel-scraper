@@ -1,0 +1,35 @@
+{
+  "id": "transportes-ambientales",
+  "displayName": "Transportes Ambientales",
+  "aliases": [
+    "TANET",
+    "Transportes Ambientales SA",
+    "Transport Ambientales"
+  ],
+  "region": {
+    "countries": [
+      "AR"
+    ]
+  },
+  "brand": {
+    "color": "#4e5f78"
+  },
+  "selectable": true,
+  "timezone": "America/Argentina/Buenos_Aires",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.tanet.com.ar/contacto.php",
+    "canaryUrl": "https://www.tanet.com.ar/index.php",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "precision-air-cargo",
+  "displayName": "Precision Air Cargo",
+  "aliases": [
+    "Precision Air",
+    "Precision Air Services",
+    "坦桑尼亚精密航空"
+  ],
+  "region": {
+    "countries": [
+      "TZ"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Africa/Dar_es_Salaam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.precisionairtz.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

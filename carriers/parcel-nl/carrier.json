@@ -1,0 +1,35 @@
+{
+  "id": "parcel-nl",
+  "displayName": "Parcel.nl",
+  "aliases": [
+    "Parcel.nl B.V.",
+    "Parcel.nl Pakketdienst"
+  ],
+  "region": {
+    "countries": [
+      "NL"
+    ]
+  },
+  "brand": {
+    "color": "#0387b4"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.parcel.nl/",
+    "helpUrl": "https://www.parcel.nl/ParcelContact.htm",
+    "canaryUrl": "https://www.parcel.nl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

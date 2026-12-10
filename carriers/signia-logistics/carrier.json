@@ -1,0 +1,36 @@
+{
+  "id": "signia-logistics",
+  "displayName": "Signia Logistics",
+  "aliases": [
+    "Signia",
+    "SIGNIA LOGISTICS S.A.C.",
+    "Signia Soluciones Logísticas"
+  ],
+  "region": {
+    "countries": [
+      "PE",
+      "EC"
+    ]
+  },
+  "brand": {
+    "color": "#0546b4"
+  },
+  "selectable": true,
+  "timezone": "America/Lima",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://signialogistics.com/contacto/",
+    "canaryUrl": "https://signialogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

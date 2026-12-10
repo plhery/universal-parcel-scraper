@@ -1,0 +1,33 @@
+{
+  "id": "raya-airways",
+  "displayName": "Raya Airways",
+  "aliases": [
+    "拉亚航空"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#fdb522"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.rayaairways.com/contact-us/",
+    "canaryUrl": "https://www.rayaairways.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "uber",
+  "displayName": "Uber",
+  "aliases": [
+    "Uber Courier",
+    "Uber Direct",
+    "Uber Connect",
+    "優快送"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.uber.com/tw/zh-tw/item-delivery/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

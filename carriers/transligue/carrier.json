@@ -1,0 +1,34 @@
+{
+  "id": "transligue",
+  "displayName": "Transligue",
+  "aliases": [
+    "Transligue Transportes e Serviços",
+    "Transligue Transportes e Serviços LTDA"
+  ],
+  "region": {
+    "countries": [
+      "BR"
+    ]
+  },
+  "brand": {
+    "color": "#e21717"
+  },
+  "selectable": true,
+  "timezone": "America/Sao_Paulo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.transligue.com.br/fale-conosco/",
+    "canaryUrl": "https://www.transligue.com.br/quem-somos/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

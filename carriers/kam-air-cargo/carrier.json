@@ -1,0 +1,35 @@
+{
+  "id": "kam-air-cargo",
+  "displayName": "Kam Air Cargo",
+  "aliases": [
+    "Kam Air",
+    "卡姆航空"
+  ],
+  "region": {
+    "countries": [
+      "AF"
+    ]
+  },
+  "brand": {
+    "color": "#f48220"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kabul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.kamair.com/book-cargo/",
+    "helpUrl": "https://www.kamair.com/our-offices",
+    "canaryUrl": "https://www.kamair.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

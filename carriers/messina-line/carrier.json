@@ -1,0 +1,36 @@
+{
+  "id": "messina-line",
+  "displayName": "Messina Line",
+  "aliases": [
+    "Ignazio Messina & C.",
+    "Ignazio Messina & C. S.p.A.",
+    "MessinaLine"
+  ],
+  "region": {
+    "countries": [
+      "IT"
+    ]
+  },
+  "brand": {
+    "color": "#e3051b"
+  },
+  "selectable": true,
+  "timezone": "Europe/Rome",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://messinaline.it/cntr-tracking/",
+    "helpUrl": "https://messinaline.it/contact/",
+    "canaryUrl": "https://messinaline.it/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

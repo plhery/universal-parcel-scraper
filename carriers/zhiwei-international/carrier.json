@@ -1,0 +1,34 @@
+{
+  "id": "zhiwei-international",
+  "displayName": "Zhiwei International",
+  "aliases": [
+    "ZW Cargo",
+    "智纬国际",
+    "深圳智纬国际供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#fe7e00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.zwgji.com/?contact/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

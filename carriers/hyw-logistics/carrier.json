@@ -1,0 +1,33 @@
+{
+  "id": "hyw-logistics",
+  "displayName": "HYW Logistics",
+  "aliases": [
+    "SHHYW",
+    "弘耀旺",
+    "上海弘耀旺国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#b11f2e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

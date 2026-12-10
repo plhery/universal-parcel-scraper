@@ -1,0 +1,36 @@
+{
+  "id": "gangbao",
+  "displayName": "Gangbao Supply Chain",
+  "aliases": [
+    "GBS港宝供应链",
+    "港宝国际物流",
+    "深圳港宝国际物流有限公司",
+    "GANGBAO Supplychain"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#ffce37"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.q9610.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

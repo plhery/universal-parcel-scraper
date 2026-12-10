@@ -1,0 +1,33 @@
+{
+  "id": "royal-brunei-cargo",
+  "displayName": "Royal Brunei Airlines Cargo",
+  "aliases": [
+    "Royal Brunei Airlines"
+  ],
+  "region": {
+    "countries": [
+      "BN"
+    ]
+  },
+  "brand": {
+    "color": "#563c18"
+  },
+  "selectable": true,
+  "timezone": "Asia/Brunei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.flyroyalbrunei.com/brunei/en/help-support/contact-us/",
+    "canaryUrl": "https://www.flyroyalbrunei.com/brunei/en/information/flight-cargo-information/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

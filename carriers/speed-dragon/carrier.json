@@ -1,0 +1,37 @@
+{
+  "id": "speed-dragon",
+  "displayName": "Speed Dragon Global Supply Chain",
+  "aliases": [
+    "SDG",
+    "速龍全球供應鏈",
+    "速龍全球供應鏈有限公司",
+    "速龍全球供應鏈（深圳）有限公司",
+    "Speed Dragon Global Supply Chain株式会社"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN",
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#4a5568"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

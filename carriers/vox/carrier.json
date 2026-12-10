@@ -1,0 +1,33 @@
+{
+  "id": "vox",
+  "displayName": "VOX",
+  "aliases": [
+    "VOX SOLUCION EMPRESARIAL SRL"
+  ],
+  "region": {
+    "countries": [
+      "AR"
+    ]
+  },
+  "brand": {
+    "color": "#3aff01"
+  },
+  "selectable": true,
+  "timezone": "America/Argentina/Buenos_Aires",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.vox.com.ar/contact.html",
+    "canaryUrl": "https://www.vox.com.ar/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "fengchi-international",
+  "displayName": "Fengchi International Logistics",
+  "aliases": [
+    "风驰国际物流",
+    "义乌市风驰国际货运代理有限公司",
+    "FCEX"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#db261c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.fengchi.top/contact",
+    "canaryUrl": "https://www.fengchi.top/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

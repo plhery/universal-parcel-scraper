@@ -1,0 +1,35 @@
+{
+  "id": "nor-lines",
+  "displayName": "Nor Lines",
+  "aliases": [
+    "Norlines",
+    "NOR Lines Norway AS"
+  ],
+  "region": {
+    "countries": [
+      "NO"
+    ]
+  },
+  "brand": {
+    "color": "#d31e25"
+  },
+  "selectable": true,
+  "timezone": "Europe/Oslo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://norlines.no/sporing",
+    "helpUrl": "https://norlines.no/kundeservice",
+    "canaryUrl": "https://norlines.no/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

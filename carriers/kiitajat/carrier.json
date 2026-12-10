@@ -1,0 +1,34 @@
+{
+  "id": "kiitajat",
+  "displayName": "Kiitäjät",
+  "aliases": [
+    "Kiitäjät Turku Oy",
+    "Kiitajat"
+  ],
+  "region": {
+    "countries": [
+      "FI"
+    ]
+  },
+  "brand": {
+    "color": "#b3fd01"
+  },
+  "selectable": true,
+  "timezone": "Europe/Helsinki",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://kiitajat.fi/",
+    "canaryUrl": "https://kiitajat.fi/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

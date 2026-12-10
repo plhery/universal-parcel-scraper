@@ -1,0 +1,33 @@
+{
+  "id": "tamer-logistics",
+  "displayName": "Tamer Logistics",
+  "aliases": [
+    "Tamer Group"
+  ],
+  "region": {
+    "countries": [
+      "SA"
+    ]
+  },
+  "brand": {
+    "color": "#00774a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Riyadh",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://tamerlogistics.com/contact-us/",
+    "canaryUrl": "https://tamerlogistics.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "corsair-cargo",
+  "displayName": "Corsair Cargo",
+  "aliases": [
+    "Corsair",
+    "Corsair International"
+  ],
+  "region": {
+    "countries": [
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#282b62"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.flycorsair.com/fr/information/bagages/transport-de-fret",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
