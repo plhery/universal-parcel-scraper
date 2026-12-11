@@ -515,6 +515,14 @@
       "note": "UPS's own line between its facility scans, relayed without a place."
     },
     {
+      "wording": "Your package may be delayed. We are adjusting delivery plans as quickly as possible.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "UPS's notice of a delay, the morning after a round that did not deliver and before its next in-transit line: the parcel is on its way again, not on that round, as UPS's own map reads its delays."
+    },
+    {
       "wording": "In Transit to Next Facility, Arriving On Time",
       "language": "en",
       "stage": "in_transit",

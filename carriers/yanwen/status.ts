@@ -277,6 +277,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['In Transit', { status: 'in_transit', stage: 'in_transit' }],
+  // UPS's notice of a delay, after a round that did not deliver: the parcel is in transit again, as UPS's own map reads
+  // its delays, not still on that round.
+  ['Your package may be delayed. We are adjusting delivery plans as quickly as possible.', { status: 'in_transit', stage: 'in_transit' }],
   // A Japanese partner preparing to ship, after Yanwen's outbound scan and before the domestic terminal's arrival.
   ['出荷準備中', { status: 'in_transit', stage: 'in_transit' }],
 ]);

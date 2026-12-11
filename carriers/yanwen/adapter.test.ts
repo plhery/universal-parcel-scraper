@@ -349,6 +349,21 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("reads UPS's delay notice after a round that did not deliver as in transit, as UPS's own map reads its delays", () => {
+    const wording = 'Your package may be delayed. We are adjusting delivery plans as quickly as possible.';
+    expect(yanwenStatus(wording)).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    expect(statusMap.stage(null, normalizeStatusWording(wording))).toBe('in_transit');
+    const result = history([
+      ['2026-03-05', '06:20:00 [GMT-05]', '', wording],
+      ['2026-03-04', '13:45:00 [GMT-05]', '', 'Out for Delivery'],
+      ['2026-03-04', '02:10:00 [GMT-05]', '', 'Departed UPS Facility'],
+    ], '运输途中');
+    expect(result.events!.map((event) => [event.description, event.stage])).toEqual([
+      [wording, 'in_transit'], ['Out for Delivery', 'out_for_delivery'], ['Departed UPS Facility', 'in_transit'],
+    ]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it("reads a postal leg's posting as a handover, its arrival awaiting customs, and its delivery office", () => {
     for (const [wording, stage] of [['Item posted over the counter', 'in_transit'], ['International arrival - awaiting clearance', 'customs'],
       ['Dispatch out to domestic location', 'in_transit'], ['Item arrived at delivery office', 'in_transit']] as const) {
