@@ -333,7 +333,10 @@ carrier.
   Argentine offices, and are read on Argentina's clock. Its rows marked `(Inb)` on such an item
   are the destination post's scans at that post's wall clocks under the same `+00:00`: they take
   the clock of the country they are placed in, or the recipient's, and keep their wall clock alone
-  in a country of several, as Australia.
+  in a country of several, as Australia. On an item from abroad, its rows marked `(Inb)` are its
+  own scans under the same `+00:00`, and are read on Argentina's clock: China Post's own reply
+  gives them as Argentina's wall clock, and read on UTC the office of exchange's receipt came
+  before Correo Argentino's own row of the item's arrival in the country.
 - Correos de El Salvador's leg (carrier key 19031) dates its own scans in UTC, as its own
   tracker does, and its copies of the origin post's scans, marked `(salida)` or
   `(recibido por EDI)`, at the origin office's wall clock; 17TRACK labels them all `-05:00`

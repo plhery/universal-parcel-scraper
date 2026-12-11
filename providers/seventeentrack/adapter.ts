@@ -700,7 +700,11 @@ interface OriginRelay { home: string; outward?: RegExp; placed?: true; homeZone?
  * Argentina's clock, as the UPU adapter reads them. The rows it marks "(Inb)" on such an item are its copies of the
  * destination post's scans, at that post's wall clocks under the same +00:00: Australia Post's delivery office
  * showed one hours after the lookup that found it. They are read on the clock of the country they are placed in,
- * or the recipient's, and keep their wall clock alone in a country of several.
+ * or the recipient's, and keep their wall clock alone in a country of several. On an item from abroad, the rows it marks
+ * "(Inb)" are its own scans, at its offices' wall clocks under the same +00:00: China Post's own reply gives a Chinese
+ * item's receipt at Buenos Aires's office of exchange at the same digits as Argentina's wall clock, and read on UTC
+ * it came before Correo Argentino's own row of the item's arrival in the country. They are read on the clock of the
+ * country they are placed in, or Argentina's.
  */
 const ORIGIN_RELAYS = new Map<unknown, OriginRelay>([
   [JAPAN_POST, { home: 'JP', outward: OUTWARD_SCAN }],
@@ -982,9 +986,11 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const arrived = destination.has(index);
       // China Post's copy of the destination post's row, placed by its office abroad: that town's clock.
       const postOffice = reported.key === CHINA_POST && !arrived ? chinaPostOfficeAbroadZone(text(raw.location)) : undefined;
-      // The destination post's scan an origin post relays on an item it sends: that country's clock, or null for its wall clock alone.
-      const copied = relay?.inward && isValidS10TrackingNumber(number) && number.slice(-2) === relay.home && relay.inward.test(text(raw.description).trim())
-        ? countryTimeZone(locationCountry(raw.location) ?? recipientCountry(shipment)) : undefined;
+      // A post's inward scan: on an item it sends, the destination post's that it relays, on that country's clock, or null for its
+      // wall clock alone; on an item from abroad, its own, on its country's clock.
+      const inward = relay?.inward && isValidS10TrackingNumber(number) && relay.inward.test(text(raw.description).trim()) ? relay : null;
+      const inwardCountry = inward ? locationCountry(raw.location) ?? (number.slice(-2) === inward.home ? recipientCountry(shipment) : inward.home) : null;
+      const copied = !inward ? undefined : inwardCountry === inward.home && inward.homeZone ? inward.homeZone : countryTimeZone(inwardCountry);
       const own = !salvador ? null : OUTBOUND.test(text(raw.description)) ? sender : 'UTC';
       // The destination post's scan Swiss Post relays, its wall clock under Swiss Post's offset, or Huiyi Logistics' row in China under "+00:00".
       const relayed = bound ? swissPostDestinationZone(text(raw.description), text(raw.location), bound)

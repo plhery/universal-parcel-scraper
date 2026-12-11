@@ -1645,6 +1645,12 @@ describe('17TRACK result parsing', () => {
     expect(events('ZZ123456785AR', 'Australia')).toEqual(['2026-11-20T09:36:00', '2026-11-19T11:22:00', '2026-11-12T06:26:00.000Z']);
     // Spain keeps one on the mainland.
     expect(events('ZZ123456785AR', 'Spain')).toEqual(['2026-11-20T08:36:00.000Z', '2026-11-19T10:22:00.000Z', '2026-11-12T06:26:00.000Z']);
+    // On an item from abroad, its marked inward rows are Correo Argentino's own, on Argentina's clock, and the origin's
+    // outward row keeps China Post's Beijing digits.
+    expect(events('ZZ123456785CN', 'BUENOS AIRES, Argentina')).toEqual(['2026-11-20T12:36:00.000Z', '2026-11-19T14:22:00.000Z',
+      '2026-11-11T19:26:00.000Z']);
+    expect(events('ZZ123456785CN', 'BUENOS AIRES')).toEqual(['2026-11-20T12:36:00.000Z', '2026-11-19T14:22:00.000Z',
+      '2026-11-11T19:26:00.000Z']);
   });
 
   it("reads Mexico Post's rows at the digits Correos de México's tracker shows, which 17TRACK read as UTC", () => {
