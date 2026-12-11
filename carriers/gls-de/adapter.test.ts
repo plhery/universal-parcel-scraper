@@ -122,6 +122,18 @@ describe('GLS Germany', () => {
     expect(detail.searchParams.get('postalCode')).toBe('8000');
   });
 
+  it('calls a GLS Netherlands number the overview files under another parcel number inconclusive', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ tuStatus: [parcel('99999999999')] }));
+    const tracker = new GLSGermanyTracker({ fetcher });
+    for (const postcode of ['10115', '']) {
+      await expect(tracker.fetch('12345678901234', postcode)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'filed_under_other_number' });
+    }
+    await expect(tracker.recognizes('12345678901234')).rejects.toMatchObject({ kind: 'indeterminate', reason: 'filed_under_other_number' });
+    // The postcode is never sent for it, and the `00` form, which GLS echoes, still has to match.
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    await expect(tracker.fetch('00123456789012', '10115')).rejects.toThrow('different shipment');
+  });
+
   it('does not accept a different 11-digit parcel for a printed number', async () => {
     const fetcher = vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({ tuStatus: [parcel('99999999999')] })));

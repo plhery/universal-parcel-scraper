@@ -237,6 +237,12 @@ export function selectGLSParcel(payload: unknown, rawTrackingNumber: string): Js
   if (kind && parcels.length === 1
     && !responseIdentifiers(parcels[0]!).some((identifier) => trackIdKind(identifier) === kind)) return parcels[0]!;
   if (matching.length > 1) throw new SchemaError(PROVIDER, 'GLS returned an ambiguous shipment');
+  // GLS Netherlands' fourteen-digit parcel numbers, outside the `00` form numbers from abroad take,
+  // are filed in the overview under another GLS number that does not echo them: its row neither
+  // confirms nor rules out the number asked.
+  if (/^\d{14}$/.test(trackingNumber) && !trackingNumber.startsWith('00')) {
+    throw new IndeterminateError(PROVIDER, 'GLS filed this number under another parcel number', { reason: 'filed_under_other_number' });
+  }
   throw new SchemaError(PROVIDER, 'GLS returned a different shipment');
 }
 

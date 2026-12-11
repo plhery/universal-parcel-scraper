@@ -47,7 +47,10 @@ upstream error.
   first 11 digits (documented in GLS ShipIT), so that alias is accepted by exact
   prefix only. A Track ID is not echoed, so a single result is accepted,
   unless it names another Track ID of the same kind (8 characters, or a card's
-  6 letters). Two matches are ambiguous; none is a different shipment.
+  6 letters). Two matches are ambiguous; none is a different shipment, except
+  for a GLS Netherlands parcel number of 14 digits outside the `00` form: the
+  overview files it under another GLS number without echoing it, so its answer
+  is inconclusive (`filed_under_other_number`).
 - Swiss Post last mile: when the overview names owner `DELIVERY`/`CH01`, the
   result carries `delivery_carrier: 'swiss-post'`. The detail response omits
   the owner, so the overview's reference is merged back in.
