@@ -88,7 +88,9 @@ upstream error.
 - "Your parcel was delivered with an electric vehicle." is a note beside the row
   of the drop it describes, at the door or a ParcelShop ("The parcel has been
   delivered at the Parcelshop"): it keeps the stage of the scan before it, so a
-  ParcelShop drop does not read as the delivery.
+  ParcelShop drop does not read as the delivery. "The consignee was informed by
+  mail about the delivery/pickup attempt." is GLS's email beside the row of an
+  attempt and keeps the stage of the scan before it too.
 - "The parcel is stored in the parcel center. It cannot be delivered as further
   address information is needed." is an `exception`: no round went out, and the
   parcel waits for the details. The parcel centre's daily "The parcel is stored

@@ -66,6 +66,14 @@ export const STORED = /^(?:the )?parcel is stored in the parcel cent(?:er|re)\.?
 export const VEHICLE_NOTE = /^(?:your|the) parcel was delivered with an electric vehicle[.!]?$/i;
 const VEHICLE_NOTE_GAP = "GLS's note on the vehicle that made a drop, beside the row of that drop: not a movement, so the parcel keeps the stage it had.";
 
+/**
+ * GLS's email to the recipient about a delivery or pickup attempt, logged beside the row of that attempt ("The parcel
+ * could not be delivered as the consignee was absent."): no movement of its own, so the parcel keeps the stage of the
+ * scan before it.
+ */
+export const ATTEMPT_MAIL = /^(?:the )?consignee was informed by (?:e-?)?mail about the delivery\/pickup attempt[.!]?$/i;
+const ATTEMPT_MAIL_GAP = "GLS's email to the recipient about a delivery or pickup attempt, beside the row of that attempt: not a movement, so the parcel keeps the stage it had.";
+
 const LOCKER_DROP = /^(?:the )?parcel has been delivered (?:in|into|to|at) the parcel ?locker\b[^.!]{0,80}[.!]?$/i;
 const PICKUP_ORDER = /^(?:the )?(?:parcel label for the pickup has been produced|driver has received the order to pick up the parcel\b.*)[.!]?$/i;
 
@@ -132,14 +140,16 @@ export function classifyDescription(description: string): ClassifiedStatus {
  * What the map says about one scan. A history row keeps its event number as its code, not the
  * status code that staged it, so the wording stages it as a row without a status. Wording the
  * rules do not know stays open, and so do a delivery notice and the ParcelShop arrival, which
- * the scans before it read. The vehicle note keeps the stage of the scan before it.
+ * the scans before it read. The vehicle note and the email about an attempt keep the stage of
+ * the scan before it.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => {
-    if (PARCELSHOP_SCAN.test(wording.trim()) || VEHICLE_NOTE.test(wording.trim())) return undefined;
+    if ([PARCELSHOP_SCAN, VEHICLE_NOTE, ATTEMPT_MAIL].some((rule) => rule.test(wording.trim()))) return undefined;
     const classified = classifyDescription(wording);
     return classified.status === 'unknown' ? undefined : classified.stage;
   },
   gaps: [],
-  gapNote: (_code, wording) => (VEHICLE_NOTE.test(wording.trim()) ? VEHICLE_NOTE_GAP : undefined),
+  gapNote: (_code, wording) => (VEHICLE_NOTE.test(wording.trim()) ? VEHICLE_NOTE_GAP
+    : ATTEMPT_MAIL.test(wording.trim()) ? ATTEMPT_MAIL_GAP : undefined),
 };

@@ -438,6 +438,27 @@ describe('GLS Switzerland response normalization', () => {
     expect(statusGapNote(statusMap, null, 'your parcel was delivered with an electric vehicle.')).toMatch(/keeps the stage/);
   });
 
+  it("keeps the stage of the scan before GLS's email to the recipient about a missed delivery", () => {
+    const round = { date: '2026-06-19', time: '07:00:00', evtDscr: 'The parcel is expected to be delivered during the day.' };
+    const absent = { date: '2026-06-19', time: '12:30:10', evtDscr: 'The parcel could not be delivered as the consignee was absent.' };
+    const mail = { date: '2026-06-19', time: '12:30:10', evtDscr: 'The consignee was informed by mail about the delivery/pickup attempt.' };
+    const read = (history: JsonObject[]) => parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER,
+      progressBar: { statusInfo: 'NOTDELIVERED' }, history }, OFFICIAL_TEST_PARCEL_NUMBER);
+    // In the same second, listed after the attempt or before it, or a second before it.
+    for (const history of [[absent, mail, round], [mail, absent, round], [absent, { ...mail, time: '12:30:09' }, round]]) {
+      const missed = read(history);
+      expect(missed).toMatchObject({ current_stage: 'failed_attempt' });
+      const noted = missed.events?.find((event) => event.description === mail.evtDscr);
+      expect(noted).toMatchObject({ stage_source: 'none' });
+      expect(['failed_attempt', 'out_for_delivery']).toContain(noted?.stage);
+      expect(missed.events?.some((event) => event.stage === 'in_transit')).toBe(false);
+    }
+    expect(read([absent, { ...mail, time: '12:30:09' }, round]).events?.map((event) => event.stage))
+      .toEqual(['failed_attempt', 'out_for_delivery', 'out_for_delivery']);
+    expect(statusMap.stage(null, 'the consignee was informed by mail about the delivery/pickup attempt.')).toBeUndefined();
+    expect(statusGapNote(statusMap, null, 'the consignee was informed by mail about the delivery/pickup attempt.')).toMatch(/keeps the stage/);
+  });
+
   it('reads a collection order GLS called off for want of goods as cancelled, in its heading and its newest row alike', () => {
     const history = [
       { date: '2026-06-19', time: '19:41:13', evtDscr: 'The pickup request has been cancelled as there were no goods to be picked up.' },

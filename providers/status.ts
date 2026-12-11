@@ -85,6 +85,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['delivery branch. rescheduling', 'A delivery rescheduled at the branch, before a new round or a collection: the wording does not say which.'],
   ['parcel to be taken to a yodel store', "A Yodel store hand-over that can be the sender's drop-off or a parcel sent for collection."],
   ['the parcel has reached the parcelshop', "GLS's ParcelShop scan as Postal Ninja relays it: the sender's drop-off or a parcel waiting for collection. A provider's result reads it by the carrier scans around it."],
+  ['the parcel has reached the parcelshop.', "GLS's ParcelShop scan as ParcelsApp relays it, with its full stop: the sender's drop-off or a parcel waiting for collection. A provider's result reads it by the carrier scans around it."],
   ['barcode scanning', "A Shenzhen forwarder's warehouse scan that First Line reads as its intake and PFC Express as transit: the wording names neither."],
   ['packaged', "A forwarder's packing, or a seller's: the wording does not say whose."],
   // A warehouse's order steps, as Ship24 relays them beside the order's creation and before any carrier's scan.
@@ -160,6 +161,9 @@ export const statusMap: CarrierStatusMap = {
   }, {
     wording: 'consignee notified: by email',
     note: "Colis Privé's note that it emailed the recipient, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",
+  }, {
+    wording: 'the consignee was informed by mail about the delivery/pickup attempt.',
+    note: "GLS's email to the recipient about a delivery or pickup attempt, as ParcelsApp relays it beside the attempt's own row: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'email notification',
     note: "DPD Poland's email to the recipient, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",

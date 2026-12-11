@@ -11,7 +11,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { ADDRESS_HOLD, classifyDescription, GLS_STATUSES, PARCELSHOP_SCAN, STORED, statusCode, VEHICLE_NOTE } from './status.js';
+import { ADDRESS_HOLD, ATTEMPT_MAIL, classifyDescription, GLS_STATUSES, PARCELSHOP_SCAN, STORED, statusCode, VEHICLE_NOTE } from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
 // https://gls-group.eu/EU/en/parcel-tracking
@@ -381,10 +381,12 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
     else if (entry.status !== 'unknown') held = false;
   }
   // The note on the vehicle that made a drop keeps the stage of the scan before it: the drop has its own row, the
-  // ParcelShop's included, which a delivery the shared rules read in the note would put a step ahead.
+  // ParcelShop's included, which a delivery the shared rules read in the note would put a step ahead. So does the
+  // email about an attempt, beside the attempt's own row.
   let before: ParsedEvent | undefined;
   for (const entry of [...parsed].reverse()) {
-    if (VEHICLE_NOTE.test((entry.event.description ?? '').trim())) {
+    const description = (entry.event.description ?? '').trim();
+    if (VEHICLE_NOTE.test(description) || ATTEMPT_MAIL.test(description)) {
       Object.assign(entry, { status: before?.status ?? 'unknown',
         event: { ...entry.event, stage: before?.event.stage ?? 'registered', stage_source: 'none' } });
     }

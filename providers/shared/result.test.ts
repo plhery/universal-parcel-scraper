@@ -281,6 +281,32 @@ describe('shared provider result', () => {
     // Alone, or after the label alone, the wording does not say which.
     expect(stageOf([event('2026-03-02T16:01:10Z', shop)])).toBe('pending');
     expect(stageOf([event('2026-03-01T08:00:00Z', 'Shipment information received', 'registered'), event('2026-03-02T16:01:10Z', shop)])).toBe('pending');
+    // ParcelsApp relays it with its full stop, around GLS's own wording, and reads it the same way.
+    const relayed = 'The parcel has reached the Parcelshop.';
+    const relayedStage = (events: (ReturnType<typeof event>)[]) => result(events.map((entry) => entry!), 'ParcelsApp').events
+      ?.find(({ description }) => description === relayed)?.stage;
+    expect(relayedStage([event('2026-03-02T16:01:10Z', relayed), event('2026-03-04T16:43:41Z', 'The parcel was handed over to GLS.'),
+      event('2026-03-05T04:00:00Z', 'The parcel has reached the parcel center.')])).toBe('accepted');
+    expect(relayedStage([event('2026-03-02T16:43:41Z', 'The parcel was handed over to GLS.'),
+      event('2026-03-03T05:00:00Z', 'The parcel has reached the parcel center.'),
+      event('2026-03-03T12:00:10Z', 'The parcel could not be delivered as the consignee was absent.'),
+      event('2026-03-03T12:30:00Z', 'The parcel has been delivered at the Parcelshop (see Parcelshop information).'),
+      event('2026-03-03T13:00:00Z', relayed)])).toBe('ready_for_pickup');
+    // The app's review leaves both forms to the scans around them.
+    for (const wording of [shop, relayed]) {
+      expect(statusMapAnswer({ carrier: 'unknown', description: wording }), wording).toMatchObject({ kind: 'intentional_gap' });
+    }
+  });
+
+  it("leaves GLS's email about a missed delivery without a stage, which keeps the stage the parcel had, as ParcelsApp relays it", () => {
+    const mail = 'The consignee was informed by mail about the delivery/pickup attempt.';
+    const answer = result([event('2026-03-03T07:00:00Z', 'The parcel is expected to be delivered during the day.')!,
+      event('2026-03-03T12:00:09Z', mail)!, event('2026-03-03T12:00:10Z', 'The parcel could not be delivered as the consignee was absent.')!],
+    'ParcelsApp');
+    expect(answer.events?.find(({ description }) => description === mail)?.stage).toBe('pending');
+    expect(answer).toMatchObject({ current_stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'unknown', description: mail }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
   });
 
   it('reads a receipt relayed with its place apart as the intake when no carrier scan comes before it', () => {
