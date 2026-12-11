@@ -1423,6 +1423,19 @@ describe('17TRACK result parsing', () => {
       ['2026-11-25T14:24:59.000Z', undefined, undefined],
       ['2026-11-20T11:02:12.000Z', undefined, undefined],
     ]);
+    // USPS's rows China Post relays, placed in Latin letters, keep Beijing's clock: on Salt Lake City's the
+    // facility's arrival fell hours after the lookup that returned it.
+    const usps = { ...reply, shipments: [{ ...reply.shipments[0]!, shipment: { ...reply.shipments[0]!.shipment, tracking: { providers: [{
+      provider: { key: 3011, name: 'China Post', country: 'CN' }, events: [
+        row('2026-12-11', '13:03:33', 'Arrival at processing center', 'Salt Lake City, UT 84104'),
+        row('2026-12-10', '07:01:53', 'In transit', 'Montebello, CA 90640'),
+        row('2026-12-04', '05:31:44', 'Departure from processing center', 'Los Angeles USA'),
+      ] }] } } }] };
+    expect(parse17TrackResponse(usps, number).events!.map((e) => [e.time, e.time_zone])).toEqual([
+      ['2026-12-11T05:03:33.000Z', undefined],
+      ['2026-12-09T23:01:53.000Z', undefined],
+      ['2026-12-03T21:31:44.000Z', undefined],
+    ]);
   });
 
   it("reads the destination post's scans placed under China Post's short name, and its place-less attempt, on its clock", () => {
