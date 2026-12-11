@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { usStateTimeZone } from '../../core/time/index.js';
-import { otherRegionZones } from '../../places/zones.js';
+import { countryZones, otherRegionZones } from '../../places/zones.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
 import { bytPlace, OFFSET_PLACE } from './place.js';
 import { bytStage } from './status.js';
@@ -21,8 +21,8 @@ const HAND_OFF = /\bthe new tracking number is ([A-Z0-9]{6,40})(?![A-Za-z0-9])/i
 const WAYBILL_ROW = /^\s*([A-Z]{2,4}\d{10,30})\s*$/;
 // The state USPS's sentence names after a town: "Available for Pickup -> Your item arrived at the TOWN, ST post office…".
 const SENTENCE_STATE = / -> [^,]{0,200},\s*([A-Z]{2})\b/;
-// An offset written at the end of a place another way, such as "US+08:00": the row keeps its reading.
-const ANY_OFFSET = /[+-]\d{2}:\d{2}$/;
+// The offset at the end of a place, written after it in any way: "TOWN;ST;;-05:00", "US-05:00", "US+08:00".
+const OFFSET_END = /([+-]\d{2}:\d{2})$/;
 
 /** A row's wording without its Chinese copy, unless the copy is all there is, and its place as `bytPlace` reads it. */
 export function splitBytRow(content: string, location: string): { content: string; location: string } {
@@ -55,22 +55,51 @@ function statedClock(row: HualeiRow): { offset: string; zone: string } | undefin
   return undefined;
 }
 
+// The clocks of each record's US leg, worked out once for its rows.
+const legClocks = new WeakMap<readonly HualeiRow[], ReadonlyMap<HualeiRow, HualeiOffsetClock>>();
+
+/** The offset at the end of a row's place, as "US-05:00" or a facility's name before it, when a US zone keeps it then. */
+function usOffset(row: HualeiRow): string | undefined {
+  const offset = OFFSET_END.exec(row.location.trim())?.[1];
+  return offset && countryZones('US').some((zone) => keeps(row.clock, offset, zone)) ? offset : undefined;
+}
+
 /**
- * A row's clock. BYT dates every row on Beijing's clock, USPS's too, whose wall clock is the facility's: a USPS row
- * whose place states an offset a US state of the row keeps is read under it. BYT writes its own rows beside USPS's
- * at the same wall clock, to the second, with no place or one without an offset: such a row is read under the USPS
- * row's offset, its zone named as the neighbour's. A row whose place states another offset, as BYT's "US+08:00", keeps
- * the platform's reading.
+ * The clocks of a record's US leg, which starts at the earliest wall clock of a USPS row a state confirms
+ * (`statedClock`). Before it, USPS's rows under "-05:00" are China's ("CITY, CHINA-05:00", "US-05:00" on the origin
+ * post's notice) at Beijing's wall clock, and keep the platform's reading with BYT's own. On it, every row is read
+ * under a US offset or none is, so that no row the leg leaves on Beijing's clock sorts half a day before the scans
+ * around it: a row whose place ends in an offset a US zone keeps then is read under it ("US-05:00" on "In Transit to
+ * Next Facility"), and a row at the same second as a confirmed one, BYT's own beside USPS's with no place or with the
+ * platform's "US+08:00", is that scan, read under its offset on its state's zone as the neighbour's.
  */
-function bytClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | HualeiOffsetClock {
-  const stated = statedClock(row);
-  if (stated) return { offset: stated.offset };
-  if (ANY_OFFSET.test(row.location.trim())) return 'platform';
-  for (const other of rows) {
-    const neighbour = other !== row && other.clock === row.clock ? statedClock(other) : undefined;
-    if (neighbour) return neighbour;
+function usLegClocks(rows: readonly HualeiRow[]): ReadonlyMap<HualeiRow, HualeiOffsetClock> {
+  const cached = legClocks.get(rows);
+  if (cached) return cached;
+  const confirmed = new Map<HualeiRow, { offset: string; zone: string }>();
+  for (const row of rows) {
+    const stated = statedClock(row);
+    if (stated) confirmed.set(row, stated);
   }
-  return 'platform';
+  const start = [...confirmed.keys()].map((row) => row.clock).sort()[0];
+  const clocks = new Map<HualeiRow, HualeiOffsetClock>();
+  for (const row of start === undefined ? [] : rows) {
+    if (row.clock < start! || (!row.content.trim() && !row.location.trim())) continue;
+    const offset = confirmed.get(row)?.offset ?? usOffset(row);
+    const twin = offset ? undefined : [...confirmed].find(([other]) => other.clock === row.clock)?.[1];
+    if (!offset && !twin) {
+      clocks.clear();
+      break;
+    }
+    clocks.set(row, offset ? { offset } : twin!);
+  }
+  legClocks.set(rows, clocks);
+  return clocks;
+}
+
+/** A row's clock: on the US leg as `usLegClocks` reads it, else on BYT's Beijing clock. */
+function bytClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | HualeiOffsetClock {
+  return usLegClocks(rows).get(row) ?? 'platform';
 }
 
 /**

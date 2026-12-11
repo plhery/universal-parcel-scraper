@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import type { CarrierEvent } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -205,29 +206,69 @@ describe('BYT tracking adapter', () => {
     ['Package arrived at destination country', '2026-03-07 15:42:00', ''],
     ['Acceptance -> Your item was accepted at 11:20 am on March 4, 2026 in CHINA.', '2026-03-04 11:20:00', 'NA;;-05:00'],
   ] as const;
-  const uspsLeg = () => parseBytTrack(track((record) => {
+  const parseRows = (rows: readonly (readonly [string, string, string])[]) => parseBytTrack(track((record) => {
     const template = record.trackDetails[0]!;
-    record.trackDetails = USPS_ROWS.map(([content, date, location]) => ({ ...template, track_content: content, track_date: date,
+    record.trackDetails = rows.map(([content, date, location]) => ({ ...template, track_content: content, track_date: date,
       track_location: location, track_createdate: '2026-03-10 08:00:00' }));
   }), NUMBER, READ_AT)!;
+  const uspsLeg = () => parseRows(USPS_ROWS);
+  const clocks = (events: readonly CarrierEvent[]) => events.map((event) => [event.description?.slice(0, 24), event.time, event.location,
+    event.local_time, event.time_zone, event.time_zone_basis]);
+  const newestFirst = (events: readonly CarrierEvent[]) => events.every((event, index) => index === 0
+    || Date.parse(events[index - 1]!.time!) >= Date.parse(event.time!));
 
   it('reads a USPS row at the offset its place states when a state of the row keeps it, and BYT\'s own row beside it on that clock', () => {
-    expect(uspsLeg().events!.map((event) => [event.description?.slice(0, 24), event.time, event.location,
-      event.local_time, event.time_zone, event.time_zone_basis])).toEqual([
+    expect(clocks(uspsLeg().events!)).toEqual([
       // BYT's own row at USPS's wall clock, to the second, is read under its offset, the zone named as the neighbour's.
       ['Arriving at overseas sel', '2026-03-09T09:15:00-05:00', undefined, '2026-03-09T09:15:00', 'America/Chicago', 'neighbour'],
       // "ZZ" is no state and shows no place; the state USPS's sentence names keeps the offset.
       ['Available for Pickup -> ', '2026-03-09T09:15:00-05:00', undefined, undefined, undefined, undefined],
       ['Out for Delivery', '2026-03-09T07:40:00-05:00', 'EXAMPLETOWN, IL, US', undefined, undefined, undefined],
+      // So is BYT's own row under the platform's "+08:00" at a USPS row's second.
+      ['Arriving at the destinat', '2026-03-08T22:05:00-05:00', 'US+08:00', '2026-03-08T22:05:00', 'America/Chicago', 'neighbour'],
       ['Arrived at USPS Facility', '2026-03-08T22:05:00-05:00', 'IL, US', undefined, undefined, undefined],
-      // A place under another offset keeps the platform's reading, and so do an offset the state did not keep then
-      // and a row with no offset and no USPS row at its clock.
-      ['Arriving at the destinat', '2026-03-08T22:05:00+08:00', 'US+08:00', undefined, undefined, undefined],
+      // Before the first row a state confirms, rows keep the platform's reading: an offset the state did not keep then,
+      // and a row with no offset.
       ['Departed USPS Facility', '2026-03-08T06:30:00+08:00', 'OH, US', undefined, undefined, undefined],
       ['Package arrived at desti', '2026-03-07T15:42:00+08:00', undefined, undefined, undefined, undefined],
       // USPS's acceptance in China comes at China's wall clock under "NA".
       ['Acceptance -> Your item ', '2026-03-04T11:20:00+08:00', undefined, undefined, undefined, undefined],
     ]);
+  });
+
+  // A parcel on its way through the United States: USPS's rows under "US-05:00" or a facility's name with its offset, and
+  // China's under "-05:00" before the US leg.
+  const MIXED_ROWS = [
+    ['In Transit to Next Facility', '2026-03-09 05:50:00', 'US-05:00'],
+    ['Departed USPS Facility', '2026-03-09 02:10:00', 'EXAMPLE ZZ DISTRIBUTION CENTER-05:00'],
+    ['Arriving at the destination', '2026-03-08 22:05:00', 'US+08:00'],
+    ['Arrived at USPS Facility', '2026-03-08 22:05:00', ';IL;;-05:00'],
+    ['Package arrived at destination country', '2026-03-07 15:42:00', 'US+08:00'],
+    ['Origin Post is Preparing Shipment', '2026-03-05 10:00:00', 'US-05:00'],
+    ['Processed Through Facility', '2026-03-05 08:30:00', 'SAMPLE HUB, CHINA-05:00'],
+  ] as const;
+
+  it('reads every row of the US leg under a US offset, so that its newest USPS row stays newest, and China\'s "-05:00" on Beijing time', () => {
+    const { events } = parseRows(MIXED_ROWS);
+    expect(clocks(events!)).toEqual([
+      ['In Transit to Next Facil', '2026-03-09T05:50:00-05:00', 'US-05:00', undefined, undefined, undefined],
+      ['Departed USPS Facility', '2026-03-09T02:10:00-05:00', 'EXAMPLE ZZ DISTRIBUTION CENTER-05:00', undefined, undefined, undefined],
+      ['Arriving at the destinat', '2026-03-08T22:05:00-05:00', 'US+08:00', '2026-03-08T22:05:00', 'America/Chicago', 'neighbour'],
+      ['Arrived at USPS Facility', '2026-03-08T22:05:00-05:00', 'IL, US', undefined, undefined, undefined],
+      ['Package arrived at desti', '2026-03-07T15:42:00+08:00', 'US+08:00', undefined, undefined, undefined],
+      ['Origin Post is Preparing', '2026-03-05T10:00:00+08:00', 'US-05:00', undefined, undefined, undefined],
+      ['Processed Through Facili', '2026-03-05T08:30:00+08:00', 'SAMPLE HUB, CHINA-05:00', undefined, undefined, undefined],
+    ]);
+    expect(newestFirst(events!)).toBe(true);
+  });
+
+  it('leaves the whole record on Beijing time when a row of the US leg cannot be placed', () => {
+    // BYT's own row on the leg with no offset and no USPS row at its second.
+    const { events } = parseRows([...MIXED_ROWS.slice(0, 2), ['Package arrived at destination country', '2026-03-09 01:00:00', ''],
+      ...MIXED_ROWS.slice(2)]);
+    expect(events!.every((event) => event.time?.endsWith('+08:00') && !event.time_zone)).toBe(true);
+    expect(events![0]).toMatchObject({ description: 'In Transit to Next Facility', time: '2026-03-09T05:50:00+08:00' });
+    expect(newestFirst(events!)).toBe(true);
   });
 
   it('lets a USPS row and BYT\'s own beside it take over the rows an earlier release stored on Beijing\'s clock and at USPS\'s place as written', () => {

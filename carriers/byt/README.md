@@ -41,9 +41,11 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back. USPS's rows carry the facility's wall clock, with its offset after the place
-  ("TOWN;ST;00000;-05:00"): a row whose state, or the state its sentence names, keeps that offset
-  is read under it at "TOWN, ST, US", and BYT's own row at the same second without an offset is
-  read on that state's zone as its neighbour's.
+  ("TOWN;ST;00000;-05:00", shown as "TOWN, ST, US", or "US-05:00"). From the first row whose
+  state, or the state its sentence names, keeps that offset, every row is read under a US offset:
+  its own, or for BYT's row at a USPS row's second, even under the platform's "+08:00", that row's
+  on its state's zone. If one row there has neither, the record stays on Beijing's clock, as China's
+  rows under "-05:00" before it do, so that no row sorts half a day out of place.
 
 ## Limitations
 
