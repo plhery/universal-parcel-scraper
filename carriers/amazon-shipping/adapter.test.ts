@@ -102,6 +102,7 @@ describe('Amazon Shipping France status normalization', () => {
     ['UNDELIVERABLE_DAMAGED', 'exception'],
     ['RETURNED_TO_SENDER', 'exception'],
     ['NEW_PROVIDER_STATUS', 'unknown'],
+    ['CustomerUpdate', 'unknown'],
   ] as const)('maps %s to %s', (value, expected) => {
     expect(amazonShippingStatus(value)).toBe(expected);
   });
@@ -430,6 +431,31 @@ describe('Amazon Shipping France response normalization', () => {
     // After a pickup, or with no label before it, the receipt is on the way.
     expect(parcel(['CreationConfirmed', 'PickupDone', 'Received']).events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered']);
     expect(parcel(['Received'])).toMatchObject({ current_stage: 'in_transit' });
+  });
+
+  it("keeps the stage of the scan before a customer's update", () => {
+    const parcel = (eventCodes: string[], status = 'InTransit') => {
+      const value = deliveredFixture();
+      value.progressTracker = JSON.stringify({ summary: { status, metadata: {} }, trackerSource: 'SWA' });
+      value.eventHistory = JSON.stringify({ trackerSource: 'SWA', eventHistory: eventCodes.map((eventCode, index) => ({
+        eventCode,
+        statusSummary: eventCode === 'CustomerUpdate' ? { localisedStringId: 'swa_rex_detail_updated_by_customer' } : {},
+        eventTime: `Aug ${7 + index}, 2026, 11:51:15 PM`,
+        location: {},
+      })) });
+      return parseAmazonShippingTrackingResponse(value);
+    };
+    const before = parcel(['CreationConfirmed', 'CustomerUpdate', 'PickupDone']);
+    expect(before.events?.map((event) => [event.stage, event.stage_source, event.description])).toEqual([
+      ['accepted', undefined, 'Shipment picked up'],
+      ['registered', 'none', 'Updated by the customer'],
+      ['registered', undefined, 'Shipment information received'],
+    ]);
+    expect(parcel(['CustomerUpdate', 'PickupDone']).events?.[1]).toMatchObject({ stage: 'registered', stage_source: 'none' });
+    expect(parcel(['CreationConfirmed', 'PickupDone', 'Received', 'CustomerUpdate']).events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
+    // Newest, it decides nothing, even when the summary repeats its code; nor does it hide the sorting center's intake.
+    expect(parcel(['CreationConfirmed', 'CustomerUpdate'], 'CustomerUpdate')).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Shipment information received' });
+    expect(parcel(['CreationConfirmed', 'CustomerUpdate', 'Received']).events?.map((event) => event.stage)).toEqual(['accepted', 'registered', 'registered']);
   });
 
   it('uses event history when the summary status is absent', () => {

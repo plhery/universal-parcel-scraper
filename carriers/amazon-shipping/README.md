@@ -84,6 +84,9 @@ Checks, before any history is read:
 - `DELAYED` / `LATE` map to `in_transit`: a delay is not an exception. Nor is it movement: a
   delayed parcel whose scans show only its label stays registered, with the delay as its status
   text.
+- A customer's update (`CustomerUpdate`, `swa_rex_detail_updated_by_customer`) moves nothing,
+  and can come before the pickup. It reads "Updated by the customer", keeps the stage of the
+  scan before it (or `registered`) with `stage_source: 'none'`, and never sets the status.
 - Events are deduplicated on (clock, location, code, description), sorted newest first and
   capped at 100. Shipment status comes from the summary's `trackingStatus`, `status` and
   tags, else from the newest event that classifies. A summary whose only signal is a

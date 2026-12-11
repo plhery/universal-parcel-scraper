@@ -46,6 +46,17 @@ export const RETURNING: ClassifiedStatus = {
   description: 'Returning to sender',
 };
 
+/**
+ * A customer's change to the shipment (`CustomerUpdate`, `swa_rex_detail_updated_by_customer`): no
+ * movement. It stays unknown, so it never decides the parcel's status; the adapter gives its row
+ * the stage of the scan before it.
+ */
+export const CUSTOMER_UPDATE: ClassifiedStatus = {
+  status: 'unknown',
+  stage: 'registered',
+  description: 'Updated by the customer',
+};
+
 /** A late delivery: no exception, and no movement of its own. */
 export const DELAYED: ClassifiedStatus = {
   status: 'in_transit',
@@ -158,6 +169,7 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
       description: 'Shipment information received',
     };
   }
+  if (includesAny(key, ['updatedbycustomer', 'customerupdate'])) return CUSTOMER_UPDATE;
   if (includesAny(key, [
     'intransit',
     'swarexintransit',

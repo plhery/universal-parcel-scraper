@@ -8,7 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { cleanScalar, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { classifyStatus, DELAYED, RETURNING, statusKey, UNDELIVERABLE, type ClassifiedStatus } from './status.js';
+import { classifyStatus, CUSTOMER_UPDATE, DELAYED, RETURNING, statusKey, UNDELIVERABLE, type ClassifiedStatus } from './status.js';
 
 const PROVIDER = 'Amazon Shipping';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -271,6 +271,23 @@ function restageVanDepartures(events: ParsedEvent[]): void {
 }
 
 /**
+ * A customer's update moves nothing: its row keeps the stage of the scan before it, or the label's
+ * when it comes first, as a customer's update before the pickup does. `events` is newest first.
+ */
+function restageCustomerUpdates(events: ParsedEvent[]): void {
+  let stage = CUSTOMER_UPDATE.stage;
+  for (let index = events.length - 1; index >= 0; index--) {
+    const item = events[index]!;
+    if (item.classified !== CUSTOMER_UPDATE) {
+      stage = item.classified.stage;
+      continue;
+    }
+    item.classified = { ...CUSTOMER_UPDATE, stage };
+    Object.assign(item.event, { stage, stage_source: 'none' });
+  }
+}
+
+/**
  * A parcel its seller brings to a sorting center has no pickup scan: the center's receipt
  * (`Received`) right after the label is the acceptance. Returns that scan when it is the one.
  */
@@ -351,6 +368,7 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
   const scans = foldRepeatedScans(parsedEvents);
   restageVanDepartures(scans);
   restageUndeliverableReturns(scans);
+  restageCustomerUpdates(scans);
   const intake = readSortingCenterIntake(scans);
   const events = scans.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
 
