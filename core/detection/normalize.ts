@@ -107,7 +107,10 @@ function hasCheckedShape(number: string): boolean {
  * carrier issue JTDE and thirteen digits whose third to fifth are 0: it is a J&T Express
  * Germany waybill, JTDE, two digits, 00 and eight digits, with a zero of that run typed
  * twice, when one zero fewer holds its check digit, and J&T's tracker knows it with one
- * zero fewer. A letter O in a UPS 1Z number whose check digit fails as typed and holds
+ * zero fewer. Nor does any carrier issue a Packlink reference's market, year and COM or PRO with
+ * eleven digits opening with four zeros: it is such a reference, whose ten digits open with three
+ * zeros, with a zero of that run typed twice, and Packlink's tracker knows it with one zero fewer.
+ * A letter O in a UPS 1Z number whose check digit fails as typed and holds
  * with each O read as a zero is that zero typed as a letter: UPS's tracker knows the number
  * with the zero. Nor does
  * any carrier issue five letters, ten digits and QY: it is a waybill of the
@@ -183,6 +186,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (huahan) return `${huahan[1]}O${huahan[2]}YQ`;
   const jAndTDe = /^JTDE(\d{2})0(00\d{8})$/.exec(value);
   if (jAndTDe && CHECKSUMS['j-and-t-de'](`JTDE${jAndTDe[1]}${jAndTDe[2]}`)) return `JTDE${jAndTDe[1]}${jAndTDe[2]}`;
+  const packlink = /^([A-Z]{2}20\d{2}(?:COM|PRO))0(000\d{7})$/.exec(value);
+  if (packlink) return `${packlink[1]}${packlink[2]}`;
   const ups = /^1Z[\dA-Z]{16}$/.test(value) && value.includes('O') && !CHECKSUMS.ups(value) ? value.replace(/O/g, '0') : '';
   if (ups && CHECKSUMS.ups(ups)) return ups;
   const letterTypedAsZero = /^([A-OQ-Z])0(\d{9})([A-Z]{2})$/.exec(value);

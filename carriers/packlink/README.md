@@ -51,7 +51,9 @@ Tracked through the lookup its tracking pages make.
 A Packlink reference is 19 characters: two letters for the market, the four-digit year, `COM`
 for the consumer site or `PRO` for Packlink PRO, and ten digits. Packlink's help centre and its
 open-source shop modules print that layout, and no other carrier's rule takes it, so the rule
-has high confidence. The samples and their sources are in [`numbers.json`](numbers.json).
+has high confidence. The ten digits open with a run of zeros, so eleven digits opening with four
+zeros are a reference with a zero typed twice, and the number reads with one zero fewer. The
+samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

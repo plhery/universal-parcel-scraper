@@ -188,7 +188,7 @@ describe('Packlink HTTP adapter', () => {
 
   it('rejects numbers Packlink does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['ES2026COM000000010', 'ES2026COM00000001011', 'ES1999COM0000000101', 'E52026COM0000000101', 'SAMPLETRACKING']) {
+    for (const number of ['ES2026COM000000010', 'ES2026COM00010001011', 'ES1999COM0000000101', 'E52026COM0000000101', 'SAMPLETRACKING']) {
       await expect(carrier(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');

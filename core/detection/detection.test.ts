@@ -466,6 +466,16 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a Packlink reference with a zero of its leading run typed twice with one zero fewer', () => {
+    expect(normalizeTrackingNumber('es2026pro 00003 999999')).toBe('ES2026PRO0003999999');
+    expect(normalizeTrackingNumber('DE2019PRO00000999999')).toBe('DE2019PRO0000999999');
+    expect(detectCarrierMatch('ES2026COM00000999999')).toMatchObject({ carrier: 'packlink', confidence: 'high' });
+    // Eleven digits opening with fewer than four zeros, or ten or twelve digits, stay as typed.
+    for (const typed of ['ES2026PRO00039999999', 'ES2026PRO0003999999', 'ES2026PRO000009999999', 'ES1926PRO00000999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a letter O in a UPS number as the zero its check digit asks for', () => {
     expect(normalizeTrackingNumber('1z 9o9 999 01 2345 678 5')).toBe('1Z9099990123456785');
     expect(normalizeTrackingNumber('1Z999AA1O123456784')).toBe('1Z999AA10123456784');
