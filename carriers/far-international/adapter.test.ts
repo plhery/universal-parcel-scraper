@@ -124,6 +124,14 @@ describe('FAR International HTTP adapter', () => {
       ['Shipment delivered, signed by SAMPLE RECIPIENT', 'Springfield, IL, US', 'delivered', 'wording:language'],
       ['Sample Status Note', undefined, undefined, undefined]]);
     expect(worded).toMatchObject({ signed_by: 'SAMPLE RECIPIENT' });
+    // A line whose first rows are its sender's notice, its record of the data, then the pickup: the parcel's acceptance.
+    const collected = parseFar(rows(row('2026-03-04 16:10:00', '', 'GMT+08:00', 'Arrived at origin facility'),
+      row('2026-03-04 08:05:00', '', 'GMT+08:00', 'Pickup completed, scanned'),
+      row('2026-03-03 11:20:00', '', 'GMT+08:00', 'Received the shipment information'),
+      row('2026-03-01 20:45:00', '', 'GMT+08:00', "We're expecting your parcel from your sender. We will provide updates here once we receive it")), PARCEL);
+    expect(collected.events!.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered', 'registered']);
+    expect(parseFar(rows(row('2026-03-04 08:05:00', '', 'GMT+08:00', 'Pickup completed, scanned'),
+      row('2026-03-03 11:20:00', '', 'GMT+08:00', 'Received the shipment information')), PARCEL)).toMatchObject({ current_stage: 'accepted' });
     const unstaged = parseFar(rows(row('2026-03-12 11:00:00', '【ORD】', 'GMT-05:00', 'Sample Status Note')), PARCEL);
     expect(unstaged).toMatchObject({ status: 'unknown', last_status_text: 'Sample Status Note' });
     expect(unstaged).not.toHaveProperty('current_stage');
