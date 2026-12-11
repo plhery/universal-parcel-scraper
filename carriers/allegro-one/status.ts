@@ -120,9 +120,18 @@ export const ALLEGRO_ONE_POLISH: Readonly<Record<string, string>> = {
   'Przesyłka została doręczona': 'Parcel has been delivered',
 };
 
+/** The tracker's Polish wordings whose English has not been seen, staged by their own words. */
+export const ALLEGRO_ONE_POLISH_ONLY: Readonly<Record<string, Stage>> = {
+  // The parcel found damaged, at its branch; it can still go out for delivery.
+  'Przesyłka została uszkodzona': 'exception',
+  // "Failed delivery attempt": on the round, before the parcel is back at its branch.
+  'Nieudana próba doręczenia': 'failed_attempt',
+};
+
 // Both by `normalizeStatusWording` form.
 const ENGLISH = new Map(Object.entries(ALLEGRO_ONE_POLISH).map(([polish, english]) => [normalizeStatusWording(polish), normalizeStatusWording(english)]));
-const SCANS = new Map(Object.entries(ALLEGRO_ONE_SCANS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
+const SCANS = new Map([...Object.entries(ALLEGRO_ONE_SCANS), ...Object.entries(ALLEGRO_ONE_POLISH_ONLY)]
+  .map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 const PICK_UP_EXPIRED = normalizeStatusWording('Time for parcel pick-up has expired');
 const NOT_DELIVERED = normalizeStatusWording('Parcel has not been delivered and has returned to the delivery center');
 

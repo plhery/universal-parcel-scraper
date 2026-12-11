@@ -76,6 +76,8 @@
     {"wording": "Brak przesyłki", "language": "pl", "stage": "exception", "confirmedBy": "live", "note": "The Polish of \"No parcel\"."},
     {"wording": "Przesyłka została zagubiona", "language": "pl", "stage": "exception", "confirmedBy": "live", "note": "The Polish of \"Parcel has been lost\"."},
     {"wording": "Przesyłka została zwrócona do nadawcy", "language": "pl", "stage": "returned", "confirmedBy": "live", "note": "The Polish of \"Parcel has been returned to the sender\"."},
-    {"wording": "Przesyłka została doręczona", "language": "pl", "stage": "delivered", "confirmedBy": "live", "note": "The Polish of \"Parcel has been delivered\"."}
+    {"wording": "Przesyłka została doręczona", "language": "pl", "stage": "delivered", "confirmedBy": "live", "note": "The Polish of \"Parcel has been delivered\"."},
+    {"wording": "Przesyłka została uszkodzona", "language": "pl", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel found damaged, at its branch hours before its release for delivery: a problem, as the shared wording rules read it, though the parcel went out after it. Its English has not been seen, so the map reads the Polish."},
+    {"wording": "Nieudana próba doręczenia", "language": "pl", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "\"Failed delivery attempt\": hours after the parcel was released for delivery, before it was back at its branch. Its English has not been seen, so the map reads the Polish."}
   ]
 }

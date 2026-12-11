@@ -212,6 +212,26 @@ describe('Allegro One HTTP adapter', () => {
     }
   });
 
+  it('reads a failed delivery attempt and a damaged parcel by their Polish, whose English has not been seen', () => {
+    const result = parseAllegroOne({ status: [
+      { eventTimestamp: '2026-10-12T17:10:00Z', description: 'Przesyłka została przyjęta w oddziale' },
+      { eventTimestamp: '2026-10-12T15:45:00Z', description: 'Nieudana próba doręczenia' },
+      { eventTimestamp: '2026-10-12T06:30:00Z', description: 'Przesyłka została wydana do doręczenia' },
+      { eventTimestamp: '2026-10-12T04:05:00Z', description: 'Przesyłka została uszkodzona' },
+      { eventTimestamp: '2026-10-11T14:20:00Z', description: 'Przesyłka została przyjęta w oddziale' },
+    ] }, READY);
+    expect(result.events!.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Przesyłka została przyjęta w oddziale', 'in_transit', 'carrier_map'],
+      ['Nieudana próba doręczenia', 'failed_attempt', 'carrier_map'],
+      ['Przesyłka została wydana do doręczenia', 'out_for_delivery', 'carrier_map'],
+      ['Przesyłka została uszkodzona', 'exception', 'carrier_map'],
+      ['Przesyłka została przyjęta w oddziale', 'in_transit', 'carrier_map'],
+    ]);
+    expect(parseAllegroOne({ status: result.events!.slice(1).map((event) => ({ eventTimestamp: event.time, description: event.description })) }, READY))
+      .toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'allegro-one', description: 'NIEUDANA PRÓBA DORĘCZENIA' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+  });
+
   it("reads a parcel redirected to the recipient's address after its release for delivery as on its way there", () => {
     const wording = "Parcel has been redirected to the recipient's address";
     const result = parseAllegroOne({ status: [

@@ -42,7 +42,8 @@ through the service Allegro's tracking page asks on Allegro's edge gateway.
 - The service words scans in English for `en-US` and in Polish for `pl-PL`, a bare `en` or `*`,
   which Node's fetch sends by default. Instants and their order are the same in both.
 - The service sends no status code, so the map stages each wording: the English one, and each
-  Polish one by the English the service gives the same scan. A scan the map does not know is left
+  Polish one by the English the service gives the same scan, or by its own words while that
+  English has not been seen, as for a failed delivery attempt. A scan the map does not know is left
   to the shared wording rules. A scan stored in one language takes the other's wording in place:
   at its instant, a wording that translates the stored one identifies it.
 - The older Allegro One page asked `/one/tracking`, which answers the same numbers but leaves out
