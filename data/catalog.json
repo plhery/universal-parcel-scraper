@@ -61548,7 +61548,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HW\\d{10}SZ$",
+        "confidence": "high"
+      }
+    ]
   },
   "huawen-international": {
     "displayName": "Huawen International Freight",

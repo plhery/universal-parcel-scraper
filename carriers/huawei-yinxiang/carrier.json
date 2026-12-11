@@ -80,5 +80,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "huawei-yinxiang-1",
+      "pattern": "^HW\\d{10}SZ$",
+      "confidence": "high"
+    }
+  ]
 }

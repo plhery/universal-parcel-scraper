@@ -915,7 +915,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   gox: ['GOX0000000001'],
   'hst-express': ['HST0000000001'],
   ausdirect: ['AUD0000000001'],
-  'huawei-yinxiang': ['HWYX0000000001'],
   jiahao: ['JH0000000001'],
   'octopus-logistics': ['BZY0000000001'],
   'ecg-express': ['ECG0000000001'],

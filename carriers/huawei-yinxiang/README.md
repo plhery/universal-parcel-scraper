@@ -29,16 +29,16 @@ followed to the waybill, which the result gives as the canonical number.
 
 ## Limitations
 
-- The found record is read as the platform's layout, which other tenants show: no Huawei Yinxiang parcel has
-  been seen found, and Huawei Yinxiang's own wordings have not been seen. The live check covers the two
-  requests and the not-found answer.
+- No public page shows a found Huawei Yinxiang parcel, so the live check covers the two requests and
+  the not-found answer.
 - The result names no delivery carrier and does not hand off to the partner's tracker.
 
 ## Numbers
 
-No public page shows a Huawei Yinxiang number, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name. The tests use
-made-up numbers.
+Its waybills have `HW`, its initials, ten digits and `SZ`, the platform's layout of a tenant prefix,
+ten digits and a two-letter ending, as Longmao International's `LONGM…YQ` has. Rule
+`huawei-yinxiang-1` claims that layout. No public page shows one; the sample is made up in the
+shape of a parcel its tracker answered. Spring GDS's `HW` numbers have nine digits and no ending.
 
 ## Links
 
