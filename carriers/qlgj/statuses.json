@@ -359,6 +359,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
       "note": "The destination country's customs releasing the item, at the airport in 【】."
+    },
+    {
+      "wording": "Arrived processing center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The delivering partner's processing centre taking the parcel in, days after the destination's import clearance."
+    },
+    {
+      "wording": "Sorter exit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The parcel leaving that centre's sorter, in the same minute."
+    },
+    {
+      "wording": "The parcel has arrived in the central warehouse. As soon as it is processed it will go to the local warehouse.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The last-mile courier's central warehouse taking the parcel in, before its local warehouse."
+    },
+    {
+      "wording": "The parcel is on the way to the local warehouse.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The parcel on its way from that central warehouse to the local one."
     }
   ]
 }

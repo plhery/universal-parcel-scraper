@@ -1653,6 +1653,8 @@
     {"wording": "Shipment Arrived At Distribution Center", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The line's first scan of the parcel in China, two days after the order's data and an hour before it leaves for the export airport."},
     {"wording": "Start Site Transport Shipment", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel leaving that centre, an hour after its arrival there."},
     {"wording": "The package is being submitted for customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The import declaration, after the landing at the destination airport and before \"Custom clearance completed\"."},
-    {"wording": "Linehaul Transit Parcel has entered the Linehaul network.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local courier's line-haul between its hubs, after the hand-over to that courier."}
+    {"wording": "Linehaul Transit Parcel has entered the Linehaul network.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local courier's line-haul between its hubs, after the hand-over to that courier."},
+    {"wording": "In transit Parcel is in transit, this might mean being in a HUB (central or local) or being transferred between HUBs.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local courier's label and its explanation in one row, after its line-haul between its hubs."},
+    {"wording": "Shipment arrived to sorting centre / Shipment in the sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local courier's sorting centre taking the parcel in, a minute after that row."}
   ]
 }

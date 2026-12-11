@@ -193,6 +193,7 @@
     {"wording": "Shipment arrived to sorting centre / Shipment in the sorting centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The destination's sorting centre, after the landing and before the round."},
     {"wording": "Out for Delivery, Parcel is at courier, delivery expected soon.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-10"},
     {"wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10"},
-    {"wording": "Delivered, Parcel was delivered successfully.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-10"}
+    {"wording": "Delivered, Parcel was delivered successfully.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-10"},
+    {"wording": "Flight departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The flight leaving the airport of origin, after the departure from the line's transit facility."}
   ]
 }

@@ -20,6 +20,7 @@
     {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The shipment's data, before any scan."},
     {"wording": "The cargo is under transfer", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The first movement after the shipment's data, without a place."},
     {"wording": "Electronic information submitted by shipper", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post's notice of the line's label, written with the pickup below after the line moved the parcel: not a new order."},
-    {"wording": "…,Shipment picked up by Canada Post", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post takes the parcel from the line, after the line's own transfer; the city before the comma stands as …."}
+    {"wording": "…,Shipment picked up by Canada Post", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post takes the parcel from the line, after the line's own transfer; the city before the comma stands as …."},
+    {"wording": "…,Item was released by Customs and is now with Canada Post for processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Canada Post's notice that customs released the parcel, two days after it took the parcel from the line: the parcel is not held."}
   ]
 }

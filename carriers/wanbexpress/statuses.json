@@ -723,6 +723,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
       "note": "The same partner's facility sending the parcel on, relayed without a code, before the flight."
+    },
+    {
+      "wording": "Outgoing scan at facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Landmark Global's facility sending the parcel on, relayed without a code minutes after its incoming scan there (SupplierAndLastMileReceive)."
+    },
+    {
+      "wording": "Grouped at Landmark facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Landmark Global grouping the parcel with others at the same facility, relayed without a code two minutes after that outgoing scan: the journey goes on."
     }
   ]
 }
