@@ -83,6 +83,31 @@ describe('SunYou wrong-number handling', () => {
   });
 });
 
+describe('SunYou numbers typed with a letter after an S10 number', () => {
+  // A made-up S10 number to Chile, whose check digit holds, typed with a letter after it.
+  const SERIAL = 'SX000000005CL';
+  const notFound = (number: string) => jsonpResponse({ data: [{ orderNo: number, displayStatus: '0', has: false }] });
+
+  it('asks the S10 number when the tracker does not know the number as typed', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(notFound(`${SERIAL}X`))
+      .mockResolvedValueOnce(jsonpResponse({ data: [{ orderNo: SERIAL, displayStatus: '1', has: true }] }));
+    await expect(new SunYouTracker({ fetcher }).fetch(`${SERIAL}X`)).resolves.toMatchObject({ status: 'in_transit' });
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).searchParams.get('trackNumber'))).toEqual([`${SERIAL}X`, SERIAL]);
+  });
+
+  it('keeps the first not-found when the S10 number is unknown too, and asks nothing more for other numbers', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(notFound(`${SERIAL}X`)).mockResolvedValueOnce(notFound(SERIAL));
+    await expect(new SunYouTracker({ fetcher }).fetch(`${SERIAL}X`)).rejects.toMatchObject({ kind: 'not_found' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    // A check digit that fails, or no letter after the number, leaves one request.
+    for (const number of ['SX000000006CLX', SERIAL, SUNYOU_WRONG_NUMBER]) {
+      const once = vi.fn<typeof fetch>().mockResolvedValue(notFound(number));
+      await expect(new SunYouTracker({ fetcher: once }).fetch(number)).rejects.toMatchObject({ kind: 'not_found' });
+      expect(once, number).toHaveBeenCalledTimes(1);
+    }
+  });
+});
+
 describe('official SunYou display statuses', () => {
   it('accepts numeric status codes without treating an array as a code', () => {
     const payload = (displayStatus: unknown) => ({ data: [{ orderNo: SUNYOU_WRONG_NUMBER, has: true, displayStatus }] });

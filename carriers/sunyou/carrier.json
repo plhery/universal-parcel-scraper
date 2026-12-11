@@ -19,7 +19,8 @@
     "mode": "automatic",
     "adapter": "sunyou",
     "steps": [
-      "direct"
+      "direct",
+      "serial"
     ]
   },
   "capabilities": [

@@ -17,6 +17,8 @@ import { lookupBudget, type AdapterFactory, type TrackingContext } from '../../c
 import { NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { runSteps } from '../../core/runner/index.js';
+import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
@@ -183,33 +185,58 @@ function lastMile(item: JsonObject, reference: string, destination: string): str
   return countries.includes(destination) ? carrier : undefined;
 }
 
+/**
+ * The S10 number a number typed with one letter after it holds, when its check digit holds: SunYou's tracker
+ * knows a parcel to Chile under its S10 number and not with the letter after it.
+ */
+export function sunYouSerial(trackingNumber: string): string | undefined {
+  const serial = /^([A-Z]{2}\d{9}[A-Z]{2})[A-Z]$/.exec(trackingNumber.trim().toUpperCase())?.[1];
+  return serial && isValidS10TrackingNumber(serial) ? serial : undefined;
+}
+
 export class SunYouTracker {
   private readonly fetcher: typeof fetch | undefined;
+  private readonly recorder: StepRecorder;
   private readonly timeoutMs: number;
   private readonly userAgent: string;
 
-  constructor(options: { fetcher?: typeof fetch; timeoutMs?: number; userAgent?: string } = {}) {
+  constructor(options: { fetcher?: typeof fetch; recorder?: StepRecorder; timeoutMs?: number; userAgent?: string } = {}) {
     this.fetcher = options.fetcher;
+    this.recorder = options.recorder ?? NOOP_RECORDER;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.userAgent = userAgentOf(options.userAgent);
   }
 
   async fetch(trackingNumber: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const budget = lookupBudget(context, this.timeoutMs);
-    const queryTime = `${Date.now()}-${randomInt(10_000, 100_000)}`;
-    const { bytes } = await fetchBounded(
-      `${QUERY_URL}?${new URLSearchParams({
-        queryTime,
-        toLanguage: 'en_US',
-        trackNumber: trackingNumber,
-      })}`,
-      {
-        signal: budget.signal,
-        headers: { ...BASE_HEADERS, 'User-Agent': this.userAgent, Referer: 'https://sypost.net/search' },
-      },
-      { provider: UPSTREAM, timeoutMs: Math.min(this.timeoutMs, budget.remainingMs()), fetcher: this.fetcher },
-    );
-    return parseSunYouTrackingResponse(parseSunYouEnvelope(decodeText(bytes)), trackingNumber);
+    const read = async (number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> => {
+      const queryTime = `${Date.now()}-${randomInt(10_000, 100_000)}`;
+      const { bytes } = await fetchBounded(
+        `${QUERY_URL}?${new URLSearchParams({
+          queryTime,
+          toLanguage: 'en_US',
+          trackNumber: number,
+        })}`,
+        {
+          signal,
+          headers: { ...BASE_HEADERS, 'User-Agent': this.userAgent, Referer: 'https://sypost.net/search' },
+        },
+        { provider: UPSTREAM, timeoutMs: Math.min(this.timeoutMs, remainingMs), fetcher: this.fetcher },
+      );
+      return parseSunYouTrackingResponse(parseSunYouEnvelope(decodeText(bytes)), number);
+    };
+    const serial = sunYouSerial(trackingNumber);
+    return runSteps({ carrier: 'sunyou', budgetMs: budget.remainingMs(), signal: budget.signal, recorder: this.recorder }, [
+      { id: 'direct', run: ({ signal, remainingMs }) => read(trackingNumber, signal, remainingMs) },
+      // A number the tracker does not know, typed with a letter after a whole S10 number, is asked as that S10 number.
+      // Its not-found agrees with the first, whose answer stands.
+      ...(serial ? [{
+        id: 'serial',
+        recovers: (error: unknown) => error instanceof NotFoundError,
+        run: ({ signal, remainingMs, previousError }: { signal: AbortSignal; remainingMs: number; previousError: unknown }) =>
+          read(serial, signal, remainingMs).catch((error: unknown) => { throw error instanceof NotFoundError ? previousError : error; }),
+      }] : []),
+    ]);
   }
 }
 
@@ -219,11 +246,11 @@ export async function fetchSunYou(trackingNumber: string, context: TrackingConte
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new SunYouTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent });
+  const tracker = new SunYouTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return {
-    id: 'sunyou',
-    // One keyless GET; there is no second tier to fall back to.
-    steps: ['direct'],
+    id: 'sunyou', recordsSteps: true,
+    // One keyless GET, and a second for the S10 number a number typed with a letter after it holds.
+    steps: ['direct', 'serial'],
     track: (input, context) => tracker.fetch(input.number, context),
   };
 };

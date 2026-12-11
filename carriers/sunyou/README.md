@@ -8,6 +8,10 @@ for the last mile. This folder covers the journey up to that handoff.
 1. `direct`: one keyless GET to `https://sypost.net/queryTrack?queryTime=…&toLanguage=en_US&trackNumber={number}`,
    the endpoint behind the public search page. `queryTime` is a cache-buster. The reply is JSONP
    (`callbackName({…})`) and is unwrapped before parsing. No retry: there is no session to rebuild.
+2. `serial`: when the tracker does not know a number typed as an S10 number and one more letter,
+   and the S10 number's check digit holds, the same GET asks for the S10 number. SunYou's tracker
+   knows a parcel to Chile under its S10 number and not with a letter after it. Its not-found leaves
+   the first one standing.
 
 ## Notes
 
