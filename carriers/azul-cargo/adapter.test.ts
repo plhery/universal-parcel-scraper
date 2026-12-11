@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -91,6 +92,35 @@ describe('Azul Cargo Express tracking page', () => {
     ]);
     expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Encomenda enviada , ABCDE' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Example note , ABCDE' })).toEqual({ kind: 'unknown' });
+  });
+
+  it('reads an airport after the wording as the terminal, so the scan is staged by its wording there', () => {
+    const scans: Scan[] = [
+      { clock: '14 de novembro - 10:05', title: 'Embarque no veículo para transferência , Aeroporto Fortaleza/CE - FOR ' },
+      { clock: '14 de novembro - 08:40', title: 'Chegada do voo , Aeroporto Fortaleza/CE - FOR ' },
+      { clock: '13 de novembro - 06:12', title: 'Saída do voo , Aeroporto Manaus/AM - MAO ' },
+      { clock: '13 de novembro - 06:11', title: 'Deixou a unidade Azul Cargo Express , Aeroporto Manaus/AM - MAO ' },
+    ];
+    const result = parseAzulCargo(page(card({ status: 'Trânsito', scans })), NUMBER, NOW);
+    expect(result.events?.map(event => [event.description, event.location, event.stage, event.stage_source])).toEqual([
+      ['Embarque no veículo para transferência', 'Fortaleza, CE', 'in_transit', 'carrier_map'],
+      ['Chegada do voo', 'Fortaleza, CE', 'in_transit', 'carrier_map'],
+      ['Saída do voo', 'Manaus, AM', 'in_transit', 'carrier_map'],
+      ['Deixou a unidade Azul Cargo Express', 'Manaus, AM', 'in_transit', 'carrier_map'],
+    ]);
+  });
+
+  it('lets a scan whose airport became its place take over the row stored with the airport in its wording', () => {
+    const policy = sameInstantIdentityPolicy('azul-cargo', { supportsScanMatching: true })!;
+    const stored = { stage: 'in_transit', description: 'Saída do voo , Aeroporto Manaus/AM - MAO', location: '', providerCode: '' };
+    const incoming = { stage: 'in_transit', description: 'Saída do voo', location: 'Manaus, AM', providerCode: '' };
+    expect(policy.matches!(incoming, stored)).toBe(true);
+    expect(policy.matches!(incoming, incoming)).toBe(true);
+    // Another airport, another wording, a stored place, or the unit code a row can name instead, is another scan.
+    expect(policy.matches!({ ...incoming, location: 'Fortaleza, CE' }, stored)).toBe(false);
+    expect(policy.matches!({ ...incoming, description: 'Chegada do voo' }, stored)).toBe(false);
+    expect(policy.matches!(incoming, { ...stored, location: 'Manaus, AM' })).toBe(false);
+    expect(policy.matches!({ ...incoming, location: '' }, { ...stored, description: 'Saída do voo , ABCDE' })).toBe(false);
   });
 
   it('stages the numbered delivery attempts by the map while the phase stays out for delivery', () => {

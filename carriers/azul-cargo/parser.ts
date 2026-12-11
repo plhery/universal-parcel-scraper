@@ -6,6 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
+import { azulCargoTerminal, azulCargoTitle } from './place.js';
 import { azulCargoStage } from './status.js';
 
 export const PROVIDER = 'Azul Cargo Express';
@@ -17,7 +18,6 @@ const YEARS_BACK = 4;
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 // "14 de novembro - 17:13": a day, a month and a clock, without a year.
 const CLOCK = /^(\d{1,2}) de ([a-zç]+) - (\d{1,2}):(\d{2})$/i;
-const TERMINAL = /^Terminal de cargas (.{1,80}?)\/([A-Z]{2}) - [A-Z0-9]{3}$/;
 const BLOCKED = /<title>\s*(?:Access Denied|Request Rejected|403 Forbidden)\s*<\/title>|errors\.edgesuite\.net/i;
 
 /**
@@ -51,12 +51,6 @@ function wallClock(text: string, now: number): string {
   throw new SchemaError(PROVIDER, 'Azul Cargo Express returned an invalid scan clock');
 }
 
-/** "Terminal de cargas Campo Grande/MS - CGR" names the terminal's town and state. */
-function terminalPlace(text: string): string {
-  const match = TERMINAL.exec(text);
-  return match ? `${match[1]!.trim()}, ${match[2]}` : '';
-}
-
 function field(card: Cheerio<AnyNode>, $: CheerioAPI, label: string): string {
   const row = card.find('.rodape .grupo').filter((_index, element) => clean($(element).children('.labelDados').text()) === label);
   return row.length ? clean(row.first().children('.dados').text(), 120) : '';
@@ -87,12 +81,12 @@ export function parseAzulCargo(html: string, raw: string, now = Date.now()): Car
     const clock = wallClock(clean(row.children('.dataStatus').find('p').first().text(), 60), now);
     const title = clean(row.find('.tituloDescricao').first().text(), 300);
     // A scan's terminal follows its wording after a comma, or stands on its own line.
-    const [, wording = title, after = ''] = /^(.*?)\s*,\s*(Terminal de cargas .*)$/.exec(title) ?? [];
-    let location = terminalPlace(after);
+    const { wording, location: terminal } = azulCargoTitle(title);
+    let location = terminal;
     let receiver = '';
     row.find('.descricaoStatus > p').not('.tituloDescricao, .d-block').each((_line, line) => {
       const text = clean($(line).text(), 200);
-      location ||= terminalPlace(text);
+      location ||= azulCargoTerminal(text);
       receiver = /^Recebido por:\s*(.{1,120})$/.exec(text)?.[1]?.trim() ?? receiver;
     });
     if (!wording) throw new SchemaError(PROVIDER, 'Azul Cargo Express returned a scan without wording');
