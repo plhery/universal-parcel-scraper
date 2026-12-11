@@ -58,7 +58,7 @@ describe.each(cases)('GOFO $region identity and history', ({ region, number, par
   });
 
   it("keeps GOFO's expected delivery date until the parcel is delivered or returned, as a date", () => {
-    const active = fixture(region); item(active).trackEventList.shift(); bind(active);
+    const active = fixture(region); item(active).trackEventList.shift(); item(active).status = 'Transit'; bind(active);
     const estimate = (value: unknown) => { item(active).expectedDeliveryTime = value; return parse(active, number).expected_delivery; };
     expect(estimate('2026-01-06')).toBe('2026-01-06');
     expect(estimate('2026-01-06 18:00:00')).toBe('2026-01-06');
@@ -165,6 +165,23 @@ describe.each(cases)('GOFO $region identity and history', ({ region, number, par
     expect(parse(value, number).events).toHaveLength(count + 1);
     for (let i = 0; i < 105; i++) item(value).trackEventList.push({ ...item(value).trackEventList[0], processLocation: `Example ${i}` }); bind(value);
     expect(parse(value, number)).toMatchObject({ history_truncated: true }); expect(parse(value, number).events).toHaveLength(100);
+  });
+
+  it("takes GOFO's delivered summary ahead of its delivery scan, undated, only over a round out for delivery", () => {
+    const ahead = fixture(region);
+    const rows = item(ahead).trackEventList as { processCode: string; mainContent?: string; processContent?: string }[];
+    item(ahead).trackEventList = rows.slice(rows.findIndex(row => stage(row.processCode, row.mainContent || row.processContent || '') === 'out_for_delivery'));
+    bind(ahead);
+    const result = parse(ahead, number);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: delivery, expected_delivery: null });
+    expect(result.last_update).toBe(result.events?.[0]?.time);
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(result.events?.[0]).toMatchObject({ provider_code: '208', stage: 'out_for_delivery' });
+    item(ahead).status = 'Transit';
+    expect(parse(ahead, number)).toMatchObject({ current_stage: 'out_for_delivery' });
+    const earlier = fixture(region); item(earlier).trackEventList = item(earlier).trackEventList.slice(-2); bind(earlier);
+    expect(parse(earlier, number).current_stage).not.toBe('delivered');
   });
 
   it('maps observed milestones and reserves returns for the actual return category', () => {

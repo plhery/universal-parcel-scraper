@@ -142,15 +142,19 @@ export function parseRegionalGofo(payload: unknown, rawNumber: string, region: G
   // same code names later sorting centres, and a cut list may have lost the scan before it.
   const physical = [...events].reverse().find(event => event.stage !== 'registered');
   if (region === 'FR' && physical?.provider_code === '202' && Number(item.trackEventCount) === rows.length) physical.stage = 'accepted';
-  const latest = events[0]!, stage = latest.stage as Stage | undefined;
+  const latest = events[0]!;
+  // GOFO's summary of the parcel can read "Delivered" while its list still ends with the driver on the way: the
+  // delivery scan comes later. The parcel is then delivered, in the client's word for it and undated.
+  const deliveredAhead = item.status === 'Delivered' && latest.stage === 'out_for_delivery';
+  const stage = deliveredAhead ? 'delivered' : latest.stage as Stage | undefined;
   const service = clean(item.serviceName, 80);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
+    last_status_text: deliveredAhead ? DELIVERED[region] : latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: stage && GOFO_ENDED_STAGES.has(stage) ? null : gofoDeliveryDate(item.expectedDeliveryTime),
     // The estimate's window, which the adapter does not read yet, is named when its start or end is filled.
     ...unreadEstimates({ edtStartTime: item.edtStartTime, edtEndTime: item.edtEndTime }),
     destination_country: region, canonical_tracking_number: waybill,
-    ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), ...(service ? { service_name: service } : {}),
+    ...(latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), ...(service ? { service_name: service } : {}),
     ...(Number(item.trackEventCount) > rows.length || events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }
 
