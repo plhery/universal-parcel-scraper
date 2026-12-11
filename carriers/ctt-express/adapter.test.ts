@@ -319,6 +319,36 @@ describe('CTT Express direct tracking', () => {
     expect(read()).toEqual([['2100', '2026-07-21T12:24:18.008Z', undefined, undefined], ['1500', '2026-07-21T07:18:36.004Z', undefined, undefined]]);
   });
 
+  it('reads the round and delivery CTT Express makes in Spain of a parcel from Portugal at the instants it gives', () => {
+    // Its own scans carry milliseconds; the steps it relays from CTT Portugal, on CTT Portugal's whole seconds, do not.
+    const payload = clone();
+    const [first] = payload.data.shipping_history.events;
+    const scan = (code: string, description: string, event_date: string) => ({ ...first!, code, description, event_date, detail: {} });
+    const read = () => parseCttExpress(payload, NUMBER).events?.map((event) => [event.provider_code, Date.parse(event.time!), event.local_time, event.time_zone]);
+    Object.assign(payload.data, { prime_shipping_code: 'RR123456785PT' });
+    payload.data.shipping_history.events = [scan('1000', 'Enviado', '2026-12-01T17:02:44.581+00:00'),
+      scan('1500', 'En reparto', '2026-12-02T08:20:15.318+00:00'), scan('1600', 'Incidencia en el reparto', '2026-12-02T13:05:42.731+00:00'),
+      scan('2100', 'Entregado', '2026-12-03T10:47:09.452+00:00')] as typeof payload.data.shipping_history.events;
+    // In winter Madrid's wall clock is an hour ahead of the instant, and Lisbon's would show the instant's own digits.
+    expect(read()).toEqual([
+      ['2100', Date.parse('2026-12-03T11:47:09.452+01:00'), undefined, undefined],
+      ['1600', Date.parse('2026-12-02T14:05:42.731+01:00'), undefined, undefined],
+      ['1500', Date.parse('2026-12-02T09:20:15.318+01:00'), undefined, undefined],
+      ['1000', Date.parse('2026-12-01T18:02:44.581+01:00'), undefined, undefined],
+    ]);
+    expect(parseCttExpress(payload, NUMBER)).toMatchObject({ status: 'delivered', delivered_at: '2026-12-03T10:47:09.452Z' });
+    // In summer, two hours ahead.
+    payload.data.shipping_history.events = [scan('1500', 'En reparto', '2026-07-14T07:42:51.226+00:00'),
+      scan('2100', 'Entregado', '2026-07-14T11:09:37.904+00:00')] as typeof payload.data.shipping_history.events;
+    expect(read()).toEqual([['2100', Date.parse('2026-07-14T13:09:37.904+02:00'), undefined, undefined],
+      ['1500', Date.parse('2026-07-14T09:42:51.226+02:00'), undefined, undefined]]);
+    // The same parcel's steps relayed from CTT Portugal on a whole second stay on Lisbon's clock.
+    payload.data.shipping_history.events = [scan('1500', 'En reparto', '2026-12-02T08:20:15.004+00:00'),
+      scan('2100', 'Entregado', '2026-12-02T12:31:56+00:00')] as typeof payload.data.shipping_history.events;
+    expect(read()).toEqual([['2100', Date.parse('2026-12-02T13:31:56+00:00'), '2026-12-02T13:31:56', 'Europe/Lisbon'],
+      ['1500', Date.parse('2026-12-02T09:20:15.004+00:00'), '2026-12-02T09:20:15.004', 'Europe/Lisbon']]);
+  });
+
   it('skips customer service cases, stages depot holds and returns, and reads the rescheduled day, weight and first number', () => {
     const payload = clone();
     const [first] = payload.data.shipping_history.events;

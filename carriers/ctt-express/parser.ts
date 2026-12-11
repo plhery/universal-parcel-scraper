@@ -34,11 +34,21 @@ function scanClock(value: unknown): ScanClock {
 }
 
 /**
+ * Whether a scan's clock is one CTT Express took from CTT Portugal. CTT Portugal keeps whole seconds,
+ * and CTT Express writes the steps it relays from it at that second, at most a few milliseconds past
+ * it; it dates its own scans to the millisecond. So on a parcel from Portugal that CTT Express
+ * delivers in Spain, its own round and delivery are told from CTT Portugal's.
+ */
+function relayedFromCttPortugal(clock: ScanClock): boolean {
+  return clock.time !== undefined && Date.parse(clock.time) % 1000 < 10;
+}
+
+/**
  * The delivery steps CTT Express relays from CTT Portugal on a parcel CTT Portugal delivers: out
  * for delivery, a failed attempt, the delivery and availability at a pickup point. CTT Express
  * dates them at Lisbon's wall clock with Madrid's offset: CTT Portugal's own rows of the same
  * scans, with its offsets, are an hour later to the second, in winter and in summer. Its own
- * scans before the hand-over keep the instant it gives.
+ * scans, before the hand-over or in Spain, keep the instant it gives.
  */
 function lisbonClock(clock: ScanClock): ScanClock {
   if (!clock.time) return clock;
@@ -99,7 +109,8 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     const code = clean(row.code, 16);
     const description = clean(row.description, 500);
     if (!/^\d{4}$/.test(code) || !description) throw new SchemaError('CTT Express', 'CTT Express returned an incomplete scan');
-    const clock = portugal && PORTUGAL_LEG.has(code) ? lisbonClock(scanClock(row.event_date)) : scanClock(row.event_date);
+    const given = scanClock(row.event_date);
+    const clock = portugal && PORTUGAL_LEG.has(code) && relayedFromCttPortugal(given) ? lisbonClock(given) : given;
     const mapped = classifyCttExpressStatus(code);
     events.push({ provider_code: code, description, ...clock, ...(mapped ? { stage: mapped.stage } : {}) });
   }
