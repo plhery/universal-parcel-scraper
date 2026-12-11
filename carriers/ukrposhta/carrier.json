@@ -1,7 +1,10 @@
 {
   "id": "ukrposhta",
   "displayName": "Ukrposhta",
-  "aliases": [],
+  "aliases": [
+    "EMS Ukraine",
+    "Ukraine EMS"
+  ],
   "region": {
     "countries": [
       "UA"

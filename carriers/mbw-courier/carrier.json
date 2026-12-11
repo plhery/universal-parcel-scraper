@@ -1,7 +1,9 @@
 {
   "id": "mbw-courier",
   "displayName": "MBW Courier",
-  "aliases": [],
+  "aliases": [
+    "MBW Courier Inc."
+  ],
   "region": {
     "countries": [
       "CA"

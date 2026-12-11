@@ -2,7 +2,9 @@
   "id": "socapost",
   "displayName": "SOCAPOST",
   "aliases": [
-    "Société Centrafricaine des Postes"
+    "Société Centrafricaine des Postes",
+    "Central African Republic Post",
+    "La Poste Centrafricaine"
   ],
   "region": {
     "countries": [

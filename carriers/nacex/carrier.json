@@ -1,7 +1,9 @@
 {
   "id": "nacex",
   "displayName": "NACEX",
-  "aliases": [],
+  "aliases": [
+    "NACEX Spain"
+  ],
   "region": {
     "countries": [
       "ES",

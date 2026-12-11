@@ -1,7 +1,10 @@
 {
   "id": "singapore-post",
   "displayName": "Singapore Post",
-  "aliases": [],
+  "aliases": [
+    "Singapore Speedpost",
+    "Speedpost - Singapore Post"
+  ],
   "region": {
     "countries": [
       "SG"

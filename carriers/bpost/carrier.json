@@ -1,7 +1,9 @@
 {
   "id": "bpost",
   "displayName": "bpost",
-  "aliases": [],
+  "aliases": [
+    "Belgium Post - Bpost"
+  ],
   "region": {
     "countries": [
       "BE"

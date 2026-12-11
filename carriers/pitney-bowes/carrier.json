@@ -5,7 +5,9 @@
     "Pitney Bowes Global Ecommerce",
     "Pitney Bowes Expedited Parcel Service",
     "eBay Global Shipping Program",
-    "PBI"
+    "PBI",
+    "Newgistics",
+    "USPS Flats (Pitney Bowes)"
   ],
   "region": {
     "countries": [

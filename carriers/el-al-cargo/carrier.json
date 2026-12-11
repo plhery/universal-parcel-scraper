@@ -1,7 +1,9 @@
 {
   "id": "el-al-cargo",
   "displayName": "EL AL Cargo",
-  "aliases": [],
+  "aliases": [
+    "以色列航空公司"
+  ],
   "region": {
     "countries": [
       "IL"

@@ -1,7 +1,10 @@
 {
   "id": "j-and-t",
   "displayName": "J&T Express",
-  "aliases": [],
+  "aliases": [
+    "J&T Express Vietnam",
+    "J&T Express (VN)"
+  ],
   "region": {
     "countries": [
       "PH",

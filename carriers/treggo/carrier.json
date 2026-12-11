@@ -1,7 +1,11 @@
 {
   "id": "treggo",
   "displayName": "Treggo",
-  "aliases": [],
+  "aliases": [
+    "TREGGO (Argentina)",
+    "TREGGO (Colombia)",
+    "TREGGO (Uruguay)"
+  ],
   "region": {
     "countries": [
       "AR",

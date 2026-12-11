@@ -212,7 +212,9 @@
     "color": "#e62e04",
     "aliases": [
       "Cainiao",
-      "AliExpress"
+      "AliExpress",
+      "Cainiao Heavy Parcel Line",
+      "Cainiao Super Economy"
     ],
     "countries": [
       "CN"
@@ -523,7 +525,8 @@
       "G3 Worldwide Mail",
       "PostNL International Mail",
       "NL Post",
-      "Spring Global Delivery Solutions"
+      "Spring Global Delivery Solutions",
+      "PostNL International 3S"
     ],
     "countries": [
       "NL"
@@ -827,7 +830,8 @@
       "DHL Global Mail",
       "DHL eCommerce Global Mail",
       "DHL eCommerce Asia",
-      "DHL eCommerce US"
+      "DHL eCommerce US",
+      "DHL eCommerce Europe (eConnect)"
     ],
     "countries": [
       "DE",
@@ -923,7 +927,12 @@
     "aliases": [
       "United Parcel Service",
       "UPS Mail Innovations",
-      "Mail Innovations"
+      "Mail Innovations",
+      "Kiala",
+      "Kiala (UPS)",
+      "UPS Air Freight",
+      "联合包裹航空公司",
+      "UPS Airlines"
     ],
     "selectable": true,
     "timezone": "UTC",
@@ -976,7 +985,8 @@
     "color": "#ff9900",
     "aliases": [
       "AMZL",
-      "Amazon Logistik"
+      "Amazon Logistik",
+      "Qexpress"
     ],
     "countries": [
       "FR",
@@ -1053,7 +1063,8 @@
       "Shipping with Amazon",
       "SWA",
       "Amazon Swiship",
-      "Swiship"
+      "Swiship",
+      "Amazon FBA Swiship"
     ],
     "countries": [
       "FR",
@@ -1108,7 +1119,9 @@
     "displayName": "FedEx",
     "color": "#4d148c",
     "aliases": [
-      "FedEx SmartPost"
+      "FedEx SmartPost",
+      "FedEx France",
+      "FedEx UK"
     ],
     "selectable": true,
     "timezone": "UTC",
@@ -1918,7 +1931,8 @@
     "displayName": "GEODIS",
     "color": "#3100e6",
     "aliases": [
-      "France Express"
+      "France Express",
+      "GEODIS Distribution & Express"
     ],
     "countries": [
       "FR"
@@ -2216,7 +2230,8 @@
       "Globegistics",
       "Globegistics Inc.",
       "Broad Reach",
-      "BroadReach"
+      "BroadReach",
+      "wnDirect USA"
     ],
     "countries": [
       "FR",
@@ -2576,6 +2591,12 @@
   "royal-mail": {
     "displayName": "Royal Mail",
     "color": "#da202a",
+    "aliases": [
+      "Royal Mail 1st Class",
+      "Royal Mail 2nd Class",
+      "Royal Mail Tracked 24",
+      "Royal Mail Tracked 48"
+    ],
     "countries": [
       "GB"
     ],
@@ -2710,7 +2731,9 @@
       "Paczkomaty",
       "InPost Easy",
       "InPost UK",
-      "Yodel"
+      "Yodel",
+      "InPost International",
+      "Yodel International"
     ],
     "countries": [
       "PL",
@@ -2816,6 +2839,9 @@
   "bpost": {
     "displayName": "bpost",
     "color": "#ef2637",
+    "aliases": [
+      "Belgium Post - Bpost"
+    ],
     "countries": [
       "BE"
     ],
@@ -2943,7 +2969,9 @@
       "PostNord Norway",
       "PostNord AS",
       "PostNord Finland",
-      "PostNord Oy"
+      "PostNord Oy",
+      "PostNord (FI)",
+      "PostNord (NO)"
     ],
     "countries": [
       "SE",
@@ -3230,6 +3258,9 @@
   "nacex": {
     "displayName": "NACEX",
     "color": "#fe5000",
+    "aliases": [
+      "NACEX Spain"
+    ],
     "countries": [
       "ES",
       "PT",
@@ -3368,7 +3399,8 @@
       "Kipoint",
       "Punto Poste",
       "Poste Delivery Business",
-      "Poste Delivery Express"
+      "Poste Delivery Express",
+      "Poste Italiane Paccocelere"
     ],
     "countries": [
       "IT"
@@ -3657,6 +3689,10 @@
   "ukrposhta": {
     "displayName": "Ukrposhta",
     "color": "#ffbe0c",
+    "aliases": [
+      "EMS Ukraine",
+      "Ukraine EMS"
+    ],
     "countries": [
       "UA"
     ],
@@ -3707,7 +3743,10 @@
     "color": "#004b87",
     "aliases": [
       "United States Postal Service",
-      "U.S. Postal Service"
+      "U.S. Postal Service",
+      "US Mail Service",
+      "USPS Informed Visibility",
+      "USPS Tracking Plus"
     ],
     "countries": [
       "US"
@@ -4117,7 +4156,9 @@
       "FDM Logistics",
       "Freight Distribution Management",
       "Landmark Global Australia",
-      "Landmark Global – Australia"
+      "Landmark Global – Australia",
+      "IMX Distribution Group",
+      "IMX Mail"
     ],
     "selectable": true,
     "timezone": "UTC",
@@ -4596,6 +4637,11 @@
   "delhivery": {
     "displayName": "Delhivery",
     "color": "#ed4136",
+    "aliases": [
+      "Spoton",
+      "SPOTON Logistics",
+      "SPOTON Logistics Pvt Ltd"
+    ],
     "countries": [
       "IN"
     ],
@@ -4674,6 +4720,10 @@
   "singapore-post": {
     "displayName": "Singapore Post",
     "color": "#2e5da8",
+    "aliases": [
+      "Singapore Speedpost",
+      "Speedpost - Singapore Post"
+    ],
     "countries": [
       "SG"
     ],
@@ -5180,6 +5230,9 @@
   "dtdc": {
     "displayName": "DTDC",
     "color": "#0d237d",
+    "aliases": [
+      "Dotzot"
+    ],
     "countries": [
       "IN"
     ],
@@ -5408,7 +5461,9 @@
     "displayName": "Ninja Van",
     "color": "#ed2d26",
     "aliases": [
-      "Ninja Xpress"
+      "Ninja Xpress",
+      "Ninja Van Indonesia",
+      "Ninja Van Philippines"
     ],
     "countries": [
       "SG",
@@ -5460,7 +5515,11 @@
     "displayName": "China Post",
     "color": "#006d46",
     "aliases": [
-      "China EMS"
+      "China EMS",
+      "China Post Air Mail",
+      "China Post Air Parcel",
+      "China Post EMS",
+      "China Post Small Packet Plus"
     ],
     "countries": [
       "CN"
@@ -5792,7 +5851,8 @@
     "color": "#ff6600",
     "aliases": [
       "TNT Netherlands",
-      "TNT NL"
+      "TNT NL",
+      "TNT France"
     ],
     "selectable": true,
     "timezone": "Europe/Paris",
@@ -5989,6 +6049,10 @@
   "j-and-t": {
     "displayName": "J&T Express",
     "color": "#ff0000",
+    "aliases": [
+      "J&T Express Vietnam",
+      "J&T Express (VN)"
+    ],
     "countries": [
       "PH",
       "ID",
@@ -8615,7 +8679,8 @@
     "color": "#1c1c58",
     "aliases": [
       "ADL Final Mile",
-      "Advantage Delivery & Logistics"
+      "Advantage Delivery & Logistics",
+      "Sonic Transportation & Logistics"
     ],
     "countries": [
       "US"
@@ -9873,7 +9938,8 @@
     "displayName": "Air Serbia",
     "color": "#0a2756",
     "aliases": [
-      "Air Serbia Cargo"
+      "Air Serbia Cargo",
+      "塞尔维亚航空"
     ],
     "countries": [
       "RS"
@@ -9974,7 +10040,8 @@
     "displayName": "AirAsia Cargo",
     "color": "#ff0000",
     "aliases": [
-      "Air Asia Cargo"
+      "Air Asia Cargo",
+      "AirAsia Red Cargo"
     ],
     "countries": [
       "MY",
@@ -10834,7 +10901,9 @@
     "color": "#01426a",
     "aliases": [
       "Alaska Airlines Cargo",
-      "Hawaiian Air Cargo"
+      "Hawaiian Air Cargo",
+      "夏威夷航空",
+      "Hawaiian Airlines"
     ],
     "countries": [
       "US",
@@ -12315,7 +12384,8 @@
     "color": "#ffe100",
     "aliases": [
       "Australian National Couriers",
-      "Fleets Flyers Pty. Limited"
+      "Fleets Flyers Pty. Limited",
+      "ANC / Fleets Flyers PTY LTD"
     ],
     "countries": [
       "AU"
@@ -12489,7 +12559,8 @@
     "aliases": [
       "Grupo Logístico Andreani",
       "Andreani Logística",
-      "Correo Andreani"
+      "Correo Andreani",
+      "Andreani Br"
     ],
     "countries": [
       "AR",
@@ -16034,7 +16105,8 @@
     "color": "#d9291c",
     "aliases": [
       "Avianca Airlines Cargo",
-      "Tampa Cargo"
+      "Tampa Cargo",
+      "Avianca Cargo - TACA Airlines Cargo"
     ],
     "countries": [
       "CO"
@@ -19115,7 +19187,8 @@
     "aliases": [
       "ビックロジサービス",
       "株式会社ビックロジサービス",
-      "Bic Logi Service"
+      "Bic Logi Service",
+      "Bic Logistics Service"
     ],
     "countries": [
       "JP"
@@ -21169,7 +21242,9 @@
     "aliases": [
       "BoxNow",
       "Box Now",
-      "BOX NOW Cyprus"
+      "BOX NOW Cyprus",
+      "BoxNow Bulgaria",
+      "BoxNow Croatia"
     ],
     "countries": [
       "GR",
@@ -21500,7 +21575,8 @@
     "aliases": [
       "百千诚物流",
       "百千诚",
-      "BQC"
+      "BQC",
+      "BQC Express"
     ],
     "countries": [
       "CN",
@@ -21889,6 +21965,9 @@
   "brouwer-logistics": {
     "displayName": "Brouwer Logistics",
     "color": "#e30613",
+    "aliases": [
+      "Brouwer Transport en Logistiek B.V."
+    ],
     "countries": [
       "NL"
     ],
@@ -22178,7 +22257,8 @@
       "Buffalo International",
       "Buffaloex",
       "Buffalo Express",
-      "Buffalo Logistics"
+      "Buffalo Logistics",
+      "BUFFALO (ZA)"
     ],
     "countries": [
       "ZA",
@@ -23940,7 +24020,8 @@
     "displayName": "Caribbean Airlines Cargo",
     "color": "#e86aaa",
     "aliases": [
-      "Caribbean Airlines"
+      "Caribbean Airlines",
+      "加勒比航空"
     ],
     "countries": [
       "TT"
@@ -25015,7 +25096,8 @@
       "CEVA",
       "CEVA Trak",
       "CEVA Home Delivery",
-      "GEFCO"
+      "GEFCO",
+      "Bolloré Logistics"
     ],
     "countries": [
       "FR",
@@ -26461,7 +26543,8 @@
       "中铁快运",
       "中铁快运股份有限公司",
       "ZTKY",
-      "China Railway Express Co., Ltd."
+      "China Railway Express Co., Ltd.",
+      "CRE"
     ],
     "countries": [
       "CN"
@@ -26486,7 +26569,8 @@
       "中国南方航空",
       "CSN Cargo",
       "南航货运",
-      "China Southern Cargo"
+      "China Southern Cargo",
+      "China Southern Air Logistics"
     ],
     "countries": [
       "CN"
@@ -27904,7 +27988,8 @@
       "CJ Korea Express",
       "CJ Daehan Tongun",
       "CJ GLS",
-      "대한통운"
+      "대한통운",
+      "Doortodoor"
     ],
     "countries": [
       "KR"
@@ -28378,7 +28463,9 @@
       "CMA CGM Group",
       "CMA CGM Air Cargo",
       "达飞",
-      "达飞航空"
+      "达飞航空",
+      "达贸轮船",
+      "Delmas"
     ],
     "countries": [
       "FR"
@@ -29336,7 +29423,8 @@
     "color": "#0032a0",
     "aliases": [
       "Copa Cargo",
-      "COPA Airlines Cargo"
+      "COPA Airlines Cargo",
+      "哥伦比亚巴拿马航空"
     ],
     "countries": [
       "PA"
@@ -30090,7 +30178,8 @@
     "color": "#282b62",
     "aliases": [
       "Corsair",
-      "Corsair International"
+      "Corsair International",
+      "科西嘉国际航空"
     ],
     "countries": [
       "FR"
@@ -31407,7 +31496,8 @@
       "CST Corriere Espresso",
       "CST Italia Scarl",
       "BDM Network",
-      "BDM Corriere Espresso"
+      "BDM Corriere Espresso",
+      "BDMnet"
     ],
     "countries": [
       "IT"
@@ -31582,7 +31672,8 @@
       "China United Lines",
       "CULines",
       "中联航运",
-      "CULU"
+      "CULU",
+      "CUL"
     ],
     "selectable": true,
     "timezone": "UTC",
@@ -34552,7 +34643,8 @@
       "DHL eCommerce Benelux",
       "DHL Parcel (NL)",
       "DHL eCommerce Belgium",
-      "DHL Parcel Belgium"
+      "DHL Parcel Belgium",
+      "Red je Pakketje"
     ],
     "countries": [
       "NL",
@@ -35193,7 +35285,8 @@
     "aliases": [
       "DIDADI LOGISTICS TECH",
       "嘀嗒嘀",
-      "嘀嗒嘀物流科技有限公司"
+      "嘀嗒嘀物流科技有限公司",
+      "DIDADI Logistics"
     ],
     "countries": [
       "CN"
@@ -35900,7 +35993,8 @@
     "displayName": "Diyi Supply Chain",
     "color": "#333333",
     "aliases": [
-      "递亿供应链"
+      "递亿供应链",
+      "DYLogistics"
     ],
     "countries": [
       "CN"
@@ -36766,7 +36860,9 @@
     "aliases": [
       "Dongjin Shipping Co., Ltd.",
       "Dong Jin Shipping",
-      "동진상선"
+      "동진상선",
+      "东进商船",
+      "DJS"
     ],
     "countries": [
       "KR"
@@ -37736,7 +37832,8 @@
     "color": "#dc0032",
     "aliases": [
       "DPD Polska",
-      "Masterlink Express"
+      "Masterlink Express",
+      "Siodemka"
     ],
     "countries": [
       "PL"
@@ -38171,7 +38268,8 @@
     "displayName": "DPEX Worldwide",
     "color": "#ec3a43",
     "aliases": [
-      "DPEX"
+      "DPEX",
+      "DPEX China"
     ],
     "countries": [
       "SG",
@@ -38557,7 +38655,8 @@
       "Schenker",
       "DSV Road",
       "DSV Schenker",
-      "DB Schenker Logistics"
+      "DB Schenker Logistics",
+      "DSV Futurewave"
     ],
     "countries": [
       "DK",
@@ -40848,6 +40947,9 @@
   "el-al-cargo": {
     "displayName": "EL AL Cargo",
     "color": "#24295a",
+    "aliases": [
+      "以色列航空公司"
+    ],
     "countries": [
       "IL"
     ],
@@ -43656,7 +43758,12 @@
       "Evergreen Marine",
       "Evergreen Marine Corporation",
       "EGLV",
-      "長榮海運"
+      "長榮海運",
+      "意邮",
+      "Lloyd Triestino",
+      "Italia Marittima",
+      "英商荣发海运",
+      "Hatsu Marine"
     ],
     "countries": [
       "TW"
@@ -52783,7 +52890,8 @@
       "GlobalTrans Toledo",
       "GLS Spain (National)",
       "GLS (PT)",
-      "GLS Portugal (National)"
+      "GLS Portugal (National)",
+      "ASM (GLS Spain)"
     ],
     "countries": [
       "ES",
@@ -56670,7 +56778,16 @@
     "color": "#FF6600",
     "aliases": [
       "Hapag Lloyd",
-      "HLAG"
+      "HLAG",
+      "尼罗河航运",
+      "NileDutch",
+      "NDS",
+      "莱克斯",
+      "Lykes Lines",
+      "LYK",
+      "阿拉伯轮船",
+      "UASC",
+      "United Arab Shipping Company"
     ],
     "countries": [
       "DE"
@@ -60617,7 +60734,8 @@
     "aliases": [
       "昊通国际物流",
       "深圳昊通国际物流有限公司",
-      "OOPSTON (昊通国际物流)"
+      "OOPSTON (昊通国际物流)",
+      "OOPSTON"
     ],
     "countries": [
       "CN"
@@ -62261,7 +62379,8 @@
     "aliases": [
       "上海徽派达国际货运代理有限公司",
       "徽派达国际货运代理",
-      "徽派达"
+      "徽派达",
+      "Huipaidaexp"
     ],
     "countries": [
       "CN"
@@ -65638,7 +65757,8 @@
     "displayName": "ITA Airways Cargo",
     "color": "#0072da",
     "aliases": [
-      "ITA Cargo"
+      "ITA Cargo",
+      "Alitalia Cargo"
     ],
     "countries": [
       "IT"
@@ -68878,7 +68998,8 @@
     "color": "#333333",
     "aliases": [
       "捷诺达",
-      "深圳市捷诺达国际货运代理有限公司"
+      "深圳市捷诺达国际货运代理有限公司",
+      "JNDX"
     ],
     "countries": [
       "CN"
@@ -73476,7 +73597,8 @@
       "Kerry Logistics Network",
       "Kerry Logistics",
       "嘉里物流",
-      "Kerry EAS Logistics"
+      "Kerry EAS Logistics",
+      "KEAS"
     ],
     "countries": [
       "HK",
@@ -75021,7 +75143,8 @@
     "displayName": "Kuwait Airways Cargo",
     "color": "#1c2a5b",
     "aliases": [
-      "Kuwait Airways"
+      "Kuwait Airways",
+      "科威特航空公司"
     ],
     "countries": [
       "KW"
@@ -75594,7 +75717,8 @@
     "displayName": "La Poste Congo",
     "color": "#f9c014",
     "aliases": [
-      "Société des Postes et de l'Épargne du Congo"
+      "Société des Postes et de l'Épargne du Congo",
+      "Congo-Brazzaville Post"
     ],
     "countries": [
       "CG"
@@ -76247,7 +76371,9 @@
     "aliases": [
       "LATAM Cargo Brasil",
       "LAN Cargo",
-      "TAM Cargo"
+      "TAM Cargo",
+      "巴拉圭天马航空",
+      "巴西南美航空"
     ],
     "countries": [
       "BR",
@@ -77659,7 +77785,8 @@
     "color": "#ad1457",
     "aliases": [
       "利葆通旭",
-      "莆田市利葆通旭供应链有限公司"
+      "莆田市利葆通旭供应链有限公司",
+      "LIB"
     ],
     "countries": [
       "CN"
@@ -81430,7 +81557,13 @@
     "color": "#42b0d5",
     "aliases": [
       "Maersk Line",
-      "A.P. Moller - Maersk"
+      "A.P. Moller - Maersk",
+      "Safmarine",
+      "汉堡南美",
+      "Hamburg Süd",
+      "HBS",
+      "穆勒",
+      "MCC Transport"
     ],
     "selectable": true,
     "timezone": "UTC",
@@ -83853,6 +83986,9 @@
   "mbw-courier": {
     "displayName": "MBW Courier",
     "color": "#003068",
+    "aliases": [
+      "MBW Courier Inc."
+    ],
     "countries": [
       "CA"
     ],
@@ -83998,7 +84134,8 @@
       "Middle East Airlines Cargo",
       "Middle Eastern Airlines Cargo",
       "Middle East Airlines – Air Liban",
-      "MEA"
+      "MEA",
+      "中东航空"
     ],
     "countries": [
       "LB"
@@ -85039,7 +85176,8 @@
     "aliases": [
       "Ignazio Messina & C.",
       "Ignazio Messina & C. S.p.A.",
-      "MessinaLine"
+      "MessinaLine",
+      "麦希纳航运"
     ],
     "countries": [
       "IT"
@@ -85381,7 +85519,8 @@
     "aliases": [
       "Federated States of Micronesia Postal Services",
       "FSM Post",
-      "Micronesia Post"
+      "Micronesia Post",
+      "Federated States of Micronesia Post"
     ],
     "countries": [
       "FM"
@@ -87845,7 +87984,9 @@
     "color": "#4a5568",
     "aliases": [
       "Namsung",
-      "남성해운"
+      "남성해운",
+      "南星",
+      "NSS"
     ],
     "countries": [
       "KR"
@@ -89492,7 +89633,8 @@
     "displayName": "Norse Atlantic Airways",
     "color": "#4a5568",
     "aliases": [
-      "Norse Atlantic Cargo"
+      "Norse Atlantic Cargo",
+      "Norse Cargo"
     ],
     "countries": [
       "NO"
@@ -90454,7 +90596,8 @@
     "aliases": [
       "Office Congolais des Postes et Télécommunications",
       "Société Congolaise des Postes et Télécommunications",
-      "La Poste RDC"
+      "La Poste RDC",
+      "Congo-Kinshasa Post"
     ],
     "countries": [
       "CD"
@@ -90478,7 +90621,8 @@
       "Overseas Courier Service",
       "OCS Worldwide",
       "OCS Japan",
-      "OCS Middle East"
+      "OCS Middle East",
+      "OCS Express"
     ],
     "countries": [
       "JP"
@@ -92171,7 +92315,8 @@
     "color": "#4e342e",
     "aliases": [
       "欧速国际物流",
-      "莆田市欧速国际物流服务有限公司"
+      "莆田市欧速国际物流服务有限公司",
+      "OSWL"
     ],
     "countries": [
       "CN"
@@ -94533,7 +94678,8 @@
     "color": "#96451d",
     "aliases": [
       "Pasha Hawaii Transport Lines",
-      "PGHU"
+      "PGHU",
+      "帕夏夏威夷航运"
     ],
     "countries": [
       "US"
@@ -95324,7 +95470,8 @@
       "ТК ПЭК",
       "Первая экспедиционная компания",
       "Easyway PEK",
-      "ПЭК: EASYWAY"
+      "ПЭК: EASYWAY",
+      "Easy Way"
     ],
     "countries": [
       "RU",
@@ -96953,7 +97100,9 @@
       "Pitney Bowes Global Ecommerce",
       "Pitney Bowes Expedited Parcel Service",
       "eBay Global Shipping Program",
-      "PBI"
+      "PBI",
+      "Newgistics",
+      "USPS Flats (Pitney Bowes)"
     ],
     "countries": [
       "GB",
@@ -99236,7 +99385,8 @@
       "ProCarrier",
       "PRO Carrier",
       "Pro-Carrier",
-      "Pro Carrier Limited"
+      "Pro Carrier Limited",
+      "Pro Carrier Returns"
     ],
     "countries": [
       "GB"
@@ -105794,7 +105944,8 @@
     "aliases": [
       "Почта России",
       "Pochta Rossii",
-      "Russia Post"
+      "Russia Post",
+      "EMS Russia"
     ],
     "countries": [
       "RU"
@@ -106510,7 +106661,8 @@
     "color": "#333333",
     "aliases": [
       "St Helena's Post Office",
-      "St Helena Postal Service"
+      "St Helena Postal Service",
+      "Saint Helena GB Post"
     ],
     "countries": [
       "SH"
@@ -106675,7 +106827,8 @@
     "aliases": [
       "Sierra Leone Postal Services",
       "Sierra Leone Postal Services Limited",
-      "SALPOST EMS"
+      "SALPOST EMS",
+      "Sierra Leone Post"
     ],
     "countries": [
       "SL"
@@ -107109,7 +107262,8 @@
     "color": "#4a5568",
     "aliases": [
       "SAS Scandinavian Airlines Cargo",
-      "SAS Cargo Group"
+      "SAS Cargo Group",
+      "北欧航空"
     ],
     "countries": [
       "DK",
@@ -110752,7 +110906,8 @@
     "aliases": [
       "ShiprocketX",
       "Shiprocket X",
-      "Shiprocket Cross Border"
+      "Shiprocket Cross Border",
+      "Pickrr"
     ],
     "countries": [
       "IN"
@@ -111004,7 +111159,8 @@
     "displayName": "Shopfans",
     "color": "#007ab1",
     "aliases": [
-      "Шопфанс"
+      "Шопфанс",
+      "ShopfansRU LLC"
     ],
     "countries": [
       "US",
@@ -112233,7 +112389,8 @@
     "color": "#004573",
     "aliases": [
       "SINOEX",
-      "SINOTRANS EXPRESS"
+      "SINOTRANS EXPRESS",
+      "Sinoair Sinotrans"
     ],
     "countries": [
       "CN"
@@ -112411,7 +112568,8 @@
       "SITC Container Lines",
       "海丰国际",
       "海丰集运",
-      "SITC International Holdings Co., Ltd."
+      "SITC International Holdings Co., Ltd.",
+      "新海丰"
     ],
     "countries": [
       "HK",
@@ -113765,7 +113923,9 @@
     "aliases": [
       "SM Line Corporation",
       "SMLM",
-      "에스엠상선"
+      "에스엠상선",
+      "森罗商船",
+      "SML"
     ],
     "countries": [
       "KR"
@@ -114056,7 +114216,9 @@
     "displayName": "SOCAPOST",
     "color": "#003087",
     "aliases": [
-      "Société Centrafricaine des Postes"
+      "Société Centrafricaine des Postes",
+      "Central African Republic Post",
+      "La Poste Centrafricaine"
     ],
     "countries": [
       "CF"
@@ -114211,7 +114373,8 @@
     "displayName": "Somali Post",
     "color": "#0d47a1",
     "aliases": [
-      "Somali National Postal Service"
+      "Somali National Postal Service",
+      "Somalia Post"
     ],
     "countries": [
       "SO"
@@ -115112,7 +115275,8 @@
     "aliases": [
       "SPEEDEX",
       "Speedex Courier",
-      "SPEEDEX A.E."
+      "SPEEDEX A.E.",
+      "SPEEDEX Greece"
     ],
     "countries": [
       "GR"
@@ -115284,7 +115448,9 @@
     "color": "#d62f2e",
     "aliases": [
       "SpiceXpress and Logistics Private Limited",
-      "SpiceJet Cargo"
+      "SpiceJet Cargo",
+      "香料航空",
+      "SpiceJet"
     ],
     "countries": [
       "IN"
@@ -118474,7 +118640,8 @@
     "color": "#1e4f98",
     "aliases": [
       "Swire",
-      "The China Navigation Company"
+      "The China Navigation Company",
+      "太古轮船有限公司"
     ],
     "selectable": true,
     "timezone": "UTC",
@@ -120910,7 +121077,8 @@
       "许昌腾云",
       "许昌腾云供应链",
       "腾云供应链",
-      "许昌腾云供应链服务有限公司"
+      "许昌腾云供应链服务有限公司",
+      "HNTY"
     ],
     "countries": [
       "CN"
@@ -121244,7 +121412,9 @@
     "color": "#512D6D",
     "aliases": [
       "Thai Airways Cargo",
-      "Thai Airways International Cargo"
+      "Thai Airways International Cargo",
+      "泰国微笑航空",
+      "Thai Smile"
     ],
     "countries": [
       "TH"
@@ -123045,7 +123215,8 @@
     "aliases": [
       "TDE",
       "通达供应链",
-      "深圳市通达供应链有限公司"
+      "深圳市通达供应链有限公司",
+      "TDE TongDa"
     ],
     "countries": [
       "CN"
@@ -125724,6 +125895,11 @@
   "treggo": {
     "displayName": "Treggo",
     "color": "#002c42",
+    "aliases": [
+      "TREGGO (Argentina)",
+      "TREGGO (Colombia)",
+      "TREGGO (Uruguay)"
+    ],
     "countries": [
       "AR",
       "CO",
@@ -126827,7 +127003,8 @@
     "aliases": [
       "Turkish Airlines Cargo",
       "THY Cargo",
-      "TK Cargo"
+      "TK Cargo",
+      "土耳其航空"
     ],
     "countries": [
       "TR"
@@ -129495,7 +129672,8 @@
     "aliases": [
       "Vatican Post",
       "Poste Vaticane e Filatelia",
-      "Servizio Poste e Filatelia"
+      "Servizio Poste e Filatelia",
+      "Vatican City Post"
     ],
     "countries": [
       "VA"
@@ -133702,7 +133880,8 @@
     "color": "#123053",
     "aliases": [
       "WMG Group",
-      "WMG Pte Ltd"
+      "WMG Pte Ltd",
+      "WMG Delivery"
     ],
     "countries": [
       "SG"
@@ -134360,7 +134539,8 @@
     "color": "#1e50ae",
     "aliases": [
       "老鹰跨境",
-      "深圳市老鹰跨境进出口有限公司"
+      "深圳市老鹰跨境进出口有限公司",
+      "Eagle Cross Border"
     ],
     "countries": [
       "CN"
@@ -134881,7 +135061,8 @@
       "Xiamen Air Cargo",
       "Xiamenair Cargo",
       "厦航货运",
-      "厦门航空"
+      "厦门航空",
+      "厦门航空公司"
     ],
     "countries": [
       "CN"
@@ -135290,7 +135471,8 @@
     "color": "#333333",
     "aliases": [
       "深圳市携世达国际物流有限公司",
-      "携世达"
+      "携世达",
+      "Xsata"
     ],
     "countries": [
       "CN"
@@ -135918,7 +136100,8 @@
       "星邮",
       "上海星邮供应链有限公司",
       "Shanghai Xingyou Supply Chain",
-      "XYEX"
+      "XYEX",
+      "XYGYL"
     ],
     "countries": [
       "CN"
@@ -138179,7 +138362,8 @@
     "color": "#333333",
     "aliases": [
       "耀远",
-      "浙江耀远供应链管理有限公司"
+      "浙江耀远供应链管理有限公司",
+      "YYGJ"
     ],
     "countries": [
       "CN"
@@ -141927,7 +142111,8 @@
     "color": "#333333",
     "aliases": [
       "越洋国际供应链",
-      "越洋国际供应链管理有限公司"
+      "越洋国际供应链管理有限公司",
+      "YUEYGJ"
     ],
     "countries": [
       "CN"
@@ -142726,7 +142911,8 @@
     "displayName": "Yusen Logistics",
     "color": "#002f6c",
     "aliases": [
-      "Yusen"
+      "Yusen",
+      "日邮物流"
     ],
     "countries": [
       "JP"
@@ -144178,7 +144364,8 @@
       "ZYGJ",
       "ZhenYun",
       "振韵",
-      "深圳市振韵国际货运代理有限公司"
+      "深圳市振韵国际货运代理有限公司",
+      "振韵国际"
     ],
     "countries": [
       "CN"
@@ -146308,7 +146495,8 @@
     "color": "#3a8eff",
     "aliases": [
       "中通国际",
-      "ZTO Global"
+      "ZTO Global",
+      "ZTO Asia"
     ],
     "countries": [
       "CN",
@@ -146453,7 +146641,8 @@
     "aliases": [
       "ZYL",
       "ZYL中國",
-      "ZYL中国"
+      "ZYL中国",
+      "XZHTECH"
     ],
     "countries": [
       "AU",

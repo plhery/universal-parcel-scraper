@@ -2,7 +2,8 @@
   "id": "ita-airways-cargo",
   "displayName": "ITA Airways Cargo",
   "aliases": [
-    "ITA Cargo"
+    "ITA Cargo",
+    "Alitalia Cargo"
   ],
   "region": {
     "countries": [

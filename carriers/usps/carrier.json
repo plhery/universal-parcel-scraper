@@ -3,7 +3,10 @@
   "displayName": "USPS",
   "aliases": [
     "United States Postal Service",
-    "U.S. Postal Service"
+    "U.S. Postal Service",
+    "US Mail Service",
+    "USPS Informed Visibility",
+    "USPS Tracking Plus"
   ],
   "region": {
     "countries": [

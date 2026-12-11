@@ -2,7 +2,9 @@
   "id": "fedex",
   "displayName": "FedEx",
   "aliases": [
-    "FedEx SmartPost"
+    "FedEx SmartPost",
+    "FedEx France",
+    "FedEx UK"
   ],
   "region": {
     "countries": []

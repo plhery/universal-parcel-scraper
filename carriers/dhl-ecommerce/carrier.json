@@ -6,7 +6,8 @@
     "DHL Global Mail",
     "DHL eCommerce Global Mail",
     "DHL eCommerce Asia",
-    "DHL eCommerce US"
+    "DHL eCommerce US",
+    "DHL eCommerce Europe (eConnect)"
   ],
   "region": {
     "countries": [

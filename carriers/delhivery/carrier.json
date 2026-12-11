@@ -1,7 +1,11 @@
 {
   "id": "delhivery",
   "displayName": "Delhivery",
-  "aliases": [],
+  "aliases": [
+    "Spoton",
+    "SPOTON Logistics",
+    "SPOTON Logistics Pvt Ltd"
+  ],
   "region": {
     "countries": [
       "IN"

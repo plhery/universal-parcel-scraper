@@ -1,7 +1,9 @@
 {
   "id": "dtdc",
   "displayName": "DTDC",
-  "aliases": [],
+  "aliases": [
+    "Dotzot"
+  ],
   "region": {
     "countries": [
       "IN"

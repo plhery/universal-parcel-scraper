@@ -1,7 +1,9 @@
 {
   "id": "brouwer-logistics",
   "displayName": "Brouwer Logistics",
-  "aliases": [],
+  "aliases": [
+    "Brouwer Transport en Logistiek B.V."
+  ],
   "region": {
     "countries": [
       "NL"

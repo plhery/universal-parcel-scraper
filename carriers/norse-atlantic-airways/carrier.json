@@ -2,7 +2,8 @@
   "id": "norse-atlantic-airways",
   "displayName": "Norse Atlantic Airways",
   "aliases": [
-    "Norse Atlantic Cargo"
+    "Norse Atlantic Cargo",
+    "Norse Cargo"
   ],
   "region": {
     "countries": [

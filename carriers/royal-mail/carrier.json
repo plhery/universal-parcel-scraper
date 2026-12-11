@@ -1,7 +1,12 @@
 {
   "id": "royal-mail",
   "displayName": "Royal Mail",
-  "aliases": [],
+  "aliases": [
+    "Royal Mail 1st Class",
+    "Royal Mail 2nd Class",
+    "Royal Mail Tracked 24",
+    "Royal Mail Tracked 48"
+  ],
   "region": {
     "countries": [
       "GB"

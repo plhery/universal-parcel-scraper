@@ -2,7 +2,11 @@
   "id": "china-post",
   "displayName": "China Post",
   "aliases": [
-    "China EMS"
+    "China EMS",
+    "China Post Air Mail",
+    "China Post Air Parcel",
+    "China Post EMS",
+    "China Post Small Packet Plus"
   ],
   "region": {
     "countries": [
