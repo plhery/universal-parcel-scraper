@@ -93,6 +93,20 @@ describe('Azul Cargo Express tracking page', () => {
     expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Example note , ABCDE' })).toEqual({ kind: 'unknown' });
   });
 
+  it('stages the numbered delivery attempts by the map while the phase stays out for delivery', () => {
+    const scans: Scan[] = [
+      { clock: '14 de novembro - 18:40', title: 'Tentativa de Entrega 2' },
+      { clock: '13 de novembro - 16:05', title: 'Tentativa de Entrega 1' },
+    ];
+    const result = parseAzulCargo(page(card({ status: 'Saiu para Entrega', scans })), NUMBER, NOW);
+    expect(result.events?.map(event => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Tentativa de Entrega 2', 'failed_attempt', 'carrier_map'],
+      ['Tentativa de Entrega 1', 'failed_attempt', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Saiu para Entrega' });
+    expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Tentativa de Entrega 10' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+  });
+
   it('dates December scans read in January in the year before', () => {
     const scans = [{ clock: '2 de janeiro - 08:05', title: 'Chegada do voo , Terminal de cargas Manaus/AM - MAO' },
       { clock: '31 de dezembro - 22:10', title: 'Encomenda enviada , Terminal de cargas Recife/PE - REC' }];

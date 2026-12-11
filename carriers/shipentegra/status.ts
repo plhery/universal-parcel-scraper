@@ -41,6 +41,10 @@ const SENTENCES: readonly (readonly [string, Stage])[] = ([
   // The same partner's arrival in the destination country and its import clearance, handing the parcel to the local post.
   ['Received into final destination country', 'in_transit'],
   ['Customs cleared and lodged with local Post', 'in_transit'],
+  // Then the local post's own words: its delivery office, its round, and an attempt that did not deliver.
+  ['Arrival at delivery office', 'in_transit'],
+  ['Order out for delivery', 'out_for_delivery'],
+  ['Delivery attempt', 'failed_attempt'],
 ] as const).map(([sentence, stage]) => [normalizeStatusWording(sentence), stage] as const);
 
 /** The stage of a scan that opens with one of the tracker's sentences. */

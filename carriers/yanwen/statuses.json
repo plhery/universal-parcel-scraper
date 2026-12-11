@@ -969,6 +969,14 @@
       "note": "The delivering carrier's terminal scans."
     },
     {
+      "wording": "En Route to Delivery Location",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The delivering carrier taking the parcel on to the terminal that delivers it, between two of its terminal scans."
+    },
+    {
       "wording": "Loaded on Truck",
       "language": "en",
       "stage": "out_for_delivery",

@@ -43,6 +43,9 @@
     {"code": "UNDELIVERED", "wording": "Teslim Edilemedi", "stage": "failed_attempt", "language": "tr", "confirmedBy": "official-doc", "note": "The page's Turkish label for UNDELIVERED."},
     {"code": "RETURNED", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "A status label in the tracker's own script; decides the parcel's stage."},
     {"code": "RETURNED", "wording": "İade Edildi", "stage": "returned", "language": "tr", "confirmedBy": "official-doc", "note": "The page's Turkish label for RETURNED."},
-    {"code": "NOTFOUND", "wording": "No Post Found", "unmapped": true, "language": "en", "confirmedBy": "live", "note": "The status for a number the tracker does not know, which the adapter reports as not found. A pending shipment can carry it as realCarrierStatusDescription beside its own status."}
+    {"code": "NOTFOUND", "wording": "No Post Found", "unmapped": true, "language": "en", "confirmedBy": "live", "note": "The status for a number the tracker does not know, which the adapter reports as not found. A pending shipment can carry it as realCarrierStatusDescription beside its own status."},
+    {"wording": "Arrival at delivery office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local post's delivery office taking the parcel in, hours after the line's customs release and lodging with it."},
+    {"wording": "Order out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local post's round, an hour after that arrival."},
+    {"wording": "Delivery attempt", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The round's attempt, hours after it left, with no delivery after it."}
   ]
 }

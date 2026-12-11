@@ -67,8 +67,9 @@ const NOTICES: readonly (readonly [RegExp, ClassifiedStatus])[] = [
 ];
 
 // Code 77 is read by its remark: a parcel queuing for space on a flight, or slowed by public holidays between two
-// centres, is on its way.
-const FLIGHT_WAITS: readonly RegExp[] = [/^The shipment is queuing up for flight resources\b/i,
+// centres, is on its way. Code 33 can carry the same queue for a flight, an hour after the collection.
+const FLIGHT_QUEUE = /^The shipment is queuing up for flight resources\b/i;
+const FLIGHT_WAITS: readonly RegExp[] = [FLIGHT_QUEUE,
   /^Due to the public holidays, reference transit time of your parcel is expected to be increased\b/i];
 
 // Code 517 is read by its remark: the return the customer asked for, accepted, which SF arranges at its
@@ -93,7 +94,7 @@ const CVS_REMARK = /^The shipment has been handed over to SF CVS\b/i;
 const CLAIMED_REMARK = /^The shipment has been claimed successfully\.?$/i;
 
 // Code 33 is read by its remark when it says the parcel went back to SF's warehouse after a delivery that failed, to
-// wait for the customer's instructions: a failed attempt, not yet a return.
+// wait for the customer's instructions: a failed attempt, not yet a return. Its queue for a flight is on its way.
 const UNDELIVERED_HELD = /^The shipment has been returned to SF warehouse due to unsuccessful delivery\b/i;
 
 /** Codes 8000 and 70 are ambiguous without their reason, 33, 70, 77, 99, 517, 657 and 658 without their remark; do not default them to signed. */
@@ -111,7 +112,10 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
   if (code === '125' && LOCKER_REMARK.test(remark.trim())) return LOCKER;
   if (code === '657') return CVS_REMARK.test(remark.trim()) ? LOCKER : undefined;
   if (code === '658') return CLAIMED_REMARK.test(remark.trim()) ? DELIVERED : undefined;
-  if (code === '33') return UNDELIVERED_HELD.test(remark.trim()) ? { stage: 'failed_attempt', status: 'exception' } : undefined;
+  if (code === '33') {
+    if (UNDELIVERED_HELD.test(remark.trim())) return { stage: 'failed_attempt', status: 'exception' };
+    return FLIGHT_QUEUE.test(remark.trim()) ? TRANSIT : undefined;
+  }
   return CODES.get(code);
 }
 

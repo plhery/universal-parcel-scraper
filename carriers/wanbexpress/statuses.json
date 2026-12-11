@@ -739,6 +739,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
       "note": "Landmark Global grouping the parcel with others at the same facility, relayed without a code two minutes after that outgoing scan: the journey goes on."
+    },
+    {
+      "wording": "Your parcel is transiting through our logistics platforms.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Colissimo's English for its transit between its platforms, relayed without a code at the second of its French line (ACHNAT/ET1), as under SupplierAndLastMileReceive."
     }
   ]
 }

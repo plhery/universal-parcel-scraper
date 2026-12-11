@@ -13,6 +13,7 @@
     {"wording": "Saiu para Entrega", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "source", "note": "One of the six phases in the tracker's status filter."},
     {"wording": "Disponível para Retirada", "stage": "ready_for_pickup", "language": "pt", "confirmedBy": "live", "note": "Waits at the destination terminal for the recipient, on a shipment for collection."},
     {"wording": "Entrega Realizada", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "The tracker's last phase."},
-    {"wording": "Encomenda entregue no destino", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "Handed over at the destination; the scan names who took it."}
+    {"wording": "Encomenda entregue no destino", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "Handed over at the destination; the scan names who took it."},
+    {"wording": "Tentativa de Entrega", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "A delivery attempt, numbered after the wording (\"Tentativa de Entrega 3\"); the map holds it without the count. The tracker's phase can read Saiu para Entrega again after one, for the next round."}
   ]
 }

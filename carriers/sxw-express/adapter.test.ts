@@ -353,6 +353,11 @@ describe('SXW Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Item outbound in sorting center.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
+    // The delivering carrier's waybill, whose reference can mix letters and digits.
+    for (const description of ['Waybill Generated for AB-12345678', 'Waybill Generated for XY0000-00AB00']) {
+      expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'registered' });
+    }
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Waybill Generated for sender' })).toEqual({ kind: 'unknown' });
     // USPS's rows on the line into the United States: its partner's pickup and its own acceptance come after SXW accepted the parcel.
     for (const description of ['Picked up by Shipping Partner', 'Accepted at USPS Facility']) {
       expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });

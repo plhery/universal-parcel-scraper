@@ -435,6 +435,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
       "note": "The label made before the parcel is handed over."
+    },
+    {
+      "wording": "Forecast has been received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The line's forecast of the parcel, days before the warehouse's first scan (Barcode scanning)."
+    },
+    {
+      "wording": "Leaving Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The warehouse's departure scan, hours after the packing (Packaged)."
+    },
+    {
+      "wording": "Export customs declaration completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The export clearance done, days after the departure scan: the parcel goes on to the airport."
+    },
+    {
+      "wording": "Hand over to airline",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The parcel handed to the airline, days after the export clearance."
+    },
+    {
+      "wording": "Next stop, airport of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The flight to the destination airport, hours after the hand-over."
     }
   ]
 }

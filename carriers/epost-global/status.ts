@@ -107,6 +107,17 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['departed operations facility – in transit', 'in_transit'],
   ['shipment on hold', 'exception'],
   ['shipment forwarded to beyond/remote area sorting location', 'in_transit'],
+  // Maersk's parcel network in the Netherlands and Germany, after the hand-over ("In transit to MAERSK tracking #"): its
+  // facilities' arrival, processing and departure (72001 to 72004), its line haul (77105, 77106), a round that found
+  // nobody at home (77513) and the delivery (77200).
+  ['arrived at maersk facility', 'in_transit'],
+  ['processing at maersk facility', 'in_transit'],
+  ['processed at maersk facility', 'in_transit'],
+  ['departed from maersk facility', 'in_transit'],
+  ['departed from facility', 'in_transit'],
+  ['parcel in-transit', 'in_transit'],
+  ['attempted delivery: not at home', 'failed_attempt'],
+  ['successfully delivered', 'delivered'],
 ]);
 
 // The handover a minute after shipping: "In transit to {service} tracking #: {number}".

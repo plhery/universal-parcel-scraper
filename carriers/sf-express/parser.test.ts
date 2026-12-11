@@ -162,6 +162,8 @@ describe('SF Express public route parsing', () => {
     expect(sfExpressEventStatus('33', '', 'The shipment has been returned to SF warehouse due to unsuccessful delivery, waiting for handling '
       + 'instructions from customer')).toEqual({ stage: 'failed_attempt', status: 'exception' });
     expect(sfExpressEventStatus('33', '', 'Status updated')).toBeUndefined();
+    // Its queue for a flight, worded as code 77's, is on its way.
+    expect(sfExpressEventStatus('33', '', 'The shipment is queuing up for flight resources，please wait patiently')).toEqual({ stage: 'in_transit', status: 'in_transit' });
     expect(sfExpressEventStatus('77', '', 'Status updated')).toBeUndefined();
     // Code 70 with a reason it does not know is read by its remark.
     for (const remark of [

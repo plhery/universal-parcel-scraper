@@ -29,7 +29,7 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^packet has been dispatched to branch .{1,160}\.$/, 'packet has been dispatched to branch ….'],
   [/^your parcel has arrived at the depot .{1,160}\. we[’']re now preparing it for delivery\.?$/,
     'your parcel has arrived at the depot …. we’re now preparing it for delivery.'],
-  [/^waybill generated for [a-z]{0,4}-?\d{6,30}$/, 'waybill generated for'],
+  [/^waybill generated for (?=[a-z0-9-]*\d)[a-z0-9]{1,12}(?:-[a-z0-9]{1,12}){0,3}$/, 'waybill generated for'],
   [/^parcel received in processing centre \([a-z][a-z .'-]{1,40}\)$/, 'parcel received in processing centre (…)'],
   [/^the item is ready for shipment [a-z][a-z .'-]{1,40}$/, 'the item is ready for shipment …'],
 ];

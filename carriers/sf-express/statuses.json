@@ -141,6 +141,15 @@
       "note": "Official routes opCode 33 with this remark: after a delivery that failed, the parcel waits at SF's warehouse for the customer's instructions; it is not yet returned."
     },
     {
+      "code": "33",
+      "wording": "The shipment is queuing up for flight resources，please wait patiently",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Official routes opCode 33 with the remark code 77 carries for a parcel waiting for space on a flight, an hour after the collection: on its way."
+    },
+    {
       "code": "658",
       "wording": "The shipment has been claimed successfully",
       "stage": "delivered",

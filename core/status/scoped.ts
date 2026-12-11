@@ -178,6 +178,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     carrier: 'alibaba-com-logistics', wording: 'leave warehouse', stage: 'in_transit',
     note: "The line's warehouse sending the package on, hours after the payment.",
   },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'carrier_pickup', stage: 'in_transit',
+    note: "The line's carrier collecting the package, as 17TRACK relays Alibaba.com's key: a day after the warehouse sent "
+      + 'it on and hours before the flight.',
+  },
   // SpeedX's round leaving the parcel at a parcelshop (57204), as providers relay it without the code, bare or with the
   // spot the driver chose: the shop then checks the parcel in and the recipient collects it there. The shared rules read
   // the words as the delivery.

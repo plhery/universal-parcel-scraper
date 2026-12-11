@@ -91,6 +91,14 @@
     {"code": "SH022", "wording": "Departed Operations facility – In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08"},
     {"code": "SH001", "wording": "Received at Operations Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08"},
     {"code": "SH008", "wording": "Shipment on Hold", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Aramex holding the parcel at the destination, as SkyPostal's hold reads."},
-    {"code": "SH252", "wording": "Shipment Forwarded to Beyond/Remote Area Sorting Location", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Aramex sending the parcel on from the destination, after its holds there, to its sorting location for remote areas: the parcel moves again."}
+    {"code": "SH252", "wording": "Shipment Forwarded to Beyond/Remote Area Sorting Location", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Aramex sending the parcel on from the destination, after its holds there, to its sorting location for remote areas: the parcel moves again."},
+    {"code": "72001", "wording": "Arrived at Maersk Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Maersk's parcel network, after the hand-over to it: a facility taking the parcel in."},
+    {"code": "72002", "wording": "Processing at Maersk Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "That facility processing the parcel."},
+    {"code": "72003", "wording": "Processed at Maersk Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The processing done."},
+    {"code": "72004", "wording": "Departed from Maersk Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel leaving that facility for the next."},
+    {"code": "77105", "wording": "Departed from Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Maersk's line haul toward the delivery, days after its facilities."},
+    {"code": "77106", "wording": "Parcel In-transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The same line haul, minutes before its departure."},
+    {"code": "77513", "wording": "Attempted Delivery: Not at home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Maersk's round finding nobody at home, after its out for delivery."},
+    {"code": "77200", "wording": "Successfully Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Maersk's delivery, the day after an attempt."}
   ]
 }

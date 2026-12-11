@@ -200,7 +200,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Package return, Received by shipper', { status: 'exception', stage: 'returned' }],
   // A leg into Canada. Yanwen's terminal tenders the parcel to the line-haul minutes after its
   // outbound scan, before the export release, so the tender is no delivery round. Then the
-  // release from customs, the partner's arrival and the delivering carrier's intake and terminals,
+  // release from customs, the partner's arrival and the delivering carrier's intake, terminals and way between them,
   // until its driver loads the parcel for the round, which Yanwen files as out for delivery.
   ['Tendered for Delivery', { status: 'in_transit', stage: 'in_transit' }],
   ['Cleared Customs', { status: 'in_transit', stage: 'in_transit' }],
@@ -208,6 +208,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Received from Prior Carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at Post Office', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at Terminal Location', { status: 'in_transit', stage: 'in_transit' }],
+  ['En Route to Delivery Location', { status: 'in_transit', stage: 'in_transit' }],
   ['Loaded on Truck', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // A leg into Turkey, each line a scan in plain words and the postal event it records, from the dispatch
   // through the destination post and import customs to the collection point that holds the parcel for pickup.
