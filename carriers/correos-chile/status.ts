@@ -8,7 +8,8 @@ function comparable(value: string): string {
 const TRANSIT: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
 
 // Scans of a parcel leaving Chile and of the legs before delivery, as providers and an
-// open-source client relay them, without the portal's code. The whole wording must match.
+// open-source client relay them, without the portal's code, and the portal's own arrival at
+// the destination plant and its office holding the parcel for collection. The whole wording must match.
 const WORDINGS: ReadonlyMap<string, ClassifiedStatus> = new Map([
   ['RECIBIDO POR CORREOSCHILE', { status: 'in_transit', stage: 'accepted' }],
   ['RECIBIDO EN PLANTA DE ORIGEN', TRANSIT],
@@ -20,6 +21,8 @@ const WORDINGS: ReadonlyMap<string, ClassifiedStatus> = new Map([
   ['ENVIO DESPACHADO AL PAIS DE DESTINO', TRANSIT],
   ['ENVIO INGRESA A PAIS DE DESTINO', TRANSIT],
   ['RECEPCION INTERNACIONAL POR CORREOSCHILE', TRANSIT],
+  ['RECIBIDO EN PLANTA DESTINO', TRANSIT],
+  ['DISPONIBLE PARA RETIRAR EN AGENCIA', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // The destination country's import, after the parcel entered it.
   ['ENVIO EN PROCESO DE INTERNACION', { status: 'in_transit', stage: 'customs' }],
 ]);

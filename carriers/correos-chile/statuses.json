@@ -116,6 +116,22 @@
       "stage": "in_transit",
       "confirmedBy": "prior-art",
       "note": "In the example reply of an open-source Correos de Chile client, without the portal code."
+    },
+    {
+      "wording": "RECIBIDO EN PLANTA DESTINO",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The portal's arrival at the destination plant (icon 004), before the office that delivers or holds the parcel."
+    },
+    {
+      "wording": "DISPONIBLE PARA RETIRAR EN AGENCIA",
+      "language": "es",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The portal's office holding the parcel for the recipient to collect (icon 008)."
     }
   ]
 }

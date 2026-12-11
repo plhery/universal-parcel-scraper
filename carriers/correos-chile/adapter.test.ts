@@ -48,6 +48,16 @@ describe('Correos de Chile anonymous tracking', () => {
     }
   });
 
+  it("stages the destination plant's arrival and the office holding the parcel for collection, in their own words", () => {
+    const body = detail();
+    body.historial = [['DISPONIBLE PARA RETIRAR EN AGENCIA', '008', '2026-12-10T11:15:00'], ['RECIBIDO EN PLANTA DESTINO', '004', '2026-12-09T08:38:00']]
+      .map(([Estado, Icono, FechaDate]) => ({ ...detail().historial[0], Estado, Icono, FechaDate, Fecha: '' }));
+    const result = parseCorreosChileTracking(payload({ seguimiento: JSON.stringify(body) }), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'DISPONIBLE PARA RETIRAR EN AGENCIA' });
+    expect(result.events?.map((event) => [event.description, event.stage])).toEqual([
+      ['DISPONIBLE PARA RETIRAR EN AGENCIA', 'ready_for_pickup'], ['RECIBIDO EN PLANTA DESTINO', 'in_transit']]);
+  });
+
   it('stages the scans of a parcel leaving Chile and keeps their wording', () => {
     const body = detail();
     const scans = [['ENVÍO EN PROCESO DE INTERNACIÓN', 'customs'], ['ENVÍO INGRESA A PAÍS DE DESTINO', 'in_transit'],
