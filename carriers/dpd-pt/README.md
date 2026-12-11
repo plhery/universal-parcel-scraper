@@ -13,6 +13,10 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
    wording, a comment and a map link.
 2. `retry`: one more try when the request fails to reach DPD Portugal or hangs. The first try
    gets half of the budget.
+3. `trawl`: the same page through TRAWL after a bot check, as [Browser recovery](#browser-recovery) describes.
+4. `group`: a number from one of DPD Portugal's own depots that the page does not know is asked
+   of DPD's group-wide guest service, the one [dpd](../dpd/README.md) reads, which holds a parcel
+   from its order on, before DPD Portugal's first scan. Its not-found leaves the page's answer.
 
 - The page's heading must name the number asked, with or without a colon after its label.
 - An unknown number gets the page's notice that it found no results for it, worded in English
@@ -21,11 +25,12 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   history. A 404 or a redirect says nothing about the parcel.
 - A page without the tracker's heading is a bot check when it looks like one, otherwise a
   changed page.
-- Recognition makes the same request. The tracker knows only parcels in DPD Portugal's network:
-  current parcels of other DPD networks are unknown to it.
+- Recognition makes the same request to the page alone. The tracker knows only parcels in DPD
+  Portugal's network: current parcels of other DPD networks are unknown to it.
 - DPD Portugal promotes the group's myDPD app, whose guest service in [dpd](../dpd/README.md)
   answers current DPD Portugal parcels with Portugal as the country, but only with a few
-  milestones and nothing for older parcels. The page is read instead.
+  milestones and nothing for older parcels. The page is read first, and the guest service only
+  for an order the page does not show yet.
 
 ## Notes
 

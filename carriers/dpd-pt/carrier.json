@@ -21,7 +21,8 @@
     "steps": [
       "direct",
       "retry",
-      "trawl"
+      "trawl",
+      "group"
     ],
     "recognition": {
       "rank": 815

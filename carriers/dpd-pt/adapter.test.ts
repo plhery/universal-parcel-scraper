@@ -9,7 +9,8 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, DPD_PT_TRACKER, dpdPtLookupUrl, DpdPtTracker } from './adapter.js';
+import { IndeterminateError, NotFoundError } from '../../core/errors/index.js';
+import { adapter, DPD_PT_TRACKER, dpdPtLookupUrl, type DpdPtGroupLookup, DpdPtTracker } from './adapter.js';
 import { normalizeDpdPtNumber, parseDpdPt } from './parser.js';
 import { dpdPtMappedStage, dpdPtStage, isDpdPtNotice, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -314,6 +315,52 @@ describe('DPD Portugal tracking adapter', () => {
     expect(slow.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
     const large = vi.fn<typeof fetch>().mockResolvedValue(new Response(new Uint8Array(1_100_000)));
     await expect(carrier(large).track({ number: DELIVERED })).rejects.toThrow('unexpectedly large');
+  });
+
+  it('asks DPD’s group service about a number from its own depots that the page does not know yet', async () => {
+    // A synthetic number from one of DPD Portugal's depots, before its first scan.
+    const own = '09700000000505';
+    const ordered = { status: 'registered', current_stage: 'registered', events: [{ description: 'Order created' }] } as never;
+    const group = vi.fn<DpdPtGroupLookup>(async () => ordered);
+    const steps: string[] = [];
+    const recorder = { ...NOOP_RECORDER, step: (record: { step: string; outcome: string }) => { steps.push(`${record.step}:${record.outcome}`); } };
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(page('not-found').replaceAll(UNKNOWN, own)));
+    await expect(new DpdPtTracker({ fetcher, recorder, group }).fetch(own, { budgetMs: 10_000 })).resolves.toBe(ordered);
+    expect(group).toHaveBeenCalledTimes(1);
+    expect(group.mock.calls[0]![0]).toBe(own);
+    expect(group.mock.calls[0]![1]).toMatchObject({ signal: expect.any(AbortSignal), budgetMs: expect.any(Number) });
+    expect(steps).toEqual(['direct:not_found', 'group:ok']);
+    // A number the group service does not hold either keeps the page's answer.
+    group.mockRejectedValueOnce(new NotFoundError('DPD', 'DPD could not find the parcel'));
+    await expect(new DpdPtTracker({ fetcher, group }).fetch(own)).rejects.toMatchObject({ kind: 'not_found', provider: 'DPD Portugal' });
+    // A group service that cannot answer leaves the parcel unknown rather than missing.
+    group.mockRejectedValueOnce(new IndeterminateError('DPD', 'DPD returned no shipment activity'));
+    await expect(new DpdPtTracker({ fetcher, group }).fetch(own)).rejects.toMatchObject({ kind: 'indeterminate' });
+    // Another network's number is left to the page, as is any answer but the page's not-found.
+    await expect(new DpdPtTracker({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(reply(page('not-found'))), group }).fetch(UNKNOWN))
+      .rejects.toMatchObject({ kind: 'not_found' });
+    await expect(new DpdPtTracker({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(reply(history().replaceAll(DELIVERED, own))), group })
+      .fetch(own)).rejects.toMatchObject({ kind: 'indeterminate', name: 'NoHistoryError' });
+    expect(group).toHaveBeenCalledTimes(3);
+  });
+
+  it('reads an order DPD’s group service holds through the guest service, and recognizes from the page alone', async () => {
+    const own = '09700000000505';
+    const order = { parcelNumber: own, status: { description: 'ORDER_CREATED', countryCode: 'PT' }, shipmentBUCode: '017',
+      parcelHistory: [{ description: 'ORDER_CREATED', eventDateAndTime: '2026-03-10T19:56:00', eventDateAndTimeZoneId: '+00:00' }] };
+    const notFound = reply(page('not-found').replaceAll(UNKNOWN, own));
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(notFound.clone())
+      .mockResolvedValueOnce(Response.json({ fid: 'unit-test-fid', authToken: { token: 'installation-token', expiresIn: '604800s' } }))
+      .mockResolvedValueOnce(Response.json({ entries: { basic_dpd_token: 'dW5pdDp0ZXN0' } }))
+      .mockResolvedValueOnce(Response.json({ access_token: 'unit-test-access-token', expires_in: 3600 }))
+      .mockResolvedValueOnce(Response.json(order))
+      .mockResolvedValueOnce(notFound.clone());
+    await expect(carrier(fetcher).track({ number: own }, { budgetMs: 10_000 })).resolves.toMatchObject({ current_stage: 'registered' });
+    expect(fetcher).toHaveBeenCalledTimes(5);
+    // DPD's group-wide match does not show DPD Portugal has the parcel: recognition reads the page alone.
+    await expect(carrier(fetcher).recognize!(own)).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(6);
   });
 
   it('offers another network’s depot numbers, asked with a Portuguese hint, after its own depots', () => {
