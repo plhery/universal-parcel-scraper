@@ -1721,6 +1721,69 @@ import { statusMap as dpdGroup } from '../../carriers/dpd-group/status.js';
 import { statusMap as doordash } from '../../carriers/doordash/status.js';
 import { statusMap as ysdPost } from '../../carriers/ysd-post/status.js';
 import { statusMap as universal } from '../../providers/status.js';
+import { statusMap as peExpress3 } from '../../carriers/3pe-express/parser.js';
+import { statusMap as adexAl } from '../../carriers/adex-al/parser.js';
+import { statusMap as adsIntl } from '../../carriers/ads-intl/parser.js';
+import { statusMap as albatomi } from '../../carriers/albatomi/parser.js';
+import { statusMap as aochenInternational } from '../../carriers/aochen-international/parser.js';
+import { statusMap as atcExpress } from '../../carriers/atc-express/parser.js';
+import { statusMap as banling } from '../../carriers/banling/parser.js';
+import { statusMap as bluebull } from '../../carriers/bluebull/parser.js';
+import { statusMap as bqcLogistics } from '../../carriers/bqc-logistics/parser.js';
+import { statusMap as chicExpress } from '../../carriers/chic-express/parser.js';
+import { statusMap as chinaRailwayExpress } from '../../carriers/china-railway-express/parser.js';
+import { statusMap as citytrans } from '../../carriers/citytrans/parser.js';
+import { statusMap as cotUy } from '../../carriers/cot-uy/parser.js';
+import { statusMap as crcPost } from '../../carriers/crc-post/parser.js';
+import { statusMap as crosswin } from '../../carriers/crosswin/parser.js';
+import { statusMap as danniao } from '../../carriers/danniao/parser.js';
+import { statusMap as dkLogisticsEe } from '../../carriers/dk-logistics-ee/parser.js';
+import { statusMap as domesa } from '../../carriers/domesa/parser.js';
+import { statusMap as domina } from '../../carriers/domina/parser.js';
+import { statusMap as dyloExpress } from '../../carriers/dylo-express/parser.js';
+import { statusMap as eacCn } from '../../carriers/eac-cn/parser.js';
+import { statusMap as enviopackAr } from '../../carriers/enviopack-ar/parser.js';
+import { statusMap as epaka } from '../../carriers/epaka/parser.js';
+import { statusMap as equatorialSupplyChain } from '../../carriers/equatorial-supply-chain/parser.js';
+import { statusMap as fasttrackAr } from '../../carriers/fasttrack-ar/parser.js';
+import { statusMap as globexPost } from '../../carriers/globex-post/parser.js';
+import { statusMap as hubDelivery } from '../../carriers/hub-delivery/parser.js';
+import { statusMap as icsCouriersUa } from '../../carriers/ics-couriers-ua/parser.js';
+import { statusMap as infotecServizi } from '../../carriers/infotec-servizi/parser.js';
+import { statusMap as jakeluyhtioSuomi } from '../../carriers/jakeluyhtio-suomi/parser.js';
+import { statusMap as janaPost } from '../../carriers/jana-post/parser.js';
+import { statusMap as jetpak } from '../../carriers/jetpak/parser.js';
+import { statusMap as laNuovaPosta } from '../../carriers/la-nuova-posta/parser.js';
+import { statusMap as mixpakk } from '../../carriers/mixpakk/parser.js';
+import { statusMap as moova } from '../../carriers/moova/parser.js';
+import { statusMap as ocolchonespack } from '../../carriers/ocolchonespack/parser.js';
+import { statusMap as optimusCourier } from '../../carriers/optimus-courier/parser.js';
+import { statusMap as patuen } from '../../carriers/patuen/parser.js';
+import { statusMap as pdsDirect } from '../../carriers/pds-direct/parser.js';
+import { statusMap as pegasusLogistics } from '../../carriers/pegasus-logistics/parser.js';
+import { statusMap as penguinBox } from '../../carriers/penguin-box/parser.js';
+import { statusMap as ramberg } from '../../carriers/ramberg/parser.js';
+import { statusMap as rangel } from '../../carriers/rangel/parser.js';
+import { statusMap as redboxMv } from '../../carriers/redbox-mv/parser.js';
+import { statusMap as rrsLogistics } from '../../carriers/rrs-logistics/parser.js';
+import { statusMap as servipost } from '../../carriers/servipost/parser.js';
+import { statusMap as shipwaysIn } from '../../carriers/shipways-in/parser.js';
+import { statusMap as shyexpress } from '../../carriers/shyexpress/parser.js';
+import { statusMap as sjlExpress } from '../../carriers/sjl-express/parser.js';
+import { statusMap as smartpostGenova } from '../../carriers/smartpost-genova/parser.js';
+import { statusMap as tapCargo } from '../../carriers/tap-cargo/parser.js';
+import { statusMap as tinypack } from '../../carriers/tinypack/parser.js';
+import { statusMap as tracopa } from '../../carriers/tracopa/parser.js';
+import { statusMap as trailerBridge } from '../../carriers/trailer-bridge/parser.js';
+import { statusMap as transExpressLk } from '../../carriers/trans-express-lk/parser.js';
+import { statusMap as transgoMx } from '../../carriers/transgo-mx/parser.js';
+import { statusMap as transnetCouriers } from '../../carriers/transnet-couriers/parser.js';
+import { statusMap as udel } from '../../carriers/udel/parser.js';
+import { statusMap as veoy } from '../../carriers/veoy/parser.js';
+import { statusMap as vestovoy } from '../../carriers/vestovoy/parser.js';
+import { statusMap as yoseus } from '../../carriers/yoseus/parser.js';
+import { statusMap as yunant } from '../../carriers/yunant/parser.js';
+import { statusMap as zipasgo } from '../../carriers/zipasgo/parser.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 
@@ -2598,6 +2661,69 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   yfhex,
   sgxpress,
   'skynet-fr': skynetFr,
+  '3pe-express': peExpress3,
+  'adex-al': adexAl,
+  'ads-intl': adsIntl,
+  albatomi,
+  'aochen-international': aochenInternational,
+  'atc-express': atcExpress,
+  banling,
+  bluebull,
+  'bqc-logistics': bqcLogistics,
+  'chic-express': chicExpress,
+  'china-railway-express': chinaRailwayExpress,
+  citytrans,
+  'cot-uy': cotUy,
+  'crc-post': crcPost,
+  crosswin,
+  danniao,
+  'dk-logistics-ee': dkLogisticsEe,
+  domesa,
+  domina,
+  'dylo-express': dyloExpress,
+  'eac-cn': eacCn,
+  'enviopack-ar': enviopackAr,
+  epaka,
+  'equatorial-supply-chain': equatorialSupplyChain,
+  'fasttrack-ar': fasttrackAr,
+  'globex-post': globexPost,
+  'hub-delivery': hubDelivery,
+  'ics-couriers-ua': icsCouriersUa,
+  'infotec-servizi': infotecServizi,
+  'jakeluyhtio-suomi': jakeluyhtioSuomi,
+  'jana-post': janaPost,
+  jetpak,
+  'la-nuova-posta': laNuovaPosta,
+  mixpakk,
+  moova,
+  ocolchonespack,
+  'optimus-courier': optimusCourier,
+  patuen,
+  'pds-direct': pdsDirect,
+  'pegasus-logistics': pegasusLogistics,
+  'penguin-box': penguinBox,
+  ramberg,
+  rangel,
+  'redbox-mv': redboxMv,
+  'rrs-logistics': rrsLogistics,
+  servipost,
+  'shipways-in': shipwaysIn,
+  shyexpress,
+  'sjl-express': sjlExpress,
+  'smartpost-genova': smartpostGenova,
+  'tap-cargo': tapCargo,
+  tinypack,
+  tracopa,
+  'trailer-bridge': trailerBridge,
+  'trans-express-lk': transExpressLk,
+  'transgo-mx': transgoMx,
+  'transnet-couriers': transnetCouriers,
+  udel,
+  veoy,
+  vestovoy,
+  yoseus,
+  yunant,
+  zipasgo,
 };
 
 /** The carrier the app files the universal providers' scans under. */

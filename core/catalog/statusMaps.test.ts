@@ -307,6 +307,27 @@ describe('status map answers', () => {
       .toEqual(mapped('in_transit'));
   });
 
+  it("answers Shouwu's line in China and abroad, HUA Express's flights, WanbExpress's partner data, Quick Fort's sorting warehouse, Sunyou's pickup point, Danniao's delivery station and Chit Chats' partner scans", () => {
+    expect(answer('shouwu', null, 'Shipment Arrived At Distribution Center')).toEqual(mapped('accepted'));
+    expect(answer('shouwu', null, 'Start Site Transport Shipment')).toEqual(mapped('in_transit'));
+    expect(answer('shouwu', null, 'The package is being submitted for customs clearance')).toEqual(mapped('customs'));
+    expect(answer('shouwu', null, 'Linehaul Transit Parcel has entered the Linehaul network.')).toEqual(mapped('in_transit'));
+    expect(answer('hua-express', null, 'Leaving the airport')).toEqual(mapped('in_transit'));
+    expect(answer('hua-express', null, 'Arriving at the destination airport')).toEqual(mapped('in_transit'));
+    expect(answer('wanbexpress', null, 'Shipment Data Uploaded')).toEqual(mapped('registered'));
+    expect(answer('wanbexpress', null, 'Processed')).toMatchObject({ kind: 'intentional_gap' });
+    expect(answer('wanbexpress', null, 'Shipment processed')).toEqual(mapped('in_transit'));
+    expect(answer('quick-fort', null, 'Arrived at [GB] warehouse, Sorting in progress')).toEqual(mapped('in_transit'));
+    expect(answer('sunyou', 'ReadyForPickup', 'Ready For Pickup')).toEqual(mapped('ready_for_pickup'));
+    // Danniao's map lives in its parser and is registered all the same.
+    expect(answer('danniao', 'TMS_SITE_IN', '您的包裹已到达【站】')).toEqual(mapped('in_transit'));
+    expect(answer('danniao', 'CREATE', '商品已经下单')).toEqual(mapped('registered'));
+    // A sort hub's receipt the day after Chit Chats' own is no new acceptance.
+    expect(answer('chit-chats', 'in_transit', 'Received at sort hub')).toEqual(mapped('in_transit'));
+    expect(answer('chit-chats', 'in_transit', 'Arrived at Sorting Facility')).toEqual(mapped('in_transit'));
+    expect(answer('chit-chats', 'pre_transit', 'Label Created')).toEqual(mapped('registered'));
+  });
+
   it("reads Ukrposhta's Ukrainian wording as providers relay it without a code", () => {
     for (const carrier of ['ukrposhta', 'unknown']) {
       expect(answer(carrier, null, 'Прийнято')).toEqual(mapped('accepted'));
@@ -3018,17 +3039,26 @@ describe('declared status maps', () => {
     expect(answer('fastway-za', 'YES', 'Signature obtained')).toEqual(gap);
   });
 
-  it('registers every carrier that declares one', async () => {
+  // Maps declared in a module that loads parser packages, Playwright or Node's own modules, which the app's browser
+  // entry cannot load: each waits for its map to move into a status module.
+  const UNLOADABLE = ['esbjerg-gods', 'express-one-me', 'fast-est', 'feihu-logistics', 'highlight-express', 'janco-express', 'jinlian-international', 'movicarga', 'posta-panduri', 'wpx'];
+
+  it('registers every carrier that declares one, in its status module or another', async () => {
     const found: string[] = [];
     for (const carrier of readdirSync(carriers).sort()) {
-      if (!readdirSync(path.join(carriers, carrier)).includes('status.ts')) continue;
-      const module = await import(path.join(carriers, carrier, 'status.ts')) as { statusMap?: CarrierStatusMap };
-      if (module.statusMap) {
+      const files = readdirSync(path.join(carriers, carrier)).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'));
+      const declaring = files.includes('status.ts') ? ['status.ts'] : files
+        .filter((file) => /^export const statusMap\b/m.test(readFileSync(path.join(carriers, carrier, file), 'utf8')));
+      expect(declaring.length, carrier).toBeLessThanOrEqual(1);
+      if (!declaring.length) continue;
+      const module = await import(path.join(carriers, carrier, declaring[0]!)) as { statusMap?: CarrierStatusMap };
+      if (module.statusMap && !UNLOADABLE.includes(carrier)) {
         found.push(carrier);
         expect(STATUS_MAPS[carrier], carrier).toBe(module.statusMap);
       }
     }
     expect(found).toEqual(Object.keys(STATUS_MAPS).sort());
+    for (const carrier of UNLOADABLE) expect(STATUS_MAPS[carrier], carrier).toBeUndefined();
   });
 
   it.each(declared)('%s keys its gaps as the app does, and stages none of them', (_carrier, map) => {
