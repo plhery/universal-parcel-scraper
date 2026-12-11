@@ -106,6 +106,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment weighed and weight determined at imec', 'in_transit'],
   // Observation code J40: sorted into a driver's round, minutes after the sorting centre's scan.
   ['pre-alerted and sorted on journey', 'in_transit'],
+  // Observation code J04: scanned into a driver's round the same way, minutes after the sort (J01).
+  ['pre-alerted and scanned on journey', 'in_transit'],
   // The sender's drop-off at a PostNL parcel machine, observation code C02, after the pre-advice: PostNL's first scan.
   ['scanned at postnl self-service point', 'accepted'],
   ['driver is en route', 'out_for_delivery'],

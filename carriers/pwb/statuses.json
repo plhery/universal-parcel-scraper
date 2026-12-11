@@ -7,6 +7,7 @@
     {"wording": "Order information has been transmitted to DPD.", "language": "en", "stage": "pending", "confirmedBy": "live", "note": "PWB sends the order to DPD, its last-mile partner abroad, dated back to the day it did. It moves nothing, and names no DPD number."},
     {"wording": "Customs export clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "预计配载航班…月…日,Expected flight on …", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The flight the parcel is loaded for, naming its day in both halves (\"11月11日\", \"November 11th\"); the map reads each day as an ellipsis. The flight is still to come."},
+    {"wording": "预计配载航班…月…日", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The same booked flight in its Chinese half alone, after the export clearance; the map reads the day as an ellipsis."},
     {"wording": "Package in transit to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight left."},
     {"wording": "Package arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight landed."},
     {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The last-mile partner abroad recording the flight's landing, in capitals, the same minute as PWB's own row: the parcel is on its way."},

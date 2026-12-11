@@ -342,6 +342,14 @@
       "note": "A label of PostNL's domestic tracker, with observation code J01: sorted after PostNL received the parcel, before the driver set out."
     },
     {
+      "wording": "Pre-alerted and scanned on journey",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "A label of PostNL's domestic tracker, with observation code J04: scanned into a driver's round minutes after the sort (J01)."
+    },
+    {
       "wording": "Shipment is ready for transport to the country of destination",
       "language": "en",
       "stage": "in_transit",

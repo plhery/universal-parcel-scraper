@@ -75,6 +75,8 @@ describe('PWB tracking adapter', () => {
   it('maps every wording it lists by wording alone, a booked flight on any day, and the app reads the map', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     expect(statusMap.stage(null, normalizeStatusWording('预计配载航班12月2日,Expected flight on December 2nd'))).toBe('in_transit');
+    // The same row in its Chinese half alone.
+    expect(statusMap.stage(null, normalizeStatusWording('预计配载航班12月8日'))).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'pwb', providerCode: null, description: '目的港已提货 Delivery has been made at the destination port' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     // The last-mile partner abroad, relayed in capitals: its airport, depot and delivery rows.
