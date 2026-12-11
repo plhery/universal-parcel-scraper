@@ -89,6 +89,15 @@
         "my.cdek.ru"
       ],
       "path": "^/lkfl/order/([^/?#]+)/?$"
+    },
+    {
+      "domains": [
+        "www.cdek.ru"
+      ],
+      "pathPattern": "^/[a-z]{2}/tracking/?$",
+      "params": [
+        "order_id"
+      ]
     }
   ],
   "detection": [

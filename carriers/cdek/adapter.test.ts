@@ -248,12 +248,19 @@ describe('CDEK tracking adapter', () => {
     expect(slow.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
   });
 
-  it('routes an order filed under CDEK to the adapter, and takes the order page’s link', async () => {
+  it('routes an order filed under CDEK to the adapter, and takes the order page’s and the site tracker’s links', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(text('pickup')));
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: PICKUP, carrier: 'cdek' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'cdek', source: 'cdek', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(CDEK_ENDPOINT))).toBe(true);
     expect(parseTrackingInput(`https://my.cdek.ru/lkfl/order/${PICKUP}`)).toMatchObject({ trackingNumber: PICKUP, carrier: 'cdek', source: 'link' });
+    for (const locale of ['ru', 'en']) {
+      expect(parseTrackingInput(`https://www.cdek.ru/${locale}/tracking/?order_id=${PICKUP}`))
+        .toMatchObject({ trackingNumber: PICKUP, carrier: 'cdek', source: 'link' });
+    }
+    expect(parseTrackingInput('https://www.cdek.ru/ru/tracking/?order_id=AK-000000009'))
+      .toMatchObject({ trackingNumber: 'AK-000000009', carrier: 'cdek', source: 'link' });
+    expect(parseTrackingInput(`https://www.cdek.ru/ru/offices/?order_id=${PICKUP}`)).not.toMatchObject({ carrier: 'cdek', source: 'link' });
   });
 });
 

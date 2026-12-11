@@ -52,8 +52,18 @@ slot, the storage deadline and payments are not read.
 The anonymous reply hides what CDEK shows only to the signed-in recipient, such as the pickup
 code. The adapter reads no delivery estimate, weight or proof of delivery. Future milestones, the
 service's tracking limit and "try again later" answers, and its replies for other services'
-numbers were not seen live; the adapter follows the app's code for them. Orders handled in
-Kazakhstan, Belarus and Serbia, where an agent sells CDEK's services, were not checked.
+numbers were not seen live; the adapter follows the app's code for them.
+
+The app's service does not know every order the site's tracker shows. An order handled in
+Kazakhstan with a number of `AK-` and nine digits is unknown to it, with or without the hyphen,
+while the site's tracker answers it through `GET /api-site/track/info/?track=` on `www.cdek.ru`. That call sits
+behind ServicePipe's bot check, which refuses a plain client with HTTP 403, so the adapter does not
+make it. Orders handled in Belarus and Serbia were not checked.
+
+## Links
+
+The order page on `my.cdek.ru` (`/lkfl/order/{number}`) and the site's tracker on `www.cdek.ru`
+(`/ru/tracking/?order_id={number}`, in any language) name the order.
 
 ## Testing
 
