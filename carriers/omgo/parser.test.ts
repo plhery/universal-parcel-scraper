@@ -87,6 +87,21 @@ describe('OMGO tracking parser', () => {
     expect(parse(value).events![0]).toMatchObject({ stage: 'pending', stage_source: 'none' });
   });
 
+  it("reads the last-mile carrier's acceptance after the hand-over to the delivery network as transit, not the parcel's acceptance", () => {
+    const value = payload(); value.data.tracking_data[0].trackHistory = [
+      { location: 'Example delivery depot', time: '2026-01-06 17:00', message: 'Your shipment has been accepted by delivery carrier' },
+      { location: '', time: '2026-01-06 14:30', message: 'In transit, Cargo is handed over to delivery network.' },
+      { location: 'Example airport', time: '2026-01-06 12:00', message: 'Arrive at overseas processing center' },
+      { location: 'Example origin facility', time: '2026-01-01 10:00', message: 'Shipment picked up.' },
+      { location: '', time: '2025-12-15 09:00', message: 'Parcel information received' },
+    ];
+    const result = parse(value);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'Your shipment has been accepted by delivery carrier' });
+    expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual([['in_transit', 'carrier_map'],
+      ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'], ['registered', 'carrier_map']]);
+  });
+
   it.each(statuses.entries)('maps the observed wording $wording', entry => {
     expect(omgoStage(entry.wording)).toBe(entry.stage);
   });

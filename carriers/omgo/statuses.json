@@ -251,6 +251,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
       "note": "The hand-over to the destination's delivery network, before the last-mile carrier takes the parcel."
+    },
+    {
+      "wording": "Your shipment has been accepted by delivery carrier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The last-mile carrier taking over a parcel the line has carried since China, after the hand-over to the delivery network, as Ecoscooting's map reads Cainiao's same wording: not the parcel's acceptance."
     }
   ]
 }
