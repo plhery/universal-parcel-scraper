@@ -187,6 +187,12 @@ export const statusMap: CarrierStatusMap = {
   }, {
     wording: 'der empfänger hat änderungen in der zustellung beauftragt',
     note: "DHL's record of the recipient's order for the delivery, as ParcelsApp relays it beside DHL's announcement of the shipment: a wish, not a scan, so it keeps the stage the parcel already had.",
+  }, {
+    wording: 'signature available',
+    note: "A post's note that the recipient's signature can be seen, as ParcelsApp relays it in the minute of Canada Post's delivery: not a scan, so it keeps the stage the parcel already had.",
+  }, {
+    wording: 'we are assigning the most suitable courier for your package, please hold on.',
+    note: "SF Express's note that it is choosing the courier for the round, as ParcelsApp relays it between the service point's arrival and the hand-over to the courier: not a scan, so it keeps the stage the parcel already had.",
   }, ...NO_STEP.map(([wording, note]) => ({ wording, note }))],
   // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.
   gapNote: (code, wording) => {

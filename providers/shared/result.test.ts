@@ -897,6 +897,13 @@ describe('shared provider result', () => {
     expect(classifyEvent('Delivery planned for Example day').stage_source).toBe('none');
   });
 
+  it("leaves a post's note that the signature can be seen, and SF Express's choice of a courier, unstaged, as ParcelsApp relays them", () => {
+    for (const wording of ['Signature available', 'We are assigning the most suitable courier for your package, please hold on.']) {
+      expect(classifyEvent(wording).stage_source, wording).toBe('none');
+      expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording(wording)), wording).toBe(true);
+    }
+  });
+
   it('leaves a delivery booked for a date unstaged, as ParcelsApp relays it, and names it a gap', () => {
     const wording = 'Information - Booking (Scheduled delivery date). Info:Example 2026-01-08 Example';
     expect(classifyEvent(wording).stage_source).toBe('none');
