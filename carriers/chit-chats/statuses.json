@@ -32,7 +32,7 @@
     { "code": "in_transit", "wording": "Item departed", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "in_transit", "wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "in_transit", "wording": "Item processed", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
-    { "code": "in_transit", "wording": "Received at sort hub", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The partner's acceptance of the hand-over, staged by the shared rules." },
+    { "code": "in_transit", "wording": "Received at sort hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A sort hub's receipt the day after Chit Chats received the parcel and before the hand-over to the partner: the journey goes on, as Canada Post's \"Received from Chit Chats\" does." },
     { "code": "in_transit", "wording": "Arrived at Sorting Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "pre_transit", "wording": "Electronic information submitted by shipper", "language": "en", "stage": "registered", "confirmedBy": "live" },
     { "code": "pre_transit", "wording": "Label Created", "language": "en", "stage": "registered", "confirmedBy": "live" },

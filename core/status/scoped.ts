@@ -206,6 +206,36 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "The parcel leaving TopYou's clearance warehouse, cleared and released, for the delivering carrier, as TopYou's own map "
       + "reads it and universal providers relay it.",
   },
+  // SkyPostal's Miami hub steps, which its own map stages by their codes and universal providers relay without them.
+  {
+    carrier: 'skypostal', wording: 'documentation complete', stage: 'registered',
+    note: "SkyPostal's DCO: the shipment's papers, at the second of its data and a day before the hub receives the parcel.",
+  },
+  {
+    carrier: 'skypostal', wording: 'receptacle received in us transport facility', stage: 'accepted',
+    note: "SkyPostal's RUT: the bag holding the parcel reaching its Miami hub, minutes before the hub's own receipt.",
+  },
+  {
+    carrier: 'skypostal', wording: 'received', stage: 'accepted',
+    note: "SkyPostal's REC: its Miami hub receiving the parcel. Elsewhere the bare word can be any facility's receipt.",
+  },
+  {
+    carrier: 'skypostal', wording: 'shipment verified', stage: 'in_transit',
+    note: "SkyPostal's SHV: a check at the Miami hub, at the second of its receipt and X-ray.",
+  },
+  {
+    carrier: 'skypostal', wording: 'x-ray scan', stage: 'in_transit',
+    note: "SkyPostal's XRS: the Miami hub's X-ray, at the second of its receipt.",
+  },
+  {
+    carrier: 'skypostal', wording: 'nested to receptacle', stage: 'in_transit',
+    note: "SkyPostal's INC: the parcel bagged for export at the Miami hub.",
+  },
+  {
+    carrier: 'skypostal', wording: 'shipped', stage: 'in_transit',
+    note: "SkyPostal's MNF: the bag manifested for export from Miami, before the flight. Elsewhere a seller can mark an order "
+      + "shipped before any carrier has it.",
+  },
 ];
 
 /** The carrier behind a scan and the provider that relayed it, when one did. */

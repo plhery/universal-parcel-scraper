@@ -46,6 +46,8 @@ const EVENT_CODE = new Map<string, ClassifiedStatus>([
   ['DeliveryStationArrival', MOVING],
   ['DeliveryStationDepart', MOVING],
   ['OutForDelivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // The last mile's pickup point or post office holding the parcel for the recipient.
+  ['ReadyForPickup', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // "Delivery in progress, second attempt": the round after a missed delivery.
   ['OutForDelivery_Second', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Delivered', DELIVERED],

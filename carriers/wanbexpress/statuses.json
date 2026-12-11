@@ -645,6 +645,22 @@
       "note": "The last-mile partner's record of the parcel's data, without a code, at the minute of its depot's receipt: the journey goes on."
     },
     {
+      "wording": "Shipment Data Uploaded",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "A partner's upload of the parcel's data, without a code, seconds after WanbExpress's own (DataReceived) and weeks before the sorting centre receives the parcel."
+    },
+    {
+      "wording": "Processed",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "A partner's processing, without a code, a second after the data's upload and weeks before the sorting centre receives the parcel: it names no step of the parcel, so it keeps the stage of the line before it."
+    },
+    {
       "wording": "Shipment processed",
       "language": "en",
       "stage": "in_transit",

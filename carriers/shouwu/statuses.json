@@ -1649,6 +1649,10 @@
     {"wording": "The shipment has been sent to the next station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner sending the parcel on after the import release."},
     {"wording": "Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner receiving the parcel at a facility on the way."},
     {"wording": "Arrived to HU HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The local courier's hub in Hungary taking the parcel in, after the hand-over to that courier."},
-    {"wording": "Data Received Data transferred and received by carrier", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel's data reaching the carrier, before it has the parcel."}
+    {"wording": "Data Received Data transferred and received by carrier", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel's data reaching the carrier, before it has the parcel."},
+    {"wording": "Shipment Arrived At Distribution Center", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The line's first scan of the parcel in China, two days after the order's data and an hour before it leaves for the export airport."},
+    {"wording": "Start Site Transport Shipment", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel leaving that centre, an hour after its arrival there."},
+    {"wording": "The package is being submitted for customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The import declaration, after the landing at the destination airport and before \"Custom clearance completed\"."},
+    {"wording": "Linehaul Transit Parcel has entered the Linehaul network.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local courier's line-haul between its hubs, after the hand-over to that courier."}
   ]
 }

@@ -164,6 +164,13 @@
       "firstSeen": "2026-10-10"
     },
     {
+      "code": "ReadyForPickup",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The last mile's pickup point or post office holding the parcel, after its delivery office's arrival."
+    },
+    {
       "code": "OutForDelivery_Second",
       "wording": "Delivery in progress, second attempt",
       "language": "en",

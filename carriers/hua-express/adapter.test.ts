@@ -57,7 +57,7 @@ describe('HUA Express tracking adapter', () => {
       ['2026-11-15T17:06:53', 'Parcel received by NJC01.', 'US, NJ', undefined, 'in_transit', 'carrier_map'],
       ['2026-11-15T15:45:00', 'The customs clearance of the destination country has been completed', 'New York', undefined, 'in_transit', 'wording:language'],
       ['2026-11-14T17:41:00', 'Customs clearance in progress', 'New York', undefined, 'customs', 'wording:language'],
-      ['2026-11-14T12:45:00', 'Arriving at the destination airport', 'New York', undefined, 'in_transit', 'wording:language'],
+      ['2026-11-14T12:45:00', 'Arriving at the destination airport', 'New York', undefined, 'in_transit', 'carrier_map'],
       ['2026-11-10T21:33:57', 'Goods leaving the operation center', 'SHENZHEN', 'SHIPMENT', 'in_transit', 'carrier_map'],
       ['2026-11-10T21:32:33', 'Arrived at the receiving point', 'SHENZHEN', 'ARRIVAL', 'accepted', 'carrier_map'],
       ['2026-11-10T08:32:34', 'Shipping Order Created.', 'US, NJ', undefined, 'registered', 'wording:language'],

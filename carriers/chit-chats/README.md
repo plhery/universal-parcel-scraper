@@ -36,9 +36,11 @@ recognition asks Chit Chats about it. Partner carriers' numbers stay with those 
   wording on a whole-second clock counts as relayed.
 - Each scan has a status (`pre_transit`, `in_transit`, `out_for_delivery` or `delivered`) and the
   partner's wording. Delivery and out-for-delivery stage a scan outright. The other two also
-  cover pickup notices and acceptance scans, so the wording decides first: Chit Chats' wordings
-  and Canada Post's pickup notices are mapped in [status.ts](status.ts), others go to the shared
-  wording rules, and the status stages only a scan neither knows. A confirmed delivery makes the
+  cover pickup notices and acceptance scans, so the wording decides first: Chit Chats' wordings,
+  Canada Post's pickup notices and the partners' common scans are mapped in [status.ts](status.ts),
+  others go to the shared wording rules, and the status stages only a scan neither knows. A sort
+  hub's "Received at sort hub" comes after Chit Chats has received the parcel and reads in transit,
+  not as a second acceptance. A confirmed delivery makes the
   shipment delivered.
 - The partner and its number are given as `delivery_carrier` and `delivery_tracking_number`, so a
   consumer can follow the parcel with USPS or Canada Post. A USPS routing barcode opens with the

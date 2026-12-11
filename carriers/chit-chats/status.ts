@@ -12,9 +12,14 @@ const OWN: Readonly<Record<string, Stage>> = {
 };
 
 // Partner scans relayed as the partner words them, which the shared rules
-// misread: Canada Post's pickup notices. A final notice still waits at the
-// post office; it is no return.
+// misread: a sort hub's receipt after Chit Chats' own, and Canada Post's
+// pickup notices. A final notice still waits at the post office; it is no
+// return. The partners' label and sorting facility read as the shared rules
+// read them.
 const RELAYED: Readonly<Record<string, Stage>> = {
+  'label created': 'registered',
+  'received at sort hub': 'in_transit',
+  'arrived at sorting facility': 'in_transit',
   'received from chit chats': 'in_transit',
   'item available for pickup at post office': 'ready_for_pickup',
   'notice card left indicating where and when to pick up item': 'failed_attempt',

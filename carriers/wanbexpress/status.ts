@@ -66,8 +66,12 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['parcel is ready for hand over to distributor', 'in_transit'],
   // A partner's pre-advice, at the instant WanbExpress records the parcel's data, before its sorting centre has it.
   ["order information received. we're expecting your parcel to arrive with us.", 'registered'],
-  // A partner's record of the parcel's data, minutes after WanbExpress's own (DataReceived), before the sorting centre has it.
+  // A partner's record of the parcel's data, minutes after WanbExpress's own (DataReceived), before the sorting centre has it,
+  // and its upload and processing of that data, seconds after WanbExpress's own and weeks before the sorting centre's receipt.
+  // The bare "Processed" moves nothing: it keeps the data's stage there and the journey's elsewhere.
   ['shipment data received', 'registered'],
+  ['shipment data uploaded', 'registered'],
+  ['processed', null],
   // InPost's lines on a parcel to the UK before WanbExpress's sorting centre takes it in: the parcel on its
   // way to InPost, then the parcel in hand, and a note on the recipient's account settings.
   ['your parcel is on its way to inpost. please check back for updates', 'registered'],

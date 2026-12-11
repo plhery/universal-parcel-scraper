@@ -7,6 +7,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { classifyEvent, type UniversalSource } from './result.js';
 import { universalCarrierHints } from './hints.js';
 import { withScopedWording } from './scoped.js';
+import statuses from '../../carriers/skypostal/statuses.json' with { type: 'json' };
 
 const SOURCES: readonly UniversalSource[] = ['17TRACK', 'ParcelsApp', 'Postal Ninja', 'Ship24', 'Track718', 'Track123', 'UPU'];
 
@@ -17,6 +18,19 @@ describe('carrier-scoped wording', () => {
       for (const provider of rule.providers ?? []) expect(SOURCES).toContain(provider);
       expect(rule.note.length).toBeGreaterThan(0);
     }
+  });
+
+  it("reads SkyPostal's hub steps relayed without their codes as its own map reads the codes", () => {
+    const own = statuses.entries.filter((entry) => entry.wording && entry.stage);
+    const rules = SCOPED_WORDINGS.filter((rule) => rule.carrier === 'skypostal');
+    expect(rules.length).toBeGreaterThan(0);
+    for (const rule of rules) {
+      const entry = own.find((candidate) => candidate.wording.toLowerCase() === rule.wording);
+      expect(entry, rule.wording).toBeDefined();
+      expect(statusMapAnswer({ carrier: 'skypostal', providerCode: entry!.code, description: entry!.wording })).toEqual({ kind: 'mapped', stage: rule.stage });
+      expect(scopedWordingStage(entry!.wording, { carrier: 'skypostal', provider: 'ParcelsApp' })).toBe(rule.stage);
+    }
+    expect(scopedWordingStage('RECEIVED', { carrier: 'la-poste', provider: 'ParcelsApp' })).toBeUndefined();
   });
 
   it('reads a word for its carrier and provider only', () => {

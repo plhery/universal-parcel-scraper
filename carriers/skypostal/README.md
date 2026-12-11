@@ -39,6 +39,9 @@ on its tracker. Tracked through the lookup its tracking page makes.
   pickup point's hold ending with nobody collecting the parcel: a problem, not the missed delivery
   its wording reads as, since no attempt follows. Billing steps, the fuel surcharge and `OTH`,
   seen as a hold's release, have no stage.
+- Universal providers relay the Miami hub's steps without their codes. Rules scoped to SkyPostal
+  in [core/status/scoped.ts](../../core/status/scoped.ts) read those wordings as the codes do,
+  since the shared rules leave `DOCUMENTATION COMPLETE`, `RECEIVED` or `SHIPPED` open.
 - The location is the partner's town when the scan gives one, otherwise SkyPostal's station code,
   such as `MIA`, in capitals as the reply writes places: a town a partner wrote in lower case, an
   airport code for one, is put in capitals.
