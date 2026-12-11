@@ -36,7 +36,9 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   after them. Read on Beijing's clock, an Australian row would come before
   the platform wrote it, and Royal Mail dates the acceptance SXW copies at that wall clock in the
   UK. The identity policy lets such a row take over the one earlier releases stored on Beijing's
-  clock.
+  clock. The line's order row, placed by the destination's code alone ("ES", "CA") as the
+  shipment's data comes in, is not the parcel abroad. In Spain, the delivery carrier's own
+  copies of its rows, the order row's included, fall on the Beijing clock SXW writes them at.
 - A customs row can give "海关", Chinese for customs, as its place. It is a word, not a place, so
   the row has none, and it takes over the row earlier releases stored at that word.
 - A last-mile partner's rows name its sites in brackets, as iMile's delivery centres or J&T

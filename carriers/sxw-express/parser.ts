@@ -4,6 +4,7 @@ import { countryZones, mainZone } from '../../places/zones.js';
 import { gofoScanZone } from '../gofo/clock.js';
 import { GOFO_CLOCK_ZONE } from '../gofo/parser.js';
 import { HUALEI_ZONE, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { sxwEnglish, sxwStage } from './status.js';
 
 export const PROVIDER = 'SXW Express';
@@ -33,6 +34,14 @@ function abroad(location: string): boolean {
   }
   return australiaPost(place);
 }
+
+/**
+ * The line's order row, which SXW places by the destination's code alone ("ES", "CA") as the shipment's data
+ * comes in: not the parcel abroad, as a scan placed by that code alone is. Ecoscooting's own copy of it in Spain
+ * falls on its Beijing clock, as the Spanish rows after it do.
+ */
+const orderRow = (row: HualeiRow): boolean => /^[A-Z]{2}$/.test(row.location.trim())
+  && sxwStage(row.code || null, normalizeStatusWording(row.content)) === 'registered';
 
 /**
  * The clock of a row SXW copies from abroad, as a universal provider relays it under SXW's name. SXW
@@ -104,7 +113,7 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   if (!arrivals.has(rows)) {
     const gofo = earliest(rows, (other) => GOFO_ROW.test(other.content));
-    arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location)), gofo, canada: canadianStation(rows, gofo) });
+    arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location) && !orderRow(other)), gofo, canada: canadianStation(rows, gofo) });
   }
   const arrival = arrivals.get(rows)!;
   if (arrival.gofo && row.clock >= arrival.gofo) {
@@ -117,7 +126,7 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wal
 /** Whether a row places the parcel outside China: by its place's code, airport or suburb (`abroad`), or the gazetteer's. */
 function landed(row: HualeiRow): boolean {
   const place = row.location.trim();
-  if (!place) return false;
+  if (!place || orderRow(row)) return false;
   if (abroad(place)) return true;
   const country = locatePlace(place, { carriers: ['sxw-express'] })?.country;
   return country !== undefined && !['CN', 'HK', 'MO'].includes(country);

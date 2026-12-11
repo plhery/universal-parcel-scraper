@@ -191,6 +191,11 @@ describe('SXW Express tracking adapter', () => {
     expect(onWay.events?.length).toBeGreaterThan(0);
     expect(onWay).not.toHaveProperty('delivery_tracking_number');
     expect(onWay).not.toHaveProperty('delivery_carrier');
+    // The line's order row, placed by the destination's code alone, is not the parcel abroad.
+    const ordered = structuredClone(payload);
+    ordered[0].data[0].trackDetails.unshift({ ...ordered[0].data[0].trackDetails[0], track_date: '2026-11-13 09:00:00',
+      track_createdate: '2026-11-13 09:00:00', track_content: 'Shipment order created', track_location: 'NZ' });
+    expect(parseHualeiTrack(ordered, NUMBER, SXW, READ_AT)).not.toHaveProperty('delivery_tracking_number');
     for (const location of ['Auckland', 'NZ', 'CHRISTCHURCH, CANTERBURY, NZ']) {
       const landed = structuredClone(payload);
       landed[0].data[0].trackDetails.unshift({ ...landed[0].data[0].trackDetails[0], track_date: '2026-11-13 09:00:00',
@@ -220,6 +225,29 @@ describe('SXW Express tracking adapter', () => {
     expect(dateLocalClocks('sxw-express', result).events?.slice(0, 3).map((event) => event.time)).toEqual([
       '2026-11-18T04:04:37+00:00', '2026-11-17T11:22:38+00:00', '2026-11-16T20:25:00+00:00',
     ]);
+  });
+
+  it("keeps Beijing's clock after the line's order row placed by the destination's code alone", () => {
+    // A synthetic record shaped like a parcel to Spain: SXW writes the delivery carrier's rows on Beijing's clock.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, written: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: written, track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'ES', trackDetails: [
+      row('2026-12-10 19:44:54', '2026-12-10 19:50:00', 'Your shipment has arrived at sorting center', 'Madrid'),
+      row('2026-12-05 16:08:00', '2026-12-05 16:30:00', 'Parcel arrives at Airport, Parcel Arrival', ''),
+      row('2026-11-29 05:05:53', '2026-11-29 05:10:00', 'Parcel received at Shenzhen Sorting Centre.', 'Shenzhen'),
+      row('2026-11-28 23:15:54', '2026-11-28 23:15:54', 'Shipment order created', 'ES'),
+      row('2026-11-28 23:15:52', '2026-11-28 23:15:52', 'Parcel Data Received', ''),
+    ] });
+    const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-11T00:00:00Z'))!;
+    expect(result.events?.map((event) => [event.time, event.local_time])).toEqual([
+      ['2026-12-10T19:44:54+08:00', undefined], ['2026-12-05T16:08:00+08:00', undefined], ['2026-11-29T05:05:53+08:00', undefined],
+      ['2026-11-28T23:15:54+08:00', undefined], ['2026-11-28T23:15:52+08:00', undefined],
+    ]);
+    // A scan placed by the code alone is the parcel abroad: the rows from it keep their wall clock.
+    payload[0].data[0].trackDetails[1].track_location = 'ES';
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-11T00:00:00Z'))!.events?.slice(0, 2).map((event) => event.local_time))
+      .toEqual(['2026-12-10T19:44:54', '2026-12-05T16:08:00']);
   });
 
   it('keeps the wall clock of Australia Post\'s suburb-and-state rows and of a landing named by its airport', () => {
