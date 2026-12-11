@@ -81,5 +81,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "17post-eqt",
+      "pattern": "^EQT[A-Z]{2}\\d{10}$",
+      "confidence": "high"
+    }
+  ]
 }

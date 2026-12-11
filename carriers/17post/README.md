@@ -22,15 +22,16 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Limitations
 
-- No 17Post parcel has been seen found, and its own wordings have not been seen: the found record
-  is read in the layout the platform's other tenants give. The live check covers the two requests
-  and the not-found answer.
+- The found record is read in the layout the platform's other tenants give. The live check covers
+  the two requests and the not-found answer.
 - The result names no delivery carrier.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name.
+Its numbers are EQT, its brand's initials, then the destination's two-letter country code and ten
+digits. No other carrier's rule takes that shape, so detection claims 17Post for it. No public page
+shows a whole number; the sample in [`numbers.json`](numbers.json) is made up in the shape of a parcel
+its tracker answered.
 
 ## Links
 

@@ -338,6 +338,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "labaih": 788,
   "landmark-global": 56,
   "last-one-mile-coop": 585,
+  "latam-cargo": 122,
   "latvijas-pasts": 100,
   "leopards-courier": 965,
   "lex-my": 11,

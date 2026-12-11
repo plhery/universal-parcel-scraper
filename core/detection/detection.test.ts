@@ -620,6 +620,30 @@ describe('normalization', () => {
     }
   });
 
+  it('reads AMT, nine digits and FS as a Meiteshun waybill typed without its S', () => {
+    for (const [typed, waybill] of [['AMT999999999FS', 'AMTS999999999FS'], ['amt 9999 9999o fs', 'AMTS999999990FS']] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'mtscn', confidence: 'high' });
+    }
+    // Only the S goes back: anything off Meiteshun's length or ending stays as typed.
+    for (const typed of ['AMT99999999FS', 'AMT9999999999FS', 'AMT999999999FX', 'AMX999999999FS', 'AMT999999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
+  it('reads a letter O among a TopYou waybill\'s digits as a zero, and one O before eight digits as its two zeros', () => {
+    for (const [typed, waybill] of [['TYZRBO099999999YQ', 'TYZRB0099999999YQ'], ['tyzrb oo99 9999 99 yq', 'TYZRB0099999999YQ'],
+      ['TYZRBO99999999YQ', 'TYZRB0099999999YQ'], ['tyzrb o9999 9999 yq', 'TYZRB0099999999YQ']] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'topyou', confidence: 'high' });
+    }
+    // The prefix keeps its letters, and anything off TopYou's length or ending stays as typed.
+    for (const typed of ['TYZRBO9999999YQ', 'TYZRBO9999999999YQ', 'TYZRBO99999999YX', 'TYZSBO99999999YQ', 'TYZR0O99999999YQ',
+      'TYZRB0099999999Y', 'TYZRBOO9999999YQ']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed after OMG before thirteen digits as the letter O OMGO\'s waybills hold there', () => {
     for (const typed of ['OMG00000000999999', 'omg0 0000 0009 99999']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('OMGO0000000999999');

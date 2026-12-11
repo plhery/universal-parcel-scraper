@@ -17,9 +17,17 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
   .mockResolvedValueOnce(xml(shared('not-found.xml').replaceAll('YHGJWL9999S997', UNKNOWN)));
 
 describe('17Post', () => {
-  it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
+  it('takes the forwarder’s names, claims its EQT numbers and reads the number out of a link to its tracker', () => {
     for (const name of ['17Post', 'EQT', '17post56', '一起投', '一起投国际物流', '深圳市一起投国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('17post');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('17post');
+    // EQT, the destination's country code and ten digits; the sample in numbers.json is made up.
+    for (const number of ['EQTNG9999999901', ' eqtng 9999999901 ']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: '17post', confidence: 'high' });
+    }
+    for (const number of ['EQTNG999999990', 'EQTNG99999999011', 'EQTN99999999901', 'EQT1G9999999901', 'XEQTNG9999999901', 'EQTNG9999999901CN']) {
+      expect(detectCarrierMatch(number).carrier, number).not.toBe('17post');
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('17post');
+    }
     expect(parseTrackingInput(`https://17post.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: '17post' });
   });

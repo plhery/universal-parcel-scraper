@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LATAM_LOOKUP } from './adapter.js';
 import { normalizeLatamNumber, parseLatam } from './parser.js';
@@ -109,5 +111,32 @@ describe('LATAM Cargo adapter', () => {
     const fetcher = vi.fn<typeof fetch>();
     await expect(carrier(fetcher).track({ number: '52555440' })).rejects.toMatchObject({ kind: 'invalid_input' });
     expect(fetcher).not.toHaveBeenCalled();
+  });
+});
+
+describe('LATAM Cargo recognition', () => {
+  it('is offered its own 957 waybills whose last digit can be the check digit, first from its countries', () => {
+    const offered = (number: string, countryHint?: string) =>
+      recognitionCandidates(number, { countryHint }).find(({ carrier }) => carrier === 'latam-cargo');
+    expect(detectCarrierMatch('957-52555440')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(recognitionCandidates('95752555440', { countryHint: 'BR' })[0]).toMatchObject({ carrier: 'latam-cargo', countryMatch: 'home' });
+    expect(offered('95752555440', 'CL')).toMatchObject({ countryMatch: 'served' });
+    // Elsewhere the GLS networks and the others that take eleven digits are asked first.
+    expect(offered('95752555440', 'DE')).toMatchObject({ lastResort: true });
+    for (const number of ['95752555447', '95852555440', '0459525554', '957525554400', '9575255544']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('latam-cargo');
+    }
+  });
+
+  it('confirms a waybill the tracker knows and answers unknown for one it does not', async () => {
+    const found = vi.fn<typeof fetch>().mockResolvedValueOnce(page(NOT_FOUND)).mockResolvedValueOnce(page(DELIVERED));
+    await expect(carrier(found).recognize!(SAMPLE)).resolves.toMatchObject({ known: true, finished: true });
+    const missing = vi.fn<typeof fetch>().mockImplementation(async () => page(NOT_FOUND));
+    await expect(carrier(missing).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+    const check = vi.fn<typeof fetch>().mockResolvedValue(page('<html><title>Just a moment...</title></html>'));
+    await expect(carrier(check).recognize!(SAMPLE)).rejects.toMatchObject({ kind: 'challenge' });
+    const none = vi.fn<typeof fetch>();
+    await expect(carrier(none).recognize!('52555440')).resolves.toEqual({ known: false });
+    expect(none).not.toHaveBeenCalled();
   });
 });

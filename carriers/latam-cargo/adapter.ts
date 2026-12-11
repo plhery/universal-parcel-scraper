@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, MaintenanceError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -69,11 +69,12 @@ export class LatamCargoTracker {
   }
 }
 
-// No recognition: air waybills get no detection rule, so preflight never asks LATAM Cargo.
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new LatamCargoTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return {
     id: PROVIDER, recordsSteps: true, steps: ['direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
+    // Detection offers LATAM Cargo its own 957 waybills; the lookup confirms one.
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeLatamNumber(number))),
   };
 };

@@ -28,6 +28,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 122
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -69,5 +72,12 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "latam-cargo-957",
+      "pattern": "^957\\d{7}[0-6]$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    }
+  ]
 }
