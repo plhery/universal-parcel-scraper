@@ -29,8 +29,10 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
    lets the page do both and returns the one reply bound to the whole number.
    - Its scans carry the hub's codes, so the same map stages them. Its own notice that the parcel is on its way to
      InPost (`INF.1006`), before or after the creation, is registered: InPost does not have the parcel yet.
-   - The tracker's answer replaces the hub's when it holds more than the creation. A tracker that
-     can't be read, or adds nothing, leaves the hub's answer as it was: the partial one, still
+   - The tracker's answer replaces the hub's when it holds more than the creation. When its scans
+     stop short of InPost having the parcel, such as its notices that the parcel is on its way to
+     InPost, they are shown and the answer stays open to a provider's fuller history. A tracker
+     that can't be read, or adds no scan, leaves the hub's answer as it was: the partial one, still
      open to a provider, or its not-found. Both must say not-found for the lookup to say so.
    - Recognition and lookups without the browser service skip this step.
 

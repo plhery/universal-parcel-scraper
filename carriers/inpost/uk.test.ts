@@ -82,13 +82,23 @@ describe('InPost UK step', () => {
   it('keeps the hub\'s partial answer when the tracker cannot be read or adds nothing', async () => {
     for (const rows of [[], [{ status: 403 }], [{ error: 'challenge-html' }], [{ trackingNumberSubmitted: `JJD${'0'.repeat(15)}8` }],
       [{ body: JSON.stringify(reply([created])) }],
-      // InPost UK's notice that the parcel is on its way to InPost, around its creation, adds no movement.
-      [{ body: JSON.stringify(reply([onItsWay('2026-05-01T10:00:00+01:00'), loading, onItsWay('2026-05-01T07:00:00+01:00')])) }],
       [{ status: 404, body: JSON.stringify({ status: 'not_found' }) }]]) {
       const { trawl } = trawlAnswering(rows);
       const { instance } = instanceWith(json(hubParcel([hubCreated])), trawl);
-      await expect(instance.track({ number: UK })).resolves.toMatchObject({ current_stage: 'registered', history_truncated: true });
+      const result = await instance.track({ number: UK });
+      expect(result).toMatchObject({ current_stage: 'registered', history_truncated: true, last_status_text: 'Parcel created' });
+      expect(result.events).toHaveLength(1);
     }
+  });
+
+  it('shows InPost UK\'s notices that the parcel is on its way to InPost, still open to a provider\'s fuller history', async () => {
+    const { trawl } = trawlAnswering([{ body: JSON.stringify(reply([onItsWay('2026-05-03T19:59:00+01:00'),
+      onItsWay('2026-05-02T19:01:00+01:00'), loading], { status: 'IN_TRANSIT', statusTitle: 'It\'s on the road' })) }]);
+    const result = await instanceWith(json(hubParcel([hubCreated])), trawl).instance.track({ number: UK });
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', history_truncated: true, last_status_text: 'It\'s on the road',
+      last_update: '2026-05-03T19:59:00+01:00' });
+    expect(result.events?.map((event) => [event.stage, event.description])).toEqual([['registered', 'On its way to us'],
+      ['registered', 'On its way to us'], ['registered', 'Parcel loading']]);
   });
 
   it('finds a UK parcel the hub does not know, and leaves the hub\'s not-found when the tracker cannot say', async () => {

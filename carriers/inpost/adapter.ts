@@ -316,9 +316,10 @@ export class InpostTracker {
           throw new NotFoundError('InPost UK');
         }
         const result = inpostUkResult(parcel);
-        // A tracker that adds nothing to the hub's creation leaves the hub's partial answer, which a provider may fill.
-        if (hub && !result.events?.some((event) => event.stage !== 'registered')) return hub;
-        return result;
+        if (!hub || result.events?.some((event) => event.stage !== 'registered')) return result;
+        // Scans that stop short of InPost having the parcel, such as its notices that the parcel is on its way to it,
+        // are shown, still open to a provider's fuller history; a tracker that adds no scan leaves the hub's answer.
+        return (result.events?.length ?? 0) > (hub.events?.length ?? 0) ? { ...result, history_truncated: true } : hub;
       },
     }]);
   }
