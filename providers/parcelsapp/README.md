@@ -566,9 +566,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   under "Dragonfly Shipping Canada" are those instants. Step 1 reads them on that clock. "International Bridge" has UTC
   instants, wherever the scan was: its receipt and departure at a facility came at the minutes
   USPS states for the same scans, so they are read as UTC, not on its Utah clock. SunYou's feed dates its destination leg,
-  from "Arrived At Destination Country Airport" to the delivery, on the destination's clock
-  ("+02:00" for Spain, where EcoScooting's own instants agree), so those scans take the
-  destination's single clock, or else only a guess. "iMile" has the digits of iMile's
+  from "Arrived At Destination Country Airport" to the delivery, the delivery office's arrival
+  and the pickup point's readiness included, on the destination's clock ("+02:00" for Spain,
+  where EcoScooting's own instants agree), so those scans take the destination's single clock,
+  or in a destination of several the clock of the town they name there, or else only a guess. "iMile" has the digits of iMile's
   page, which writes every scan on the recipient country's clock, wherever it was: they
   take the clock iMile's own lookup reads them on, the destination's single one or Sydney's
   for Australia, or else keep their wall clock. A Chinese forwarder's copies of them under the same name, the centre in

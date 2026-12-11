@@ -3540,6 +3540,21 @@ describe('ParcelsApp result parsing', () => {
     expect(parse('US').events?.slice(1, 4).map((scan) => scan.time)).toEqual([
       '2026-07-13T18:48:40.000Z', '2026-07-12T20:56:13.000Z', '2026-07-10T05:29:00.000Z',
     ]);
+    // The delivery office's arrival and the pickup point's readiness are that leg's too.
+    const office = (status: string) => parseParcelsAppResponse({ carriers: ['SunYou - Sytrack'], destinationCode: 'ES', states: [
+      { date: '2026-07-16T11:15:00Z', status, carrier: 0, location: 'Example Town' },
+      { date: '2026-07-06T03:53:06Z', status: 'Pre-Shipment Info Sent To Spain', carrier: 0 },
+    ] }, number, identity()).events?.[0]?.time;
+    expect(office('Arrived At The Delivery Office')).toBe('2026-07-16T09:15:00.000Z');
+    expect(office('Ready For Pickup')).toBe('2026-07-16T09:15:00.000Z');
+    // In a destination of several clocks, a town it names there gives its own: Castro's in Chile, three hours behind UTC
+    // in December. A place it cannot find there keeps the guess.
+    const chile = (location: string) => parseParcelsAppResponse({ carriers: ['SunYou - Sytrack'], destinationCode: 'CL', states: [
+      { date: '2026-12-10T11:15:00Z', status: 'Ready For Pickup', carrier: 0, location },
+      { date: '2026-11-25T10:00:00Z', status: 'Pre-Shipment Info Sent To Chile', carrier: 0 },
+    ] }, number, identity()).events?.[0]?.time;
+    expect(chile('CASTRO')).toBe('2026-12-10T14:15:00.000Z');
+    expect(chile('Example Hub')).toBe('2026-12-10T11:15:00.000Z');
   });
 
   it('reads Speedaf\'s scans on China time up to the departing flight, then on the destination\'s', () => {

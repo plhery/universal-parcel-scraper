@@ -645,9 +645,20 @@ const CTT_EXPRESS_CLOCK = 'Europe/Madrid';
  * SunYou's feed dates its destination leg, from the arrival at the
  * destination's airport, on the destination's clock: "+02:00" for a parcel to
  * Spain, where ParcelsApp has the same digits and EcoScooting's own instants
- * agree. Those scans take the destination's single clock, or else only a guess.
+ * agree, and "-03:00" for one to Chile, the delivery office's arrival and the
+ * pickup point's readiness included: read on SunYou's Chinese clock, they came
+ * eleven hours before SunYou's own instants. Those scans take the destination's
+ * single clock, or in a destination of several the clock of the town they name
+ * there, as Castro's in Chile, or else only a guess.
  */
-const SUNYOU_DESTINATION_LEG = /^(?:arrived at destination country airport|customs clearance\b|hand over to last mile|arrived at the processing center of the last mile provider|out for delivery|delivery in progress|delivery failed|delivered\b)/i;
+const SUNYOU_DESTINATION_LEG = /^(?:arrived at destination country airport|customs clearance\b|hand over to last mile|arrived at the processing center of the last mile provider|arrived at the delivery office|ready for pickup|out for delivery|delivery in progress|delivery failed|delivered\b)/i;
+function sunyouDestinationZone(location: string, destination: string | null): string | undefined {
+  const single = countryTimeZone(destination);
+  if (single) return single;
+  const country = countryCode(destination);
+  const town = country && location.trim() ? locatePlace(location, { countries: [country] }) : null;
+  return town?.country === country && town.precision === 'city' ? placeTimeZone(town) ?? undefined : undefined;
+}
 /**
  * Speedaf's own feed dates each scan on its site's clock: China's up to the
  * departing flight ("Cargo flight departured"), then the destination's.
@@ -1702,7 +1713,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
     const zone = countryTimeZone(postnlPlace);
     if (zone) return zone;
   }
-  if (key === 'sunyousytrack' && SUNYOU_DESTINATION_LEG.test(status.trim())) return countryTimeZone(destination) ?? undefined;
+  if (key === 'sunyousytrack' && SUNYOU_DESTINATION_LEG.test(status.trim())) return sunyouDestinationZone(scanLocation(name, state.location), destination);
   if (carrier === 'imile') {
     const country = countryCode(destination);
     return IMILE_FORWARDER_COPY.test(status.trim()) ? 'Asia/Shanghai' : country ? imileCountryClock(country) : null;
