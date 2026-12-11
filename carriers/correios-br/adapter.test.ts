@@ -202,6 +202,19 @@ describe('Correios parser', () => {
     expect(labelled).toMatchObject({ current_stage: 'accepted', events: [{ stage: 'accepted' }, { stage: 'registered' }] });
   });
 
+  it("reads the item collected from its sender as its acceptance, with the posting after it", () => {
+    const at = (time: string) => ({ date: `2026-01-0${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
+    const result = parseCorreios({ ...fixture, eventos: [
+      scan('PO', '01', 'Objeto postado', at('4 11:52:00')),
+      scan('CO', '01', 'Objeto coletado', at('4 10:37:00')),
+      scan('FC', '82', 'Etiqueta emitida', at('3 17:05:00')),
+    ] }, NUMBER);
+    expect(result.events!.map(({ provider_code: code, stage }) => [code, stage])).toEqual([['PO/01', 'accepted'], ['CO/01', 'accepted'], ['FC/82', 'registered']]);
+    expect(parseCorreios({ ...fixture, eventos: [scan('CO', '01', 'Objeto coletado', at('4 10:37:00'))] }, NUMBER))
+      .toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+    expect(statusMapAnswer({ carrier: 'correios-br', providerCode: 'CO/01', description: 'Objeto coletado' })).toEqual({ kind: 'mapped', stage: 'accepted' });
+  });
+
   it('reads the information sent to customs ahead of an import as its declaration, and as customs once it is in Brazil', () => {
     const at = (time: string) => ({ date: `2026-01-${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
     const inBrazil = { unidade: { endereco: { cidade: 'Cidade Exemplo', uf: 'PR' } } };

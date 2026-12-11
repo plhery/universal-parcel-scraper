@@ -64,6 +64,9 @@ const codes: Record<string, ClassifiedStatus> = {
   'PAR/16': { status: 'in_transit', stage: 'in_transit' },
   'PO/01': { status: 'in_transit', stage: 'accepted' },
   'PO/09': { status: 'in_transit', stage: 'accepted' },
+  // The item collected from its sender ("Objeto coletado"), after the label and before its posting at the unit: Correios
+  // has it.
+  'CO/01': { status: 'in_transit', stage: 'accepted' },
   // A postman's collection round after the item was posted: it moves on.
   'CO/03': { status: 'in_transit', stage: 'in_transit' },
   'PAR/07': { status: 'in_transit', stage: 'in_transit' },
