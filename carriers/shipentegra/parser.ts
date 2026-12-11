@@ -4,7 +4,7 @@ import { USPS_ROUTING_BARCODE } from '../../core/detection/usps.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { shipentegraStage, shipentegraSummaryStage } from './status.js';
@@ -73,6 +73,27 @@ function scanClock(value: string): string {
     throw new SchemaError(PROVIDER, 'ShipEntegra returned an invalid scan time');
   }
   return local;
+}
+
+// The line partner's arrival in the destination country: its rows from there on, and the local post's
+// after them, come on the destination's wall clock.
+const ARRIVED = /^received into final destination country\b/i;
+
+/**
+ * From the partner's arrival in the destination country on, its rows and the local post's are dated in
+ * the destination's zone when it keeps one clock: a German post's scans into its round came at the minute
+ * the post itself shows on Central European time, which Istanbul's clock put two hours early. Rows before
+ * the arrival, and every row when the destination keeps several clocks, stay local.
+ */
+function destinationClocks(events: CarrierEvent[], destination: string): CarrierEvent[] {
+  const zone = countryTimeZone(destination);
+  const arrived = events.filter((event) => ARRIVED.test(event.description!)).map((event) => event.local_time!).sort()[0];
+  if (!zone || !arrived) return events;
+  return events.map((event) => {
+    if (event.local_time! < arrived) return event;
+    const time = firstOccurrence(DateTime.fromISO(event.local_time!, { zone })).toISO({ suppressMilliseconds: true });
+    return time ? { ...event, time, time_zone: zone, time_zone_basis: 'destination' } : event;
+  });
 }
 
 function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
@@ -155,7 +176,9 @@ export function parseShipentegra(payload: unknown, raw: string): CarrierResult {
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; an oldest-first reply is turned round.
-  const newestFirst = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events;
+  const destination = text(payload, 'destination_country', 8).toUpperCase();
+  const listed = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events;
+  const newestFirst = destinationClocks(listed, destination);
 
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
@@ -164,14 +187,13 @@ export function parseShipentegra(payload: unknown, raw: string): CarrierResult {
   const decisive = summary === 'delivered' || summary === 'returned' || summary === 'exception' || !scanned ? summary : undefined;
   const stage = (decisive ?? scanned?.stage) as Stage | undefined;
   const source = decisive && decisive !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
-  const destination = text(payload, 'destination_country', 8).toUpperCase();
   const signer = stage === 'delivered' ? newestFirst.filter((event) => event.stage === 'delivered')
     .map((event) => shipentegraSigner(event.description!)).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
-    last_update: null,
+    last_update: newest.time ?? null,
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(countryCode(destination) === destination ? { destination_country: destination } : {}),

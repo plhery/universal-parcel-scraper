@@ -79,6 +79,36 @@ describe('ShipEntegra HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
+  it("dates the partner's rows from its arrival in the destination country on in the destination's zone", () => {
+    // A synthetic reply shaped like a parcel the line partner hands to the German post.
+    const rows = [
+      { date: '2026-12-10 15:14', event: 'Delivery attempt' },
+      { date: '2026-12-10 07:45', event: 'Order out for delivery' },
+      { date: '2026-12-10 06:45', event: 'Arrival at delivery office' },
+      { date: '2026-12-09 16:21', event: 'Customs cleared and lodged with local Post' },
+      { date: '2026-12-09 16:20', event: 'Received into final destination country' },
+      { date: '2026-12-04 09:51', event: 'Item received for processing' },
+      { date: '2026-12-02 15:05', event: 'Package Received at ShipEntegra Distribution Center' },
+    ];
+    const parcel = (destination: string) => parseShipentegra(changed('in-transit', (reply) => {
+      Object.assign(reply, { destination_country: destination, last_mile_carrier: 'directlink', last_mile_tracking_number: '', activities: rows });
+    }), `1SE${IN_TRANSIT}`);
+    const result = parcel('DE');
+    expect(result.events!.map((event) => [event.time ?? null, event.local_time, event.time_zone ?? null])).toEqual([
+      ['2026-12-10T15:14:00+01:00', '2026-12-10T15:14:00', 'Europe/Berlin'],
+      ['2026-12-10T07:45:00+01:00', '2026-12-10T07:45:00', 'Europe/Berlin'],
+      ['2026-12-10T06:45:00+01:00', '2026-12-10T06:45:00', 'Europe/Berlin'],
+      ['2026-12-09T16:21:00+01:00', '2026-12-09T16:21:00', 'Europe/Berlin'],
+      ['2026-12-09T16:20:00+01:00', '2026-12-09T16:20:00', 'Europe/Berlin'],
+      [null, '2026-12-04T09:51:00', null],
+      [null, '2026-12-02T15:05:00', null],
+    ]);
+    expect(result.events![0]).toMatchObject({ time_zone_basis: 'destination' });
+    expect(result).toMatchObject({ last_update: '2026-12-10T15:14:00+01:00', last_update_local: '2026-12-10T15:14:00' });
+    // A destination of several clocks keeps every row local.
+    expect(parcel('US').events!.every((event) => event.time === undefined)).toBe(true);
+  });
+
   it('keeps neither a phone number, the seller’s account nor the summary’s delivery date', () => {
     const result = parseShipentegra(fixture('delivered'), DELIVERED);
     expect(JSON.stringify(result)).not.toMatch(/000 000 0000|10001|12:05|1778060700/);
