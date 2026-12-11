@@ -6,10 +6,11 @@ import { adapter } from './adapter.js';
 const direct = () => adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Palletways live retrieval', () => {
-  it.skipIf(!process.env.PALLETWAYS_TRACKING_NUMBER)('retrieves the requested consignment’s status with providers disabled', async () => {
+  it.skipIf(!process.env.PALLETWAYS_TRACKING_NUMBER)('retrieves the requested consignment’s status and journey with providers disabled', async () => {
     const number = process.env.PALLETWAYS_TRACKING_NUMBER!;
     const result = await direct().track({ number });
-    expect(result).toMatchObject({ summary_only: true, events: [], last_status_text: expect.any(String), weight_kg: expect.any(Number) });
+    expect(result).toMatchObject({ last_status_text: expect.any(String), weight_kg: expect.any(Number) });
+    expect(result.events?.length).toBeGreaterThan(0);
     const answer = await createTracker({ providers: [] }).track({ number, carrier: 'palletways' });
     expect(answer).toMatchObject({ carrier: 'palletways', source: 'palletways', attempts: [{ source: 'palletways', kind: 'ok' }] });
   });

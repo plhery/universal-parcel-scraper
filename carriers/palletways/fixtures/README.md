@@ -1,10 +1,10 @@
 # Fixtures
 
-`delivered.html` and `in-transit.html` follow the HTML fragment `tt_basic.php` returns for a
-tracking ID: the status table with one delivery job, then the form asking for the delivery
-postcode. `delivered.html` is a completed job, as the tracker answers it. `in-transit.html`
-carries one of the portal statuses Palletways' FAQ lists; its badge class is invented, since no
-live reply for an open job was seen. `not-found.html` is the notice for an ID the tracker does
-not know, and `refused.html` the server's answer to a request its page script would not make.
+`delivered.html`, `in-transit.html` and `not-found.html` follow the tracking page
+`index.php?dc_syscon={id}` returns, as a public sample's reply and an open job's page showed its
+markup: the status card with the tracking ID, the status and the units line, then the journey
+newest first, each scan with its time at the offset the page states. `delivered.html` is a
+delivered job, `in-transit.html` an open job at its delivering depot with its booked delivery,
+and `not-found.html` the notice for an ID the tracker does not know.
 
-Tracking IDs, references, days and weights are invented.
+Tracking IDs, references, depots, times and weights are invented.

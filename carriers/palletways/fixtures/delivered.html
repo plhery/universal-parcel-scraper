@@ -1,45 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Consignment Tracking | Palletways</title>
+	<meta name="description" content="Palletways Track Trace">
+	<meta name="theme-color" content="#003875">
+	<link rel="icon" href="/favicon.ico">
+	<link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+			<link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css?v=1793713525">
+		<link rel="stylesheet" href="/assets/css/track.css?v=1">
+</head>
+<body>
+	<header class="site-header">
+		<div class="site-header__inner">
+			<a class="site-header__logo" href="https://www.palletways.com/">
+				<img src="/assets/img/logo-white.svg" alt="Palletways" width="133" height="50">
+			</a>
+			<nav class="lang-switch" aria-label="Language">
+				<span class="lang-switch__label">Language:</span>
+				<ul>
+											<li><a href="/index.php?setlang=en&amp;dc_syscon=90000000001"
+							hreflang="en" lang="en" title="English"
+							aria-current="true">EN</a></li>
+											<li><a href="/index.php?setlang=de&amp;dc_syscon=90000000001"
+							hreflang="de" lang="de" title="Deutsch"
+							>DE</a></li>
+											<li><a href="/index.php?setlang=es&amp;dc_syscon=90000000001"
+							hreflang="es" lang="es" title="Español"
+							>ES</a></li>
+											<li><a href="/index.php?setlang=fr&amp;dc_syscon=90000000001"
+							hreflang="fr" lang="fr" title="Français"
+							>FR</a></li>
+											<li><a href="/index.php?setlang=it&amp;dc_syscon=90000000001"
+							hreflang="it" lang="it" title="Italiano"
+							>IT</a></li>
+											<li><a href="/index.php?setlang=nl&amp;dc_syscon=90000000001"
+							hreflang="nl" lang="nl" title="Nederlands"
+							>NL</a></li>
+											<li><a href="/index.php?setlang=pl&amp;dc_syscon=90000000001"
+							hreflang="pl" lang="pl" title="Polski"
+							>PL</a></li>
+									</ul>
+			</nav>
+		</div>
+	</header>
 
-	<h4>Consignment Status</h4>
-		<table class='table table-condensed table-bordered'>
-	                <thead>
-                                <tr>
-                                        <th><i class='clip-tag-2'></i> Palletways Tracking ID</th>
-                                        <th><i class='clip-calendar'></i> Currently Due</th>
-                                        <th><i class='clip-pencil'></i> Consignment Number</th>
-                                        <th><i class='clip-stack'></i> Units</th>
-                                        <th><i class='clip-question'></i> Status</th>
-                                </tr>
-                        </thead>
-                        <tbody>
-                                <tr>
-                                        <td>90000000001 <span class='text-muted text12'>(Delivery)</span></td>
-                                        <td>14/03/2026</td>
-                                        <td>SYN-REF-0001</td>
-                                        <td>2 @ 1500.00kg</td>
-                                        <td><span class='badge badge-success'>JOB COMPLETE</span></td>
-                                </tr>
-                        </tbody>
-		</table>
-					<form class="form-login" action="#" method="post" id="frm_track_full">
-                                                        <div class="form-group">
-                                                                <span class="input-icon">
-                                                                        <input type="text" class="form-control" id="postcode" name="postcode" placeholder="Enter delivery postcode for full tracking details" autocomplete="off" >
-                                                                        <i class="fa fa-location-arrow"></i> </span>
-                                                        </div>
-                                                        <div class="form-actions">
-                                                                <button type="submit" class="btn btn-green btn-sm pull-right" id="btn_tt_full_search">
-                                                                        View full details <i class="fa fa-arrow-circle-right"></i>
-                                                                </button>
-                                                        </div>
-					</form>
+		<main id="main" class="site-main">
+		<section class="card search search--compact">
+		<form class="search__form" method="get" action="/index.php">
+		<label class="search__label" for="dc_syscon">Enter your 11-digit tracking ID</label>
+		<div class="search__row">
+			<input class="input" type="text" id="dc_syscon" name="dc_syscon" value="90000000001"
+				inputmode="numeric" pattern="[0-9 ]{11,15}" maxlength="15" autocomplete="off" spellcheck="false"
+				placeholder="Tracking ID" required>
+			<button class="btn btn--primary" type="submit">Track</button>
+		</div>
+	</form>
+	</section>
+<section class="card status status--delivered">
+	<div class="status__main">
+		<div class="status__icon"><svg class="icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"></svg></div>
+		<div class="status__text">
+			<p class="status__eyebrow">Palletways Tracking ID <strong>90000000001</strong></p>
+			<h1 class="status__title">Delivered</h1>
+										<p class="status__when">14/03/2026, 15:42					</p>
+		</div>
+	</div>
 
-	<script>
-                                $("#btn_tt_full_search").click(function(){
-                                        tt();
-                                        return false;
-                                });
+	<ol class="progress" aria-label="Status">
+					<li class="progress__step is-done">
+				<span class="progress__dot" aria-hidden="true"></span>
+				<span class="progress__label">Pallet Origin</span>
+									<span class="progress__date">12/03</span>
+							</li>
+					<li class="progress__step is-done">
+				<span class="progress__dot" aria-hidden="true"></span>
+				<span class="progress__label">Central</span>
+									<span class="progress__date">12/03</span>
+							</li>
+					<li class="progress__step is-done">
+				<span class="progress__dot" aria-hidden="true"></span>
+				<span class="progress__label">With Delivery Depot</span>
+									<span class="progress__date">13/03</span>
+							</li>
+					<li class="progress__step is-done">
+				<span class="progress__dot" aria-hidden="true"></span>
+				<span class="progress__label">Out For Delivery</span>
+									<span class="progress__date">14/03</span>
+							</li>
+					<li class="progress__step is-current" aria-current="step">
+				<span class="progress__dot" aria-hidden="true"></span>
+				<span class="progress__label">Complete</span>
+									<span class="progress__date">14/03</span>
+							</li>
+			</ol>
 
-                                $("#frm_track_full").submit(function(e){
-                                        e.preventDefault();
-                                });
-	</script>
+	<p class="status__meta">
+		<span>Consignment Number: <strong>SYN-REF-0001</strong></span>
+		<span>Units: <strong>2</strong> · 1500 kg</span>
+		<span>Delivery</span>
+	</p>
+</section>
+
+<div class="layout">
+	<div class="layout__main">
+		<section class="card">
+			<h2 class="card__title">Journey</h2>
+							<ol class="timeline">
+											<li class="timeline__item is-latest">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Delivered</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-14T15:42:10+00:00">
+								14/03/2026<br>15:42							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Driver arrived</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-14T15:30:02+00:00">
+								14/03/2026<br>15:30							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Out for delivery</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-14T08:05:40+00:00">
+								14/03/2026<br>08:05							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Delivery booked in</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-13T16:20:00+00:00">
+								13/03/2026<br>16:20							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Arrived at the delivering depot</span>
+								<span class="timeline__place">Example Haulage Ltd</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-13T07:11:13+00:00">
+								13/03/2026<br>07:11							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Left the hub</span>
+								<span class="timeline__place">Central</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-13T03:54:34+00:00">
+								13/03/2026<br>03:54							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Arrived at the hub</span>
+								<span class="timeline__place">Central</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-12T22:38:33+00:00">
+								12/03/2026<br>22:38							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">At the collection depot</span>
+								<span class="timeline__place">Example Pallets Ltd</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-12T15:04:56+00:00">
+								12/03/2026<br>15:04							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Collected</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-12T13:29:44+00:00">
+								12/03/2026<br>13:29							</time>
+						</li>
+											<li class="timeline__item">
+							<span class="timeline__dot" aria-hidden="true"></span>
+							<div class="timeline__body">
+								<span class="timeline__title">Driver arrived to collect</span>
+															</div>
+							<time class="timeline__time" datetime="2026-03-12T13:17:51+00:00">
+								12/03/2026<br>13:17							</time>
+						</li>
+									</ol>
+					</section>
+
+			</div>
+
+	<aside class="layout__side">
+					<section class="card unlock">
+				<h2 class="card__title">View full details</h2>
+				<form class="unlock__form" method="post" action="/index.php">
+					<input type="hidden" name="dc_syscon" value="90000000001">
+					<label class="search__label" for="postcode">Enter delivery postcode for full tracking details</label>
+					<div class="search__row">
+						<input class="input" type="text" id="postcode" name="postcode" value=""
+							maxlength="20" autocomplete="postal-code" spellcheck="false" placeholder="Postcode" required>
+						<button class="btn btn--secondary" type="submit">View full details</button>
+					</div>
+				</form>
+							</section>
+					<section class="card help">
+				<h2 class="card__title">Questions about your delivery?</h2>
+				<p>Please contact the delivering depot:</p>
+				<p class="help__depot"><strong>Example Haulage Ltd</strong></p>
+				<p class="small muted">Please have your tracking ID ready.</p>
+			</section>
+			</aside>
+</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="site-footer__inner">
+			<span>2026 &copy; Palletways Europe GmbH</span>
+			<a href="https://www.palletways.com/">www.palletways.com</a>
+		</div>
+	</footer>
+	</body>
+</html>

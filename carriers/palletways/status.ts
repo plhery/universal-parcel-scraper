@@ -2,10 +2,10 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
- * The status badge of a delivery job, in `normalizeStatusWording` form. The
- * badge is the network's own status, untranslated whatever the page's
- * language. A completed job is live evidence; the others are the portal
- * statuses Palletways' FAQ lists. Another badge falls to the wording rules.
+ * A delivery job's status and journey wordings, in `normalizeStatusWording` form, as the tracking page shows them
+ * without a language chosen. The first four are the old portal's statuses Palletways' FAQ lists and "job complete"
+ * its old badge for a finished job; the others are the journey the page shows now. Another wording falls to the
+ * wording rules.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['at collection depot', 'accepted'],
@@ -13,14 +13,28 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['at delivery depot', 'in_transit'],
   ['out for delivery', 'out_for_delivery'],
   ['job complete', 'delivered'],
+  // The collecting driver at the sender's, before the pallet is collected.
+  ['driver arrived to collect', 'registered'],
+  ['collected', 'accepted'],
+  ['at the collection depot', 'accepted'],
+  ['arrived at the hub', 'in_transit'],
+  ['left the hub', 'in_transit'],
+  ['arrived at the delivering depot', 'in_transit'],
+  ['at the delivering depot', 'in_transit'],
+  // The delivering depot's booking of the delivery, still at the depot.
+  ['delivery booked in', 'in_transit'],
+  // The delivering driver at the recipient's, before the delivery.
+  ['driver arrived', 'out_for_delivery'],
+  ['delivered', 'delivered'],
+  ['delivered with remarks', 'delivered'],
 ]);
 
-/** The stage Palletways' map gives a delivery job's badge. */
+/** The stage Palletways' map gives a delivery job's wording. */
 export function palletwaysMappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(normalizeStatusWording(wording));
 }
 
-/** A delivery job's stage: its badge, else the shared wording rules, else nothing. */
+/** A delivery job's stage: its wording in the map, else the shared wording rules, else nothing. */
 export function palletwaysStage(wording: string): ClassifiedWording | null {
   const mapped = palletwaysMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };

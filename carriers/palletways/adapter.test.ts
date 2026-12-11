@@ -16,76 +16,85 @@ const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`
 const page = (body: string, init: ResponseInit = {}) => new Response(body,
   { ...init, headers: { 'Content-Type': 'text/html; charset=UTF-8', ...init.headers } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-const BADGE = "<span class='badge badge-success'>JOB COMPLETE</span>";
 
 describe('Palletways HTTP adapter', () => {
-  it('asks the tracking page’s status lookup once, as its page script does, and records the step', async () => {
+  it('asks the tracking page once, as its search form does, and records the step', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(page(fixture('delivered')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new PalletwaysTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' 9000 0000 001 ', { budgetMs: 1000.5 }))
       .resolves.toMatchObject({ status: 'delivered' });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, init] = fetcher.mock.calls[0]!;
-    expect(String(url)).toBe(`https://track2.palletways.com/tt_basic.php?dc_syscon=${DELIVERED}`);
-    expect(init).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal), headers: {
-      'X-Requested-With': 'XMLHttpRequest', Referer: 'https://track2.palletways.com/', 'User-Agent': 'SyntheticHost/1.0' } });
+    expect(String(url)).toBe(`https://track2.palletways.com/index.php?dc_syscon=${DELIVERED}`);
+    expect(init).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
     expect(init?.body).toBeUndefined();
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'palletways', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a completed delivery job as a delivered summary with the consignment’s weight, without the due day or the shipper’s reference', () => {
+  it('reads a delivered job’s journey at the offsets the page states, with the consignment’s weight and without the shipper’s reference', () => {
     const result = parsePalletways(fixture('delivered'), DELIVERED);
-    expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'JOB COMPLETE', last_update: null, expected_delivery: null, weight_kg: 1500, summary_only: true, events: [] });
-    expect(JSON.stringify(result)).not.toMatch(/SYN-REF|2026-03-14/);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: 'Delivered', last_update: '2026-03-14T15:42:10Z', delivered_at: '2026-03-14T15:42:10Z', weight_kg: 1500 });
+    expect(result.summary_only).toBeUndefined();
+    expect(result.events?.map((event) => [event.description, event.location, event.stage])).toEqual([
+      ['Delivered', undefined, 'delivered'],
+      ['Driver arrived', undefined, 'out_for_delivery'],
+      ['Out for delivery', undefined, 'out_for_delivery'],
+      ['Delivery booked in', undefined, 'in_transit'],
+      ['Arrived at the delivering depot', 'Example Haulage Ltd', 'in_transit'],
+      ['Left the hub', 'Central', 'in_transit'],
+      ['Arrived at the hub', 'Central', 'in_transit'],
+      ['At the collection depot', 'Example Pallets Ltd', 'accepted'],
+      ['Collected', undefined, 'accepted'],
+      ['Driver arrived to collect', undefined, 'registered'],
+    ]);
+    expect(JSON.stringify(result)).not.toMatch(/SYN-REF/);
+    // A scan in summer time keeps its stated offset.
+    const summer = parsePalletways(fixture('delivered').replace('2026-03-14T15:42:10+00:00', '2026-06-14T15:42:10+01:00'), DELIVERED);
+    expect(summer).toMatchObject({ delivered_at: '2026-06-14T15:42:10+01:00' });
     expect(normalizeCarrierResult(result)).toMatchObject({ status: 'delivered', weight_kg: 1500 });
   });
 
-  it('keeps the day an open job is currently due as its expected delivery', () => {
-    expect(parsePalletways(fixture('in-transit'), IN_TRANSIT)).toEqual({ status: 'in_transit', current_stage: 'in_transit',
-      current_stage_source: 'carrier_map', last_status_text: 'AT HUB', last_update: null, expected_delivery: '2026-03-19',
-      weight_kg: 320.5, summary_only: true, events: [] });
-    const undated = fixture('in-transit').replace('19/03/2026', '-').replace('1 @ 320.50kg', '1');
-    expect(parsePalletways(undated, IN_TRANSIT)).toMatchObject({ expected_delivery: null });
-    expect(parsePalletways(undated, IN_TRANSIT).weight_kg).toBeUndefined();
-    expect(parsePalletways(fixture('in-transit').replace('19/03/2026', '31/02/2026'), IN_TRANSIT).expected_delivery).toBeNull();
+  it('reads an open job at its delivering depot, without the booked day the page words relatively', () => {
+    const result = parsePalletways(fixture('in-transit'), IN_TRANSIT);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'At the delivering depot', last_update: '2026-03-18T14:27:03Z', weight_kg: 320.5 });
+    expect(result.expected_delivery).toBeUndefined();
+    expect(result.delivered_at).toBeUndefined();
+    expect(result.events).toHaveLength(7);
+    expect(parsePalletways(fixture('in-transit').replace('· 320.5 kg', '· kg'), IN_TRANSIT).weight_kg).toBeUndefined();
   });
 
-  it('stages another badge by the shared wording rules and leaves other kinds of job without a stage', () => {
-    const badge = (wording: string, job = 'Delivery') => parsePalletways(fixture('delivered')
-      .replace(BADGE, `<span class='badge badge-warning'>${wording}</span>`).replace('(Delivery)', `(${job})`), DELIVERED);
-    expect(badge('DELIVERED')).toMatchObject({ status: 'delivered', current_stage_source: expect.stringMatching(/^wording:/) });
-    const unknown = badge('SYNTHETIC STATUS');
-    expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'SYNTHETIC STATUS', expected_delivery: '2026-03-14', summary_only: true });
-    expect(unknown.current_stage).toBeUndefined();
-    const collection = badge('JOB COMPLETE', 'Collection');
-    expect(collection).toMatchObject({ status: 'unknown', last_status_text: 'JOB COMPLETE', expected_delivery: null });
+  it('stages another status by its newest scan or the wording rules, and leaves other kinds of job without a stage', () => {
+    const titled = (title: string, job = 'Delivery') => parsePalletways(fixture('in-transit')
+      .replace('>At the delivering depot<', `>${title}<`).replace('<span>Delivery</span>', `<span>${job}</span>`), IN_TRANSIT);
+    expect(titled('Delivered successfully')).toMatchObject({ status: 'delivered', current_stage_source: expect.stringMatching(/^wording:/) });
+    expect(titled('Synthetic status')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Synthetic status' });
+    const collection = titled('Delivered', 'Collection');
+    expect(collection).toMatchObject({ status: 'unknown', last_status_text: 'Delivered' });
     expect(collection.current_stage).toBeUndefined();
+    expect(collection.events?.every((event) => event.stage === undefined)).toBe(true);
   });
 
-  it('binds the table to the whole tracking ID and keeps another or several consignments inconclusive', () => {
+  it('binds the page to the whole tracking ID and keeps another or several consignments inconclusive', () => {
     expect(() => parsePalletways(fixture('delivered'), '90000000009')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    const row = /<tr>\s*<td>9[\s\S]*?<\/tr>/.exec(fixture('delivered'))![0];
-    const several = fixture('delivered').replace(row, `${row}${row.replace(DELIVERED, '90000000003')}`);
+    const card = /<section class="card status[\s\S]*?<\/section>/.exec(fixture('delivered'))![0];
+    const several = fixture('delivered').replace(card, `${card}${card.replace(DELIVERED, '90000000003')}`);
     expect(() => parsePalletways(several, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    const twice = fixture('delivered').replace(row, `${row}${row}`);
-    expect(() => parsePalletways(twice, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
   it('reads the tracker’s notice as not found and keeps refusals and changed pages apart', () => {
     expect(() => parsePalletways(fixture('not-found'), DELIVERED)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parsePalletways(fixture('not-found').replace('Consignment not found', 'Service unavailable'), DELIVERED))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parsePalletways(fixture('refused'), DELIVERED)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     for (const changed of [
-      fixture('delivered').replace('Currently Due', 'Due'),
-      fixture('delivered').replace(/<tbody>[\s\S]*<\/tbody>/, '<tbody></tbody>'),
-      fixture('delivered').replace(/<td>SYN-REF-0001<\/td>\s*/, ''),
-      fixture('delivered').replace(BADGE, ''),
-      fixture('delivered').replace(" <span class='text-muted text12'>(Delivery)</span>", ''),
-      fixture('delivered').replace(`${DELIVERED} `, ''),
-      '<html><body>Track and Trace</body></html>',
+      fixture('delivered').replace(/<strong>90000000001<\/strong>/, '<strong></strong>'),
+      fixture('delivered').replace('<h1 class="status__title">Delivered</h1>', '<h1 class="status__title"></h1>'),
+      fixture('delivered').replace('<span>Delivery</span>', ''),
+      fixture('delivered').replace('datetime="2026-03-14T08:05:40+00:00"', 'datetime="2026-03-14T08:05:40"'),
+      fixture('delivered').replace('<span class="timeline__title">Collected</span>', '<span class="timeline__title"></span>'),
+      '<html><body>Consignment Tracking</body></html>',
       '',
     ]) {
       expect(() => parsePalletways(changed, DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
@@ -94,7 +103,6 @@ describe('Palletways HTTP adapter', () => {
 
   it.each([
     ['the not-found notice', page(fixture('not-found')), 'not_found'],
-    ['a refusal of the request', page(fixture('refused')), 'challenge'],
     ['a challenge page', page('<html><title>Just a moment...</title></html>'), 'challenge'],
     ['HTTP 403', page('<html>Forbidden</html>', { status: 403 }), 'challenge'],
     ['HTTP 429', page('', { status: 429, headers: { 'Retry-After': '60' } }), 'rate_limited'],
@@ -102,7 +110,7 @@ describe('Palletways HTTP adapter', () => {
     ['maintenance', page('<html>Down</html>', { status: 503 }), 'maintenance'],
     ['a missing page', page('<html>Not Found</html>', { status: 404 }), 'transport'],
     ['a redirect', page('', { status: 302, headers: { Location: 'https://track2.palletways.com/' } }), 'transport'],
-    ['another page', page('<html><body>Track and Trace</body></html>'), 'schema'],
+    ['another page', page('<html><body>Consignment Tracking</body></html>'), 'schema'],
   ] as const)('keeps %s apart from a found consignment', async (_name, response, kind) => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => response.clone());
     await expect(carrier(fetcher).track({ number: DELIVERED })).rejects.toMatchObject({ kind });
@@ -132,7 +140,7 @@ describe('Palletways HTTP adapter', () => {
   it('routes a consignment filed under Palletways to the adapter', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => page(fixture('in-transit')));
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: IN_TRANSIT, carrier: 'palletways' }, { budgetMs: 3000 });
-    expect(answer).toMatchObject({ carrier: 'palletways', source: 'palletways', result: { current_stage: 'in_transit', summary_only: true } });
+    expect(answer).toMatchObject({ carrier: 'palletways', source: 'palletways', result: { current_stage: 'in_transit' } });
     expect(fetcher.mock.calls.every(([url]) => String(url) === palletwaysStatusUrl(IN_TRANSIT))).toBe(true);
   });
 });
@@ -146,7 +154,7 @@ describe('Palletways status vocabulary', () => {
       expect(palletwaysStage(entry.wording.toUpperCase())).toEqual({ stage: entry.stage, source: 'carrier_map' });
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording))).toBe(entry.stage);
     }
-    expect(recorded).toContain('job complete');
+    expect(recorded).toEqual(expect.arrayContaining(['job complete', 'delivered', 'delivery booked in', 'left the hub']));
     expect(statusMapAnswer({ carrier: 'palletways', providerCode: null, description: 'JOB COMPLETE' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
   });

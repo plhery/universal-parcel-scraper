@@ -5,6 +5,17 @@
     {"wording": "At hub", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "At the central hub for sorting. Palletways' FAQ lists it among the live statuses of its tracking portal."},
     {"wording": "At delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "At the destination depot, waiting to be loaded. Palletways' FAQ lists it among the live statuses of its tracking portal."},
     {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "official-doc", "note": "Palletways' FAQ lists it among the live statuses of its tracking portal."},
-    {"wording": "JOB COMPLETE", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The badge of a finished delivery job, untranslated whatever the page's language. The adapter stages it only on a delivery job."}
+    {"wording": "JOB COMPLETE", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The badge of a finished delivery job, untranslated whatever the page's language. The adapter stages it only on a delivery job."},
+    {"wording": "Driver arrived to collect", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The collecting driver at the sender's, before the pallet is collected."},
+    {"wording": "Collected", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The collecting depot's driver has the pallet."},
+    {"wording": "At the collection depot", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "At the depot that collected it, as the old portal's \"At collection depot\"."},
+    {"wording": "Arrived at the hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At a central hub for sorting."},
+    {"wording": "Left the hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Trunked from the hub to the delivering depot."},
+    {"wording": "Arrived at the delivering depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the depot that delivers it."},
+    {"wording": "At the delivering depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The page's status while the delivering depot has the pallet."},
+    {"wording": "Delivery booked in", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The delivering depot has booked the delivery; the page shows the booked day and hour beside it."},
+    {"wording": "Driver arrived", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The delivering driver at the recipient's, before the delivery."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The journey's delivery and the page's status after it."},
+    {"wording": "Delivered with remarks", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A delivery the driver signed with a remark, at the same minute as its \"Delivered\"."}
   ]
 }

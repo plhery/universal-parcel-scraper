@@ -48,13 +48,13 @@
     ],
     "scraped": [
       "status",
-      "eta",
-      "weight"
+      "weight",
+      "history"
     ],
     "discarded": [
+      "eta",
       "customer_reference",
-      "parcel_count",
-      "history"
+      "parcel_count"
     ],
     "unavailable": []
   },

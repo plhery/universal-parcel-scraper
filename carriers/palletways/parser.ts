@@ -1,27 +1,24 @@
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import type { AnyNode } from 'domhandler';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
-import { paddedDate } from '../../core/time/fields.js';
-import { calendarDay } from '../../core/time/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { palletwaysStage } from './status.js';
 
 export const PROVIDER = 'Palletways';
-// The status table is about 3 kB.
-export const PALLETWAYS_MAX_BYTES = 128 * 1024;
+// The tracking page is about 10 kB.
+export const PALLETWAYS_MAX_BYTES = 256 * 1024;
 // The tracking page's field takes eleven digits.
 const NUMBER = /^\d{11}$/;
-// The table's columns, in English without the session's language cookie.
-const HEADINGS = ['Palletways Tracking ID', 'Currently Due', 'Consignment Number', 'Units', 'Status'];
 const NOT_FOUND = 'Consignment not found';
-const DUE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 // The number of pallets, then the consignment's weight.
-const UNITS = /^\d{1,4} @ (\d{1,6}(?:\.\d{1,3})?) ?kg$/i;
-const COMPLETE = 'job complete';
-// The server's refusal of a request its page script would not make, and bot checks a firewall could put in place of the table.
-const BLOCKED = /Direct access not permitted|<title>\s*(?:Access Denied|Attention Required|Just a moment)|_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha/i;
+const UNITS = /^Units:\s*\d{1,4}\s*·\s*(\d{1,6}(?:\.\d{1,3})?)\s*kg$/i;
+const MAX_EVENTS = 200;
+// Bot checks a firewall could put in place of the page.
+const BLOCKED = /<title>\s*(?:Access Denied|Attention Required|Just a moment)|_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha/i;
 
 /** A Palletways tracking ID, eleven digits; anything else is not one Palletways issues. */
 export function normalizePalletwaysNumber(raw: string): string {
@@ -30,72 +27,74 @@ export function normalizePalletwaysNumber(raw: string): string {
   return number;
 }
 
-/** The day a job is currently due, a calendar day; anything else gives none. */
-function dueDay(text: string): string | null {
-  const match = DUE.exec(paddedDate(text));
-  return match ? calendarDay(Number(match[3]), Number(match[2]), Number(match[1])) : null;
-}
-
-/** The consignment's weight, after its number of pallets in the units cell. */
+/** The consignment's weight, after its number of pallets in the units line. */
 function weightOf(text: string): number | null {
-  const match = UNITS.exec(text);
-  const weight = match ? Number(match[1]) : 0;
+  const weight = Number(UNITS.exec(text)?.[1] ?? 0);
   return weight > 0 ? weight : null;
 }
 
-/** The status table: one row for the tracking ID asked, bound to its whole number. */
-function statusTable($: CheerioAPI, number: string): CarrierResult {
-  const table = $('table');
-  if (table.length !== 1) throw new SchemaError(PROVIDER, 'Palletways returned an unexpected status page');
-  const headings = table.find('thead th').map((_, th) => clean($(th).text(), 60)).get();
-  if (headings.join('|') !== HEADINGS.join('|')) throw new SchemaError(PROVIDER, 'Palletways returned an unexpected status table');
-  const rows = table.find('tbody > tr');
-  if (!rows.length) throw new SchemaError(PROVIDER, 'Palletways returned a status table without a consignment');
-  if (rows.length > 1) throw new IndeterminateError(PROVIDER, 'Palletways answered with several consignments');
-  const cells = rows.first().children('td');
-  if (cells.length !== HEADINGS.length) throw new SchemaError(PROVIDER, 'Palletways returned an unexpected status row');
+/** The journey, newest first as the page lists it: each scan's wording, its depot or hub, and its time at the offset the page states. */
+function journey($: CheerioAPI, items: Cheerio<AnyNode>, staged: boolean): CarrierEvent[] {
+  if (items.length > MAX_EVENTS) throw new SchemaError(PROVIDER, 'Palletways returned too many journey scans');
+  return items.map((_, item) => {
+    const row = $(item);
+    const description = clean(row.find('.timeline__title').text(), 120);
+    const at = explicitOffsetTime(row.find('time.timeline__time').attr('datetime'));
+    if (!description || !at) throw new SchemaError(PROVIDER, 'Palletways returned a journey scan without its wording or time');
+    const location = clean(row.find('.timeline__place').text(), 120);
+    const stage = staged ? palletwaysStage(description) : null;
+    return { time: at.iso, ...(location ? { location } : {}), description,
+      ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) } satisfies CarrierEvent;
+  }).get();
+}
 
-  const first = cells.eq(0);
-  const id = clean(first.contents().filter((_, node) => node.nodeType === 3).text(), 40);
-  // The kind of job, as "(Delivery)" after the ID.
-  const job = /^\(([^()]{1,40})\)$/.exec(clean(first.children('span').text(), 60))?.[1] ?? '';
-  if (!id || !job) throw new SchemaError(PROVIDER, 'Palletways returned a consignment without its tracking ID');
-  if (id !== number) throw new IndeterminateError(PROVIDER, 'Palletways answered for another consignment');
-  const badge = cells.eq(4).find('.badge');
-  const status = clean((badge.length ? badge : cells.eq(4)).text(), 80);
+/** The consignment's status, bound to its whole tracking ID, with its journey. */
+function consignment($: CheerioAPI, number: string): CarrierResult {
+  const section = $('section.card.status');
+  if (section.length > 1) throw new IndeterminateError(PROVIDER, 'Palletways answered with several consignments');
+  const id = clean(section.find('.status__eyebrow strong').text(), 40);
+  if (!id) throw new SchemaError(PROVIDER, 'Palletways returned a consignment without its tracking ID');
+  if (normalizeTrackingNumber(id) !== number) throw new IndeterminateError(PROVIDER, 'Palletways answered for another consignment');
+  const status = clean(section.find('.status__title').text(), 80);
   if (!status) throw new SchemaError(PROVIDER, 'Palletways returned a consignment without its status');
-
-  // Only delivery jobs are seen; what another kind's badge means is not known.
-  const staged = job.toLowerCase() === 'delivery' ? palletwaysStage(status) : null;
-  const ended = staged?.stage === 'delivered' || staged?.stage === 'returned' || status.toLowerCase() === COMPLETE;
-  const weight = weightOf(clean(cells.eq(3).text(), 40));
-  // The shipper's own consignment number in the third column is not kept.
+  const meta = section.find('.status__meta > span').map((_, span) => clean($(span).text(), 80)).get();
+  // The kind of job is the one line without a label, "Delivery"; the shipper's consignment number is not kept.
+  const job = meta.filter((line) => !line.includes(':'));
+  if (job.length !== 1) throw new SchemaError(PROVIDER, 'Palletways returned a consignment without its kind of job');
+  // Only delivery jobs are seen; what another kind's wordings mean is not known.
+  const delivery = job[0]!.toLowerCase() === 'delivery';
+  const events = journey($, $('ol.timeline > li.timeline__item'), delivery);
+  const titled = delivery ? palletwaysStage(status) : null;
+  const newest = events[0];
+  const stage = (titled?.stage ?? newest?.stage) as Stage | undefined;
+  const source = titled?.source ?? newest?.stage_source;
+  const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
+  const weight = weightOf(meta.find((line) => line.startsWith('Units:')) ?? '');
+  // The day the delivery is booked for reads "Today" or the like, on a clock the page does not state, so it is not kept.
   return {
-    status: staged ? languageStageStatus(staged.stage) : 'unknown',
-    ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage && source ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: status,
-    last_update: null,
-    // A completed job can still carry a due day months later, so the day counts only while the job is open.
-    expected_delivery: ended ? null : dueDay(clean(cells.eq(1).text(), 20)),
+    last_update: newest?.time ?? null,
+    ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight ? { weight_kg: weight } : {}),
-    summary_only: true,
-    events: [],
+    events,
   };
 }
 
 /**
- * The tracking page's status lookup for one tracking ID: a table with the
- * job's row, or a notice. The notice for an unknown ID does not repeat the ID.
+ * The tracking page for one tracking ID: the consignment's status and journey, or a notice. The notice for an unknown
+ * ID does not repeat the ID.
  */
 export function parsePalletways(html: string, rawNumber: string): CarrierResult {
   const number = normalizePalletwaysNumber(rawNumber);
   const $ = load(html);
-  if ($('table').length) return statusTable($, number);
-  const notice = $('.alert .alert-heading');
+  if ($('section.card.status').length) return consignment($, number);
+  const notice = $('.alert .alert__title');
   if (notice.length) {
     if (clean(notice.text(), 80) === NOT_FOUND) throw new NotFoundError(PROVIDER);
     throw new IndeterminateError(PROVIDER, 'Palletways answered with another notice');
   }
-  if (BLOCKED.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'Palletways refused the status lookup');
-  throw new SchemaError(PROVIDER, 'Palletways did not return a status page');
+  if (BLOCKED.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'Palletways refused the tracking page');
+  throw new SchemaError(PROVIDER, 'Palletways did not return a tracking page');
 }

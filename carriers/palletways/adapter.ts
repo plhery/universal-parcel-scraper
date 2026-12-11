@@ -9,12 +9,9 @@ import { normalizePalletwaysNumber, PALLETWAYS_MAX_BYTES, parsePalletways, PROVI
 export const PALLETWAYS_ORIGIN = 'https://track2.palletways.com';
 const REDIRECTS = [301, 302, 303, 307, 308];
 
-/**
- * The status the tracking page loads into itself for the ID typed. The full
- * details it loads next need the delivery postcode, which the adapter does not use.
- */
+/** The tracking page for one tracking ID, as its search form asks it. The full details need the delivery postcode, which the adapter does not use. */
 export const palletwaysStatusUrl = (number: string) =>
-  `${PALLETWAYS_ORIGIN}/tt_basic.php?dc_syscon=${encodeURIComponent(number)}`;
+  `${PALLETWAYS_ORIGIN}/index.php?dc_syscon=${encodeURIComponent(number)}`;
 
 export class PalletwaysTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
@@ -23,16 +20,13 @@ export class PalletwaysTracker {
     const number = normalizePalletwaysNumber(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const { response, bytes } = await fetchBounded(palletwaysStatusUrl(number), { method: 'GET', signal, headers: {
-        Accept: 'text/html, */*; q=0.01',
-        // As the page script sends it: the full details refuse a request without these.
-        'X-Requested-With': 'XMLHttpRequest',
-        Referer: `${PALLETWAYS_ORIGIN}/`,
+        Accept: 'text/html,application/xhtml+xml',
         'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: PALLETWAYS_MAX_BYTES, redirect: 'manual',
         fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
-      if (REDIRECTS.includes(response.status)) throw new TransportError(PROVIDER, 'Palletways redirected its status lookup');
+      if (REDIRECTS.includes(response.status)) throw new TransportError(PROVIDER, 'Palletways redirected its tracking page');
       // An unknown ID gets a notice with HTTP 200; a missing page is a moved route.
-      if (response.status === 404 || response.status === 410) throw new TransportError(PROVIDER, 'Palletways status lookup is unavailable');
+      if (response.status === 404 || response.status === 410) throw new TransportError(PROVIDER, 'Palletways tracking page is unavailable');
       return parsePalletways(decodeText(bytes), number);
     };
     return runSteps({ carrier: 'palletways', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
