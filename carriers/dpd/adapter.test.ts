@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { isValidDpdParcelNumber } from '../../core/detection/dpd.js';
+import { dpdShipmentParcel, isValidDpdParcelNumber } from '../../core/detection/dpd.js';
 import type { StepRecord, StepRecorder } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { DPD_DE_APP_API } from '../dpd-de/service.js';
@@ -11,7 +11,6 @@ import {
   DPDTrackingError,
   adapter,
   dpdOriginalCodeParcel,
-  dpdShipmentParcel,
   parseDPDTrackingApi,
   parseDPDTrackingHtml,
 } from './adapter.js';

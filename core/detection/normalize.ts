@@ -7,6 +7,7 @@ import { zmcReference } from '../../carriers/zmc-express/number.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { australiaPostBarcodeArticleId } from './australiaPost.js';
 import { CHECKSUMS } from './checksums.js';
+import { dpdShipmentParcel } from './dpd.js';
 import { restsOnCheckDigit, ruleFits } from './rules.js';
 import { noLimitShipmentNumber } from './noLimit.js';
 import { hasS10CheckDigit } from './s10CheckDigit.js';
@@ -185,14 +186,17 @@ export function normalizeTrackingNumber(raw: string): string {
  * folio, a JRS Express reference, an airbill and its branch code, an IQ Fulfillment order
  * reference with a suffix, a ZMC Express reference, a Pošta bez hranic package number and a client's
  * reference on a NextSLS forwarder's tracker, which keep their hyphens since the digits alone do not
- * give them back. The exception is the carrier's
- * alone: another carrier's number of the same shape, Seino's or Flip Post's, normalizes.
+ * give them back, and a DPD Germany shipment id, `MPS`, `EXP` or `B2C`, the parcel number and its
+ * shipping day, which reads as the fourteen-digit parcel number it holds: the number DPD's emails
+ * print and a my.dpd.de link to the parcel reads. Each exception is the carrier's alone: another
+ * carrier's number of the same shape, Seino's, Flip Post's or another DPD unit's, normalizes.
  */
 export function carrierTrackingNumber(raw: string, carrier: string | undefined): string {
   const kept = raw.length > 64 ? undefined : carrier === 'tiui' ? tiuiFolio(raw) : carrier === 'jrs-express' ? jrsReference(raw)
     : carrier === 'iqfulfillment' ? iqfulfillmentReference(raw) : carrier === 'zmc-express' ? zmcReference(raw)
     : carrier === 'posta-bez-hranic' ? postaBezHranicReference(raw) : carrier && NEXTSLS_CARRIERS.has(carrier) ? nextSlsReference(raw) : undefined;
-  return kept ?? normalizeTrackingNumber(raw);
+  const number = kept ?? normalizeTrackingNumber(raw);
+  return carrier === 'dpd-de' ? dpdShipmentParcel(number) ?? number : number;
 }
 
 /** Capability-link shipment numbers look like 999.90.########. */

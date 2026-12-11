@@ -5,7 +5,7 @@ import { contains, load, type Cheerio, type CheerioAPI } from 'cheerio';
 import type { AnyNode } from 'domhandler';
 import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
-import { dpdParcelNumber } from '../../core/detection/dpd.js';
+import { dpdParcelNumber, dpdShipmentParcel } from '../../core/detection/dpd.js';
 import { BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, type CarrierErrorKind, type CarrierErrorOptions } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
@@ -458,17 +458,6 @@ function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
     .map((event) => ({ event, timestamp: Date.parse(event.time ?? '') || 0 }))
     .sort((left, right) => right.timestamp - left.timestamp)
     .map(({ event }) => event);
-}
-
-/**
- * The parcel number in a DPD shipment id: `MPS`, `EXP` or `B2C`, the parcel's fourteen digits and its shipping day
- * as `yyyyMMdd`, as DPD's shipment service returns it
- * (https://it-integration.dpd.be/knowledgebase/shipment-service-all-products/). DPD's guest service finds a parcel
- * by a `B2C` id and names that parcel number, but not by an `MPS` id: the number the id holds is tracked.
- */
-export function dpdShipmentParcel(value: string): string | null {
-  const match = /^(?:MPS|EXP|B2C)(\d{14})(20\d{2})(\d{2})(\d{2})$/.exec(value);
-  return match && calendarDay(Number(match[2]), Number(match[3]), Number(match[4])) ? match[1]! : null;
 }
 
 /**

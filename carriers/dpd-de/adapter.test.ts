@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TrackingContext } from '../../core/adapter/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
-import { parseTrackingInput } from '../../core/detection/index.js';
+import { carrierTrackingNumber, formatTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { IndeterminateError, NotFoundError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -159,6 +159,21 @@ describe('DPD Germany tracking links', () => {
     for (const value of [`MPS${NUMBER}2026113`, `MP${NUMBER}20261130`, `MPS${NUMBER}202611301`, `1BC${NUMBER}20261130`, `AB2${NUMBER}20261130`]) {
       expect(parseTrackingInput(`https://my.dpd.de/redirect.aspx?action=1&parcelno=${value}`).trackingNumber, value).toBe(value);
     }
+  });
+
+  it('keeps a shipment id typed by hand under the parcel number its link reads, and detects it whole', () => {
+    const linked = parseTrackingInput(`https://my.dpd.de/redirect.aspx?action=1&parcelno=B2C${NUMBER}20261210`).trackingNumber;
+    for (const typed of [`B2C${NUMBER}20261210`, `MPS${NUMBER}20261130`, `EXP${NUMBER}20260716`, `b2c${NUMBER}20261210`, ` mps ${NUMBER} 2026 11 30 `]) {
+      expect(carrierTrackingNumber(typed, 'dpd-de'), typed).toBe(linked);
+      expect(formatTrackingNumber(typed, 'dpd-de'), typed).toBe(NUMBER);
+    }
+    for (const carrier of ['unknown', 'dpd', 'dpd-fr', undefined]) {
+      expect(carrierTrackingNumber(`b2c${NUMBER}20261210`, carrier), carrier).toBe(`B2C${NUMBER}20261210`);
+    }
+    for (const id of [`B2C${NUMBER}20261310`, `B2C${NUMBER}20260230`, `ABC${NUMBER}20261210`]) {
+      expect(carrierTrackingNumber(id, 'dpd-de'), id).toBe(id);
+    }
+    expect(parseTrackingInput(`B2C${NUMBER}20261210`)).toMatchObject({ trackingNumber: `B2C${NUMBER}20261210`, candidates: ['dpd-de'] });
   });
 });
 

@@ -254,7 +254,8 @@ with the DPD entries' shared rules. The samples and their sources are in
 DPD's emails link to `my.dpd.de/redirect.aspx` with a `parcelno` that can be a shipment id: three
 characters such as `MPS` or `B2C`, the parcel number and eight date digits. A link reads the
 fourteen digits inside, the number the email prints, so it names the parcel the reader already
-follows.
+follows. A shipment id typed whole is detected whole, and `carrierTrackingNumber` keeps it under
+the same fourteen digits, so the parcel is stored once whichever the reader pastes.
 
 ## Testing
 
