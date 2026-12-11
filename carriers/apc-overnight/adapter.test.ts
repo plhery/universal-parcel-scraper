@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { DateTime } from 'luxon';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -147,6 +148,26 @@ describe('APC Overnight tracking adapter', () => {
       '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body></body></html>']) {
       expect(() => parseApcOvernight(html, ABSENT)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     }
+  });
+
+  it('reads the not-found notice for a waybill booked within a day of today as no history yet', async () => {
+    // Booked on 5 March 2026; the tracker lists a consignment from its first scan on.
+    for (const now of ['2026-03-04T23:30:00Z', '2026-03-05T18:31:00Z', '2026-03-06T23:59:00Z']) {
+      expect(() => parseApcOvernight(page('not-found'), ABSENT, Date.parse(now)), now)
+        .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+    }
+    for (const now of ['2026-03-03T23:59:00Z', '2026-03-07T00:00:00Z', '2026-12-11T12:00:00Z']) {
+      expect(() => parseApcOvernight(page('not-found'), ABSENT, Date.parse(now)), now).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    }
+    // British Summer Time: 23:30 UTC on 29 March 2026 is already the 30th in the UK.
+    const summer = '2026033199999999999991';
+    expect(() => parseApcOvernight(page('not-found').replace(ABSENT, summer), summer, Date.parse('2026-03-29T23:30:00Z')))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    const today = DateTime.now().setZone('Europe/London').toFormat('yyyyMMdd');
+    const booked = `${today}99999999999991`;
+    const any = vi.fn<typeof fetch>().mockImplementation(async (url) => absent(url));
+    await expect(carrier(any).track({ number: booked })).rejects.toMatchObject({ kind: 'indeterminate', name: 'NoHistoryError' });
+    await expect(carrier(any).recognize!(booked)).resolves.toEqual({ known: false });
   });
 
   it('takes twenty-two-digit waybills that open with a calendar date, and nothing else, without a request', async () => {

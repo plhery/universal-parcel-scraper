@@ -18,6 +18,8 @@ The page names the consignment by its seven-digit number, the end of the waybill
 looks up only the whole waybill, so the page is bound to the requested one by those seven digits.
 A waybill it does not have comes back on the search page with "Your consignment could not be
 found", which is a missing consignment only when the search field holds the requested waybill.
+The tracker lists a consignment from its first scan on, which can come hours after the booking,
+so for a waybill booked within a day of the lookup's date in the UK the notice is no history yet.
 "Consignment identifier is invalid" is a number the tracker does not accept. Redirects, other
 notices, block pages and HTTP errors keep their own failure kinds. Recognition uses the same
 lookup.

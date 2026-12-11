@@ -51,8 +51,15 @@ function summaryValue($: CheerioAPI, label: string): string {
   return cells.length === 1 ? clean(cells.text(), 200) : '';
 }
 
+/** Whether the waybill's booking date is within a day of `now`'s date in the UK, where APC books. */
+function bookedRecently(number: string, now: number): boolean {
+  const booked = number.slice(0, 8);
+  const today = DateTime.fromMillis(now, { zone: 'Europe/London' }).startOf('day');
+  return [-1, 0, 1].some(days => today.plus({ days }).toFormat('yyyyMMdd') === booked);
+}
+
 /** The search page APC sends back for a number it has no consignment page for. */
-function searchPage($: CheerioAPI, html: string, number: string): never {
+function searchPage($: CheerioAPI, html: string, number: string, now: number): never {
   const notices = $('p.login-error');
   if (!notices.length) {
     if (BLOCKED.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'APC Overnight answered with a block page');
@@ -64,7 +71,11 @@ function searchPage($: CheerioAPI, html: string, number: string): never {
   const echoed = fields.length === 1 ? returnedTrackingNumber(fields.attr('value')) : '';
   if (notice === NOT_FOUND || notice === INVALID) {
     if (echoed !== number) throw new SchemaError(PROVIDER, 'APC Overnight answered for a different number');
-    if (notice === NOT_FOUND) throw new NotFoundError(PROVIDER);
+    if (notice === NOT_FOUND) {
+      // The tracker lists a consignment from its first scan on, which can come hours after the booking.
+      if (bookedRecently(number, now)) throw new NoHistoryError(PROVIDER, 'APC Overnight lists no consignment booked this recently yet', { reason: 'no_history' });
+      throw new NotFoundError(PROVIDER);
+    }
     throw new InvalidInputError(PROVIDER, 'APC Overnight does not accept the number', { reason: 'wrong_number' });
   }
   throw new IndeterminateError(PROVIDER, 'APC Overnight answered with another notice');
@@ -85,12 +96,13 @@ function row(text: string, index: number): Row {
  * with its day and minute. The page names the consignment by its seven-digit
  * number, the end of the waybill it was asked for. A waybill the tracker does
  * not have, or of another shape, comes back on the search page with a notice.
+ * `now` dates the lookup, to tell a waybill not scanned yet from a missing one.
  */
-export function parseApcOvernight(html: string, rawNumber: string): CarrierResult {
+export function parseApcOvernight(html: string, rawNumber: string, now = Date.now()): CarrierResult {
   const number = normalizeApcOvernightNumber(rawNumber);
   const $ = load(html);
   const summaries = $('div.tracking-container div.con-summary');
-  if (!summaries.length) searchPage($, html, number);
+  if (!summaries.length) searchPage($, html, number, now);
   if (summaries.length !== 1) throw new SchemaError(PROVIDER, 'APC Overnight returned an unexpected consignment page');
   if (summaryValue($, 'Consignment number:') !== number.slice(-7)) {
     throw new SchemaError(PROVIDER, 'APC Overnight answered for a different consignment');
