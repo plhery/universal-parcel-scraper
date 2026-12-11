@@ -19,6 +19,9 @@ const NUMBER = /^(?=[A-Z]*\d)(?=\d*[A-Z])[A-Z0-9]{10}$/;
 // Chit Chats stamps its own scans to the millisecond; scans it relays from a
 // partner come without, or in the partner's precision.
 const OWN_CLOCK = /T\d{2}:\d{2}:\d{2}\.(?!000)\d{3}(?:Z|[+-]\d{2}:\d{2})$/;
+// The partners whose own scans are instants to the millisecond, which Chit Chats relays as the
+// same instants on Pacific time: GTA AirSkip's own tracker states each relayed scan's millisecond.
+const INSTANT_PARTNERS: ReadonlySet<string> = new Set(['gta-airskip']);
 // A Canadian postal code or a US ZIP code, which a partner's location can carry.
 const POSTCODE = /\b[A-Z]\d[A-Z][ -]?\d[A-Z]\d\b|\b\d{5}(?:-\d{4})?\b/gi;
 const WEIGHT = /^(\d{1,6}(?:\.\d{1,3})?) ?(kg|g|lb|oz)$/i;
@@ -48,7 +51,7 @@ function location(raw: string): string {
   return /\d/.test(place) ? '' : place;
 }
 
-function projectScan(row: unknown): { key: string; event: CarrierEvent } {
+function projectScan(row: unknown, partnerInstants: boolean): { key: string; event: CarrierEvent } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chit Chats returned an invalid scan');
   const description = text(row, 'title');
   if (!description) throw new SchemaError(PROVIDER, 'Chit Chats returned a scan without wording');
@@ -59,8 +62,9 @@ function projectScan(row: unknown): { key: string; event: CarrierEvent } {
   const place = location(text(row, 'location_description', 200));
   const staged = chitChatsStage(code, description);
   // A partner's scan carries Chit Chats' Pacific label over a clock that can be
-  // hours off the partner's own, so only its wall clock is kept.
-  const own = chitChatsOwnWording(description) && OWN_CLOCK.test(stamp);
+  // hours off the partner's own, so only its wall clock is kept, unless the
+  // partner's scans are instants to the millisecond that the label keeps.
+  const own = OWN_CLOCK.test(stamp) && (partnerInstants || chitChatsOwnWording(description));
   const wall = DateTime.fromISO(stamp, { setZone: true }).toISO({ includeOffset: false, suppressMilliseconds: true })!;
   const event: CarrierEvent = {
     ...(own ? { time: clock.iso } : { local_time: wall }),
@@ -121,10 +125,12 @@ export function parseChitChats(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Chit Chats returned a shipment without scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Chit Chats returned an oversized history');
 
+  const partner = carrierIdFromPartner(text(shipment, 'carrier', 64));
+  const partnerInstants = partner !== undefined && INSTANT_PARTNERS.has(partner);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const row of rows) {
-    const { key, event } = projectScan(row);
+    const { key, event } = projectScan(row, partnerInstants);
     if (seen.has(key)) continue;
     seen.add(key);
     events.push(event);
@@ -142,7 +148,6 @@ export function parseChitChats(payload: unknown, raw: string): CarrierResult {
   const dimensions = text(shipment, 'size_description', 80);
   const service = text(shipment, 'postage_description', 80);
   const destination = text(shipment, 'to_country_code', 8).toUpperCase();
-  const partner = carrierIdFromPartner(text(shipment, 'carrier', 64));
   const delivery = partnerNumber(text(shipment, 'carrier_tracking_code', 64), number);
   const receiver = recipientText(shipment._deprecated_fields, 'to_name');
   const address = recipientAddress(shipment);

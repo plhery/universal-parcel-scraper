@@ -33,7 +33,9 @@ recognition asks Chit Chats about it. Partner carriers' numbers stay with those 
   Its own scans (the label, the drop-off, its facilities and the hand-over, "In transit") carry
   milliseconds and are kept as instants. Relayed scans can be hours off the partner's own clock,
   so they are kept as wall clocks without an offset, in the reply's order. A scan in Chit Chats'
-  wording on a whole-second clock counts as relayed.
+  wording on a whole-second clock counts as relayed. GTA AirSkip's scans are the exception: its
+  own tracker gives each one to the millisecond, and Chit Chats relays the same instant on Pacific
+  time, so they are kept as instants.
 - Each scan has a status (`pre_transit`, `in_transit`, `out_for_delivery` or `delivered`) and the
   partner's wording. Delivery and out-for-delivery stage a scan outright. The other two also
   cover pickup notices and acceptance scans, so the wording decides first: Chit Chats' wordings,

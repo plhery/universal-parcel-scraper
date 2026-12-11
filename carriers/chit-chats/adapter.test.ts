@@ -179,6 +179,20 @@ describe('Chit Chats tracking adapter', () => {
     expect(unstaged.current_stage).toBeUndefined();
   });
 
+  it("keeps GTA AirSkip's relayed scans as the instants its own tracker gives them, on Pacific time", () => {
+    const relayed = (partner: string) => parseChitChats(edited('in-transit', (shipment) => {
+      shipment.carrier = partner;
+      shipment.tracking_events = [{ ...shipment.tracking_events[0]!, title: 'Arrived at Sorting Facility', status: 'in_transit',
+        created_at: '2026-12-08T05:59:45.590-08:00', location_description: 'REGINA, SK' }];
+    }), TRANSIT).events![0];
+    // GTA AirSkip's tracker gives this scan as 13:59:45.590 UTC.
+    expect(relayed('gtagsm')).toMatchObject({ time: '2026-12-08T05:59:45.590-08:00', location: 'REGINA, SK' });
+    expect(relayed('gtagsm')!.local_time).toBeUndefined();
+    // Another partner's scan keeps its wall clock.
+    expect(relayed('canada_post')).toMatchObject({ local_time: '2026-12-08T05:59:45.590' });
+    expect(relayed('canada_post')!.time).toBeUndefined();
+  });
+
   it('drops repeated scans, keeps the partner number only when it is one, and caps a long history', () => {
     const delivered = parseChitChats(payload('delivered'), DELIVERED);
     expect(delivered.events!.filter(event => event.description === 'Arrived at USPS Facility')).toHaveLength(1);
