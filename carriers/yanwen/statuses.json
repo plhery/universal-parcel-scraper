@@ -1571,6 +1571,7 @@
     {"wording": "Votre colis va être prochainement déposé en Point Relais.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Colis Privé taking the parcel to a relay point after a missed delivery: not yet there, so not ready for pickup, as Colis Privé's own map reads it."},
     {"wording": "Order data transmitted", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The last mile's pre-advice, sent before Yanwen's pickup scan: order data, not a move."},
     {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post's scan between its processing and its departure scans, relayed in capitals and again in its own case."},
-    {"wording": "Item departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post's departure from its processing plant after its in-transit scan, relayed in Yanwen's capitals."}
+    {"wording": "Item departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Canada Post's departure from its processing plant after its in-transit scan, relayed in Yanwen's capitals."},
+    {"wording": "Held at Post Office, At Customer Request", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "USPS's post office holding the parcel for the recipient to collect, as the recipient asked, relayed after its arrival there and before the delivery to a post office box; USPS's own map reads it the same."}
   ]
 }

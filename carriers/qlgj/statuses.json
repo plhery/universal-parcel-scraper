@@ -391,6 +391,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
       "note": "The parcel on its way from that central warehouse to the local one."
+    },
+    {
+      "wording": "your colissimo is being processed at the local sorting site.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Colissimo's local sorting site handling the parcel, copied after its logistics platforms and before the round."
     }
   ]
 }

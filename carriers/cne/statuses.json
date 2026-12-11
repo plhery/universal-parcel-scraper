@@ -173,6 +173,14 @@
       "note": "DHL's sort in Germany relayed after the hand-over, coded 2 (Shipping)."
     },
     {
+      "wording": "The shipment has been processed in the mail center.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "DHL's letter centre in Germany processing the parcel, relayed after the import release, coded 2 (Shipping): Deutsche Post's own row says it in German, \"Die Sendung wurde im Briefzentrum bearbeitet\"."
+    },
+    {
       "wording": "Parcel departed from Facility.",
       "language": "en",
       "stage": "in_transit",

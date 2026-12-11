@@ -35,8 +35,10 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Arrived at destination': 'in_transit',
   // CNE's hand-over to the destination network, before that network's own acceptance.
   'Handled by local carrier': 'in_transit',
-  // DHL's sort in Germany as CNE relays it after the hand-over, under its shipping code.
+  // DHL's sort in Germany as CNE relays it after the hand-over, under its shipping code, and its letter centre
+  // ("Briefzentrum") processing a small parcel after the import release.
   'The shipment has been processed in the parcel center of origin.': 'in_transit',
+  'The shipment has been processed in the mail center.': 'in_transit',
   // DHL's notice that the recipient redirected the parcel to a Packstation, as CNE relays it: the parcel travels on.
   'A Packstation was selected as the new delivery address.': 'in_transit',
   // YWE's depot sending the parcel on after receiving it, as CNE relays it under its shipping code and YWE's own map
