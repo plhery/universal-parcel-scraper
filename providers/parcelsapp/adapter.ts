@@ -133,6 +133,8 @@ function parseResponse(payload: unknown, trackingNumber: string, html: string, t
  * Vancouver clock they came out seven hours late (checked 2026-10-19). So do
  * PTT's: its own scans come three hours after ParcelsApp's digits, to the
  * minute, and read on Istanbul's clock each showed twice, three hours apart.
+ * So do JCEX's: its own rows, stated +08:00, have ParcelsApp's UTC digits to
+ * the second; read on Beijing's clock they came eight hours early.
  */
 function stateCarrierName(payload: Record<string, unknown>, state: Record<string, unknown>): unknown {
   const carriers = Array.isArray(payload.carriers) ? payload.carriers : [];
@@ -1682,7 +1684,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
     const location = scanLocation(name, state.location);
     if (placedOutsideChina(location)) return countryTimeZone(locatePlace(location)?.country) ?? undefined;
   }
-  if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship' || carrier === 'ptt'
+  if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship' || carrier === 'ptt' || carrier === 'jcex'
     || ownOffset(name, state.date, scanLocation(name, state.location)) || labeledOffsetClock(state.date, state.location)) return null;
   // FAR's tracker states each scan's offset, the origin's in China and the last-mile carrier's
   // abroad; ParcelsApp keeps the digits alone, so its copies keep their wall clock.

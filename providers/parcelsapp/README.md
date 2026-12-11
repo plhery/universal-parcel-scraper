@@ -809,6 +809,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   hours late.
 - So do PTT's scans: PTT's own clocks come three hours after ParcelsApp's digits, to the
   minute. Read on Istanbul's clock, each scan showed twice, three hours apart.
+- So do JCEX's scans: JCEX's own rows, stated +08:00, have ParcelsApp's UTC digits to the
+  second. Read on Beijing's clock, they came eight hours early.
 - So do PostNL's scans in Britain. FedEx International Connect lists the same scans two hours
   after ParcelsApp's digits, on Dutch summer time, so those digits are their UTC instants. Read
   on PostNL's Amsterdam clock, they came out two hours early. PostNL's scans in another country

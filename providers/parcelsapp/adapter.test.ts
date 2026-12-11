@@ -1380,6 +1380,16 @@ describe('ParcelsApp result parsing', () => {
     expect(result.events?.map((scan) => scan.time)).toEqual(['2026-06-10T09:01:00.000Z', '2026-06-10T07:43:00.000Z', '2026-06-05T10:19:00.000Z']);
   });
 
+  it('keeps the UTC instants ParcelsApp gives JCEX\'s scans', () => {
+    // JCEX states its partner's rows in the US on +08:00, and they have ParcelsApp's digits to the
+    // second: read on Beijing's clock, each came eight hours early.
+    const result = parseParcelsAppResponse({ carriers: ['JCEX'], states: [
+      { date: '2026-12-10T13:46:43Z', status: 'The courier has received this parcel', carrier: 0, location: 'NC, EXAMPLE' },
+      { date: '2026-12-08T13:40:39Z', status: 'Processing at Facility', carrier: 0, location: 'NY, Example' },
+    ] }, number, identity(), 'America/New_York');
+    expect(result.events?.map((scan) => scan.time)).toEqual(['2026-12-10T13:46:43.000Z', '2026-12-08T13:40:39.000Z']);
+  });
+
   it('keeps the UTC instants ParcelsApp gives PostNL\'s scans in Britain', () => {
     // FIC lists the same scans two hours after ParcelsApp's digits, on Dutch summer
     // time; read on PostNL's Amsterdam clock they came out two hours early.
