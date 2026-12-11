@@ -140,6 +140,16 @@ describe('Track123 public courier history', () => {
       'china-post').events!) {
       expect(row).not.toHaveProperty('time'); expect(row).not.toHaveProperty('time_zone');
     }
+    // The destination post's row placed by its office in its own script takes that town's clock; a place in Latin
+    // letters keeps China's offset.
+    const placed = (address: string) => {
+      const reply = china(['2026-12-05 00:00:00', '2026-12-04 16:00:00', '邮件在该国内转运中']);
+      reply.data.landWaybillLists[0]!.localDetails[0]!.address = address;
+      return parseTrack123Response(reply, NUMBER, 'china-post').events![0];
+    };
+    expect(placed('Москва 44')).toMatchObject({ time: '2026-12-04T21:00:00.000Z', local_time: '2026-12-05T00:00:00',
+      time_zone: 'Europe/Moscow', time_zone_basis: 'place' });
+    expect(placed('Salt Lake City, UT 84104')).toMatchObject({ time: '2026-12-04T16:00:00.000Z' });
     // Another courier's rows in the same words keep Track123's label.
     expect(parseTrack123Response({ ...china(arrived), data: { landWaybillLists: [{ ...china(arrived).data.landWaybillLists[0]!, localProviderCode: 'fedex' }] } },
       NUMBER).events).toMatchObject([{ time: '2026-01-08T00:47:00.000Z' }]);
