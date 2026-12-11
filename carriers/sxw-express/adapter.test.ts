@@ -97,6 +97,30 @@ it("leaves the delivering carrier's record of the sender's goods issue unstaged,
   expect(after?.current_stage).toBe(before?.current_stage);
 });
 
+it("reads InPost's driver's round with the hours it is due between as out for delivery, which the recipient's safe place keeps", () => {
+  const payload = JSON.parse(own('track.json'));
+  const rows = payload[0].data[0].trackDetails;
+  const depot = { ...rows[0], track_location: 'EXAMPLE SERVICE CENTRE' };
+  rows.unshift(
+    { ...depot, track_id: '2000097', track_content: "We've updated your preferred safe place", track_date: '2026-11-13 10:40:00', track_createdate: '2026-11-13 10:45:00' },
+    { ...depot, track_id: '2000098', track_content: 'Your parcel is with one of our drivers for delivery (due between 13:00 - 15:00)',
+      track_date: '2026-11-13 09:30:00', track_createdate: '2026-11-13 09:35:00' },
+  );
+  const result = parseHualeiTrack(payload, NUMBER, SXW, READ_AT);
+  expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+  expect(result?.events?.slice(0, 2).map((event) => [event.description, event.stage, event.stage_source])).toEqual([
+    ["We've updated your preferred safe place", undefined, undefined],
+    ['Your parcel is with one of our drivers for delivery (due between 13:00 - 15:00)', 'out_for_delivery', 'carrier_map']]);
+  for (const description of ['Your parcel is with one of our drivers for delivery (due between 9:00 - 11:00)',
+    'Your parcel is with one of our drivers for delivery (due between 13:00-15:00)']) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+  }
+  expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Your parcel is with one of our drivers for delivery (due soon)' }))
+    .toEqual({ kind: 'unknown' });
+  expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: "We've updated your preferred safe place" }))
+    .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+});
+
 it('reads the last-mile carrier\'s locker token as the parcel waiting for collection, not delivered', () => {
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'DELIVERED_TO_LOCKER' }))
     .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });

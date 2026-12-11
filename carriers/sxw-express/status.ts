@@ -21,8 +21,11 @@ export function sxwStage(_code: string | null, wording: string): Stage | undefin
 // Rows that name a depot, a branch or a reference, each found by the entry that holds them as an ellipsis or without
 // the reference: Packeta's depots and branches, PPL's depot, the delivering carrier's waybill, GOFO's delivery
 // with where it left the parcel and its support contact, which the platform can cut short, and the line's processing
-// centre before the flight, its place in brackets or after the step ("… (Hong Kong)", "… shipment Hong Kong").
+// centre before the flight, its place in brackets or after the step ("… (Hong Kong)", "… shipment Hong Kong"),
+// and InPost's driver's round with the hours it is due between.
 const PLACED: readonly (readonly [RegExp, string])[] = [
+  [/^your parcel is with one of our drivers for delivery \(due between \d{1,2}:\d{2} ?- ?\d{1,2}:\d{2}\)$/,
+    'your parcel is with one of our drivers for delivery (due between … - …)'],
   [/^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b/,
     'delivered, …. for delivery issues & tracking support, contact gofo at …'],
   [/^packet has been prepared to be dispatched from .{1,160} to .{1,160}\.$/, 'packet has been prepared to be dispatched from … to ….'],
