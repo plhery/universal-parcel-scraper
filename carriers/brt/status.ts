@@ -86,7 +86,7 @@ export function brtRelayedScan(label: string): { stage: Stage; wording: string }
 export const DPD_INTAKE: ReadonlySet<string> = new Set(['PARCEL_HANDED', 'ORI']);
 export const DPD_TRANSIT: ReadonlySet<string> = new Set(['IN_TRANSIT', 'SPL', 'AT_DELIVERY_CENTER']);
 
-const DPD_LEG_TRANSIT = 'In the DPD leg before BRT it moves the parcel only once DPD has taken it in; before that it names no movement of its own.';
+const DPD_LEG_TRANSIT = 'In the DPD leg before BRT it moves the parcel once DPD has taken it in, and the adapter reads it in transit then; before that the adapter leaves it without a stage.';
 
 /**
  * What the map says about one scan. BRT's own scans carry no code. A scan with a code comes from

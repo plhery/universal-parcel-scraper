@@ -1048,8 +1048,12 @@ describe('status map answers', () => {
     // DPD's transit wording moves the parcel once DPD has it, and its intake always gets a stage.
     expect(answer('brt', 'IN_TRANSIT', 'Your parcel is on its way')).toEqual({
       kind: 'intentional_gap',
-      note: 'In the DPD leg before BRT it moves the parcel only once DPD has taken it in; before that it names no movement of its own.',
+      note: 'In the DPD leg before BRT it moves the parcel once DPD has taken it in, and the adapter reads it in transit then; before that the adapter leaves it without a stage.',
     });
+    // The app reads a gap note that says the scan moves nothing as a notice keeping the stage before it, over the adapter's.
+    for (const [carrier, code] of [['brt', 'IN_TRANSIT'], ['dpd', 'SPL']] as const) {
+      expect(STATUS_MAPS[carrier]!.gaps.find((gap) => gap.code === code)?.note, code).not.toMatch(/no movement|moves? nothing|keeps? (?:the|its) stage/i);
+    }
     expect(answer('brt', 'PARCEL_HANDED', 'Parcel handed to DPD')).toEqual(unknown);
     expect(answer('brt', 'ORI', 'Your parcel arrived at our depot')).toEqual(unknown);
   });

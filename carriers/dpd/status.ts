@@ -220,7 +220,7 @@ export const statusMap: CarrierStatusMap = {
     { code: 'ORI', note: "DPD's map leaves it unmapped on purpose, like its twin PARCEL_HANDED, so an import that cleared customs does not step back to accepted. The adapter reads it as accepted only before anything moved the parcel." },
     ...GUEST_LABEL_GAPS,
     { wording: 'at delivery centre', note: "The label of AT_DELIVERY_CENTER as DPD's rendered pages spell it, which DPD's map leaves unmapped on purpose." },
-    { code: 'SPL', note: "Worded like IN_TRANSIT and seen on both sides of the origin depot, so it names no movement of its own. The adapter reads it as in transit right after the origin depot's inbound scan, the parcel leaving that depot." },
+    { code: 'SPL', note: "Worded like IN_TRANSIT and seen on both sides of the origin depot, so its code alone does not tell where the parcel is. The adapter reads it as in transit right after the origin depot's inbound scan, the parcel leaving that depot." },
     { code: 'OTHER', note: "The guest API's catch-all, which names no movement: the parcel keeps the stage it had." },
     { code: 'SPE', note: 'A delivery estimate or a changed delivery day, not a scan: the parcel keeps the stage it had.' },
     { code: 'MSDLO', note: 'The notice DPD emailed for the delivery round, not a scan: the parcel keeps the stage it had.' },
