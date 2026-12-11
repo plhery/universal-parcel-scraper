@@ -82,7 +82,8 @@
     {
       "id": "nz-post-2",
       "pattern": "^\\d{20}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "nz-post-3",

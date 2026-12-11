@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { BudgetExceededError, TransportError } from '../../core/errors/index.js';
@@ -1249,5 +1250,15 @@ describe('USPS lookup steps', () => {
 
   it('does not claim a partial identifier in the tracking path', () => {
     expect(parseTrackingInput(`https://tools.usps.com/tracking/${DELIVERED_NUMBER}EXTRA`).carrier).not.toBe('usps');
+  });
+});
+
+describe('USPS twenty-digit recognition', () => {
+  it('asks USPS in the browser phase about twenty bare digits only for a lookup from the United States', () => {
+    const browser = (number: string, countryHint?: string) => recognitionCandidates(number, { countryHint, phase: 'browser' }).map((row) => row.carrier);
+    expect(browser('70201290000043947769', 'US')).toContain('usps');
+    for (const countryHint of ['PL', 'DE', 'NZ', undefined]) expect(browser('70201290000043947769', countryHint), countryHint).not.toContain('usps');
+    // Its 22-digit PICs are asked about wherever the lookup comes from.
+    expect(browser('9405511899223456789014', 'PL')).toContain('usps');
   });
 });

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { adapter, NzPostTracker } from './adapter.js';
 import { normalizeNzPostNumber, parseNzPost } from './parser.js';
@@ -292,5 +293,13 @@ describe('NZ Post bounded anonymous transport', () => {
     await expect(new NzPostTracker({ fetcher: huge }).fetch(NUMBER)).rejects.toThrow('unexpectedly large');
     const malformed = vi.fn<typeof fetch>().mockResolvedValue(new Response('<html>Unavailable</html>'));
     await expect(new NzPostTracker({ fetcher: malformed }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });
+  });
+});
+
+describe('NZ Post twenty-digit recognition', () => {
+  it('asks NZ Post about twenty digits only for a lookup from New Zealand', () => {
+    const asked = (countryHint?: string) => recognitionCandidates('00793535000019932011', { countryHint }).map((row) => row.carrier);
+    expect(asked('NZ')).toContain('nz-post');
+    for (const countryHint of ['AU', 'PL', 'US', undefined]) expect(asked(countryHint), countryHint).not.toContain('nz-post');
   });
 });

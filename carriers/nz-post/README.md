@@ -15,6 +15,10 @@ A courier label is sixteen digits followed by a depot code, three digits and a
 two-letter suffix. The tracker answers only the whole label, so detection claims
 that shape and the adapter sends it unchanged.
 
+Its twenty-digit labels share their shape with other carriers' SSCC labels and
+national numbers, so recognition asks NZ Post about twenty digits only for a
+lookup from New Zealand.
+
 The short status and depot name provide the timeline. International mail scans
 carry their own EDIFACT codes; the border agency's hold is customs and its
 release resumes transit. Pending border clearance comes hours before an item

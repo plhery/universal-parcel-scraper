@@ -97,7 +97,8 @@
     {
       "id": "usps-1",
       "pattern": "^\\d{20}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "usps-2",

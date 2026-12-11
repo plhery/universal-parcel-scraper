@@ -27,6 +27,9 @@ UPS, whose Mail Innovations service prints it. A routing barcode selects USPS
 when its PIC would, unless a ZIP+4 add-on starting with 92 to 94 could also open a
 26-digit PIC. Other matching IMpb rules prioritize USPS as a candidate. None of them
 establish shipment existence.
+Twenty digits with no other structure are suggested too, as USPS prints some domestic labels
+that way, but the browser phase of recognition asks USPS about them only for a lookup from the
+United States: elsewhere such numbers are other carriers' SSCC labels and national numbers.
 Opt-in browser recognition reuses the lookup
 and requires dated activity. Anything else is rejected before a request. With neither browser it
 fails at once with `ChallengeError('USPS challenged direct tracking; configure
