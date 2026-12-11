@@ -62,6 +62,25 @@
         ]
       },
       "note": "Looked up as a domestic AWB on Azul Cargo's own tracker address, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "99999992",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-11",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner",
+          "azul-cargo",
+          "tforce-freight"
+        ]
+      },
+      "note": "Made-up AWB in the layout of Azul's domestic AWBs: eight digits, the last the first seven modulo 7. Eight digits are shared by several carriers, so the rule only offers Azul, and recognition asks it in the browser only about lookups from Brazil."
     }
   ]
 }

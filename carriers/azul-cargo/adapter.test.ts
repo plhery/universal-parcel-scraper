@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter, AzulCargoTracker, azulCargoTrackingUrl, normalizeAzulCargoNumber, parseAzulCargo } from './adapter.js';
@@ -130,6 +132,31 @@ describe('Azul Cargo Express tracking page', () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({ url: azulCargoTrackingUrl(NUMBER), skipHttp: true, maxTier: 3 });
     expect(JSON.parse(String(init?.body)).maxTimeout).toBeLessThanOrEqual(10_000);
     await expect(new AzulCargoTracker().fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+  });
+
+  it('confirms an AWB in the browser by its dated scans, and a missing one as unknown', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const made = adapter({ trawl: new TrawlClient('https://trawl.invalid'), browserExecutablePath: null, fetcher, recorder: NOOP_RECORDER, env: {} });
+    const answer = (html: string) => new Response(JSON.stringify({ url: azulCargoTrackingUrl(NUMBER), html, tier: 3, statusCode: 200 }));
+    fetcher.mockResolvedValueOnce(answer(page(card())));
+    await expect(made.recognizeWithBrowser!(NUMBER, { budgetMs: 40_000 })).resolves.toMatchObject({ known: true, finished: true, result: { status: 'delivered' } });
+    fetcher.mockResolvedValueOnce(answer(page(missing(NUMBER))));
+    await expect(made.recognizeWithBrowser!(NUMBER, { budgetMs: 40_000 })).resolves.toEqual({ known: false, lastActivityAt: null });
+    await expect(made.recognizeWithBrowser!('ABC12345')).resolves.toEqual({ known: false, lastActivityAt: null });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('is offered an eight-digit AWB whose check digit holds, and asked in the browser only from Brazil', () => {
+    // Synthetic AWBs: the eighth digit is the first seven modulo 7, as in airline AWB serials.
+    expect(detectCarrierMatch('12345675').candidates).toContain('azul-cargo');
+    expect(recognitionCandidates('12345675', { countryHint: 'BR', phase: 'browser' }).map(({ carrier }) => carrier)).toContain('azul-cargo');
+    for (const countryHint of ['US', 'FR', undefined]) {
+      expect(recognitionCandidates('12345675', { countryHint, phase: 'browser' }).map(({ carrier }) => carrier)).not.toContain('azul-cargo');
+    }
+    for (const number of ['12345676', '123456789', '57712345675']) {
+      expect(detectCarrierMatch(number).candidates ?? []).not.toContain('azul-cargo');
+      expect(recognitionCandidates(number, { countryHint: 'BR', phase: 'browser' }).map(({ carrier }) => carrier)).not.toContain('azul-cargo');
+    }
   });
 
   it('preserves upstream refusals and rejects a redirect to another page', async () => {

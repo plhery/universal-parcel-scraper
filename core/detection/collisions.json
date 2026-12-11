@@ -1456,9 +1456,10 @@
       "colisweb",
       "heppner",
       "mondial-relay",
-      "tforce-freight"
+      "tforce-freight",
+      "azul-cargo"
     ],
-    "reason": "8-digit numbers are shared by Colisweb, Heppner and Mondial Relay, and by TForce Freight's PROs written without their leading zero when the check digit passes; the number stays a low-confidence suggestion."
+    "reason": "8-digit numbers are shared by Colisweb, Heppner and Mondial Relay, and by TForce Freight's PROs written without their leading zero and Azul Cargo Express's domestic AWBs when the check digit passes; the number stays a low-confidence suggestion, and Azul is asked only about lookups from Brazil."
   },
   {
     "shape": "AA9{11}",

@@ -16347,6 +16347,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "azul-cargo",
+      "browserRecognitionRank": 125,
+      "browserRecognitionPattern": "^\\d{8}$",
       "localClocks": true,
       "browser": true
     },
@@ -16377,7 +16379,14 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{8}$",
+        "confidence": "low",
+        "checksum": "mod7",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "babyxpress": {
     "displayName": "BabyXpress",

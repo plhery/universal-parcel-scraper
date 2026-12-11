@@ -22,7 +22,11 @@
       "trawl"
     ],
     "localClocks": true,
-    "browser": true
+    "browser": true,
+    "browserRecognition": {
+      "rank": 125,
+      "pattern": "^\\d{8}$"
+    }
   },
   "capabilities": [
     "history",
@@ -92,5 +96,13 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "azul-cargo-awb",
+      "pattern": "^\\d{8}$",
+      "confidence": "low",
+      "checksum": "mod7",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

@@ -23,8 +23,11 @@ signatory; the phases' headings are not scans.
 ## Numbers
 
 Azul tracks a shipment by its AWB: eight digits, or eleven. The form strips the airline's 577
-prefix from an eleven-digit AWB, and so does the adapter. Eight and eleven digits are shared by
-several carriers, so no rule claims them.
+prefix from an eleven-digit AWB, and so does the adapter. An eight-digit AWB ends in the first
+seven digits modulo 7, as airline AWB serials do, and a rule offers Azul for such numbers with
+low confidence. Other carriers print eight digits too, so recognition asks Azul only about
+lookups from Brazil, and in the browser, since the tracker answers nothing else. Eleven digits
+are shared by several carriers, so no rule claims them.
 
 ## Links
 

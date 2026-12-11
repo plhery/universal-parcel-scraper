@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -35,5 +35,8 @@ export class AzulCargoTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new AzulCargoTracker({ trawl: environment.trawl, fetcher: environment.fetcher, recorder: environment.recorder });
-  return { id: 'azul-cargo', recordsSteps: true, steps: ['trawl'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'azul-cargo', recordsSteps: true, steps: ['trawl'], track: (input, context) => tracker.fetch(input.number, context),
+    // Every step is the browser's, so only browser recognition can ask Azul about an AWB.
+    recognizeWithBrowser: (number, context) => accepted(() => normalizeAzulCargoNumber(number))
+      ? recognizeFromBrowserLookup(() => tracker.fetch(number, context)) : Promise.resolve({ known: false, lastActivityAt: null }) };
 };
