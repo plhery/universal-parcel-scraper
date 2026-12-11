@@ -29,6 +29,9 @@ const codes: Record<string, ClassifiedStatus> = {
   'BDE/47': { status: 'exception', stage: 'exception' },
   'BDI/40': { status: 'exception', stage: 'exception' },
   'BDR/83': { status: 'exception', stage: 'exception' },
+  // The sender asked Correios to suspend the delivery to the recipient ("Solicitação de suspensão de entrega ao
+  // destinatário"): the item goes back to the sender instead.
+  'BLQ/11': { status: 'exception', stage: 'exception' },
   'OEC/01': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // Out for delivery back to the sender: the parcel is on its way back.
   'OEC/09': { status: 'exception', stage: 'returned' },

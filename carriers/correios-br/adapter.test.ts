@@ -215,6 +215,20 @@ describe('Correios parser', () => {
     expect(statusMapAnswer({ carrier: 'correios-br', providerCode: 'CO/01', description: 'Objeto coletado' })).toEqual({ kind: 'mapped', stage: 'accepted' });
   });
 
+  it("reads the sender's request to suspend the delivery as an exception, after a failed attempt", () => {
+    const at = (time: string) => ({ date: `2026-01-0${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
+    const suspended = 'Solicitação de suspensão de entrega ao destinatário';
+    const result = parseCorreios({ ...fixture, eventos: [
+      scan('BLQ', '11', suspended, at('7 15:20:00')),
+      scan('FC', '07', 'Objeto não entregue - carteiro não atendido', at('5 14:40:00')),
+      scan('DO', '01', 'Objeto em transferência - por favor aguarde', at('5 06:10:00')),
+    ] }, NUMBER);
+    expect(result.events!.map(({ provider_code: code, stage }) => [code, stage]))
+      .toEqual([['BLQ/11', 'exception'], ['FC/07', 'failed_attempt'], ['DO/01', 'in_transit']]);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(statusMapAnswer({ carrier: 'correios-br', providerCode: 'BLQ/11', description: suspended })).toEqual({ kind: 'mapped', stage: 'exception' });
+  });
+
   it('reads the information sent to customs ahead of an import as its declaration, and as customs once it is in Brazil', () => {
     const at = (time: string) => ({ date: `2026-01-${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
     const inBrazil = { unidade: { endereco: { cidade: 'Cidade Exemplo', uf: 'PR' } } };
