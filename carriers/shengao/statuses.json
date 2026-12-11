@@ -70,6 +70,8 @@
     {"wording": "Domestic customs clearance completed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Export clearance in China before the airline, written with a full stop."},
     {"wording": "Handed over to airline.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The hand-over to the airline after the export clearance."},
     {"wording": "Awaiting flight assignment.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "At the airport once the airline has the parcel, until a flight is booked for it: on the way."},
-    {"wording": "The flight has departed …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The take-off, naming its month and day, read as an ellipsis: \"The flight has departed Mar? 8.\""}
+    {"wording": "The flight has departed …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The take-off, naming its month and day, read as an ellipsis: \"The flight has departed Mar? 8.\""},
+    {"wording": "Flight ETD …", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The flight's estimated take-off, naming its month and day, read as an ellipsis: \"Flight ETD Mar? 8.\" A forecast, not a movement, so the parcel keeps the stage of the scan before it; the row's clock is when the line wrote it."},
+    {"wording": "Flight ETA …", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The flight's estimated landing, written after the take-off and read as \"Flight ETD …\" is: a forecast, so the parcel keeps the stage of the scan before it."}
   ]
 }

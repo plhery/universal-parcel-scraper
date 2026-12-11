@@ -163,6 +163,34 @@ describe('SHENGAO tracking adapter', () => {
     }
   });
 
+  it('keeps the stage before the estimated take-off and landing, dated when the line wrote them, not on the day they name', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const rows: Array<[string, string]> = [
+      ['2026-03-08 10:15:00', 'Flight ETA Mar? 9.'],
+      ['2026-03-08 10:05:00', 'The flight has departed Mar? 8.'],
+      ['2026-03-06 06:30:00', 'Flight ETD Mar? 8.'],
+      ['2026-03-05 20:10:00', 'Awaiting flight assignment.'],
+      ['2026-03-05 17:40:00', 'Handed over to airline.'],
+      ['2026-03-03 10:00:00', '到达收货点'],
+    ];
+    record.trackDetails = rows.map(([date, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_content: content, track_kind: '', track_location: '' }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
+    const result = parseShengaoTrack(payload, NUMBER, READ_AT)!;
+    expect(result.events!.slice(0, 5).map(({ time, description, stage, stage_source }) => [time, description, stage, stage_source])).toEqual([
+      ['2026-03-08T10:15:00+08:00', 'Flight ETA Mar? 9.', 'in_transit', 'none'],
+      ['2026-03-08T10:05:00+08:00', 'The flight has departed Mar? 8.', 'in_transit', 'carrier_map'],
+      ['2026-03-06T06:30:00+08:00', 'Flight ETD Mar? 8.', 'in_transit', 'none'],
+      ['2026-03-05T20:10:00+08:00', 'Awaiting flight assignment.', 'in_transit', 'carrier_map'],
+      ['2026-03-05T17:40:00+08:00', 'Handed over to airline.', 'in_transit', 'carrier_map'],
+    ]);
+    for (const description of ['Flight ETD Mar? 8.', 'Flight ETA Apr 23.']) {
+      expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    }
+  });
+
   it('maps every wording it lists, in Chinese and in the English it shows, and the app reads the map', () => {
     for (const entry of ENTRIES) {
       expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);

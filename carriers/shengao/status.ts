@@ -22,6 +22,8 @@ const AIRPORT = /^(arrived at )[^,;:…]{1,80}( airport)$/;
 // The take-off a line's short rows date by month and day, the month's abbreviation sometimes followed by a question mark:
 // "The flight has departed Mar? 8.". The rows' own clock is when the line wrote them.
 const DEPARTED_ON = /^(the flight has departed )[a-z]{3}\?? ?\d{1,2}\.?$/;
+// The estimated take-off and landing they date the same way: "Flight ETD Mar? 8.", "Flight ETA Mar? 9.".
+const FLIGHT_ESTIMATE = /^(flight et[ad] )[a-z]{3}\?? ?\d{1,2}\.?$/;
 
 /** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name, or an airport, becomes an ellipsis. */
 const scanKey = (wording: string): string => wording
@@ -31,7 +33,8 @@ const scanKey = (wording: string): string => wording
   .replace(EXPECTED_FLIGHT, '$1…')
   .replace(FLIGHT_DAY, '$1…$2…$3')
   .replace(AIRPORT, '$1…$2')
-  .replace(DEPARTED_ON, '$1…');
+  .replace(DEPARTED_ON, '$1…')
+  .replace(FLIGHT_ESTIMATE, '$1…');
 
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,
