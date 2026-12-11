@@ -29,8 +29,10 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'Dispatched from sorting center': 'in_transit',
   'Parcel has been accepted at the branch': 'in_transit',
   'Parcel has been redirected to a different point': 'in_transit',
-  // The parcel sent to a locker instead, and the other point the recipient picked: on its way there.
+  // The parcel sent to a locker or to the recipient's door instead, and the other point the recipient picked: on its
+  // way there.
   'Parcel has been redirected to a parcel locker': 'in_transit',
+  "Parcel has been redirected to the recipient's address": 'in_transit',
   'Alternative point has been indicated': 'in_transit',
   // Notices while the parcel is on its way; neither stops it.
   'Parcel may be delivered with delay': 'in_transit',

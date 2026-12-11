@@ -17,6 +17,7 @@
     {"wording": "Parcel has been accepted at the branch", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Parcel has been redirected to a different point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Follows the recipient's choice of another point."},
     {"wording": "Parcel has been redirected to a parcel locker", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The parcel sent to a locker instead of the door, after its release for delivery: on its way there."},
+    {"wording": "Parcel has been redirected to the recipient's address", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel sent to the recipient's door instead, hours after its release for delivery: on its way there, as a redirection to a locker reads."},
     {"wording": "Alternative point has been indicated", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The other point the parcel goes to, chosen a minute after its redirection: on its way there."},
     {"wording": "Parcel may be delivered with delay", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A notice; the parcel keeps moving."},
     {"wording": "Parcel delivery time has been arranged with the recipient", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A notice; the parcel keeps moving."},

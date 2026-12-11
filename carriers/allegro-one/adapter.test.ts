@@ -212,6 +212,18 @@ describe('Allegro One HTTP adapter', () => {
     }
   });
 
+  it("reads a parcel redirected to the recipient's address after its release for delivery as on its way there", () => {
+    const wording = "Parcel has been redirected to the recipient's address";
+    const result = parseAllegroOne({ status: [
+      { eventTimestamp: '2026-10-10T12:40:00Z', description: wording },
+      { eventTimestamp: '2026-10-10T08:15:00Z', description: 'Parcel has been released for delivery' },
+      { eventTimestamp: '2026-10-10T05:30:00Z', description: 'Parcel has been accepted at the branch' },
+    ] }, READY);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: wording });
+    expect(result.events![0]).toMatchObject({ description: wording, stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'allegro-one', description: wording })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
   it('reads a parcel taken back once its pick-up time expired as a return under way, unless it goes to a point again', () => {
     const payload = fixture('ready');
     payload.status.unshift(
