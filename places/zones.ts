@@ -45,7 +45,9 @@ const COUNTRY_CLOCKS: Readonly<Record<string, readonly Clock[]>> = {
     ['America/Creston', 49.1, -116.5], ['America/Dawson_Creek', 55.8, -120.2],
     ['America/Fort_Nelson', 58.8, -122.7], ['America/Whitehorse', 60.7, -135.1], ['America/Dawson', 64.1, -139.4]],
   CD: [['Africa/Kinshasa', -4.3, 15.3], ['Africa/Lubumbashi', -11.7, 27.5]],
-  CL: [['America/Santiago', -33.5, -70.7], ['America/Coyhaique', -45.6, -72.1],
+  // Los Lagos, Chiloé included, keeps Santiago's clock but lies nearer Coyhaique than Santiago, so
+  // Santiago's clock takes a second place there, at Puerto Montt.
+  CL: [['America/Santiago', -33.5, -70.7], ['America/Santiago', -41.5, -72.9], ['America/Coyhaique', -45.6, -72.1],
     ['America/Punta_Arenas', -53.1, -70.9], ['Pacific/Easter', -27.1, -109.4]],
   EC: [['America/Guayaquil', -2.2, -79.8], ['Pacific/Galapagos', -0.9, -89.6]],
   ES: [['Europe/Madrid', 40.4, -3.7], ['Atlantic/Canary', 28.1, -15.4]],

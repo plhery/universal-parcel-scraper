@@ -480,6 +480,12 @@ describe('locatePlace', () => {
     expect(placeTimeZone(place('Volgograd', ['RU'])!)).toBe('Europe/Volgograd');
   });
 
+  it("keeps Los Lagos, Chiloé included, on Santiago's clock, and Aysén on its own", () => {
+    for (const town of ['Castro', 'Ancud', 'Puerto Montt', 'Osorno', 'Valdivia']) expect(placeTimeZone(place(town, ['CL'])!), town).toBe('America/Santiago');
+    for (const town of ['Coyhaique', 'Puerto Aysen']) expect(placeTimeZone(place(town, ['CL'])!), town).toBe('America/Coyhaique');
+    expect(placeTimeZone(place('Punta Arenas', ['CL'])!)).toBe('America/Punta_Arenas');
+  });
+
   it('reads a town of a country written in Greek or Thai by its name in that script', () => {
     expect(place('ΑΘΗΝΑ 00000')).toMatchObject({ country: 'GR', name: 'Athens' });
     expect(place('Θεσσαλονίκη')).toMatchObject({ country: 'GR', latitude: 40.641 });
