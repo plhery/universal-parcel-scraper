@@ -222,7 +222,7 @@ describe('ePost Global HTTP adapter', () => {
     expect(result).toMatchObject({ current_stage: 'failed_attempt' });
   });
 
-  it('reads MailAmericas’ return to its branch by the last-mile carrier, relayed under DV-1, as returned', () => {
+  it('reads MailAmericas’ drop-off at its branch after a round, relayed under DV-1, as a failed round, as MailAmericas does', () => {
     const row = (ECode: string, Event: string, EventDT: string) => ({ ECode, Event, EventDT, Loc: '' });
     const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
       details.Events.splice(0, 0,
@@ -230,8 +230,8 @@ describe('ePost Global HTTP adapter', () => {
         row('LM-7', 'Delivery office - Recipient Absent.', '2026-07-16T06:55:15'));
     }), ROYAL);
     expect(result.events!.slice(0, 2).map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
-      ['DV-1', 'returned', 'carrier_map'], ['LM-7', 'failed_attempt', 'carrier_map']]);
-    expect(result).toMatchObject({ current_stage: 'returned' });
+      ['DV-1', 'failed_attempt', 'carrier_map'], ['LM-7', 'failed_attempt', 'carrier_map']]);
+    expect(result).toMatchObject({ current_stage: 'failed_attempt' });
   });
 
   it('reads the rows it relays from OSM Worldwide by OSM’s codes, in the stages OSM’s own tracker gives them', () => {
