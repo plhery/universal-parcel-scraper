@@ -1,22 +1,34 @@
 # CDEK
 
 Tracks CDEK orders through the guest lookup that CDEK's app and its order page on `my.cdek.ru`
-use.
+use, and through the site's tracker on `www.cdek.ru` for orders handled in Kazakhstan, which that
+lookup does not know.
 
 ## How it works
 
 The app and the page at `my.cdek.ru/lkfl/order/{number}` ask the same service,
 `GET https://my.cdek.ru/api/lkfl/v3/tracing/trackInfoBeta/{number}`. It needs no account, key,
-cookie or phone confirmation, and it accepts a plain client. The tracker on `www.cdek.ru`, and the
-sites for Kazakhstan and Belarus, sit behind ServicePipe's bot check, which shows a headless
-browser a CAPTCHA, so the adapter does not use them. A request that fails to reach CDEK is sent
-once more within the budget.
+cookie or phone confirmation, and it accepts a plain client. A request that fails to reach CDEK
+is sent once more within the budget.
+
+The tracker on `www.cdek.ru` sits behind ServicePipe's bot check, which refuses a plain client
+with HTTP 403. Its page asks `GET /api-site/track/info/?track={order}&locale=ru&token=&phone=`.
+For an order numbered `AK-` and nine digits that the app's service does not know or cannot answer
+for, the adapter opens the page `/ru/tracking/?order_id={order}` in TRAWL's browser, which passes
+the check, and reads the page's own reply to that request. TRAWL's helper takes that page for one
+whole order of that layout and leaves pictures, fonts and measurement unloaded. The number
+arrives without its hyphen, and the adapter puts it back. Recognition does not open the browser.
 
 A number the service does not know comes back as HTTP 404 with the code
 `tracing.cant_determine_order`, so it is not found; any other 404 is a transport failure. The
 service's tracking limit and HTTP 429 are rate limits, its "try again later" is inconclusive, and
 ServicePipe's page is a challenge, even with HTTP 200. Other HTTP errors and malformed replies
 keep their own failure kinds. Recognition uses the same lookup.
+
+The site's tracker answers an order it does not know with HTTP 404 and the code
+`cant_determine_order`, which is not found; any other 404 is a transport failure. A refusal by the
+bot check is a challenge, HTTP 429 a rate limit, and a page that never asked for the order a
+challenge.
 
 ## Numbers
 
@@ -39,13 +51,19 @@ yet are marked as future, as the app reads them; they are not scans and are left
 UTC instants. "Не вручён", the end of an order that did not reach its recipient, is
 an exception.
 
+The site's reply has the same milestones and codes, with unreached ones marked as not completed,
+and the scans within each grouped by city. It dates them by their day alone, so those scans keep
+their day. The current milestone also carries the instant it was set; when it has no scans of its
+own, its event takes that instant.
+
 ParcelsApp relays CDEK's scans as labels naming the leg of the trip, such as "Принят в городе
 отправителя" and "Вручено", without a code. A scan filed under CDEK's name takes its stage from
 these labels and keeps the relayed wording.
 
 The recipient's initials and address are read, and the pickup code when the reply gives one.
 The sender's address, the offices with their phones, hours and coordinates, the courier's agreed
-slot, the storage deadline and payments are not read.
+slot, the storage deadline and payments are not read. The site's reply gives no pickup code; its
+offices, weight, notes and dates are not read either.
 
 ## Limitations
 
@@ -55,10 +73,9 @@ service's tracking limit and "try again later" answers, and its replies for othe
 numbers were not seen live; the adapter follows the app's code for them.
 
 The app's service does not know every order the site's tracker shows. An order handled in
-Kazakhstan with a number of `AK-` and nine digits is unknown to it, with or without the hyphen,
-while the site's tracker answers it through `GET /api-site/track/info/?track=` on `www.cdek.ru`. That call sits
-behind ServicePipe's bot check, which refuses a plain client with HTTP 403, so the adapter does not
-make it. Orders handled in Belarus and Serbia were not checked.
+Kazakhstan with a number of `AK-` and nine digits is unknown to it, with or without the hyphen, so
+its scans come from the site, by day, and only where TRAWL is configured. Orders handled in
+Belarus and Serbia were not checked, and the site is not asked for them.
 
 ## Links
 

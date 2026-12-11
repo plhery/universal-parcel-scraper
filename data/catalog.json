@@ -24554,7 +24554,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "cdek",
-      "recognitionRank": 440
+      "recognitionRank": 440,
+      "browser": true
     },
     "canaryUrl": "https://my.cdek.ru/lkfl/",
     "trackingUrlTemplate": "https://my.cdek.ru/lkfl/order/{trackingNumber}",

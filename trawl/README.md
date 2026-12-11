@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Biman and Kuwait Post. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Biman, Kuwait Post and CDEK. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -107,6 +107,10 @@ asks the tracking endpoint for the number with its token. The helper keeps that 
 missing-resource page of a number Speedy does not know, or the 406 of a refused token.
 DPD Romania opens MyDPD, the same tracker on DPD Romania's host, for the waybill and keeps its
 one reply the same way. DPD Greece does the same on its own MyDPD host.
+CDEK opens the Russian tracker on `www.cdek.ru` for an order numbered `AK-` and nine digits. The
+page passes ServicePipe's check and asks the site's tracking endpoint for the order once. The helper
+keeps that one reply, or the 404 the site gives an order it does not know, and leaves pictures,
+fonts and measurement unloaded.
 Hapag-Lloyd opens its tracking page with the whole reference in the page's route. Cloudflare's
 check and then the page's own Turnstile may each show their checkbox; the helper clicks one only
 when nothing covers it, at most three times. The page then asks the tracking service for the

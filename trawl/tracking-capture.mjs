@@ -632,6 +632,28 @@ const SITES = [
     },
   },
   {
+    // CDEK's site tracker passes ServicePipe's bot check, then asks for the
+    // order in its address once. Orders CDEK handles in Kazakhstan, `AK-` and
+    // nine digits, are on it and not on the app's service. An order it does
+    // not know gets HTTP 404 with the site's own code, kept.
+    api: 'https://www.cdek.ru/api-site/track/info/',
+    provider: 'CDEK',
+    requestMethod: 'GET',
+    readStatuses: [404],
+    readyOnRequest: true,
+    lean: true,
+    apiForNumber(number) {
+      return `${this.api}?track=${number}&locale=ru&token=&phone=`;
+    },
+    number(page) {
+      if (page.origin !== 'https://www.cdek.ru' || page.pathname !== '/ru/tracking/' || page.hash) return null;
+      const values = [...page.searchParams];
+      return values.length === 1 && values[0][0] === 'order_id' && /^AK-\d{9}$/.test(values[0][1]) ? values[0][1] : null;
+    },
+    // One request, one final reply. The adapter binds the order it names.
+    settled() { return true; },
+  },
+  {
     // MySpeedy's tracker passes its Turnstile check, then asks for the number
     // in its route once, with the check's token. A number it does not know
     // gets its 404 page and a refused token gets 406; both are kept.

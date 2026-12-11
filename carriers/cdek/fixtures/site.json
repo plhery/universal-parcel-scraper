@@ -1,0 +1,159 @@
+{
+  "success": true,
+  "code": 200,
+  "error": null,
+  "data": {
+    "orderNumber": "AK-000000009",
+    "type": "CDEK",
+    "orderDate": "2026-05-04",
+    "tariffDateEnd": "2026-05-12",
+    "tariffDeliveryDate": "2026-05-12",
+    "tariffDeliveryDateChanged": false,
+    "tariffNotOnTime": false,
+    "storageDateEnd": "2026-05-17",
+    "deliveryAgreementDate": null,
+    "cityFrom": {
+      "code": "90001",
+      "name": "Примерск",
+      "timezone": "Asia/Almaty",
+      "timezoneOffset": "+05:00"
+    },
+    "cityTo": {
+      "code": "90002",
+      "name": "Образцово",
+      "timezone": "Asia/Almaty",
+      "timezoneOffset": "+05:00"
+    },
+    "weight": 1.2,
+    "stockType": "4",
+    "receiver": {
+      "initials": "Иван П.",
+      "type": "PERSON",
+      "address": {
+        "title": "Образцово, ул. Вымышленная, 7",
+        "city": "Образцово",
+        "country": {
+          "code": "KZ",
+          "name": "Казахстан"
+        },
+        "office": {
+          "systemName": "OBR99",
+          "type": "PVZ",
+          "comment": "Вход со двора",
+          "phones": [
+            "+70000000000"
+          ],
+          "schedule": [
+            {
+              "day": "Пн-Вс",
+              "time": "09:00-21:00"
+            }
+          ],
+          "specialWorkDays": [],
+          "worktime": [
+            "Пн-Вс 09:00-21:00"
+          ],
+          "notes": null,
+          "pathForWebView": "https://example.invalid/office/OBR99",
+          "brandName": null
+        }
+      }
+    },
+    "returnOrderNumber": null,
+    "notes": [],
+    "nonDeliveryNote": {
+      "code": null,
+      "name": null
+    },
+    "canBeReturned": false,
+    "cdekOrderType": 5,
+    "statuses": [
+      {
+        "id": 0,
+        "code": "CREATED",
+        "name": "Создан",
+        "note": null,
+        "date": "2026-05-04",
+        "completed": true
+      },
+      {
+        "id": 1,
+        "code": "IN_PROGRESS",
+        "name": "В пути",
+        "note": null,
+        "date": "2026-05-05",
+        "completed": true,
+        "items": [
+          {
+            "code": "90001",
+            "name": "Примерск",
+            "statuses": [
+              {
+                "code": "ACCEPTED_FOR_DELIVERY",
+                "name": "Принят на доставку",
+                "date": "2026-05-05"
+              },
+              {
+                "code": "SENT_TO_NEXT_CITY",
+                "name": "Отправлено в г. Образцово",
+                "date": "2026-05-06"
+              }
+            ]
+          },
+          {
+            "code": "90002",
+            "name": "Образцово",
+            "statuses": [
+              {
+                "code": "ACCEPTED_AT_SORTING_CENTER",
+                "name": "Прибыл в сортировочный центр",
+                "date": "2026-05-08"
+              },
+              {
+                "code": "SENT_TO_PICK_UP_POINT",
+                "name": "Отправлен в пункт выдачи",
+                "date": "2026-05-08"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "code": "READY_FOR_PICK_UP",
+        "name": "Готов к выдаче",
+        "note": null,
+        "date": "2026-05-09",
+        "completed": true,
+        "items": [
+          {
+            "code": "90002",
+            "name": "Образцово",
+            "statuses": [
+              {
+                "code": "READY_FOR_PICK_UP",
+                "name": "Поступил. Заберите заказ",
+                "date": "2026-05-09"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "code": "DELIVERED",
+        "name": "Вручён",
+        "note": null,
+        "date": null,
+        "completed": false
+      }
+    ],
+    "status": {
+      "code": "READY_FOR_PICK_UP",
+      "name": "Готов к выдаче",
+      "note": null,
+      "date": "2026-05-09",
+      "timestamp": "2026-05-09T04:30:00Z"
+    }
+  }
+}

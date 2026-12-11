@@ -457,6 +457,49 @@ test('SwiftX reports a page that never asked for the number and a failed query',
   await assert.rejects(capture.drain(), { message: 'SwiftX tracking request failed: network failure' });
 });
 
+const cdekApi = 'https://www.cdek.ru/api-site/track/info/';
+// A made-up order in the layout of those CDEK handles in Kazakhstan, the same one the adapter's tests use.
+const cdekOrder = 'AK-000000009';
+const cdekUrl = `https://www.cdek.ru/ru/tracking/?order_id=${cdekOrder}`;
+const cdekRequest = `${cdekApi}?track=${cdekOrder}&locale=ru&token=&phone=`;
+
+test('CDEK captures only its site tracker page for one whole AK order and the page\'s exact request', async () => {
+  for (const url of [cdekUrl.replace('www.cdek.ru', 'other.test'), cdekUrl.replace('/ru/', '/en/'), cdekUrl + '&x=1', cdekUrl + '#x',
+    cdekUrl.replace(cdekOrder, 'AK000000009'), cdekUrl.replace(cdekOrder, 'AK-0000000009'), cdekUrl.replace(cdekOrder, '10000000009'),
+    cdekUrl.replace('/tracking/', '/tracking')]) {
+    assert.equal(await attachTrackingCapture({}, url, { captureResponses: [cdekApi] }), undefined);
+  }
+  const { capture, respond, routes } = await fixture(cdekUrl, cdekApi);
+  // Pictures, fonts and measurement stay unloaded.
+  assert.equal(routes.length, 1);
+  const found = JSON.stringify({ success: true, code: 200, error: null, data: { orderNumber: cdekOrder } });
+  await respond(found, { url: cdekRequest.replace(cdekOrder, 'AK-000000017') });
+  await respond(found, { url: cdekRequest.replace('locale=ru', 'locale=en') });
+  await respond(found, { url: cdekRequest, method: 'POST' });
+  assert.equal(capture.hasResponse(), false);
+  await respond(found, { url: cdekRequest });
+  await capture.settle(100);
+  assert.equal(capture.hasResponse(), true);
+  const rows = (await capture.drain()).capturedResponses;
+  assert.deepEqual(rows.map(row => [row.url, row.status, JSON.parse(row.body).data.orderNumber]), [[cdekRequest, 200, cdekOrder]]);
+});
+
+test('CDEK keeps the site\'s not-found notice, and refusals without their bodies', async () => {
+  const notice = JSON.stringify({ success: false, code: 404, error: [{ message: 'Заказ не найден', code: 'cant_determine_order' }], data: null });
+  for (const [status, body, kept] of [[404, notice, notice], [403, '<html>blocked</html>', null], [429, 'slow down', null]]) {
+    const { capture, respond } = await fixture(cdekUrl, cdekApi);
+    await respond(body, { url: cdekRequest, status, headers: { 'retry-after': '60' },
+      ...(kept === null ? { read: () => { throw new Error('must not read a refused body'); } } : {}) });
+    await capture.settle(100);
+    assert.equal(capture.hasResponse(), true);
+    const [row] = (await capture.drain()).capturedResponses;
+    assert.deepEqual([row.status, row.body, row.error], [status, kept, undefined]);
+  }
+  const silent = await fixture(cdekUrl, cdekApi);
+  await silent.capture.settle(1);
+  await assert.rejects(silent.capture.drain(), { message: 'CDEK produced no tracking response after submission' });
+});
+
 const speedyApi = 'https://myspeedy.speedy.bg/rest/public/track';
 // A made-up number in Speedy's eleven-digit layout, the same one the adapter's tests use.
 const speedyNumber = '69000000001';

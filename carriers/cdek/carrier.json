@@ -24,11 +24,13 @@
     "adapter": "cdek",
     "steps": [
       "direct",
-      "retry"
+      "retry",
+      "trawl"
     ],
     "recognition": {
       "rank": 440
-    }
+    },
+    "browser": true
   },
   "capabilities": [
     "history",

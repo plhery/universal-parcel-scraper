@@ -1,27 +1,34 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
-import { runSteps } from '../../core/runner/index.js';
+import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
+import { decodeText, fetchBounded, parseJsonBytes, userAgentOf, type TrawlClient } from '../../core/transport/index.js';
 import { CDEK_ERRORS, CDEK_MAX_BYTES, cdekErrorCode, normalizeCdekNumber, parseCdek, PROVIDER } from './parser.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
+import { CDEK_SITE_API, cdekSiteOrder, cdekSitePage, readCdekSite } from './site.js';
 
 // The guest lookup of CDEK's app and of its order page on my.cdek.ru. It asks
 // for no key, cookie or phone confirmation. The tracker on www.cdek.ru sits
-// behind a bot check that gives a headless browser a CAPTCHA.
+// behind ServicePipe's bot check; only TRAWL's browser asks it, for an order
+// the app's service does not know.
 export const CDEK_ENDPOINT = 'https://my.cdek.ru/api/lkfl/v3/tracing/trackInfoBeta/';
 // The service's own refusals come with a JSON code; 404 is also its answer for an unknown number.
 const ANSWERS = [400, 403, 404, 422, 429];
 // ServicePipe's bot check, which fronts CDEK's sites and can answer with HTTP 200.
 const BLOCKED = /servicepipe\.tech|js-challenge-loader|id_captcha_frame_div|get_cookie_spsn|<title>\s*(?:403 )?Forbidden/i;
 
-export class CdekTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+// The site's page loads its scripts and passes the bot check before it asks for the order.
+const SITE_MAX_MS = 45_000;
 
-  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+export class CdekTracker {
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; trawl?: TrawlClient | null } = {}) {}
+
+  /** `browser: false` keeps the lookup to the app's service, as recognition does. */
+  async fetch(raw: string, context: TrackingContext = {}, { browser = true }: { browser?: boolean } = {}): Promise<CarrierResult> {
     const number = normalizeCdekNumber(raw);
+    const order = browser && this.options.trawl ? cdekSiteOrder(number) : null;
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const { response, bytes } = await fetchBounded(`${CDEK_ENDPOINT}${encodeURIComponent(number)}`, {
         signal, headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
@@ -51,21 +58,34 @@ export class CdekTracker {
       throw new TransportError(PROVIDER, `CDEK tracking service answered HTTP ${response.status}`);
     };
     // A request that fails to reach CDEK, or hangs, gets one more try: the
-    // first gets half of the budget, so the retry fits in the rest.
-    return runSteps({ carrier: 'cdek', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    // first gets half of the budget, so the retry fits in the rest. With the
+    // site to ask after them, both keep to fifteen seconds.
+    const http = (remainingMs: number) => (order ? Math.min(15_000, remainingMs) : remainingMs);
+    return runSteps({ carrier: 'cdek', budgetMs: context.budgetMs ?? (order ? 60_000 : 15_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
+      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(http(remainingMs))) },
+      networkRetryStep(({ signal, remainingMs }) => read(signal, order ? Math.min(7_500, remainingMs) : remainingMs)),
+      // An order the app's service does not know, or cannot answer for, may still be on the site's tracker.
+      { id: 'trawl', enabled: order !== null, recovers: error => error instanceof NotFoundError || recoverableByDefault(error),
+        run: async ({ signal, remainingMs }) => {
+          const timeoutMs = Math.max(1, Math.min(SITE_MAX_MS, Math.floor(remainingMs)));
+          const page = await this.options.trawl!.scrape({ url: cdekSitePage(order!), skipHttp: true, maxTier: 3, maxTimeout: timeoutMs,
+            captureResponses: [CDEK_SITE_API], settleTimeout: 5_000 }, {
+            provider: 'TRAWL while fetching CDEK', timeoutMs, maxBytes: 2_000_000, fetcher: this.options.fetcher, signal });
+          return readCdekSite(page, order!);
+        } },
     ]);
   }
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new CdekTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  const tracker = new CdekTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent,
+    trawl: environment.trawl });
   return {
-    id: 'cdek', recordsSteps: true, steps: ['direct', 'retry'],
+    id: 'cdek', recordsSteps: true, steps: ['direct', 'retry', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    // Recognition asks over HTTP alone.
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context, { browser: false }),
       () => accepted(() => normalizeCdekNumber(number))),
   };
 };

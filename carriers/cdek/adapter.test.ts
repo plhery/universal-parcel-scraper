@@ -3,11 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { TrawlClient } from '../../core/transport/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/userAgent.js';
 import { createTracker } from '../../facade/index.js';
 import { carrierScan } from '../../providers/shared/scans.js';
 import { adapter, CDEK_ENDPOINT, CdekTracker } from './adapter.js';
 import { parseCdek } from './parser.js';
+import { CDEK_SITE_API, cdekSiteOrder, cdekSitePage, cdekSiteRequest, parseCdekSite } from './site.js';
 import { cdekScan, cdekStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -261,6 +263,113 @@ describe('CDEK tracking adapter', () => {
     expect(parseTrackingInput('https://www.cdek.ru/ru/tracking/?order_id=AK-000000009'))
       .toMatchObject({ trackingNumber: 'AK-000000009', carrier: 'cdek', source: 'link' });
     expect(parseTrackingInput(`https://www.cdek.ru/ru/offices/?order_id=${PICKUP}`)).not.toMatchObject({ carrier: 'cdek', source: 'link' });
+  });
+});
+
+describe('CDEK site tracker through TRAWL', () => {
+  // A made-up order in the layout of those CDEK handles in Kazakhstan.
+  const KAZAKH = 'AK000000009';
+  const ORDER = 'AK-000000009';
+  const TRAWL = 'http://127.0.0.1:8191/scrape';
+  type Site = { success: boolean; data: Record<string, unknown> & { orderNumber: string; statuses: Array<Record<string, unknown>>; status: Record<string, unknown> } };
+  const site = (change: (payload: Site) => void = () => {}): Site => {
+    const payload = fixture('site') as Site;
+    change(payload);
+    return payload;
+  };
+  const captured = (body: string | null, status = 200, extra: Record<string, unknown> = {}) => JSON.stringify({ url: cdekSitePage(ORDER),
+    html: '<div>Отследить заказ</div>', tier: 3, statusCode: 200, userAgent: null, cookies: [],
+    capturedResponses: [{ url: cdekSiteRequest(ORDER), status, headers: {}, body, base64Encoded: false, truncated: false, error: null, ...extra }] });
+  // The app's service does not know the order; TRAWL's browser answers with the site's reply.
+  const fetcherFor = (page: string, app = () => reply(text('not-found'), 404)) => vi.fn<typeof fetch>().mockImplementation(async (url) =>
+    String(url) === TRAWL ? new Response(page) : app());
+  const withTrawl = (fetcher: typeof fetch, recorder = NOOP_RECORDER) =>
+    adapter({ ...environment(fetcher), recorder, trawl: new TrawlClient('http://127.0.0.1:8191', fetcher) });
+
+  it('reads an order’s milestones, the scans in each by city with their day, and the recipient, leaving unreached milestones out', () => {
+    const result = parseCdekSite(site(), ORDER);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Поступил. Заберите заказ',
+      last_update: null, last_update_local: '2026-05-09', receiver_name: 'Иван П.', receiver_address: 'Образцово, ул. Вымышленная, 7' });
+    expect(result.events!.map(event => [event.local_time, event.provider_code, event.location, event.stage])).toEqual([
+      ['2026-05-09', 'READY_FOR_PICK_UP', 'Образцово', 'ready_for_pickup'],
+      ['2026-05-08', 'SENT_TO_PICK_UP_POINT', 'Образцово', 'in_transit'],
+      ['2026-05-08', 'ACCEPTED_AT_SORTING_CENTER', 'Образцово', 'in_transit'],
+      ['2026-05-06', 'SENT_TO_NEXT_CITY', 'Примерск', 'in_transit'],
+      ['2026-05-05', 'ACCEPTED_FOR_DELIVERY', 'Примерск', 'accepted'],
+      ['2026-05-04', 'CREATED', undefined, 'registered'],
+    ]);
+    expect(result.events!.every(event => event.time === undefined)).toBe(true);
+    expect(JSON.stringify(result)).not.toContain('+70000000000');
+  });
+
+  it('gives the current milestone without scans the instant the reply sets it at', () => {
+    const delivered = site(payload => {
+      Object.assign(payload.data.statuses[3]!, { date: '2026-05-10', completed: true });
+      payload.data.status = { code: 'DELIVERED', name: 'Вручён', note: null, date: '2026-05-10', timestamp: '2026-05-10T06:15:00Z' };
+    });
+    const result = parseCdekSite(delivered, ORDER);
+    expect(result).toMatchObject({ status: 'delivered', last_update: '2026-05-10T06:15:00Z', delivered_at: '2026-05-10T06:15:00Z' });
+    expect(result.events![0]).toEqual({ time: '2026-05-10T06:15:00Z', provider_code: 'DELIVERED', description: 'Вручён', stage: 'delivered',
+      stage_source: 'carrier_map' });
+    // A status set on another day keeps the milestone's day alone.
+    delivered.data.status.date = '2026-05-11';
+    expect(parseCdekSite(delivered, ORDER).events![0]).toMatchObject({ local_time: '2026-05-10', provider_code: 'DELIVERED' });
+  });
+
+  it('binds the reply to the whole order and rejects malformed histories', () => {
+    expect(() => parseCdekSite(site(), 'AK-000000017')).toThrow('different order');
+    expect(() => parseCdekSite(site(payload => { payload.data.type = 'OTHER'; }), ORDER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const change of [
+      (payload: Site) => { payload.success = false; },
+      (payload: Site) => { payload.data.statuses = {} as never; },
+      (payload: Site) => { payload.data.statuses[1]!.items = [{ name: 'Примерск', statuses: null }]; },
+      (payload: Site) => { payload.data.statuses[0]!.date = '2026-02-30'; },
+      (payload: Site) => { payload.data.statuses[0]!.code = 'created'; },
+    ]) expect(() => parseCdekSite(site(change), ORDER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseCdekSite(site(payload => { payload.data.statuses.forEach(milestone => { milestone.completed = false; }); }), ORDER))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+  });
+
+  it('asks the site through TRAWL for an AK order the app’s service does not know, hyphen restored', async () => {
+    expect([cdekSiteOrder(KAZAKH), cdekSiteOrder(PICKUP), cdekSiteOrder('AK0000000009')]).toEqual([ORDER, null, null]);
+    const fetcher = fetcherFor(captured(text('site')));
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    await expect(withTrawl(fetcher, recorder).track({ number: KAZAKH }, { budgetMs: 60_000 })).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`${CDEK_ENDPOINT}${KAZAKH}`, TRAWL]);
+    const request = JSON.parse(String(fetcher.mock.calls[1]![1]?.body));
+    expect(request).toMatchObject({ url: `https://www.cdek.ru/ru/tracking/?order_id=${ORDER}`, skipHttp: true, maxTier: 3,
+      captureResponses: [CDEK_SITE_API], settleTimeout: 5_000 });
+    expect(request.maxTimeout).toBeLessThanOrEqual(45_000);
+    expect(recorder.step.mock.calls.map(([step]) => [step.step, step.outcome])).toEqual([['direct', 'not_found'], ['trawl', 'ok']]);
+    // A bot check on the app's service sends the order to the site too.
+    const blocked = fetcherFor(captured(text('site')), () => reply('{"message":"Forbidden"}', 403));
+    await expect(withTrawl(blocked).track({ number: KAZAKH })).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
+  });
+
+  it('keeps the site’s not-found notice, its refusals and unreadable replies apart', async () => {
+    for (const [page, kind] of [
+      [captured(text('site-not-found'), 404), 'not_found'],
+      [captured('{"success":false,"code":404,"error":[{"code":"route_missing"}]}', 404), 'transport'],
+      [captured(null, 403), 'challenge'],
+      [captured(null, 429, { headers: { 'retry-after': '30' } }), 'rate_limited'],
+      [captured(text('site'), 200, { truncated: true }), 'transport'],
+      [captured('<html></html>', 200), 'schema'],
+      [JSON.stringify({ ...JSON.parse(captured(null)), capturedResponses: [] }), 'challenge'],
+    ] as const) {
+      await expect(withTrawl(fetcherFor(page)).track({ number: KAZAKH }), page.slice(0, 80)).rejects.toMatchObject({ kind });
+    }
+    const waited = fetcherFor(captured(null, 429, { headers: { 'retry-after': '30' } }));
+    await expect(withTrawl(waited).track({ number: KAZAKH })).rejects.toMatchObject({ retryAfterMs: 30_000 });
+  });
+
+  it('leaves other orders, recognition, a definite answer and a host without TRAWL to the app’s service', async () => {
+    const fetcher = fetcherFor(captured(text('site')));
+    await expect(withTrawl(fetcher).track({ number: ABSENT })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(withTrawl(fetcher).recognize!(KAZAKH)).resolves.toEqual({ known: false });
+    await expect(carrier(fetcher).track({ number: KAZAKH })).rejects.toMatchObject({ kind: 'not_found' });
+    const limited = fetcherFor(captured(text('site')), () => reply('{"message":"Слишком много запросов","code":"tracing.tracking_limit_exceeded"}', 400));
+    await expect(withTrawl(limited).track({ number: KAZAKH })).rejects.toMatchObject({ kind: 'rate_limited' });
+    expect([...fetcher.mock.calls, ...limited.mock.calls].some(([url]) => String(url) === TRAWL)).toBe(false);
   });
 });
 
