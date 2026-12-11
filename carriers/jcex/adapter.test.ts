@@ -452,6 +452,38 @@ describe('JCEX HTTP adapter', () => {
     expect(own.events!.find((event) => event.location === 'NJ')).toMatchObject({ time: '2026-12-15T06:20:05-05:00' });
   });
 
+  it("reads a US partner's rows on China's offset when their places' clocks would date one after the read", () => {
+    const reply = changed('delivered', (content) => {
+      const template = content.trackDetails[0]!;
+      const row = (eventTime: string, platformEventCode: string, eventDetailEn: string, location: string) => ({
+        ...template, eventTime, timeZone: '+08:00', platformEventCode, eventDetailEn, eventDetailCn: eventDetailEn, countryCode: 'US', location });
+      content.recipientCountryCode = 'US';
+      content.trackDetails = [
+        row('2026-12-15 15:42:46', 'Delivered_Other', 'Delivered', 'NC,EXAMPLE TOWN,00000-0000'),
+        row('2026-12-15 10:34:26', 'InTransit_Other', 'Parcel currently being arrived', 'NC,EXAMPLE TOWN,00000-0000'),
+        row('2026-12-14 21:46:43', 'InTransit_Other', 'The courier has received this parcel', 'NC,EXAMPLE TOWN,00000-0000'),
+        row('2026-12-14 14:38:14', 'InTransit_Arrival', 'Arriving at the destination city, about to deliver', 'EXAMPLE TOWN'),
+        row('2026-12-14 09:36:53', 'InTransit_Other', 'Leaving transportation partner department', 'NC'),
+        row('2026-12-13 21:40:39', 'InTransit_Other', 'Processing at Facility', 'NY,OTHER TOWN,00000'),
+      ];
+    });
+    // Read at 14:40 UTC, the delivery at 15:42 on Eastern time would come six hours later: every row is on +08:00.
+    const parsed = parseJcex(reply, NUMBER, Date.parse('2026-12-15T14:40:00Z'));
+    expect(parsed).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-12-15T15:42:46+08:00' });
+    expect(parsed.events!.map((event) => [event.description!.slice(0, 24), event.time ?? event.local_time])).toEqual([
+      ['Delivered', '2026-12-15T15:42:46+08:00'],
+      ['Parcel currently being a', '2026-12-15T10:34:26+08:00'],
+      ['The courier has received', '2026-12-14T21:46:43+08:00'],
+      ['Arriving at the destinat', '2026-12-14T14:38:14+08:00'],
+      ['Leaving transportation p', '2026-12-14T09:36:53+08:00'],
+      ['Processing at Facility', '2026-12-13T21:40:39+08:00'],
+    ]);
+    // Once no row is that recent, nothing tells the two clocks apart, and the rows keep their wall clocks.
+    const later = parseJcex(reply, NUMBER, Date.parse('2026-12-17T00:00:00Z'));
+    expect(later.events![0]).toMatchObject({ description: 'Delivered', local_time: '2026-12-15T15:42:46' });
+    expect(later.events![0]!.time).toBeUndefined();
+  });
+
   it('keeps one order notice JCEX lists twice at one second in two wordings', () => {
     const parsed = parseJcex(changed('delivered', (content) => {
       const notice = content.trackDetails.at(-1)!;

@@ -34,6 +34,8 @@ const US_FACILITY_STATE = /\s([A-Z]{2})\s*(?:\(USPS\)|(?:(?:NETWORK|REGIONAL|INT
 // "ST, US", or the town, state and postcode with the offset of the place's clock after them,
 // "TOWN;ST;00000;-05:00", the town or postcode at times left empty.
 const US_STATE_ALONE = /^([A-Z]{2}),\s*US$/;
+// A partner's place written state first, "ST,TOWN,00000", which reads as "ST, TOWN".
+const US_STATE_FIRST = /^([A-Z]{2}),\s*([^,]{3,})$/;
 const OFFSET_PLACE = /^([^;]{0,80});([A-Z]{2});[^;]{0,12};([+-]\d{2}:\d{2})$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -43,6 +45,8 @@ const TIMELINE_STEP_MS = 6 * 60_000;
 const TIMELINE_ROWS = 3;
 // How soon after the receipt its first rows come.
 const TIMELINE_START_MS = 60_000;
+// How far ahead of the read a row's clock may run before that clock cannot be the row's.
+const CLOCK_SKEW_MS = 30 * 60_000;
 
 /** A JCEX waybill number; anything else is a number its tracker is not asked for. */
 export function normalizeJcexNumber(raw: string): string {
@@ -91,9 +95,9 @@ function placeOf(location: string): string {
  * The zone a row's place keeps. A bare country code is the place, even when
  * the row's country is another: JCEX files its Hong Kong hub's rows under the
  * destination with the destination's offset. A US place settles a zone
- * through its state, and so does a place written with its offset, or a
- * state's code alone on a row filed under the US: "NE" is Nebraska there,
- * not Niger.
+ * through its state, written after its town or before it, and so does a place
+ * written with its offset, or a state's code alone on a row filed under the US:
+ * "NE" is Nebraska there, not Niger.
  */
 function placeZone(location: string, country: string, written: WrittenPlace | null): string | null {
   if (written) return usStateTimeZone(written.state);
@@ -101,6 +105,8 @@ function placeZone(location: string, country: string, written: WrittenPlace | nu
   const place = /^[A-Z]{2}$/.test(location) && countryCode(location) ? location : country;
   if (place !== 'US') return countryTimeZone(place);
   if (place === location) return null;
+  const first = US_STATE_FIRST.exec(location)?.[1];
+  if (first && usStateTimeZone(first)) return usStateTimeZone(first);
   return usStateTimeZone(US_STATE_ALONE.exec(location)?.[1] ?? US_STATE.exec(location)?.[1] ?? US_FACILITY_STATE.exec(location)?.[1]);
 }
 
@@ -262,9 +268,12 @@ function placedClocks(rows: readonly Row[]): Map<string, string> {
  * newest first on that offset, and their places' own clocks would put a row
  * after one listed above it, as a departure from Nevada after the arrival in
  * New Jersey listed above it, the offset is the partner's clock for all of
- * them, a town without its state too.
+ * them, a town without its state too. So it is, whether its places keep it or
+ * not, when their own clocks would date a row after the read that the offset
+ * dates before it: JCEX lists a partner's rows on Beijing's clock under China's
+ * offset too.
  */
-function partnerClockRows(rows: readonly Row[]): Set<Row> {
+function partnerClockRows(rows: readonly Row[], readAt: number): Set<Row> {
   const byLabel = new Map<string, Row[]>();
   for (const row of rows) {
     const foreign = /^[A-Z]{2}$/.test(row.location) && !usStateTimeZone(row.location);
@@ -278,6 +287,12 @@ function partnerClockRows(rows: readonly Row[]): Set<Row> {
       const zone = placeZone(row.location, row.country, row.written);
       return zone ? [{ row, zone }] : [];
     });
+    const impossible = zoned.some(({ row, zone }) => (labelledTime(row.local, label)?.timestamp ?? Infinity) <= readAt
+      && firstOccurrence(DateTime.fromISO(row.local, { zone })).toMillis() > readAt + CLOCK_SKEW_MS);
+    if (impossible) {
+      listed.forEach((row) => partner.add(row));
+      continue;
+    }
     if (!zoned.some(({ row, zone }) => keptTime(row.local, label, zone))) continue;
     const own = zoned.map(({ row, zone }) => firstOccurrence(DateTime.fromISO(row.local, { zone })).toMillis());
     const newestFirst = labelled.every((at, index) => index === 0 || at <= labelled[index - 1]!);
@@ -410,7 +425,7 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   const reworded = rewordedCopies(listed);
   const clocks = placedClocks(listed);
   const scans = listed.filter((row) => !copies.has(row) && !reworded.has(row));
-  const partner = partnerClockRows(scans);
+  const partner = partnerClockRows(scans, readAt);
   const projected = scans.map((row) => projectRow(row, offsets, clocks, partner));
   // Neither a row dated after the read nor a row of the timeline JCEX writes is a scan.
   const written = timeline(projected.map(({ at }) => at));

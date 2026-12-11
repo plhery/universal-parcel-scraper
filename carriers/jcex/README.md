@@ -78,7 +78,13 @@ Tracked through the lookup its tracking page makes.
   them, from Nevada to New Jersey. When some of those places keep that offset, the reply lists
   the rows newest first on it, and their places' own clocks would put a row after one listed
   above it (a departure from Nevada after the arrival in New Jersey), every row of the partner's
-  under that offset is read on it, a town without its state too.
+  under that offset is read on it, a town without its state too. JCEX also lists such a
+  partner's rows on Beijing's clock under China's offset, which no US place keeps: when the
+  places' own clocks would date one of them more than half an hour after the read while
+  China's offset dates it before, every row under that offset is read on it. Once no row is
+  that recent, nothing tells the two clocks apart, and the rows keep their wall clocks. The
+  partner writes its places state first ("ST,TOWN,POSTCODE"), read as "ST, TOWN" on that
+  state's clock.
 - On a parcel to the United States, JCEX can file a US partner's scan under its state's code
   read as a country ("TOWN,IN", Indiana, under India with India's offset), or under China at a
   place its other rows file under the US. Such a row is read in the US, on its state's clock.
