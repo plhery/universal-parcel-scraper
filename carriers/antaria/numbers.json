@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on Antaria's own tracker answers this albarán with a link to its status page, which lists the shipment."

@@ -25,7 +25,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Archived lookup on Pony Express's own tracker; the opened capture shows the form with an empty result table, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
@@ -54,7 +55,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
@@ -84,6 +86,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-hu"
         ]
       },
@@ -114,7 +117,8 @@
           "cdl",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
@@ -147,6 +151,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -178,6 +183,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -207,7 +213,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."

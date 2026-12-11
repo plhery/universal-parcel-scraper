@@ -105,7 +105,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Pasha Hawaii's tracker names this booking for the container in the photo. Its booking search returns that container, which shipped from Honolulu to Long Beach."
@@ -173,7 +174,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Pasha Hawaii's tracker names this booking for an earlier shipment of the container in the photo, from Long Beach to Honolulu."
@@ -241,7 +243,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Pasha Hawaii's tracker names this booking for the container in the photo. Its booking search returns that container, shipped from Oakland to Honolulu."

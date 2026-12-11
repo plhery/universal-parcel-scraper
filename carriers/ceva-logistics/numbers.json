@@ -154,6 +154,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -256,7 +257,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The Wayback Machine indexes a CEVA Home Delivery tracking lookup for this number; the capture was not opened."
@@ -449,7 +451,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The Wayback Machine indexes a request to CEVA's tracking service for this house bill number; the capture was not opened."
@@ -479,7 +482,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The Wayback Machine indexes a request to CEVA's tracking service for this house bill number; the capture was not opened."

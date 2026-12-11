@@ -86,7 +86,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Archived overview of GLS Czech Republic's tracking service (national owner CZ02) for a national parcel number, which the group path answers as unknown."

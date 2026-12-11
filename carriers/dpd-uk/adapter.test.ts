@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, DpdUkTracker } from './adapter.js';
 import { classifyDpdUkWording, normalizeDpdUkNumber, parseDpdUkHistory, parseDpdUkReference } from './parser.js';
@@ -501,5 +503,18 @@ describe('DPD UK anonymous retrieval', () => {
     // The printed check letter is dropped when it matches; a mistyped one is not another parcel.
     expect(normalizeDpdUkNumber('1550 0000 000 001 M')).toBe(NUMBER);
     expect(() => normalizeDpdUkNumber(`${NUMBER}N`)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+  });
+});
+
+describe('DPD UK ten-digit numbers', () => {
+  it('suggests DPD UK for ten digits, and asks it first only for a lookup from Great Britain', () => {
+    expect(detectCarrierMatch('6599999990').candidates).toContain('dpd-uk');
+    expect(recognitionCandidates('6599999990', { countryHint: 'GB' })[0]?.carrier).toBe('dpd-uk');
+    for (const countryHint of ['IE', 'FR', 'US', undefined]) {
+      expect(recognitionCandidates('6599999990', { countryHint }).map((row) => row.carrier), countryHint).not.toContain('dpd-uk');
+    }
+    for (const number of ['659999999', '65999999901', '659999999A']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dpd-uk');
+    }
   });
 });

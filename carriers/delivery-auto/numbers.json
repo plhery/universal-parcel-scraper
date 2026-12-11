@@ -27,7 +27,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The reviewer posts the parcel number for a Delivery shipment from Zaporizhzhia to Chernivtsi. The carrier’s guest lookup names the same receipt and shows its dated collection status."
@@ -58,7 +59,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The reviewer posts the number for a parcel sent from Chernivtsi that reached Kyiv and was sent back. The space is as published."
@@ -90,7 +92,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The reviewer gives this as the number for a Delivery parcel that the company asked them to collect."

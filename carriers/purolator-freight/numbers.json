@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived capture of Purolator Freight's shipment details page shows the shipment out for delivery in Saskatoon; its trace now shows it delivered, with its history from the pickup request."
@@ -56,7 +57,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Archived on its ship day, before Purolator Freight's tracker held it; its trace now shows a delivery within Toronto."
@@ -86,7 +88,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived capture of Purolator Freight's shipment details page shows the shipment at Vancouver; its trace now shows it delivered in Saskatoon."
@@ -116,7 +119,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived capture of Purolator Freight's shipment details page shows the shipment leaving Toronto; its trace now shows it delivered in Saskatoon."
@@ -146,7 +150,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Archived before the freight shipped, when Purolator Freight's tracker did not hold it yet; its trace now shows a delivery within Toronto."

@@ -31,6 +31,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki",
           "gls-es"
         ]
@@ -115,7 +116,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A Voxya complaint against Madhur Courier Service gives it as the consignment number of a Jodhpur to Jaipur courier handed to the wrong person."

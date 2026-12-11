@@ -22,6 +22,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-hu"
         ]
       },
@@ -122,7 +123,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The customer identifies this as the Relais Colis tracking number before a disputed return and promised replacement by Chronopost. Numeric detection remains ambiguous."
@@ -149,6 +151,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -176,6 +179,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -203,6 +207,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -230,6 +235,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -257,6 +263,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -284,6 +291,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -311,6 +319,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -341,6 +350,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki",
           "gls-es"
         ]

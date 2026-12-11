@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A waybill kuaidi.com's Yuxin page lists. Yuxin's tracker answers it with freight collected in Changle, through the Jinan, Zhengzhou and Chengdu sorting centres and signed for in Wanzhou."
@@ -60,6 +61,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki"
         ]
       },

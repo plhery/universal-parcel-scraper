@@ -150,7 +150,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A ten-digit piece number: an archived shipment lookup on TOPTRANS's own tracking service lists it as the shipment's only piece."

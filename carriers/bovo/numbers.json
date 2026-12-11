@@ -30,6 +30,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -64,6 +65,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -96,7 +98,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A customer quoted it in a Şikayetvar complaint about a Karaca order marked undeliverable. Bovo's tracker answers it with a return that started and a delivery the next day, and links Bir Günde Kargo's tracking under its own barcode."
@@ -128,7 +131,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A customer quoted it in a Şikayetvar complaint about a Karaca order Bovo sent through Bir Günde Kargo and showed as delivered. Not looked up."
@@ -160,7 +164,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A customer quoted it in a Şikayetvar complaint about a magazine Bovo showed as delivered. Not looked up."
@@ -194,6 +199,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },

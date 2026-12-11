@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on VRL's LR tracking page shows this LR with booking details, a not-delivered status and a cancelled delivery run."
@@ -56,7 +57,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on VRL's LR tracking page shows this LR with booking details, a not-delivered status and a delivery run cancelled as refused."
@@ -88,6 +90,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -146,6 +149,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki"
         ]
       },
@@ -178,6 +182,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },

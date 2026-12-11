@@ -19,7 +19,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Made-up ten-digit shipment number. Its shape overlaps other carriers; the portal's answer attributes it. Its serial sits far beyond the range in use."
@@ -82,7 +83,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Public report naming DHL Parcel Spain for a domestic parcel; the portal returned the history."
@@ -401,7 +403,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Given as the DHL shipment number; the Iberian tracker returns its history, including a delivery marked early."
@@ -434,6 +437,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },

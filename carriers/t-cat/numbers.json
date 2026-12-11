@@ -200,7 +200,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on T-CAT's own tracker; the opened capture shows this ten-digit number with its scans from collection to delivery."
@@ -234,6 +235,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki"
         ]
       },
@@ -264,7 +266,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on T-CAT's own tracker; the opened capture shows this ten-digit number with its scans from collection through two transfer centres to delivery."
@@ -294,7 +297,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on T-CAT's own tracker; the opened capture shows this ten-digit number with failed attempts, a branch pickup notice and delivery."
@@ -328,6 +332,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki",
           "gls-hu"
         ]

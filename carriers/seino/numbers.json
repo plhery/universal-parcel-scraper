@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Looked up on Seino Transportation's own tracker, as an archived address shows; the capture was not opened."
@@ -59,6 +60,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki"
         ]
       },
@@ -89,7 +91,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on Seino Transportation's own tracker; the capture shows this number with its status code and milestones."
@@ -118,7 +121,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on Seino Transportation's own tracker; the capture shows this number with its status code and milestones."
@@ -148,7 +152,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on Seino Transportation's own tracker; the capture shows this number with its status code and milestones."
@@ -178,7 +183,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on Seino Transportation's own tracker; the capture shows this number with its status code and milestones."
@@ -212,6 +218,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki"
         ]
       },
@@ -242,7 +249,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on Seino Transportation's own tracker; the capture shows this number with its status code and milestones."
@@ -271,7 +279,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Looked up on Seino Transportation's own tracker, as an archived address shows; the capture was not opened."
@@ -302,6 +311,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "fragilepak"
         ]
       },

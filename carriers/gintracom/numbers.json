@@ -27,7 +27,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A Gintracom shipping label a shop posted to Scribd, with the guide number beside its barcode. The tracker answers it with a parcel generated, packed, taken out for delivery, unanswered at the door and returned to the shop."

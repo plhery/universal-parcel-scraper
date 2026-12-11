@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Kuaidi100's page for 小飞侠速递 gives it as the example. C&Y's tracker answers it with a parcel flown from Aurora to China, cleared and delivered by SF Express."
@@ -56,7 +57,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for 小飞侠速递. C&Y's tracker now answers it as a number it does not know, an older waybill of the same series."

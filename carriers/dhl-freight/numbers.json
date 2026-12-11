@@ -458,7 +458,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Made-up number in the shape of a Swedish domestic consignment the app tracked, which ActiveTracing listed as a DHL Servicepoint Domestic consignment of DHL Freight (Sweden)."

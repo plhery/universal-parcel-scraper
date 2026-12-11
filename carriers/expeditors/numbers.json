@@ -98,7 +98,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived guest shipment page whose reply names this all-digit number as the shipment's Expeditors reference; the guest search no longer holds it."

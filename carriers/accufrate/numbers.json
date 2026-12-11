@@ -80,6 +80,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -111,7 +112,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The archived address of accuFRATE's proof of delivery for an Estes shipment, named by Estes' PRO with its dash; the file was not opened. accuFRATE's tracker finds the shipment with or without the dash and shows the PRO without it."

@@ -29,6 +29,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki",
           "gls-es"
         ]
@@ -60,6 +61,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -90,7 +92,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A review on Elite's Trustpilot page complains about a delayed delivery and gives this tracking number. Elite's tracker knows it: a parcel delivered after several attempts."

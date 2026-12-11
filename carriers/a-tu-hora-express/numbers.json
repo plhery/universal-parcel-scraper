@@ -25,7 +25,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A public OCU complaint filed against A Tu Hora Express gives this ten-digit tracking number for a parcel with repeated delivery attempts."
@@ -54,7 +55,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A public OCU complaint filed against A Tu Hora Express gives this ten-digit tracking number for an undelivered Temu parcel."
@@ -83,7 +85,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A public OCU complaint filed against A Tu Hora Express gives this ten-digit tracking number and describes its history on the carrier's tracker."

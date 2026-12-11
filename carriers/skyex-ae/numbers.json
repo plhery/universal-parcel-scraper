@@ -24,7 +24,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A search engine indexed this airwaybill lookup on Sky Express's own tracker; it was not opened, so the history was not visible."

@@ -24,7 +24,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "TrackShip's LJS page gives it as a tracking code example. LJS's tracker answers it as a parcel on its line to Japan, flown from Shenzhen and delivered by Sagawa in Gunma, whose steps the record copies under Sagawa's own number."

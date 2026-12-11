@@ -81,7 +81,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Customer attributes this numeric tracking reference to YunExpress. The dedicated adapter accepts YT references; no rule establishes this numeric family."

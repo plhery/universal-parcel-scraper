@@ -27,7 +27,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The example ACPL Cargo's tracking form prints in its search box. The tracker answers it with a consignment booked at Jaipur and delivered at Lonavala."

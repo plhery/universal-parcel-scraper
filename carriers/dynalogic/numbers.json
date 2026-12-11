@@ -86,7 +86,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A public Test-Aankoop complaint about a Dynalogic delivery gives it as the track & trace number."
@@ -116,7 +117,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A public Test-Aankoop complaint about a Dynalogic delivery gives it as the track & trace number."
@@ -146,7 +148,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A public Test-Aankoop complaint about a Dynalogic delivery gives it as the track & trace number."

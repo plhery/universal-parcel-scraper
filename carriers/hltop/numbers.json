@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Kuaidi100's page for 海联快递 gives it as the example. Hailian's tracker answers it with a parcel collected and delivered within Shanghai."

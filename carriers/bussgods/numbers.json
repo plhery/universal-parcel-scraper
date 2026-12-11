@@ -128,6 +128,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "gls-es"
         ]
       },
@@ -162,6 +163,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
+          "dpd-uk",
           "geniki-taxydromiki"
         ]
       },
@@ -192,7 +194,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Opened capture of Bussgods' tracker shows this ten-digit fraktsedel posted in Gävle."
@@ -222,7 +225,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Opened capture of Bussgods' tracker shows this ten-digit fraktsedel handed in at Sundsvall and Östersund."
@@ -252,7 +256,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Opened capture of Bussgods' tracker shows this ten-digit fraktsedel forwarded from Östersund and handed in at Örnsköldsvik."

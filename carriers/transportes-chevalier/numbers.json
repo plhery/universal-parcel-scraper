@@ -25,7 +25,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The dated Chevalier invoice lists the full guide. The native FivePostal tracker echoed it in its shipment and movement records and confirmed delivery in Maicao."

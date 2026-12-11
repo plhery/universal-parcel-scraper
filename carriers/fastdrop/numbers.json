@@ -25,7 +25,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on Fastdrop's own package tracking page; the capture was opened but shows only the page shell, so the history is not visible."

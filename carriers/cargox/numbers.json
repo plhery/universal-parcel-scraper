@@ -51,7 +51,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The customer gives this as the Cargo X tracking number. The carrier's public result displayed the same identifier and delivery history."

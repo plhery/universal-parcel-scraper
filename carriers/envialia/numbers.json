@@ -89,7 +89,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A public OCU complaint addressed to Envialia gives it as the tracking reference."

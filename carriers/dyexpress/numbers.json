@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for 大亿快递 (code dyexpress). The firm's tracker answers it with a parcel from Shenzhen to Taipei, signed for there."

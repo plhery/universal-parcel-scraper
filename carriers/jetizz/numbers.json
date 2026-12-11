@@ -28,7 +28,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The recipient explicitly names Jetizz and quotes the complete number. Jetizz's tracker answers it with its history, handed to partner Aras Kargo for delivery."
@@ -60,7 +61,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The recipient names Jetizz as the carrier and quotes the exact tracking number for an Incehesap order. Jetizz's tracker answers it with its history."

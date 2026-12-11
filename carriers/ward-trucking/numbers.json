@@ -55,7 +55,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Ward's tracker prints the PRO number in this form, with its terminal prefix and a dash, in the archived lookup of the same shipment."
@@ -115,7 +116,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A search engine indexed Ward's own shipment page for it. Ward's tracker, asked from a United States network, shows it delivered."
@@ -145,7 +147,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "A search engine indexed Ward's own shipment page for it. Ward's tracker, asked from a United States network, shows it delivered."

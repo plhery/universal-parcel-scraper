@@ -45,7 +45,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "Kuaidi100's Huaxin page gives it as the example number. Huaxin's tracker finds it as the shipper's order of one waybill, delivered in Beijing."

@@ -106,6 +106,12 @@
       "confidence": "low",
       "checksum": "dpd",
       "servedCountryLookupsOnly": true
+    },
+    {
+      "id": "dpd-uk-5",
+      "pattern": "^\\d{10}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

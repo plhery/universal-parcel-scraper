@@ -36,8 +36,10 @@ on HTTP.
 - Some parcels have a ten-digit number, which is also their consignment number.
   The replies print it in groups of four, three and three with no check
   character, and the adapter keeps the parcel whose whole number it is.
-  Detection does not offer DPD UK for a bare run of ten digits, which many
-  carriers print; a universal provider's carrier hint can name it.
+  Many carriers print a bare run of ten digits, so detection offers DPD UK for
+  it at low confidence and recognition asks DPD UK about it only for a lookup
+  from Great Britain, where readers' ten-digit DPD UK parcels come from; a
+  universal provider's carrier hint can name it from elsewhere.
 - Each scan row names the DPD network, a partner network abroad or the
   sender that recorded it, never a place, so events carry no location.
 - The sender is the account that booked the parcel, under the name the page

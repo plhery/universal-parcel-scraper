@@ -28,7 +28,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The Meizhou court’s judgment records this exact 京廣速遞 waybill. The carrier’s own public tracking form returned six events for it."
@@ -60,7 +61,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The Meizhou court’s judgment records this exact 京廣速遞 waybill. The carrier’s own public tracking form returned six events for it."
@@ -92,7 +94,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The court records the waybill in the notarial description of receiving and opening the 京廣速遞 parcel. The carrier’s public tracker returned no shipment history for this older number."

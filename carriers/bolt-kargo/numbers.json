@@ -92,7 +92,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The customer identifies this number from the tracking screen for a Shark shipment handled by Bolt Kargo. Carrier lookup blocked by verification. The tracker requires the recipient's phone number."
