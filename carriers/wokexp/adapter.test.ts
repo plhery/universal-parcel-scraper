@@ -24,8 +24,9 @@ const html = (body: string, status = 200) => new Response(body, { status, header
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Wokexp numbers', () => {
-  it('claims no number by its shape and reads the number out of a link to its tracker', () => {
-    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+  it('selects Wokexp for WLYK and ten digits and reads the number out of a link to its tracker', () => {
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'wokexp', confidence: 'high' });
+    expect(detectCarrierMatch(`${NUMBER}9`)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
     expect(parseTrackingInput(`http://www.wokexp.cn:8082/trackIndex.htm?documentCode=${NUMBER}`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'wokexp' });
   });

@@ -88,5 +88,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "wokexp-1",
+      "pattern": "^WLYK\\d{10}$",
+      "confidence": "high"
+    }
+  ]
 }

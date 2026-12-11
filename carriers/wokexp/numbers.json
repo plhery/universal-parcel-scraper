@@ -15,10 +15,34 @@
         "assessment": "confirmed"
       },
       "expect": {
+        "carrier": "wokexp",
+        "confidence": "high"
+      },
+      "note": "The example tracking number a tracking directory's Wokexp page shows. Wokexp's tracker answers it with a parcel flown to Amsterdam and delivered by Poste Italiane in Italy."
+    },
+    {
+      "number": "WLYK9999999999",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-11",
+      "expect": {
+        "carrier": "wokexp",
+        "confidence": "high"
+      },
+      "note": "Made-up number in Wokexp's layout, WLYK and ten digits. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "WLYK99999999999",
+      "role": "negative",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-11",
+      "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The example tracking number a tracking directory's Wokexp page shows. Wokexp's tracker answers it with a parcel flown to Amsterdam and delivered by Poste Italiane in Italy."
+      "note": "Made-up WLYK number with eleven digits, one more than Wokexp's waybills carry."
     }
   ]
 }

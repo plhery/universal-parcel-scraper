@@ -35,8 +35,9 @@ Poste Italiane's rows keep their wall clock without an instant. No delivery esti
 
 ## Numbers
 
-The sample comes from a tracking directory's Wokexp page. No detection rule claims Wokexp's layout
-yet.
+Wokexp's waybills are WLYK, the initials of its Chinese name, and ten digits. No other carrier
+prints that prefix, so a rule selects Wokexp for it. The sample comes from a tracking directory's
+Wokexp page.
 
 ## Links
 

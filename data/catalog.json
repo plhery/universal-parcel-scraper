@@ -133762,7 +133762,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^WLYK\\d{10}$",
+        "confidence": "high"
+      }
+    ]
   },
   "wooliiporter": {
     "displayName": "WooliiPorter",
