@@ -42,6 +42,26 @@ describe('Deppon history', () => {
     expect(parseDeppon(value, NUMBER).events?.map(event => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'registered']);
   });
 
+  it("reads the courier's call to the recipient on the round as out for delivery, and a hub's stock clearing holding the parcel as transit", () => {
+    const value = shipment(); value.result.tracks = [
+      { operateTime: '2026-03-12 15:00:00', opreateType: 'SIGNED', contentNoLinkLabel: '已签收' },
+      { operateTime: '2026-03-12 14:40:00', opreateType: 'ADVANCE_NOTICE', contentNoLinkLabel: '快递员示例已电话联系收货人确认派送事宜，如有其他需求可呼叫快递员（电话:）。' },
+      { operateTime: '2026-03-12 14:30:00', opreateType: 'SENT_SCAN', contentNoLinkLabel: '快件交给示例（电话:），今日将为您派送' },
+      { operateTime: '2026-03-11 21:00:00', opreateType: 'LOAD_SCAN', contentNoLinkLabel: '快件在示例转运场完成分拣，准备发往下一部门' },
+      { operateTime: '2026-03-11 13:00:00', opreateType: 'CLEAR', contentNoLinkLabel: '示例转运场清仓滞留中' },
+      { operateTime: '2026-03-11 10:00:00', opreateType: 'ARRIVAL', contentNoLinkLabel: '到达示例转运场' },
+    ];
+    const result = parseDeppon(value, NUMBER);
+    expect(result.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['SIGNED', 'delivered', 'carrier_map'], ['ADVANCE_NOTICE', 'out_for_delivery', 'carrier_map'], ['SENT_SCAN', 'out_for_delivery', 'carrier_map'],
+      ['LOAD_SCAN', 'in_transit', 'carrier_map'], ['CLEAR', 'in_transit', 'carrier_map'], ['ARRIVAL', 'in_transit', 'carrier_map'],
+    ]);
+    value.result.tracks = value.result.tracks.slice(1);
+    expect(parseDeppon(value, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
+    expect(statusMap.stage('ADVANCE_NOTICE', '快递员…已电话联系收货人确认派送事宜')).toBe('out_for_delivery');
+    expect(statusMap.stage('CLEAR', '示例转运场清仓滞留中')).toBe('in_transit');
+  });
+
   it("reads the cross-border line's rows by their state label, so its receipt of a parcel on the way is not a pickup", () => {
     const value = shipment(); value.result.tracks = [
       { operateTime: '2026-03-13 09:07:30', opreateType: 'CROSSBORDERDELIVER', contentNoLinkLabel: '国内运输中,【Package Picked Up 收到货物】Package Picked Up 收到货物' },

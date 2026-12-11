@@ -6,14 +6,16 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // SHOUTCAR is the order for a pickup ("下单成功"), LOAD_SCAN the sort at a hub or branch before the
 // next one, TRANSPORT a city passed on the way ("快件途经…") and ADVANCE_DELIVERY the branch loading
 // the round ("准备派送"). FLIGHT_DEPARTURE is a cross-border parcel's flight taking off ("航班起飞"), with its
-// expected departure and landing in brackets.
+// expected departure and landing in brackets. CLEAR is a hub's stock clearing that finds the parcel still there
+// ("…转运场清仓滞留中"), held until its next departure, and ADVANCE_NOTICE the courier on the round phoning the
+// recipient to settle the delivery ("快递员…已电话联系收货人确认派送事宜").
 const CODES = new Map<string, Stage>([
   ['ORDER', 'registered'], ['HAS_BILLING', 'registered'], ['SHOUTCAR', 'registered'], ['GOT', 'accepted'], ['PU_PICKUP_SUCCESS', 'accepted'],
   ['LH_DEPART', 'in_transit'], ['LH_ARRIVE', 'in_transit'], ['ZH_ARRIVAL', 'in_transit'], ['ZH_DEPARTURE', 'in_transit'],
-  ['DEPARTURE', 'in_transit'], ['ARRIVAL', 'in_transit'], ['LOAD_SCAN', 'in_transit'], ['TRANSPORT', 'in_transit'],
+  ['DEPARTURE', 'in_transit'], ['ARRIVAL', 'in_transit'], ['LOAD_SCAN', 'in_transit'], ['TRANSPORT', 'in_transit'], ['CLEAR', 'in_transit'],
   ['COMPLETEEXPORTCLEAR', 'in_transit'], ['CC_IM_SUCCESS', 'in_transit'], ['FLIGHT_DEPARTURE', 'in_transit'],
   ['IMPORT_CLEARANCE', 'customs'], ['EXPORT_CLEARANCE', 'customs'], ['CUSTOMS_INSPECTION', 'customs'], ['ARRIVAL_CLEARANCE', 'customs'],
-  ['SENT_SCAN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'],
+  ['SENT_SCAN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['ADVANCE_NOTICE', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'],
   ['SIGN', 'delivered'], ['SIGNED', 'delivered'], ['STA_SIGN', 'delivered'], ['ALREADY_SIGN', 'delivered'], ['CONFIRM_SIGNED', 'delivered'],
   ['ALREADY_CANCELLED', 'exception'],
 ]);
