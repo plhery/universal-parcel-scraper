@@ -8,6 +8,7 @@ import {
   automaticCanaryTargets,
   canaryHealthy,
   carrierCanaryMain,
+  noOfficialPageCarriers,
   probeCanaryTarget,
   recheckUnanswered,
   requestCanaryStatus,
@@ -199,7 +200,8 @@ describe('carrier front-door canaries', () => {
     expect(fetch).toHaveBeenCalledTimes(urls + 1);
     const unreachable = Object.keys(unreachableFrontDoors).length;
     const plainHttp = Object.keys(plainHttpFrontDoors).length;
-    expect(lines.at(-1)).toBe(`${urls}/${urls} canary URLs reachable for ${targets.length} automatic carriers; ${unreachable} not probed from this network; ${plainHttp} without HTTPS`);
+    const noPage = noOfficialPageCarriers().length;
+    expect(lines.at(-1)).toBe(`${urls}/${urls} canary URLs reachable for ${targets.length} automatic carriers; ${unreachable} not probed from this network; ${plainHttp} without HTTPS; ${noPage} with no live official page`);
     expect(lines.join('\n')).not.toContain('private-token');
   });
 
@@ -217,6 +219,25 @@ describe('carrier front-door canaries', () => {
     expect(await carrierCanaryMain(['--attempts', '1'])).toBe(1);
     expect(fs.readFileSync(summary, 'utf8')).toMatch(/\| ❌ failed \| swiss-post[a-z,-]* \(mys\.post\.ch\) \| `HTTP 404` \|/);
     expect(fs.readFileSync(output, 'utf8')).toMatch(/^failures<<(EOF_[\w-]+)\n- `swiss-post[a-z,-]* \(mys\.post\.ch\)`: HTTP 404\n\1\n$/);
+  });
+
+  it('skips carriers with no live official page and still requires a canary URL of the others', () => {
+    const definitions = {
+      gone: { displayName: 'Gone', tracking: { mode: 'automatic' }, noOfficialPage: 'down' },
+      unknown: { displayName: 'Unknown site', tracking: { mode: 'automatic' }, noOfficialPage: 'unknown' },
+      live: { displayName: 'Live', tracking: { mode: 'automatic' }, canaryUrl: 'https://carrier.example/' },
+    };
+    expect(automaticCanaryTargets(definitions)).toEqual([
+      { carrierId: 'live', displayName: 'Live', url: 'https://carrier.example/' },
+    ]);
+    expect(noOfficialPageCarriers(definitions)).toEqual(['gone', 'unknown']);
+    expect(() => automaticCanaryTargets({ bare: { displayName: 'Bare', tracking: { mode: 'automatic' } } }))
+      .toThrow('no canary metadata');
+    const targets = new Set(automaticCanaryTargets().map((item) => item.carrierId));
+    for (const carrier of noOfficialPageCarriers()) {
+      expect(targets, carrier).not.toContain(carrier);
+      expect(catalog[carrier as keyof typeof catalog], carrier).not.toHaveProperty('canaryUrl');
+    }
   });
 
   it('lists carriers without HTTPS instead of probing a stand-in page for them', () => {

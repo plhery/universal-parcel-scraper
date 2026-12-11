@@ -100,6 +100,8 @@ export interface CarrierInfo {
   helpUrl?: string;
   /** Whether the carrier's tracking leaves out the number's journey in the destination country. */
   hidesDestinationLeg?: (trackingNumber: string) => boolean;
+  /** Set when the carrier has no live official page, and why; it is tracked through the universal providers only. */
+  noOfficialPage?: CarrierNoOfficialPage;
   capabilities: CarrierCapabilities;
 }
 
@@ -169,6 +171,9 @@ export interface RawTrackingLinkRule {
   lettersOnlyIds?: boolean;
 }
 
+/** Why a carrier has no live official page: its site no longer answers, or no site of its own is known. */
+export type CarrierNoOfficialPage = 'down' | 'unknown';
+
 /** A carrier's pages for someone receiving a parcel, read with `carrierPages` from `universal-parcel-scraper/pages`. */
 export interface CarrierPages {
   /** The carrier's public page for typing a tracking number in. */
@@ -191,6 +196,12 @@ export interface CarrierDefinition {
   selectable: boolean;
   timezone: string;
   canaryUrl?: string;
+  /**
+   * Set when the carrier has no live official page and is tracked through the universal providers only: `down` when
+   * the site it was known by no longer answers, `unknown` when no site of its own is known. It has no canary URL and
+   * no tracking, search or help page.
+   */
+  noOfficialPage?: CarrierNoOfficialPage;
   tracking: {
     mode: CarrierTrackingMode;
     adapter: string | null;

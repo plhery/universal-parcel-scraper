@@ -107,7 +107,14 @@ function validateCarrierSemantics(carrier, adapterFolders) {
       + '"universal" nor a carrier folder containing adapter.ts.',
     );
   }
-  if (Object.hasOwn(plainHttpFrontDoors, carrier.id)) {
+  // A carrier with no live official page is tracked through the universal providers alone, and the apps show
+  // every page the catalog gives as a button, so it gives none.
+  if (portal.noOfficialPage !== undefined) {
+    if (tracking.mode !== 'automatic' || Object.hasOwn(plainHttpFrontDoors, carrier.id)
+      || ['url', 'searchUrl', 'helpUrl', 'canaryUrl'].some(field => portal[field] !== undefined)) {
+      throw new Error(`${where} marks portal.noOfficialPage, so it must be automatic, stay out of scripts/plain-http-front-doors.mjs and define no portal.url, searchUrl, helpUrl or canaryUrl`);
+    }
+  } else if (Object.hasOwn(plainHttpFrontDoors, carrier.id)) {
     if (tracking.mode !== 'automatic' || portal.canaryUrl !== undefined) {
       throw new Error(`${where} is listed in scripts/plain-http-front-doors.mjs, so it must be automatic and define no portal.canaryUrl`);
     }
@@ -267,7 +274,7 @@ function contractTracking(tracking) {
 
 /** The keys of an x-carriers entry, in the order `contractEntry` writes them. */
 const ENTRY_KEYS = ['displayName', 'displayNames', 'color', 'aliases', 'countries', 'selectable', 'timezone', 'tracking', 'canaryUrl',
-  'trackingUrlTemplate', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
+  'noOfficialPage', 'trackingUrlTemplate', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
   'namedOnlyRules'];
 
 /** Projects one carrier.json onto the published x-carriers entry shape. */
@@ -282,6 +289,8 @@ function contractEntry(carrier) {
   entry.timezone = carrier.timezone;
   entry.tracking = contractTracking(carrier.tracking);
   if (carrier.portal.canaryUrl !== undefined) entry.canaryUrl = carrier.portal.canaryUrl;
+  // Consumers tell a carrier with no live official page apart, and the canary skips it.
+  if (carrier.portal.noOfficialPage !== undefined) entry.noOfficialPage = carrier.portal.noOfficialPage;
   if (carrier.portal.url !== undefined) entry.trackingUrlTemplate = carrier.portal.url;
   if (carrier.portal.searchUrl !== undefined) entry.trackingSearchUrl = carrier.portal.searchUrl;
   if (carrier.portal.siteName !== undefined) entry.trackingSiteName = carrier.portal.siteName;

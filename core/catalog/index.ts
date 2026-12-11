@@ -161,6 +161,7 @@ function builtCarrierInfo(id: CarrierId, carrier: CarrierDefinition): CarrierInf
     trackingSearchUrl: carrier.trackingSearchUrl,
     helpUrl: carrier.helpUrl,
     hidesDestinationLeg: hiddenLeg(carrier.hidesDestinationLeg),
+    noOfficialPage: carrier.noOfficialPage,
     capabilities: {
       tracking: {
         mode: carrier.tracking.mode,

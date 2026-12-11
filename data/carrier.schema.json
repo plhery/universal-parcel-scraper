@@ -271,8 +271,16 @@
           "minLength": 1
         },
         "canaryUrl": {
-          "description": "Public, credential-free HTTPS URL the weekly canary probes. Required for automatic carriers, except those listed in scripts/plain-http-front-doors.mjs, whose site serves no HTTPS.",
+          "description": "Public, credential-free HTTPS URL the weekly canary probes. Required for automatic carriers, except those listed in scripts/plain-http-front-doors.mjs, whose site serves no HTTPS, and those marked noOfficialPage.",
           "type": "string"
+        },
+        "noOfficialPage": {
+          "description": "Marks an automatic carrier with no live official page, tracked through the universal providers only: down when the site it was known by no longer answers, unknown when no site of its own is known. Such a carrier has no canaryUrl, url, searchUrl or helpUrl, and the weekly canary skips it.",
+          "type": "string",
+          "enum": [
+            "down",
+            "unknown"
+          ]
         },
         "shows": {
           "description": "Fields the portal displays. Reserved for a later documentation phase.",

@@ -8,7 +8,7 @@
  *   node scripts/new-carrier.mjs --id <id> --name "<Name>" --color <#hex> \
  *     [--mode automatic|link-only] [--adapter universal|<id>] \
  *     [--timezone <tz>] [--portal-url <url>] [--search-url <url>] \
- *     [--canary-url <url>]
+ *     [--canary-url <url> | --no-official-page down|unknown]
  */
 
 import { mkdir, writeFile, access } from 'node:fs/promises';
@@ -27,7 +27,7 @@ const usage = [
   'Usage: node scripts/new-carrier.mjs --id <id> --name "<Name>" --color <#hex>',
   '         [--mode automatic|link-only] [--adapter universal|<id>]',
   '         [--timezone <tz>] [--portal-url <url>] [--search-url <url>]',
-  '         [--canary-url <url>]',
+  '         [--canary-url <url> | --no-official-page down|unknown]',
 ].join('\n');
 
 function parseOptions(argv) {
@@ -45,7 +45,7 @@ function parseOptions(argv) {
 
 function readOptions(argv) {
   const options = parseOptions(argv);
-  const known = new Set(['id', 'name', 'mode', 'adapter', 'timezone', 'color', 'portal-url', 'search-url', 'canary-url']);
+  const known = new Set(['id', 'name', 'mode', 'adapter', 'timezone', 'color', 'portal-url', 'search-url', 'canary-url', 'no-official-page']);
   const unknown = Object.keys(options).filter((key) => !known.has(key));
   if (unknown.length > 0) throw new Error(`Unknown option --${unknown[0]}\n${usage}`);
   if (!options.id || !options.name || !options.color) throw new Error(`--id, --name and --color are required\n${usage}`);
@@ -61,6 +61,13 @@ function readOptions(argv) {
   if (!/^#[0-9a-fA-F]{6}$/.test(color)) throw new Error(`--color must be a #rrggbb value, got ${color}`);
   // The unknown carrier's grey; the catalog generator refuses it for a named carrier.
   if (color.toLowerCase() === '#8e8e93') throw new Error('--color must be the carrier\'s own colour, not the unknown carrier\'s grey');
+  const noOfficialPage = options['no-official-page'];
+  if (noOfficialPage !== undefined) {
+    if (!['down', 'unknown'].includes(noOfficialPage)) throw new Error('--no-official-page must be down or unknown');
+    if (mode !== 'automatic' || options['portal-url'] || options['search-url'] || options['canary-url']) {
+      throw new Error('A carrier with no official page is automatic and has no portal, search or canary URL');
+    }
+  }
   return {
     id: options.id,
     name: options.name,
@@ -71,6 +78,7 @@ function readOptions(argv) {
     portalUrl: options['portal-url'],
     searchUrl: options['search-url'],
     canaryUrl: options['canary-url'],
+    noOfficialPage,
   };
 }
 
@@ -80,6 +88,7 @@ function carrierDocument(options) {
   if (options.portalUrl) portal.url = options.portalUrl;
   if (options.searchUrl) portal.searchUrl = options.searchUrl;
   if (options.canaryUrl) portal.canaryUrl = options.canaryUrl;
+  if (options.noOfficialPage) portal.noOfficialPage = options.noOfficialPage;
   return {
     id: options.id,
     displayName: options.name,
@@ -139,7 +148,7 @@ function checklist(options) {
   return [
     '',
     'Next steps:',
-    options.mode === 'automatic' && !options.canaryUrl
+    options.mode === 'automatic' && !options.canaryUrl && !options.noOfficialPage
       ? `  1. Add portal.canaryUrl to ${folder}/carrier.json (automatic carriers need a public, credential-free HTTPS URL).`
       : `  1. Review ${folder}/carrier.json: portal facts, links and detection rules.`,
     `  2. Add detection rules and tracking-link rules to ${folder}/carrier.json.`,

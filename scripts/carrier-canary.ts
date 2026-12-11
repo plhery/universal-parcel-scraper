@@ -149,6 +149,17 @@ export function canaryHealthy(result: CanaryResult): boolean {
   return result.status !== null && result.status < 500 && result.status !== 404 && result.status !== 410;
 }
 
+/**
+ * Automatic carriers with no live official page (`noOfficialPage`), which the probe skips: there is no page to
+ * open, and the universal providers track them.
+ */
+export function noOfficialPageCarriers(definitions: unknown = contract['x-carriers']): string[] {
+  if (!isRecord(definitions)) throw new TypeError('Carrier definitions must be an object');
+  return Object.entries(definitions).filter(([, value]) => isRecord(value) && isRecord(value.tracking)
+    && value.tracking.mode === 'automatic' && value.canaryUrl === undefined && value.noOfficialPage !== undefined)
+    .map(([carrierId]) => carrierId);
+}
+
 export function automaticCanaryTargets(
   definitions: unknown = contract['x-carriers'],
 ): CanaryTarget[] {
@@ -159,6 +170,7 @@ export function automaticCanaryTargets(
       continue;
     }
     if (value.canaryUrl === undefined && Object.hasOwn(plainHttpFrontDoors, carrierId)) continue;
+    if (value.canaryUrl === undefined && value.noOfficialPage !== undefined) continue;
     if (typeof value.displayName !== 'string' || typeof value.canaryUrl !== 'string') {
       throw new TypeError(`Automatic carrier ${carrierId} has no canary metadata`);
     }
@@ -341,7 +353,8 @@ export async function carrierCanaryMain(argv = process.argv.slice(2)): Promise<n
   })}`);
   // Many carriers share a front door (every universal one uses the same
   // provider page), so each URL is probed once and reported for all of them.
-  // A front door this network cannot reach, or one without HTTPS, is listed, not probed.
+  // A front door this network cannot reach, or one without HTTPS, is listed, not probed. A carrier with no live
+  // official page has none.
   const targets = automaticCanaryTargets();
   const unreachable = targets.filter((target) => unreachableReason(target.carrierId));
   const probed = targets.filter((target) => !unreachableReason(target.carrierId));
@@ -378,8 +391,11 @@ export async function carrierCanaryMain(argv = process.argv.slice(2)): Promise<n
     console.log(`SKIP ${carrierId} no HTTPS: ${reason}`);
     rows.push({ result: 'unverified', check: carrierId, reason: `Not probed: ${reason}` });
   }
+  // Carriers with no live official page are counted, not listed: nothing about them can change here.
+  const noPage = noOfficialPageCarriers().length;
+  console.log(`SKIP ${noPage} carriers with no live official page`);
   const totals = `${healthy}/${results.length} canary URLs reachable for ${probed.length} automatic carriers; `
-    + `${unreachable.length} not probed from this network; ${plainHttp.length} without HTTPS`;
+    + `${unreachable.length} not probed from this network; ${plainHttp.length} without HTTPS; ${noPage} with no live official page`;
   console.log(totals);
   writeCanaryReport({ title: 'Public carrier reachability', totals, rows });
   return healthy === results.length ? 0 : 1;

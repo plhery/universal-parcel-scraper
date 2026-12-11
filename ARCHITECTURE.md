@@ -68,6 +68,11 @@ separate ids, and shared number shapes remain ambiguous. A group-wide endpoint m
 number does not establish a national carrier's ownership. Catalog presence, a dedicated
 adapter and successful history retrieval are separate claims in the coverage data.
 
+A carrier with no live official page is still an entry, tracked through the universal providers:
+`portal.noOfficialPage` says why, `down` when its site no longer answers and `unknown` when no site
+of its own is known, and it gives no canary, tracking, search or help page. The catalog publishes
+the marker as `noOfficialPage`, so the apps can tell such a carrier apart and the weekly canary skips it.
+
 A carrier's detection rules are tried in order, and the first that matches, checksum included,
 sets its confidence. A narrower high-confidence rule therefore comes before a broader one; the
 detection sweep fails when an earlier rule hides a high-confidence rule from every sample.

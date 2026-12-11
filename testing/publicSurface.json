@@ -172,6 +172,7 @@
       "CarrierInputField",
       "CarrierInputRequirement",
       "CarrierInputValidator",
+      "CarrierNoOfficialPage",
       "CarrierPages",
       "CarrierRequirementRule",
       "CarrierResult",

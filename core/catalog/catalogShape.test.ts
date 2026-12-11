@@ -9,7 +9,7 @@ type Presence<T> = { [K in keyof T]-?: object extends Pick<T, K> ? 'optional' : 
 
 const DEFINITION_KEYS = {
   displayName: 'required', displayNames: 'optional', aliases: 'optional', countries: 'optional', trackingSiteName: 'optional',
-  color: 'required', selectable: 'required', timezone: 'required', canaryUrl: 'optional', tracking: 'required',
+  color: 'required', selectable: 'required', timezone: 'required', canaryUrl: 'optional', noOfficialPage: 'optional', tracking: 'required',
   trackingUrlTemplate: 'optional', trackingSearchUrl: 'optional', helpUrl: 'optional', hidesDestinationLeg: 'optional',
   linkRules: 'required', detectionRules: 'required', namedOnlyRules: 'optional',
 } as const satisfies Presence<CarrierDefinition>;
@@ -38,6 +38,11 @@ describe('the generated catalog', () => {
       ...(['displayName', 'color', 'timezone'] as const).filter(key => typeof definition[key] !== 'string'),
       ...(typeof definition.selectable === 'boolean' ? [] : ['selectable']),
       ...(Array.isArray(definition.linkRules) && Array.isArray(definition.detectionRules) ? [] : ['rules']),
+      // A carrier with no live official page gives no page for the canary or the apps to open.
+      ...(definition.noOfficialPage === undefined || (['down', 'unknown'].includes(definition.noOfficialPage)
+        && definition.tracking.mode === 'automatic'
+        && (['canaryUrl', 'trackingUrlTemplate', 'trackingSearchUrl', 'helpUrl'] as const).every(key => definition[key] === undefined))
+        ? [] : ['noOfficialPage']),
     ].map(problem => `${id}: ${problem}`));
     expect(wrong).toEqual([]);
   });
