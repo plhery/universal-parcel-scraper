@@ -94548,7 +94548,12 @@
     "canaryUrl": "https://web01.pashahawaii.com/PHLiner/Tracking",
     "trackingSearchUrl": "https://www.pashahawaii.com/tracking/container-tracking",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^PGHU\\d{7}$",
+        "confidence": "high"
+      }
+    ]
   },
   "pass-the-parcel": {
     "displayName": "Pass the Parcel",

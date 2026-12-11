@@ -17,8 +17,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "pasha-hawaii",
+        "confidence": "high"
       },
       "note": "The Wikimedia Commons photo shows this Pasha Hawaii container on a train in Southern California. Pasha Hawaii's tracker returns its moves between Long Beach and Honolulu over several shipments, the latest one released at Long Beach."
     },
@@ -38,8 +38,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "pasha-hawaii",
+        "confidence": "high"
       },
       "note": "The Wikimedia Commons photo shows this Pasha Hawaii container with its owner code's second letter and its boxed check digit blurred; PGHU and the ISO 6346 digit are recorded. Pasha Hawaii's tracker returns it as a 40-foot high cube, as the photo's 45G1 size code shows, shipped from Oakland to Honolulu and returned empty."
     },

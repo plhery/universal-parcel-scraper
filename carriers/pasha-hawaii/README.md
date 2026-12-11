@@ -50,8 +50,9 @@ No cookie, account, CAPTCHA or browser is needed.
 ## Numbers
 
 Containers are ISO 6346 numbers, whose check digit is checked before the lookup; Pasha Hawaii's
-own carry its `PGHU` owner code. Bookings are ten digits and bills of lading twelve. Detection has
-no rule. The samples and their sources are in [`numbers.json`](numbers.json).
+own carry its `PGHU` owner code, which detection names Pasha Hawaii for: owner codes are registered
+to one company each. Bookings are ten digits and bills of lading twelve, runs many carriers share,
+so detection has no rule for them. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Testing
 

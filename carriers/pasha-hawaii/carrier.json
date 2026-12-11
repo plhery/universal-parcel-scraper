@@ -60,5 +60,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "pasha-hawaii-1",
+      "pattern": "^PGHU\\d{7}$",
+      "confidence": "high"
+    }
+  ]
 }

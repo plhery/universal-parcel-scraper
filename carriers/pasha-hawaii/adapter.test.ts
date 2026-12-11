@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierDefinition } from '../../core/catalog/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -332,5 +333,17 @@ describe('Pasha Hawaii status vocabulary', () => {
     const all = [LONG_BEACH, OAKLAND].flatMap(number => moves(container(number), number));
     expect(all.filter(entry => !pashaSide(entry.description))).toEqual([]);
     expect(new Set(all.map(entry => entry.description)).size).toBe(statuses.entries.length);
+  });
+});
+
+describe('Pasha Hawaii detection', () => {
+  it('names Pasha Hawaii for its own PGHU containers, and for no other owner code or length', () => {
+    for (const number of ['PGHU4014372', 'pghu 401437 2']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'pasha-hawaii', confidence: 'high' });
+    }
+    for (const number of ['MATU2512345', 'PGHZ4014372', 'PGHU401437', 'PGHU40143721', 'XPGHU4014372']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('pasha-hawaii');
+      expect(detectCarrierMatch(number).carrier, number).not.toBe('pasha-hawaii');
+    }
   });
 });
