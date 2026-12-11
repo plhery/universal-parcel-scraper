@@ -104,6 +104,50 @@ describe('carrier-scoped wording', () => {
     expect(order('InTransit_Departure').events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
   });
 
+  it("reads Alibaba.com's first leg as providers relay it, whatever clock, courier or town fills its notices", () => {
+    const scope = (provider: string) => ({ carrier: 'alibaba-com-logistics', provider });
+    const assigned = "First Mile Pickup: A courier has been assigned to pick up the goods. The courier's name is Sam Example, and "
+      + 'contact information is 00000000000';
+    for (const provider of ['ParcelsApp', '17TRACK']) {
+      expect(scopedWordingStage('Courier information is expected to be provided at 09:15 on 2026-03-03', scope(provider))).toBe('registered');
+      expect(scopedWordingStage(assigned, scope(provider))).toBe('registered');
+      expect(scopedWordingStage('First Mile Pickup: The package has left the Exampletown City transfer station', scope(provider))).toBe('in_transit');
+      expect(scopedWordingStage('First Mile Pickup: Carrier starts delivery', scope(provider))).toBe('in_transit');
+    }
+    // An ellipsis stands for a run of words, not for none, and the rules are Alibaba.com's.
+    expect(scopedWordingStage('First Mile Pickup: The package has left the City transfer station', scope('ParcelsApp'))).toBeUndefined();
+    expect(scopedWordingStage('First Mile Pickup: Carrier starts delivery to the buyer', scope('ParcelsApp'))).toBeUndefined();
+    expect(scopedWordingStage('First Mile Pickup: The package has left the Exampletown City transfer station', { carrier: 'aliexpress', provider: 'ParcelsApp' }))
+      .toBeUndefined();
+    expect(classifyEvent('First Mile Pickup: Carrier starts delivery')).toMatchObject({ stage: 'pending', stage_source: 'none' });
+    // 17TRACK files the notices under generic transit, which yields to the rules.
+    const coded = withScopedWording({
+      tracking_provider: '17TRACK', status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      discovered_carrier: 'alibaba-com-logistics', reported_carriers: ['Alibaba.com Logistics'],
+      events: [
+        { time: '2026-03-03T02:41:00.000Z', description: assigned, stage: 'in_transit', stage_source: 'carrier_map', provider_code: 'InTransit_Other',
+          reporting_carrier: 'Alibaba.com Logistics' },
+        { time: '2026-03-03T01:39:24.000Z', description: 'Courier information is expected to be provided at 09:15 on 2026-03-03', stage: 'in_transit',
+          stage_source: 'carrier_map', provider_code: 'InTransit_Other', reporting_carrier: 'Alibaba.com Logistics' },
+      ],
+    }, '17TRACK');
+    expect(coded.events!.map(({ stage, stage_source }) => [stage, stage_source]))
+      .toEqual([['registered', 'wording:provider'], ['registered', 'wording:provider']]);
+    // ParcelsApp's copies, which no rule read: the departure from a transfer station after the arrival there.
+    const relayed = withScopedWording({
+      tracking_provider: 'ParcelsApp', status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
+      discovered_carrier: 'alibaba-com-logistics', reported_carriers: ['Alibaba.com Logistics'],
+      events: [
+        { time: '2026-03-04T11:20:00.000Z', description: 'First Mile Pickup: The package has left the Exampletown City transfer station', stage: 'pending',
+          stage_source: 'none' },
+        { time: '2026-03-04T03:05:00.000Z', description: 'First Mile Pickup: The package has arrived at the transfer station of Exampletown City',
+          ...classifyEvent('First Mile Pickup: The package has arrived at the transfer station of Exampletown City') },
+      ],
+    }, 'ParcelsApp');
+    expect(relayed.events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(relayed).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'wording:provider' });
+  });
+
   it("reads iMile's driver's reason after its round, relayed without its code, as iMile's own map reads it", () => {
     expect(scopedWordingStage('Route not completed', { carrier: 'imile', provider: 'Ship24' })).toBe('failed_attempt');
     expect(statusMapAnswer({ carrier: 'imile', description: 'Route not completed' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });

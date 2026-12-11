@@ -11,7 +11,10 @@ export interface ScopedWordingRule {
   readonly carrier: string;
   /** The universal providers whose copies of the carrier's scans the rule reads; every source when absent. */
   readonly providers?: readonly string[];
-  /** The whole wording, as `normalizeStatusWording` writes it. */
+  /**
+   * The whole wording, as `normalizeStatusWording` writes it. An ellipsis stands for a run the carrier fills in, such as a
+   * town, a name or a clock, so that none of them enters the rule.
+   */
   readonly wording: string;
   readonly stage: Stage;
   /** Why the carrier's word reads so. */
@@ -183,6 +186,30 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "The line's carrier collecting the package, as 17TRACK relays Alibaba.com's key: a day after the warehouse sent "
       + 'it on and hours before the flight.',
   },
+  // The first leg's notices in Alibaba.com's English, as universal providers relay them, 17TRACK under generic transit:
+  // a clock and a day, the pickup courier's name and phone, and a town stand as ellipses.
+  {
+    carrier: 'alibaba-com-logistics', wording: 'courier information is expected to be provided at … on …', stage: 'registered',
+    note: "Alibaba.com's notice of when the first leg will name the courier collecting the packages from the supplier, in "
+      + 'the minute of the order notice: nothing moved yet.',
+  },
+  {
+    carrier: 'alibaba-com-logistics',
+    wording: "first mile pickup: a courier has been assigned to pick up the goods. the courier's name is …, and contact information is …",
+    stage: 'registered',
+    note: "The first leg's courier assigned to collect the packages from the supplier, before any transfer station has them: "
+      + 'nothing moved yet.',
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'first mile pickup: the package has left the … city transfer station', stage: 'in_transit',
+    note: "The first leg's package leaving a town's transfer station hours after its arrival there, on its way to the line's "
+      + 'warehouse. The shared rules leave the words open.',
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'first mile pickup: carrier starts delivery', stage: 'in_transit',
+    note: "The first leg's courier setting out to deliver the package to the line's warehouse, which signs for it within the "
+      + "hour: a delivery to the warehouse, not the buyer's round.",
+  },
   // SpeedX's round leaving the parcel at a parcelshop (57204), as providers relay it without the code, bare or with the
   // spot the driver chose: the shop then checks the parcel in and the recipient collects it there. The shared rules read
   // the words as the delivery.
@@ -248,6 +275,13 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
   },
 ];
 
+// A rule whose wording has ellipses reads any wording that fills each of them with a short run.
+const TEMPLATES = new Map(SCOPED_WORDINGS.filter((rule) => rule.wording.includes('…')).map((rule) => [rule, new RegExp(
+  `^${rule.wording.split('…').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.{1,80}?')}$`)]));
+
+const readsWording = (rule: ScopedWordingRule, wording: string): boolean =>
+  rule.wording === wording || TEMPLATES.get(rule)?.test(wording) === true;
+
 /** The carrier behind a scan and the provider that relayed it, when one did. */
 export interface WordingScope {
   readonly carrier?: string | null;
@@ -261,7 +295,7 @@ export interface WordingScope {
 export function scopedWordingStage(description: string, scope: WordingScope, overProviderCode = false): Stage | undefined {
   if (!scope.carrier) return undefined;
   const wording = normalizeStatusWording(description);
-  return SCOPED_WORDINGS.find((rule) => rule.carrier === scope.carrier && rule.wording === wording
+  return SCOPED_WORDINGS.find((rule) => rule.carrier === scope.carrier && readsWording(rule, wording)
     && (!rule.providers || (!!scope.provider && rule.providers.includes(scope.provider)))
     && (!overProviderCode || rule.overProviderCode === true))?.stage;
 }
