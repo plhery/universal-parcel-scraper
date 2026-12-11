@@ -1,19 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { detectCarrierMatch } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SAGAWA_GLOBAL_TRACKER, SagawaGlobalTracker, sagawaGlobalLookupUrl } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
-import { normalizeSagawaGlobalNumber, parseSagawaGlobal } from './parser.js';
-import { sagawaGlobalStage, statusMap } from './status.js';
+import { OMS_PROVIDER, parseSagawaOms, SAGAWA_OMS_LANGUAGE_COOKIE, SAGAWA_OMS_TRACKER, sagawaOmsLookupUrl } from './oms.js';
+import { normalizeSagawaGlobalNumber, parseSagawaGlobal, PROVIDER } from './parser.js';
+import { sagawaGlobalStage, sagawaOmsStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const DELIVERED = '100000000004';
 const IN_TRANSIT = '200000000001';
 const UNKNOWN = '399999999980';
 const LOS_ANGELES = 'IDA000000000017';
+const ABROAD = '300000000005';
+const COURIER = '9200000000000000000000';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const changed = (name: string, from: string | RegExp, to: string) => {
@@ -24,6 +27,9 @@ const changed = (name: string, from: string | RegExp, to: string) => {
 };
 const reply = (body: string, init: ResponseInit = {}) => new Response(body,
   { ...init, headers: { 'Content-Type': 'text/html', ...init.headers } });
+// SGX and SAGAWA OMS answer from their own hosts.
+const routed = (sgx: () => Response, oms: () => Response) => vi.fn<typeof fetch>()
+  .mockImplementation(async (input) => (String(input).startsWith(SAGAWA_OMS_TRACKER) ? oms() : sgx()));
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const FOOTER_LABEL = '<span>LOCAL TRACKING#</span>';
 const FOOTER_LINK = `http://k2k.sagawa-exp.co.jp/cgi-bin/mall.mmcgi?oku01=${DELIVERED}`;
@@ -144,7 +150,8 @@ describe('SGH Global Japan HTTP adapter', () => {
   });
 
   it('keeps an unknown air waybill, a moved route, a browser check and a broken page apart', async () => {
-    const lookup = (body: string, init?: ResponseInit) => carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, init))).track({ number: UNKNOWN });
+    const lookup = (body: string, init?: ResponseInit) => carrier(routed(() => reply(body, init), () => reply(fixture('oms-not-found'))))
+      .track({ number: UNKNOWN });
     await expect(lookup(fixture('not-found'))).rejects.toMatchObject({ kind: 'not_found' });
     // The tracker reports an unknown air waybill on a 200 page: a 404 or a redirect is a moved route.
     await expect(lookup(fixture('not-found'), { status: 404 })).rejects.toMatchObject({ kind: 'transport' });
@@ -184,12 +191,12 @@ describe('SGH Global Japan HTTP adapter', () => {
 
   it('recognizes a known air waybill and the unknown answer, and asks nothing for a number SGX does not issue', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(fixture('delivered')))
-      .mockResolvedValueOnce(reply(fixture('not-found')));
+      .mockResolvedValueOnce(reply(fixture('not-found'))).mockResolvedValueOnce(reply(fixture('oms-not-found')));
     // A local clock dates the last activity without an instant.
     await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-05-08T16:45:00', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('100000000005')).resolves.toEqual({ known: false });
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
   it('rejects numbers SGX does not issue without a request', async () => {
@@ -218,6 +225,135 @@ describe('SGH Global Japan HTTP adapter', () => {
   });
 });
 
+describe('SGH Global Japan through SAGAWA OMS', () => {
+  const TOP_ROW = '<td>[550] 配達中</td>\n                                                                    <td>EN ROUTE Example City CA US 90000</td>';
+  const LAST_MILE = '<br />Last Mile Provider : DHLec Ground';
+  const abroad = () => routed(() => reply(fixture('not-found')), () => reply(fixture('oms-in-transit')));
+
+  it('asks SAGAWA OMS in English about a number SGX does not know, after SGX', async () => {
+    const fetcher = abroad();
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    await expect(new SagawaGlobalTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' 3000-0000 0005 ', { budgetMs: 3000 }))
+      .resolves.toMatchObject({ status: 'in_transit', last_status_text: 'EN ROUTE Example City CA US' });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([sagawaGlobalLookupUrl(ABROAD), `${SAGAWA_OMS_TRACKER}?mode=9&ids=${ABROAD}`]);
+    expect(sagawaOmsLookupUrl(ABROAD)).toBe(`${SAGAWA_OMS_TRACKER}?mode=9&ids=${ABROAD}`);
+    const [, init] = fetcher.mock.calls[1]!;
+    expect(init).toMatchObject({ redirect: 'manual', signal: expect.any(AbortSignal),
+      headers: { Accept: 'text/html', 'User-Agent': 'SyntheticHost/1.0', Cookie: SAGAWA_OMS_LANGUAGE_COOKIE } });
+    expect(init).not.toHaveProperty('body');
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'sagawa-global', step: 'oms', outcome: 'ok' }));
+    // A parcel SGX knows never reaches SAGAWA OMS.
+    const known = routed(() => reply(fixture('in-transit')), () => reply(fixture('oms-in-transit')));
+    await expect(carrier(known).track({ number: IN_TRANSIT })).resolves.toMatchObject({ current_stage: 'customs' });
+    expect(known).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the rows newest first with their wall clocks, their codes and the places the codes name', () => {
+    const result = parseSagawaOms(fixture('oms-in-transit'), ABROAD);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
+      last_status_text: 'EN ROUTE Example City CA US', last_update: null, last_update_local: '2026-05-12T10:41:07', expected_delivery: null });
+    expect(result.events!.map((event) => [event.local_time, event.provider_code, event.description, event.location ?? null, event.stage ?? null])).toEqual([
+      ['2026-05-12T10:41:07', '550', 'EN ROUTE Example City CA US', null, 'in_transit'],
+      ['2026-05-11T21:15:42', '550', 'ARRIVED SORT FACILITY Example City CA US', null, 'in_transit'],
+      // Wording no rule reads keeps the code's stage.
+      ['2026-05-11T09:30:00', '500', 'RECEIVED Example Gateway', null, 'in_transit'],
+      ['2026-05-11T09:52:18', '400', '通関完了', 'UNITED STATES (アメリカ合衆国)', 'in_transit'],
+      ['2026-05-11T04:10:00', '200', '目的地到着', 'UNITED STATES (アメリカ合衆国)', 'in_transit'],
+      ['2026-05-11T11:35:00', '100', 'The flight has taken off.', null, 'in_transit'],
+      ['2026-05-07T17:02:33', '30', '(出発国) 出庫完了', 'SAGAWA FACILITY', 'in_transit'],
+      ['2026-05-06T16:44:51', '20', '(出発国) 入庫完了', 'SAGAWA FACILITY', 'accepted'],
+      ['2026-05-06T16:44:20', '10', '配達受付', null, 'registered'],
+    ]);
+    expect(result.events!.every((event) => event.time === undefined)).toBe(true);
+    expect(JSON.stringify(result)).not.toMatch(/90000|00000000-0000|Last Mile|Shipper|SGJ_US|newbanri|•|\[2026/);
+    // A row given twice is kept once; a delivering carrier's delivery scan delivers.
+    const twice = changed('oms-in-transit', /<tr>\s*<td>2026-05-12 10:41:07[\s\S]*?<\/tr>/, (fixture('oms-in-transit').match(/<tr>\s*<td>2026-05-12 10:41:07[\s\S]*?<\/tr>/)![0]).repeat(2));
+    expect(parseSagawaOms(twice, ABROAD).events).toHaveLength(9);
+    const delivered = parseSagawaOms(changed('oms-in-transit', TOP_ROW, '<td>[600] 配達完了</td><td>DELIVERED Example City CA US 90000</td>'), ABROAD);
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'DELIVERED Example City CA US' });
+    const blank = parseSagawaOms(changed('oms-in-transit', TOP_ROW, '<td>[600] 配達完了</td><td></td>'), ABROAD);
+    expect(blank).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: '配達完了' });
+    // A code and wording neither the map nor the rules know leave the row without a stage.
+    const strange = parseSagawaOms(changed('oms-in-transit', TOP_ROW, '<td>[999] Sample</td><td>Sample notice</td>'), ABROAD);
+    expect(strange.events![0]).not.toHaveProperty('stage');
+    expect(strange).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Sample notice' });
+  });
+
+  it('names DHL eCommerce with the courier number once it delivers, and no one else', async () => {
+    expect(parseSagawaOms(fixture('oms-in-transit'), ABROAD)).toMatchObject({ delivery_carrier: 'dhl-ecommerce', delivery_tracking_number: COURIER });
+    for (const page of [
+      changed('oms-in-transit', LAST_MILE, ''),
+      changed('oms-in-transit', 'DHLec Ground', 'Sample Courier'),
+      changed('oms-in-transit', `<td align="center">${COURIER}</td>`, '<td align="center">-</td>'),
+    ]) {
+      const result = parseSagawaOms(page, ABROAD);
+      expect(result).not.toHaveProperty('delivery_carrier');
+      expect(result).not.toHaveProperty('delivery_tracking_number');
+    }
+    const tracker = createTracker({ fetcher: abroad(), providers: [], env: {} });
+    const answer = await tracker.track({ number: ABROAD, carrier: 'sagawa-global' }, { budgetMs: 3000 });
+    expect(answer).toMatchObject({ carrier: 'sagawa-global', source: 'sagawa-global', result: { status: 'in_transit' } });
+    expect(answer.handoff).toMatchObject({ carrier: 'dhl-ecommerce', number: COURIER, basis: 'partner' });
+  });
+
+  it('keeps SGX’s not-found when SAGAWA OMS has no data either, and SAGAWA OMS’s other failures', async () => {
+    const lookup = (oms: () => Response) => carrier(routed(() => reply(fixture('not-found')), oms)).track({ number: UNKNOWN });
+    await expect(lookup(() => reply(fixture('oms-not-found')))).rejects.toMatchObject({ kind: 'not_found', provider: PROVIDER });
+    const japanese = changed('oms-not-found', 'No data.', 'データがありません。').replace('Registration Number', '受付番号');
+    await expect(lookup(() => reply(japanese))).rejects.toMatchObject({ kind: 'not_found', provider: PROVIDER });
+    await expect(lookup(() => reply(changed('oms-not-found', UNKNOWN, ABROAD)))).rejects.toMatchObject({ kind: 'indeterminate', provider: OMS_PROVIDER });
+    await expect(lookup(() => reply('', { status: 302, headers: { Location: 'https://e-seller.sagawa-exp.co.jp/Error' } })))
+      .rejects.toMatchObject({ kind: 'transport', provider: OMS_PROVIDER });
+    await expect(lookup(() => reply('', { status: 404 }))).rejects.toMatchObject({ kind: 'transport', provider: OMS_PROVIDER });
+    await expect(lookup(() => new Response('', { status: 503 }))).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(lookup(() => new Response('', { status: 403 }))).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(lookup(() => reply('<html><title>Just a moment...</title><script>window._cf_chl_opt={}</script></html>')))
+      .rejects.toMatchObject({ kind: 'challenge', provider: OMS_PROVIDER });
+    await expect(lookup(() => reply('<html><title>SAGAWA OMS</title></html>'))).rejects.toMatchObject({ kind: 'schema', provider: OMS_PROVIDER });
+  });
+
+  it('counts a shipment only when the panel and its table echo the number asked', () => {
+    expect(() => parseSagawaOms(fixture('oms-in-transit'), IN_TRANSIT))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'SAGAWA OMS answered for another number' }));
+    expect(() => parseSagawaOms(changed('oms-in-transit', `<td align="center">${ABROAD}</td>`, '<td align="center">300000000016</td>'), ABROAD))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseSagawaOms(fixture('oms-not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+
+  it('rejects a changed page', () => {
+    const row = /<tr>\s*<td>2026-05-06 16:44:20[\s\S]*?<\/tr>/;
+    for (const page of [
+      changed('oms-in-transit', 'class="panel-hdr"', 'class="panel-header"'),
+      changed('oms-in-transit', '<div class="panel" ', '<div class="panel"><div class="panel-hdr"><span>1. 受付番号 : 300000000016</span></div></div><div class="panel" '),
+      changed('oms-in-transit', `1. 受付番号 : ${ABROAD}`, '1. 受付番号'),
+      changed('oms-in-transit', /<table class="table table-bordered" style="margin[\s\S]*?<\/table>/, ''),
+      changed('oms-in-transit', '<th style="text-align: center; font-weight: bold;">配送会社</th>', ''),
+      changed('oms-in-transit', '<th style="text-align: center; font-weight: bold;">説明</th>', ''),
+      changed('oms-in-transit', '<td>[10] 配達受付</td>', ''),
+      changed('oms-in-transit', '<td>2026-05-06 16:44:20</td>', '<td>2026/05/06 16:44</td>'),
+      changed('oms-in-transit', '<td>2026-05-06 16:44:20</td>', '<td>2026-02-30 16:44:20</td>'),
+      changed('oms-in-transit', '<td>[10] 配達受付</td>', '<td>配達受付</td>'),
+      changed('oms-in-transit', row, (fixture('oms-in-transit').match(row)![0]).repeat(501)),
+      changed('oms-not-found', 'No data.', 'Sample notice'),
+    ]) {
+      expect(() => parseSagawaOms(page, page.includes(ABROAD) ? ABROAD : UNKNOWN)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+    expect(() => parseSagawaOms(changed('oms-in-transit', /<tbody>\s*<tr>\s*<td>2026[\s\S]*<\/tbody>/, '<tbody></tbody>'), ABROAD))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+  });
+
+  it('reads a SAGAWA OMS link by its registration number only', () => {
+    expect(parseTrackingInput(`https://e-seller.sagawa-exp.co.jp/Track/Result?mode=9&ids=${ABROAD}`))
+      .toMatchObject({ trackingNumber: ABROAD, carrier: 'sagawa-global', source: 'link' });
+    expect(parseTrackingInput(`https://e-seller.sagawa-exp.co.jp/Track/Result?ids=${ABROAD}&mode=9`))
+      .toMatchObject({ trackingNumber: ABROAD, carrier: 'sagawa-global', source: 'link' });
+    // Mode 1 asks for an order number, 2 and 3 for a delivering carrier's number; a list asks for several.
+    for (const query of [`mode=1&ids=${ABROAD}`, `mode=2&ids=${ABROAD}`, `mode=19&ids=${ABROAD}`, `mode=9&ids=${ABROAD},300000000016`, `mode=9&ids=${ABROAD}0`]) {
+      expect(parseTrackingInput(`https://e-seller.sagawa-exp.co.jp/Track/Result?${query}`).carrier, query).not.toBe('sagawa-global');
+    }
+  });
+});
+
 describe('SGH Global Japan status vocabulary', () => {
   it('records every wording the map knows with the stage it gives, and the forecasts as gaps', () => {
     for (const entry of statuses.entries as { code?: string; wording: string; stage?: string }[]) {
@@ -234,5 +370,12 @@ describe('SGH Global Japan status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'sagawa-global', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(sagawaGlobalStage('Synthetic note')).toBeNull();
     expect(sagawaGlobalStage('Shipment delivered')).toMatchObject({ stage: 'delivered' });
+    // SAGAWA OMS reads its codes, and a delivering carrier's scan by its wording first.
+    expect(sagawaOmsStage('20', 'Sample notice')).toEqual({ stage: 'accepted', source: 'carrier_map' });
+    expect(sagawaOmsStage('550', 'DELIVERED Example City')).toMatchObject({ stage: 'delivered' });
+    expect(sagawaOmsStage('550', 'Sample notice')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(sagawaOmsStage('999', 'Sample notice')).toBeNull();
+    expect(statusMap.stage('550', 'delivered')).toBe('delivered');
+    expect(statusMap.stage('20', 'sample notice')).toBe('accepted');
   });
 });

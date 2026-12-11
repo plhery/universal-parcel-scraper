@@ -3,7 +3,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 
 /**
  * The scans of SGH Global Japan's SGX tracker, as its English and Japanese
- * pages word them. The page carries no codes. Only wording seen in replies is
+ * pages word them, and SAGAWA OMS's Japanese statuses. The SGX page carries no codes. Only wording seen in replies is
  * mapped; other wording falls to the shared rules.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
@@ -36,7 +36,27 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['配達完了', 'delivered'],
   // The status column of the list of air waybills, in Japanese, English and Chinese.
   ['配達完了(delivered)(派送完毕，已签收)', 'delivered'],
+  // SAGAWA OMS's statuses for a parcel leaving Japan, on its Japanese page: the shipper's
+  // booking, the warehouse in Japan, the flight, the destination country and its customs, and
+  // the delivering carrier's scans.
+  ['配達受付', 'registered'],
+  ['(出発国) 入庫完了', 'accepted'],
+  ['(出発国) 出庫完了', 'in_transit'],
+  ['現地出発', 'in_transit'],
+  ['目的地到着', 'in_transit'],
+  ['通関完了', 'in_transit'],
+  ['配達中', 'in_transit'],
 ]);
+
+/**
+ * SAGAWA OMS's status codes, which its pages in every language share. The delivering carrier's
+ * scans, 500 and 550, are read by their own wording first.
+ */
+const OMS_CODES: ReadonlyMap<string, Stage> = new Map([
+  ['10', 'registered'], ['20', 'accepted'], ['30', 'in_transit'], ['100', 'in_transit'],
+  ['200', 'in_transit'], ['400', 'in_transit'], ['500', 'in_transit'], ['550', 'in_transit'],
+]);
+const OMS_CARRIER_SCANS = new Set(['500', '550']);
 
 /** The flight's expected arrival, listed as a row of the history; it is a forecast, not a scan. */
 const FORECASTS = new Set(['estimated arrival date at airport', 'フライト到着予定日']);
@@ -60,7 +80,18 @@ export function sagawaGlobalStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+/**
+ * A SAGAWA OMS row's stage: the code's, except that a delivering carrier's scan whose wording the
+ * map or the shared rules read takes that wording's.
+ */
+export function sagawaOmsStage(code: string, wording: string): ClassifiedWording | null {
+  const coded = OMS_CODES.get(code);
+  if (coded && !OMS_CARRIER_SCANS.has(code)) return { stage: coded, source: 'carrier_map' };
+  return sagawaGlobalStage(wording) ?? (coded ? { stage: coded, source: 'carrier_map' } : null);
+}
+
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => sagawaGlobalMappedStage(wording),
+  // A delivering carrier's scan is the carrier's wording; only the map's reading of it is the map's.
+  stage: (code, wording) => (code && !OMS_CARRIER_SCANS.has(code) ? OMS_CODES.get(code) : undefined) ?? sagawaGlobalMappedStage(wording),
   gaps: [...FORECASTS].map((wording) => ({ wording, note: FORECAST_NOTE })),
 };

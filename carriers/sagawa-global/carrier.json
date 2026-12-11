@@ -26,7 +26,8 @@
     "adapter": "sagawa-global",
     "steps": [
       "direct",
-      "retry"
+      "retry",
+      "oms"
     ],
     "recognition": {
       "rank": 749
@@ -36,6 +37,7 @@
   "capabilities": [
     "history",
     "location",
+    "provider_code",
     "delivery_partner",
     "delivery_tracking_number"
   ],
@@ -72,7 +74,6 @@
       "eta",
       "weight",
       "service_name",
-      "provider_code",
       "delivered_at",
       "offset_timestamps",
       "sender_name",
@@ -89,6 +90,13 @@
       "params": [
         "AWB"
       ]
+    },
+    {
+      "domains": [
+        "e-seller.sagawa-exp.co.jp"
+      ],
+      "pathPattern": "^/Track/Result$",
+      "query": "^(?=(?:.*&)?mode=9(?:&|$))(?:.*&)?ids=(\\d{12})(?=&|$)"
     }
   ],
   "detection": []

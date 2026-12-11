@@ -20,7 +20,7 @@ const CLOCK = /^(\d{4})(\d{2})(\d{2}) (\d{2})(\d{2})$/;
 const LOCAL_NUMBER = /^(?:LOCAL TRACKING#|国内伝票番号)$/;
 const SAGAWA_NUMBER = /^(?:\d{10}|\d{12})$/;
 // Bot checks a CDN or firewall could put in place of the page.
-const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|requested URL was rejected|g-recaptcha|h-captcha|AwsWafIntegration|awswaf\.com|_Incapsula_Resource/i;
+export const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|requested URL was rejected|g-recaptcha|h-captcha|AwsWafIntegration|awswaf\.com|_Incapsula_Resource/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 

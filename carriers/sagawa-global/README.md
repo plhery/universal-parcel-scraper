@@ -2,7 +2,9 @@
 
 SGH Global Japan, formerly Sagawa Global Express, is SG Holdings' international arm. Its SGX
 tracker covers international courier shipments into Japan from the group's stations abroad,
-which Sagawa Express delivers after customs. Tracked through the SGX tracker's page.
+which Sagawa Express delivers after customs. Parcels Sagawa sends abroad from Japan are on
+SAGAWA OMS, Sagawa's tracker for international e-commerce shipments, under a twelve-digit
+registration number. Tracked through the SGX tracker's page, then SAGAWA OMS's.
 
 ## How it works
 
@@ -11,6 +13,11 @@ which Sagawa Express delivers after customs. Tracked through the SGX tracker's p
    page. It needs no cookie, token, key or browser. The page echoes the air waybill and lists
    its scans oldest first.
 2. `retry`: the same request once more after a failed connection or a timeout.
+3. `oms`: for a number SGX does not know, one
+   `GET https://e-seller.sagawa-exp.co.jp/Track/Result?mode=9&ids={number}`, the address
+   SAGAWA OMS's tracking form opens for a registration number, with the cookie
+   `CKSNG_CURRENT_TRACK_LANG=en-US` its language menu sets for English. It needs no token, key or
+   browser. When SAGAWA OMS has no data either, SGX's not-found stands.
 
 - An air waybill the tracker does not know is HTTP 200 with `No Record.`, which is not found.
   A Sagawa Express domestic waybill that never went through SGX gets the same answer. A 404 or
@@ -20,7 +27,10 @@ which Sagawa Express delivers after customs. Tracked through the SGX tracker's p
 - The tracker matches the whole number only, and the page must echo the number asked.
 - The tracker fails with its server's HTTP 500 page for some numbers it cannot read, such as
   all zeros; that stays inconclusive.
-- Recognition makes the same request. With no detection rule, preflight does not ask SGX.
+- SAGAWA OMS answers an unknown number with HTTP 200 and `No data.` under the number. Its
+  panel and its shipment table must both echo the number asked. A redirect or a 404 is a moved
+  route.
+- Recognition makes the same requests. With no detection rule, preflight does not ask SGX.
 
 ## Notes
 
@@ -40,6 +50,18 @@ which Sagawa Express delivers after customs. Tracked through the SGX tracker's p
   the air waybill itself, and leaves the lookup to the Sagawa Express adapter.
 - The tracker also has an XML endpoint, `xmltrack.asp`, with status codes. Its details mix in
   internal references, so the adapter reads the page.
+- SAGAWA OMS lists its rows newest first, by status rather than by clock. Each row has a status
+  code, which every language of the page shares, and the stage comes from it. Rows 500 and 550
+  are the delivering carrier's scans: their detail is the scan, and a rule that reads its
+  wording gives the stage before the code does. On the other rows the detail names a place,
+  kept as the location, or the flight's own update.
+- SAGAWA OMS's clocks are each place's wall clock to the second, with no zone, kept as
+  `local_time`: the warehouse in Japan, then the destination country.
+- The row that hands the parcel to its delivering carrier names it on a line of its own,
+  `Last Mile Provider : DHLec Ground` for DHL eCommerce in the United States. The adapter then
+  reports DHL eCommerce with the courier number the shipment's table gives. Other delivering
+  carriers are not named until a page shows them.
+- The shipper's order number, the countries and the company column on SAGAWA OMS are not kept.
 
 ## Limitations
 
@@ -53,8 +75,9 @@ the same number as the Sagawa Express domestic waybill. The sagawa rule already 
 Express for that shape, so no rule claims it for SGX. Air waybills from Los Angeles can instead
 start with IDA and twelve digits; the IDexpress rule leaves that layout alone, and no rule
 claims it because one waybill shows it. The nine-digit references with a hyphenated suffix that
-shippers give belong to the tracker's REF# search, not to an air waybill. The samples and their
-sources are in [`numbers.json`](numbers.json).
+shippers give belong to the tracker's REF# search, not to an air waybill. SAGAWA OMS's
+registration numbers have the same twelve-digit layout. The samples and their sources are in
+[`numbers.json`](numbers.json).
 
 ## Links
 
@@ -62,7 +85,12 @@ sources are in [`numbers.json`](numbers.json).
 as the tracking form on SGH Global Japan's support page builds it. Links that set `CAT` to a
 reference or account search carry other identifiers in the same parameter.
 
+`e-seller.sagawa-exp.co.jp/Track/Result?mode=9&ids={number}` opens one SAGAWA OMS registration
+number. Other modes ask for an order number or a delivering carrier's number, and a list of
+numbers asks for several; those links are left alone.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/sagawa-global`, with `SAGAWA_GLOBAL_TRACKING_NUMBER` and
-optionally `SAGAWA_GLOBAL_UNKNOWN_NUMBER` set outside the repository.
+optionally `SAGAWA_GLOBAL_UNKNOWN_NUMBER` and a SAGAWA OMS registration number in
+`SAGAWA_OMS_TRACKING_NUMBER` set outside the repository.

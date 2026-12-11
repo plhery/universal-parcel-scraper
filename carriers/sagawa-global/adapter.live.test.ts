@@ -24,6 +24,16 @@ describe('SGH Global Japan live retrieval', () => {
     await expect(direct().recognize!(process.env.SAGAWA_GLOBAL_TRACKING_NUMBER!)).resolves.toMatchObject({ known: true });
   });
 
+  it.skipIf(!process.env.SAGAWA_OMS_TRACKING_NUMBER)('retrieves a parcel sent abroad from SAGAWA OMS', async () => {
+    const result = await direct().track({ number: process.env.SAGAWA_OMS_TRACKING_NUMBER! });
+    const events = result.events ?? [];
+    expect(events.length).toBeGreaterThan(0);
+    // Every row keeps its place's wall clock to the second, and its status code.
+    expect(events.every((event) => event.description && !event.time && /^\d{1,4}$/.test(String(event.provider_code))
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
+    if (result.delivery_carrier) expect(result).toMatchObject({ delivery_carrier: 'dhl-ecommerce', delivery_tracking_number: expect.any(String) });
+  }, 75_000);
+
   it.skipIf(!process.env.SAGAWA_GLOBAL_UNKNOWN_NUMBER)('reads an unknown air waybill as not found', async () => {
     await expect(direct().track({ number: process.env.SAGAWA_GLOBAL_UNKNOWN_NUMBER! })).rejects.toMatchObject({ kind: 'not_found' });
   });

@@ -24,6 +24,14 @@
     {"wording": "不在", "stage": "failed_attempt", "language": "ja", "confirmedBy": "live", "note": "Sagawa Express found nobody in."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The history shows it followed by [STAMP]."},
     {"wording": "配達完了", "stage": "delivered", "language": "ja", "confirmedBy": "live", "note": "The history shows it followed by [STAMP]."},
-    {"wording": "配達完了(Delivered)(派送完毕，已签收)", "stage": "delivered", "language": "ja", "confirmedBy": "portal", "note": "The status column of the list the tracker shows when a lookup matches several records, in Japanese, English and Chinese."}
+    {"wording": "配達完了(Delivered)(派送完毕，已签收)", "stage": "delivered", "language": "ja", "confirmedBy": "portal", "note": "The status column of the list the tracker shows when a lookup matches several records, in Japanese, English and Chinese."},
+    {"code": "10", "wording": "配達受付", "stage": "registered", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: the shipper booked the parcel."},
+    {"code": "20", "wording": "(出発国) 入庫完了", "stage": "accepted", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: received at Sagawa's warehouse in Japan."},
+    {"code": "30", "wording": "(出発国) 出庫完了", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: left the warehouse in Japan for the flight."},
+    {"code": "100", "wording": "現地出発", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: the flight left Japan; the row's detail is the flight's own update."},
+    {"code": "200", "wording": "目的地到着", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: arrived in the destination country, which the row's detail names."},
+    {"code": "400", "wording": "通関完了", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: cleared customs in the destination country."},
+    {"code": "500", "wording": "配達中", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: the delivering carrier took the parcel; the row's detail is its scan and names it."},
+    {"code": "550", "wording": "配達中", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: a delivering carrier's scan. The row's detail words it, and a rule that reads that wording gives the stage."}
   ]
 }
