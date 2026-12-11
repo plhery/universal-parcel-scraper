@@ -65,6 +65,18 @@ describe('Danniao Express', () => {
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
   });
 
+  it("stages the courier's round as out for delivery and the delivery it signs for as delivered", () => {
+    // Synthetic rows in the layout of a live reply, newest first.
+    const scans = [['您的包裹已送达签收，签收地:家人/朋友', 'TMS_SIGN', 'delivered'],
+      ['丹鸟速递快递员正在为您派送，物流问题无需找商家或平台', 'TMS_DELIVERING', 'out_for_delivery'],
+      ['您的包裹已到达【样例站】', 'TMS_SITE_IN', 'in_transit']] as const;
+    const result = parseDanniaoReply(withRow({ logisticsStatus: 'TRANSPORT', fullTraceDetail: scans.map(([desc, action], index) =>
+      ({ desc, action, city: '样例市', time: `2026-03-10 ${String(23 - index).padStart(2, '0')}:00:00` })) }), 'DN2026030200001');
+    expect(result.events!.map(({ provider_code, stage, stage_source }) => [provider_code, stage, stage_source]))
+      .toEqual(scans.map(([, action, stage]) => [action, stage, 'carrier_map']));
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-10T23:00:00+08:00' });
+  });
+
   it('reads both unknown answers as not found, an empty list as no history and another answer as inconclusive', () => {
     expect(() => parseDanniaoReply(missing, '621999999999999')).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseDanniaoReply(wrong, 'DNZZ00000001')).toThrow(expect.objectContaining({ kind: 'not_found' }));

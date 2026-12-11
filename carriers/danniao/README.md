@@ -36,8 +36,9 @@ that fails to reach the tracker or hangs gets one more try.
 - Actions stage the scans. A shop's warehouse steps before Danniao collects the parcel (`CREATE`,
   `FCS_SEND_STORE`, `WMS_*`, `CONSIGN`) are registered; Danniao's collection (`DANNIAO_ACCEPT`) is accepted;
   its sites' arrivals and departures, loading and the trunk line's steps (`TMS_AC_*`, `DIS_VEHICLE`, `TRUNK_*`)
-  are in transit. A Cainiao station taking the parcel in for collection (`STA_INBOUND`) is ready for pickup and
-  the recipient collecting it there (`STA_SIGN`) delivered. The shared wording rules stage other actions. The
+  are in transit. The courier's round (`TMS_DELIVERING`) is out for delivery and its delivery signed for
+  (`TMS_SIGN`) delivered. A Cainiao station taking the parcel in for collection (`STA_INBOUND`) is ready for
+  pickup and the recipient collecting it there (`STA_SIGN`) delivered. The shared wording rules stage other actions. The
   parcel's `SIGN` status sets it delivered.
 - Scan times are China wall clocks without an offset, read as `+08:00` times like the other Chinese domestic
   carriers.

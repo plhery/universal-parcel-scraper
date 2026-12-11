@@ -41,8 +41,10 @@ const ACTIONS = new Map<string, Stage>([
     .map((action) => [action, 'registered'] as const),
   ['DANNIAO_ACCEPT', 'accepted'],
   ...['TMS_AC_IN', 'TMS_AC_OUT', 'TMS_SITE_IN', 'DIS_VEHICLE', 'TRUNK_ACCEPT', 'TRUNK_DELIVERING', 'TRUNK_SIGN'].map((action) => [action, 'in_transit'] as const),
-  // The courier's delivery round.
+  // The courier's delivery round, and the delivery signed for: by the recipient, or by family, a friend or a
+  // neighbour the sentence names after "签收地".
   ['TMS_DELIVERING', 'out_for_delivery'],
+  ['TMS_SIGN', 'delivered'],
   ['STA_INBOUND', 'ready_for_pickup'],
   ['STA_SIGN', 'delivered'],
 ]);
