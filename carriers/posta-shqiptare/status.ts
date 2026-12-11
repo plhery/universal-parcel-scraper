@@ -40,6 +40,11 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
 const albanianOf = (wording: string) =>
   normalizeStatusWording(wording).split(/\s+\/(?:\s|$)/, 1)[0]!.normalize('NFD').replace(/\p{Mn}/gu, '');
 
+/** The delivery office's scan of an item waiting there to be handed over, which gets no stage. */
+const WAITING = 'ne pritje per dorezim';
+const WAITING_NOTE = 'Waiting at the delivery office to be handed over, seen minutes after a missed delivery there: '
+  + 'it says neither a new round nor a collection, so the item keeps the stage of the scan before it.';
+
 /** The stage the map gives Posta Shqiptare's wording, if it knows it. */
 export function postaShqiptareScanStage(wording: string): Stage | undefined {
   return STAGES.get(albanianOf(wording));
@@ -50,6 +55,7 @@ export function postaShqiptareScanStage(wording: string): Stage | undefined {
  * neither knows stays without a stage, so it remains visible for review.
  */
 export function postaShqiptareStage(wording: string): ClassifiedWording | null {
+  if (albanianOf(wording) === WAITING) return null;
   const mapped = postaShqiptareScanStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
@@ -60,4 +66,5 @@ export function postaShqiptareStage(wording: string): ClassifiedWording | null {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : postaShqiptareScanStage(wording)),
   gaps: [],
+  gapNote: (code, wording) => (!code && albanianOf(wording) === WAITING ? WAITING_NOTE : undefined),
 };

@@ -98,6 +98,21 @@ describe('Posta Shqiptare HTTP adapter', () => {
       ['2026-07-14T16:05:00', 'Objekti u dorezua', 'Austria', 'delivered']);
   });
 
+  it('keeps the missed delivery while the item waits at the delivery office to be handed over', () => {
+    const office = 'Zyra Postare Qytet 7, QYTET';
+    const result = parsePostaShqiptare([
+      { eventId: 0, date: '2026-07-09T15:30:00', description: 'Ne pritje per dorezim / Waiting to be delivered ', destination: null, office },
+      { eventId: 0, date: '2026-07-09T15:20:00', description: 'Tentative e pasuksesshme ne shperndarjen e objektit / Unsuccessful attemp at delivering the object (Inb) ', destination: null, office },
+      { eventId: 0, date: '2026-07-09T13:00:00', description: 'Objekti u nxor nga thesi per perpunim / Receive item at location (Inb) ', destination: null, office },
+    ], INBOUND);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
+      last_status_text: 'Ne pritje per dorezim / Waiting to be delivered' });
+    expect(result.events![0]).not.toHaveProperty('stage');
+    expect(statusMapAnswer({ carrier: 'posta-shqiptare', description: 'Ne pritje per dorezim / Waiting to be delivered' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    expect(statusMapAnswer({ carrier: 'posta-shqiptare', description: 'Në pritje për dorëzim' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it('leaves wording the map does not know to the shared rules, and without a stage when they do not know it either', () => {
     const result = parsePostaShqiptare(scan({ description: 'Ngjarje e panjohur / ', office: 'Austri' }), KNOWN);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Ngjarje e panjohur', last_update_local: '2026-07-08T11:02:00' });
@@ -186,8 +201,8 @@ describe('Posta Shqiptare HTTP adapter', () => {
 describe('Posta Shqiptare status vocabulary', () => {
   it('records every wording the map knows with the stage it gives', () => {
     for (const entry of statuses.entries) {
-      expect(postaShqiptareScanStage(entry.wording), entry.wording).toBe(entry.stage);
-      expect(statusMap.stage(null, entry.wording.toLowerCase())).toBe(entry.stage);
+      expect(postaShqiptareScanStage(entry.wording), entry.wording).toBe(entry.stage ?? undefined);
+      expect(statusMap.stage(null, entry.wording.toLowerCase())).toBe(entry.stage ?? undefined);
     }
     expect(postaShqiptareScanStage('  Objekti  u dorëzua / Deliver item ')).toBe('delivered');
     expect(postaShqiptareScanStage('Mberritur ne qendren e shperndarjes')).toBe('in_transit');

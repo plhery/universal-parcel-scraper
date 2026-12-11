@@ -10,6 +10,7 @@
     {"wording": "Objekti u dergua ne zyren destinacion", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: sent on from its office of exchange (UPU EMF)."},
     {"wording": "Objekti u pranua ne zyren e shperndarjes", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: the delivery office received the item (UPU EMG)."},
     {"wording": "Tentative e pasuksesshme ne shperndarjen e objektit", "stage": "failed_attempt", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: an unsuccessful delivery (UPU EMH); a delivery can follow."},
+    {"wording": "Ne pritje per dorezim / Waiting to be delivered", "stage": null, "language": "sq", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Waiting at the delivery office to be handed over, minutes after a missed delivery there. It says neither a new round nor a collection, so the item keeps the stage of the scan before it."},
     {"wording": "Objekti u dorezua", "stage": "delivered", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: the final delivery (UPU EMI)."},
     {"wording": "Nisur nga origjina", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "A courier's scan on an EMS item it carried abroad: it left Albania."},
     {"wording": "Mbajtur ne dogane", "stage": "customs", "language": "sq", "confirmedBy": "live", "note": "A courier's scan: held at customs in the destination country."},
