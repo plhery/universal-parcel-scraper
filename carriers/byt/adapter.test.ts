@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../app.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { isoTime } from '../../core/time/index.js';
 import { adapter, BytTracker } from './adapter.js';
 import { BYT_ORIGIN, parseBytPage, parseBytTrack, splitBytRow } from './parser.js';
 import { statusMap } from './status.js';
@@ -187,6 +190,62 @@ describe('BYT tracking adapter', () => {
       ['Arrived at the delivery ', 'in_transit', 'carrier_map'], ['Arrived at Post Office', 'in_transit', 'carrier_map'],
     ]);
     expect(read(2)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Arrange delivery in the United States' });
+  });
+
+  // BYT dates USPS's rows on Beijing's clock at the facility's wall clock, the offset written after USPS's place.
+  // The United States went on summer time on 8 March.
+  const USPS_ROWS = [
+    ['Arriving at overseas self pickup point', '2026-03-09 09:15:00', ''],
+    ['Available for Pickup -> Your item arrived at the EXAMPLETOWN, IL post office at 9:15 am on March 9, 2026 and is ready for pickup.',
+      '2026-03-09 09:15:00', 'ZZ;;-05:00'],
+    ['Out for Delivery', '2026-03-09 07:40:00', 'EXAMPLETOWN;IL;00000;-05:00'],
+    ['Arriving at the destination', '2026-03-08 22:05:00', 'US+08:00'],
+    ['Arrived at USPS Facility', '2026-03-08 22:05:00', ';IL;;-05:00'],
+    ['Departed USPS Facility', '2026-03-08 06:30:00', 'OH;;-05:00'],
+    ['Package arrived at destination country', '2026-03-07 15:42:00', ''],
+    ['Acceptance -> Your item was accepted at 11:20 am on March 4, 2026 in CHINA.', '2026-03-04 11:20:00', 'NA;;-05:00'],
+  ] as const;
+  const uspsLeg = () => parseBytTrack(track((record) => {
+    const template = record.trackDetails[0]!;
+    record.trackDetails = USPS_ROWS.map(([content, date, location]) => ({ ...template, track_content: content, track_date: date,
+      track_location: location, track_createdate: '2026-03-10 08:00:00' }));
+  }), NUMBER, READ_AT)!;
+
+  it('reads a USPS row at the offset its place states when a state of the row keeps it, and BYT\'s own row beside it on that clock', () => {
+    expect(uspsLeg().events!.map((event) => [event.description?.slice(0, 24), event.time, event.location,
+      event.local_time, event.time_zone, event.time_zone_basis])).toEqual([
+      // BYT's own row at USPS's wall clock, to the second, is read under its offset, the zone named as the neighbour's.
+      ['Arriving at overseas sel', '2026-03-09T09:15:00-05:00', undefined, '2026-03-09T09:15:00', 'America/Chicago', 'neighbour'],
+      // "ZZ" is no state and shows no place; the state USPS's sentence names keeps the offset.
+      ['Available for Pickup -> ', '2026-03-09T09:15:00-05:00', undefined, undefined, undefined, undefined],
+      ['Out for Delivery', '2026-03-09T07:40:00-05:00', 'EXAMPLETOWN, IL, US', undefined, undefined, undefined],
+      ['Arrived at USPS Facility', '2026-03-08T22:05:00-05:00', 'IL, US', undefined, undefined, undefined],
+      // A place under another offset keeps the platform's reading, and so do an offset the state did not keep then
+      // and a row with no offset and no USPS row at its clock.
+      ['Arriving at the destinat', '2026-03-08T22:05:00+08:00', 'US+08:00', undefined, undefined, undefined],
+      ['Departed USPS Facility', '2026-03-08T06:30:00+08:00', 'OH, US', undefined, undefined, undefined],
+      ['Package arrived at desti', '2026-03-07T15:42:00+08:00', undefined, undefined, undefined, undefined],
+      // USPS's acceptance in China comes at China's wall clock under "NA".
+      ['Acceptance -> Your item ', '2026-03-04T11:20:00+08:00', undefined, undefined, undefined, undefined],
+    ]);
+  });
+
+  it('lets a USPS row and BYT\'s own beside it take over the rows an earlier release stored on Beijing\'s clock and at USPS\'s place as written', () => {
+    const policy = sameInstantIdentityPolicy('byt', { supportsScanMatching: true })!;
+    expect(policy).toMatchObject({ storedSources: ['byt'], requireProviderCode: false, matchEachScan: true, relabelledFrom: 'Asia/Shanghai' });
+    // The instant stored before, read on Beijing's clock, shows the wall clock the scan now carries under its offset.
+    const wall = (time: string, zone?: string) => DateTime.fromISO(time, zone ? { zone } : { setZone: true }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
+    for (const event of uspsLeg().events!.filter((shown) => shown.time?.endsWith('-05:00'))) {
+      expect(wall(isoTime(event.time!.slice(0, 19), 'Asia/Shanghai')!.iso, policy.relabelledFrom)).toBe(wall(event.time!));
+    }
+    const scan = { stage: 'in_transit', description: 'Arrived at USPS Facility', providerCode: '', location: 'IL, US' };
+    expect(policy.matches!(scan, { ...scan, location: 'IL;;-05:00' })).toBe(true);
+    expect(policy.matches!({ ...scan, location: 'EXAMPLETOWN, IL, US' }, { ...scan, location: 'EXAMPLETOWN;IL;;-05:00' })).toBe(true);
+    expect(policy.matches!({ ...scan, location: '' }, { ...scan, location: 'NA;;-05:00' })).toBe(true);
+    for (const other of [{ ...scan, location: 'OH;;-05:00' }, { ...scan, location: 'EXAMPLETOWN;IL;;-05:00' },
+      { ...scan, location: 'IL;;-05:00', description: 'Departed USPS Facility' }, { ...scan, location: 'IL;;-05:00', stage: 'out_for_delivery' }]) {
+      expect(policy.matches!(scan, other)).toBe(false);
+    }
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {

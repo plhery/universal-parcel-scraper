@@ -40,7 +40,10 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   when GOFO's rule claims it, since nothing else names the carrier, and moves nothing.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
-  back.
+  back. USPS's rows carry the facility's wall clock, with its offset after the place
+  ("TOWN;ST;00000;-05:00"): a row whose state, or the state its sentence names, keeps that offset
+  is read under it at "TOWN, ST, US", and BYT's own row at the same second without an offset is
+  read on that state's zone as its neighbour's.
 
 ## Limitations
 

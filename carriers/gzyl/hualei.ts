@@ -57,10 +57,10 @@ export interface HualeiTenant {
   readonly wallClocks?: true;
   /**
    * How a row's clock reads where the record settles it row by row: on the
-   * platform's clock, as a wall clock, as its day alone, or as a wall clock on a
-   * zone the tenant knows, given the record's rows. It takes the place of `wallClocks`.
+   * platform's clock, as a wall clock, as its day alone, as a wall clock on a
+   * zone the tenant knows, or under an offset, given the record's rows. It takes the place of `wallClocks`.
    */
-  readonly clock?: (row: HualeiRow, rows: readonly HualeiRow[]) => 'platform' | 'wall' | 'day' | HualeiZoneClock;
+  readonly clock?: (row: HualeiRow, rows: readonly HualeiRow[]) => 'platform' | 'wall' | 'day' | HualeiZoneClock | HualeiOffsetClock;
   /**
    * Whether a row's wording repeats another's, in the same minute, place and
    * kind, with more around it: the row then counts once, as the other. Two rows
@@ -339,6 +339,22 @@ export interface HualeiZoneClock {
   readonly zone: string; readonly basis: 'destination' | 'carrier'; readonly misread?: { readonly zone: string; readonly as: string };
 }
 
+/**
+ * A wall clock under an offset: one the row states, as a partner's place written with its clock's offset, which dates
+ * the row as given; or, with `zone`, the offset a neighbouring row states for the same scan, which the row is read
+ * under on that row's zone, named beside its instant with the `neighbour` basis. Such rows are ordered by their instant.
+ */
+export interface HualeiOffsetClock { readonly offset: string; readonly zone?: string }
+
+const isOffsetClock = (clock: unknown): clock is HualeiOffsetClock => typeof clock === 'object' && clock !== null && 'offset' in clock;
+
+/** A wall clock's instant under an offset, when the offset reads it back unchanged. */
+function offsetTime(local: string, offset: string): { iso: string; timestamp: number } | undefined {
+  const placed = /^[+-]\d{2}:\d{2}$/.test(offset) ? DateTime.fromISO(`${local}${offset}`, { setZone: true }) : undefined;
+  if (!placed?.isValid || placed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) return undefined;
+  return { iso: placed.toISO({ suppressMilliseconds: true }), timestamp: placed.toMillis() };
+}
+
 /** A row's time on a zone clock, and its wall clock there: the row's own, or the partner's a misread one stands for. */
 function zonedTime(local: string, platform: string, clock: HualeiZoneClock): { iso: string; wall: string } | undefined {
   if (!clock.misread) {
@@ -430,10 +446,16 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
   rows.forEach((row, index) => {
     const local = clocks[index]!;
     const placed = isoTime(local, HUALEI_ZONE)!;
-    const reading = tenant.clock?.(row, rows) ?? (tenant.wallClocks ? 'wall' : 'platform');
-    const zoned = typeof reading === 'object' ? zonedTime(local, placed.iso, reading) : undefined;
-    // A misread clock stands for an instant: the row is named and listed by it.
-    const instant = reading === 'platform' ? placed.iso : typeof reading === 'object' && reading.misread ? zoned?.iso : undefined;
+    const asked = tenant.clock?.(row, rows) ?? (tenant.wallClocks ? 'wall' : 'platform');
+    // An offset that does not read the wall clock back leaves the row on the platform's clock.
+    const stated = isOffsetClock(asked) ? offsetTime(local, asked.offset) : undefined;
+    const reading = isOffsetClock(asked) && !stated ? 'platform' : asked;
+    const zoned = typeof reading === 'object' && !isOffsetClock(reading) ? zonedTime(local, placed.iso, reading) : undefined;
+    // A misread clock stands for an instant: the row is named and listed by it, as a row under an offset is.
+    const instant = stated?.iso ?? (reading === 'platform' ? placed.iso
+      : typeof reading === 'object' && !isOffsetClock(reading) && reading.misread ? zoned?.iso : undefined);
+    // Rows are ordered on the platform's clock: a row under an offset by its instant there.
+    const order = stated ? DateTime.fromMillis(stated.timestamp, { zone: HUALEI_ZONE }).toFormat("yyyy-MM-dd'T'HH:mm:ss") : local;
     const { wording, description, location, staged, notice } = read[index]!;
     const english = wording ? tenant.english?.(row.code || null, normalizeStatusWording(wording), wording) : undefined;
     // A row held back is named by its clock as the tenant reads it, and listed as a step at that same clock,
@@ -443,13 +465,13 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
       ahead.add(clock);
       const step = plannedEvent({ ...(instant ? { time: clock } : { local_time: clock }), description: english ?? description,
         ...(location ? { location } : {}), ...(staged ? { stage: staged.stage } : {}) });
-      if (step) held.push({ clock: local, index, step });
+      if (step) held.push({ clock: order, index, step });
     };
     if (row.code === CUSTOM_TRACK || forecast[index]) {
       hold();
       return;
     }
-    if (placed.timestamp > readAt) return;
+    if ((stated ?? placed).timestamp > readAt) return;
     if (!description) return;
     const key = JSON.stringify([local, description, location, row.code]);
     if (seen.has(key)) return;
@@ -459,9 +481,12 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
       return;
     }
     const written = writtenAt(row);
-    kept.push({ clock: local, index, notice, ...(english ? { english } : {}), event: {
-      ...(reading === 'platform' ? { time: placed.iso } : { local_time: reading === 'day' ? local.slice(0, 10) : zoned?.wall ?? local }),
-      ...(zoned && typeof reading === 'object' ? { time: zoned.iso, time_zone: reading.zone, time_zone_basis: reading.basis } : {}), description,
+    kept.push({ clock: order, index, notice, ...(english ? { english } : {}), event: {
+      ...(stated && isOffsetClock(reading) ? reading.zone
+        ? { local_time: local, time: stated.iso, time_zone: reading.zone, time_zone_basis: 'neighbour' } : { time: stated.iso }
+        : reading === 'platform' ? { time: placed.iso } : { local_time: reading === 'day' ? local.slice(0, 10) : zoned?.wall ?? local }),
+      ...(zoned && typeof reading === 'object' && !isOffsetClock(reading)
+        ? { time: zoned.iso, time_zone: reading.zone, time_zone_basis: reading.basis } : {}), description,
       ...(location ? { location } : {}),
       ...(row.code ? { provider_code: row.code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
