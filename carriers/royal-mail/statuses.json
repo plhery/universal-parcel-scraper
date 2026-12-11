@@ -358,6 +358,15 @@
       "note": "The morning after a missed delivery; the redelivery round comes as its own out-for-delivery scan."
     },
     {
+      "code": "EVNSR",
+      "wording": "Item Prepared for Redelivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The delivery office readies the item for its next round, after a missed round or a customs fee paid; the round follows as its own scan."
+    },
+    {
       "code": "EVKAI",
       "wording": "Couldn't deliver your parcel due to incorrect address",
       "language": "en",
