@@ -67,8 +67,15 @@ const SENT_TO = /^(acceptance, sent to) [a-z][a-z .'-]{1,40}$/;
 // J&T Express Germany's scans as the destination courier name its district and sites in 【】, mostly at the start, so
 // each place makes a new wording: emptied of those names, they take their entry.
 const BRACKETED = /【[^】]*】/g;
-const bracketedStage = (normalized: string): Stage | undefined =>
-  normalized.includes('【') ? WORDINGS.stage(normalized.replace(BRACKETED, '【】')) : undefined;
+// J&T UK's pickup also names its courier and ends with its network's phone: "【…】【…】Your J&T Courier … Picked up。If
+// there is any excption or complaint, please contact the network: …". It takes its entry whoever and whichever number.
+const COURIER_PICKUP = /^【】【】your j&t courier\b.{0,60}?\bpicked up。if there is any exc?e?ption or complaint, please contact the network\s*[:：]/;
+const COURIER_PICKUP_KEY = normalizeStatusWording('【】【】Your J&T Courier … Picked up。If there is any excption or complaint, please contact the network: …');
+const bracketedStage = (normalized: string): Stage | undefined => {
+  if (!normalized.includes('【')) return undefined;
+  const emptied = normalized.replace(BRACKETED, '【】');
+  return WORDINGS.stage(COURIER_PICKUP.test(emptied) ? COURIER_PICKUP_KEY : emptied);
+};
 
 // Its return to a hub after the parcel left it for the delivering depot names the hub in square brackets:
 // "Ihre Sendung ist zu [Beispiel HUB] zurückgekehrt.".

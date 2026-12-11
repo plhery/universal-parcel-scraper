@@ -142,6 +142,9 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   they give the instant J&T Express Germany's own tracker gives each scan, to the second, and the
   order's data then comes as JS Express's sorting centre takes the parcel in. That instant is shown on
   Berlin's clock, its sites' own; read as Berlin's wall clock, they would come two hours early.
+- J&T UK's scans, in English, name the district and sites in 【】 the same way and take their entry
+  once emptied of them. Its pickup also names the courier and the network's phone, which its entry
+  reads as ellipses: it takes the parcel from the line's hand-over, so it is in transit too.
 - A universal provider's copy of its rows under JS Express's name, which answers when the tracker
   fails, takes the stage the map gives and its English, and a recorded gap stays `pending`.
 - Each row carries a code, kept as its `provider_code`. Most rows are `OIT` whatever happened, so a

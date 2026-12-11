@@ -584,8 +584,10 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressMappedStage('【Sample Hub】Inventory count scan.')).toBeUndefined();
   });
 
-  it("reads J&T UK's scans by their entries, whichever district and sites they name", () => {
+  it("reads J&T UK's scans by their entries, whichever district, sites, courier and phone they name", () => {
     for (const wording of [
+      '【Greater Exampletown】【EXA999】Your J&T Courier Sam Example Picked up。If there is any excption or complaint, please contact the network: 0000 000 0000',
+      '【Exampleshire】【EXA001】Your J&T Courier Picked up。If there is any exception or complaint, please contact the network：00000000000',
       '【Greater Exampletown】Departed【EXA999】Shipped for【Exampletown Depot】',
       '【Greater Exampletown】Departed【Exampletown Depot】Shipped for【Sampleton HUB】',
       '【Greater Exampletown】Arrival【Exampletown Depot】',
@@ -593,6 +595,9 @@ describe('JS Express tracking adapter', () => {
       expect(jsExpressStage(wording, 'OIT'), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The pickup's entry stands for its courier and phone, not for another step the courier takes.
+    expect(jsExpressMappedStage('【Greater Exampletown】【EXA999】Your J&T Courier Sam Example Delivering。If there is any excption or complaint, please contact the network: 0000'))
+      .toBeUndefined();
   });
 
   it("reads J&T Express Germany's German scans by their entries, whichever district and sites they name", () => {
