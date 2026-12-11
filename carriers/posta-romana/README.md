@@ -51,8 +51,9 @@ after the return calls the return off, and the delivery after them is the recipi
 collected from, which can be the next day while the office is still processing it. A row dated
 over an hour after the read is held back until then.
 
-The pickup point is the office named by the scan that scheduled the item for collection, while it
-waits there or once it was collected there. The service name comes from the reply's summary. The
+The pickup point is the office named by the scan that scheduled the item for collection, or by
+the text message telling the recipient it can be collected ("Notificat prin SMS"), while it waits
+there or once it was collected there. The service name comes from the reply's summary. The
 summary's posting office and date, the country of origin of mail from abroad and the office's
 opening hours are not kept.
 

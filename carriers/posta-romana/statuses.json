@@ -11,6 +11,7 @@
     {"wording": "Returnat catre expeditor", "stage": "returned", "language": "ro", "confirmedBy": "live", "note": "Sent back to its sender; a later delivery reaches the sender. For another post's item a round or a pickup notice in Romania after it calls the return off."},
     {"wording": "Predat la factor", "stage": "out_for_delivery", "language": "ro", "confirmedBy": "live", "note": "Handed to the postman at the office the scan names, for the round; a missed delivery or the delivery follows."},
     {"wording": "Programat pentru predare incepand cu aceasta data", "stage": "ready_for_pickup", "language": "ro", "confirmedBy": "live", "note": "The Track&Trace guide explains that a notice follows and the item can be collected at the office the scan names from that date."},
+    {"wording": "Notificat prin SMS", "stage": "ready_for_pickup", "language": "ro", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The recipient told by text message that the item can be collected at the office the scan names, after a round that brought it back there; the collection follows."},
     {"wording": "Predat la destinatar", "stage": "delivered", "language": "ro", "confirmedBy": "live", "note": "Handed to the recipient; it names no site."}
   ]
 }

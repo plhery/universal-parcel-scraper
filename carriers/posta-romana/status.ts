@@ -19,6 +19,8 @@ export const POSTA_ROMANA_SCANS: Readonly<Record<string, Stage>> = {
   'Predat la factor': 'out_for_delivery',
   // A notice follows, and the item can be collected at the office the scan names from that date.
   'Programat pentru predare incepand cu aceasta data': 'ready_for_pickup',
+  // The text message that tells the recipient the item can be collected at the office the scan names, as the notice does.
+  'Notificat prin SMS': 'ready_for_pickup',
   'Predat la destinatar': 'delivered',
 };
 

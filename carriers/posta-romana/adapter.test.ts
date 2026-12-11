@@ -168,6 +168,25 @@ describe('Poșta Română tracking adapter', () => {
     expect(elsewhere.pickup_point).toBeUndefined();
   });
 
+  it('reads the text message after a round that brought the item back to its office as a pickup notice, and the collection there', () => {
+    const office = '- Oficiul Postal Proba 2';
+    const notified = edited('collected', payload => {
+      payload.details.splice(5, 1,
+        { data: '04.03.2026', ora: '09:10', detaliu: 'Predat la factor', unitatePostala: office },
+        { data: '04.03.2026', ora: '12:05', detaliu: 'In prelucrare', unitatePostala: office },
+        { data: '04.03.2026', ora: '13:10', detaliu: 'Notificat prin SMS', unitatePostala: office });
+    });
+    const collected = parsePostaRomana(notified, COLLECTED);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Oficiul Postal Proba 2' });
+    expect(collected.events!.slice(0, 4).map(event => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Predat la destinatar', 'delivered', 'carrier_map'], ['Notificat prin SMS', 'ready_for_pickup', 'carrier_map'],
+      ['In prelucrare', 'in_transit', 'carrier_map'], ['Predat la factor', 'out_for_delivery', 'carrier_map']]);
+    notified.details.pop();
+    expect(parsePostaRomana(notified, COLLECTED)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
+      current_stage_source: 'carrier_map', last_status_text: 'Notificat prin SMS', pickup_point: 'Oficiul Postal Proba 2' });
+    expect(statusMapAnswer({ carrier: 'posta-romana', description: 'Notificat prin SMS' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+  });
+
   it('holds back the day collection opens until it comes, as a row dated after the read', () => {
     // Live shape: the row came dated the next day, 23.7 hours after the read, while the office still processed the item.
     const scheduled = edited('inbound', payload => { payload.details.at(-1)!.data = '13.06.2026'; });
