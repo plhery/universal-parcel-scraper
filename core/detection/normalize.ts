@@ -113,7 +113,9 @@ function hasCheckedShape(number: string): boolean {
  * any carrier issue five letters, ten digits and QY: it is a waybill of the
  * layout JS Express, WanbExpress and 17FEIA share, five letters, ten digits and
  * YQ, with its last two letters swapped, and JS Express's tracker knows such a
- * number with YQ. A NO
+ * number with YQ. Nor does any carrier issue five letters, ten digits and YO: it
+ * is such a waybill with its Q typed as the letter O, and FAR International's
+ * tracker knows such a number with YQ. A NO
  * LIMIT shipment number, P/1234/LABC/2026, reads the same without its slashes,
  * which are dropped. MRW's receipts print a slash after the office's five
  * digits, 01234/A567890, and its tracker knows the twelve characters without it.
@@ -124,8 +126,8 @@ export function normalizeTrackingNumber(raw: string): string {
   const typed = raw.toUpperCase().replace(/[\s.-]/g, '');
   const twice = /^([A-Z0-9]{10,40})\1$/.exec(typed)?.[1];
   const read = twice && !/^(.)\1*$/.test(twice) && !hasCheckedShape(typed) ? twice : typed;
-  const swapped = /^([A-Z]{5}[\dO]{10})QY$/.exec(read);
-  const value = swapped ? `${swapped[1]}YQ` : read;
+  const misread = /^([A-Z]{5}[\dO]{10})(?:QY|YO)$/.exec(read);
+  const value = misread ? `${misread[1]}YQ` : read;
   if (/^\(00\)\d{18}$/.test(value)) return `00${value.slice(4)}`;
   const article = australiaPostBarcodeArticleId(value);
   if (article) return article;

@@ -714,6 +714,18 @@ describe('normalization', () => {
     }
   });
 
+  it('reads YO after five letters and ten digits as the YQ such waybills end with', () => {
+    for (const typed of ['FARAA9999999999YO', 'faraa 99999 99999 yo']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('FARAA9999999999YQ');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'far-international', confidence: 'high' });
+    }
+    expect(normalizeTrackingNumber('JSEAA999999999OYO')).toBe('JSEAA9999999990YQ');
+    // Another layout keeps its YO.
+    for (const typed of ['FARAA999999999YO', 'FARAA99999999999YO', 'FARA9999999999YO', 'FARAA9999999999OY', 'YOTN20261211999999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed for a JS Express waybill\'s second letter as the letter O', () => {
     for (const [typed, waybill] of [['JSEA00000000001YQ', 'JSEAO0000000001YQ'], ['jsea0 000000001o yq', 'JSEAO0000000010YQ']] as const) {
       expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
