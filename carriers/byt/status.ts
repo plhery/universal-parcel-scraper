@@ -15,6 +15,9 @@ const ORIGIN_POST_NOTICE = /^origin post is preparing shipment -> /;
 // USPS's status relayed with its sentence, which names the facility or office, the day and the time: "Arrived at USPS
 // Facility -> Your item arrived at our USPS facility in … on … at …". The status before the arrow takes its own entry.
 const USPS_SENTENCE = /^([^>]{1,80}?) -> your item\b/;
+// China Post's scans as BYT relays them in English, an office or a town in square brackets where China Post's Chinese
+// has 【】: "The email has left the […] and is currently being sent to […]". The map lists them with ellipses within.
+const BRACKETED = /\[[^[\]]*\]/g;
 const ORIGIN_POST_NOTE = GAPS.find(({ wording }) => wording === 'origin post is preparing shipment')?.note;
 const REPEATED = /^(.+?)\s*\(\1\)$/;
 // A row that is a waybill alone, the last-mile carrier's (GOFO's "GFUS…"), written when BYT labels the parcel for it.
@@ -26,14 +29,15 @@ const WAYBILL_NOTE = 'The last-mile carrier\'s waybill written as a row of its o
  * The stage BYT's map gives a row, by its `normalizeStatusWording` wording. A row's kind code,
  * when it has one, groups many wordings and decides nothing. China Post's scans, which BYT relays
  * in Chinese for the parcels it posts, are listed by their label without its places in 【】
- * ("邮件到达处理中心【…】"), or read as China Post's own relayed wordings are. USPS's status relayed with
- * USPS's sentence after an arrow is read by the status.
+ * ("邮件到达处理中心【…】"), or read as China Post's own relayed wordings are; in English, with the places in
+ * square brackets as ellipses. USPS's status relayed with USPS's sentence after an arrow is read by the status.
  */
 export function bytStage(_code: string | null, given: string): Stage | undefined {
   // A wording written again in parentheses, as rows stored before the adapter dropped the copy hold it.
   const wording = REPEATED.exec(given)?.[1] ?? given;
   const status = USPS_SENTENCE.exec(wording)?.[1];
-  return WORDINGS.get(wording) ?? (status === undefined ? undefined : WORDINGS.get(status)) ?? (NEW_VENDOR.test(wording) ? 'in_transit'
+  return WORDINGS.get(wording) ?? (status === undefined ? undefined : WORDINGS.get(status))
+    ?? WORDINGS.get(wording.replace(BRACKETED, '[…]')) ?? (NEW_VENDOR.test(wording) ? 'in_transit'
     : (wording.includes('【') ? WORDINGS.get(normalizeStatusWording(chinaPostLabel(wording))) : undefined) ?? chinaPostRelayedStage(wording));
 }
 

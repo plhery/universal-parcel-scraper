@@ -152,6 +152,17 @@ describe('BYT tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: 'Synthetic Status -> Your item did something.' })).toEqual({ kind: 'unknown' });
   });
 
+  it.each([
+    ['The email has been sorted at the [Example Cross-Border Department] and is ready to be sent out', 'in_transit'],
+    ['The email has left the [Example Cross-Border Department] and is currently being sent to [Exampletown]', 'in_transit'],
+    ['The email has left the International Exchange Bureau and is currently en route to the next destination', 'in_transit'],
+    ['The email has left the [International Exchange Bureau]', 'in_transit'],
+  ])('reads China Post\'s scan relayed in English, its places in square brackets: %s', (description, stage) => {
+    expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description })).toEqual({ kind: 'mapped', stage });
+    const payload = track((record) => { record.trackDetails[0]!.track_content = description; });
+    expect(parseBytTrack(payload, NUMBER, READ_AT)?.events?.[0]).toMatchObject({ description, stage, stage_source: 'carrier_map' });
+  });
+
   it('reads its own rows beside USPS\'s round and pickup as those steps, so the newest at a minute does not step the parcel back', () => {
     const rows = [
       ['Arriving at overseas self pickup point', '2026-03-09 21:15:00'],

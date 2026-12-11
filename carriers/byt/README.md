@@ -26,7 +26,8 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   dropped. Only the warehouse rows carry a kind code (`ARRIVAL`, `SHIPMENT`), and their place,
   "The carrier", is no place. The stage comes from the wording in [status.ts](status.ts). For
   parcels it posts, BYT also relays China Post's scans in Chinese, read by their label without
-  the places in 【】. It relays USPS's scans in English, some with USPS's sentence after an arrow
+  the places in 【】, or in a machine English ("The email has left the […] and is currently being
+  sent to […]") read without the places in square brackets. It relays USPS's scans in English, some with USPS's sentence after an arrow
   ("Arrived at USPS Facility -> Your item arrived at our USPS facility in …"), which are read by
   the status before the arrow, whatever facility, office and clock the sentence names. Beside
   some of them, at the same minute, BYT writes a row of its own ("Arriving at overseas self pickup
