@@ -847,6 +847,8 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage('X04', 'Shipment has been released from customs and forwarded to the addressee')).toBe('in_transit');
     expect(statusMap.stage('Y05', 'Your shipment is on its way to the recipient')).toBe('out_for_delivery');
     for (const missed of ['We missed you; we’ll try again', "We missed you; we'll try again"]) expect(statusMap.stage('Y10', missed)).toBe('failed_attempt');
+    // A round that ended without a delivery on a wrong address.
+    expect(statusMap.stage('Y01', 'Shipment not delivered; incorrect address')).toBe('failed_attempt');
   });
 
   it('reads a receipt after PostNL already received the parcel as in transit, so a busy notice before it is not undone', () => {

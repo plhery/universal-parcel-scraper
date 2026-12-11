@@ -24,6 +24,7 @@
     {"code": "299", "wording": "ROUTED TO DESTINATION", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The partner carrier routing the parcel on to its destination, between two of its receipt scans and before the delivery depot."},
     {"code": "217", "wording": "SITE SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "222", "wording": "DEPARTED SITE", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "225", "wording": "DEPARTED UK", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel leaving the United Kingdom for its destination, after the British hub manifested it for departure."},
     {"code": "247", "wording": "ARRIVAL AT DESTINATION HUB", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "248", "wording": "DEPARTED INTERNATIONAL FREIGHT DEPOT", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "249", "wording": "DEPARTED TO DESTINATION COUNTRY", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},

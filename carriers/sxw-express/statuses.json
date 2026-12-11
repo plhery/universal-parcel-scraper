@@ -197,6 +197,7 @@
     {"wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10"},
     {"wording": "Delivered, Parcel was delivered successfully.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-10"},
     {"wording": "Flight departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The flight leaving the airport of origin, after the departure from the line's transit facility."},
+    {"wording": "Flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The flight landing at the destination airport, after \"Flight departed\": on the way."},
     {"wording": "Lodged by Sender", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Australia Post taking the parcel in from the line, the day after its approval of the line's data and after the flight: the journey goes on. Australia Post's own map reads it as its acceptance."}
   ]
 }

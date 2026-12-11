@@ -13,6 +13,7 @@
     { "wording": "Arrived at processing centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel reaching a processing centre on the way." },
     { "wording": "Electronic customs cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The electronic export clearance after posting, before and again with the processing for departure: the parcel is not at customs." },
     { "wording": "Process completed for departure (Electronic customs information submitted)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The processing centre done with the parcel before the hand-over to the carrier." },
-    { "wording": "Presented to customs", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The item handed to the destination's customs for clearance." }
+    { "wording": "Presented to customs", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The item handed to the destination's customs for clearance." },
+    { "wording": "Released from customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The destination's customs releasing the item after its presentation, before the inward office of exchange despatches it: on the way." }
   ]
 }

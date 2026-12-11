@@ -150,6 +150,14 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The delivering partner's round in its own case, at the minute of Landmark's \"Out for Delivery\" and with the town alone as its place."
+    },
+    {
       "wording": "Item arrival at collection point for pick-up",
       "language": "en",
       "stage": "ready_for_pickup",
