@@ -7,6 +7,7 @@
     {"wording": "Export customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance in China."},
     {"wording": "Depart from the original airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight leaves China."},
     {"wording": "Arrive at the destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight lands, at Amsterdam."},
+    {"wording": "Departed from sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Leaving a sorting centre days after the arrival at the next hub, with no place named."},
     {"wording": "IN transit to warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line's row placed in Italy, before Poste Italiane's first scan."},
     {"wording": "In transito", "language": "it", "stage": "in_transit", "confirmedBy": "live", "note": "Poste Italiane's scan, copied, alone or followed by its sentence."},
     {"wording": "In transito, la spedizione è in transito", "language": "it", "stage": "in_transit", "confirmedBy": "live", "note": "Poste Italiane's scan with its sentence, copied."},

@@ -466,6 +466,14 @@
       "note": "The last-mile carrier's local sorting site, before the delivery round."
     },
     {
+      "wording": "Item misrouted or redirected",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The last-mile carrier's misrouting, relayed at the instant of La Poste's own sentence that it puts the parcel back on its route: the next scans carry it on to the delivery centre, so the delivery is late, not stopped."
+    },
+    {
       "wording": "Departure from the international sorting center",
       "stage": "in_transit",
       "language": "en",

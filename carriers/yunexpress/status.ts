@@ -69,6 +69,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Handled by local carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Transport to delivery centre', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at delivery centre', { status: 'in_transit', stage: 'in_transit' }],
+  // The last-mile carrier's misrouting, La Poste's among them: it puts the parcel back on its route, and its next scans
+  // carry it on to the delivery centre.
+  ['Item misrouted or redirected', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at the sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['The package left sorting center', { status: 'in_transit', stage: 'in_transit' }],

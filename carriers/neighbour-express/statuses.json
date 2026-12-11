@@ -62,6 +62,15 @@
       "note": "Written again each time the parcel moves on after the hub."
     },
     {
+      "code": "515",
+      "wording": "the shipment arrived at NB last-mile dispatch facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The local depot that dispatches the round taking the parcel in, after the hub's 360 and minutes before the round's 520."
+    },
+    {
       "code": "520",
       "wording": "the shipment is out for delivery",
       "stage": "out_for_delivery",
