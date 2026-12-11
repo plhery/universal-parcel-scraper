@@ -232,6 +232,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "SkyPostal's INC: the parcel bagged for export at the Miami hub.",
   },
   {
+    carrier: 'skypostal', wording: 'customer failed to pick up package', stage: 'exception',
+    note: "SkyPostal's UCL: the pickup point's hold ending with nobody collecting the parcel. No attempt follows, so a problem, "
+      + "not the missed delivery its wording reads as.",
+  },
+  {
     carrier: 'skypostal', wording: 'shipped', stage: 'in_transit',
     note: "SkyPostal's MNF: the bag manifested for export from Miami, before the flight. Elsewhere a seller can mark an order "
       + "shipped before any carrier has it.",

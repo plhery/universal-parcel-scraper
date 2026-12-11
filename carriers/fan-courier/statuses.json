@@ -466,6 +466,15 @@
       "note": "Not seen live; no stage."
     },
     {
+      "code": "S55",
+      "wording": "Box size exceeded",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Too big for the FANbox the parcel was bound for, scanned at the depot's sorting minutes before it went on to the destination warehouse: the parcel keeps moving."
+    },
+    {
       "code": "S56",
       "wording": "Predat la FANbox",
       "language": "ro",

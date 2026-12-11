@@ -8,12 +8,13 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // and terminations keep their wording.
 const CODES = new Map<string, Stage>([['PACKED', 'accepted'], ['RECEIVED', 'accepted'], ['TRANSITING', 'in_transit'],
   ['DISPATCHING', 'out_for_delivery'], ['ARRIVED', 'ready_for_pickup'], ['SIGNED', 'delivered'],
-  ['ABNORMAL', 'exception'], ['EXCEPTION', 'exception'], ['RETURNED', 'exception']]);
+  ['ABNORMAL', 'exception'], ['EXCEPTION', 'exception'], ['RETURNED', 'exception'], ['TERMINATED', 'exception']]);
 
 // The English shown for a trace type's label in Chinese, which the client words more or less fully ("签收", "已签收").
 const ENGLISH = new Map<string, string>([['PACKED', 'Collected'], ['RECEIVED', 'Received'], ['TRANSITING', 'In transit'],
   ['DISPATCHING', 'Out for delivery'], ['ARRIVED', 'Held at a collection point for the recipient'], ['SIGNED', 'Signed for'],
-  ['ABNORMAL', 'Exception notice'], ['EXCEPTION', 'Exception notice'], ['RETURNED', 'Being returned to the sender']]);
+  ['ABNORMAL', 'Exception notice'], ['EXCEPTION', 'Exception notice'], ['RETURNED', 'Being returned to the sender'],
+  ['TERMINATED', 'Delivery stopped']]);
 
 /** The English shown for a trace's label in Chinese, by its type; undefined for other wording. */
 export function ztoEnglish(code: string, wording: string): string | undefined {

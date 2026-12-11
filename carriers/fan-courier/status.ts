@@ -18,6 +18,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Line hauls, sorting and depot scans, and the depot a parcel waits in
   // between delivery rounds.
   ...each(['H0', 'H1', 'H2', 'H3', 'H4', 'H10', 'H11', 'H12', 'H13', 'H15', 'H17'], 'in_transit'),
+  // Too big for the FANbox it was bound for, at the depot's sorting, minutes before it went on to the destination
+  // warehouse: the parcel keeps moving.
+  ['S55', 'in_transit'],
   // Held for the next transport abroad, which the tracker counts as in transit.
   ['S65', 'in_transit'],
   // Redirected, resent for delivery or handed to an external partner: the

@@ -328,6 +328,13 @@ describe('status map answers', () => {
     expect(answer('chit-chats', 'pre_transit', 'Label Created')).toEqual(mapped('registered'));
   });
 
+  it("answers MailAmericas' branch return after a round as a failed round, ZTO's stopped delivery, FAN Courier's oversized FANbox parcel and Danniao's delivery round", () => {
+    expect(answer('mailamericas', 'DV-1', 'Devolución en sucursal')).toEqual(mapped('failed_attempt'));
+    expect(answer('zto', 'TERMINATED', '配送终止')).toEqual(mapped('exception'));
+    expect(answer('fan-courier', 'S55', 'Box size exceeded')).toEqual(mapped('in_transit'));
+    expect(answer('danniao', 'TMS_DELIVERING', '快递员正在为您派送')).toEqual(mapped('out_for_delivery'));
+  });
+
   it("reads Ukrposhta's Ukrainian wording as providers relay it without a code", () => {
     for (const carrier of ['ukrposhta', 'unknown']) {
       expect(answer(carrier, null, 'Прийнято')).toEqual(mapped('accepted'));
@@ -2560,7 +2567,7 @@ describe('declared status maps', () => {
     expect(answer('shouwu', null, 'Example DC Center,Received,【Example DC Center】Synthetic wording.')).toEqual(unknown);
   });
 
-  it("answers the wordings 10 carriers showed without a map entry, among them MailAmericas's last-mile return, UPS's access point reattempt, Yanwen's round with its hour and Shouwu's rows after the country and its code", () => {
+  it("answers the wordings 10 carriers showed without a map entry, among them MailAmericas's branch drop-off after a round, UPS's access point reattempt, Yanwen's round with its hour and Shouwu's rows after the country and its code", () => {
     for (const [carrier, code, wording, stage] of [
       ['yanwen', null, 'Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery'],
       ['yanwen', null, 'Out for Delivery, Expected Delivery by 10:30am', 'out_for_delivery'],
@@ -2569,7 +2576,7 @@ describe('declared status maps', () => {
       ['dpex', '23', 'Sorted to Destination', 'in_transit'],
       ['ups', '7A', 'Unable to deliver to UPS Access Point™; will reattempt delivery to UPS Access Point™ the next business day', 'failed_attempt'],
       ['ups', '02', 'Your delivery will be rescheduled.', 'in_transit'],
-      ['mailamericas', 'DV-1', 'Last Mile Return: Dropped off at Branch', 'returned'],
+      ['mailamericas', 'DV-1', 'Last Mile Return: Dropped off at Branch', 'failed_attempt'],
       ['shengao', null, "Arrived at XX Example O'Example International Airport", 'in_transit'],
       ['shengao', null, 'Package in transit', 'in_transit'],
       ['shengao', null, '您的物品已到达华东仓', 'accepted'], ['shengao', null, '您的物品已离开华东仓', 'in_transit'],

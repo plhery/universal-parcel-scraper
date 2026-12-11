@@ -42,7 +42,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['LM-7', 'failed_attempt'], // The recipient was not in.
   ['LM-9', 'failed_attempt'], // The address was wrong; the parcel can go out again.
   ['LM-12', 'in_transit'], // Checked at the delivery office before a round with the postman.
-  ['DV-1', 'returned'], // The last-mile carrier brought the parcel back to MailAmericas's branch, as after LM-5.
+  // The postman bringing the parcel back to the delivery branch after a round that did not deliver: the branch took it in
+  // and sent it out again twice, so it is a failed round, not the way back to the sender.
+  ['DV-1', 'failed_attempt'],
   ['PF-1', 'delivered'],
   ['PF-2', 'returned'], // Delivered to the return address.
   ['RT-1', 'returned'], // Received at the return warehouse.

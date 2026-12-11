@@ -41,6 +41,8 @@ const ACTIONS = new Map<string, Stage>([
     .map((action) => [action, 'registered'] as const),
   ['DANNIAO_ACCEPT', 'accepted'],
   ...['TMS_AC_IN', 'TMS_AC_OUT', 'TMS_SITE_IN', 'DIS_VEHICLE', 'TRUNK_ACCEPT', 'TRUNK_DELIVERING', 'TRUNK_SIGN'].map((action) => [action, 'in_transit'] as const),
+  // The courier's delivery round.
+  ['TMS_DELIVERING', 'out_for_delivery'],
   ['STA_INBOUND', 'ready_for_pickup'],
   ['STA_SIGN', 'delivered'],
 ]);
