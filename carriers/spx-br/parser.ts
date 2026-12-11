@@ -14,6 +14,8 @@ export const SPX_BR_MAX_BYTES = 1_000_000;
 // BR, twelve digits and a final digit or letter: the numbers the tracker's links carry. A
 // marketplace label follows one with SPXLM and eight digits, and the orders answer it whole.
 const NUMBER = /^BR\d{12}[0-9A-Z](?:SPXLM\d{8})?$/;
+// The label's SPXLM part typed alone, which neither lookup holds without the shipment number before it.
+const LABEL_TAIL = /^SPXLM\d{8}$/;
 // The order index's own count of parcels under the number: none.
 const UNKNOWN = /GetLogisticOrderIndexMap[\s\S]*\bfind \[0\]/;
 // The orders' answer for a number they do not hold, the parcel only the fleet feed may know, or none yet.
@@ -50,6 +52,9 @@ export function spxBrPostedText(wording: string): string {
 /** A number for SPX Brazil's tracker; anything else is not one it issues. */
 export function normalizeSpxBrNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  if (LABEL_TAIL.test(number)) {
+    throw new InvalidInputError(PROVIDER, 'SPX Express Brazil tracks the shipment number printed before SPXLM on the label: BR, twelve digits and a final digit or letter');
+  }
   if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'SPX Express Brazil numbers are BR, twelve digits and a final digit or letter');
   return number;
 }

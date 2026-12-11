@@ -116,13 +116,16 @@ label's first fifteen characters.
 
 - No delivery estimate, weight or delivery partner.
 - The lookup also answers the numeric order reference its reply carries, which no rule claims.
-- Neither lookup answers the 28-character labels made of such a number, `SPXLM` and eight digits.
+- Neither lookup answers a label's `SPXLM` part alone.
 
 ## Numbers
 
 Archived lookups on the tracker show BR followed by thirteen characters: twelve digits and a
 final digit or letter, and the tracker still answers them. No other network issues that
-layout, so the rule names SPX Express Brazil for it.
+layout, so the rule names SPX Express Brazil for it. Readers also type only a label's
+`SPXLM` part, under which the orders find nothing. `SPXLM` is SPX's own, so
+`spx-br-label-tail` names SPX Express Brazil for it, and the adapter refuses it before asking
+and asks for the shipment number printed before it.
 
 ## Links
 

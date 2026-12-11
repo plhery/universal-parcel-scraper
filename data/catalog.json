@@ -115473,6 +115473,10 @@
       {
         "pattern": "^BR\\d{12}[0-9A-Z]SPXLM\\d{8}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^SPXLM\\d{8}$",
+        "confidence": "high"
       }
     ]
   },

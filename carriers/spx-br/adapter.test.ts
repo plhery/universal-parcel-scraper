@@ -572,9 +572,12 @@ describe('SPX Express Brazil HTTP adapter', () => {
 
   it('rejects numbers SPX Brazil does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['BR260000000001', 'BR26000000000111', 'BR26000000000AX', 'SPXBR2600000000011', '5964000000000000001']) {
+    for (const number of ['BR260000000001', 'BR26000000000111', 'BR26000000000AX', 'SPXBR2600000000011', '5964000000000000001', 'SPXLM0000001']) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
+    // A label's SPXLM part alone, which the orders do not hold: the reader is asked for the shipment number before it.
+    await expect(carrier(fetcher).track({ number: 'spxlm 0000 0001' })).rejects.toMatchObject({ kind: 'invalid_input',
+      message: expect.stringContaining('shipment number printed before SPXLM') });
     await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeSpxBrNumber('br 2600 0000 0002 x')).toBe(IN_TRANSIT);
@@ -615,6 +618,13 @@ describe('SPX Express Brazil numbers', () => {
   it('names SPX Brazil for its layout', () => {
     for (const number of [DELIVERED, IN_TRANSIT]) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'spx-br', confidence: 'high', candidates: ['spx-br'] });
+    }
+  });
+
+  it("names SPX Brazil for a label's SPXLM part typed alone, for its adapter to refuse, and nothing else in that layout", () => {
+    expect(detectCarrierMatch('SPXLM00000001')).toMatchObject({ carrier: 'spx-br', confidence: 'high', candidates: ['spx-br'] });
+    for (const number of ['SPXLM0000001', 'SPXLM000000001', 'SPXLX00000001', 'SPXBR00000001']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('spx-br');
     }
   });
 });
