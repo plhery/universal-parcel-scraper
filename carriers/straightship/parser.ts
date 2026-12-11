@@ -19,8 +19,9 @@ const CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const UTC_NOTE = /\btimestamps are shown in (?:Coordinated Universal Time|UTC)\b/i;
 // A row later than the lookup by more than this means the note no longer holds.
 const CLOCK_SKEW_MS = 15 * 60_000;
-// "Delivered (Sampleton, BC)": the town and province a row's wording ends with.
-const PLACE = /^(.*\S) \(([^()\d@]+, [A-Z]{2})\)$/;
+// "Delivered (Sampleton, BC)": the town and province a row's wording ends with. A town can carry its county in
+// brackets of its own: "(Sampleton (Example County), NB)".
+const PLACE = /^(.*\S) \(((?:[^()\d@]|\([^()\d@]+\))+, [A-Z]{2})\)$/;
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha|_Incapsula_Resource|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)/i;
 const MAX_ROWS = 300;

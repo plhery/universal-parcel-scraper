@@ -45,8 +45,9 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/^returned ?to ?sender$/, 'returned'],
 ];
 
-// "(Sampleton, BC)": the place after the wording, which relayed copies can shorten to the town.
-const PLACE = / \([^()\d@]+\)$/;
+// "(Sampleton, BC)": the place after the wording, which relayed copies can shorten to the town. A town can carry its
+// county in brackets of its own: "(Sampleton (Example County), NB)".
+const PLACE = / \((?:[^()\d@]|\([^()\d@]+\))+\)$/;
 
 /** The stage the map gives Straightship's wording, if it knows it. */
 export function straightshipMappedStage(wording: string): Stage | undefined {

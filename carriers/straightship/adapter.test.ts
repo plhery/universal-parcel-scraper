@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -119,6 +120,33 @@ describe('Straightship HTTP adapter', () => {
     const early = parseStraightship(fixture('delivered'), DELIVERED, Date.parse('2026-10-15T19:50:00Z'));
     expect(early).toMatchObject({ last_update: null, last_update_local: '2026-10-15T20:12:19' });
     expect(early.events!.every((event) => event.time === undefined)).toBe(true);
+  });
+
+  it('takes a town that carries its county in brackets out of the wording, so the round reads out for delivery', () => {
+    const result = parseStraightship(withRows(
+      row('2026-10-16 12:05:00', 'Package will be delivered before 9:00pm (Sampleton (Example County), NB)', 'Sampleton (Example County)')
+      + row('2026-10-16 09:30:00', 'Package is received at a Straightship station (Testville, NB)', 'Testville')), IN_TRANSIT, NOW);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
+      last_status_text: 'Package will be delivered before 9:00pm' });
+    expect(result.events![0]).toEqual({ time: '2026-10-16T12:05:00Z', description: 'Package will be delivered before 9:00pm',
+      location: 'Sampleton (Example County), NB', stage: 'out_for_delivery', stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'straightship', description: 'package will be delivered before 9:00pm (sampleton (example county), nb)' }))
+      .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+  });
+
+  it('lets a row whose place left its wording take over the row stored with the place still in it', () => {
+    const policy = sameInstantIdentityPolicy('straightship', { supportsScanMatching: true })!;
+    const stored = { stage: 'in_transit', description: 'Package will be delivered before 9:00pm (Sampleton (Example County), NB)',
+      location: 'Sampleton (Example County)', providerCode: '' };
+    const incoming = { stage: 'out_for_delivery', description: 'Package will be delivered before 9:00pm', location: 'Sampleton (Example County), NB',
+      providerCode: '' };
+    expect(policy.matches!(incoming, stored)).toBe(true);
+    expect(policy.matches!(incoming, { ...stored, location: '' })).toBe(true);
+    expect(policy.matches!(incoming, incoming)).toBe(true);
+    // Another place, another wording, or the same wording at another place, is another scan.
+    expect(policy.matches!({ ...incoming, location: 'Testville, NB' }, stored)).toBe(false);
+    expect(policy.matches!({ ...incoming, description: 'Delivered' }, stored)).toBe(false);
+    expect(policy.matches!(incoming, { ...incoming, location: 'Testville, NB' })).toBe(false);
   });
 
   it('skips a row without wording, a repeated row, and a city with a digit; leaves unknown wording unstaged', () => {
