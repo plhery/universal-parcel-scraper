@@ -1,7 +1,7 @@
 # Foshan Qianhe
 
 Tracks shipments of Foshan Qianhe (佛山乾和国际供应链有限公司, FSQH), a Foshan forwarder, on its
-lines to the United States and Britain.
+lines to the United States and Britain, and from its warehouse in the United States.
 
 ## How it works
 
@@ -24,8 +24,15 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   the warehouse's receipt and departure, which can name the warehouse in English. The rows the line copies from abroad, an airport, warehouse or hub named in English, keep
   their place's wall clock, and GOFO's label is read on Pacific time, as on other lines into the
   United States.
+- The line from the US warehouse copies USPS's rows on Beijing's clock too: a scan USPS's own
+  explanation dates at 12:40 pm Eastern daylight time comes at 00:40 the next day. Its rows are
+  known by USPS's places, which end with the country or a ZIP code, or by naming USPS. The tracker
+  copies one scan up to three times, to the second and to the minute, with and without USPS's
+  explanation after an arrow: the explanation, the ZIP code and the country are cut, and the scan
+  counts once.
 - A record holds the delivery carrier's number in its transfer field without naming a channel:
-  GOFO's on the line to the United States, Royal Mail's on the line to Britain. Each is named only
+  GOFO's on the line to the United States, USPS's on the line from the US warehouse, Royal Mail's
+  on the line to Britain. Each is named only
   when its own rule claims the number whole.
 - The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)");
   the adapter shows it in English with that day.

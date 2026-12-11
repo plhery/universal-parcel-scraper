@@ -16,6 +16,8 @@ import statuses from './statuses.json' with { type: 'json' };
 const NUMBER = 'QH000000271828FS';
 const GB_NUMBER = 'QH000000314159FS';
 const UNKNOWN = 'QH000000000000FS';
+// A made-up USPS number its own rule claims whole.
+const USPS = '9200190000000000000009';
 const READ_AT = Date.parse('2026-05-25T00:00:00Z');
 const own = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const shared = (name: string) => readFileSync(new URL(`../gzyl/fixtures/${name}`, import.meta.url), 'utf8');
@@ -70,6 +72,49 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(row('Package departed from the warehouse')).toMatchObject({ time: '2026-05-13T21:25:25+08:00', location: 'NY' });
     // A row copied from abroad, written later than its clock, keeps its wall clock.
     expect(row('Arrived at US IL Chicago O\'Hare International Airport')).not.toHaveProperty('time');
+  });
+
+  it('reads USPS’s rows on the line from the US warehouse on the platform’s clock, each scan once, and names USPS', async () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    const label = 'Shipping Label Created -> A shipping label has been prepared for your item. A delivery date will be provided when USPS receives the package; contact the shipper';
+    // Newest first: track_date, track_createdate, place, kind code, wording. USPS's explanation gives its arrival at 12:40 pm
+    // Eastern time; the platform writes it at 00:40 the next day on its Beijing clock, and its label to the second and to the minute.
+    const rows: Array<[string, string, string, string, string]> = [
+      ['2026-05-22 00:40:44', '2026-05-22 00:41:14', 'EXAMPLE GA DISTRIBUTION CENTER, US', '',
+        'Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLE GA DISTRIBUTION CENTER 30000 on May 21, 2026 at 12:40 pm. The item is currently in transit to the destination.'],
+      ['2026-05-21 23:40:44', '2026-05-22 00:41:16', 'EXAMPLE GA DISTRIBUTION CENTER, US', '', 'Accepted at USPS Facility'],
+      ['2026-05-21 17:40:43', '2026-05-21 17:40:43', '', 'CO_C_CR', 'Package picked up by last-mile carrier'],
+      ['2026-05-21 10:40:43', '2026-05-21 10:40:43', 'NY', 'SHIPMENT', 'Package departed from the warehouse'],
+      ['2026-05-20 17:12:19', '2026-05-20 17:12:19', 'NY', 'ARRIVAL', 'Package received and scanned at warehouse'],
+      ['2026-05-20 15:12:05', '2026-05-21 12:08:08', 'EXAMPLE TOWN, GA, US', '', label],
+      ['2026-05-20 15:12:05', '2026-05-22 00:41:14', 'EXAMPLE TOWN, GA, US', '', 'Shipping Label Created'],
+      ['2026-05-20 15:12:00', '2026-05-21 12:05:50', 'EXAMPLE TOWN, GA 30000', '', label],
+    ];
+    const template = record.trackDetails[0];
+    record.trackDetails = rows.map(([date, written, location, kind, content], index) => ({ ...template, track_id: String(index + 1),
+      track_date: date, track_createdate: written, track_location: location, track_kind: kind, track_content: content }));
+    Object.assign(record, { trackContent: rows[0]![4], trackDate: rows[0]![0], trackLocation: rows[0]![2],
+      business_channeltransfercode: USPS, channel_name: '' });
+    vi.useFakeTimers({ now: READ_AT, toFake: ['Date'] });
+    try {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(payload)));
+      const result = await new FsqhTracker({ fetcher, recorder: NOOP_RECORDER }).fetch(NUMBER);
+      expect(result).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'usps', delivery_tracking_number: USPS,
+        last_update: '2026-05-22T00:40:44+08:00' });
+      expect(result.events?.map((event) => [event.time, event.description, event.location ?? '', event.stage])).toEqual([
+        ['2026-05-22T00:40:44+08:00', 'Arrived at USPS Facility', 'EXAMPLE GA DISTRIBUTION CENTER', 'in_transit'],
+        ['2026-05-21T23:40:44+08:00', 'Accepted at USPS Facility', 'EXAMPLE GA DISTRIBUTION CENTER', 'in_transit'],
+        ['2026-05-21T10:40:43+08:00', 'Package departed from the warehouse', 'NY', 'in_transit'],
+        ['2026-05-20T17:12:19+08:00', 'Package received and scanned at warehouse', 'NY', 'accepted'],
+        ['2026-05-20T15:12:00+08:00', 'Shipping Label Created', 'EXAMPLE TOWN, GA', 'registered'],
+      ]);
+      expect(result.events?.some((event) => event.local_time || event.time_zone)).toBe(false);
+      // The custom track product's row stays a planned step, as on every line.
+      expect(result.planned_events?.map((event) => event.description)).toEqual(['Package picked up by last-mile carrier']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('names Royal Mail on the line to Britain and shows the line’s Chinese rows in English', () => {
