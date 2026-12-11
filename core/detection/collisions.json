@@ -8063,6 +8063,14 @@
     "reason": "GLS Italy's low rule accepts eleven-character composites; the AyMakan prefix rule decides."
   },
   {
+    "shape": "AK followed by nine digits",
+    "carriers": [
+      "cdek",
+      "gls-it"
+    ],
+    "reason": "CDEK numbers the orders it handles in Kazakhstan AK and nine digits, which is also a GLS Italy number with its two-letter depot code. Neither is claimed: recognition asks GLS Italy over HTTP and CDEK's site tracker in the browser phase."
+  },
+  {
     "shape": "14 digits starting 688001, 688002 or 688005, ending 7, 8 or 9",
     "carriers": [
       "brt",

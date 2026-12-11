@@ -17,13 +17,14 @@ For an order numbered `AK-` and nine digits that the app's service does not know
 for, the adapter opens the page `/ru/tracking/?order_id={order}` in TRAWL's browser, which passes
 the check, and reads the page's own reply to that request. TRAWL's helper takes that page for one
 whole order of that layout and leaves pictures, fonts and measurement unloaded. The number
-arrives without its hyphen, and the adapter puts it back. Recognition does not open the browser.
+arrives without its hyphen, and the adapter puts it back.
 
 A number the service does not know comes back as HTTP 404 with the code
 `tracing.cant_determine_order`, so it is not found; any other 404 is a transport failure. The
 service's tracking limit and HTTP 429 are rate limits, its "try again later" is inconclusive, and
 ServicePipe's page is a challenge, even with HTTP 200. Other HTTP errors and malformed replies
-keep their own failure kinds. Recognition uses the same lookup.
+keep their own failure kinds. Recognition over HTTP uses the same lookup, and only for the
+eleven-digit numbers below.
 
 The site's tracker answers an order it does not know with HTTP 404 and the code
 `cant_determine_order`, which is not found; any other 404 is a transport failure. A refusal by the
@@ -40,6 +41,12 @@ Eleven-digit numbers are shared with several carriers. CDEK's own count up from 
 public numbers do, so detection offers CDEK beside the others for an eleven-digit number starting
 `10` and claims none of them. A ten-digit number is offered to nobody, and the adapter answers when
 a parcel is filed under CDEK.
+
+An order numbered `AK` and nine digits, with or without the hyphen, is offered to CDEK beside GLS
+Italy, whose numbers are two letters and nine digits too, and claimed by neither. CDEK confirms
+such an order in the browser phase of recognition alone, on the site's tracker through TRAWL:
+the app's service does not know it, and an answer that it is missing would keep the site from
+being asked.
 
 ## Notes
 

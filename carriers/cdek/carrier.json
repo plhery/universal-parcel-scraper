@@ -28,9 +28,14 @@
       "trawl"
     ],
     "recognition": {
-      "rank": 440
+      "rank": 440,
+      "pattern": "^10\\d{9}$"
     },
-    "browser": true
+    "browser": true,
+    "browserRecognition": {
+      "rank": 440,
+      "pattern": "^AK\\d{9}$"
+    }
   },
   "capabilities": [
     "history",
@@ -106,6 +111,11 @@
     {
       "id": "cdek-1",
       "pattern": "^10\\d{9}$",
+      "confidence": "low"
+    },
+    {
+      "id": "cdek-2",
+      "pattern": "^AK\\d{9}$",
       "confidence": "low"
     }
   ]

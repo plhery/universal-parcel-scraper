@@ -1,10 +1,10 @@
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { accepted, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { decodeText, fetchBounded, parseJsonBytes, userAgentOf, type TrawlClient } from '../../core/transport/index.js';
+import { decodeText, fetchBounded, parseJsonBytes, TRAWL_TRANSPORT_ALLOWANCE_MS, userAgentOf, type TrawlClient } from '../../core/transport/index.js';
 import { CDEK_ERRORS, CDEK_MAX_BYTES, cdekErrorCode, normalizeCdekNumber, parseCdek, PROVIDER } from './parser.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { CDEK_SITE_API, cdekSiteOrder, cdekSitePage, readCdekSite } from './site.js';
@@ -67,14 +67,22 @@ export class CdekTracker {
       networkRetryStep(({ signal, remainingMs }) => read(signal, order ? Math.min(7_500, remainingMs) : remainingMs)),
       // An order the app's service does not know, or cannot answer for, may still be on the site's tracker.
       { id: 'trawl', enabled: order !== null, recovers: error => error instanceof NotFoundError || recoverableByDefault(error),
-        run: async ({ signal, remainingMs }) => {
-          const timeoutMs = Math.max(1, Math.min(SITE_MAX_MS, Math.floor(remainingMs)));
-          const page = await this.options.trawl!.scrape({ url: cdekSitePage(order!), skipHttp: true, maxTier: 3, maxTimeout: timeoutMs,
-            captureResponses: [CDEK_SITE_API], settleTimeout: 5_000 }, {
-            provider: 'TRAWL while fetching CDEK', timeoutMs, maxBytes: 2_000_000, fetcher: this.options.fetcher, signal });
-          return readCdekSite(page, order!);
-        } },
+        run: ({ signal, remainingMs }) => this.site(order!, signal, remainingMs) },
     ]);
+  }
+
+  /** The site's tracker page in TRAWL's browser, and the order's reply it captures. */
+  async site(order: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+    const trawl = this.options.trawl;
+    if (!trawl) throw new ChallengeError(PROVIDER, 'CDEK\'s site tracker needs the browser tracking service');
+    // TRAWL answers within its own time; the rest of the budget carries that answer back.
+    const allowance = Math.min(TRAWL_TRANSPORT_ALLOWANCE_MS, Math.max(1_000, Math.floor(remainingMs / 10)));
+    const timeoutMs = Math.floor(Math.min(SITE_MAX_MS, remainingMs - allowance));
+    if (timeoutMs < 8_000) throw new BudgetExceededError(PROVIDER, remainingMs);
+    const page = await trawl.scrape({ url: cdekSitePage(order), skipHttp: true, maxTier: 3, maxTimeout: timeoutMs,
+      captureResponses: [CDEK_SITE_API], settleTimeout: 5_000 }, {
+      provider: 'TRAWL while fetching CDEK', timeoutMs, maxBytes: 2_000_000, fetcher: this.options.fetcher, signal });
+    return readCdekSite(page, order);
   }
 }
 
@@ -84,8 +92,19 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'cdek', recordsSteps: true, steps: ['direct', 'retry', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
-    // Recognition asks over HTTP alone.
+    // Recognition asks the app's service; the catalog keeps it to the waybills that service knows.
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context, { browser: false }),
       () => accepted(() => normalizeCdekNumber(number))),
+    // An AK order the app's service does not know is confirmed on the site's tracker alone. A throttle, a
+    // malformed reply or a refused number from an earlier read stands, and the page is not asked.
+    recognizeWithBrowser: (number, context, previous) => {
+      if (['rate_limited', 'schema', 'invalid_input'].includes(carrierErrorKind(previous) ?? '')) return Promise.reject(previous);
+      const order = accepted(() => normalizeCdekNumber(number)) ? cdekSiteOrder(normalizeCdekNumber(number)) : null;
+      if (!order) return Promise.resolve({ known: false, lastActivityAt: null });
+      return recognizeFromBrowserLookup(() => runSteps({ carrier: 'cdek', budgetMs: context?.budgetMs ?? 20_000, signal: context?.signal,
+        recorder: environment.recorder ?? NOOP_RECORDER }, [
+        { id: 'trawl', run: ({ signal, remainingMs }) => tracker.site(order, signal, remainingMs) },
+      ]));
+    },
   };
 };

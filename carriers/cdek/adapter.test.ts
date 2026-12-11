@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { parseTrackingInput } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/userAgent.js';
@@ -370,6 +372,47 @@ describe('CDEK site tracker through TRAWL', () => {
     const limited = fetcherFor(captured(text('site')), () => reply('{"message":"Слишком много запросов","code":"tracing.tracking_limit_exceeded"}', 400));
     await expect(withTrawl(limited).track({ number: KAZAKH })).rejects.toMatchObject({ kind: 'rate_limited' });
     expect([...fetcher.mock.calls, ...limited.mock.calls].some(([url]) => String(url) === TRAWL)).toBe(false);
+  });
+
+  it('offers CDEK for an AK order and asks only its site about it, in the browser phase', () => {
+    const asked = (number: string, phase?: 'browser') => recognitionCandidates(number, { phase, countryHint: 'KZ' }).map(({ carrier }) => carrier);
+    for (const number of [KAZAKH, ORDER, 'ak-000000009']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['cdek']) });
+      expect(asked(number), number).not.toContain('cdek');
+      expect(asked(number, 'browser'), number).toEqual(['cdek']);
+    }
+    // The app's own waybills stay with HTTP recognition.
+    expect(asked('10000000009')).toContain('cdek');
+    expect(asked('10000000009', 'browser')).not.toContain('cdek');
+    for (const number of ['AK00000009', 'AK0000000009', 'KA000000009', 'AB000000009', 'AKA00000009', 'AK000000009KZ']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('cdek');
+      expect([...asked(number), ...asked(number, 'browser')], number).not.toContain('cdek');
+    }
+  });
+
+  it('confirms an AK order on the site alone through TRAWL, within the browser phase’s budget', async () => {
+    const fetcher = fetcherFor(captured(text('site')));
+    await expect(withTrawl(fetcher).recognizeWithBrowser!(KAZAKH, { budgetMs: 20_000 })).resolves.toMatchObject({
+      known: true, lastActivityAt: null, lastActivityLocal: '2026-05-09T00:00:00', result: { current_stage: 'ready_for_pickup' } });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([TRAWL]);
+    // TRAWL answers within its own time and leaves the rest of the budget to carry that answer back.
+    const { maxTimeout } = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    expect(maxTimeout).toBeGreaterThan(17_000);
+    expect(maxTimeout).toBeLessThanOrEqual(18_000);
+    await expect(withTrawl(fetcherFor(captured(text('site-not-found'), 404))).recognizeWithBrowser!(KAZAKH)).resolves.toEqual({ known: false, lastActivityAt: null });
+    await expect(withTrawl(fetcherFor(captured(null, 403))).recognizeWithBrowser!(KAZAKH)).rejects.toMatchObject({ kind: 'challenge' });
+  });
+
+  it('leaves other numbers, a standing refusal and a short budget without a browser read', async () => {
+    const fetcher = fetcherFor(captured(text('site')));
+    await expect(withTrawl(fetcher).recognizeWithBrowser!(PICKUP)).resolves.toEqual({ known: false, lastActivityAt: null });
+    await expect(withTrawl(fetcher).recognizeWithBrowser!('AK-0000')).resolves.toEqual({ known: false, lastActivityAt: null });
+    for (const previous of [new RateLimitedError('CDEK'), new SchemaError('CDEK', 'malformed')]) {
+      await expect(withTrawl(fetcher).recognizeWithBrowser!(KAZAKH, {}, previous)).rejects.toBe(previous);
+    }
+    await expect(withTrawl(fetcher).recognizeWithBrowser!(KAZAKH, { budgetMs: 5_000 })).rejects.toMatchObject({ name: 'BudgetExceededError' });
+    await expect(carrier(fetcher).recognizeWithBrowser!(KAZAKH)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });
 
