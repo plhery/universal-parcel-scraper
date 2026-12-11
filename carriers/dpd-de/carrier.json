@@ -98,7 +98,7 @@
       "domains": [
         "my.dpd.de"
       ],
-      "query": "(?:^|&)parcelno=MPS(\\d{14})\\d{8}(?=&|$)"
+      "query": "(?:^|&)parcelno=[A-Z][A-Z0-9][A-Z](\\d{14})\\d{8}(?=&|$)"
     },
     {
       "domains": [

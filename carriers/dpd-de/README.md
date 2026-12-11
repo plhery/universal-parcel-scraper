@@ -251,9 +251,10 @@ parcel delivered by another network is left to that network. Other fourteen-digi
 with the DPD entries' shared rules. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
-DPD's emails link to `my.dpd.de/redirect.aspx` with a `parcelno` that can be the shipment's MPS
-id: `MPS`, the parcel number and eight date digits. A link reads the fourteen digits inside, the
-number the email prints, so it names the parcel the reader already follows.
+DPD's emails link to `my.dpd.de/redirect.aspx` with a `parcelno` that can be a shipment id: three
+characters such as `MPS` or `B2C`, the parcel number and eight date digits. A link reads the
+fourteen digits inside, the number the email prints, so it names the parcel the reader already
+follows.
 
 ## Testing
 

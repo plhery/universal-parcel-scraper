@@ -149,12 +149,14 @@ describe('DPD Germany tracking links', () => {
     expect(parseTrackingInput(`https://tracking.dpd.de/status/de_DE/parcel/${NUMBER}${check}${check}`).source).not.toBe('link');
   });
 
-  it('reads the parcel number inside the MPS shipment id an email\'s my.dpd.de link carries', () => {
+  it('reads the parcel number inside the shipment id an email\'s my.dpd.de link carries', () => {
     for (const link of [`https://my.dpd.de/redirect.aspx?action=1&parcelno=MPS${NUMBER}20261130&locale=de_DE&utm_source=email`,
-      `https://my.dpd.de/redirect.aspx?parcelno=mps${NUMBER}20261130`, `https://my.dpd.de/redirect.aspx?action=1&parcelno=${NUMBER}`]) {
+      `https://my.dpd.de/redirect.aspx?parcelno=mps${NUMBER}20261130`, `https://my.dpd.de/redirect.aspx?action=1&parcelno=${NUMBER}`,
+      `https://my.dpd.de/redirect.aspx?action=1&parcelno=B2C${NUMBER}20261210&locale=de_DE`,
+      `https://my.dpd.de/redirect.aspx?action=1&parcelno=ABC${NUMBER}20261130&locale=de_DE`]) {
       expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: NUMBER, carrier: 'dpd-de', confidence: 'high', source: 'link' });
     }
-    for (const value of [`MPS${NUMBER}2026113`, `MP${NUMBER}20261130`, `MPS${NUMBER}202611301`, `ABC${NUMBER}20261130`]) {
+    for (const value of [`MPS${NUMBER}2026113`, `MP${NUMBER}20261130`, `MPS${NUMBER}202611301`, `1BC${NUMBER}20261130`, `AB2${NUMBER}20261130`]) {
       expect(parseTrackingInput(`https://my.dpd.de/redirect.aspx?action=1&parcelno=${value}`).trackingNumber, value).toBe(value);
     }
   });
