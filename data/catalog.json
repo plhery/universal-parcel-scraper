@@ -71772,7 +71772,12 @@
     "trackingSearchUrl": "https://www.jym56.cn/web/trackQuery.html",
     "helpUrl": "https://www.jym56.cn/web/contact.html",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^JYM\\d{11,12}$",
+        "confidence": "high"
+      }
+    ]
   },
   "jytd": {
     "displayName": "Jieyi Tongda",

@@ -1,5 +1,42 @@
 {
   "carrier": "jym-express",
   "gap": "No public page shows a JYM Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "JYM999999999993",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-11",
+      "expect": {
+        "carrier": "jym-express",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the JYM layout of JYM Express's tracker: JYM and eleven or twelve digits. No other carrier prints a JYM prefix. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JYM99999999993",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-11",
+      "expect": {
+        "carrier": "jym-express",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shorter JYM layout of JYM Express's tracker, JYM and eleven digits. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JYM9999999999993",
+      "role": "negative",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-11",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Made-up JYM number with thirteen digits, longer than JYM Express's tracker takes."
+    }
+  ]
 }

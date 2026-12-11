@@ -6,7 +6,7 @@ JYM Express (加运美速递) is a domestic express network from Humen, Dongguan
 
 ## Numbers
 
-Its tracker's own pattern, from `/web/jymApi/bill/findBillCodeRegExp`, takes JYM and eleven or twelve digits beside several all-digit and other carriers' layouts; only the JYM layout is distinctive.
+Its tracker's own pattern, from `/web/jymApi/bill/findBillCodeRegExp`, takes JYM and eleven or twelve digits beside several all-digit and other carriers' layouts. Only the JYM layout is distinctive, and a rule selects JYM Express for it. The other layouts belong to other carriers or are shared, so no rule claims them.
 
 ## Why there is no adapter
 

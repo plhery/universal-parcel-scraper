@@ -32,5 +32,11 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "jym-express-1",
+      "pattern": "^JYM\\d{11,12}$",
+      "confidence": "high"
+    }
+  ]
 }
