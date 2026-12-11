@@ -28,7 +28,10 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   parcels it posts, BYT also relays China Post's scans in Chinese, read by their label without
   the places in 【】. It relays USPS's scans in English, some with USPS's sentence after an arrow
   ("Arrived at USPS Facility -> Your item arrived at our USPS facility in …"), which are read by
-  the status before the arrow, whatever facility, office and clock the sentence names.
+  the status before the arrow, whatever facility, office and clock the sentence names. Beside
+  some of them, at the same minute, BYT writes a row of its own ("Arriving at overseas self pickup
+  point" beside "Available for Pickup"), which takes the stage of USPS's step: its "Arriving at"
+  rows are arrivals.
 - When the warehouse changes the last-mile carrier, a row gives the new number ("the new
   tracking number is …"). A number GOFO's own high-confidence rule claims whole becomes the
   delivery carrier's number, so GOFO can be asked for the last leg. A row can also be GOFO's

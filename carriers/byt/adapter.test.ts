@@ -152,6 +152,32 @@ describe('BYT tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: 'Synthetic Status -> Your item did something.' })).toEqual({ kind: 'unknown' });
   });
 
+  it('reads its own rows beside USPS\'s round and pickup as those steps, so the newest at a minute does not step the parcel back', () => {
+    const rows = [
+      ['Arriving at overseas self pickup point', '2026-03-09 21:15:00'],
+      ['Available for Pickup -> Your item arrived at the EXAMPLETOWN, ZZ post office at 9:15 am on March 9, 2026 and is ready for pickup. '
+        + 'Your item may be picked up at EXAMPLETOWN, 1 EXAMPLE ST, EXAMPLETOWN, ZZ 00000, M-F 0900-1700.', '2026-03-09 21:15:00'],
+      ['Arrange delivery in the United States', '2026-03-09 19:40:00'],
+      ['Out for Delivery', '2026-03-09 19:40:00'],
+      ['Arrived at the delivery office in the United States', '2026-03-09 19:25:00'],
+      ['Arrived at Post Office', '2026-03-09 19:25:00'],
+    ] as const;
+    // The reply lists rows newest first, BYT's own above USPS's at the same minute.
+    const read = (newest: number) => parseBytTrack(track((record) => {
+      const template = record.trackDetails[0]!;
+      record.trackDetails = rows.slice(newest).map(([content, date]) => ({ ...template, track_content: content, track_date: date,
+        track_createdate: '2026-03-10 08:00:00' }));
+    }), NUMBER, READ_AT)!;
+    const pickup = read(0);
+    expect(pickup).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
+    expect(pickup.events!.map((event) => [event.description?.slice(0, 24), event.stage, event.stage_source])).toEqual([
+      ['Arriving at overseas sel', 'ready_for_pickup', 'carrier_map'], ['Available for Pickup -> ', 'ready_for_pickup', 'carrier_map'],
+      ['Arrange delivery in the ', 'out_for_delivery', 'carrier_map'], ['Out for Delivery', 'out_for_delivery', 'carrier_map'],
+      ['Arrived at the delivery ', 'in_transit', 'carrier_map'], ['Arrived at Post Office', 'in_transit', 'carrier_map'],
+    ]);
+    expect(read(2)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Arrange delivery in the United States' });
+  });
+
   it('reads the page’s unknown-number answer as not found', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
