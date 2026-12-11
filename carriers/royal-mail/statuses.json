@@ -162,6 +162,15 @@
       "note": "The sender's despatch notice, before Royal Mail has the item; also worded \"Sender preparing item\"."
     },
     {
+      "code": "EVAIP",
+      "wording": "Sender preparing parcel",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The same notice for a parcel. Written over a minute after a shop accepted the parcel, it is in transit, as every registration dated after the parcel moved."
+    },
+    {
       "code": "ECCSB",
       "wording": "Collection Request Succesfully booked for item",
       "language": "en",

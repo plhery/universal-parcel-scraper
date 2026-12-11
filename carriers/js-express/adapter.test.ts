@@ -584,6 +584,17 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressMappedStage('【Sample Hub】Inventory count scan.')).toBeUndefined();
   });
 
+  it("reads J&T UK's scans by their entries, whichever district and sites they name", () => {
+    for (const wording of [
+      '【Greater Exampletown】Departed【EXA999】Shipped for【Exampletown Depot】',
+      '【Greater Exampletown】Departed【Exampletown Depot】Shipped for【Sampleton HUB】',
+      '【Greater Exampletown】Arrival【Exampletown Depot】',
+    ]) {
+      expect(jsExpressStage(wording, 'OIT'), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+  });
+
   it("reads J&T Express Germany's German scans by their entries, whichever district and sites they name", () => {
     for (const wording of [
       '【Sample District】【Sample000】Ihr Sendung wurde abgeholt.',

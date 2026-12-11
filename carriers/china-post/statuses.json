@@ -86,6 +86,13 @@
       "note": "Scan code (operationCode). 离开口岸 (left the border port), after the dispatch to the carrier."
     },
     {
+      "code": "950",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Scan code (operationCode). 送交承运商 (handed to the carrier), after the exchange office's departure and before the item leaves the border port."
+    },
+    {
       "code": "486",
       "stage": "customs",
       "confirmedBy": "live",

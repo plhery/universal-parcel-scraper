@@ -62,6 +62,14 @@
     {"wording": "Arrived at … Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "An arrival at the airport it names, read as an ellipsis: on the way."},
     {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The UK courier's row on the morning of the delivery day, after the local delivery company took the parcel: on its round."},
     {"wording": "Delivered to Safeplace", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The UK courier leaving the parcel in the safe place the recipient named: delivered."},
-    {"wording": "Parcel has been delivered successfully", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The line's own delivery row beside the UK courier's: delivered."}
+    {"wording": "Parcel has been delivered successfully", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The line's own delivery row beside the UK courier's: delivered."},
+    {"wording": "The package has been picked up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "A partner collecting the parcel days after the receiving point's arrival and the operation centre's departure: on the way, not its acceptance."},
+    {"wording": "The package has arrived at the collection station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The partner's collection station, hours after its pickup."},
+    {"wording": "In transit to airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "On the road to the airport of origin."},
+    {"wording": "Arrived at airpost security.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The airport's security check, spelt as the line writes it."},
+    {"wording": "Domestic customs clearance completed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Export clearance in China before the airline, written with a full stop."},
+    {"wording": "Handed over to airline.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The hand-over to the airline after the export clearance."},
+    {"wording": "Awaiting flight assignment.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "At the airport once the airline has the parcel, until a flight is booked for it: on the way."},
+    {"wording": "The flight has departed …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The take-off, naming its month and day, read as an ellipsis: \"The flight has departed Mar? 8.\""}
   ]
 }

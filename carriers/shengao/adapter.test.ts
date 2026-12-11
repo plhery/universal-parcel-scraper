@@ -182,5 +182,12 @@ describe('SHENGAO tracking adapter', () => {
     // The UK courier's rows on the delivery day, as the line copies them.
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Due to be delivered today' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Delivered to Safeplace' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    // A partner's pickup days after the receiving point's arrival takes the parcel on: no second acceptance.
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'The package has been picked up' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The take-off its short rows date by month and day, whichever day they name.
+    for (const description of ['The flight has departed Mar? 8.', 'The flight has departed Apr 23.']) {
+      expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'The flight has departed and is on its way' })).toEqual({ kind: 'unknown' });
   });
 });

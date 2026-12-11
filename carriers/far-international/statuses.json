@@ -41,6 +41,11 @@
     {"wording": "Left FedEx origin facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
     {"wording": "At local FedEx facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
     {"wording": "On FedEx vehicle for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
-    {"wording": "Package delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"}
+    {"wording": "Package delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
+    {"wording": "We're expecting your parcel from your sender. We will provide updates here once we receive it", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The notice of a parcel its sender announced, before any scan."},
+    {"wording": "Arrived at origin facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The line's facility of origin taking the parcel in, after its pickup from the sender."},
+    {"wording": "Departed from sort facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The sorting facility sending the parcel on."},
+    {"wording": "Shipiment is in transit to next facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "On the way to the next facility, spelt as the line writes it."},
+    {"wording": "Release of goods for export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Export customs releasing the goods after the sorting facility's departure: the parcel goes on."}
   ]
 }

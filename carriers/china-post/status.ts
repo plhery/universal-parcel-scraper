@@ -27,6 +27,9 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   '516': IN_TRANSIT,
   // Left the border port (离开口岸), after the dispatch to the carrier.
   '521': IN_TRANSIT,
+  // Handed to the carrier that takes the item abroad (送交承运商), after the exchange office's departure and before the
+  // item leaves the border port.
+  '950': IN_TRANSIT,
   // Presented to import customs abroad (送交境外进口海关), and held there for inspection (境外进口海关留存待验).
   '486': CUSTOMS,
   '493': CUSTOMS,

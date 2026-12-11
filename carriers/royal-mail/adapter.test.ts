@@ -15,6 +15,7 @@ import {
 } from './adapter.js';
 import { fetchRoyalMailInBrowser } from './browser.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { resolveResult } from '../../core/result/resolve.js';
 import { royalMailScanStage, royalMailStage, royalMailStatus, statusMap } from './status.js';
 
 vi.mock(import('./browser.js'), async (importOriginal) => {
@@ -195,6 +196,24 @@ describe('Royal Mail structured response', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE RECIPIENT');
     expect(JSON.stringify(result)).not.toContain('PRIVATE PROOF');
     expect(JSON.stringify(result)).not.toContain('**');
+  });
+
+  it("reads the sender's notice for a parcel as a registration, in transit when written after a shop accepted the parcel", () => {
+    const result = parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: DELIVERED_NUMBER,
+      summary: { statusCategory: "We've got it", statusDescription: 'Sender preparing parcel' },
+      events: [
+        { eventCode: 'EVAIP', eventName: 'Sender preparing parcel', eventDateTime: '2026-01-02T15:12:40+00:00' },
+        { eventCode: 'PSPPA', eventName: 'Accepted at Example Shop', eventDateTime: '2026-01-02T15:10:05+00:00' },
+      ],
+    } }, DELIVERED_NUMBER);
+    expect(result.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['EVAIP', 'registered', 'carrier_map'], ['PSPPA', 'accepted', undefined],
+    ]);
+    expect(statusMap.stage('EVAIP', 'sender preparing parcel')).toBe('registered');
+    expect(resolveResult(result).events.map(event => [event.provider_code, event.stage])).toEqual([
+      ['EVAIP', 'in_transit'], ['PSPPA', 'accepted'],
+    ]);
   });
 
   it("reads the delivery office's hand-over to a collection point as transit until the branch has the item", () => {

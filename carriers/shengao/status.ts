@@ -19,6 +19,9 @@ const EXPECTED_FLIGHT = /^(expected flight date is )\d{1,2}-\d{1,2}\.?$/;
 const FLIGHT_DAY = /^(预计)\d{1,2}(号航班【expect flight )\d{1,2}(?:st|nd|rd|th)(\.】)$/;
 // The airport a line's arrival names: "Arrived at XX Example International Airport".
 const AIRPORT = /^(arrived at )[^,;:…]{1,80}( airport)$/;
+// The take-off a line's short rows date by month and day, the month's abbreviation sometimes followed by a question mark:
+// "The flight has departed Mar? 8.". The rows' own clock is when the line wrote them.
+const DEPARTED_ON = /^(the flight has departed )[a-z]{3}\?? ?\d{1,2}\.?$/;
 
 /** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name, or an airport, becomes an ellipsis. */
 const scanKey = (wording: string): string => wording
@@ -27,7 +30,8 @@ const scanKey = (wording: string): string => wording
   .replace(ESTIMATED_DAY, '$1…')
   .replace(EXPECTED_FLIGHT, '$1…')
   .replace(FLIGHT_DAY, '$1…$2…$3')
-  .replace(AIRPORT, '$1…$2');
+  .replace(AIRPORT, '$1…$2')
+  .replace(DEPARTED_ON, '$1…');
 
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,
