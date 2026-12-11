@@ -187,6 +187,19 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     expect(detectCarrierMatch('ZA00000000100')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['auexpress'] });
   });
 
+  it('suggests China Post beside La Poste for PH numbers with eleven digits that pass the S10 serial check', () => {
+    // La Poste's broad rule takes any two letters and eleven digits, so recognition asks both.
+    for (const number of ['PH00000000500', 'ph 0000 0000 500']) {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['la-poste', 'china-post'] });
+      expect(recognitionAskedCarriers(number)).toEqual(['china-post', 'la-poste']);
+    }
+    expect(detectCarrierMatch('PH00000000001').candidates).toEqual(['la-poste']);
+    expect(checksumRejections('PH00000000001')).toContainEqual({ carrier: 'china-post', rule: 'china-post-ph', checksum: 's10-serial' });
+    for (const number of ['PH0000000050', 'PH000000005000', 'PH00000000500CN']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('china-post');
+    }
+  });
+
   it('suggests China Post for domestic parcel waybills of thirteen digits starting 98', () => {
     // Thirteen digits are shared with several carriers, so China Post is only a candidate that recognition asks.
     const match = detectCarrierMatch('9899999999980');

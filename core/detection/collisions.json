@@ -10343,6 +10343,14 @@
     "reason": "AuExpress's waybills are ZA and eleven digits, and about one in eleven also closes China Post's S10 check digit; both stay low-confidence suggestions and recognition asks."
   },
   {
+    "shape": "PH9{11}",
+    "carriers": [
+      "la-poste",
+      "china-post"
+    ],
+    "reason": "La Poste's broad rule takes any two letters and eleven digits, and China Post's PH numbers are that shape with an S10 serial in their first nine digits; both stay low-confidence suggestions and recognition asks."
+  },
+  {
     "shape": "ZZ9{11}",
     "carriers": [
       "auexpress",

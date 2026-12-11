@@ -18,7 +18,10 @@ detection selects China Post for `ZS` and `ZC` numbers (`china-post-zs`,
 `china-post-zc`) without waiting for a recognition lookup. AuExpress's own waybills
 are `ZA` and eleven digits too, and about one in eleven passes the check by chance,
 so `china-post-za` only suggests China Post beside AuExpress and recognition asks.
-No La Poste number of that length uses these prefixes. The service
+No La Poste number of that length uses these prefixes. `PH` numbers with eleven digits are China
+Post's in the same way: its app asks for the phone digits about one and 17TRACK files it under
+China Post. La Poste's broad rule takes any two letters and eleven digits, so `china-post-ph`
+only suggests China Post beside La Poste and recognition asks. The service
 asks for the phone digits only about an item it holds, so that request makes the
 number known. Source selection is covered in
 [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md);
@@ -47,7 +50,7 @@ completed. A form that fails to initialise ends the lookup; reloading the page
 rarely brought it back. The tracker's scripts and styles, which a fresh context
 reads from China before the form appears, are kept between lookups as a browser
 cache would keep them. HTTP recognition continues to use the app alone.
-The app answers `ZS`, `ZC` and `ZA` numbers and domestic `98` waybills only with its request for
+The app answers `ZS`, `ZC`, `ZA` and `PH` numbers and domestic `98` waybills only with its request for
 the phone digits or "no information", never with a history, so tracking with TRAWL reads the
 preview for them without asking the app first.
 

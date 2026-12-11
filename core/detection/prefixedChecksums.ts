@@ -38,7 +38,7 @@ export function hasLuhnCheckDigitInDigits(value: string): boolean {
 
 /**
  * The nine digits after the leading letters are an S10 serial, eight digits
- * and their check digit: China Post's `ZA`, `ZC` and `ZS` numbers, which add
+ * and their check digit: China Post's `ZA`, `ZC`, `ZS` and `PH` numbers, which add
  * two digits, and Pengyou's `ZXA…PY`.
  */
 export function startsWithS10Serial(value: string): boolean {

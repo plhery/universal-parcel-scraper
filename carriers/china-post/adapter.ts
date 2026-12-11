@@ -14,7 +14,7 @@ const BUDGET_MS = 15_000;
  * "no information", never with a history, so a tracker with the browser service reads the web preview
  * without asking the app first.
  */
-const DOMESTIC = /^(?:Z[SCA]\d{11}|98\d{11})$/;
+const DOMESTIC = /^(?:(?:Z[SCA]|PH)\d{11}|98\d{11})$/;
 
 export class ChinaPostTracker {
   readonly #userAgent: string;

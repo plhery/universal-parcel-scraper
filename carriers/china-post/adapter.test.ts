@@ -110,6 +110,9 @@ describe('China Post adapter', () => {
     const za = transport(() => json('{"code":"000000","info":2,"msg":"SUCCESS"}'));
     await expect(instance(za).recognize!('ZA00000000001')).resolves.toEqual({ known: true, lastActivityAt: null });
     expect(JSON.parse(String(za.mock.calls[0]![1]?.body))).toEqual({ mailNo: 'ZA00000000001' });
+    const ph = transport(() => json('{"code":"000000","info":2,"msg":"SUCCESS"}'));
+    await expect(instance(ph).recognize!('PH00000000001')).resolves.toEqual({ known: true, lastActivityAt: null });
+    expect(JSON.parse(String(ph.mock.calls[0]![1]?.body))).toEqual({ mailNo: 'PH00000000001' });
     const phone = transport(() => json('{"code":"000000","info":2,"msg":"SUCCESS"}'));
     await expect(instance(phone).recognize!('ZS00000000001')).resolves.toEqual({ known: true, lastActivityAt: null });
     expect(phone).toHaveBeenCalledTimes(1);
@@ -241,7 +244,7 @@ describe('China Post adapter', () => {
     expect(lookup).toHaveBeenCalledWith(expect.objectContaining({ finalStep: 'trawl', outcome: 'ok' }));
   });
 
-  it.each(['ZS00000000001', 'ZC00000000001', 'ZA00000000001', '9800000000001'])('reads the preview for the domestic number %s without asking the app', async (number) => {
+  it.each(['ZS00000000001', 'ZC00000000001', 'ZA00000000001', 'PH00000000001', '9800000000001'])('reads the preview for the domestic number %s without asking the app', async (number) => {
     const fetcher = transport();
     const browserFetcher = vi.fn<typeof fetch>(async () => json(JSON.stringify({ tier: 3, status: 'success', statusCode: 200, html: '',
       capturedResponses: [{ url: CHINA_POST_WEB_TRACE, status: 200, trackingNumberSubmitted: number, headers: {},
