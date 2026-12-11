@@ -24,8 +24,9 @@ const DEPARTURE_SORTS: ReadonlySet<string> = new Set(['SC', 'EC']);
 // The courier's drop-off at the pickup point (RB) is part of the round that carries the parcel
 // there, and comes before the point's arrival scan or just after it: it keeps either stage.
 const DROP_OFF_KEEPS: ReadonlySet<Stage> = new Set(['out_for_delivery', 'ready_for_pickup']);
-// "Colis pris en charge par le transporteur".
-const TAKE_OVERS: ReadonlySet<string> = new Set(['PC', 'PE']);
+// "Colis pris en charge par le transporteur", and a pickup point's hand-over to the courier,
+// "Colis remis par le relais Pickup au chauffeur".
+const TAKE_OVERS: ReadonlySet<string> = new Set(['PC', 'PE', 'TT']);
 // The DPD networks that look a Geopost reference up for a parcel Chronopost
 // sends to their country.
 const GEOPOST_PARTNERS: ReadonlyMap<string, string> = new Map([['DE', 'dpd-de'], ['PT', 'dpd-pt']]);
@@ -280,7 +281,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string): Carr
     // Before the parcel has moved, a pickup point's scan of it at another point than the one
     // planned is the sender's drop-off there: the point hands the parcel to the courier next.
     // Once the parcel has moved, the carrier taking it over again, as the delivery agency does days after
-    // a round, is the parcel going on, not its acceptance.
+    // a round or a courier does from a point that will not keep the parcel, is the parcel going on, not its acceptance.
     const again = scan.mapped.stage === 'accepted' && TAKE_OVERS.has(scan.event.provider_code ?? '') && !UNMOVED.has(stage);
     const mapped: ClassifiedWording = (scan.otherPoint && UNMOVED.has(stage)) || collected ? { stage: 'accepted' as const, source: 'carrier_map' }
       : returning && scan.mapped.stage === 'delivered' ? { ...scan.mapped, stage: 'returned' as const }

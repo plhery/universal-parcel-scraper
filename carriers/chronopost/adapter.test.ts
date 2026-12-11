@@ -544,6 +544,17 @@ describe('Chronopost direct tracking', () => {
     const sorted = scan('SD', '2026-06-28T06:25:00+02:00', "Tri effectué dans l'agence de distribution");
     expect(parseChronopostTrackingXml(history(prepared, dropped, toCourier, sorted, otherPoint('2026-06-28T11:07:04+02:00')), number))
       .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY' });
+    // A point that gives the parcel back to the courier on the round sends it on to another point, where it waits.
+    const round = scan('TA', '2026-06-28T08:47:14+02:00', 'Colis en cours de livraison par le livreur');
+    const handedBack = scan('TT', '2026-06-28T10:50:12+02:00', 'Colis remis par le relais Pickup au chauffeur');
+    const notice = scan('SM', '2026-06-28T12:16:23+02:00', 'Destinataire informé par SMS ou mail');
+    const moved = parseChronopostTrackingXml(history(prepared, dropped, toCourier, sorted, round, handedBack,
+      otherPoint('2026-06-28T11:14:29+02:00'), notice), number);
+    expect(moved).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY' });
+    expect(moved.events?.slice(0, 3)).toMatchObject([
+      { provider_code: 'SM', stage: 'ready_for_pickup', stage_source: 'none' },
+      { provider_code: 'AB', stage: 'ready_for_pickup', stage_source: 'carrier_map' },
+      { provider_code: 'TT', stage: 'in_transit', stage_source: 'carrier_map' }]);
   });
 
   it('shows a scan once when Chronopost writes it again, under another code or the same', () => {
