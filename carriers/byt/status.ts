@@ -12,6 +12,9 @@ const GAPS = statuses.entries.filter((entry) => !entry.stage)
 const NEW_VENDOR = /^the warehouse changed the last-mile vendor\b/;
 // USPS's notice that the origin post is preparing the item, relayed with USPS's sentence after an arrow.
 const ORIGIN_POST_NOTICE = /^origin post is preparing shipment -> /;
+// USPS's status relayed with its sentence, which names the facility or office, the day and the time: "Arrived at USPS
+// Facility -> Your item arrived at our USPS facility in … on … at …". The status before the arrow takes its own entry.
+const USPS_SENTENCE = /^([^>]{1,80}?) -> your item\b/;
 const ORIGIN_POST_NOTE = GAPS.find(({ wording }) => wording === 'origin post is preparing shipment')?.note;
 const REPEATED = /^(.+?)\s*\(\1\)$/;
 // A row that is a waybill alone, the last-mile carrier's (GOFO's "GFUS…"), written when BYT labels the parcel for it.
@@ -23,12 +26,14 @@ const WAYBILL_NOTE = 'The last-mile carrier\'s waybill written as a row of its o
  * The stage BYT's map gives a row, by its `normalizeStatusWording` wording. A row's kind code,
  * when it has one, groups many wordings and decides nothing. China Post's scans, which BYT relays
  * in Chinese for the parcels it posts, are listed by their label without its places in 【】
- * ("邮件到达处理中心【…】"), or read as China Post's own relayed wordings are.
+ * ("邮件到达处理中心【…】"), or read as China Post's own relayed wordings are. USPS's status relayed with
+ * USPS's sentence after an arrow is read by the status.
  */
 export function bytStage(_code: string | null, given: string): Stage | undefined {
   // A wording written again in parentheses, as rows stored before the adapter dropped the copy hold it.
   const wording = REPEATED.exec(given)?.[1] ?? given;
-  return WORDINGS.get(wording) ?? (NEW_VENDOR.test(wording) ? 'in_transit'
+  const status = USPS_SENTENCE.exec(wording)?.[1];
+  return WORDINGS.get(wording) ?? (status === undefined ? undefined : WORDINGS.get(status)) ?? (NEW_VENDOR.test(wording) ? 'in_transit'
     : (wording.includes('【') ? WORDINGS.get(normalizeStatusWording(chinaPostLabel(wording))) : undefined) ?? chinaPostRelayedStage(wording));
 }
 

@@ -26,7 +26,9 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   dropped. Only the warehouse rows carry a kind code (`ARRIVAL`, `SHIPMENT`), and their place,
   "The carrier", is no place. The stage comes from the wording in [status.ts](status.ts). For
   parcels it posts, BYT also relays China Post's scans in Chinese, read by their label without
-  the places in 【】.
+  the places in 【】. It relays USPS's scans in English, some with USPS's sentence after an arrow
+  ("Arrived at USPS Facility -> Your item arrived at our USPS facility in …"), which are read by
+  the status before the arrow, whatever facility, office and clock the sentence names.
 - When the warehouse changes the last-mile carrier, a row gives the new number ("the new
   tracking number is …"). A number GOFO's own high-confidence rule claims whole becomes the
   delivery carrier's number, so GOFO can be asked for the last leg. A row can also be GOFO's

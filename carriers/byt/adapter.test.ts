@@ -129,6 +129,29 @@ describe('BYT tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description })).toEqual({ kind: 'mapped', stage });
   });
 
+  it.each([
+    ['Acceptance -> Your item was accepted at 11:20 am on March 4, 2026 in CHINA.', 'in_transit'],
+    ['Processed Through USPS Facility -> Your item has been processed through our facility in EXAMPLETOWN at 4:35 pm on March 6, 2026.', 'in_transit'],
+    ['Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLETOWN ZZ DISTRIBUTION CENTER on March 7, 2026 at 6:12 am. '
+      + 'The item is currently in transit to the destination.', 'in_transit'],
+    ['Arrived at USPS Facility -> Your item arrived at our SAMPLE CITY ZZ DISTRIBUTION CENTER destination facility on March 8, 2026 at 3:41 pm. '
+      + 'The item is currently in transit to the destination.', 'in_transit'],
+    ['Departed USPS Facility -> Your item departed our USPS facility in EXAMPLETOWN ZZ PACKAGE SORTING CENTER on March 8, 2026 at 8:05 am. '
+      + 'The item is currently in transit to the destination.', 'in_transit'],
+    ['Available for Pickup -> Your item arrived at the EXAMPLETOWN, ZZ post office at 9:14 am on March 9, 2026 and is ready for pickup. '
+      + 'Your item may be picked up at EXAMPLETOWN, 1 EXAMPLE ST, EXAMPLETOWN, ZZ 00000, M-F 0900-1700; SAT 0900-1200.', 'ready_for_pickup'],
+  ])('reads USPS\'s status relayed with its sentence after an arrow by the status: %s', (description, stage) => {
+    expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description })).toEqual({ kind: 'mapped', stage });
+  });
+
+  it('stages a relayed USPS row with its sentence by the carrier\'s map, and leaves a status it does not know to the shared rules', () => {
+    const description = 'Departed USPS Facility -> Your item departed our USPS facility in EXAMPLETOWN ZZ DISTRIBUTION CENTER on March 9, 2026 '
+      + 'at 5:50 am. The item is currently in transit to the destination.';
+    const payload = track((record) => { record.trackDetails[0]!.track_content = description; });
+    expect(parseBytTrack(payload, NUMBER, READ_AT)?.events?.[0]).toMatchObject({ description, stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: 'Synthetic Status -> Your item did something.' })).toEqual({ kind: 'unknown' });
+  });
+
   it('reads the page’s unknown-number answer as not found', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
