@@ -1,7 +1,7 @@
 # YFHEX
 
 YFHEX is 原飞航物流 (深圳市原飞航物流有限公司, Shenzhen Yuanfeihang Logistics), a Shenzhen
-cross-border forwarder whose site is yfhex.com. Universal providers name it YFH. It collects parcels at its
+cross-border forwarder whose site is yfhex.com. Universal providers name it YFH or YFH Express. It collects parcels at its
 stations in Guangdong, hands international ones to FedEx or its own lines, runs a Taiwan line and carries some
 domestic freight through a Chinese courier.
 
