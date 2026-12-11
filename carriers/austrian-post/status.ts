@@ -76,15 +76,17 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'sendung wird an ihre neue adresse nachgesendet': SUMMARY.IV,
   // A notice (RU) that the parcel could not be delivered, its recipient unknown or moved, and goes back to its sender.
   'sendung konnte nicht zugestellt werden, weil empfänger∗in unbekannt/verzogen ist. sendung geht zurück an versender∗in': SUMMARY.RE,
+  // Customs cleared an item from abroad (CUS), which goes on to its delivery.
+  'zollprozess ist abgeschlossen. in folge wird die sendung zugestellt': SUMMARY.IV,
 };
 // A sentence's closing full stop does not change it.
 const byWording = (text: string) => WORDINGS[text.trim().replace(/\.$/, '').split(/\s+/).join(' ').toLowerCase()];
-// Customs scans of an item from abroad: the declaration under way (CUS), the item
+// Customs scans of an item from abroad: the declaration or the customs process under way (CUS), the item
 // stored while an obstacle to the declaration stands (LAG), a delay in customs
 // with its reason after "Grund:" (CUD), and the recipient's reply to the
 // obstacle (SN). The tracking page meanwhile asks the recipient for the
 // missing documents.
-const CUSTOMS = /^(?:sendung im zollanmeldungsprozess\. weitere info folgt\.|lagereingang - zollanmeldungshindernis|sendung ist im zollprozess verzögert\. grund: .+|zollanmeldungshindernis - rückmeldung vom empfänger eingelangt)$/iu;
+const CUSTOMS = /^(?:sendung im zollanmeldungsprozess\. weitere info folgt\.|sendung ist im zollprozess\. weitere info folgt\.|lagereingang - zollanmeldungshindernis|sendung ist im zollprozess verzögert\. grund: .+|zollanmeldungshindernis - rückmeldung vom empfänger eingelangt)$/iu;
 const customsScan = (text: string) => CUSTOMS.test(text.trim().split(/\s+/).join(' '));
 const HELD_IN_CUSTOMS: ClassifiedStatus = { status: 'in_transit', stage: 'customs' };
 // A return under way, also the notice that the parcel could not be delivered and goes back to its sender ("Sendung geht

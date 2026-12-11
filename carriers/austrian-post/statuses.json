@@ -267,6 +267,24 @@
       "note": "The customs declaration of an item from abroad is under way, after its arrival in Austria."
     },
     {
+      "code": "CUS",
+      "wording": "Sendung ist im Zollprozess. Weitere Info folgt.",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "An item from abroad is in the customs process."
+    },
+    {
+      "code": "CUS",
+      "wording": "Zollprozess ist abgeschlossen. In Folge wird die Sendung zugestellt.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Customs cleared the item, which goes on to its delivery."
+    },
+    {
       "code": "LAG",
       "wording": "Lagereingang - Zollanmeldungshindernis",
       "language": "de",

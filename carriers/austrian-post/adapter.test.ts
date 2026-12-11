@@ -194,6 +194,10 @@ describe('Austrian Post public tracking', () => {
     expect(statusMap.stage('CUD', 'sendung ist im zollprozess verzögert. grund: unplausibler warenwert.')).toBe('customs');
     expect(austrianPostEventStatus('CUD', '', 'Sendung ist im Zollprozess verzögert. Grund: Synthetic reason.')?.stage).toBe('customs');
     expect(austrianPostEventStatus('CUD', '', 'Sendung ist im Zollprozess verzögert.')).toBeUndefined();
+    // The customs process under way, then done, after which the item goes on to its delivery.
+    expect(austrianPostEventStatus('CUS', '', 'Sendung ist im Zollprozess. Weitere Info folgt.')?.stage).toBe('customs');
+    expect(austrianPostEventStatus('CUS', '', 'Zollprozess ist abgeschlossen. In Folge wird die Sendung zugestellt.')?.stage).toBe('in_transit');
+    expect(statusMap.stage('CUS', 'zollprozess ist abgeschlossen. in folge wird die sendung zugestellt.')).toBe('in_transit');
   });
 
   it('rejects a different returned item', () => {
