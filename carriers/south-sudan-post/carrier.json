@@ -1,0 +1,30 @@
+{
+  "id": "south-sudan-post",
+  "displayName": "South Sudan Post",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "SS"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Africa/Juba",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

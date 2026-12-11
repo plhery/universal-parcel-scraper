@@ -1,0 +1,32 @@
+{
+  "id": "north-korea-post",
+  "displayName": "North Korea Post",
+  "aliases": [
+    "Korea, North Post"
+  ],
+  "region": {
+    "countries": [
+      "KP"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Pyongyang",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

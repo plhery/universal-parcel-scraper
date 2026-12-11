@@ -1,0 +1,30 @@
+{
+  "id": "salamair-cargo",
+  "displayName": "SalamAir Cargo",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "OM"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Muscat",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

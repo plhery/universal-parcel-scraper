@@ -1,0 +1,30 @@
+{
+  "id": "antigua-barbuda-post",
+  "displayName": "Antigua and Barbuda Post",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "AG"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/Antigua",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

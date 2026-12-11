@@ -1,0 +1,34 @@
+{
+  "id": "australian-regional-xpress",
+  "displayName": "Australian Regional Xpress",
+  "aliases": [
+    "Australian Regional Xpress Pty Ltd",
+    "ARX",
+    "Australian Regional Express"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

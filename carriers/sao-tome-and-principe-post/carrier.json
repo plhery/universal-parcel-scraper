@@ -1,0 +1,30 @@
+{
+  "id": "sao-tome-and-principe-post",
+  "displayName": "Sao Tome and Principe Post",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "ST"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Africa/Sao_Tome",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

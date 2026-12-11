@@ -1,0 +1,30 @@
+{
+  "id": "xiangmei-zhongdayun",
+  "displayName": "Xiangmei Zhongdayun",
+  "aliases": [
+    "向美&中达云"
+  ],
+  "region": {
+    "countries": []
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "UTC",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

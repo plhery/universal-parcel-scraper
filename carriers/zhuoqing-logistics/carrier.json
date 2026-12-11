@@ -1,0 +1,30 @@
+{
+  "id": "zhuoqing-logistics",
+  "displayName": "Zhuoqing Logistics",
+  "aliases": [
+    "卓庆物流"
+  ],
+  "region": {
+    "countries": []
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "UTC",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

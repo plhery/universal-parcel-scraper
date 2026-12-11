@@ -1,0 +1,32 @@
+{
+  "id": "correios-guine-bissau",
+  "displayName": "Correios da Guiné-Bissau",
+  "aliases": [
+    "Guinea-Bissau Post"
+  ],
+  "region": {
+    "countries": [
+      "GW"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Africa/Bissau",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

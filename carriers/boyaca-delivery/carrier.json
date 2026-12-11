@@ -1,0 +1,31 @@
+{
+  "id": "boyaca-delivery",
+  "displayName": "Boyacá Delivery",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "ES",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

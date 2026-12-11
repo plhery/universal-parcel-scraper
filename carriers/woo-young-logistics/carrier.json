@@ -1,0 +1,30 @@
+{
+  "id": "woo-young-logistics",
+  "displayName": "Woo Young Logistics",
+  "aliases": [
+    "WOO YOUNG LOGISTICS CO.,LTD."
+  ],
+  "region": {
+    "countries": []
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "UTC",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

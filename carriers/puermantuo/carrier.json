@@ -1,0 +1,30 @@
+{
+  "id": "puermantuo",
+  "displayName": "Puermantuo",
+  "aliases": [
+    "普尔满拖"
+  ],
+  "region": {
+    "countries": []
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "UTC",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

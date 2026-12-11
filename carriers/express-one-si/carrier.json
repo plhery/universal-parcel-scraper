@@ -1,0 +1,32 @@
+{
+  "id": "express-one-si",
+  "displayName": "Express One Slovenia",
+  "aliases": [
+    "Express One (SI)"
+  ],
+  "region": {
+    "countries": [
+      "SI"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Europe/Ljubljana",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

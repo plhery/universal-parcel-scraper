@@ -1,0 +1,30 @@
+{
+  "id": "marshall-islands-post",
+  "displayName": "Marshall Islands Post",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "MH"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Majuro",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

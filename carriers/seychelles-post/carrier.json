@@ -1,0 +1,30 @@
+{
+  "id": "seychelles-post",
+  "displayName": "Seychelles Post",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "SC"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Indian/Mahe",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

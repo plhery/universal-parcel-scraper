@@ -1,0 +1,41 @@
+{
+  "id": "fast-horse-express",
+  "displayName": "Fast Horse Express",
+  "aliases": [
+    "Fast Horse Express (AU)",
+    "Fast Horse Australia",
+    "Fast Horse Express (NZ)",
+    "Fast Horse NZ",
+    "Fast Horse New Zealand",
+    "Fast Horse Express (US)",
+    "Fast Horse United States",
+    "Fast House (US)"
+  ],
+  "region": {
+    "countries": [
+      "AU",
+      "NZ",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "ascension-post",
+  "displayName": "Ascension Post",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "SH"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Atlantic/St_Helena",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

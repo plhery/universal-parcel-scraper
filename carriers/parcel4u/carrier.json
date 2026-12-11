@@ -1,0 +1,30 @@
+{
+  "id": "parcel4u",
+  "displayName": "Parcel4U",
+  "aliases": [
+    "Parcel4U Xlogics"
+  ],
+  "region": {
+    "countries": []
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "UTC",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

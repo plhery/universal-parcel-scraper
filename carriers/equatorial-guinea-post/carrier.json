@@ -1,0 +1,30 @@
+{
+  "id": "equatorial-guinea-post",
+  "displayName": "Equatorial Guinea Post",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "GQ"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Africa/Malabo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "unknown",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

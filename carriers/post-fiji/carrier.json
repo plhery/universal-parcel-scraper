@@ -1,0 +1,32 @@
+{
+  "id": "post-fiji",
+  "displayName": "Post Fiji",
+  "aliases": [
+    "Fiji Post"
+  ],
+  "region": {
+    "countries": [
+      "FJ"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Fiji",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
