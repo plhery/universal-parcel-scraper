@@ -22,7 +22,7 @@
           "tnt-au"
         ]
       },
-      "note": "TrackShip's YFHEX page gives it as a tracking number example. YFHEX's express lookup answers it with an empty list.",
+      "note": "TrackShip's YFHEX page gives it as a tracking number example. YFHEX's express lookup answers it with an empty list, and its small-parcel tracker with no record.",
       "quarantine": true
     },
     {

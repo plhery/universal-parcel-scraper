@@ -9,8 +9,9 @@ domestic freight through a Chinese courier.
 
 Its express waybills are ten or twelve bare digits on the public samples, a shape many carriers share, so there is
 no detection rule. Parcels reach the adapter through the carrier being chosen or a universal provider's carrier
-name. Providers name YFH for `HRBC` and ten digits too, but YFH's tracker did not know such a parcel and Cainiao's
-answered it, so detection suggests AliExpress for them.
+name. Providers name YFH for `HRMJ` and ten digits, but neither of YFHEX's trackers knew such a parcel, so there is
+no rule for them. Providers name YFH for `HRBC` and ten digits too, but YFH's tracker did not know such a parcel and
+Cainiao's answered it, so detection suggests AliExpress for them.
 
 ## Retrieval
 
@@ -19,13 +20,17 @@ answered it, so detection suggests AliExpress for them.
 2. `retry`: the same request once more after a network failure.
 
 The answer is a JSON list served as `text/html`: the waybill's rows, or an empty list. The empty list is
-inconclusive (`express_not_found`), not a missing parcel: the lookup lists only express waybills, and the small-parcel
-and line numbers live on the other tracker below. Rows for another number are inconclusive too.
+inconclusive (`express_not_found`), not a missing parcel: the home page sends small-parcel numbers to another
+tracker, below. Rows for another number are inconclusive too.
 
-The home page sends small-parcel and line numbers to `toms.yfhex.com:6055/track_query_c.aspx` and import parcels
-to the same page on port 6010 over HTTP. That page shows a new visitor a slider picture check, and the server
-refuses the lookup until the check is solved. The check's picture reply states the piece's offset, which the
-check accepts back; the page then answers a number it does not know with `暂无记录`. The adapter does not ask it.
+The home page sends small-parcel and line numbers to `https://toms.yfhex.com:6055/track_query_c.aspx` and import
+parcels to the same page on port 6010 over plain HTTP. The page needs no account: it opens an ASP.NET session, and a
+lookup posts its form back after a slider picture check. `Captcha/CaptchaHandler.ashx?action=GetCaptchaImage`
+states the piece's offset (`OffSetX`) and `action=ValidateCaptcha` takes it back as `offsetx`; until then the form
+answers `验证码错误,请重试`. Once the check is passed it answers `暂无记录` even for the line waybills the express
+lookup answers, and no number it knows has been found, so that answer proves nothing and the adapter does not ask
+it. The same host's `webservice/Service.ashx` (`method=track`, the rtb56 platform's lookup) needs no check, but it
+relays the express lookup's rows unchanged, without their places, so it adds nothing either.
 
 ## Clocks
 
