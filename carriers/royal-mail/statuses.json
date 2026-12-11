@@ -430,6 +430,15 @@
       "note": "Seen seconds after EVNSC, just before a booked redelivery's round; it could as well be the recipient's own collection, so it gets no stage."
     },
     {
+      "code": "EVNCO",
+      "wording": "Collected From Your Customer Service Point",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "EVNCE's wording, at the Customer Service Point, in the minute of EVNSC at the delivery office, a day after the item was kept for collection; the summary called the item collected on it. Like EVNCE it gets no stage of its own, and is the delivery when the summary calls the item collected on it."
+    },
+    {
       "code": "EVNRT",
       "wording": "Item Retention",
       "language": "en",

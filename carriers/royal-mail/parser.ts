@@ -24,7 +24,7 @@ const FIRST_RECEIPTS = new Set(['EVBAH', 'EVDAC', 'EVDAV']);
 // Stages a scan reaches only once the item has moved.
 const MOVED = new Set<string>(['in_transit', 'customs', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
 // A Customer Service Point's collection, which can be the recipient's or the delivery office's.
-const COLLECTIONS = new Set(['EVNSC', 'EVNCE']);
+const COLLECTIONS = new Set(['EVNSC', 'EVNCE', 'EVNCO']);
 /** A Parcelforce parcel: PB, its consignment number and the parcel's place in it. */
 const PARCELFORCE_PARCEL = /^PB[A-Z]{2}\d{10}$/;
 

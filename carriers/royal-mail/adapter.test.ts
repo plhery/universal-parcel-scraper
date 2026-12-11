@@ -263,7 +263,7 @@ describe('Royal Mail structured response', () => {
       [undefined, undefined], [undefined, undefined],
       ['ready_for_pickup', 'carrier_map'], ['failed_attempt', 'carrier_map'], ['in_transit', 'carrier_map'],
     ]);
-    expect(statusMap.gaps.map(gap => gap.code)).toEqual(['EVNSC', 'EVNCE', 'EVNRT', 'EVNLC', 'EVFNA', 'EVCNA', 'AORXS']);
+    expect(statusMap.gaps.map(gap => gap.code)).toEqual(['EVNSC', 'EVNCE', 'EVNCO', 'EVNRT', 'EVNLC', 'EVFNA', 'EVCNA', 'AORXS']);
     expect(royalMailScanStage('EVCNA', "The parcel wasn't available when we called.")).toBeUndefined();
     // An item handed in at a Customer Service Point after a booked collection is not delivered.
     expect(royalMailScanStage('EVNLC', 'Delivered to Your Customer Service Point by Example')).toBeUndefined();
@@ -293,6 +293,24 @@ describe('Royal Mail structured response', () => {
     const moving = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER, events,
       summary: { statusCategory: 'In transit', statusDescription: 'In transit', lastEventCode: 'EVNSC', lastEventDateTime: '2026-01-20T16:44:56+00:00' } } }, IN_TRANSIT_NUMBER);
     expect(moving.events?.[0]?.stage).toBeUndefined();
+  });
+
+  it('reads EVNCO, worded as EVNCE, as the delivery when the summary calls the item collected on it', () => {
+    const events = [
+      { eventCode: 'EVNCO', eventName: '**Collected From Your Customer Service Point**', eventDateTime: '2026-01-21T09:48:30+00:00', locationName: 'Example CSP' },
+      { eventCode: 'EVNSC', eventName: '**Collected and Signed at Your Customer Service Point**', eventDateTime: '2026-01-21T09:48:00+00:00', locationName: 'Example DO' },
+      { eventCode: 'EVNDA', eventName: '**Available for redelivery or collection**', eventDateTime: '2026-01-20T08:55:00+00:00', locationName: 'Example CSP' },
+    ];
+    const summary = { lastEventCode: 'EVNCO', lastEventDateTime: '2026-01-21T09:48:30+00:00' };
+    const result = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER, events,
+      summary: { ...summary, statusCategory: 'Collected', statusDescription: 'Collected' } } }, IN_TRANSIT_NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-21T09:48:30Z' });
+    expect(result.events?.map(event => event.stage)).toEqual(['delivered', undefined, 'ready_for_pickup']);
+    // Neither the scan nor its wording reads as a movement on its own.
+    expect(royalMailScanStage('EVNCO', 'Collected From Your Customer Service Point')).toBeUndefined();
+    const moving = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER, events,
+      summary: { ...summary, statusCategory: 'In transit', statusDescription: 'In transit' } } }, IN_TRANSIT_NUMBER);
+    expect(moving.events?.slice(0, 2).map(event => event.stage)).toEqual([undefined, undefined]);
   });
 
   it('leaves the delivery office’s retention after a hold for a fee without a stage of its own', () => {
