@@ -2319,6 +2319,7 @@ import { adapter as sapxExpress } from '../carriers/sapx-express/adapter.js';
 import { adapter as sarjakContainerLines } from '../carriers/sarjak-container-lines/adapter.js';
 import { adapter as satUkraine } from '../carriers/sat-ukraine/adapter.js';
 import { adapter as saudiPost } from '../carriers/saudi-post/adapter.js';
+import { adapter as sbsSokuhai } from '../carriers/sbs-sokuhai/adapter.js';
 import { adapter as scanGlobalLogistics } from '../carriers/scan-global-logistics/adapter.js';
 import { adapter as schoeni } from '../carriers/schoeni/adapter.js';
 import { adapter as scic } from '../carriers/scic/adapter.js';
@@ -5572,6 +5573,7 @@ export const REGISTRY: RegistryDefinition = {
     "sarjak-container-lines": sarjakContainerLines,
     "sat-ukraine": satUkraine,
     "saudi-post": saudiPost,
+    "sbs-sokuhai": sbsSokuhai,
     "scan-global-logistics": scanGlobalLogistics,
     "schoeni": schoeni,
     "scic": scic,
@@ -10375,7 +10377,7 @@ export const REGISTRY: RegistryDefinition = {
     "savino-del-bene": "universal",
     "sbd-supply-chain": "universal",
     "sber-logistics": "universal",
-    "sbs-sokuhai": "universal",
+    "sbs-sokuhai": "sbs-sokuhai",
     "sby-express": "universal",
     "sc-logistics": "universal",
     "sca-express": "universal",

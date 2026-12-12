@@ -6898,6 +6898,10 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/jlog\.co\.za\/tracking\/ZZQXWQZKB\/$/,
     marker: /Tracking no\.\s+ZZQXWQZKB[\s\S]*No shipment found/i,
     shipmentNotFound: { status: 404, marker: /ZZQXWQZKB[\s\S]*No shipment found/i } },
+  // SBS Sokuhai's detail page writes the number and its status into read-only inputs, with HTTP 200 for an unknown number.
+  { carrier: 'sbs-sokuhai', number: '0000000000019',
+    route: /^https:\/\/www\.saqura-web\.com\/SBS_LTRC\/KF_5020\.aspx\?IraNo=0000000000019$/,
+    marker: /【お荷物詳細情報】[\s\S]*お問い合わせ番号[\s\S]*配達状況/ },
 ];
 
 /**

@@ -216,6 +216,87 @@
         ]
       },
       "note": "An archived lookup on SBS Sokuhai's own tracker; the opened capture shows this thirteen-digit number with its collection scan at a convenience-store locker."
+    },
+    {
+      "number": "0494180906273",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240110023928/https://www.saqura-web.com/SBS_LTRC/KF_5020.aspx?IraNo=0494180906273",
+        "date": "2024-01-10",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "correos-chile",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "An archived lookup on SBS Sokuhai's own tracker; the opened capture shows this thirteen-digit number with an out-for-delivery scan."
+    },
+    {
+      "number": "0518840515900",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250917195340/https://www.saqura-web.com/SBS_LTRC/KF_5020.aspx?numberms=0518840515900",
+        "date": "2025-09-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "correos-chile",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "An archived lookup on SBS Sokuhai's own tracker; the opened capture shows this thirteen-digit number as sent, with its collection scan at a convenience-store locker."
+    },
+    {
+      "number": "0518880209632",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260128052407/https://www.saqura-web.com/SBS_LTRC/KF_5020.aspx?numberms=0518880209632",
+        "date": "2026-01-28",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "correos-chile",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "An archived lookup on SBS Sokuhai's own tracker; the opened capture shows this thirteen-digit number with its collection from the sender's door, arrival, out-for-delivery and left-at-the-door delivery scans."
     }
   ]
 }

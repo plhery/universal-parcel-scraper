@@ -19,19 +19,41 @@
   "timezone": "Asia/Tokyo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "sbs-sokuhai",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://www.saqura-web.com/SBS_LTRC/KF_5020.aspx?IraNo={trackingNumber}",
     "searchUrl": "https://www.saqura-web.com/SBS_LTRC/",
     "helpUrl": "https://www.sbs-sokuhai.com/sbsskhi/contact/",
     "canaryUrl": "https://www.saqura-web.com/SBS_LTRC/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "office_contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "office_contact_details"
+    ],
+    "unavailable": [
+      "provider_code",
+      "eta",
+      "service_name",
+      "weight",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

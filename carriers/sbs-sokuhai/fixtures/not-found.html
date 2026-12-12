@@ -1,0 +1,290 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+	<HEAD>
+		<title>
+		SBS即配サポート株式会社：お荷物お問い合わせサービス（詳細）</title>
+		<meta name="GENERATOR" content="Microsoft Visual Studio .NET 14.0">
+		<meta name="CODE_LANGUAGE" content="Visual Basic .NET 14.0">
+		<meta name="vs_defaultClientScript" content="JavaScript">
+		<meta name="vs_targetSchema" content="http://schemas.microsoft.com/intellisense/ie5">
+		<LINK rel="stylesheet" type="text/css" href="Styles.css">
+		<SCRIPT language="javascript" src="Script/default.js"></SCRIPT>
+		<script language="javascript" for="document" event="onkeydown">
+		if(event.keyCode==13)
+		{
+			if(document.activeElement.type!="button" && document.activeElement.type!="submit")
+				event.keyCode=9;
+		}
+		</script>
+		<script language="javascript" type="text/javascript">
+		function frmLoad()
+		{
+		}
+		function backOnclick()
+		{
+		    var strHref = location.href;
+		    var nums = strHref.indexOf("numberms")
+		    if (nums > 0)
+		    {
+		        var stIraNo = strHref.substring(nums+9,strHref.length);
+		        window.location.href = 'KF_5010.aspx?number01=' + stIraNo;
+		    }
+		    else {
+		        history.go(-1);
+		    }
+		}
+		//20220614 SY ADD S
+		function SaihaiOnclick()
+		{
+		    window.location.href = 'https://www.saqura-web.com/SBS_Dlvry/?number=' + Form1.txtIraNo.value;
+		}
+		//20220614 SY ADD E
+		function BtnPrintClick()
+		{window.print();
+			try
+			{
+				return false;
+			}
+			catch (ex)
+			{
+				return false;
+			}
+		}
+		</script>
+	    <style type="text/css">
+           .auto-style1 {
+                width: 800px;
+                height: 13px;
+            }
+            .auto-style2 {
+                width: 145px;
+            }
+            .auto-style3 {
+                width: 224px;
+            }
+            .auto-style4 {
+                background-color: #c0ffc0;
+                height: 43px;
+            }
+            .auto-style5 {
+                width: 224px;
+                height: 43px;
+            }
+            .auto-style6 {
+                height: 43px;
+            }
+            .auto-style7 {
+                height: 43px;
+                width: 290px;
+            }
+            .auto-style8 {
+                width: 290px;
+            }
+        </style>
+	    </HEAD>
+	<body onload="return frmLoad();" MS_POSITIONING="GridLayout">
+		<form method="post" action="./KF_5020.aspx?IraNo=0000000000019" id="Form1">
+<div class="aspNetHidden">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+</div>
+<div class="aspNetHidden">
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="" />
+</div>
+			<div class="title01">
+				<!--ctr-->
+			</div>
+			<!--bg-->
+<div align="center">
+				<div class="ctnr">
+					<div>
+						<img src="images/base_ti06.jpg" alt="お荷物お問い合わせサービス（詳細）" width="800" height="45" />
+					</div>
+					<div id="clear">
+					</div>
+     <table class="auto-style1" >
+         <tr>
+             <td>
+	            <a
+									onclick="backOnclick();">お問合せ番号入力に戻る</a>
+             </td>
+             <td width="350px"></td>
+             <td><a
+			onclick="SaihaiOnclick();">再配達のご依頼はこちら</a>
+             </td>
+             </tr>
+         </table>
+                    <table id="tblMerukari" class="auto-style1">
+	<tr>
+		<td>
+                         </td>
+		<td>
+                         </td>
+	</tr>
+	<tr>
+		<td width="150px">
+                         </td>
+		<td width="650px" align="left">エコメルカリ便お荷物の配達目安は、発送日をゼロ日とし、</td>
+	</tr>
+	<tr>
+		<td width="150px">
+                         </td>
+		<td width="650px" align="left">最短で2日～3日、発送時間やエリアによっては4日～5日程度となります。</td>
+	</tr>
+</table>
+					<div class="left t14">
+						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 【お荷物詳細情報】
+					</div>
+					<TABLE border="0" cellSpacing="0" cellPadding="0" align="center">
+						<tr>
+							<td>
+								<table border="1" cellSpacing="1" cellPadding="0">
+									<tr class="TableTilte" height="20">
+										<td align="center">お問い合わせ番号</td>
+										<td align="center">配達状況</td>
+										<td align="center">集荷日時</td>
+										<td align="center">配達日時</td>
+										<td align="center">個数</td>
+									</tr>
+									<tr bgColor="#ffffff">
+										<td><input name="txtIraNo" type="text" value="0000000000019" readonly="readonly" id="txtIraNo" tabindex="-1" /></td>
+										<td><input name="txtNewtype" type="text" value="該当する番号が見つかりません。" readonly="readonly" id="txtNewtype" tabindex="-1" /></td>
+										<td><input name="txtShudate" type="text" readonly="readonly" id="txtShudate" tabindex="-1" /></td>
+										<td><input name="txtHaidate" type="text" readonly="readonly" id="txtHaidate" tabindex="-1" /></td>
+										<td><input name="txtShu" type="text" readonly="readonly" id="txtShu" tabindex="-1" /></td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+						<tr height="22">
+							<td></td>
+						</tr>
+						<tr>
+							<td>
+								<table border="0" cellSpacing="0" cellPadding="0">
+									<tr>
+										<td>
+											<table border="1" cellSpacing="1" cellPadding="0">
+												<tr class="TableTilte" height="20">
+													<td class="auto-style2">
+                                                        <input name="txtSyuka" type="text" readonly="readonly" id="txtSyuka" tabindex="-1" />
+													</td>
+												</tr>
+												<tr bgColor="#ffffff">
+													<td class="auto-style2"><input name="txtShuYmd" type="text" readonly="readonly" id="txtShuYmd" tabindex="-1" /><br>
+														<input name="txtShuShop" type="text" readonly="readonly" id="txtShuShop" tabindex="-1" />
+													</td>
+												</tr>
+											</table>
+										</td>
+										<td><IMG src="images/base_im01.gif" width="60" height="30"></td>
+                                        <td>
+											<table border="1" cellSpacing="1" cellPadding="0">
+												<tr class="TableTilte" height="20">
+													<td>
+                                                        <input name="txtArrival" type="text" readonly="readonly" id="txtArrival" tabindex="-1" />
+													</td>
+												</tr>
+												<tr bgColor="#ffffff">
+													<td><input name="txtArrYmd" type="text" readonly="readonly" id="txtArrYmd" tabindex="-1" /><br>
+														<input name="txtArrShop" type="text" readonly="readonly" id="txtArrShop" tabindex="-1" />
+													</td>
+												</tr>
+											</table>
+										</td>
+										<td><IMG src="images/base_im01.gif" width="60" height="30"></td>
+										<td>
+											<table border="1" cellSpacing="1" cellPadding="0">
+												<tr class="TableTilte" height="20">
+													<td>
+                                                        <input name="txtMotidasi" type="text" readonly="readonly" id="txtMotidasi" tabindex="-1" />
+													</td>
+												</tr>
+												<tr bgColor="#ffffff">
+													<td><input name="txtChiYmd" type="text" readonly="readonly" id="txtChiYmd" tabindex="-1" /><br>
+														<input name="txtChiShop" type="text" readonly="readonly" id="txtChiShop" tabindex="-1" />
+													</td>
+												</tr>
+											</table>
+										</td>
+										<td><IMG src="images/base_im01.gif" width="60" height="30"></td>
+										<td>
+											<table border="1" cellSpacing="1" cellPadding="0">
+												<tr class="TableTilte" height="20">
+													<td>
+                                                        <input name="txtHaitatu" type="text" readonly="readonly" id="txtHaitatu" tabindex="-1" />
+													</td>
+												</tr>
+												<tr bgColor="#ffffff">
+													<td><input name="txtHaiymd" type="text" readonly="readonly" id="txtHaiymd" tabindex="-1" /><br>
+														<input name="txtHaiShop" type="text" readonly="readonly" id="txtHaiShop" tabindex="-1" />
+													</td>
+												</tr>
+											</table>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+						<tr>
+							<TD height="40" vAlign="bottom">【お問い合わせ窓口】</TD>
+						</tr>
+						<tr>
+							<td>
+								<table>
+									<tr>
+										<td width="80"></td>
+										<td>
+											<table border="1" cellSpacing="1" cellPadding="0">
+												<tr class="TableTilte" height="20">
+													<td width="224" align="center">担当営業所</td>
+													<td width="320" align="center">住所</td>
+													<td id="lblTel" width="121" align="center"></td>
+												</tr>
+											</table>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<table border="1" cellSpacing="1" cellPadding="0">
+									<tr>
+										<td class="auto-style4" width="84" align="center">集荷営業所</td>
+										<td bgColor="#ffffff" align="center" class="auto-style5"><input name="Textbox1" type="text" readonly="readonly" id="Textbox1" tabindex="-1" /><br>
+											<input name="txtMshuShop" type="text" readonly="readonly" id="txtMshuShop" tabindex="-1" />
+										</td>
+										<td bgColor="#ffffff" align="center" class="auto-style7">
+											<input name="txtMshuAdd1" type="text" readonly="readonly" id="txtMshuAdd1" tabindex="-1" /><br>
+											<input name="txtMshuAdd2" type="text" readonly="readonly" id="txtMshuAdd2" tabindex="-1" />
+										</td>
+										<td bgColor="#ffffff" align="center" class="auto-style6"><input name="txtMshuTel" type="text" readonly="readonly" id="txtMshuTel" tabindex="-1" /><br>
+										</td>
+									</tr>
+									<tr>
+										<td class="TableTilte" align="center">配達営業所</td>
+										<td bgColor="#ffffff" align="center" class="auto-style3"><input name="Textbox7" type="text" readonly="readonly" id="Textbox7" tabindex="-1" /><br>
+											<input name="txtMhaiShop" type="text" readonly="readonly" id="txtMhaiShop" tabindex="-1" />
+										</td>
+										<td bgColor="#ffffff" align="center" class="auto-style8"><input name="txtMhaiAdd1" type="text" readonly="readonly" id="txtMhaiAdd1" tabindex="-1" /><br>
+											<input name="txtMhaiAdd2" type="text" readonly="readonly" id="txtMhaiAdd2" tabindex="-1" />
+										</td>
+										<td bgColor="#ffffff" align="center"><input name="txtMhaiTel" type="text" readonly="readonly" id="txtMhaiTel" tabindex="-1" /><br>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+						<tr height="20">
+							<td>
+								<input type="submit" name="btnPrint" value="この画面を印刷" onclick="return BtnPrintClick();" id="btnPrint" />
+							</td>
+						</tr>
+					</TABLE>
+				</div>
+			</div>
+		</form>
+		<!--ctnr-->
+	</body>
+</HTML>

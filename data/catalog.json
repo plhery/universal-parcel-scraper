@@ -116147,7 +116147,7 @@
     "timezone": "Asia/Tokyo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sbs-sokuhai"
     },
     "canaryUrl": "https://www.saqura-web.com/SBS_LTRC/",
     "trackingUrlTemplate": "https://www.saqura-web.com/SBS_LTRC/KF_5020.aspx?IraNo={trackingNumber}",

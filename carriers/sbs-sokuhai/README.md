@@ -1,30 +1,56 @@
 # SBS Sokuhai
 
-SBS Sokuhai parcels use enabled universal providers. There is no dedicated adapter.
+SBS Sokuhai Support (SBS即配サポート) is the SBS group's parcel delivery company in Japan. It also
+carries parcels sent through convenience-store lockers, such as Mercari's エコメルカリ便. Its
+[public tracker](https://www.saqura-web.com/SBS_LTRC/) is dedicated to SBS即配便 and keeps a
+parcel's history for two months after collection. The adapter reads the tracker's detail page.
 
-SBS Sokuhai Support (SBS即配サポート) is the SBS group’s parcel delivery company in Japan.
-Its [public tracker](https://www.saqura-web.com/SBS_LTRC/) is dedicated to SBS即配便 and retains
-history for two months after collection.
+## How it works
 
-## Retrieval
+1. `direct`: `GET www.saqura-web.com/SBS_LTRC/KF_5020.aspx?IraNo={number}`, without a session or
+   CAPTCHA. The ASP.NET page writes every value into a read-only input: the number in `txtIraNo`,
+   the parcel's status in `txtNewtype`, then four fixed steps, each with a label, a clock and an
+   office: collection (`txtSyuka`, `txtShuYmd`, `txtShuShop`), arrival at the delivering depot
+   (`txtArrival`, `txtArrYmd`, `txtArrShop`), out for delivery (`txtMotidasi`, `txtChiYmd`,
+   `txtChiShop`) and delivery (`txtHaitatu`, `txtHaiymd`, `txtHaiShop`). A number it holds no
+   history for gets the same page with HTTP 200, the steps empty and 該当する番号が見つかりません。
+   as the status, read as not found.
+2. `retry`: the same read once more after a request fails to reach the page or hangs. The first
+   attempt gets half of the budget.
 
-`https://www.saqura-web.com/SBS_LTRC/KF_5020.aspx?IraNo={number}` returns the detail page as
-HTML without a browser bootstrap. Shipment details and scan rows are input values: the status in
-`txtNewtype`, then collection (`txtShu…`), arrival (`txtArr…`), out for delivery
-(`txtMotidasi`, `txtChi…`) and delivery (`txtHai…`), each with a date and an office. The
-not-found page repeats the requested number, leaves the scan fields empty and reads
-該当する番号が見つかりません in the status. An expired history produces that same page, so it
-does not prove the parcel never existed.
+## Notes
 
-Archived lookups establish the former positive layout. The current positive flow needs a
-number within the retention window before a native adapter can be enabled.
+- The page must repeat the number asked; another number is left open.
+- Clocks are `MM月DD日 HH時MM分` without a year, on Tokyo's clock. Each is put in the latest year
+  that does not place it more than a day after the read.
+- The parcel's status gives the current stage, since a step's label says less: 持出 stands beside
+  配達中です. A status the map does not know falls back to the newest staged step.
+- Wordings carry no code. Statuses and step labels are mapped in [statuses.json](statuses.json);
+  others fall to the shared wording rules.
+- Offices are written in full-width letters and digits and are normalized, as ＴＭ摂津１ to TM摂津1.
+- The page also gives the collecting and delivering offices' addresses and phones, which are not
+  read.
+
+## Limitations
+
+- An expired history gets the not-found page too, so not found does not prove the parcel never
+  existed.
+- The found path rests on archived lookups of real parcels. No parcel within the retention window
+  has been seen live; the live not-found page has the same fields.
+- No expected delivery, weight, service or proof of delivery.
+
+## Numbers
+
+The tracker's numbers are digits, thirteen in every sample, and its search form takes up to twenty
+characters. The shape is shared with other carriers, so there is no rule. The adapter takes ten to
+twenty digits.
 
 ## Links
 
-Archived lookups also use `numberms` on the detail page and `number01` on the `/SBS_LTRC/`
-list page. The list’s search form uses ASP.NET Web Forms state.
+Archived lookups also use `numberms` on the detail page and `number01` on the `/SBS_LTRC/` list
+page. The list's search form uses ASP.NET Web Forms state.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `SBS_SOKUHAI_TRACKING_NUMBER` and optionally `SBS_SOKUHAI_UNKNOWN_NUMBER` outside the
+repository and run `npm run test:carriers:live -- carriers/sbs-sokuhai`.
