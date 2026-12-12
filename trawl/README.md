@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Biman, Kuwait Post and CDEK. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Biman, Kuwait Post, CDEK and SkyPostal. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -18,6 +18,12 @@ DAO opens its English guest page in a fresh context. It waits for the native int
 Turnstile frame before bounded checkbox clicks, then captures the exact whole-reference GET.
 The page owns its nonce, timing header and single-use token; only selected tracking fields leave
 the context. An unfinished widget remains a challenge.
+
+SkyPostal opens its tracker with the number in the address and presses Search once the page's
+Turnstile widget holds a token. The page seals its lookup and the reply with a passphrase its script
+gives every visitor; the helper opens the request to keep only the single lookup of the whole number,
+and opens the reply to pass on the scans' fields the adapter reads, without the token, the visitor's
+details or the proof of delivery. A refusal keeps its status and no page.
 
 InPost UK opens its result page for one number in Yodel's layouts. The page runs its own Turnstile
 and posts the number with the token to `/tracking/api`; the helper clicks the widget's checkbox only

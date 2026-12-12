@@ -7,7 +7,8 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, openSkypostalText, SKYPOSTAL_API, SkypostalTracker, sealSkypostalText, skypostalRequest } from './adapter.js';
+import type { TrawlCapturedResponse, TrawlClient, TrawlScrapeResponse } from '../../core/transport/trawl.js';
+import { adapter, openSkypostalText, SKYPOSTAL_API, SkypostalTracker, sealSkypostalText, skypostalPageUrl, skypostalRequest } from './adapter.js';
 import { normalizeSkypostalNumber, readSkypostal, skypostalSummaryNames } from './parser.js';
 import { skypostalStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -330,6 +331,69 @@ describe('SkyPostal sealed lookup', () => {
     await expect(tracker.track({ number: DELIVERED, carrier: 'skypostal' }, { budgetMs: 5000 }))
       .resolves.toMatchObject({ carrier: 'skypostal', source: 'skypostal', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.some(([url]) => String(url) === SKYPOSTAL_API)).toBe(true);
+  });
+});
+
+describe('SkyPostal browser recovery', () => {
+  const firewall = '<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title></head><body>Sorry, you have been blocked</body></html>';
+  const setup = (rows?: TrawlCapturedResponse[], timings: unknown[] = []) => {
+    const url = skypostalPageUrl(DELIVERED);
+    const row: TrawlCapturedResponse = { url: SKYPOSTAL_API, status: 200, headers: {}, body: JSON.stringify(fixture('delivered')),
+      trackingNumberSubmitted: DELIVERED, error: null, truncated: false, base64Encoded: false };
+    const page: TrawlScrapeResponse = { url, html: '', cookies: [], userAgent: null, tier: 3, statusCode: 200, capturedResponses: rows ?? [row],
+      raw: { timings } };
+    const scrape = vi.fn().mockResolvedValue(page);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => plain(firewall, { status: 403, headers: { 'Content-Type': 'text/html' } }));
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    const instance = adapter({ fetcher, recorder, env: {}, trawl: { scrape } as unknown as TrawlClient, browserExecutablePath: null });
+    return { instance, fetcher, scrape, page, row, recorder };
+  };
+  it('recovers a lookup the firewall turned away through the page, while HTTP recognition stays without the browser', async () => {
+    const f = setup();
+    await expect(f.instance.track({ number: DELIVERED })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(f.fetcher).toHaveBeenCalledOnce(); expect(f.scrape).toHaveBeenCalledOnce();
+    expect(f.scrape).toHaveBeenCalledWith(expect.objectContaining({ url: f.page.url, skipHttp: true, maxTier: 3, captureResponses: [SKYPOSTAL_API] }),
+      expect.objectContaining({ signal: expect.any(AbortSignal), requireSolved: false, fetcher: f.fetcher, captureWindow: 'last' }));
+    expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', fallbackReason: 'challenge', outcome: 'ok' }));
+    await expect(f.instance.recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' }); expect(f.scrape).toHaveBeenCalledOnce();
+  });
+  it('asks the page only after a challenge, and reads its unknown-number answer as not found', async () => {
+    const answered = setup(); answered.fetcher.mockImplementation(async () => sealed(fixture('delivered')));
+    await expect(answered.instance.track({ number: DELIVERED })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(answered.scrape).not.toHaveBeenCalled();
+    const unknown = setup(); unknown.row.body = JSON.stringify(fixture('not-found'));
+    await expect(unknown.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'not_found' });
+  });
+  it('keeps a reply for another request, a refusal, a throttle, a broken seal and an unnamed history apart', async () => {
+    const other = setup(); other.row.trackingNumberSubmitted = IN_TRANSIT;
+    await expect(other.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'schema' });
+    const refused = setup(); Object.assign(refused.row, { status: 403, body: null });
+    await expect(refused.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge' });
+    const throttled = setup(); Object.assign(throttled.row, { status: 429, body: null, headers: { 'Retry-After': '30' } });
+    await expect(throttled.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'rate_limited' });
+    const broken = setup(); Object.assign(broken.row, { body: null, error: 'invalid-reply' });
+    await expect(broken.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'schema' });
+    const cut = setup(); Object.assign(cut.row, { truncated: true });
+    await expect(cut.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'transport' });
+    const unnamed = setup(); unnamed.row.body = JSON.stringify(changed('delivered', (rows) => {
+      for (const row of rows) { row.order_label = 'SKOTHER000000000'; row.trck_nmr_fol = 30000000; }
+    }));
+    await expect(unnamed.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'indeterminate' });
+  });
+  it('reads an unfinished verification as a challenge and a page that sent no lookup as a transport fault', async () => {
+    const unfinished = setup([], [{ reason: 'skypostal-verification_unfinished' }]);
+    await expect(unfinished.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge' });
+    const runtime = setup([], [{ reason: 'skypostal-runtime' }]);
+    await expect(runtime.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'transport' });
+    const blocked = setup([]); blocked.page.statusCode = 403;
+    await expect(blocked.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge' });
+    const moved = setup(); moved.page.url = 'https://www.skypostal.com/';
+    await expect(moved.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'schema' });
+  });
+  it('leaves the page alone without the time it needs', async () => {
+    const f = setup();
+    await expect(f.instance.track({ number: DELIVERED }, { budgetMs: 5000 })).rejects.toMatchObject({ kind: 'budget' });
+    expect(f.scrape).not.toHaveBeenCalled();
   });
 });
 

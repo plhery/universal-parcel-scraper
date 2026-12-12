@@ -122616,7 +122616,8 @@
       "mode": "automatic",
       "adapter": "skypostal",
       "recognitionRank": 729,
-      "localClocks": true
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://tracking.skypostal.com/",
     "trackingUrlTemplate": "https://tracking.skypostal.com/?trck_number={trackingNumber}&lng_code=ENG",

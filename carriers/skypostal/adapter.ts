@@ -1,16 +1,21 @@
 import { createCipheriv, createDecipheriv, createHash, pbkdf2, randomBytes, randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { accepted, recognizeFromLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError,
+  UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { retryAfterMs } from '../../core/transport/retryAfter.js';
+import { TRAWL_TRANSPORT_ALLOWANCE_MS } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
 import { normalizeSkypostalNumber, PROVIDER, readSkypostal, SKYPOSTAL_MAX_BYTES, skypostalSummaryNames } from './parser.js';
 
 /** The gateway the tracking page on tracking.skypostal.com sends its sealed lookups to. */
 export const SKYPOSTAL_API = 'https://gtw.skypostal.com/api/secure';
+/** The tracking page, which searches for the number in its address once its Turnstile widget holds a token. */
+export const skypostalPageUrl = (number: string) => `https://tracking.skypostal.com/?trck_number=${number}&lng_code=ENG`;
 // The passphrase the page's script seals every lookup and opens every reply with.
 const PAYLOAD_PASSPHRASE = 'c5f033ba89ea2871ae61b2e72b7a4e3693a9080f0ae1b6bbc3c3a6ec3328cdf4'; // gitleaks:allow
 // The guest account the page's script names in every lookup, the same for every visitor.
@@ -91,7 +96,7 @@ export async function skypostalRequest(action: string, search: string | readonly
 }
 
 export class SkypostalTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; trawl?: AdapterEnvironment['trawl'] } = {}) {}
 
   /** One sealed action through the gateway, and its opened reply. */
   private async ask(action: string, search: string | readonly string[], signal: AbortSignal, timeoutMs: number): Promise<unknown> {
@@ -143,19 +148,77 @@ export class SkypostalTracker {
       }
       throw new IndeterminateError(PROVIDER, 'SkyPostal answered for another shipment');
     };
-    return runSteps({ carrier: 'skypostal', budgetMs: context.budgetMs ?? 30_000, signal: context.signal,
+    // The gateway's firewall turns away a lookup without the page's Turnstile token; the page in the browser service earns one.
+    return runSteps({ carrier: 'skypostal', budgetMs: context.budgetMs ?? (this.options.trawl ? 90_000 : 30_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, remainingMs) },
+      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, this.options.trawl ? Math.min(20_000, remainingMs) : remainingMs) },
+      { id: 'trawl', enabled: !!this.options.trawl, recovers: (error) => carrierErrorKind(error) === 'challenge',
+        run: ({ signal, remainingMs }) => this.browser(number, signal, remainingMs) },
     ]);
+  }
+
+  /** The tracking page in the browser service, its Search, and the reply to that lookup, opened and cut to the fields read here. */
+  async browser(raw: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+    const trawl = this.options.trawl;
+    if (!trawl) throw new ChallengeError(PROVIDER, 'SkyPostal needs the browser tracking service');
+    const number = normalizeSkypostalNumber(raw);
+    const url = skypostalPageUrl(number);
+    const allowance = Math.min(TRAWL_TRANSPORT_ALLOWANCE_MS, Math.max(1000, Math.floor(remainingMs / 10)));
+    const timeoutMs = Math.floor(Math.min(60_000, remainingMs - allowance));
+    if (timeoutMs < 8000) throw new BudgetExceededError(PROVIDER, remainingMs);
+    try {
+      const page = await trawl.scrape({ url, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs, captureResponses: [SKYPOSTAL_API],
+        settleTimeout: timeoutMs }, { provider: PROVIDER, timeoutMs, signal, fetcher: this.options.fetcher, maxBytes: 4 * SKYPOSTAL_MAX_BYTES,
+        requireSolved: false, captureWindow: 'last' });
+      signal.throwIfAborted();
+      if (page.url !== url) throw new SchemaError(PROVIDER, 'SkyPostal left its tracking page');
+      const replies = page.capturedResponses.filter((row) => row.url === SKYPOSTAL_API);
+      if (replies.length > 3) throw new SchemaError(PROVIDER, 'SkyPostal returned too many tracking replies');
+      if (replies.some((row) => row.trackingNumberSubmitted !== number)) throw new SchemaError(PROVIDER, 'SkyPostal did not bind the whole tracking request');
+      const row = replies.at(-1);
+      if (row) {
+        if ([401, 403, 428].includes(row.status) || row.error === 'challenge-html') {
+          throw new ChallengeError(PROVIDER, 'SkyPostal refused the page\'s lookup', { status: row.status });
+        }
+        const retryAfter = retryAfterMs(Object.entries(row.headers).find(([key]) => key.toLowerCase() === 'retry-after')?.[1]);
+        if (row.status === 429) throw new RateLimitedError(PROVIDER, retryAfter);
+        if ([0, 404, 410].includes(row.status)) throw new TransportError(PROVIDER, 'SkyPostal tracking lookup is unavailable', { status: row.status });
+        if (row.status !== 200) throw new UpstreamHttpError(PROVIDER, row.status, retryAfter);
+        if (row.error === 'invalid-reply') throw new SchemaError(PROVIDER, 'SkyPostal returned a payload it did not seal as expected');
+        if (row.error || row.truncated || row.base64Encoded || typeof row.body !== 'string'
+          || new TextEncoder().encode(row.body).byteLength > SKYPOSTAL_MAX_BYTES) throw new TransportError(PROVIDER, 'SkyPostal returned incomplete tracking data');
+        let payload: unknown;
+        try { payload = JSON.parse(row.body); } catch (cause) { throw new SchemaError(PROVIDER, 'SkyPostal sealed a reply that is not JSON', { cause }); }
+        const reading = readSkypostal(payload, number);
+        // The page's summary, which names a shipment's external number, needs a token of its own.
+        if (!reading.named) throw new IndeterminateError(PROVIDER, 'SkyPostal\'s page answered without naming the number');
+        return reading.result;
+      }
+      if ([401, 403, 428].includes(page.statusCode)) throw new ChallengeError(PROVIDER, 'SkyPostal refused its tracking page', { status: page.statusCode });
+      if (page.statusCode === 429) throw new RateLimitedError(PROVIDER);
+      if ([404, 410].includes(page.statusCode)) throw new TransportError(PROVIDER, 'SkyPostal tracking page is unavailable', { status: page.statusCode });
+      if (page.statusCode >= 400) throw new UpstreamHttpError(PROVIDER, page.statusCode);
+      const timing: unknown = Array.isArray(page.raw.timings) ? page.raw.timings.at(-1) : undefined;
+      const reason = isRecord(timing) && typeof timing.reason === 'string' ? timing.reason : '';
+      if (['skypostal-runtime', 'skypostal-capture_missing'].includes(reason)) throw new TransportError(PROVIDER, 'SkyPostal could not capture its page\'s reply');
+      throw new ChallengeError(PROVIDER, 'SkyPostal did not finish browser verification', { reason: 'verification_unfinished' });
+    } catch (error) {
+      // The outer browser-service request can contain the input or session state.
+      if (error instanceof UpstreamHttpError) throw new UpstreamHttpError(error.provider, error.status, error.retryAfterMs);
+      if (error instanceof UpstreamNetworkError) throw new UpstreamNetworkError(error.provider, error.cause);
+      throw error;
+    }
   }
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new SkypostalTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  const options = { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent };
+  const tracker = new SkypostalTracker({ ...options, trawl: environment.trawl });
+  const http = new SkypostalTracker(options);
   return {
-    id: 'skypostal', recordsSteps: true, steps: ['direct'],
+    id: 'skypostal', recordsSteps: true, steps: ['direct', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(() => http.fetch(number, context),
       () => accepted(() => normalizeSkypostalNumber(number))),
   };
 };
