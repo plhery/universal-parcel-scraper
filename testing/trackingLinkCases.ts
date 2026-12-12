@@ -6893,6 +6893,11 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'amalgamated-distribution', number: '0000098',
     route: /^https:\/\/online\.amaldist\.com\.au\/track\/\?item=0000098$/,
     marker: /Tracking for\s+0000098/i },
+  // JLog's tracking page renders the reference from its path and answers an unknown one with an error card and HTTP 404.
+  { carrier: 'jlog', number: 'ZZQXWQZKB',
+    route: /^https:\/\/jlog\.co\.za\/tracking\/ZZQXWQZKB\/$/,
+    marker: /Tracking no\.\s+ZZQXWQZKB[\s\S]*No shipment found/i,
+    shipmentNotFound: { status: 404, marker: /ZZQXWQZKB[\s\S]*No shipment found/i } },
 ];
 
 /**

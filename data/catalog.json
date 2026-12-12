@@ -76083,7 +76083,7 @@
     "timezone": "Africa/Johannesburg",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jlog"
     },
     "canaryUrl": "https://jlog.co.za/tracking/",
     "trackingUrlTemplate": "https://jlog.co.za/tracking/{trackingNumber}",

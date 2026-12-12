@@ -1500,6 +1500,7 @@ import { adapter as jiuyouLogistics } from '../carriers/jiuyou-logistics/adapter
 import { adapter as jiyuanScm } from '../carriers/jiyuan-scm/adapter.js';
 import { adapter as jiyunQixing } from '../carriers/jiyun-qixing/adapter.js';
 import { adapter as jkjExpress } from '../carriers/jkj-express/adapter.js';
+import { adapter as jlog } from '../carriers/jlog/adapter.js';
 import { adapter as jne } from '../carriers/jne/adapter.js';
 import { adapter as jomkirim } from '../carriers/jomkirim/adapter.js';
 import { adapter as joomLogistics } from '../carriers/joom-logistics/adapter.js';
@@ -4752,6 +4753,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiyuan-scm": jiyuanScm,
     "jiyun-qixing": jiyunQixing,
     "jkj-express": jkjExpress,
+    "jlog": jlog,
     "jne": jne,
     "jomkirim": jomkirim,
     "joom-logistics": joomLogistics,
@@ -8961,7 +8963,7 @@ export const REGISTRY: RegistryDefinition = {
     "jkj-express": "jkj-express",
     "jl-cn": "universal",
     "jlh": "universal",
-    "jlog": "universal",
+    "jlog": "jlog",
     "jnd": "universal",
     "jne": "jne",
     "jnj-express": "universal",

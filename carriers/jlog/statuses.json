@@ -1,4 +1,12 @@
 {
   "carrier": "jlog",
-  "entries": []
+  "entries": [
+    {"wording": "Awaiting collection", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The journey's notice while the shipment waits for its collection and lists no event; the page's status pill says in transit."},
+    {"wording": "Collection assigned", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A collection is booked with a driver."},
+    {"wording": "Collected — Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "At CPT hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "JLog's Cape Town hub."},
+    {"wording": "At WIT hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The journey gives WIT as the hub's place."},
+    {"wording": "Out for delivery — Onboard", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"wording": "Delivered — Recipient details entered and POD file(s) captured", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The proof of delivery the wording names is not on the page."}
+  ]
 }
