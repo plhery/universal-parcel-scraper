@@ -755,6 +755,39 @@ function winitRelayClock(location: string): string | null {
   const region = regionClock(location);
   return region?.certain ? region.zone : null;
 }
+/**
+ * DHLink and Techlink hand parcels to the US to USPS, and their feeds relay USPS's scans at USPS's
+ * digits, the facility's wall clock (carriers/techlink). ParcelsApp files them under the line, on
+ * Beijing's clock: DHLink's copy of an acceptance in Illinois came fourteen hours before DHLink's
+ * own row of it, stated -06:00, and its copy of the label thirteen hours before USPS's own on
+ * New York's clock; Techlink's copies of USPS's scans in California came sixteen hours before
+ * Techlink's and USPS's rows of them. On a parcel to the US, a row in USPS's words takes the clock
+ * of the state its place names, by its code or written out ("EXAMPLE CITY, Illinois Distribution
+ * Center", "EXAMPLE CITY OHIO DISTRIBUTION CENTER", "EXAMPLE CITY, New York 10001"), and keeps its
+ * wall clock without one. A label in plain words does so only where a state dates it: DHLink's own
+ * label row, with no state ("SYSTEM, United States"), is on Beijing's clock.
+ */
+const USPS_RELAY_LINES = new Set(['dhlink', 'techlink']);
+const USPS_RELAY_WORDING = /^(?:(?:accepted\s+at|arrived\s+at|departed)\s+usps\b|in\s+transit\s+to\s+next\s+facility\b|arrived\s+at\s+post\s+office\b|usps\s+in\s+possession\s+of\s+item\b|shipping\s+label\s+created,\s*usps\s+awaiting\s+item\b)/i;
+function uspsRelayClock(carrier: string | undefined, status: string, location: string, destination: string | null): string | null | undefined {
+  if (!carrier || !USPS_RELAY_LINES.has(carrier) || destination !== 'US') return undefined;
+  const usps = USPS_RELAY_WORDING.test(status.trim());
+  if (!usps && !SWIFTX_LABEL.test(status.trim())) return undefined;
+  return usNamedStateClock(location) ?? (usps ? null : undefined);
+}
+/** The clock of the US state a place names by its code or written out, before a USPS facility's kind or a ZIP code. */
+function usNamedStateClock(location: string): string | null {
+  const coded = uspsScanZone(location);
+  if (coded) return coded;
+  const parts = location.replace(US_FACILITY, '').replace(POSTAL_CODE, '').split(',').map((part) => part.trim()).filter(Boolean);
+  if (parts.length > 1 && UNITED_STATES.test(parts.at(-1)!)) parts.pop();
+  const words = (parts.at(-1) ?? '').split(/\s+/);
+  const size = [3, 2, 1].find((count) => words.length >= count && US_STATE_NAMES.has(nameKey(words.slice(-count).join(''))));
+  const town = size ? words.slice(0, -size).join(' ') || (parts.length > 1 ? parts.at(-2)! : '') : '';
+  if (!size || !town) return null;
+  const state = US_STATE_NAMES.get(nameKey(words.slice(-size).join('')))!;
+  return splitRegionTownZone('US', state, town) ?? usStateTimeZone(state);
+}
 /** Whether DHLink's feed holds one label row: beside DHLink's own, SwiftX's copy goes (`dropDhlinkCopies`). */
 function soleDhlinkLabel(payload: Record<string, unknown>): boolean {
   return (Array.isArray(payload.states) ? payload.states : []).filter((raw: unknown) => {
@@ -1733,6 +1766,8 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
     if (usStateClock(scanLocation(name, state.location))) return undefined;
     if (SWIFTX_LABEL.test(status.trim()) && soleDhlinkLabel(payload)) return SWIFTX_LABEL_CLOCK;
   }
+  // DHLink's and Techlink's relays of USPS's scans are on its facility's clock (`uspsRelayClock`).
+  if (uspsRelayClock(carrier, status, scanLocation(name, state.location), destination) !== undefined) return undefined;
   if (carrier === 'winit' && winitRelayClock(scanLocation(name, state.location))) return undefined;
   if (carrier === 'swiftx' && SWIFTX_LABEL.test(status.trim())) return SWIFTX_LABEL_CLOCK;
   if (carrier === 'swiftx' && swiftxSiteZone(payload, state, scanLocation(name, state.location))) return undefined;
@@ -1919,6 +1954,8 @@ function siteZone(payload: Record<string, unknown>, state: Record<string, unknow
   const relayed = carrier === 'dhlink' && swiftxRelayed(number, destination) ? usStateClock(location)
     : carrier === 'winit' ? winitRelayClock(location) : null;
   if (relayed) return relayed;
+  const usps = uspsRelayClock(carrier, status, location, destination);
+  if (usps !== undefined) return usps;
   if (carrier === 'spring-gds') {
     const country = countryCode(lastPlace(location));
     if (country && hasSeveralClocks(country)) {

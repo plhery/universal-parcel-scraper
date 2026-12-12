@@ -323,6 +323,14 @@ Node alone is enough. The browser step exists for future protocol changes.
   own number DHLink relays SwiftX's scans at SwiftX's digits, recording them hours after their
   US reading and half a day after China's: a DHLink row under a US town and state takes that
   state's clock, and DHLink's only label row SwiftX's label clock. Its other rows keep China's.
+- DHLink and Techlink relay USPS's scans of a parcel to the US at USPS's wall clock, and
+  ParcelsApp files them under the line: on China's clock DHLink's copy of an acceptance came 14
+  hours before DHLink's own row of it, and Techlink's copies 16 hours before USPS's own rows.
+  A row in USPS's words ("Arrived at USPS Facility", "In Transit to Next Facility", "Shipping
+  Label Created, USPS Awaiting Item") takes the clock of the state its place names, by its code
+  or written out ("EXAMPLE CITY, Illinois Distribution Center", "EXAMPLE CITY OHIO DISTRIBUTION
+  CENTER"), and keeps its wall clock without one. A label in plain words does so only where a
+  state dates it: DHLink's own label, at no state, keeps China's.
 - WINIT relays USPS's scans at USPS's wall clock, with seconds, at a town, its state and a ZIP
   code written without a space ("EXAMPLE TOWN,NY 10001"). A WINIT row placed that way in the US or
   Canada takes its place's clock: on WINIT's Chinese clock each came 13 hours before USPS's own row

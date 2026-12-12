@@ -3324,6 +3324,36 @@ describe('ParcelsApp result parsing', () => {
     expect(times(swx, [own, ...states.slice(-1)])).toEqual(['2026-10-29T14:49:01.000Z']);
   });
 
+  it("reads DHLink's and Techlink's relays of USPS's scans on the clock of the state their place names", () => {
+    // Live shape: on a parcel to the US, the line's feed relays USPS's scans at USPS's digits, the state
+    // written out or coded before the facility's kind; read on China's clock, they came 13 to 16 hours early.
+    const ktd = 'KTDWE0000000000';
+    const state = (date: string, status: string, location?: string) => ({ date, status, carrier: 0, ...(location ? { location } : {}) });
+    const times = (carrier: string, states: Record<string, unknown>[], destinationCode = 'US') => parseParcelsAppResponse({ carriers: [carrier],
+      originCode: 'CN', destinationCode, states }, ktd, identity(ktd), 'Asia/Shanghai').events?.map(({ time, local_time }) => time ?? local_time);
+    const dhlink = [
+      state('2026-12-10T07:32:47Z', 'Arrived at USPS Facility', 'EXAMPLE TOWN OHIO DISTRIBUTION CENTER'),
+      state('2026-12-09T16:40:59Z', 'Accepted at USPS Facility', 'EXAMPLE TOWN, Illinois Distribution Center'),
+      state('2026-12-06T18:05:15Z', 'Customs import clearance completed'),
+      state('2026-11-19T04:51:15Z', 'Shipping Label Created', 'EXAMPLE TOWN, New York'),
+      state('2026-11-19T04:51:00Z', 'Shipping Label Created, USPS Awaiting Item', 'EXAMPLE TOWN, New York 10001'),
+    ];
+    expect(times('DHLink', dhlink)).toEqual([
+      '2026-12-10T12:32:47.000Z', '2026-12-09T22:40:59.000Z', '2026-12-06T10:05:15.000Z', '2026-11-19T09:51:15.000Z', '2026-11-19T09:51:00.000Z',
+    ]);
+    // On a parcel to another country they keep China's.
+    expect(times('DHLink', dhlink.slice(0, 2), 'MX')).toEqual(['2026-12-09T23:32:47.000Z', '2026-12-09T08:40:59.000Z']);
+    // USPS's words at no state keep their wall clock; a plain label there keeps China's.
+    expect(times('DHLink', [state('2026-12-10T03:53:00Z', 'In Transit to Next Facility', 'United States'),
+      state('2026-11-19T04:51:15Z', 'Shipping Label Created', 'SYSTEM, United States')]))
+      .toEqual(['2026-12-10T03:53:00.000', '2026-11-18T20:51:15.000Z']);
+    expect(times('TechLink', [
+      state('2026-12-01T10:15:00Z', 'Departed USPS Facility -> Your item departed our EXAMPLE CITY CA DISTRIBUTION CENTER destination facility.',
+        'EXAMPLE CITY CA DISTRIBUTION CENTER'),
+      state('2026-11-29T07:26:00Z', 'Accepted at USPS Facility', 'EXAMPLE CITY CA DISTRIBUTION CENTER'),
+    ])).toEqual(['2026-12-01T18:15:00.000Z', '2026-11-29T15:26:00.000Z']);
+  });
+
   it('reads SwiftX\'s listed sites in their zone, its labels on GMT-07:00 in every season and its other scans on Pacific time', () => {
     const swx = 'SWX000000000000000001';
     const times = (states: Record<string, unknown>[]) =>
