@@ -43,6 +43,7 @@ const ISSUES: ReadonlyMap<string, Stage> = new Map([
   ['-1:IP05', 'exception'], // The recipient refused the parcel.
   ['-1:IP06', 'failed_attempt'], // The recipient had the delivery moved to another day.
   ['-1:IP14', 'exception'], // A problem whose reason is "Others": nothing says the parcel moves on.
+  ['-1:IP03', 'in_transit'], // The delivery address changes: the parcel goes back through the hub to the new address's site.
   ['-1:5577', 'customs'], // The recipient has not paid the duty yet.
 ]);
 
@@ -74,6 +75,5 @@ export const statusMap: CarrierStatusMap = {
     { code: '-2', note: 'The page hides these scans unless the waybill carries its exception flag; their meaning is not documented.' },
     { code: '90', note: NOTICE_NOTE },
     { code: '-1:IP08', note: 'The recipient collecting the parcel themselves, written a second after it arrived at the pick-up site and before the site asks them to come: a choice, not a scan, so it keeps the stage of the scan before it.' },
-    { code: '-1:IP03', note: 'A change of the delivery address, written at the destination hub before any delivery round: the parcel goes on to the new address, so the record keeps the stage of the scan before it.' },
   ],
 };
