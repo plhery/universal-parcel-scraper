@@ -12,9 +12,10 @@ public number is known, so there is no rule.
 
 ## Why there is no adapter
 
-The tracker posts the number to an open JSON service without a session or CAPTCHA, which answers an
-unknown number with not found. No public number has shown a known parcel's reply yet. An adapter can
-follow.
+The tracking page posts `{"awb": number}` to `www.ondotcourier.in/api/track`, which relays it to
+Ondot's tenant on the Doorear courier platform without a session or CAPTCHA. An unknown number gets
+HTTP 404 with the code `AWB_NOT_FOUND`. No public number has shown a known parcel's reply yet. An
+adapter can follow.
 
 ## Links
 
