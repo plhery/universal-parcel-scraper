@@ -1177,6 +1177,18 @@ describe('ParcelsApp result parsing', () => {
     expect(times).toEqual(['2026-10-31T22:28:42.000Z', '2026-10-31T08:00:26.000Z', '2026-10-26T06:43:03.000Z']);
   });
 
+  it("reads Turkish Cargo's booking as the UTC instant it is", () => {
+    const rows = parseParcelsAppResponse({
+      carriers: ['Turkish Cargo'], originCode: 'CA', destinationCode: 'IN',
+      states: [{
+        date: '2026-12-09T19:21:08Z', carrier: 0, location: 'Ataturk (IST), Istanbul, Turkey',
+        status: 'Shipment Booked. 1 Pieces/10 kg. Flight TK9999 IST → BLR. ETD 12-Dec-2026 04:10:00. ETA 12-Dec-2026 14:10:00',
+      }],
+    }, number, identity()).events?.map((scan) => [scan.time, scan.time_zone]);
+    // Turkish Cargo's own tracker dates the same booking at 22:21:08 on its clock in Istanbul.
+    expect(rows).toEqual([['2026-12-09T19:21:08.000Z', undefined]]);
+  });
+
   it("keeps the wall clock of Albania Post's relays of a foreign post's scans", () => {
     const time = (location: string) => parseParcelsAppResponse({
       carriers: ['Universal Postal Union', 'Albania Post', 'Finland Post'], originCode: 'AL', destinationCode: 'FI',

@@ -712,6 +712,8 @@ const SWIFTX_SITES: ReadonlyMap<string, string> = new Map([
 ]);
 const SWIFTX_LABEL = /^shipping label created$/i;
 const SWIFTX_LABEL_CLOCK = 'UTC-7';
+/** Turkish Cargo's booking record (`BKD`), as ParcelsApp writes it: "Shipment Booked. 1 Pieces/…". */
+const TURKISH_CARGO_BOOKING = /^shipment booked\b/i;
 // A site can come with its ZIP code after it, alone: "EWR HUB 07008".
 function swiftxListedZone(location: string): string | null {
   const site = location.split(',').at(-1)?.trim().replace(/\s+/g, ' ').replace(/ \d{5}$/, '').toUpperCase();
@@ -1730,6 +1732,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // Shouwu's dates are the epoch it stores (`traceTime`), in UTC and without a place: its own
   // tracker dates its rows in China and Hong Kong at the same instants to the second.
   if (carrier === 'shouwu') return null;
+  // Turkish Cargo's booking record has its UTC instant: its own tracker dates the same booking on its clock in Istanbul
+  // at the same second (carriers/turkish-cargo). Read on Istanbul's clock, the copy came three hours before the booking.
+  if (carrier === 'turkish-cargo' && TURKISH_CARGO_BOOKING.test(status.trim())) return null;
   // PostNL's scans in Britain have their UTC instants, as its customs stamps do (`postnlStampCopy`): FIC shows the same
   // scans on Dutch time. Its scans in another country are that country's wall clock, as in PostNL's own feed. In
   // countries with several clocks the city or region dates the scan.
