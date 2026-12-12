@@ -17,19 +17,49 @@
   "timezone": "Asia/Singapore",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "pickupp-sg",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://sg.pickupp.io/tracking/?orderNumber={trackingNumber}",
     "searchUrl": "https://sg.pickupp.io/en/tracking",
     "helpUrl": "https://sg.pickupp.io/en/contact",
     "canaryUrl": "https://sg.pickupp.io/en/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "offset_timestamps",
+      "eta",
+      "origin",
+      "destination",
+      "map",
+      "driver_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "eta",
+      "origin",
+      "destination",
+      "map",
+      "driver_name"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

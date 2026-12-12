@@ -104461,7 +104461,7 @@
     "timezone": "Asia/Singapore",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pickupp-sg"
     },
     "canaryUrl": "https://sg.pickupp.io/en/tracking",
     "trackingUrlTemplate": "https://sg.pickupp.io/tracking/?orderNumber={trackingNumber}",

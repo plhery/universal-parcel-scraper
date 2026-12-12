@@ -1,9 +1,37 @@
 # Pickupp Singapore
 
-Pickupp Singapore parcels use enabled universal providers. There is no dedicated adapter.
-
 Pickupp Singapore is Pickupp's network in Singapore, with its own site, merchant portal and
-order numbers. Hong Kong orders belong to `pickupp`.
+order numbers. Hong Kong orders belong to `pickupp`. The adapter reads the public order lookup the
+merchant portal's tracker asks.
+
+## How it works
+
+1. `direct`: `GET gateway.sg.pickupp.io/v2/public/backbone/order/?order_number={number}&source=MP`,
+   without a key or session, with the portal's origin. The reply's `data.order` names its Pickupp
+   number among `reference_numbers` and lists its timeline in `old_order_timeline`: an `action`
+   code with its `time`, a `subject` and an `object`. An order the gateway does not hold gets HTTP
+   400 with error type `020023`, "Order ID not found", read as not found.
+2. `retry`: the same read once more after a request fails to reach the gateway or hangs. The first
+   attempt gets half of the budget.
+
+## Notes
+
+- The order's `PICKUPP` reference must be the number asked; another number is left open.
+- Each action is described with the English label the portal's tracker shows for it and staged
+  from [statuses.json](statuses.json). The portal shows a courier's pick-up attempt that names no
+  place as a pending pick-up, and so does the adapter. An action the portal does not label keeps
+  its code as its description, without a stage.
+- Times keep the offset the gateway states.
+- The order also carries its pick-up and drop-off waypoints with their contacts, addresses,
+  districts and coordinates, its time windows and the courier assigned, which are not read.
+
+## Limitations
+
+- The found path rests on the portal's script and on an archived reply of Pickupp Hong Kong's
+  older public order lookup, which shows the timeline's entries. The public Singapore samples are
+  no longer found, and no found Singapore reply has been seen.
+- The order's own status and a failed attempt's reason are not read.
+- No expected delivery, location, weight or proof of delivery.
 
 ## Numbers
 
@@ -16,15 +44,7 @@ uses that layout.
 `sg.pickupp.io/tracking/?orderNumber={number}`, the address archived lookups use, opens one
 order; the language pages and the merchant portal's tracking page read the same parameter.
 
-## Retrieval lead
-
-The tracking page frames the merchant portal's public tracking page, which asks
-`gateway.sg.pickupp.io/v2/public/backbone/order/?order_number={number}&source=MP` without a key.
-The order comes back with its timeline (`old_order_timeline`) and waypoints. An unknown order
-answers HTTP 400 with error type `020023`, "Order ID not found". The public samples are no longer
-found, so there is no adapter until a found reply shows the timeline's fields.
-
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `PICKUPP_SG_TRACKING_NUMBER` and optionally `PICKUPP_SG_UNKNOWN_NUMBER` outside the repository
+and run `npm run test:carriers:live -- carriers/pickupp-sg`.

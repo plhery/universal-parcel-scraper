@@ -6902,6 +6902,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'sbs-sokuhai', number: '0000000000019',
     route: /^https:\/\/www\.saqura-web\.com\/SBS_LTRC\/KF_5020\.aspx\?IraNo=0000000000019$/,
     marker: /【お荷物詳細情報】[\s\S]*お問い合わせ番号[\s\S]*配達状況/ },
+  // Pickupp Singapore's tracking page moves to its English page and frames the merchant portal's tracker, which asks the gateway for the number in the address.
+  { carrier: 'pickupp-sg', number: 'PU000000000019SG',
+    route: /^https:\/\/sg\.pickupp\.io\/(?:en\/)?tracking\/?\?orderNumber=PU000000000019SG$/,
+    marker: /Track Your Order/i },
 ];
 
 /**
