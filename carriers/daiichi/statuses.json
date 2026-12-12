@@ -1,4 +1,9 @@
 {
   "carrier": "daiichi",
-  "entries": []
+  "entries": [
+    {"wording": "お預かり店", "stage": "accepted", "language": "ja", "confirmedBy": "live", "note": "History row for the branch that took the consignment in, named by the row's heading since the row gives no step."},
+    {"wording": "委託", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "The step on the 委託店 row: the branch handed the consignment to a partner carrier, which delivers it."},
+    {"wording": "配達", "stage": "delivered", "language": "ja", "confirmedBy": "live", "note": "The step on the 配達会社 row: the partner carrier the row names delivered the consignment."},
+    {"wording": "委託先で配達済", "stage": "delivered", "language": "ja", "confirmedBy": "live", "note": "The consignment's state once the partner carrier delivered it."}
+  ]
 }

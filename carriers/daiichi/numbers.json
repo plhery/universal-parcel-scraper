@@ -2,6 +2,40 @@
   "carrier": "daiichi",
   "records": [
     {
+      "number": "40151856673",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/hanaoka-apps/hanaoka-ops/blob/4fbce13328d0dcfbf112c1876fa7018068d0ef3c/tests/test_ship_core.cjs#L51",
+        "date": "2026-11-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A shipper's public repository tests its Daiichi Freight tracking links with this number; Daiichi Freight System's tracker shows the consignment accepted, handed to a partner carrier and delivered."
+    },
+    {
       "number": "33240868080",
       "role": "shipment",
       "evidence": "public_shipment_report",

@@ -597,6 +597,7 @@ import { adapter as dafangInternational } from '../carriers/dafang-international
 import { adapter as dageZhihui } from '../carriers/dage-zhihui/adapter.js';
 import { adapter as dahuangfeng } from '../carriers/dahuangfeng/adapter.js';
 import { adapter as daiPost } from '../carriers/dai-post/adapter.js';
+import { adapter as daiichi } from '../carriers/daiichi/adapter.js';
 import { adapter as dajuxing } from '../carriers/dajuxing/adapter.js';
 import { adapter as dalotoExpress } from '../carriers/daloto-express/adapter.js';
 import { adapter as damuzhi } from '../carriers/damuzhi/adapter.js';
@@ -3845,6 +3846,7 @@ export const REGISTRY: RegistryDefinition = {
     "dage-zhihui": dageZhihui,
     "dahuangfeng": dahuangfeng,
     "dai-post": daiPost,
+    "daiichi": daiichi,
     "dajuxing": dajuxing,
     "daloto-express": dalotoExpress,
     "damuzhi": damuzhi,
@@ -7508,7 +7510,7 @@ export const REGISTRY: RegistryDefinition = {
     "dago-express": "universal",
     "dahuangfeng": "dahuangfeng",
     "dai-post": "dai-post",
-    "daiichi": "universal",
+    "daiichi": "daiichi",
     "daily-xpress": "universal",
     "dainifei": "universal",
     "dajuxing": "dajuxing",

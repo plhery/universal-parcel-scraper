@@ -34606,7 +34606,7 @@
     "timezone": "Asia/Tokyo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "daiichi"
     },
     "canaryUrl": "https://www.daiichi-kamotsu.co.jp/chase/contact_num/",
     "trackingSearchUrl": "https://www.daiichi-kamotsu.co.jp/chase/contact_num/",
