@@ -12284,7 +12284,7 @@
     "timezone": "Australia/Melbourne",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "amalgamated-distribution"
     },
     "canaryUrl": "https://www.amaldist.com.au/",
     "trackingUrlTemplate": "https://online.amaldist.com.au/track/?item={trackingNumber}",

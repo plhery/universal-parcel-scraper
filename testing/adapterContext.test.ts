@@ -1758,6 +1758,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   zexpress: ['900000000001'],
   'dpd-ar': ['05400000000001'],
   'dpd-group': ['05300000000001'],
+  'amalgamated-distribution': ['0000099'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

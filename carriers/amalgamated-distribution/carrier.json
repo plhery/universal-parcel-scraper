@@ -20,19 +20,43 @@
   "timezone": "Australia/Melbourne",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "amalgamated-distribution",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://online.amaldist.com.au/track/?item={trackingNumber}",
     "searchUrl": "https://online.amaldist.com.au/track/",
     "helpUrl": "https://www.amaldist.com.au/contact",
     "canaryUrl": "https://www.amaldist.com.au/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "history",
+      "driver_name",
+      "signatory",
+      "signature"
+    ],
+    "scraped": [
+      "history"
+    ],
+    "discarded": [
+      "driver_name",
+      "signatory",
+      "signature"
+    ],
+    "unavailable": [
+      "status",
+      "location",
+      "provider_code",
+      "eta",
+      "service_name",
+      "weight",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

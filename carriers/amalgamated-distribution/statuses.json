@@ -1,4 +1,6 @@
 {
   "carrier": "amalgamated-distribution",
-  "entries": []
+  "entries": [
+    {"wording": "Deliver", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Followed by the signatory and the signature, which are not kept."}
+  ]
 }

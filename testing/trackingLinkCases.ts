@@ -6889,6 +6889,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'ncs-courier', number: '831300000199',
     route: /^https:\/\/ncskurir\.com\/ncskurir\/track\?awb=831300000199$/,
     marker: /Informasi pelacakan\s+AirWayBill/ },
+  // The tracking page repeats the number in its item parameter under its heading, with no scan for one it does not hold.
+  { carrier: 'amalgamated-distribution', number: '0000098',
+    route: /^https:\/\/online\.amaldist\.com\.au\/track\/\?item=0000098$/,
+    marker: /Tracking for\s+0000098/i },
 ];
 
 /**
