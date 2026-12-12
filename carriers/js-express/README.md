@@ -24,6 +24,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   waybill without scans, which the page's script shows as "暂无轨迹数据", has no history. An
   empty reply is inconclusive. A 403, a Cloudflare check, a captcha prompt or the lookup's
   refusal alone in place of the answer is a challenge. A 404 or a redirect is a moved route.
+  nginx's "429 Too Many Requests" page, which also comes under HTTP 200 when lookups follow
+  each other within seconds, is a rate limit and is not tried again at once.
   Another web page under HTTP 200, which the lookup sends now and then, is the tracker
   failing, so the lookup is tried again, and is unavailable rather than its reply changed when
   the page comes back.

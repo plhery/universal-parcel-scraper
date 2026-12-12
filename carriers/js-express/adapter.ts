@@ -1,6 +1,6 @@
 import { load } from 'cheerio';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { IndeterminateError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import { isNetworkFailure } from '../../core/runner/networkRetry.js';
@@ -21,6 +21,8 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const GONE = [404, 410];
 // A web page, not a challenge, where the lookup's JSON belongs.
 const WEB_PAGE = /^\s*<(?:!doctype|html)\b/i;
+// nginx's own refusal before the lookup, which reaches the client as HTTP 200: another try at once gets it again.
+const TOO_MANY = /<title>\s*429 Too Many Requests\s*<\/title>/i;
 /** That web page: the tracker failing for a moment, which the next lookup gets past. */
 class TrackerPage extends TransportError {}
 
@@ -59,6 +61,9 @@ export class JsExpressTracker {
       try { reply = jsExpressReply(body); } catch (error) {
         // Now and then the lookup answers HTTP 200 with a web page, the tracker or a gateway before it failing, and the
         // next lookup answers again: the tracker is unavailable, its JSON has not changed.
+        if (error instanceof SchemaError && WEB_PAGE.test(body) && TOO_MANY.test(body)) {
+          throw new RateLimitedError(PROVIDER, undefined, 'JS Express is rate limiting its lookup', { cause: error });
+        }
         if (error instanceof SchemaError && WEB_PAGE.test(body)) {
           throw new TrackerPage(PROVIDER, 'JS Express answered with a web page instead of its lookup', { cause: error });
         }

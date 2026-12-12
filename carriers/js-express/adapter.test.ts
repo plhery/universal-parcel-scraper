@@ -975,6 +975,10 @@ describe('JS Express tracking adapter', () => {
     // A web page under HTTP 200 where the JSON belongs is the tracker failing, not a changed reply.
     await expect(lookup('<html><body>Sample maintenance page</body></html>')).rejects.toMatchObject({ kind: 'transport' });
     await expect(lookup('<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body></body>\r\n</html>')).rejects.toMatchObject({ kind: 'transport' });
+    // nginx's 429 page under HTTP 200 is a rate limit, which a lookup at once would only meet again.
+    const limited = vi.fn<typeof fetch>(async () => reply('<html>\r\n<head><title>429 Too Many Requests</title></head>\r\n<body>\r\n<center><h1>429 Too Many Requests</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'));
+    await expect(carrier(limited).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'rate_limited' });
+    expect(limited).toHaveBeenCalledTimes(1);
     // The next lookup gets past that page; a reply that changed is not asked again.
     const pageThenAnswer = vi.fn<typeof fetch>().mockResolvedValueOnce(reply('<html>\r\n<head><title>Sample</title></head></html>'))
       .mockResolvedValueOnce(reply(page('delivered')));
