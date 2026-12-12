@@ -6906,6 +6906,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'pickupp-sg', number: 'PU000000000019SG',
     route: /^https:\/\/sg\.pickupp\.io\/(?:en\/)?tracking\/?\?orderNumber=PU000000000019SG$/,
     marker: /Track Your Order/i },
+  // Pickupp Hong Kong's tracking page frames the merchant portal's tracker, which asks the gateway for the number in the address.
+  { carrier: 'pickupp', number: 'PU000000000019HK',
+    route: /^https:\/\/hk\.pickupp\.io\/en\/tracking\/?\?orderNumber=PU000000000019HK$/,
+    marker: /Track Your Order/i },
 ];
 
 /**

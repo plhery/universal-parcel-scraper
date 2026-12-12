@@ -16,6 +16,9 @@ merchant portal's tracker asks.
 
 ## Notes
 
+- Pickupp Hong Kong's portal loads the same script and its gateway answers alike, so `pickupp`
+  and this adapter share [gateway.ts](../pickupp/gateway.ts) and
+  [vocabulary.ts](../pickupp/vocabulary.ts).
 - The order's `PICKUPP` reference must be the number asked; another number is left open.
 - Each action is described with the English label the portal's tracker shows for it and staged
   from [statuses.json](statuses.json). The portal shows a courier's pick-up attempt that names no

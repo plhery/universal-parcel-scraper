@@ -1015,6 +1015,7 @@ import { statusMap as heyCouriers } from '../../carriers/hey-couriers/status.js'
 import { statusMap as ncsCourier } from '../../carriers/ncs-courier/status.js';
 import { statusMap as jlog } from '../../carriers/jlog/status.js';
 import { statusMap as sbsSokuhai } from '../../carriers/sbs-sokuhai/status.js';
+import { statusMap as pickupp } from '../../carriers/pickupp/status.js';
 import { statusMap as pickuppSg } from '../../carriers/pickupp-sg/status.js';
 import { statusMap as qtrack } from '../../carriers/qtrack/status.js';
 import { statusMap as transOFlex } from '../../carriers/trans-o-flex/status.js';
@@ -2036,7 +2037,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   't-cat': tCat, 't-group': tGroup, takesend, 'tanzania-posts': tanzaniaPosts, 'tas-courier': tasCourier, taxydema, 'taqbin-hk': taqbinHk, 'tcc-co': tccCo, 'tci-express': tciExpress, 'tcs-pakistan': tcsPakistan, tdn, tealca,
   'team-express-ae': teamExpressAe, 'team-global-express': teamGlobalExpress, 'team-worldwide': teamWorldwide, techlink, teleship, 'tfm-express': tfmExpress, 'tforce-freight': tforceFreight, 'tforce-logistics': tforceLogistics,
   'thailand-post': thailandPost, 'the-courier-guy': theCourierGuy, thhy, tiki, 'timely-titan': timelyTitan, tinikaa, tiui, tipsa, 'tirupati-courier': tirupatiCourier, 'tmm-express': tmmExpress, 'tmw-express': tmwExpress, tnt, 'tnt-au': tntAu, 'tnt-it': tntIt, 'today-kr': todayKr, tonami, 'top-logistics-au': topLogisticsAu, toptrans, topyou, 'tp-logistics-th': tpLogisticsTh, torrestir, 'total-express': totalExpress, 'total-transportation': totalTransportation, toyou,
-  'trackings-ge': trackingsGe, trackon, 'tracx-logis': tracxLogis, 'un-line': unLine, postaplus, 'maple-logistics': mapleLogistics, 'triton-express': tritonExpress, daiichi, 'hey-couriers': heyCouriers, 'ncs-courier': ncsCourier, jlog, 'sbs-sokuhai': sbsSokuhai, 'pickupp-sg': pickuppSg, qtrack, 'trans-o-flex': transOFlex, transaher, transnatur, transcorp, transmission, 'trendyol-express': trendyolExpress, trusk, tsjy, 'tst-cf-express': tstCfExpress, 'ttk-europe': ttkEurope, tufesa, 'tws-express': twsExpress,
+  'trackings-ge': trackingsGe, trackon, 'tracx-logis': tracxLogis, 'un-line': unLine, postaplus, 'maple-logistics': mapleLogistics, 'triton-express': tritonExpress, daiichi, 'hey-couriers': heyCouriers, 'ncs-courier': ncsCourier, jlog, 'sbs-sokuhai': sbsSokuhai, pickupp, 'pickupp-sg': pickuppSg, qtrack, 'trans-o-flex': transOFlex, transaher, transnatur, transcorp, transmission, 'trendyol-express': trendyolExpress, trusk, tsjy, 'tst-cf-express': tstCfExpress, 'ttk-europe': ttkEurope, tufesa, 'tws-express': twsExpress,
   'ubi-smart-parcel': ubiSmartParcel, 'ukp-worldwide': ukpWorldwide, ukrposhta, unieuro,
   'united-delivery-service': unitedDeliveryService, uniuni, 'unipost-express': unipostExpress, upaya, ups, 'ural-express': uralExpress, urbano, 'urbano-ar': urbanoAr, urvaam, usps,
   'uzbekistan-post': uzbekistanPost, valmo, 'vasp-expresso': vaspExpresso, vdtrack, veho, veloces, venipak, 'via-cargo': viaCargo, viadireta, viapost, 'viet-an-express': vietAnExpress, 'viettel-post': viettelPost, 'vitran-express': vitranExpress, vnlin, vnpost,

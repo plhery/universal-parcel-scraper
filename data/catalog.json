@@ -104401,7 +104401,7 @@
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pickupp"
     },
     "canaryUrl": "https://hk.pickupp.io/en/tracking",
     "trackingUrlTemplate": "https://hk.pickupp.io/en/tracking?orderNumber={trackingNumber}",

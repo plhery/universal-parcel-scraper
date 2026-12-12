@@ -2071,6 +2071,7 @@ import { adapter as pflogistics } from '../carriers/pflogistics/adapter.js';
 import { adapter as phantomCouriers } from '../carriers/phantom-couriers/adapter.js';
 import { adapter as phlpost } from '../carriers/phlpost/adapter.js';
 import { adapter as pickupMtaani } from '../carriers/pickup-mtaani/adapter.js';
+import { adapter as pickupp } from '../carriers/pickupp/adapter.js';
 import { adapter as pickuppSg } from '../carriers/pickupp-sg/adapter.js';
 import { adapter as pidobox } from '../carriers/pidobox/adapter.js';
 import { adapter as pigeonExpress } from '../carriers/pigeon-express/adapter.js';
@@ -5327,6 +5328,7 @@ export const REGISTRY: RegistryDefinition = {
     "phantom-couriers": phantomCouriers,
     "phlpost": phlpost,
     "pickup-mtaani": pickupMtaani,
+    "pickupp": pickupp,
     "pickupp-sg": pickuppSg,
     "pidobox": pidobox,
     "pigeon-express": pigeonExpress,
@@ -9970,7 +9972,7 @@ export const REGISTRY: RegistryDefinition = {
     "pia-cargo": "universal",
     "pickit": "universal",
     "pickup-mtaani": "pickup-mtaani",
-    "pickupp": "universal",
+    "pickupp": "pickupp",
     "pickupp-my": "universal",
     "pickupp-sg": "pickupp-sg",
     "pickupp-tw": "universal",

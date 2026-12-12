@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "code": 200,
+    "error_type": null,
+    "error_message": null
+  },
+  "data": {
+    "order": {
+      "id": "00000000-0000-4000-8000-000000000043",
+      "status": "COMPLETED",
+      "order_timeline_status": "DELIVERED",
+      "service_type": "next_day",
+      "created_at": "2026-12-01T03:00:00+00:00",
+      "reference_numbers": [
+        {
+          "key": "CLIENT_REFERENCE_NUMBER",
+          "value": "SYNTHETIC-43"
+        },
+        {
+          "key": "PICKUPP",
+          "value": "PU000000000043HK"
+        }
+      ],
+      "attributes": [
+        {
+          "outsource_partner": ""
+        }
+      ],
+      "waypoints": [
+        {
+          "type": "PICKUP",
+          "contact_name": "Synthetic Sender",
+          "contact_phone": "+85200000000",
+          "address_line_1": "1 Synthetic Road",
+          "city": "Hong Kong",
+          "district_level_3": "L3_SYNTHETIC_ISLAND",
+          "lat": "22.2800",
+          "lng": "114.1600",
+          "earliest_time": "2026-12-01T03:00:00+00:00",
+          "latest_time": "2026-12-01T10:00:00+00:00"
+        },
+        {
+          "type": "DROPOFF",
+          "contact_name": "Synthetic Recipient",
+          "contact_phone": "+85211111111",
+          "address_line_1": "2 Synthetic Street",
+          "city": "Hong Kong",
+          "district_level_3": "L3_SYNTHETIC_KOWLOON",
+          "lat": "22.3200",
+          "lng": "114.1700",
+          "earliest_time": "2026-12-02T01:00:00+00:00",
+          "latest_time": "2026-12-03T14:00:00+00:00"
+        }
+      ],
+      "old_order_timeline": [
+        {
+          "id": "t1",
+          "time": "2026-12-01T03:00:00+00:00",
+          "subject": "sender",
+          "action": "create",
+          "object": "",
+          "object_id": "",
+          "details": {}
+        },
+        {
+          "id": "t2",
+          "time": "2026-12-01T03:00:00+00:00",
+          "subject": "sender",
+          "action": "paid",
+          "object": "",
+          "object_id": "",
+          "details": {}
+        },
+        {
+          "id": "t3",
+          "time": "2026-12-01T06:15:00+00:00",
+          "subject": "system",
+          "action": "assign",
+          "object": "agent",
+          "object_id": "agent-1",
+          "object_name": "Synthetic Agent",
+          "details": {}
+        },
+        {
+          "id": "t4",
+          "time": "2026-12-01T08:40:00+00:00",
+          "subject": "agent",
+          "action": "checkin",
+          "object": "warehouse",
+          "object_id": "warehouse-1",
+          "details": {}
+        },
+        {
+          "id": "t5",
+          "time": "2026-12-02T02:00:00+00:00",
+          "subject": "agent",
+          "action": "enroute",
+          "object": "recipient",
+          "object_id": "agent-1",
+          "details": {}
+        },
+        {
+          "id": "t6",
+          "time": "2026-12-02T04:30:00+00:00",
+          "subject": "agent",
+          "action": "attempt",
+          "object": "recipient",
+          "object_id": "agent-1",
+          "details": {
+            "reason": "SYNTHETIC_REASON"
+          }
+        },
+        {
+          "id": "t7",
+          "time": "2026-12-03T01:45:00+00:00",
+          "subject": "agent",
+          "action": "enrouted",
+          "object": "recipient",
+          "object_id": "agent-1",
+          "details": {}
+        },
+        {
+          "id": "t8",
+          "time": "2026-12-03T03:20:00+00:00",
+          "subject": "agent",
+          "action": "deliver",
+          "object": "region.L3_SYNTHETIC_KOWLOON",
+          "object_id": "agent-1",
+          "details": {}
+        }
+      ]
+    }
+  }
+}
