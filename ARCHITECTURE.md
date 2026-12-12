@@ -176,6 +176,17 @@ service then skip it for a few hours, and the next one after that asks it again.
 refusal starts a rest, and a tracker without a browser service, such as HTTP recognition's,
 always asks directly.
 
+A check that turns away every browser Playwright drives, such as Speedy's Turnstile, can pass an
+ordinary Chrome that the lookup only watches. [visitWithDevTools](core/transport/devtoolsBrowser.ts)
+opens the page in a browser context of its own over the DevTools protocol, listens through the
+Network and Page domains alone, never runs script in the page, and keeps the reply to the page's
+request for the whole identifier. `parcel-scraper devtools-browser` runs that Chrome with a
+window on a host with a display, and lets one session at a time through an unguessable path on
+loopback, for a private tunnel to carry: set `TRACKING_CHROMIUM_PATH`, `DEVTOOLS_BROWSER_PORT` and
+`DEVTOOLS_BROWSER_WS_PATH`, a private random path of 32 to 128 URL-safe characters after the
+slash. The carrier's own variable names the endpoint, and a
+refusal there passes the lookup to its `trawl` step.
+
 Such pauses and pacing live in the process. A long-lived host that restarts often can keep them
 with `keepAdapterHolds(store)` from `universal-parcel-scraper/node`
 ([holds](core/runner/holds.ts)): each hold is saved as it starts, with its kind, a key holding no

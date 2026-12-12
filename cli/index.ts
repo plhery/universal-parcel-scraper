@@ -7,6 +7,7 @@ import type { UniversalSource } from '../providers/types.js';
 import { CARRIER_CATALOG } from '../generated/catalog.js';
 import { createTrackingServer } from '../server/index.js';
 import { startRoyalMailBrowserService } from '../carriers/royal-mail/browser-service.js';
+import { startDevToolsBrowserService } from '../core/transport/devtoolsBrowserService.js';
 
 const help = `Universal Parcel Scraper
 
@@ -17,6 +18,7 @@ const help = `Universal Parcel Scraper
   parcel-scraper carriers
   parcel-scraper serve [--host <address>] [--port <port>]
   parcel-scraper royal-mail-browser
+  parcel-scraper devtools-browser
 
 SCRAPER_PROVIDERS selects comma-separated providers; default: UPU. --source asks one alone,
 without the carrier: Ship24, ParcelsApp, 17TRACK, Ordertracker (the --carrier's feeds),
@@ -44,6 +46,16 @@ export async function main(argv = process.argv.slice(2), env = process.env): Pro
     const server = await startRoyalMailBrowserService(env);
     console.error(JSON.stringify({ service: 'royal-mail-browser', state: 'ready' }));
     for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void server.close(); });
+    return 0;
+  }
+  if (command === 'devtools-browser') {
+    if (args.length) throw new TypeError('Unexpected argument; configure the DevTools browser service through its environment');
+    const service = await startDevToolsBrowserService(env);
+    console.error(JSON.stringify({ service: 'devtools-browser', state: 'ready' }));
+    let stopping = false;
+    for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { stopping = true; void service.close(); });
+    // A browser that ends by itself ends the service, so its supervisor starts both again.
+    void service.closed.then(() => { if (!stopping) process.exitCode = 1; });
     return 0;
   }
   if (!['detect','recognize','track','carriers','serve'].includes(command)) throw new TypeError('Unknown command; use --help');
