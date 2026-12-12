@@ -3,7 +3,9 @@
 Pošta Crne Gore items use enabled universal providers. There is no dedicated adapter.
 
 Montenegro's national post runs its own tracker, the Track & Trace page of its WebPostar
-portal. The lookup needs a reCAPTCHA answer, so the page cannot be read without a browser.
+portal. The page posts the number as `shipmentCode`, with a Cloudflare Turnstile token in
+`turnstile`, to the portal's `trackShipment` service, which checks the token, so a lookup needs
+a browser that passes Turnstile.
 
 ## Numbers
 
@@ -16,7 +18,7 @@ its own is needed. Inbound items keep the number of the post that sent them.
 
 `webpostar.postacg.me/web_services/track_and_trace?tracking_number={number}` opens the tracker
 with the number filled in: its script reads `tracking_number`. The lookup still waits for the
-reCAPTCHA.
+Turnstile check.
 
 ## Testing
 

@@ -12,7 +12,8 @@ rule claims them.
 
 ## Links
 
-The tracker posts the barcode with a captcha answer, so no address opens one parcel.
+The tracker posts the barcode with a captcha answer and the last four digits of the
+recipient's phone, so no address opens one parcel and there is no adapter.
 
 ## Testing
 

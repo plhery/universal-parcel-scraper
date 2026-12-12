@@ -15,7 +15,8 @@ seven. Yamato, Sagawa and other Japanese carriers print the same shape, so no ru
 ## Links
 
 `www.e1.yc-otodoke.com/inquiry/?deliveryNumber={number}` opens one parcel, as archived lookups
-on the tracker show. The tracker page itself sends a form.
+on the tracker show. The tracker page itself sends a form. Its firewall answers HTTP 403 to
+addresses outside Japan.
 
 ## Testing
 

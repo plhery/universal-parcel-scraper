@@ -15,6 +15,11 @@ postcode as a second segment. The current tracker on `tracktrace.cycloon.eu` rea
 from `tt` and the postcode from `pc`, or from the last two path segments. A lookup needs the
 postcode, so no address opens a parcel from the code alone.
 
+## Retrieval
+
+The tracker reads `api.cycloon.eu/parcel/track-trace/{code}/{postcode}`. An unknown pair gets
+HTTP 404. The library does not take a postcode for Cycloon, so there is no adapter.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

@@ -15,6 +15,12 @@ bpost, Ciblex and Austrian Post accept any 24 digits with low confidence only.
 The tracker also finds a parcel by its seven-digit waybill number alone, or by the six digits
 printed on a manual waybill. These short digit runs stay unclaimed.
 
+## Retrieval
+
+The tracking page on `mypxp.pannonxp.hu` posts the number as `sorszam` to
+`/ajax/csomagkovetes_kereses.php`, without a session or CAPTCHA. An unknown number gets an empty
+HTTP 200. No public number has shown a known parcel's reply yet, so an adapter waits for one.
+
 ## Links
 
 The tracking page posts the number to a script, so no address opens one parcel.
