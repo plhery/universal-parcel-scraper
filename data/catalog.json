@@ -77381,6 +77381,10 @@
       {
         "pattern": "^JXC(?:YI|ZO|US|ZI)\\d{10}YQ$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^JXO[A-Z]{2}\\d{10}YQ$",
+        "confidence": "low"
       }
     ]
   },

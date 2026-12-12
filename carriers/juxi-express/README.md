@@ -17,6 +17,9 @@ and parcels a universal provider files under SHJX share the layout. Juxi issues 
 the lines coded `YI`, `ZO`, `US` and `ZI` after JXC, and `juxi-express-1` for the others. Readers
 type the line's I or O as a 1 or a 0; no carrier issues JXC, a letter and eleven digits, so the
 number reads with the letter.
+Parcels the universal providers file under SHJX also open with JXO and two letters, with the same
+ten digits and YQ. JX Express, another forwarder, also opens its name with JX and no page shows its
+numbers, so `juxi-express-3` only suggests Juxi for them.
 [DHLink](../dhlink/README.md)'s tracker knows the waybills of the parcels it carries under
 Juxi's number. Since only universal providers track Juxi, recognition still asks DHLink about
 waybills on the lines it has carried parcels for, `US`, `YI`, `YT`, `ZI` and `ZO`, through its

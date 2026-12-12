@@ -1372,6 +1372,18 @@
     ]
   },
   {
+    "input": "00100909999999920261120101010",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "paack",
+      "seur"
+    ],
+    "asked": [
+      "seur"
+    ]
+  },
+  {
     "input": "00101298025",
     "carrier": "unknown",
     "confidence": "low",
@@ -111162,6 +111174,14 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "JXOUM9999999901YQ",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "juxi-express"
+    ]
   },
   {
     "input": "JY00CA00A999999970",

@@ -788,6 +788,22 @@
         ]
       },
       "note": "A reporter's own parcel in an issue about its status; SEUR's tracker returns its history, collected from a Citibox locker."
+    },
+    {
+      "number": "00100909999999920261120101010",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-12",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "paack",
+          "seur"
+        ]
+      },
+      "note": "Made-up number in the shape of an El Corte Inglés order the app tracked whose SEUR delivery SEUR's lookup answered by this number: 00100909, seven digits and the order's date and time. No public page shows SEUR with a whole number in this shape. Its serial sits far beyond the range in use."
     }
   ]
 }
