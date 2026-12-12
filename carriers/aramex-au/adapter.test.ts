@@ -248,9 +248,17 @@ describe('Aramex Australia tracking adapter', () => {
       expect(recognitionAskedCarriers(number), number).toContain('aramex-au');
     }
     // A letter and a digit is a shape other networks share; the SSCC names the sender, not the carrier.
-    for (const number of ['U90000000017', SSCC, 'MP000000004', 'MPX000000042', '220000000042']) {
+    for (const number of ['U71000000017', 'A90000000017', 'U9000000001', SSCC, 'MP000000004', 'MPX000000042', '220000000042']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('aramex-au');
     }
+  });
+
+  it('offers Aramex Australia its U90 labels, first to lookups from Australia', () => {
+    const label = 'U90000000017';
+    expect(detectCarrierMatch(label)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(detectCarrierMatch(label).candidates).toContain('aramex-au');
+    expect(recognitionAskedCarriers(label, { countryHint: 'AU' })[0]).toBe('aramex-au');
+    expect(recognitionAskedCarriers(label, { countryHint: 'FR' })).not.toContain('aramex-au');
   });
 
   it('reads tracker links on Aramex Australia’s and Fastway’s old hosts, and names the carrier from its home page', () => {

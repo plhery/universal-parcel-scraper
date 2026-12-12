@@ -90,7 +90,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "colis-prive"
+          "colis-prive",
+          "aramex-au"
         ]
       },
       "note": "A label with a letter before a digit. An archived reply of Aramex Australia's tracking service holds its scans up to the local courier's round."

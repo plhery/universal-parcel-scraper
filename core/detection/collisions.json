@@ -1228,6 +1228,14 @@
     "reason": "BFE Express's contact form gives Peru's waybills WYB and nine digits, which Purolator's lettered PINs and TNT Australia's domestic consignments share, so no rule decides."
   },
   {
+    "shape": "U90 followed by nine digits",
+    "carriers": [
+      "aramex-au",
+      "colis-prive"
+    ],
+    "reason": "Aramex Australia prints labels from U90, a shape Colis Privé's generic twelve-character rule also takes. Both rules are low, and each carrier is asked first only for lookups from its own country, so neither decides."
+  },
+  {
     "shape": "CK followed by fifteen digits ending in a French postcode range",
     "carriers": [
       "bfe-express",

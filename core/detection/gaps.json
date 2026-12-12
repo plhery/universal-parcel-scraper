@@ -363,12 +363,6 @@
     "reason": "Only AQX's own tracking page shows its HF- references, as examples; AQX documents no format."
   },
   {
-    "carrier": "aramex-au",
-    "pattern": "^[A-Z]\\d{11}$",
-    "kind": "collision",
-    "reason": "A few Aramex Australia labels start with a letter and a digit. That shape also holds YTO, Whistl and Colis Privé numbers, and nothing else in the label points to Aramex, so detection leaves it out."
-  },
-  {
     "carrier": "aramex-nz",
     "pattern": "^[A-Z]\\d{11}$",
     "kind": "collision",
