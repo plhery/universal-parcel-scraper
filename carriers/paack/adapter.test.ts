@@ -867,13 +867,15 @@ describe('Paack links', () => {
     }
   });
 
-  it('only suggests Paack for El Corte Inglés’s dated twenty-nine-digit numbers', () => {
+  it('only suggests Paack, beside SEUR, for El Corte Inglés’s dated twenty-nine-digit numbers', () => {
     // Synthetic: El Corte Inglés's prefix, seven digits and an order time.
     const eci = '00100909000000120261120101010';
-    expect(detectCarrierMatch(eci)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['paack'] });
+    expect(detectCarrierMatch(eci)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect([...detectCarrierMatch(eci).candidates].sort()).toEqual(['paack', 'seur']);
     for (const other of ['00100909000000120261320101010', '00100909000000120261120246010', '00100908000000120261120101010',
       '0010090900000012026112010101', '001009090000001202611201010100', '2692310000001']) {
       expect(detectCarrierMatch(other).candidates, other).not.toContain('paack');
+      expect(detectCarrierMatch(other).candidates, other).not.toContain('seur');
     }
   });
 

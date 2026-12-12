@@ -47,6 +47,12 @@ fourteen digits. `seur-4` suggests SEUR for that layout and recognition asks
 SEUR. APC Overnight's rule takes the same length with the month before the day,
 so both are suggested when the day is twelve or less.
 
+El Corte Inglés hands its orders to SEUR or to Paack under the same twenty-nine-digit order
+number: `00100909`, seven digits and the order's date and time. SEUR's lookup finds the orders
+SEUR delivers by it, and answers the others as unknown. El Corte Inglés issues the number, so
+`seur-6` and Paack's rule only suggest the two carriers, and recognition asks SEUR, which needs
+no postcode.
+
 A seven-digit number is the short expedition number inside SEUR's twenty-one-digit
 shipment key. SEUR reuses it: about a third of random seven-digit numbers find a recent
 shipment. Tracking accepts it, but recognition only asks SEUR for its fourteen, twenty-one

@@ -9212,6 +9212,14 @@
     "reason": "SHEIN's package number is printed on parcels Paack and Ecoscooting deliver in Spain, and on parcels other carriers deliver elsewhere, so both low rules take it and recognition or the reader settles the carrier."
   },
   {
+    "shape": "El Corte Inglés order number",
+    "carriers": [
+      "paack",
+      "seur"
+    ],
+    "reason": "El Corte Inglés hands its orders to Paack or SEUR under the same twenty-nine-digit order number, 00100909, seven digits and the order's date and time, so both low rules take it. SEUR's lookup finds the orders it delivers without a postcode, and Paack's page needs one, so recognition or the reader settles the carrier."
+  },
+  {
     "shape": "SHEIN package number from C2",
     "carriers": [
       "ecoscooting",

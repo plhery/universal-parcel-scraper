@@ -6,12 +6,16 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { classifySeurStatus, isSeurDelay } from './status.js';
 
+/** El Corte Inglés's order number: 00100909, seven digits and the order's date and time. */
+const EL_CORTE_INGLES = /^00100909\d{7}20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[0-5]\d$/;
+
 export function normalizeSeurNumber(raw: string): string {
   const number = raw.replace(/\s/g, '').toUpperCase();
   // Twenty-two digits is a sender's reference, which the lookup also finds, as
-  // it finds twelve digits a provider names SEUR for, and a pickup's REC reference.
-  if (!/^(?:\d{7}|\d{12}|\d{14}|\d{21}|\d{22}|REC\d{12})$/.test(number)) {
-    throw new InvalidInputError('SEUR', 'SEUR requires a seven, twelve, fourteen, twenty-one or twenty-two digit identifier, or a pickup reference');
+  // it finds twelve digits a provider names SEUR for, a pickup's REC reference and
+  // El Corte Inglés's dated twenty-nine-digit order numbers for the orders SEUR delivers.
+  if (!/^(?:\d{7}|\d{12}|\d{14}|\d{21}|\d{22}|REC\d{12})$/.test(number) && !EL_CORTE_INGLES.test(number)) {
+    throw new InvalidInputError('SEUR', 'SEUR requires a seven, twelve, fourteen, twenty-one or twenty-two digit identifier, a pickup reference or an El Corte Inglés order number');
   }
   return number;
 }
