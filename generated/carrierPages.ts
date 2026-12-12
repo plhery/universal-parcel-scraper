@@ -2915,6 +2915,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"qqwy":{"trackingSearchUrl":"http://www.qqwy56.com:8082/trackIndex.htm"}',
   '"qsexp":{"trackingSearchUrl":"https://www.qsexp.com/TrackQuery/","helpUrl":"https://www.qsexp.com/"}',
   '"qt-express":{"trackingSearchUrl":"https://tracking.qtlogistics.eu/hu","helpUrl":"https://qtlogistics.eu/contact/"}',
+  '"qtrack":{"trackingSearchUrl":"https://qtrack.io/home","helpUrl":"https://qtrack.io/contact"}',
   '"quality-post":{"trackingSearchUrl":"https://www.qualitypost.com.mx/","helpUrl":"https://www.qualitypost.com.mx/contactanos"}',
   '"quanchi-international":{"trackingSearchUrl":"http://sikeda56.jiyunamei.com:5903/track/ViewTrack"}',
   '"quanjing-supply-chain":{"trackingSearchUrl":"https://logistics.zjquanjing.com/client/#/track"}',

@@ -1,0 +1,26 @@
+{
+  "tracking_number": "QT0000000019",
+  "status": "Delivered",
+  "create_at": "2026-03-02T08:15:04.112233+00:00",
+  "updated_at": "2026-03-09T14:41:19.334455+00:00",
+  "shipping_table": [
+    {
+      "date": "2026-03-09T14:41:19.334201+00:00",
+      "message": "Delivered",
+      "location": "BE, 10000",
+      "event_status": "Delivered"
+    },
+    {
+      "date": "2026-03-05T06:02:51.120000+00:00",
+      "message": "The shipment has arrived at the sorting centre",
+      "location": "BE, 10000",
+      "event_status": "InTransit"
+    },
+    {
+      "date": "2026-03-02T08:15:04.112100+00:00",
+      "message": "The carrier has received the shipping information.",
+      "location": "BE, 10000",
+      "event_status": "InfoReceived"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "qtrack",
+  "displayName": "QTrack",
+  "aliases": [
+    "Qtrack",
+    "QTrack by AutoDS"
+  ],
+  "region": {
+    "countries": []
+  },
+  "brand": {
+    "color": "#7f56d9"
+  },
+  "selectable": true,
+  "timezone": "UTC",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "qtrack",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://qtrack.io/home/{trackingNumber}",
+    "searchUrl": "https://qtrack.io/home",
+    "canaryUrl": "https://qtrack.io/home",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "helpUrl": "https://qtrack.io/contact"
+  },
+  "links": [
+    {
+      "domains": [
+        "qtrack.io",
+        "www.qtrack.io"
+      ],
+      "path": "^/home/([^/?#]+)/?$",
+      "ownNumbersOnly": true
+    }
+  ],
+  "detection": []
+}

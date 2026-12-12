@@ -1,0 +1,9 @@
+{
+  "carrier": "qtrack",
+  "entries": [
+    {"code": "Pending", "wording": "Pending", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A status the tracking page's script colours as its own pill. The number is known without any carrier scan yet."},
+    {"code": "InfoReceived", "wording": "InfoReceived", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A shipment's and an event's status code while the carrier has the shipping information only, shown as the page's status pill."},
+    {"code": "In Transit", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A status the tracking page's script colours as its own pill: the parcel is on its way."},
+    {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "A status the tracking page's script colours as its own pill."}
+  ]
+}

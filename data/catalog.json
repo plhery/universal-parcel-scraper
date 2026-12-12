@@ -109442,6 +109442,35 @@
     ],
     "detectionRules": []
   },
+  "qtrack": {
+    "displayName": "QTrack",
+    "color": "#7f56d9",
+    "aliases": [
+      "Qtrack",
+      "QTrack by AutoDS"
+    ],
+    "selectable": true,
+    "timezone": "UTC",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qtrack"
+    },
+    "canaryUrl": "https://qtrack.io/home",
+    "trackingUrlTemplate": "https://qtrack.io/home/{trackingNumber}",
+    "trackingSearchUrl": "https://qtrack.io/home",
+    "helpUrl": "https://qtrack.io/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "qtrack.io",
+          "www.qtrack.io"
+        ],
+        "path": "^/home/([^/?#]+)/?$",
+        "ownNumbersOnly": true
+      }
+    ],
+    "detectionRules": []
+  },
   "quality-post": {
     "displayName": "Quality Post",
     "color": "#a4e000",

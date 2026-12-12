@@ -2739,6 +2739,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"qls-quince":"https://qls.quince.com/qls/track"',
   '"qsexp":"https://www.qsexp.com/TrackQuery/"',
   '"qt-express":"https://tracking.qtlogistics.eu/hu"',
+  '"qtrack":"https://qtrack.io/home"',
   '"quality-post":"https://www.qualitypost.com.mx/"',
   '"quanjing-supply-chain":"https://logistics.zjquanjing.com/client/"',
   '"quanmin-jiyun":"https://www.hkallup.com/postdh.php"',

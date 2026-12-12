@@ -7527,6 +7527,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   cargo2lagos: 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   postaplus: "PostaPlus's home page is a script app that draws the waybill from its tracking service's answer as late as it draws its tracking form, after the automated check gives up.",
   'hey-couriers': "heycouriers.com.au serves an expired certificate, so a browser refuses its tracking page; the tracking service the adapter asks is on another host whose certificate is valid.",
+  qtrack: "QTrack's page opens the number from its path but sends a number it does not hold to its not-found page, and no public number is known to keep the page on the tracker.",
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];
