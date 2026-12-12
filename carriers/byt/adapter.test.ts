@@ -96,6 +96,24 @@ describe('BYT tracking adapter', () => {
     expect(splitBytRow('Arrived at hub (Los Angeles)', '')).toEqual({ content: 'Arrived at hub (Los Angeles)', location: '' });
   });
 
+  it("reads China Post's step labels in the place field as no place, keeping the town in 【】 and the airport's code", () => {
+    for (const [content, location, place] of [
+      ['目的地转运【目的地转运】', '目的地转运', ''], ['Destination transfer', '目的地转运', ''],
+      ['邮件到达处理中心【达到处理中心】', '达到处理中心', ''], ['邮件离开处理中心【离开处理中心】', '离开处理中心', ''],
+      ['邮件到达始发地海关【等待出口清关】，等待清关', '等待出口清关', ''], ['出口清关完成【出口清关完成】', '出口清关完成', ''],
+      ['目的国清关完成【目的国清关完成】', '目的国清关完成', ''], ['抵达', '到达目的地机场', ''],
+      ['离开收寄点【离开收寄机构【示例】】', '离开收寄机构【示例】', '示例'], ['启运', '航班起飞,启运,PVG', 'PVG'],
+      // A town, or a country, stays a place.
+      ['中国邮政已收取邮件', '上海市', '上海市'], ['邮件到达处理中心【UNITED STATES NY 美国】', '美国', '美国'],
+      ['邮件到达处理中心', '上海国际邮件处理中心', '上海国际邮件处理中心'],
+    ] as const) expect(splitBytRow(content, location).location, location).toBe(place);
+    // The rows stored with the label as their place are the same scans.
+    const policy = sameInstantIdentityPolicy('byt', { supportsScanMatching: true })!;
+    const scan = { stage: 'in_transit', description: '目的地转运【目的地转运】', providerCode: '', location: '' };
+    expect(policy.matches!(scan, { ...scan, location: '目的地转运' })).toBe(true);
+    expect(policy.matches!({ ...scan, description: '启运', location: 'PVG' }, { ...scan, description: '启运', location: '航班起飞,启运,PVG' })).toBe(true);
+  });
+
   it('hands the parcel to GOFO under the number the warehouse gives, and only to a carrier claiming it whole', () => {
     expect(parseBytTrack(track(), NUMBER, READ_AT)).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: GOFO });
     // A number no partner claims is still the delivery carrier's number, its carrier unnamed.

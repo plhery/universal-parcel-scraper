@@ -27,7 +27,9 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   "The carrier", is no place. The stage comes from the wording in [status.ts](status.ts). For
   parcels it posts, BYT also relays China Post's scans in Chinese, read by their label without
   the places in 【】, or in a machine English ("The email has left the […] and is currently being
-  sent to […]") read without the places in square brackets. It relays USPS's scans in English, some with USPS's sentence after an arrow
+  sent to […]") read without the places in square brackets. Those rows give the step's own label
+  as their place ("目的地转运"), which is no place: only a town in 【】 after it, or an airport's code
+  after it, is kept. It relays USPS's scans in English, some with USPS's sentence after an arrow
   ("Arrived at USPS Facility -> Your item arrived at our USPS facility in …"), which are read by
   the status before the arrow, whatever facility, office and clock the sentence names. Beside
   some of them, at the same minute, BYT writes a row of its own ("Arriving at overseas self pickup
