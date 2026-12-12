@@ -20,7 +20,8 @@
     "mode": "automatic",
     "adapter": "sto",
     "steps": [
-      "direct"
+      "direct",
+      "retry"
     ],
     "localClocks": true,
     "recognition": {

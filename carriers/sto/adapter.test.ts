@@ -194,7 +194,7 @@ describe('STO signed retrieval', () => {
   it('signs each request with the source, a millisecond clock and the included salt', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply());
     const adapterInstance = instance(fetcher);
-    expect(adapterInstance).toMatchObject({ id: 'sto', steps: ['direct'], recordsSteps: true });
+    expect(adapterInstance).toMatchObject({ id: 'sto', steps: ['direct', 'retry'], recordsSteps: true });
     const before = Date.now();
     await adapterInstance.track({ number: '777 0000 0000 0001' });
     expect(fetcher).toHaveBeenCalledTimes(1);
@@ -211,6 +211,16 @@ describe('STO signed retrieval', () => {
     expect(headers.get('safeToken')).toBe(createHash('md5').update(STO_SOURCE + timestamp + STO_SALT).digest('hex'));
     expect(headers.get('User-Agent')).toBe('SyntheticHost/1.0');
     expect(headers.has('Cookie')).toBe(false);
+  });
+
+  it('sends a read that failed to reach STO once more, signed anew, and leaves an HTTP refusal alone', async () => {
+    const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockImplementation(async () => reply());
+    await expect(instance(flaky).track({ number: NUMBER }, { budgetMs: 5000 })).resolves.toMatchObject({ events: expect.any(Array) });
+    expect(flaky).toHaveBeenCalledTimes(2);
+    expect(new Headers(flaky.mock.calls[1]![1]?.headers).get('safeToken')).toMatch(/^[0-9a-f]{32}$/);
+    const refused = vi.fn<typeof fetch>().mockImplementation(async () => new Response('', { status: 500 }));
+    await expect(instance(refused).track({ number: NUMBER }, { budgetMs: 5000 })).rejects.toThrow();
+    expect(refused).toHaveBeenCalledTimes(1);
   });
 
   it('recognizes a known waybill and a positively unknown one', async () => {
