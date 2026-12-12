@@ -6,6 +6,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
+import { visitWithDevTools, type DevToolsCapture, type DevToolsVisit, type DevToolsVisitOptions } from '../../core/transport/devtoolsBrowser.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
@@ -32,7 +33,20 @@ export function parseSpeedyPage(page: TrawlScrapeResponse, number: string): Carr
   const captures = page.capturedResponses.filter((capture) => capture.url === speedyPageRequest(number));
   if (!captures.length) throw new ChallengeError(PROVIDER, 'Speedy\'s tracker sent no tracking request; its Turnstile check did not pass');
   if (captures.length > 10) throw new SchemaError(PROVIDER, 'Speedy returned too many tracking responses');
-  const capture = captures[captures.length - 1]!;
+  return parseSpeedyCapture(captures[captures.length - 1]!, number);
+}
+
+/** The tracker page's reply as a Chrome reached over DevTools saw it, read as the endpoint's. */
+export function parseSpeedyVisit(visit: DevToolsVisit, number: string): CarrierResult {
+  if (visit.documentStatus === null) throw new TransportError(PROVIDER, 'The browser did not load Speedy\'s tracker');
+  if (visit.documentStatus === 429) throw new RateLimitedError(PROVIDER);
+  if ([401, 403].includes(visit.documentStatus)) throw new ChallengeError(PROVIDER, 'Speedy refused its tracker page', { status: visit.documentStatus });
+  if (visit.documentStatus !== 200) throw new UpstreamHttpError(PROVIDER, visit.documentStatus);
+  if (!visit.capture) throw new ChallengeError(PROVIDER, 'Speedy\'s tracker sent no tracking request; its Turnstile check did not pass');
+  return parseSpeedyCapture(visit.capture, number);
+}
+
+function parseSpeedyCapture(capture: DevToolsCapture & { error?: string | null; base64Encoded?: boolean }, number: string): CarrierResult {
   if (capture.status === 429) throw new RateLimitedError(PROVIDER, retryAfterMs(capture.headers['retry-after'], { dates: false }));
   if ([401, 403, 406].includes(capture.status)) throw new ChallengeError(PROVIDER, 'Speedy refused its Turnstile check', { status: capture.status });
   if (capture.status !== 200 && capture.status !== 404) throw new UpstreamHttpError(PROVIDER, capture.status);
@@ -45,30 +59,47 @@ export function parseSpeedyPage(page: TrawlScrapeResponse, number: string): Carr
 export class SpeedyTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; trawl?: TrawlClient | null;
     /** The proxy the browser service opens the tracker page through, for a service whose address the check turns away. */
-    browserProxy?: string | null; } = {}) {}
+    browserProxy?: string | null;
+    /** Opens the tracker page in a Chrome reached over DevTools, whose Turnstile check passes a browser nothing instruments. */
+    devtools?: ((visit: Pick<DevToolsVisitOptions, 'page' | 'request' | 'timeoutMs' | 'signal'>) => Promise<DevToolsVisit>) | null; } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}) {
     const number = normalizeSpeedyNumber(raw);
     const trawl = this.options.trawl ?? null;
-    return runSteps({ carrier: 'speedy', budgetMs: context.budgetMs ?? (trawl ? 60_000 : 15_000), signal: context.signal,
+    const browsing = Boolean(trawl || this.options.devtools);
+    return runSteps({ carrier: 'speedy', budgetMs: context.budgetMs ?? (browsing ? 60_000 : 15_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
       signal.throwIfAborted();
       const { response, bytes } = await fetchBounded(`${SPEEDY_ENDPOINT}?${new URLSearchParams({ id: number, language: 'en' })}`, { signal,
         headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } }, {
-        provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(trawl ? Math.min(10_000, remainingMs) : remainingMs)), maxBytes: SPEEDY_MAX_BYTES,
+        provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(browsing ? Math.min(10_000, remainingMs) : remainingMs)), maxBytes: SPEEDY_MAX_BYTES,
         allowHttpStatuses: [404, 406], fetcher: this.options.fetcher,
       });
       return parseSpeedyReply(response.status, decodeText(bytes), number);
-    } }, { ...this.#page(number, trawl), recovers: (error) => carrierErrorKind(error) === 'challenge' }]);
+    } }, ...this.#pages(number, trawl)]);
   }
 
   /** The tracker page alone, for a number whose direct read has already met the Turnstile check. */
   async browse(raw: string, context: TrackingContext = {}) {
     const number = normalizeSpeedyNumber(raw);
     const trawl = this.options.trawl ?? null;
-    if (!trawl) throw new ChallengeError(PROVIDER, 'Speedy\'s tracker needs the browser service');
+    if (!trawl && !this.options.devtools) throw new ChallengeError(PROVIDER, 'Speedy\'s tracker needs the browser service');
+    const [browser, page] = this.#pages(number, trawl);
     return runSteps({ carrier: 'speedy', budgetMs: context.budgetMs ?? 60_000, signal: context.signal,
-      recorder: this.options.recorder ?? NOOP_RECORDER }, [this.#page(number, trawl)]);
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [browser, page]);
+  }
+
+  /** The tracker page in a Chrome reached over DevTools, then through TRAWL, each after the one before met the check. */
+  #pages(number: string, trawl: TrawlClient | null): [StepSpec<CarrierResult>, StepSpec<CarrierResult>] {
+    const challenged = (error: unknown) => carrierErrorKind(error) === 'challenge';
+    const devtools = this.options.devtools ?? null;
+    return [{ id: 'browser', enabled: Boolean(devtools), recovers: challenged, run: async ({ signal, remainingMs }) => {
+      const timeoutMs = Math.floor(Math.min(40_000, remainingMs - 1_000));
+      if (timeoutMs < PAGE_MIN_MS) throw new BudgetExceededError(PROVIDER, remainingMs);
+      const visit = await devtools!({ page: speedyTrackingUrl(number), request: speedyPageRequest(number), timeoutMs, signal });
+      signal.throwIfAborted();
+      return parseSpeedyVisit(visit, number);
+    } }, { ...this.#page(number, trawl), recovers: challenged }];
   }
 
   #page(number: string, trawl: TrawlClient | null): StepSpec<CarrierResult> {
@@ -92,11 +123,14 @@ export const adapter: AdapterFactory = environment => {
   const browserProxy = environment.env.SPEEDY_BROWSER_PROXY_URL?.trim() || null;
   // Checked here, so a mistyped proxy fails at setup with a message that leaves its value out.
   if (browserProxy) browserContextProxy(browserProxy);
+  const endpoint = environment.env.SPEEDY_DEVTOOLS_WS_ENDPOINT?.trim() || null;
   const options = { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent };
-  const tracker = new SpeedyTracker({ ...options, trawl: environment.trawl, browserProxy });
+  const devtools = endpoint ? (visit: Pick<DevToolsVisitOptions, 'page' | 'request' | 'timeoutMs' | 'signal'>) =>
+    visitWithDevTools({ ...visit, provider: PROVIDER, endpoint, maxBytes: SPEEDY_MAX_BYTES }) : null;
+  const tracker = new SpeedyTracker({ ...options, trawl: environment.trawl, browserProxy, devtools });
   // Recognition stays on HTTP.
   const http = new SpeedyTracker(options);
-  return { id: 'speedy', recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
+  return { id: 'speedy', recordsSteps: true, steps: ['direct', 'browser', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeFromLookup(() => http.fetch(number, context),
       () => accepted(() => normalizeSpeedyNumber(number))),
     // After the HTTP read: a throttle, a malformed reply or a refused number stands; the page is not asked.

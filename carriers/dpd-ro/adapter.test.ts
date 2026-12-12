@@ -6,6 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { outsideCountryLast } from '../../core/testing/recognition.js';
+import type { DevToolsCapture, DevToolsVisit } from '../../core/transport/devtoolsBrowser.js';
 import type { TrawlClient, TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, DPD_RO_ENDPOINT, DPD_RO_PAGE_REST_MS, dpdRoPageRequest, DpdRoTracker } from './adapter.js';
@@ -155,6 +156,9 @@ describe('DPD Romania HTTP adapter', () => {
   it('reads MyDPD’s not-found page as not found and other replies by their own kind', () => {
     expect(() => parseDpdRoReply(404, text('not-found.html'), DELIVERED)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseDpdRoReply(404, '<html>Not Found</html>', DELIVERED)).toThrow(expect.objectContaining({ kind: 'transport' }));
+    // A shipment the tracker held and has dropped since: the source's answer about the number, not an outage.
+    expect(() => parseDpdRoReply(404, JSON.stringify({ message: 'Shipment data is no longer available', reason: 'shipment-data-no-longer-available' }), DELIVERED))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'history_expired' }));
     expect(() => parseDpdRoReply(200, '<html><title>Just a moment...</title></html>', DELIVERED)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseDpdRoReply(200, '<html><title>Un instant…</title></html>', DELIVERED)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseDpdRoReply(200, '<html><title>SkyLogistics</title><div class="cf-turnstile"></div></html>', DELIVERED))
@@ -229,7 +233,7 @@ const browser = (answer: TrawlScrapeResponse, service?: string, env: Record<stri
 describe('DPD Romania through MyDPD\'s tracker page', () => {
   it('opens the tracker page when the endpoint wants its Turnstile token, and reads the page\'s own reply', async () => {
     const { scrape, fetcher, instance } = browser(page([{}]));
-    expect(instance.steps).toEqual(['direct', 'trawl']);
+    expect(instance.steps).toEqual(['direct', 'browser', 'trawl']);
     await expect(instance.track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(scrape).toHaveBeenCalledTimes(1);
@@ -366,6 +370,46 @@ describe('DPD Romania through MyDPD\'s tracker page', () => {
     fetcher.mockResolvedValue(reply('delivered'));
     await expect(instance.track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
     expect(scrape).not.toHaveBeenCalled();
+  });
+});
+
+const visit = (capture: Partial<DevToolsCapture> | null, documentStatus: number | null = 200): DevToolsVisit => ({ documentStatus,
+  capture: capture && { status: 200, headers: {}, body: text('delivered.json'), truncated: false, ...capture } });
+const devtoolsTracker = (answer: DevToolsVisit, trawl: TrawlScrapeResponse | null = null) => {
+  const devtools = vi.fn<(request: { page: string; request: string; timeoutMs: number; signal?: AbortSignal }) => Promise<DevToolsVisit>>()
+    .mockResolvedValue(answer);
+  const scrape = vi.fn<TrawlClient['scrape']>().mockResolvedValue(trawl ?? page([]));
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('{}', { headers: { 'Content-Type': 'application/json;charset=UTF-8' } }));
+  const tracker = new DpdRoTracker({ fetcher, devtools, trawl: trawl ? { scrape } as unknown as TrawlClient : null });
+  return { devtools, scrape, fetcher, tracker };
+};
+
+describe('DPD Romania through a Chrome reached over DevTools', () => {
+  it('opens MyDPD\'s tracker page there once the endpoint wants its Turnstile token, before TRAWL, and reads the page\'s own reply', async () => {
+    const { devtools, scrape, fetcher, tracker } = devtoolsTracker(visit({}), page([{}]));
+    await expect(tracker.fetch(DELIVERED)).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(devtools.mock.calls).toEqual([[expect.objectContaining({ page: `https://mydpd.dpd.ro/pub/tracking/${DELIVERED}?language=en`,
+      request: dpdRoPageRequest(DELIVERED), signal: expect.any(AbortSignal) })]]);
+    expect(scrape).not.toHaveBeenCalled();
+  });
+
+  it('hands a page that met the check to TRAWL, and keeps other answers by their own kind', async () => {
+    const met = devtoolsTracker(visit(null), page([{}]));
+    await expect(met.tracker.fetch(DELIVERED)).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(met.scrape).toHaveBeenCalledTimes(1);
+    for (const [answer, kind] of [
+      [visit({ status: 404, body: text('not-found.html') }), 'not_found'],
+      [visit({ status: 406, body: '' }), 'challenge'],
+      [visit(null, 403), 'challenge'],
+      [visit(null, 429), 'rate_limited'],
+      [visit({ body: null, truncated: true }), 'transport'],
+      [visit(null, null), 'transport'],
+    ] as const) {
+      const { tracker, scrape } = devtoolsTracker(answer);
+      await expect(tracker.fetch(DELIVERED)).rejects.toMatchObject({ kind });
+      expect(scrape).not.toHaveBeenCalled();
+    }
   });
 });
 

@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { ChallengeError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -25,6 +25,8 @@ export function normalizeDpdRoNumber(raw: string): string {
 // MyDPD's "the specified options were not found" page, which the endpoint
 // answers for a waybill it does not know; a removed route returns it too.
 const MISSING_PAGE = /Optiunile specificate nu au fost gasite/;
+// The endpoint's reply for a shipment it held and has since dropped from its records.
+const EXPIRED = /"reason"\s*:\s*"shipment-data-no-longer-available"/;
 // Cloudflare's interstitial. MyDPD's own pages load Cloudflare's passive
 // script, and its sign-in page a Turnstile widget, so neither marks a challenge.
 const CHALLENGE_PAGE = /<title>\s*(?:Just a moment|Un instant)|_cf_chl_opt/i;
@@ -39,6 +41,7 @@ const PREDICT_WINDOW = /^([01]\d|2[0-3]):([0-5]\d)\s*-\s*([01]\d|2[0-3]):([0-5]\
 export function parseDpdRoReply(status: number, body: string, rawNumber: string): CarrierResult {
   if (status === 404) {
     if (MISSING_PAGE.test(body)) throw new NotFoundError(PROVIDER);
+    if (EXPIRED.test(body.slice(0, 4_000))) throw new IndeterminateError(PROVIDER, 'DPD Romania no longer holds this shipment', { reason: 'history_expired' });
     throw new TransportError(PROVIDER, 'DPD Romania tracking endpoint is unavailable');
   }
   // A token the Turnstile check did not issue.

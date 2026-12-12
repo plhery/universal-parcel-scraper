@@ -14,7 +14,12 @@ covers.
    the same path. It answers only a request carrying the token of the tracker's Cloudflare
    Turnstile check: without one it answers every waybill with an empty object, and it refuses a
    token it did not issue with HTTP 406. Both are a challenge.
-2. `trawl`: the private browser service opens the tracker page for the waybill, in English. The
+2. `browser`: with `DPD_RO_DEVTOOLS_WS_ENDPOINT`, a Chrome reached over the DevTools protocol
+   opens the tracker page for the waybill, in English, and keeps the page's reply for the whole
+   waybill, as Speedy's `browser` step does: the check turns away the browsers Playwright drives
+   and passes this one. A page that sends no request did not pass its check, and the lookup goes
+   on to `trawl`. The step runs while the `trawl` page rests, and its refusals start no rest.
+3. `trawl`: the private browser service opens the tracker page for the waybill, in English. The
    page passes its Turnstile check and asks the endpoint for the waybill with its token, and the
    service's capture helper keeps that one reply for the whole waybill. The token stays in the
    browser. A page that sends no request did not pass its check. Passing it takes the page
@@ -32,7 +37,9 @@ covers.
 
 The reply must name the whole requested waybill. For a waybill it does not know, the endpoint
 answers HTTP 404 with MyDPD's "Optiunile specificate nu au fost gasite" page, so that page is not
-found. Other 404s, blocked pages, HTTP errors and malformed replies keep their own failure kinds.
+found. For a shipment it has dropped from its records, it answers HTTP 404 with the reason
+`shipment-data-no-longer-available`, read as inconclusive with the reason `history_expired`.
+Other 404s, blocked pages, HTTP errors and malformed replies keep their own failure kinds.
 HTTP recognition does not ask DPD Romania: a plain request can only be refused while the check
 stands. Opt-in browser recognition makes the whole lookup, page included. It needs dated scans or a
 reply for the whole waybill, answers unknown only on the not-found page, and fails on challenges,
@@ -83,5 +90,5 @@ MyDPD removed would answer the same 404 page as an unknown waybill.
 ## Live test
 
 Set `DPD_RO_TRACKING_NUMBER` outside the repository, and `FLARESOLVERR_URL` for the tracker page,
-optionally with `DPD_RO_BROWSER_PROXY_URL`, and run `npm run test:carriers:live -- carriers/dpd-ro/adapter.live.test.ts`. Optionally set
+optionally with `DPD_RO_BROWSER_PROXY_URL`, or `DPD_RO_DEVTOOLS_WS_ENDPOINT` for the `browser` step, and run `npm run test:carriers:live -- carriers/dpd-ro/adapter.live.test.ts`. Optionally set
 `DPD_RO_UNKNOWN_NUMBER` to check a not-found waybill.

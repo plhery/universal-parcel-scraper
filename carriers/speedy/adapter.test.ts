@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import type { DevToolsCapture, DevToolsVisit } from '../../core/transport/devtoolsBrowser.js';
 import type { TrawlClient, TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SPEEDY_ENDPOINT, speedyPageRequest, SpeedyTracker } from './adapter.js';
@@ -195,7 +196,7 @@ const browser = (answer: TrawlScrapeResponse, env: Record<string, string> = {}) 
 describe('Speedy through its tracker page', () => {
   it('opens the tracker page when the endpoint wants its Turnstile token, and reads the page\'s own reply', async () => {
     const { scrape, fetcher, instance } = browser(page([{}]));
-    expect(instance.steps).toEqual(['direct', 'trawl']);
+    expect(instance.steps).toEqual(['direct', 'browser', 'trawl']);
     await expect(instance.track({ number: COLLECTED })).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(scrape).toHaveBeenCalledTimes(1);
@@ -280,6 +281,66 @@ describe('Speedy through its tracker page', () => {
     fetcher.mockResolvedValue(reply('collected'));
     await expect(instance.track({ number: COLLECTED })).resolves.toMatchObject({ status: 'delivered' });
     expect(scrape).not.toHaveBeenCalled();
+  });
+});
+
+const visit = (capture: Partial<DevToolsCapture> | null, documentStatus: number | null = 200): DevToolsVisit => ({ documentStatus,
+  capture: capture && { status: 200, headers: {}, body: text('collected.json'), truncated: false, ...capture } });
+const devtoolsTracker = (answer: DevToolsVisit, trawl: TrawlScrapeResponse | null = null) => {
+  const devtools = vi.fn<(request: { page: string; request: string; timeoutMs: number; signal?: AbortSignal }) => Promise<DevToolsVisit>>()
+    .mockResolvedValue(answer);
+  const scrape = vi.fn<TrawlClient['scrape']>().mockResolvedValue(trawl ?? page([]));
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('{}', { headers: { 'Content-Type': 'application/json;charset=UTF-8' } }));
+  const tracker = new SpeedyTracker({ fetcher, devtools, trawl: trawl ? { scrape } as unknown as TrawlClient : null });
+  return { devtools, scrape, fetcher, tracker };
+};
+
+describe('Speedy through a Chrome reached over DevTools', () => {
+  it('opens the tracker page there once the endpoint wants its Turnstile token, before TRAWL, and reads the page\'s own reply', async () => {
+    const { devtools, scrape, fetcher, tracker } = devtoolsTracker(visit({}), page([{}]));
+    await expect(tracker.fetch(COLLECTED)).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(devtools).toHaveBeenCalledTimes(1);
+    expect(devtools.mock.calls[0]![0]).toMatchObject({ page: `https://myspeedy.speedy.bg/pub/tracking/${COLLECTED}?language=en`,
+      request: speedyPageRequest(COLLECTED), signal: expect.any(AbortSignal) });
+    expect(devtools.mock.calls[0]![0].timeoutMs).toBeLessThanOrEqual(40_000);
+    expect(scrape).not.toHaveBeenCalled();
+    expect(adapter({ fetcher, recorder: NOOP_RECORDER, env: { SPEEDY_DEVTOOLS_WS_ENDPOINT: 'ws://10.0.0.1:3002/x' }, trawl: null,
+      browserExecutablePath: null }).steps).toEqual(['direct', 'browser', 'trawl']);
+  });
+
+  it('hands a page that met the check to TRAWL, and keeps other answers by their own kind', async () => {
+    const met = devtoolsTracker(visit(null), page([{}]));
+    await expect(met.tracker.fetch(COLLECTED)).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(met.scrape).toHaveBeenCalledTimes(1);
+    for (const [answer, kind] of [
+      [visit({ status: 404, body: text('not-found.html') }), 'not_found'],
+      [visit({ status: 406, body: '' }), 'challenge'],
+      [visit(null, 403), 'challenge'],
+      [visit(null, 429), 'rate_limited'],
+      [visit({ status: 429, body: '', headers: { 'retry-after': '60' } }), 'rate_limited'],
+      [visit({ body: null, truncated: true }), 'transport'],
+      [visit(null, null), 'transport'],
+      [visit({ body: text('collected.json').replace(COLLECTED, PARTNER) }), 'schema'],
+    ] as const) {
+      const { tracker, scrape } = devtoolsTracker(answer);
+      await expect(tracker.fetch(COLLECTED)).rejects.toMatchObject({ kind });
+      expect(scrape).not.toHaveBeenCalled();
+    }
+  });
+
+  it('leaves the page unopened when the budget cannot give it the time its Turnstile check takes', async () => {
+    const { devtools, tracker } = devtoolsTracker(visit({}));
+    await expect(tracker.fetch(COLLECTED, { budgetMs: 10_500 })).rejects.toMatchObject({ kind: 'budget' });
+    expect(devtools).not.toHaveBeenCalled();
+    await expect(tracker.fetch(COLLECTED, { budgetMs: 12_000 })).resolves.toMatchObject({ current_stage: 'delivered' });
+  });
+
+  it('confirms a number through the page alone, without TRAWL', async () => {
+    const { devtools, fetcher, tracker } = devtoolsTracker(visit({}));
+    await expect(tracker.browse(COLLECTED)).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(devtools).toHaveBeenCalledTimes(1);
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });
 

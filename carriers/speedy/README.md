@@ -10,7 +10,14 @@ the endpoint behind MySpeedy's public tracker.
    from. It answers only a request carrying the token of the tracker's Cloudflare Turnstile
    check: without one it answers every number with an empty object, and it refuses a token it
    did not issue with HTTP 406. Both are a challenge.
-2. `trawl`: the private browser service opens the tracker page for the number, in English.
+2. `browser`: with `SPEEDY_DEVTOOLS_WS_ENDPOINT`, a Chrome reached over the DevTools protocol
+   opens the tracker page for the number, in English, and keeps the page's reply for the whole
+   number. The check turns away the browsers Playwright drives, TRAWL's included, and passes an
+   ordinary Chrome with a window that the lookup watches through the Network and Page domains
+   alone, without running script in the page. `parcel-scraper devtools-browser` serves such a
+   Chrome, as [ARCHITECTURE.md](../../ARCHITECTURE.md) describes. A page that
+   sends no request did not pass its check, and the lookup goes on to `trawl`.
+3. `trawl`: the private browser service opens the tracker page for the number, in English.
    The page passes its Turnstile check and asks the endpoint for the number with its token,
    and the service's capture helper keeps that one reply for the whole number. The token stays in the
    browser. A page that sends no request did not pass its check. Passing it takes the page
@@ -74,5 +81,5 @@ from its path at `myspeedy.speedy.bg/pub/tracking/{number}`. Such links name Spe
 
 Set `SPEEDY_TRACKING_NUMBER`, and optionally `SPEEDY_UNKNOWN_NUMBER` for a not-found shipment
 number, outside the repository, with `FLARESOLVERR_URL` for the browser checks and optionally
-`SPEEDY_BROWSER_PROXY_URL`, and run
+`SPEEDY_BROWSER_PROXY_URL`, or `SPEEDY_DEVTOOLS_WS_ENDPOINT` for the `browser` step, and run
 `npm run test:carriers:live -- carriers/speedy/adapter.live.test.ts`.

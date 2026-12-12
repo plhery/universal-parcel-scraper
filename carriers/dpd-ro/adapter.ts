@@ -7,6 +7,7 @@ import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
+import { visitWithDevTools, type DevToolsCapture, type DevToolsVisit, type DevToolsVisitOptions } from '../../core/transport/devtoolsBrowser.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
@@ -49,7 +50,20 @@ export function parseDpdRoPage(page: TrawlScrapeResponse, number: string): Carri
   const captures = page.capturedResponses.filter((capture) => capture.url === dpdRoPageRequest(number));
   if (!captures.length) throw new ChallengeError(PROVIDER, 'MyDPD\'s tracker sent no tracking request; its Turnstile check did not pass');
   if (captures.length > 10) throw new SchemaError(PROVIDER, 'DPD Romania returned too many tracking responses');
-  const capture = captures[captures.length - 1]!;
+  return parseDpdRoCapture(captures[captures.length - 1]!, number);
+}
+
+/** The tracker page's reply as a Chrome reached over DevTools saw it, read as the endpoint's. */
+export function parseDpdRoVisit(visit: DevToolsVisit, number: string): CarrierResult {
+  if (visit.documentStatus === null) throw new TransportError(PROVIDER, 'The browser did not load MyDPD\'s tracker');
+  if (visit.documentStatus === 429) throw new RateLimitedError(PROVIDER);
+  if ([401, 403].includes(visit.documentStatus)) throw new ChallengeError(PROVIDER, 'DPD Romania refused its tracker page', { status: visit.documentStatus });
+  if (visit.documentStatus !== 200) throw new UpstreamHttpError(PROVIDER, visit.documentStatus);
+  if (!visit.capture) throw new ChallengeError(PROVIDER, 'MyDPD\'s tracker sent no tracking request; its Turnstile check did not pass');
+  return parseDpdRoCapture(visit.capture, number);
+}
+
+function parseDpdRoCapture(capture: DevToolsCapture & { error?: string | null; base64Encoded?: boolean }, number: string): CarrierResult {
   if (capture.status === 429) throw new RateLimitedError(PROVIDER, retryAfterMs(capture.headers['retry-after'], { dates: false }));
   if ([401, 403, 406].includes(capture.status)) throw new ChallengeError(PROVIDER, 'DPD Romania refused its Turnstile check', { status: capture.status });
   if (capture.status !== 200 && capture.status !== 404) throw new UpstreamHttpError(PROVIDER, capture.status);
@@ -62,23 +76,34 @@ export function parseDpdRoPage(page: TrawlScrapeResponse, number: string): Carri
 export class DpdRoTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; trawl?: TrawlClient | null;
     /** The proxy the browser service opens the tracker page through, for a service whose address the check turns away. */
-    browserProxy?: string | null; } = {}) {}
+    browserProxy?: string | null;
+    /** Opens the tracker page in a Chrome reached over DevTools, whose Turnstile check passes a browser nothing instruments. */
+    devtools?: ((visit: Pick<DevToolsVisitOptions, 'page' | 'request' | 'timeoutMs' | 'signal'>) => Promise<DevToolsVisit>) | null; } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}) {
     const number = normalizeDpdRoNumber(raw);
     const trawl = this.options.trawl ?? null;
     const rest = restOf(trawl, this.options.browserProxy ?? null);
     const resting = rest !== null && (pageRests.get(rest) ?? 0) > Date.now();
-    return runSteps({ carrier: 'dpd-ro', budgetMs: context.budgetMs ?? (trawl ? 60_000 : 15_000), signal: context.signal,
+    const devtools = this.options.devtools ?? null;
+    const browsing = Boolean(trawl || devtools);
+    const challenged = (error: unknown) => carrierErrorKind(error) === 'challenge';
+    return runSteps({ carrier: 'dpd-ro', budgetMs: context.budgetMs ?? (browsing ? 60_000 : 15_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
       signal.throwIfAborted();
       const { response, bytes } = await fetchBounded(`${DPD_RO_ENDPOINT}?${new URLSearchParams({ id: number, language: 'en' })}`, { signal,
         headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } }, {
-        provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(trawl ? Math.min(10_000, remainingMs) : remainingMs)), maxBytes: DPD_RO_MAX_BYTES,
+        provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(browsing ? Math.min(10_000, remainingMs) : remainingMs)), maxBytes: DPD_RO_MAX_BYTES,
         allowHttpStatuses: [404, 406], fetcher: this.options.fetcher,
       });
       return parseDpdRoReply(response.status, decodeText(bytes), number);
-    } }, { ...this.#page(number, trawl, rest), enabled: Boolean(trawl) && !resting, recovers: (error) => carrierErrorKind(error) === 'challenge' }]);
+    } }, { id: 'browser', enabled: Boolean(devtools), recovers: challenged, run: async ({ signal, remainingMs }) => {
+      const timeoutMs = Math.floor(Math.min(40_000, remainingMs - 1_000));
+      if (timeoutMs < PAGE_MIN_MS) throw new BudgetExceededError(PROVIDER, remainingMs);
+      const visit = await devtools!({ page: dpdRoTrackingUrl(number), request: dpdRoPageRequest(number), timeoutMs, signal });
+      signal.throwIfAborted();
+      return parseDpdRoVisit(visit, number);
+    } }, { ...this.#page(number, trawl, rest), enabled: Boolean(trawl) && !resting, recovers: challenged }]);
   }
 
   #page(number: string, trawl: TrawlClient | null, rest: string | null): StepSpec<CarrierResult> {
@@ -111,11 +136,14 @@ export const adapter: AdapterFactory = environment => {
   const browserProxy = environment.env.DPD_RO_BROWSER_PROXY_URL?.trim() || null;
   // Checked here, so a mistyped proxy fails at setup with a message that leaves its value out.
   if (browserProxy) browserContextProxy(browserProxy);
+  const endpoint = environment.env.DPD_RO_DEVTOOLS_WS_ENDPOINT?.trim() || null;
+  const devtools = endpoint ? (visit: Pick<DevToolsVisitOptions, 'page' | 'request' | 'timeoutMs' | 'signal'>) =>
+    visitWithDevTools({ ...visit, provider: PROVIDER, endpoint, maxBytes: DPD_RO_MAX_BYTES }) : null;
   const tracker = new DpdRoTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent,
-    trawl: environment.trawl, browserProxy });
+    trawl: environment.trawl, browserProxy, devtools });
   // No HTTP recognition: without the tracker page's Turnstile token a plain request can only be refused. Browser
   // recognition makes the lookup with its page.
-  return { id: 'dpd-ro', recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
+  return { id: 'dpd-ro', recordsSteps: true, steps: ['direct', 'browser', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
     recognizeWithBrowser: (number, context) => recognizeFromBrowserLookup(async () => {
       const result = await tracker.fetch(number, context);
       // A reply for the whole waybill without a scan is DPD Romania's record of it, with no history to reuse.
