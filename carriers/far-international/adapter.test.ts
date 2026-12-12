@@ -93,6 +93,9 @@ describe('FAR International HTTP adapter', () => {
     const delivered = parseFar(rows(row('2025-12-05 10:00:00', '【Testville】', '', '快件已签收 DELIVERED')), PARCEL);
     expect(delivered).toMatchObject({ status: 'delivered', last_update_local: '2025-12-05T10:00:00' });
     expect(delivered).not.toHaveProperty('delivered_at');
+    // Newer parcels show "【H】" on the China leg, a letter that names no place.
+    const lettered = parseFar(rows(row('2026-03-06 16:27:40', '【H】', '', 'Arrived at origin facility'), row('2026-03-06 10:00:00', '【HK】', '', 'Pickup completed, scanned')), PARCEL);
+    expect(lettered.events!.map((event) => event.location)).toEqual([undefined, 'HK']);
   });
 
   it('keeps a wall clock beside instants in the page’s order', () => {

@@ -6,6 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { isFarPlaceholder } from './identity.js';
 import { farStage } from './status.js';
 
 export const PROVIDER = 'FAR International';
@@ -46,9 +47,10 @@ function scanTime(clock: string, zone: string): Pick<CarrierEvent, 'time' | 'loc
   return { time };
 }
 
-/** "【San Francisco,CA,US】" as "San Francisco, CA, US". */
+/** "【San Francisco,CA,US】" as "San Francisco, CA, US"; a place of one letter is none. */
 function place(text: string): string {
-  return clean(text.replace(/[【】]/g, ''), 120).split(',').map((part) => part.trim()).filter(Boolean).join(', ').slice(0, 100);
+  const read = clean(text.replace(/[【】]/g, ''), 120).split(',').map((part) => part.trim()).filter(Boolean).join(', ').slice(0, 100);
+  return isFarPlaceholder(read) ? '' : read;
 }
 
 /**

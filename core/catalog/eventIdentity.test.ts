@@ -479,6 +479,16 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...depot, description: "We have your parcel and it's on its way to our depot" }, depot)).toBe(false);
   });
 
+  it('lets a FAR International scan whose one-letter place is dropped take over its stored row', () => {
+    const policy = sameInstantIdentityPolicy('far-international', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', description: 'Arrived at origin facility', location: 'H', providerCode: '' };
+    expect(policy).toMatchObject({ matchWallClock: true });
+    expect(policy?.matches?.({ ...stored, location: '' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: '' }, { ...stored, location: 'HK' })).toBe(false);
+    expect(policy?.matches?.({ ...stored, location: 'HK', stage: 'accepted' }, { ...stored, location: 'HK' })).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: '', description: 'Departed from sort facility' }, stored)).toBe(false);
+  });
+
   it('lets a NACEX platform scan whose town lost its "PLAT" take over its stored row', () => {
     const policy = sameInstantIdentityPolicy('nacex', { supportsScanMatching: true });
     const stored = { stage: 'in_transit', description: 'En tránsito', location: 'PLATTESTVILLE', providerCode: '' };
