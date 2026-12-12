@@ -1194,6 +1194,7 @@ import { adapter as heronaExpress } from '../carriers/herona-express/adapter.js'
 import { adapter as heungALine } from '../carriers/heung-a-line/adapter.js';
 import { adapter as hexiInternational } from '../carriers/hexi-international/adapter.js';
 import { adapter as hexingInternational } from '../carriers/hexing-international/adapter.js';
+import { adapter as heyCouriers } from '../carriers/hey-couriers/adapter.js';
 import { adapter as hgGlobalCargo } from '../carriers/hg-global-cargo/adapter.js';
 import { adapter as hgd } from '../carriers/hgd/adapter.js';
 import { adapter as hhh } from '../carriers/hhh/adapter.js';
@@ -4443,6 +4444,7 @@ export const REGISTRY: RegistryDefinition = {
     "heung-a-line": heungALine,
     "hexi-international": hexiInternational,
     "hexing-international": hexingInternational,
+    "hey-couriers": heyCouriers,
     "hg-global-cargo": hgGlobalCargo,
     "hgd": hgd,
     "hhh": hhh,
@@ -8470,7 +8472,7 @@ export const REGISTRY: RegistryDefinition = {
     "heung-a-line": "heung-a-line",
     "hexi-international": "hexi-international",
     "hexing-international": "hexing-international",
-    "hey-couriers": "universal",
+    "hey-couriers": "hey-couriers",
     "hfd": "universal",
     "hg-global-cargo": "hg-global-cargo",
     "hgd": "hgd",

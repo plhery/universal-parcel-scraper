@@ -18,18 +18,51 @@
   "timezone": "Australia/Sydney",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "hey-couriers",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://heycouriers.com.au/tracking.html?trackingNumber={trackingNumber}",
     "searchUrl": "https://heycouriers.com.au/tracking.html",
     "canaryUrl": "https://heycouriers.com.au/tracking.html",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "coordinates",
+      "origin",
+      "parcel_count",
+      "ship_date",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "location",
+      "coordinates",
+      "origin",
+      "parcel_count",
+      "ship_date",
+      "recipient_address"
+    ],
+    "unavailable": [
+      "provider_code",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

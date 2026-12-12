@@ -2,6 +2,71 @@
   "carrier": "hey-couriers",
   "records": [
     {
+      "number": "2025080400001",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://gioz2xnbi5.apidog.io/api-11533938",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "tracking number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "direct-freight-express",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "The example number of Hey Couriers' package tracking API documentation. The carrier's public tracker finds it as a delivered documentation package, not a customer's shipment."
+    },
+    {
+      "number": "ARP1000052447",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://gioz2xnbi5.apidog.io/api-19612220",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "article ID",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The article ID of Hey Couriers' status webhook documentation example. The carrier's public tracker finds it as a documentation package, not a customer's shipment."
+    },
+    {
+      "number": "HYC34GY3434J",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://gioz2xnbi5.apidog.io/api-11534258",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "house air waybill",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The house air waybill of Hey Couriers' package creation documentation example. The carrier's public tracker finds it as a documentation package, not a customer's shipment."
+    },
+    {
       "number": "NEXAU1022601722YQ",
       "role": "shipment",
       "evidence": "official_documentation_example",

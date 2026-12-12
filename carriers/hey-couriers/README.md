@@ -1,21 +1,47 @@
 # Hey Couriers
 
-Hey Couriers parcels use enabled universal providers. There is no dedicated adapter.
-
 Hey Couriers, in North Rocks near Sydney, delivers parcels to homes in Sydney, Melbourne, Brisbane,
 Adelaide and Perth. Much of its work is the last leg for other networks, such as CouriersPlease and
 DAI Post, so many parcels it delivers carry their numbers. Its site is heycouriers.com.au.
 
+## How it works
+
+1. `direct`: one
+   `GET https://app.services.heycouriers.com.au/tracking/package-tracking-details/?hawb={number}`,
+   the JSON service its tracking page asks, with that page as origin and referrer. It needs no
+   cookie, token or browser.
+2. `retry`: the request once more when it fails to reach the service or hangs. The first try
+   gets half of the budget, so the retry fits in the rest.
+
+- The service answers a known parcel with its statuses, an unknown number with `Package not
+  found.`, read as not found, and a parcel it lists without a status with `No delivery statuses
+  found for this package.`, read as a listing with no history. Any other refusal is
+  indeterminate. A redirect or a 404 is a moved route, a firewall page is a challenge and a 429
+  is a rate limit.
+- The reply must carry the whole number asked. The service matches case, and labels print
+  capitals, so the number is upper-cased before the request.
+
+## Notes
+
+- Each status has a wording and a minute without a zone. The network spans three time zones and
+  the reply does not say which applies, so the minutes stay `local_time`.
+- Newest first: a later minute goes first, and statuses of one minute keep the reply's order.
+- The current status is the result's when the map lists it; otherwise the newest status the map
+  or the shared wording rules know gives the stage. Its API documentation says `In Transit` is the
+  delivery round, so it reads as out for delivery.
+- The reply also carries the recipient's address and, on each status, the driver's coordinates
+  and an address. The delivery's coordinates locate the recipient's door, so the parser reads none
+  of them. The origin, piece count and shipping date are not read either.
+
+## Limitations
+
+- No places, no expected delivery, no codes and no proof of delivery.
+
 ## Numbers
 
-No public page shows one of its tracking numbers or states their layout, so there is no rule. Its
-tracker looks parcels up by their label's barcode, which is often the sending network's number.
-
-## Why there is no adapter
-
-The tracker asks an open JSON service without a session or CAPTCHA, which answers an unknown number
-with a not-found message. Its reply carries the recipient's address, which an adapter must leave
-out. No public number has shown a known parcel's reply yet. An adapter can follow.
+No public page states the layout of its tracking numbers, so there is no rule. Its tracker looks
+parcels up by their label's barcode, which is often the sending network's number. The example
+packages in its API documentation are known to the tracker.
 
 ## Links
 
@@ -23,5 +49,5 @@ Tracking links open its tracker with the number in the `trackingNumber` paramete
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/hey-couriers`, with `HEY_COURIERS_TRACKING_NUMBER` and
+optionally `HEY_COURIERS_UNKNOWN_NUMBER` set outside the repository.

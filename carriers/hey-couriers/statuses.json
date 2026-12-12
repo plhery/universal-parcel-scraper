@@ -1,4 +1,14 @@
 {
   "carrier": "hey-couriers",
-  "entries": []
+  "entries": [
+    {"wording": "Not Scanned", "stage": "registered", "language": "en", "confirmedBy": "documentation", "note": "Every new parcel's status until the depot scans it, as Hey Couriers' API documentation describes it."},
+    {"wording": "Received in Depo", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The depot's first scan of the parcel, whether a sender or another network brought it."},
+    {"wording": "Loaded by Driver", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The driver's scan while loading the parcel into the delivery vehicle, which the API documentation describes as loading for dispatch."},
+    {"wording": "In Transit", "stage": "out_for_delivery", "language": "en", "confirmedBy": "documentation", "note": "The API documentation says the parcel takes this status once the driver leaves the depot on the delivery route: out for delivery, not on its way between depots."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Failed Delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The driver could not deliver the parcel, for an absent recipient or a wrong address for instance."},
+    {"wording": "Failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "A status the tracking page's script draws as its failed step."},
+    {"wording": "RD- Return to depo", "stage": "failed_attempt", "language": "en", "confirmedBy": "documentation", "note": "The depot's scan of a parcel brought back after a failed delivery, as the API documentation words it."},
+    {"wording": "RTS- Return to Sender", "stage": "returned", "language": "en", "confirmedBy": "documentation", "note": "The parcel goes back to its sender, as the API documentation words it."}
+  ]
 }

@@ -62438,7 +62438,8 @@
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hey-couriers",
+      "localClocks": true
     },
     "canaryUrl": "https://heycouriers.com.au/tracking.html",
     "trackingUrlTemplate": "https://heycouriers.com.au/tracking.html?trackingNumber={trackingNumber}",

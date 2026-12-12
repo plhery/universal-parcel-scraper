@@ -1,0 +1,48 @@
+{
+  "success": true,
+  "data": {
+    "hawb": "ARP1000052447",
+    "origin": null,
+    "count": 1,
+    "current_status": "Delivered",
+    "delivery_date": "23-01-2026 12:44",
+    "statuses": [
+      {
+        "status": "Delivered",
+        "updated_at": "23-01-2026 10:14",
+        "place": {
+          "latitude": "23.1135647",
+          "longitude": "72.5413368",
+          "address": ""
+        }
+      },
+      {
+        "status": "Received in Depo",
+        "updated_at": "28-07-2021 14:44",
+        "place": {
+          "latitude": "-33.7719461",
+          "longitude": "150.917664",
+          "address": ""
+        }
+      },
+      {
+        "status": "Failed Delivery",
+        "updated_at": "28-07-2025 14:46",
+        "place": {
+          "latitude": "-33.7719461",
+          "longitude": "150.917664",
+          "address": ""
+        }
+      },
+      {
+        "status": "Loaded by Driver",
+        "updated_at": "22-07-2025 14:49",
+        "place": {
+          "latitude": "23.1122433",
+          "longitude": "72.5450687",
+          "address": ""
+        }
+      }
+    ]
+  }
+}

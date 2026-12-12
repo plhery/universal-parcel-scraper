@@ -6905,6 +6905,18 @@
     "reason": "Two house air waybills in Hey Couriers' documentation only offer PFLogistics in the detector."
   },
   {
+    "carrier": "hey-couriers",
+    "pattern": "^\\d{13}$",
+    "kind": "collision",
+    "reason": "The thirteen-digit example in Hey Couriers' tracking documentation has a shape many networks print, so it cannot name Hey Couriers."
+  },
+  {
+    "carrier": "hey-couriers",
+    "pattern": "^(?:ARP\\d{10}|HYC[A-Z0-9]{9})$",
+    "kind": "open",
+    "reason": "Hey Couriers' documentation shows one example of each layout, and no public shipment shows either."
+  },
+  {
     "carrier": "hfd",
     "pattern": "^A\\d{14}$",
     "kind": "open",

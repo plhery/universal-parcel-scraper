@@ -1,0 +1,39 @@
+{
+  "success": true,
+  "data": {
+    "hawb": "2025080400001",
+    "origin": "",
+    "count": 1,
+    "current_status": "Delivered",
+    "delivery_date": "04-08-2025 20:46",
+    "statuses": [
+      {
+        "status": "Delivered",
+        "updated_at": "04-08-2025 21:16",
+        "place": {
+          "latitude": "-33.7765734069",
+          "longitude": "150.8948825465",
+          "address": ""
+        }
+      },
+      {
+        "status": "Loaded by Driver",
+        "updated_at": "04-08-2025 21:15",
+        "place": {
+          "latitude": "-33.7765415947",
+          "longitude": "150.8949798986",
+          "address": ""
+        }
+      },
+      {
+        "status": "Received in Depo",
+        "updated_at": "04-08-2025 20:56",
+        "place": {
+          "latitude": "-33.7765517268",
+          "longitude": "150.8948516641",
+          "address": ""
+        }
+      }
+    ]
+  }
+}
