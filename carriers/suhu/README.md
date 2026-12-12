@@ -9,9 +9,12 @@ suhusupplychain.com. Tracked through the waybill form on its home page.
 1. `direct`: `GET https://www.suhusupplychain.com/` for the nonce in the tracking form's inline
    settings (`suhuLogistics`), then `POST /wp-admin/admin-ajax.php` with the action
    `suhu_get_tracking_info`, the number, `language=en` and that nonce, as the form does. It needs
-   no cookie, key, CAPTCHA or browser. The nonce is read fresh for every lookup.
-2. `retry`: one more read after a network failure or a timeout. The first gets half of the
-   budget.
+   no cookie, key, CAPTCHA or browser. WordPress gives every visitor the same nonce for at least
+   twelve hours, so it is kept for an hour; a kept nonce WordPress refuses is read again from the
+   page and posted once more.
+2. `retry`: one more read after a network failure, a timeout or a busy answer. The lookup has
+   thirty seconds unless the caller gives a budget; the first read gets half of it, but at least
+   twenty seconds.
 
 - The reply is JSON with one order per number asked: Suhu's order number, its line's number,
   the destination's country code, and the scans, newest first, each a wall clock, a place, an
@@ -21,6 +24,12 @@ suhusupplychain.com. Tracked through the waybill form on its home page.
   Only that answer is not found. WordPress answers a nonce it does not accept with HTTP 403 and
   `-1`, which is inconclusive; a redirect or a 404 is a moved route, a browser check is a
   challenge, and any other reply that is not the expected JSON is a schema failure.
+- The tracking action answers after eight to thirteen seconds. "Request failed, please try again
+  later" means Suhu's own system did not answer the site in time; it is inconclusive with the
+  reason `carrier_unavailable`, and asked once more when ten seconds are left. The next try
+  often answers.
+- The home page is asked gzipped: sent plain, its 240 kB trickle in for longer than a lookup's
+  budget.
 - The form's results page shows the same reply after a redirect; the adapter does not open it.
 
 ## Certificate

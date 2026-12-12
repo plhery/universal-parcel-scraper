@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { noHistoryHandoff } from '../../core/catalog/handoff.js';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -8,7 +9,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
-import { adapter, SUHU_ACTION, SUHU_API, SUHU_PAGE, SuhuTracker } from './adapter.js';
+import { adapter, inflatedSuhuPage, SUHU_ACTION, SUHU_API, SUHU_PAGE, SuhuTracker } from './adapter.js';
 import { normalizeSuhuNumber, parseSuhu, parseSuhuNonce } from './parser.js';
 import { statusMap, suhuMappedStage, suhuStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -49,7 +50,9 @@ describe('Suhu Express HTTP adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     const [[pageUrl, pageInit], [url, init]] = fetcher.mock.calls as [[string, RequestInit], [string, RequestInit]];
     expect(String(pageUrl)).toBe(SUHU_PAGE);
-    expect(pageInit).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
+    // Asked plain, the page trickles in for longer than a lookup's budget.
+    expect(pageInit).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal),
+      headers: { 'Accept-Encoding': 'gzip', 'User-Agent': 'SyntheticHost/1.0' } });
     expect(String(url)).toBe(SUHU_API);
     expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal), headers: {
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest', 'User-Agent': 'SyntheticHost/1.0' } });
@@ -218,12 +221,22 @@ describe('Suhu Express HTTP adapter', () => {
   it('tries a read that hangs once more inside the budget', async () => {
     fakeBudgetClock();
     const { fetcher, ended } = delayedFetcher([{ afterMs: Infinity }, { afterMs: Infinity }]);
-    const spent = expect(carrier(fetcher).track({ number: IN_TRANSIT }, { budgetMs: 120 })).rejects.toThrow();
-    await vi.advanceTimersByTimeAsync(120);
+    const spent = expect(carrier(fetcher).track({ number: IN_TRANSIT }, { budgetMs: 50_000 })).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(50_000);
     await spent;
     expect(fetcher).toHaveBeenCalledTimes(2);
     // Half of the budget, then the retry until it ends.
-    expect(ended).toEqual([60, 120]);
+    expect(ended).toEqual([25_000, 50_000]);
+  });
+
+  it('gives the first read at least twenty seconds, which the tracking action alone can take', async () => {
+    fakeBudgetClock();
+    const { fetcher, ended } = delayedFetcher([{ afterMs: Infinity }, { afterMs: Infinity }]);
+    const spent = expect(carrier(fetcher).track({ number: IN_TRANSIT })).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await spent;
+    // Thirty seconds by default: twenty for the first read, the rest for the retry.
+    expect(ended).toEqual([20_000, 30_000]);
   });
 
   it('recognizes a number its tracker knows, and not one it does not', async () => {
@@ -241,6 +254,60 @@ describe('Suhu Express HTTP adapter', () => {
     await expect(tracker.track({ number: IN_TRANSIT, carrier: 'suhu' }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'suhu', source: 'suhu', result: { current_stage: 'in_transit' } });
     expect(fetcher.mock.calls.some(([url]) => String(url) === SUHU_API)).toBe(true);
+  });
+});
+
+const BUSY = { success: false, data: { message: 'Request failed, please try again later' } };
+
+describe('Suhu Express site reads', () => {
+  it('inflates the home page when it comes gzipped, and refuses a damaged or oversized one', async () => {
+    const zipped = () => new Response(gzipSync(PAGE), { headers: { 'Content-Type': 'text/html; charset=UTF-8', 'Content-Encoding': 'gzip' } });
+    await expect(carrier(site(() => json(fixture('in-transit')), zipped)).track({ number: IN_TRANSIT })).resolves.toMatchObject({ current_stage: 'in_transit' });
+    const plain = new TextEncoder().encode(PAGE);
+    expect(inflatedSuhuPage(plain)).toBe(plain);
+    expect(() => inflatedSuhuPage(gzipSync(PAGE).subarray(0, 200))).toThrow(expect.objectContaining({ kind: 'transport' }));
+    expect(() => inflatedSuhuPage(gzipSync(' '.repeat(1_000_001)))).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('keeps the nonce for an hour, and reads the page again when WordPress refuses a kept one', async () => {
+    let now = 0;
+    const replies: Array<() => Response> = [];
+    const fetcher = site(() => (replies.shift() ?? (() => json(fixture('in-transit'))))());
+    const tracker = new SuhuTracker({ fetcher, now: () => now });
+    const pages = () => fetcher.mock.calls.filter(([url]) => String(url) === SUHU_PAGE).length;
+    await tracker.fetch(IN_TRANSIT);
+    now = 59 * 60_000;
+    await tracker.fetch(IN_TRANSIT);
+    expect([pages(), fetcher.mock.calls.length]).toEqual([1, 3]);
+    now = 61 * 60_000;
+    await tracker.fetch(IN_TRANSIT);
+    expect([pages(), fetcher.mock.calls.length]).toEqual([2, 5]);
+    // The kept nonce is refused: the page gives the current one, posted once more.
+    replies.push(() => html('-1', { status: 403 }));
+    await expect(tracker.fetch(IN_TRANSIT)).resolves.toMatchObject({ current_stage: 'in_transit' });
+    expect([pages(), fetcher.mock.calls.length]).toEqual([3, 8]);
+    // A nonce the page has just given and WordPress refuses is inconclusive.
+    replies.push(() => html('-1', { status: 403 }), () => html('-1', { status: 403 }));
+    await expect(tracker.fetch(IN_TRANSIT)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'nonce_expired' });
+    expect([pages(), fetcher.mock.calls.length]).toEqual([4, 11]);
+  });
+
+  it('asks again once when Suhu’s system is busy and the budget leaves time for it', async () => {
+    expect(() => parseSuhu(BUSY, IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'carrier_unavailable' }));
+    const replies = [() => json(BUSY), () => json(fixture('in-transit'))];
+    const recorder = { ...NOOP_RECORDER, step: vi.fn() };
+    const fetcher = site(() => replies.shift()!());
+    await expect(new SuhuTracker({ fetcher, recorder }).fetch(IN_TRANSIT)).resolves.toMatchObject({ current_stage: 'in_transit' });
+    // The page once, the busy answer, then the same nonce once more.
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([SUHU_PAGE, SUHU_API, SUHU_API]);
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'retry', outcome: 'ok' }));
+    const always = site(() => json(BUSY));
+    await expect(carrier(always).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'carrier_unavailable' });
+    expect(always).toHaveBeenCalledTimes(3);
+    // Less than ten seconds left: the busy answer stands.
+    const short = site(() => json(BUSY));
+    await expect(carrier(short).track({ number: IN_TRANSIT }, { budgetMs: 5_000 })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'carrier_unavailable' });
+    expect(short).toHaveBeenCalledTimes(2);
   });
 });
 

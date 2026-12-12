@@ -25,6 +25,8 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access denied)|_c
 const CLOCK = /^(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2}):(\d{2})$/;
 // The answer for a number the tracker does not know: "Error: no matching order found".
 const NOT_FOUND = /^错误信息[:：]\s*未查询到相应订单$/;
+// The plugin's answer when Suhu's own tracking system does not answer it in time, which the next try often does.
+const BUSY = /^Request failed, please try again later\.?$/i;
 const MAX_ORDERS = 20;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -96,7 +98,9 @@ export function parseSuhu(payload: unknown, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'Suhu Express returned an invalid envelope');
   }
   if (!payload.success) {
-    if (NOT_FOUND.test(clean(payload.data.message, 200))) throw new NotFoundError(PROVIDER);
+    const message = clean(payload.data.message, 200);
+    if (NOT_FOUND.test(message)) throw new NotFoundError(PROVIDER);
+    if (BUSY.test(message)) throw new IndeterminateError(PROVIDER, 'Suhu Express’s tracking system did not answer its site', { reason: 'carrier_unavailable' });
     throw new IndeterminateError(PROVIDER, 'Suhu Express did not complete the lookup');
   }
   const orders: unknown = payload.data.data;
