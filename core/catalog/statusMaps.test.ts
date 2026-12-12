@@ -2044,6 +2044,9 @@ describe("universal providers' answers", () => {
       ['Dispatch from outward office of exchange', 'in_transit'],
       // The inward office of exchange sending the item on into Swiss Post's network, as ParcelsApp relays it.
       ['Item has left OE for domestic Example (OE)', 'in_transit'], ['Item has left OE for domestic Example Office (OE)', 'in_transit'],
+      // A post's notice of its mail to the office of exchange, either way round, a departure from a town, and YTO's security scan, as ParcelsApp relays them.
+      ['Office of exchange pre-alert/posting', 'in_transit'], ['Pre-alert/posting at the office of exchange', 'in_transit'], ['Left the city', 'in_transit'],
+      ['Example transfer center, security scanning, security check passed, security scanner (outbound Example security scanner)', 'in_transit'],
       ['Virtual Manifest has been received. 发货预报已收到，正在等待货物到达我们的始发站仓库', 'registered'], ['Virtual Manifest has been received', 'registered'],
       ['Acceptance refusal', 'failed_attempt'],
       // Lietuvos paštas' acceptance, a bare receipt the shared rules leave unread.
@@ -2274,7 +2277,8 @@ describe("universal providers' answers", () => {
     ] as const) expect(answer('unknown', null, wording), wording).toEqual(mapped(stage));
     // Each is matched whole: the same words in another scan, and the report's open wording, stay unread.
     for (const wording of ['Sending the package to the sender', 'Item held at outward office of exchange for inspection', 'Dispatch from outward office of exchange delayed', 'Virtual Manifest pending',
-      'Parcel received by the recipient', 'Sent to the delivery point of another carrier']) {
+      'Parcel received by the recipient', 'Sent to the delivery point of another carrier',
+      'Office of exchange pre-alert/posting cancelled', 'Left the city warehouse', 'Example transfer center, security scanning, security check failed']) {
       expect(answer('unknown', null, wording), wording).toEqual(unknown);
     }
     for (const wording of ['Order received from retailer, awaiting stock', 'Warehouse receipt pending', 'Order confirmed., pending',

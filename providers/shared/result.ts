@@ -795,6 +795,15 @@ function providerWordingStage(description: string): Stage | undefined {
   // The destination's inward office of exchange (OE) sending the item on into the domestic network, as ParcelsApp
   // relays it for Swiss Post after the import clearance.
   if (/^item has left oe for domestic \S+(?: \S+)? \(oe\)[.!]?$/i.test(value)) return 'in_transit';
+  // A post's notice of its mail to the office of exchange, before the flight, worded either way round, as ParcelsApp
+  // relays it with no carrier: FSQH's, Shouwu's and JYTWL's maps read it as in transit.
+  if (/^office of exchange pre-?alert\/posting[.!]?$|^pre-?alert\/posting at the office of exchange[.!]?$/i.test(value)) return 'in_transit';
+  // A departure from the town the row's place names, as ParcelsApp relays it with no carrier.
+  if (/^left the city[.!]?$/i.test(value)) return 'in_transit';
+  // YTO's security scan at a transfer centre, the centre first and the scanner after ("…, security scanning, security
+  // check passed, security scanner (outbound … security scanner)"), as ParcelsApp relays it: the parcel moves on, as
+  // YTO's own map reads its security checks.
+  if (/^[^,]{1,60}, security scanning, security check passed(?:, [^,]{1,80})?[.!]?$/i.test(value)) return 'in_transit';
   // BRT's TURMOIL, a public demonstration holding the parcel up (exception in its own map), as Ship24 relays it.
   if (/^turmoil[.!]?$/i.test(value)) return 'exception';
   // SPX's drop-off at a point (DOP_Received) and its confiscation (Start_Confiscation), in SPX's English as ParcelsApp
