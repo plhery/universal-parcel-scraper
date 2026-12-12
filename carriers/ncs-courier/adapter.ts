@@ -25,8 +25,9 @@ const CARD_SHARE = 0.6;
 type Options = { fetcher?: typeof fetch; userAgent?: string };
 
 /** One request as the page makes it. Only HTTP 200 is an answer; a redirect or a 404 is a moved route. */
-async function ask(url: string, init: RequestInit & { headers: Record<string, string> }, options: Options, timeoutMs: number): Promise<string> {
-  const { response, bytes } = await fetchBounded(url, { ...init, headers: { ...init.headers, 'User-Agent': userAgentOf(options.userAgent) } },
+async function ask(url: string, init: Omit<RequestInit, 'signal'> & { headers: Record<string, string> }, signal: AbortSignal,
+  options: Options, timeoutMs: number): Promise<string> {
+  const { response, bytes } = await fetchBounded(url, { ...init, signal, headers: { ...init.headers, 'User-Agent': userAgentOf(options.userAgent) } },
     { provider: PROVIDER, fetcher: options.fetcher, maxBytes: NCS_MAX_BYTES, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
       redirect: 'manual', allowHttpStatuses: [...REDIRECTS, 404, 410] });
   if (response.status !== 200) throw new TransportError(PROVIDER, `${PROVIDER} tracking service moved`, { status: response.status });
@@ -37,14 +38,14 @@ async function ask(url: string, init: RequestInit & { headers: Record<string, st
 async function readNcs(number: string, options: Options, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
   const deadline = Date.now() + timeoutMs;
   const card = await ask(NCS_CARD_LOOKUP, {
-    method: 'POST', signal, body: JSON.stringify({ Awb: number }),
+    method: 'POST', body: JSON.stringify({ Awb: number }),
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', Origin: ORIGIN, Referer: NCS_CARD_PAGE },
-  }, options, timeoutMs * CARD_SHARE);
+  }, signal, options, timeoutMs * CARD_SHARE);
   const answer = parseNcsCardReply(card, number);
   if (answer.found) return answer.found;
   const general = await ask(ncsGeneralLookup(number), {
-    method: 'GET', signal, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', Referer: NCS_GENERAL_PAGE },
-  }, options, deadline - Date.now());
+    method: 'GET', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', Referer: NCS_GENERAL_PAGE },
+  }, signal, options, deadline - Date.now());
   return parseNcsGeneralReply(general);
 }
 
