@@ -1,6 +1,7 @@
 {
   "carrier": "apc-overnight",
   "entries": [
+    {"wording": "Collected", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The driver collected the consignment from the sender, before the sending depot scans it in."},
     {"wording": "At sending depot", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The sending depot collected the consignment and scanned it in."},
     {"wording": "At Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "At delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

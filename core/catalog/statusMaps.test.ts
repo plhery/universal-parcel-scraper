@@ -2636,7 +2636,7 @@ describe('declared status maps', () => {
 
   it("answers the wordings 13 carriers showed without a map entry, among them Yanwen's courier handover, GOFO's line haul, SEUR's refusal and APC's left as instructed, and passes over forecasts", () => {
     for (const [carrier, code, wording, stage] of [
-      ['apc-overnight', null, 'Left As Instructed', 'delivered'],
+      ['apc-overnight', null, 'Left As Instructed', 'delivered'], ['apc-overnight', null, 'Collected', 'accepted'],
       ['cdek', 'PARTNER_DELIVERS', 'Доставляется партнёром', 'in_transit'], ['cdek', 'TRANSFERRED_TO_PARTNER', 'Передан партнёру', 'in_transit'],
       ['cdek', 'CUSTOM_CLEARANCE_COMPLETED', 'Таможенное оформление завершено', 'in_transit'],
       ['cdek', 'RECEIVER_COUNTRY_CUSTOM_CLEARANCE', 'Таможенное оформление в стране назначения', 'customs'],

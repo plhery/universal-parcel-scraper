@@ -7,6 +7,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
  * consignment. The rows carry no code.
  */
 const STAGES: ReadonlyMap<string, Stage> = new Map([
+  // The driver collected the consignment from the sender; the sending depot scans it in after.
+  ['collected', 'accepted'],
   // The sending depot collected the consignment and scanned it in.
   ['at sending depot', 'accepted'],
   ['at hub', 'in_transit'],
