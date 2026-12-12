@@ -1895,6 +1895,7 @@ import { adapter as nationex } from '../carriers/nationex/adapter.js';
 import { adapter as nationwideCourierService } from '../carriers/nationwide-courier-service/adapter.js';
 import { adapter as navex } from '../carriers/navex/adapter.js';
 import { adapter as navlungo } from '../carriers/navlungo/adapter.js';
+import { adapter as ncsCourier } from '../carriers/ncs-courier/adapter.js';
 import { adapter as nege } from '../carriers/nege/adapter.js';
 import { adapter as neighbourExpress } from '../carriers/neighbour-express/adapter.js';
 import { adapter as nepalPost } from '../carriers/nepal-post/adapter.js';
@@ -5145,6 +5146,7 @@ export const REGISTRY: RegistryDefinition = {
     "nationwide-courier-service": nationwideCourierService,
     "navex": navex,
     "navlungo": navlungo,
+    "ncs-courier": ncsCourier,
     "nege": nege,
     "neighbour-express": neighbourExpress,
     "nepal-post": nepalPost,
@@ -9657,7 +9659,7 @@ export const REGISTRY: RegistryDefinition = {
     "navata": "universal",
     "navex": "navex",
     "navlungo": "navlungo",
-    "ncs-courier": "universal",
+    "ncs-courier": "ncs-courier",
     "needtail": "universal",
     "nege": "nege",
     "neighbour-express": "neighbour-express",

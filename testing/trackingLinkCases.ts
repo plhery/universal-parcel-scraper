@@ -6885,6 +6885,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'triton-express', number: 'HER00000001',
     route: /^https:\/\/login\.tritonexpress\.co\.za\/triton\/trackit\?waybillNo=HER00000001&pUser=PUBLIC&pLevel=P$/,
     marker: /No information could be found for your selection criteria/, forwarding: { notFound: /No information could be found for your selection criteria/ } },
+  // NCS Kurir's general tracker puts the link's waybill in its form, which asks for a reCAPTCHA before it searches.
+  { carrier: 'ncs-courier', number: '831300000199',
+    route: /^https:\/\/ncskurir\.com\/ncskurir\/track\?awb=831300000199$/,
+    marker: /Informasi pelacakan\s+AirWayBill/ },
 ];
 
 /**

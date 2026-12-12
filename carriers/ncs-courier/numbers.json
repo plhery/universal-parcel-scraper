@@ -12,7 +12,8 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "reportedRole": "resi",
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -32,7 +33,42 @@
           "sending"
         ]
       },
-      "note": "A customer's complaint about a payment card delivery names NCS as the courier together with this resi and says it could only be followed in the card issuer's app."
+      "note": "A customer's complaint about a payment card delivery names NCS as the courier together with this resi and says it could only be followed in the card issuer's app. NCS's card tracker finds it delivered."
+    },
+    {
+      "number": "831323717419",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://ncskurir.com/ncskurir/cardTrack",
+        "date": "2026-12-12",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "AirWayBill",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "sf-express",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "poste-italiane",
+          "brt",
+          "sto",
+          "zto",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "The example result written into the source of NCS's card tracking page. The card tracker finds it, with a pickup, a data entry and a return to the bank."
     },
     {
       "number": "NCS230327007721S",

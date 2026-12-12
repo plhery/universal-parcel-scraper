@@ -2439,7 +2439,7 @@ describe('declared status maps', () => {
     'aics', 'khubani-air-pack', 'horche-global', 'jingshengxin',
     'collicare', 'samus', 'pigeon-express', 'transpress', 'credifin', 'gle-colombia', 'dimex', 'nord-wheel', 'cargo-partner',
     'gk-global-kr', 'svuum', 'hop-nhat', 'ltl-kr', 'pickup-mtaani',
-    'un-line', 'postaplus', 'maple-logistics', 'triton-express', 'daiichi', 'hey-couriers',
+    'un-line', 'postaplus', 'maple-logistics', 'triton-express', 'daiichi', 'hey-couriers', 'ncs-courier',
   ])('answers %s by the code and wording its statuses.json records', (carrier) => {
     // A key the adapter stages by more than the scan keeps: GOLLOG's OND by the waybill's delivery type, Sentral Cargo's badges.
     const elsewhere = new Set(['gollog OND Saiu para entrega', 'sentral-cargo  Delivered', 'sentral-cargo  On Process']);

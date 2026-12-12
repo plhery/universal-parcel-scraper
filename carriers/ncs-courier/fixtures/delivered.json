@@ -1,0 +1,26 @@
+{
+  "code": 200,
+  "status": true,
+  "message": "Success",
+  "data": [
+    {
+      "AWB": "831304377730",
+      "ReferenceNumber": "",
+      "Status": "OK",
+      "TimeStamp": "2025-09-22 16:37:00",
+      "ShipperName": "BANK MAYAPADA INTERNASIONAL (PUSAT)",
+      "RelationName": "",
+      "Recipient": "",
+      "CourierName": "NCS",
+      "ReasonCode": "",
+      "ReasonNote": "",
+      "Comment": "Success",
+      "Description": "Kiriman berhasil diterima oleh penerima.",
+      "Station": "KAB. SUMENEP",
+      "Signature": "",
+      "Photo": "",
+      "Latitude": "",
+      "Longitude": ""
+    }
+  ]
+}
