@@ -4,26 +4,14 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
+import { DateTime } from 'luxon';
+import { explicitOffsetTime, isoTime, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { movementStage, STAGES } from './stages.js';
 
 const PROVIDER = 'Nova Poshta';
-const STAGES: Readonly<Record<string, Stage>> = {
-  '1': 'registered', '2': 'exception', '4': 'in_transit', '41': 'in_transit', '5': 'in_transit', '6': 'in_transit',
-  '7': 'ready_for_pickup', '8': 'ready_for_pickup', '9': 'delivered', '10': 'delivered', '11': 'delivered',
-  '14': 'in_transit', '101': 'out_for_delivery', '102': 'exception', '103': 'exception', '104': 'in_transit',
-  '105': 'exception', '106': 'delivered', '108': 'exception',
-};
-const MOVEMENT_STAGES: Readonly<Record<string, Stage>> = {
-  ...STAGES, '4': 'accepted', '80': 'in_transit', '81': 'in_transit',
-  '112': 'in_transit', '115': 'customs', '119': 'customs', '120': 'in_transit', '121': 'in_transit', '122': 'in_transit',
-  '199': 'customs',
-};
-/** A movement code's stage, unless its event names a return. */
-export function movementStage(code: string): Stage | undefined {
-  return Object.hasOwn(MOVEMENT_STAGES, code) ? MOVEMENT_STAGES[code] : undefined;
-}
 // Code 9 also closes a return at the sending branch, and code 102 opens it.
 const EVENT_STAGES: Readonly<Record<string, Stage>> = { OrderCargoReturn: 'returned', ShipmentReturnReceived: 'returned' };
 // Arrival at, and collection from, the branch or locker the recipient chose.
@@ -36,6 +24,22 @@ function movementTime(value: unknown): string | undefined {
   // Luxon normalizes impossible offsets; those must remain unresolved.
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.test(text)
     ? explicitOffsetTime(text)?.iso : undefined;
+}
+/**
+ * The feed states each scan as the instant Nova's tracker makes of the site's wall clock by reading
+ * it on Kyiv's clock (carriers/nova-global). A scan its settlement places abroad goes back to that
+ * wall clock, read on the place's clock: Nova Global's own rows of the same scans came an hour later
+ * in Poland, Czechia and Denmark, seven hours later in New York and six earlier in China. A scan in
+ * Ukraine, one no place locates, or a wall clock its zone skips keeps the stated instant.
+ */
+const NOVA_CLOCK = 'Europe/Kyiv';
+function abroadClock(time: string, location: string): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> | null {
+  const place = location ? locatePlace(location) : null;
+  const zone = place && place.country !== 'UA' ? placeTimeZone(place) : null;
+  if (!zone) return null;
+  const local = DateTime.fromISO(time, { setZone: true }).setZone(NOVA_CLOCK).toFormat("yyyy-MM-dd'T'HH:mm:ss");
+  const read = isoTime(local, zone);
+  return read?.iso ? { local_time: local, time: read.iso, time_zone: zone, time_zone_basis: 'place' } : null;
 }
 function statusOf(stage: string | undefined): CarrierStatus {
   return stage === 'delivered' ? 'delivered' : stage === 'out_for_delivery' ? 'out_for_delivery'
@@ -131,7 +135,8 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
     const name = clean(row.event, 64);
     const stage = EVENT_STAGES[name] ?? movementStage(code);
     const location = clean(row.settlement_name, 200);
-    const event: CarrierEvent = { description, provider_code: code, ...(time ? { time } : timeText ? { provider_time_text: timeText } : {}),
+    const clock = time ? abroadClock(time, location) ?? { time } : timeText ? { provider_time_text: timeText } : {};
+    const event: CarrierEvent = { description, provider_code: code, ...clock,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const division = clean(row.division_name, 200);
     if (PICKUP_EVENTS.has(name) && division) points.set(event, location ? `${division}\n${location}` : division);

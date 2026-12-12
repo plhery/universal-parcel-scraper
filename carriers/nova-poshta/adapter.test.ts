@@ -138,6 +138,25 @@ describe('Nova Poshta movement parser', () => {
     expect(result.last_update).toBeNull(); expect(result.delivered_at).toBeUndefined();
     expect(result.expected_delivery).toBeUndefined(); expect(result.events?.[0]?.time).toBeUndefined();
   });
+  it("reads a scan abroad back to the site's wall clock, which the feed states on Kyiv's", () => {
+    // The feed's instants are the site's wall clock read on Kyiv's clock: Nova Global's own rows of the same
+    // scans are an hour later in Poland in winter and seven in New York.
+    const value = history();
+    const row = value.tracking[0];
+    value.tracking = [
+      { ...row, date: '2026-12-01T11:43:17.000000Z', settlement_name: 'Warsaw' },
+      { ...row, date: '2026-12-02T05:10:00.000000Z', settlement_name: 'New York' },
+      { ...row, date: '2026-12-03T08:00:00.000000Z', settlement_name: 'Kyiv' },
+      { ...row, date: '2026-12-03T09:00:00.000000Z', settlement_name: 'Sample City' },
+    ];
+    expect(parseNovaPoshtaHistory(value, NUMBER).events?.map(({ time, local_time, time_zone, time_zone_basis }) =>
+      [time, local_time, time_zone, time_zone_basis])).toEqual([
+      ['2026-12-03T09:00:00Z', undefined, undefined, undefined],
+      ['2026-12-03T08:00:00Z', undefined, undefined, undefined],
+      ['2026-12-02T07:10:00-05:00', '2026-12-02T07:10:00', 'America/New_York', 'place'],
+      ['2026-12-01T13:43:17+01:00', '2026-12-01T13:43:17', 'Europe/Warsaw', 'place'],
+    ]);
+  });
   it('rejects wrong identities and malformed, oversized or ambiguous movements', () => {
     const wrong = history(); wrong.number = '59000000000002';
     expect(() => parseNovaPoshtaHistory(wrong, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));

@@ -65,8 +65,9 @@ describe('carrier.json', () => {
     // These normally give instants, retaining an occasional day or offset-less clock. The flag
     // would hold their answers back for a provider's dated copy, as it did Hualei trackers in gzyl.
     // APD, Neighbour, TFMXpress and Yuema Express retain the printed clock alongside an instant on every scan.
+    // Nova Poshta's movement feed gives instants, with the wall clock of the scans it places abroad.
     // CDEK's app service gives instants; only its site tracker, for orders the app does not know, gives days.
-    const unflagged = ['apd-parcel', 'bfe-express', 'cathedis', 'cdek', 'dpd', 'fan-courier-international', 'fedex', 'fst-express', 'guatex', 'gzyl', 'iflow', 'kec-ecommerce', 'la-poste', 'lufthansa-cargo', 'max-pakket', 'neighbour-express', 'postplus', 'shipter', 'solitair', 'tfmxpress', 'ups', 'usps', 'yanwen', 'yfhex', 'yuema-express'];
+    const unflagged = ['apd-parcel', 'bfe-express', 'cathedis', 'cdek', 'dpd', 'fan-courier-international', 'fedex', 'fst-express', 'guatex', 'gzyl', 'iflow', 'kec-ecommerce', 'la-poste', 'lufthansa-cargo', 'max-pakket', 'neighbour-express', 'nova-poshta', 'postplus', 'shipter', 'solitair', 'tfmxpress', 'ups', 'usps', 'yanwen', 'yfhex', 'yuema-express'];
     const writes = (folder: string) => readdirSync(path.join(carriersDirectory, folder))
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
       .some((file) => /[{ ,]local_time:/.test(readFileSync(path.join(carriersDirectory, folder, file), 'utf8')));

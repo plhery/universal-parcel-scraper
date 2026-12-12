@@ -1,5 +1,5 @@
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { movementStage } from './parser.js';
+import { movementStage } from './stages.js';
 
 /** The codes a return's event can carry: the stored scan keeps the code, not the event. */
 const RETURN_CODES = ['9', '102'];
