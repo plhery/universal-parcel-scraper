@@ -53,9 +53,10 @@
     {
       "wording": "Held at destination import office",
       "language": "en",
-      "stage": "customs",
+      "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-21"
+      "firstSeen": "2026-09-21",
+      "note": "UPU EDA, a hold at the office of exchange that names no reason; customs has its own rows."
     },
     {
       "wording": "Presented to import customs",

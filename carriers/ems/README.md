@@ -28,6 +28,8 @@ accepted. Ordinary postal items (e.g. `LZ…CN`) belong to the national operator
 - Rows arrive oldest first and are reversed rather than sorted, since clocks from different legs
   can't be compared.
 - Statuses are an exact-wording map. Customs release and "Arrived at post office" are not delivery.
+  A hold at the destination's import office names no reason, and customs have their own rows, so it
+  stays in transit.
   Export cancellation is an exception, without implying a completed return.
   Unknown wording keeps the event with an unknown status.
 - Exact duplicate rows are dropped; at most 100 events are returned.

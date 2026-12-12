@@ -12,7 +12,9 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['Held for export customs inspection', { status: 'in_transit', stage: 'customs' }],
   ['Export cancelled', { status: 'exception', stage: 'exception' }],
   ['Arrived at destination import office', { status: 'in_transit', stage: 'in_transit' }],
-  ['Held at destination import office', { status: 'in_transit', stage: 'customs' }],
+  // UPU's EDA: the office of exchange holds the item without a reason, before customs or a minute after their
+  // release, and customs have their own rows.
+  ['Held at destination import office', { status: 'in_transit', stage: 'in_transit' }],
   ['Presented to import customs', { status: 'in_transit', stage: 'customs' }],
   ['Released from import customs', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed from destination import office', { status: 'in_transit', stage: 'in_transit' }],
