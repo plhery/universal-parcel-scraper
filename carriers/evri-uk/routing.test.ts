@@ -24,7 +24,9 @@ describe('Evri service routing', () => {
 
   it('offers the domestic service alone for its C00HHA barcodes', () => {
     expect(detectCarrierMatch('C00HHA0000000001')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['evri-uk'] });
-    expect(detectCarrierMatch('COOHHA0000000001').candidates).not.toContain('evri-uk');
+    // A letter O typed for one of the zeros reads as the zero; another character there is no such barcode.
+    expect(detectCarrierMatch('COOHHA0000000001')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['evri-uk'] });
+    expect(detectCarrierMatch('C01HHA0000000001').candidates).not.toContain('evri-uk');
   });
 
   it('asks the domestic service about an all-digit barcode whose GS1 check digit holds, without choosing it', () => {

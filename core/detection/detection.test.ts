@@ -548,6 +548,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a letter O typed after the C of an Evri UK C00HHA barcode as a zero', () => {
+    for (const typed of ['cooHHA9999990001', 'CO0 HHA 9999990001', 'C0OHHA9999990001']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('C00HHA9999990001');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'unknown', candidates: ['evri-uk'] });
+    }
+    // Only before HHA, at the barcode's own length: anything else stays as typed.
+    for (const typed of ['COOHHB9999990001', 'COOHHA999999000', 'COOHHA99999900011', 'DOOHHA9999990001']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a letter O typed after CAA as the zero of a JiaYou reference', () => {
     for (const [typed, reference] of [['jy99caaod999990001', 'JY99CAA0D999990001'], ['GV99 CAAO U999 990001', 'GV99CAA0U999990001']] as const) {
       expect(normalizeTrackingNumber(typed), typed).toBe(reference);
