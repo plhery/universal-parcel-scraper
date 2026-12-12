@@ -15,6 +15,7 @@ const ENDPOINT = 'https://customerservice-onlinemessageapi.sto.cn/interactive/ge
 // Shared request-signing label and salt of STO's public online customer-service page, distributed with the maintainer's approval.
 export const STO_SOURCE = 'sto-staff';
 export const STO_SALT = 'sto-staff-sk-000';
+const FIRST_TRY_MS = 2_500;
 
 export function stoSignature(timestamp: string, salt: string): string {
   return createHash('md5').update(STO_SOURCE + timestamp + salt).digest('hex');
@@ -25,10 +26,13 @@ export class StoTracker {
 
   async fetch(raw: string, context: TrackingContext = {}) {
     const number = normalizeStoNumber(raw);
-    // A read that fails to reach STO, or hangs, is sent once more: the first try gets half of the budget.
+    // A read that fails to reach STO, or hangs, is sent once more. The first try gets half of the budget, but
+    // at least FIRST_TRY_MS: a fresh connection to STO takes up to two seconds from Europe, so half of a
+    // three-second recognition would cut most first tries short, while a refused connection still leaves time
+    // for the second.
     return runSteps({ carrier: 'sto', signal: context.signal, budgetMs: context.budgetMs ?? 15_000,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs, FIRST_TRY_MS)) },
       networkRetryStep(({ signal, remainingMs }) => this.read(number, signal, remainingMs)),
     ]);
   }

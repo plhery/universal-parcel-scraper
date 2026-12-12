@@ -223,6 +223,15 @@ describe('STO signed retrieval', () => {
     expect(refused).toHaveBeenCalledTimes(1);
   });
 
+  it('gives the first read most of a three-second recognition, which a reply from China can take', async () => {
+    const slow = vi.fn<typeof fetch>((_input, init) => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => resolve(reply()), 1_700);
+      init?.signal?.addEventListener('abort', () => { clearTimeout(timer); reject(init.signal!.reason); }, { once: true });
+    }));
+    await expect(instance(slow).track({ number: NUMBER }, { budgetMs: 3_000 })).resolves.toMatchObject({ events: expect.any(Array) });
+    expect(slow).toHaveBeenCalledTimes(1);
+  });
+
   it('recognizes a known waybill and a positively unknown one', async () => {
     const known = vi.fn<typeof fetch>().mockImplementation(async () => reply());
     await expect(instance(known).recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: '2026-01-03T10:00:00.000Z', finished: true });
