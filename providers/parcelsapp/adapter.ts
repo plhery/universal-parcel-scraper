@@ -50,6 +50,7 @@ import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
 import { cyprusPostAbroadZone } from '../../carriers/cyprus-post/clock.js';
 import { RECIPIENT_ORDER } from '../../carriers/dhl/status.js';
 import { DHLINK_RECORD_ZONE, usClockCopy } from '../../carriers/dhlink/clock.js';
+import { gofoScanZone } from '../../carriers/gofo/clock.js';
 import { EMIRATES_POST_ZONE, UAE_PLACE } from '../../carriers/emirates-post/clock.js';
 import { epostGlobalCopyZone, epostGlobalFacilityScan } from '../../carriers/epost-global/status.js';
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from '../../carriers/first-line/clock.js';
@@ -846,6 +847,19 @@ function swiftxSiteZone(payload: Record<string, unknown>, state: Record<string, 
  */
 function swiftxRelayed(number: string, destination: string | null): boolean {
   return destination === 'US' && (detectCarrierMatch(number).candidates as readonly string[]).includes('swiftx');
+}
+/**
+ * On a parcel to the US that ParcelsApp also files under GOFO, DHLink's feed relays GOFO's scans at GOFO's digits, as
+ * DHLink's own tracker gives them (carriers/dhlink): its pickup at GOFO's regional hub and the clearance it records there
+ * have the second of GOFO's own arrival and loading, and its label GOFO's label's. Filed under DHLink, on Beijing's
+ * clock, they came 16 hours before GOFO's rows. A row at a station GOFO dates, or DHLink's only label row, takes GOFO's
+ * clock for it; DHLink's own rows in China keep Beijing's.
+ */
+function gofoLineZone(payload: Record<string, unknown>, status: string, location: string, destination: string | null): string | null {
+  if (destination !== 'US' || !(Array.isArray(payload.states) ? payload.states : [])
+    .some((raw: unknown) => isRecord(raw) && /^gofo(?:express)?$/.test(nameKey(stateCarrierName(payload, raw))))) return null;
+  if (!location) return SWIFTX_LABEL.test(status.trim()) && soleDhlinkLabel(payload) ? gofoScanZone('', status) : null;
+  return gofoScanZone(location.split(',')[0] ?? '', status);
 }
 /** The clock of a US town and state, as DHLink's relays of SwiftX's scans name them. */
 function usStateClock(location: string): string | null {
@@ -1958,6 +1972,8 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
     if (usStateClock(scanLocation(name, state.location))) return undefined;
     if (SWIFTX_LABEL.test(status.trim()) && soleDhlinkLabel(payload)) return SWIFTX_LABEL_CLOCK;
   }
+  const gofo = carrier === 'dhlink' ? gofoLineZone(payload, status, scanLocation(name, state.location), destination) : null;
+  if (gofo) return gofo;
   // DHLink's and Techlink's relays of USPS's scans are on its facility's clock (`uspsRelayClock`).
   if (uspsRelayClock(carrier, status, scanLocation(name, state.location), destination) !== undefined) return undefined;
   if (carrier === 'winit' && winitRelayClock(scanLocation(name, state.location))) return undefined;

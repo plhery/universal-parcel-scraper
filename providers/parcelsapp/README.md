@@ -346,6 +346,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   own number DHLink relays SwiftX's scans at SwiftX's digits, recording them hours after their
   US reading and half a day after China's: a DHLink row under a US town and state takes that
   state's clock, and DHLink's only label row SwiftX's label clock. Its other rows keep China's.
+  When the reply also files GOFO's own scans, DHLink's pickup at GOFO's hub and the clearance
+  it records there have the second of GOFO's arrival and loading, and its label GOFO's label's:
+  on China's clock they came 16 hours early. A DHLink row at a station GOFO dates, and its only
+  label row, take GOFO's clock for them, as GOFO's adapter reads its scans.
 - DHLink and Techlink relay USPS's scans of a parcel to the US at USPS's wall clock, and
   ParcelsApp files them under the line: on China's clock DHLink's copy of an acceptance came 14
   hours before DHLink's own row of it, and Techlink's copies 16 hours before USPS's own rows.

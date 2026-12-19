@@ -3845,6 +3845,46 @@ describe('ParcelsApp result parsing', () => {
     expect(times(swx, [own, ...states.slice(-1)])).toEqual(['2026-10-29T14:49:01.000Z']);
   });
 
+  it("reads DHLink's relays of GOFO's scans on a GOFO line at GOFO's clocks", () => {
+    // Live shape: the reply files GOFO's scans under GOFO with their offset, and DHLink's pickup at GOFO's hub, the
+    // clearance it records there and its label at GOFO's digits; read on China's clock, they came 16 hours early.
+    const ktd = 'KTDWE0000000000';
+    const gofo = (date: string, status: string) => ({ date, status, carrier: 1, location: 'Chino, CA' });
+    const dhlink = (date: string, status: string, location?: string) => ({ date, status, carrier: 0, ...(location ? { location } : {}) });
+    const states = [
+      gofo('2026-11-20T04:12:34-08:00', 'Loaded on Vehicle'),
+      dhlink('2026-11-20T04:12:34Z', 'Customs import clearance completed, awaiting pickup by local carrier', 'Chino, California, United States'),
+      gofo('2026-11-19T23:45:12-08:00', 'Arrived at GOFO Regional Hub'),
+      dhlink('2026-11-19T23:45:12Z', 'Package picked up by last-mile carrier', 'Chino, California, United States'),
+      dhlink('2026-11-14T09:21:07Z', 'Package left the warehouse', 'Shenzhen'),
+      dhlink('2026-11-13T02:33:44Z', 'Shipping Label Created'),
+    ];
+    const times = (rows: Record<string, unknown>[], carriers = ['DHLink', 'GOFO Express'], destinationCode = 'US') =>
+      Object.fromEntries(parseParcelsAppResponse({ carriers, originCode: 'CN', destinationCode, states: rows }, ktd, identity(ktd),
+        'Asia/Shanghai').events?.map(({ time, description }) => [description, time]) ?? []);
+    expect(times(states)).toEqual({
+      'Loaded on Vehicle': '2026-11-20T12:12:34.000Z',
+      'Customs import clearance completed, awaiting pickup by local carrier': '2026-11-20T12:12:34.000Z',
+      'Arrived at GOFO Regional Hub': '2026-11-20T07:45:12.000Z',
+      'Package picked up by last-mile carrier': '2026-11-20T07:45:12.000Z',
+      // DHLink's own row in China keeps China's clock.
+      'Package left the warehouse': '2026-11-14T01:21:07.000Z',
+      'Shipping Label Created': '2026-11-13T10:33:44.000Z',
+    });
+    // Without GOFO's rows, or on a parcel to another country, DHLink's rows keep China's clock.
+    const china = {
+      'Customs import clearance completed, awaiting pickup by local carrier': '2026-11-19T20:12:34.000Z',
+      'Package picked up by last-mile carrier': '2026-11-19T15:45:12.000Z',
+      'Package left the warehouse': '2026-11-14T01:21:07.000Z',
+      'Shipping Label Created': '2026-11-12T18:33:44.000Z',
+    };
+    const own = states.filter(({ carrier }) => carrier === 0);
+    expect(times(own, ['DHLink'])).toEqual(china);
+    expect(times(states, undefined, 'MX')).toMatchObject(china);
+    // Beside DHLink's own label row on China's clock, GOFO's copy goes and DHLink's row keeps China's.
+    expect(times([...states, dhlink('2026-11-13T18:33:44Z', 'Shipping Label Created')])['Shipping Label Created']).toBe('2026-11-13T10:33:44.000Z');
+  });
+
   it("reads DHLink's and Techlink's relays of USPS's scans on the clock of the state their place names", () => {
     // Live shape: on a parcel to the US, the line's feed relays USPS's scans at USPS's digits, the state
     // written out or coded before the facility's kind; read on China's clock, they came 13 to 16 hours early.
