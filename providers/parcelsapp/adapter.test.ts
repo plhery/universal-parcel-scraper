@@ -784,6 +784,20 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it('reads a Chinese row it relays with itself in brackets once', () => {
+    // China Post's rows on a line's parcel, as ParcelsApp relays them without a translation; synthetic dates and office.
+    const parsed = parseParcelsAppResponse({ states: [
+      { date: '2026-05-03T10:00:00Z', status: '飞机进港(飞机进港)' },
+      { date: '2026-05-02T10:00:00Z', status: '【示例市国际互换局】已出口直封(【示例市国际互换局】已出口直封)' },
+      { date: '2026-05-01T10:00:00Z', status: '送交出口海关（送交出口海关）' },
+    ] }, number, identity());
+    expect(parsed.events?.map(({ description, stage }) => [description, stage])).toEqual([
+      ['飞机进港', 'in_transit'], ['【示例市国际互换局】已出口直封', 'in_transit'], ['送交出口海关', 'customs']]);
+    // A label with other words in its brackets keeps them.
+    expect(parseParcelsAppResponse({ states: [{ date: '2026-05-01T10:00:00Z', status: '配達完了(Delivered)' }] }, number, identity())
+      .events?.[0]?.description).toBe('配達完了(Delivered)');
+  });
+
   it('collapses only a label made of two identical halves', () => {
     const parsed = parseParcelsAppResponse({ states: [
       { date: '2026-05-02T10:00:00Z', status: 'ENTREGADOENTREGADA' },
