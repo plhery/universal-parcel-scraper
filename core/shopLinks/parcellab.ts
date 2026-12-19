@@ -10,12 +10,14 @@
  * H&M's `./index.js`) and the link's secure hash (`s`/`secureHash`). It then asks
  * `api.parcellab.com/v2/checkpoints`, anonymously; that reply names each parcel's number and courier.
  */
+import type { CarrierResult, CarrierStatus } from '../result/index.js';
+import { isRecord } from '../types.js';
 import { CARRIER_CATALOG, type CarrierId } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { parseTrackingInput } from '../detection/parse.js';
 import { validTrackingNumber } from '../detection/valid.js';
 import { linkParcel } from './parcel.js';
-import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
+import type { ParcelLabAccess, ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 export const PARCELLAB_API = 'https://api.parcellab.com/v2/checkpoints/';
 /** A page or reply is a few kilobytes; an order's checkpoints a few dozen. */
@@ -89,8 +91,8 @@ export function parcelLabLink(url: URL): ShopTrackingLink | undefined {
 export function parcelLabCarrier(code: string | undefined): CarrierId | undefined {
   const key = code?.trim().toLowerCase();
   if (!key) return undefined;
-  if (COURIERS[key]) return COURIERS[key];
-  return key in CARRIER_CATALOG && key !== 'unknown' ? key as CarrierId : undefined;
+  if (Object.hasOwn(COURIERS, key)) return COURIERS[key];
+  return Object.hasOwn(CARRIER_CATALOG, key) && key !== 'unknown' ? key as CarrierId : undefined;
 }
 
 /**
@@ -118,10 +120,29 @@ export function parcelLabLinkParcel(url: URL): ShopLinkParcel | undefined {
 
 async function boundedText(response: Response): Promise<string> {
   const length = Number(response.headers.get('content-length') ?? 0);
-  if (length > MOST_BYTES) throw new Error('too large');
-  const text = await response.text();
-  if (text.length > MOST_BYTES) throw new Error('too large');
-  return text;
+  if (length > MOST_BYTES) {
+    await response.body?.cancel();
+    throw new Error('too large');
+  }
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let text = '';
+  try {
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) return text + decoder.decode();
+      total += part.value.byteLength;
+      if (total > MOST_BYTES) {
+        await reader.cancel();
+        throw new Error('too large');
+      }
+      text += decoder.decode(part.value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
 }
 
 interface CheckpointsHeader {
@@ -239,7 +260,7 @@ export async function resolveParcelLabLink(link: ShopTrackingLink, options: Shop
     if (zip) query.set('zip', zip);
     const hash = param(url, ['s', 'secureHash']);
     if (hash) query.set('s', hash);
-    const response = await fetcher(`${PARCELLAB_API}?${query}`, { headers: { ...headers, Accept: 'application/json' }, signal: signal() });
+    const response = await fetcher(`${PARCELLAB_API}?${query}`, { redirect: 'error', credentials: 'omit', cache: 'no-store', headers: { ...headers, Accept: 'application/json' }, signal: signal() });
     // An order parcelLab doesn't hold, or no longer shows, is "Nothing found." with 404.
     if (response.status === 404 || response.status === 410) return { ...base, status: 'unresolved', reason: 'not_found' };
     if (response.status === 401 || response.status === 403) return { ...base, status: 'unresolved', reason: 'refused' };
@@ -252,11 +273,114 @@ export async function resolveParcelLabLink(link: ShopTrackingLink, options: Shop
       return { ...base, status: 'unresolved', reason: 'unavailable' };
     }
     const parcels = parcelLabReplyParcels(reply);
+    options.signal?.throwIfAborted();
+    if (options.onParcelLab && parcels && hash && user && orderNo && !zip && url.protocol === 'https:') {
+      for (const parcel of parcels) {
+        const found = shipment(reply, parcel);
+        if (!found) continue;
+        const access = { user, orderNo, signature: hash, shipment: found.id, number: parcel.trackingNumber, carrier: parcel.carrier };
+        if (!validAccess(access)) continue;
+        try {
+          await options.onParcelLab({ ...parcel }, access, found.result);
+        } catch {
+          // A consumer failing to save history must not lose the ordinary import.
+        }
+        options.signal?.throwIfAborted();
+      }
+    }
     if (!parcels) return { ...base, status: 'unresolved', reason: 'unavailable' };
     // An order the shop has not handed to a carrier yet lists no number.
     return parcels.length ? { ...base, status: 'resolved', parcels } : { ...base, status: 'unresolved', reason: 'no_tracking_yet' };
   } catch (error) {
     if (options.signal?.aborted) throw error;
     return { ...base, status: 'unresolved', reason: 'unavailable' };
+  }
+}
+
+function validAccess(a: ParcelLabAccess): boolean {
+  return [a.user, a.orderNo, a.signature, a.shipment, a.number, a.carrier].every(value => typeof value === 'string') &&
+    /^\d{3,12}$/.test(a.user) && /^[\w.-]{1,128}$/.test(a.orderNo) &&
+    /^[\w.~-]{6,256}$/.test(a.signature) && /^[\w-]{1,128}$/.test(a.shipment);
+}
+
+function instant(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:?\d\d)$/.test(value)) return;
+  // Date.parse rolls impossible calendar dates into the next month.
+  const day = value.slice(0, 10);
+  const midnight = Date.parse(day);
+  if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== day || value.slice(11, 13) === '24') return;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? new Date(time).toISOString() : undefined;
+}
+
+// https://docs.parcellab.com/docs/developers/data-elements/lifecycle-model/status-model
+// Emit fixed labels only. The order and even a checkpoint's text can contain recipient details.
+function checkpoint(row: Record<string, unknown>, last: Record<string, unknown>) {
+  const time = instant(row.timestamp);
+  if (!time || row.shown !== true) return;
+  const scan = (stage: CarrierStatus, label: string) => ({ time, stage, description: 'parcelLab: ' + label });
+  switch (row.status) {
+    case 'Delivered': return last.code === row.status && time === instant(last.timestamp) ? scan('delivered', 'Delivered') : undefined;
+    case 'Out for delivery':
+    case 'OutForDelivery': return scan('out_for_delivery', 'Out for delivery');
+    case 'In transit':
+    case 'InTransit': return scan('in_transit', 'In transit');
+    default: return;
+  }
+}
+
+function shipment(reply: unknown, parcel: Pick<ShopLinkParcel, 'trackingNumber' | 'carrier'>) {
+  if (!isRecord(reply) || !Array.isArray(reply.header) || !isRecord(reply.body) || parcel.carrier === 'unknown') return;
+  if (reply.header.length > 100) return;
+  const headers = reply.header.filter(isRecord);
+  const matches = headers.filter(h => typeof h.tracking_number === 'string' &&
+    normalizeTrackingNumber(h.tracking_number) === normalizeTrackingNumber(parcel.trackingNumber));
+  const h = matches[0];
+  if (!h || matches.length !== 1 || typeof h.id !== 'string' || headers.filter(other => other.id === h.id).length !== 1 ||
+      !isRecord(h.delivery_info) || h.delivery_info.isReturn !== false || !isRecord(h.courier) ||
+      typeof h.courier.name !== 'string' || parcelLabCarrier(h.courier.name) !== parcel.carrier ||
+      !Object.hasOwn(reply.body, h.id)) return;
+  const rows = reply.body[h.id];
+  if (!Array.isArray(rows) || rows.length > 500) return;
+  const last = isRecord(h.last_delivery_status) ? h.last_delivery_status : {};
+  const unique = new Map<string, NonNullable<ReturnType<typeof checkpoint>>>();
+  for (const row of rows) {
+    const event = isRecord(row) && checkpoint(row, last);
+    if (event) unique.set(event.time + ':' + event.stage, event);
+  }
+  const events = [...unique.values()].sort((a, b) => b.time.localeCompare(a.time));
+  const latest = events[0];
+  const result: CarrierResult | null = latest ? {
+    events, current_stage: latest.stage, status: latest.stage,
+    last_update: latest.time, last_status_text: latest.description,
+  } : null;
+  return { id: h.id, result };
+}
+
+/** A signed order is never retried without its signature, or sent to a redirect target. */
+export async function refreshParcelLab(access: ParcelLabAccess, options: Pick<ShopLinkResolveOptions, 'signal' | 'fetcher' | 'timeoutMs'> = {}):
+Promise<{ status: 'ok'; result: CarrierResult } | { status: 'expired' | 'limited' | 'unavailable' | 'empty' }> {
+  options.signal?.throwIfAborted();
+  if (!validAccess(access)) return { status: 'expired' };
+  const parcel = parcelLabParcel(access.number, access.carrier);
+  if (!parcel || parcel.carrier !== access.carrier) return { status: 'expired' };
+  const query = new URLSearchParams({ user: access.user, orderNo: access.orderNo, s: access.signature, lang: 'en' });
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? 8000);
+  try {
+    const response = await (options.fetcher ?? fetch)(`${PARCELLAB_API}?${query}`, {
+      signal: options.signal ? AbortSignal.any([options.signal, timeout]) : timeout,
+      redirect: 'error', credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' },
+    });
+    options.signal?.throwIfAborted();
+    if ([401, 403, 404, 410].includes(response.status)) return { status: 'expired' };
+    if (response.status === 429) return { status: 'limited' };
+    if (!response.ok) return { status: 'unavailable' };
+    const found = shipment(JSON.parse(await boundedText(response)), parcel);
+    options.signal?.throwIfAborted();
+    if (!found || found.id !== access.shipment) return { status: 'empty' };
+    return found.result ? { status: 'ok', result: found.result } : { status: 'empty' };
+  } catch {
+    options.signal?.throwIfAborted();
+    return { status: 'unavailable' };
   }
 }

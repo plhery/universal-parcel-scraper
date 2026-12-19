@@ -123,6 +123,22 @@ a platform's page that names no parcel yet comes back as the resolution's `link`
 `carriedLink(url)` hands back the address a link writes into itself, as Amazon SES's and DHL eCommerce's
 `/lnk/` links do, up to two levels in and with no request, for an email's reader to read in the link's place.
 
+For signed parcelLab orders, a server can pass an optional `onParcelLab(parcel, access, initial)`
+callback to `resolveShopTrackingLink`. It receives a private capability for each unambiguous outbound
+shipment, plus a sanitized result when the order already has recognized visible scans. The resolved
+parcel list contains no capability. Treat the original link and unresolved links as private.
+Number-only links, unsigned orders, returns and links with a postcode give no capability.
+The resolver awaits the callback and ignores failures. Handle storage errors inside the callback.
+
+With the owner's consent, keep the capability encrypted and bound to that owner and shipment.
+Never log it or share responses between accounts. `refreshParcelLab(access, { signal })` returns
+`ok` with a result, `empty` when no matching usable history is available, `limited` for throttling,
+`unavailable` for a temporary failure or `expired` when access should be discarded. Consumers own
+scheduling, backoff and deletion. Check permitted refresh intervals with the provider.
+The reader accepts explicitly zoned timestamps and a conservative
+subset of [parcelLab's status codes](https://docs.parcellab.com/docs/developers/data-elements/lifecycle-model/status-model).
+It emits fixed descriptions and omits recipient fields, locations and free text.
+
 ### HTTP and Docker
 
 ```sh

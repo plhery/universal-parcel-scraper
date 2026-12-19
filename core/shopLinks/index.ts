@@ -124,3 +124,6 @@ export async function resolveShopTrackingLink(link: ShopTrackingLink | string, o
   const resolved = await resolveShopTrackingLink(shop, { ...options, timeoutMs });
   return resolved.status === 'unresolved' && resolved.reason !== 'unsupported' ? { ...resolved, link: resolved.link ?? shop } : resolved;
 }
+
+export type { ParcelLabAccess } from './types.js';
+export { refreshParcelLab } from './parcellab.js';

@@ -1,3 +1,4 @@
+import type { CarrierResult } from '../result/index.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import type { DetectionConfidence } from '../detection/types.js';
 
@@ -51,6 +52,8 @@ export type ShopLinkResolution =
   | { platform?: ShopTrackingPlatform; shop?: string; status: 'unresolved'; reason: ShopLinkFailure; session?: string; link?: ShopTrackingLink };
 
 export interface ShopLinkResolveOptions {
+  /** Opt-in private consumer. Called only for uniquely identified outbound signed orders. */
+  onParcelLab?: (parcel: ShopLinkParcel, access: ParcelLabAccess, result: CarrierResult | null) => void | Promise<void>;
   fetcher?: typeof fetch;
   signal?: AbortSignal;
   /** The whole resolution's time, all requests included. Defaults to ten seconds. */
@@ -58,4 +61,14 @@ export interface ShopLinkResolveOptions {
   userAgent?: string;
   /** The `session` an earlier resolution of the same link gave, kept as it came. */
   session?: string;
+}
+
+/** Private order access. Never expose in a resolution, URL shown to users, telemetry or shared cache. */
+export interface ParcelLabAccess {
+  user: string;
+  orderNo: string;
+  signature: string;
+  shipment: string;
+  number: string;
+  carrier: string;
 }
