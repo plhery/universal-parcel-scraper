@@ -133,6 +133,20 @@ export const LINE_HANDOVER = milestone('in_transit', 'in_transit', 'Shipment tak
 export const RETURN_LEG: ReadonlySet<string> = new Set(['RETOURE_SORTED', 'RETOURE_IN_DELIVERY']);
 export const SENT_BACK: ReadonlySet<string> = new Set<Stage>(['failed_attempt', 'exception', 'returned']);
 
+/**
+ * Vinted's sales abroad travel through Hermes as returns to Vinted's hub in the buyer's country, "Die Retoure wurde dem
+ * Absender Vinted - FR erfolgreich übergeben" ("…handed over to the sender Vinted - FR"). Handing the parcel to that hub
+ * passes it on to Vinted's delivery there, in transit: it has not gone back to anyone.
+ */
+export const RETOURE_DELIVERED = 'RETOURE_DELIVERED';
+const VINTED_HUB = /\b(?:dem Absender|to the sender) Vinted - [a-z]{2}\b/i;
+export const VINTED_HANDOVER = milestone('in_transit', 'in_transit', "Handed over to Vinted's delivery abroad");
+
+/** The milestone for a row, by its `parcelStatus` and the carrier's wording of it. */
+export function hermesGermanyRowMilestone(parcelStatus: string, wording: string): Milestone | undefined {
+  return parcelStatus === RETOURE_DELIVERED && VINTED_HUB.test(wording) ? VINTED_HANDOVER : hermesGermanyMilestone(parcelStatus);
+}
+
 /** The code for a parcel put into a Hermes Box, which waits there for its recipient. */
 export const IN_PARCELBOX = 'DELIVERED_PARCELBOX';
 
@@ -146,7 +160,7 @@ export function hermesGermanyMilestone(parcelStatus: string): Milestone | undefi
 
 /** What the map says about one row by its `parcelStatus`, the provider code every row carries. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? hermesGermanyMilestone(code)?.stage : undefined),
+  stage: (code, wording) => (code ? hermesGermanyRowMilestone(code, wording)?.stage : undefined),
   gaps: [...IGNORED_BOOKING_STATUS].map((code) => ({
     code,
     note: "The recipient's delivery preference, not a movement: the parcel keeps the stage of the scan before it, and the adapter drops the row so it cannot move the parcel backwards.",

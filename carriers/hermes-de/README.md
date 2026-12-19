@@ -95,6 +95,10 @@ tracking page shows them in the visitor's zone like Hermes's own.
   dropped off at a ParcelShop (accepted, not yet returned), sorted at a hub and taken out
   for delivery to the merchant. After a failed delivery or a return to the sender, its
   sorting and delivery round are an exception.
+- Vinted's sales abroad travel through Hermes as returns to Vinted's hub in the
+  buyer's country, "Vinted - FR". Their hand-over to that hub (`RETOURE_DELIVERED`)
+  passes the parcel on to Vinted's delivery there, so it reads as in transit
+  rather than returned.
 - Abroad, a partner such as PostNord, InPost or Correos delivers the parcel.
   The tracking page links the partner's tracking page as the international
   delivery partner (`viewParameters.internationalTrackingLink`). When the

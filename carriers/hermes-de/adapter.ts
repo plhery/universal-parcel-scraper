@@ -12,7 +12,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  COLLECTED_AT_PARCELSHOP, DELIVERED_ABROAD, hermesGermanyMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, LINE_HANDOVER, type Milestone,
+  COLLECTED_AT_PARCELSHOP, DELIVERED_ABROAD, hermesGermanyMilestone, hermesGermanyRowMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, LINE_HANDOVER, type Milestone,
   NOT_COLLECTED_ABROAD, ON_ITS_WAY, RETURN_HANDOVER, RETURN_LEG, SENT_BACK, TAKEOVER,
 } from './status.js';
 
@@ -207,10 +207,10 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
     const identity = `${time}|${entry.parcelStatus}`;
     if (seen.has(identity) || IGNORED_BOOKING_STATUS.has(entry.parcelStatus)) continue;
     seen.add(identity);
-    const metadata = hermesGermanyMilestone(entry.parcelStatus);
     // historyText is the carrier's display wording; the `status` field only
     // carries generic HAPPY/FINISHED buckets and is never display text.
     const rawText = clean(entry.historyText);
+    const metadata = hermesGermanyRowMilestone(entry.parcelStatus, rawText);
     const location = wordedPlace(rawText, entry.parcelStatus);
     events.push({
       timestamp: date.toMillis(),

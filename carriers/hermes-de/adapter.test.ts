@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HermesGermanyTracker, parseHermesGermanyResponse } from './adapter.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
@@ -184,6 +185,25 @@ describe('Hermes Germany', () => {
     expect(own).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
     expect(own.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'accepted', 'accepted', 'registered']);
     expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'DELIVERY_FAILED_NOT_MET_4X', 'RETOURE_IN_DELIVERY'), NUMBER).current_stage).toBe('exception');
+  });
+
+  it("reads a Vinted sale's hand-over to Vinted's hub abroad as in transit, and a return handed to a merchant as returned", () => {
+    const handedTo = (historyText: string) => [{ barcode: NUMBER, parcelProgress: [
+      { parcelStatus: 'RETOURE_ANNOUNCED', timestamp: '2026-09-01T09:00:00Z' },
+      { parcelStatus: 'RETOURE_DROP_OFF', timestamp: '2026-09-02T09:00:00Z' },
+      { parcelStatus: 'RETOURE_SORTED', timestamp: '2026-09-03T09:00:00Z' },
+      { parcelStatus: 'RETOURE_DELIVERED', timestamp: '2026-09-05T09:00:00Z', historyText },
+    ] }];
+    for (const text of ['Die Retoure wurde dem Absender Vinted - FR erfolgreich übergeben.',
+      'The retoure was successfully handed over to the sender Vinted - FR.']) {
+      const vinted = parseHermesGermanyResponse(handedTo(text), NUMBER);
+      expect(vinted).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: text });
+      expect(vinted.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted', 'registered']);
+      expect(statusMapAnswer({ carrier: 'hermes-de', providerCode: 'RETOURE_DELIVERED', description: text })).toMatchObject({ stage: 'in_transit' });
+    }
+    const merchant = 'Die Retoure wurde dem Absender Beispiel Shop erfolgreich übergeben.';
+    expect(parseHermesGermanyResponse(handedTo(merchant), NUMBER)).toMatchObject({ current_stage: 'returned' });
+    expect(statusMapAnswer({ carrier: 'hermes-de', providerCode: 'RETOURE_DELIVERED', description: merchant })).toMatchObject({ stage: 'returned' });
   });
 
   it.each([
