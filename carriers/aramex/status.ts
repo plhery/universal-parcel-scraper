@@ -56,8 +56,14 @@ const notes = new Set([
   'Shipment situation update: Console not arrived: Delay in transit - Due to airline connection.',
 ]);
 
+// The customs declaration's movement reference number, recorded in the minute of a transit scan: "Shipment update: Code 1 |
+// MRN: …". Data, not a movement.
+const CUSTOMS_REFERENCE = /^shipment update: code \d{1,3} \| mrn: [a-z0-9]{6,40}$/i;
+const CUSTOMS_REFERENCE_NOTE = "The customs declaration's reference, recorded beside a transit scan: data, not a movement, so the parcel keeps "
+  + 'the stage of the scan before it, which the stored record does not keep.';
+
 export function isAramexNote(value: string): boolean {
-  return notes.has(value);
+  return notes.has(value) || CUSTOMS_REFERENCE.test(value);
 }
 
 export function classifyAramexStatus(value: string): ClassifiedStatus | undefined {
@@ -77,4 +83,5 @@ export const statusMap: CarrierStatusMap = {
     wording: normalizeStatusWording(text),
     note: 'A note beside the movement, on contact, payment, a check or the network: the parcel keeps the stage of the scan before it, which the stored note does not keep.',
   })),
+  gapNote: (_code, text) => (CUSTOMS_REFERENCE.test(text) ? CUSTOMS_REFERENCE_NOTE : undefined),
 };

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { adapter, AramexTracker } from './adapter.js';
@@ -56,6 +57,14 @@ describe('Aramex direct tracking', () => {
     const wording = 'The customer has shared new delivery instructions and the status will be updated once shipment is out for delivery';
     expect(isAramexNote(wording)).toBe(true);
     expect(classifyAramexStatus(wording)).toBeUndefined();
+  });
+  it('keeps the customs reference recorded beside a transit scan a note, whatever reference it names', () => {
+    for (const wording of ['Shipment update: Code 1 | MRN: JSA000000000000', 'Shipment update: Code 12 | MRN: 26AE0000000000000']) {
+      expect(isAramexNote(wording), wording).toBe(true);
+      expect(statusMapAnswer({ carrier: 'aramex', providerCode: null, description: wording }), wording)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    }
+    expect(isAramexNote('Shipment update: Code 1')).toBe(false);
   });
   it('reads the service, weight and destination country from the shipment details', () => {
     const result = parseAramex(html, NUMBER);
