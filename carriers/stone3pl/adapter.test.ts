@@ -157,6 +157,11 @@ describe('Stone3PL', () => {
       // DHL eCommerce's label and its wait for the parcel, written while the line holds it.
       'Example Town, ZZ, US LABEL CREATED', 'Example Town, ZZ, US EN ROUTE TO DHL ECOMMERCE OR AWAITING PROCESSING',
     ].map(stage)).toEqual(Array(13).fill({ kind: 'mapped', stage: 'in_transit' }));
+    // The German partner's collection at the line's hub and its trips between its hubs, the hubs in brackets.
+    expect(['Hub Nord 【Beispielstadt】【Hub Nord】Ihr Sendung wurde abgeholt.', 'Hub# 【Beispielstadt】Die Sendung ist bei【Hub Ost】 angekommen.',
+      'Hub Ost 【Beispielstadt】Die Sendung hat【Hub Ost】verlassen. Weiterversand nach【Hub Süd】'].map(stage))
+      .toEqual(Array(3).fill({ kind: 'mapped', stage: 'in_transit' }));
+    expect(stage('Hub Nord 【Beispielstadt】Die Sendung wurde zugestellt.')).toEqual({ kind: 'unknown' });
     // The customs broker at the destination, in the line's spelling.
     expect(stage('Customs clearance agent received the shipment in destnation country.')).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(stone3plStage('Returned, ZZ, US PROCESSED')).toBeUndefined();

@@ -36,6 +36,10 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [new RegExp(`^(?:${TOWN} )?parcel (?:processed at|departure in) ${TOWN} sorting centre\\.?$`), 'in_transit'],
   // The destination's distribution centre, named by its airport's code first.
   [/^(?:…|[a-z]{3}) depart from the destination distribution center\.?$/, 'in_transit'],
+  // The German partner's rows, a place before them and the hubs in brackets: "PLACE 【TOWN】【HUB】Ihr Sendung wurde
+  // abgeholt.", its collection of the parcel at the line's hub, then "…Die Sendung ist bei【HUB】 angekommen." and "…Die
+  // Sendung hat【HUB】verlassen. Weiterversand nach【HUB】", its trips between its hubs.
+  [/^(?:[^【】]{1,40} )?(?:【[^】]*】)+ ?(?:ihr sendung wurde abgeholt\.?|die sendung ist bei ?【[^】]*】 ?angekommen\.?|die sendung hat ?【[^】]*】 ?verlassen\. weiterversand nach ?【[^】]*】)$/, 'in_transit'],
 ];
 
 // The place some scans name before their wording: "PLACE, Arrived at origin facility", or DHL eCommerce's town, state and
