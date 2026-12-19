@@ -437,8 +437,9 @@ describe('carrier names reported by universal providers', () => {
     expect(carrierIdFromName('myKN')).toBe('kuehne-nagel');
   });
 
-  it("reads ParcelsApp's English name for MBE Italy as its Italian one", () => {
+  it("reads ParcelsApp's names for MBE Italy, in English, and for Benben International, in capitals", () => {
     expect(carrierIdFromName('Mail Boxes Etc. Italy')).toBe('mbe-it');
+    expect(carrierIdFromName('BENBEN')).toBe('benben');
   });
 
   it.each(['Example Parcel Co', 'Example Express Italy', 'Postexample Courier'])('treats %s as new', (name) => {
