@@ -25,10 +25,10 @@ No account, key, CAPTCHA or browser is needed.
 - The rows carry no zone. Each is on the clock of its place, and the tracker sorts them by those wall clocks, so a
   flight's departure can be listed above a landing that came hours after it. The adapter keeps the tracker's order.
   Rows in China, and the rows without a place before any row abroad, which are the Shenzhen warehouse's, are dated
-  on Beijing's clock: 17TRACK's copies have those instants to the second. The other rows keep their wall clock, and a
-  lookup dates them by their place ([clocks](../../places/README.md#clocks)): a town or a country of one clock gives
-  its own, and a row that names only a country of several clocks, such as the United States, takes the clock of the
-  leg the parcel was on.
+  on Beijing's clock: 17TRACK's copies have those instants to the second. The other rows keep their wall clock, in
+  17TRACK's copies too, which label them UTC, and a lookup dates them by their place
+  ([clocks](../../places/README.md#clocks)): a town or a country of one clock gives its own, and a row that names only
+  a country of several clocks, such as the United States, takes the clock of the leg the parcel was on.
 - The hand-over to the delivery company in the destination country, "Your package has been handed over to the
   courier supplier", is transit. The shared rules would read it as the delivery round, so a scoped rule reads
   universal providers' copies the same way.

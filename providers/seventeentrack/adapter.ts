@@ -306,6 +306,13 @@ const HUAHAN = 190003;
 const FIRST_LINE = 191047;
 
 /**
+ * 17TRACK's carrier 191596, OCK, whose tracker runs FIRST LINE's software, dates the rows in China on Beijing's clock and
+ * the destination's wall clocks as UTC: so read, a flight's departure from Korea came three hours after its landing in the
+ * United States. Its rows are read as FIRST LINE's, a row placed outside China keeping its wall clock as OCK's adapter keeps it.
+ */
+const OCK = 191596;
+
+/**
  * 17TRACK's carrier 191030, Suhu supply chain, labels every row with Beijing's +08:00, the destination's included:
  * so read, the Amsterdam scans came seven hours early. As Suhu's own adapter reads them, a row placed outside China
  * keeps its wall clock, a row without a place takes the clock Suhu's answer is dated on (`suhuClocks`), and a row in
@@ -1118,7 +1125,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     // The clocks HuaHan's adapter reads the rows after its hand-off on; Landmark Global's relay keeps 17TRACK's reading.
     const huahanRows = huahan ? provider.events.map((raw: unknown) => ({ description: isRecord(raw) ? text(raw.description) : '' })) : [];
     const huahanRelay = huahan && !huahanLandmarkRelay(huahanRows) ? huahanRelayZones(huahanRows, huahanBound) : [];
-    const firstLine = reported.key === FIRST_LINE;
+    const firstLine = reported.key === FIRST_LINE || reported.key === OCK;
     const suhu = reported.key === SUHU;
     const jsZones = reported.key === JS_EXPRESS && provider.events.length <= MAX_EVENTS ? jsExpressRowZones(provider.events.map((raw: unknown) => (
       isRecord(raw) ? { local: rawClock(raw) ?? '', status: text(raw.description), address: text(raw.location) } : { local: '', status: '', address: '' }))) : [];
@@ -1217,7 +1224,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         ? huahanStatedWall(text(raw.description)) ?? (beijing && juxiAbroad ? zonedWall(raw, juxiAbroad) : null) : null;
       // JS Express's row on the clock its own adapter reads it on, whatever offset it states.
       const jsZone = jsZones[index] ?? null;
-      // A FIRST LINE or Suhu row at the destination, on its facility's wall clock.
+      // A FIRST LINE, OCK or Suhu row at the destination, on its facility's wall clock.
       const firstLineAbroad = (firstLine || suhu) && text(raw.location).trim() !== '' && !firstLineInChina(text(raw.location))
         && !(suhu && SUHU_CHINA.test(text(raw.location).trim()));
       // Poland Post's scan on Warsaw's clock, or a partner's after the departure from Poland on the recipient's.

@@ -291,6 +291,10 @@ carrier.
   early, before the customs scans that follow it. A row placed outside China and Hong Kong
   keeps its wall clock in `local_time`, as the
   [FIRST LINE adapter](../../carriers/first-line/README.md) keeps it.
+- OCK (carrier key 191596), whose tracker runs FIRST LINE's software, gets Beijing's clock on its
+  rows in China and the destination's wall clocks as UTC, which put a departure from Korea after
+  the landing in the United States that followed it. Its rows are read as FIRST LINE's, as the
+  [OCK adapter](../../carriers/ock-cn/README.md) keeps them.
 - Suhu supply chain (carrier key 191030) gets the same `+08:00` on every row, its `AMS` scans
   included. A row placed outside China keeps its wall clock in `local_time`, as the
   [Suhu adapter](../../carriers/suhu/README.md) keeps it; a row in China keeps 17TRACK's reading.

@@ -888,6 +888,24 @@ describe('17TRACK result parsing', () => {
       .events?.[0]?.time).toBe('2026-05-11T11:40:00.000Z');
   });
 
+  it("keeps the wall clocks of OCK's rows abroad, which 17TRACK labels UTC, and its reading of the rows in China", () => {
+    // So read, the departure from Korea came three hours after the landing in the United States that followed it.
+    const row = (iso: string, description: string, location: string) => ({
+      time_iso: iso, time_utc: null, time_raw: { date: iso.slice(0, 10), time: iso.slice(11, 19), timezone: null },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const parsed = parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key: 191596, name: 'OCK', country: 'CN' }, events: [
+        row('2026-05-14T01:07:00+00:00', 'Next stop destination airport', 'KR'),
+        row('2026-05-13T22:00:00+00:00', 'Arrived at destination airport', 'US'),
+        row('2026-05-12T15:04:00+00:00', 'Arrived at the International airport', 'KR'),
+        row('2026-05-10T14:27:00+08:00', 'Export customs declaration completed', 'ShenZhen'),
+        row('2026-05-01T18:54:59+08:00', 'Packaged', ''),
+      ] }] } } }] }, number);
+    expect(parsed.events?.map((event) => event.time ?? `local ${event.local_time}`)).toEqual([
+      'local 2026-05-14T01:07:00', 'local 2026-05-13T22:00:00', 'local 2026-05-12T15:04:00',
+      '2026-05-10T06:27:00.000Z', '2026-05-01T10:54:59.000Z']);
+  });
+
   it("keeps the wall clocks of Suhu's rows at the destination, which 17TRACK labels with Beijing's +08:00", () => {
     // So read, the Amsterdam scans came seven hours early; the rows in China keep 17TRACK's reading.
     const row = (date: string, time: string, description: string, location: string) => ({
