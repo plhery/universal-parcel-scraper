@@ -81,6 +81,14 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Despatched and en route to Inpost",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "CNE's hand-over to InPost in Britain, whose own scans follow: on the way."
+    },
+    {
       "wording": "Released From Export Customs",
       "language": "en",
       "stage": "in_transit",

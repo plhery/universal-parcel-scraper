@@ -139,6 +139,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
       "note": "The last-mile carrier setting the delivery's day, under the tracker's out-for-delivery group: seen with its shipping data, days before any scan, and in the minute of a failed attempt. A notice, not a round, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "code": "77537",
+      "wording": "Lastmile Notice: Hold for Future Delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The last-mile carrier holding the parcel for a later delivery day, seen in the minute of its in-transit scan: on the way, not on a round, even after one."
     }
   ]
 }

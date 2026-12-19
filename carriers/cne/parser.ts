@@ -33,8 +33,8 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Your shipment delivery attempt failed [Recipient not at home]': 'failed_attempt',
   // Arrival in the destination country, before its sorting and customs, not at the delivery office.
   'Arrived at destination': 'in_transit',
-  // CNE's hand-over to the destination network, before that network's own acceptance.
-  'Handled by local carrier': 'in_transit',
+  // CNE's hand-over to the destination network, before that network's own acceptance, and to InPost in Britain.
+  'Handled by local carrier': 'in_transit', 'Despatched and en route to Inpost': 'in_transit',
   // DHL's sort in Germany as CNE relays it after the hand-over, under its shipping code, and its letter centre
   // ("Briefzentrum") processing a small parcel after the import release.
   'The shipment has been processed in the parcel center of origin.': 'in_transit',

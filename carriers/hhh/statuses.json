@@ -34,6 +34,10 @@
     {"wording": "Inbound to customs temporary warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The parcel enters the customs warehouse for import clearance."},
     {"wording": "Released From Import Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "Import clearance done, as the map reads the other release."},
     {"wording": "Prepared for last mile handover", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19"},
-    {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The hand-over to the delivering network abroad, whose own scans follow: no delivery to the recipient."}
+    {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The hand-over to the delivering network abroad, whose own scans follow: no delivery to the recipient."},
+    {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "HHH collecting the parcel from the sender, after the sender's preparation and before its sorting centre."},
+    {"wording": "Released From Export Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "Export clearance done, as the map reads the import release."},
+    {"wording": "Arrive at international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The parcel at the airport for its international flight."},
+    {"wording": "Item Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19"}
   ]
 }
