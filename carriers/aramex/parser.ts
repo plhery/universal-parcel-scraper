@@ -1,5 +1,5 @@
 import { load } from 'cheerio';
-import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { fromLooseFormat } from '../../core/time/fields.js';
@@ -50,6 +50,11 @@ export function parseAramex(html: string, number: string): CarrierResult {
   const identifiers = $('.shipment-info .shipment-num h5');
   if (identifiers.length !== 1 || clean(identifiers.text(), 64) !== requested) throw new SchemaError('Aramex', 'Aramex returned a different shipment detail');
   const tables = $('table.collected');
+  // A shipment record Aramex has created before it has the parcel: no scan table, and the progress rail stands at
+  // its first step, Created, under the page's empty date for the latest update.
+  if (!tables.length && $('.shipment-progess-point.start.current').length === 1 && !$('.shipment-progess-point.current:not(.start)').length) {
+    throw new NoHistoryError('Aramex', 'Aramex lists the shipment record without a scan yet', { reason: 'listed' });
+  }
   if (tables.length !== 1 || !tables.find('th.col-activity').length) throw new SchemaError('Aramex');
   const rows = tables.find('tr');
   if (rows.length > 500) throw new SchemaError('Aramex', 'Aramex returned excessive shipment history');

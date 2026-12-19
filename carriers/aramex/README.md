@@ -39,6 +39,9 @@ From the progress rail it takes only a single destination country, kept by name 
 has no known code. Contact notes, payments, checks, network notices and the customs
 declaration's reference ("Shipment update: Code 1 | MRN: …") stage nothing, so the status
 comes from the newest other row.
+A shipment record Aramex has created before it has the parcel comes without a history table,
+its rail at Created and its latest update at the page's empty date, 01 Jan 0001: the parcel is
+listed without history. Without the table, any other page fails the lookup.
 Cross-border dates have no offsets, so they remain local wall times. Invalid dates retain
 their text, and incomplete scan rows fail the lookup. The app archives this
 direct evidence and asks providers for a timestamped timeline before using it as a fallback.

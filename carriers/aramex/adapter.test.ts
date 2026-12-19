@@ -96,6 +96,15 @@ describe('Aramex direct tracking', () => {
     expect(parseAramex(value, NUMBER).events?.[0]).not.toHaveProperty('stage');
     expect(parseAramex(value, NUMBER).status).toBe('unknown');
   });
+  it('reads a shipment record without a scan, its rail at Created, as listed without history', () => {
+    const record = html.replace(/<table class="collected">[\s\S]*<\/table>/, '')
+      .replace('shipment-progess-point start done', 'shipment-progess-point start current done')
+      .replace('shipment-progess-point end current done', 'shipment-progess-point end');
+    expect(() => parseAramex(record, NUMBER)).toThrowError(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate', reason: 'listed' }));
+    // Without the table, a rail past Created, or none, is still a page it cannot read.
+    expect(() => parseAramex(html.replace(/<table class="collected">[\s\S]*<\/table>/, ''), NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseAramex(record.replace('start current done', 'start done'), NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
   it('preserves distinct invalid clock labels without inventing scan instants', () => {
     const value = html.replaceAll('03 Jan 26', '31 Feb 26')
       .replace("An Aramex Delivery Champion has the shipment and is expected to reach the customer's doorstep shortly", 'The shipment has been delivered');
