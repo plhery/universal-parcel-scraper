@@ -27,7 +27,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { validTrackingNumber } from '../../core/detection/valid.js';
-import { ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paused } from '../../core/runner/pause.js';
@@ -446,6 +446,25 @@ function sliderPage(body: string): boolean {
   return /^\s*</.test(body) && /rgv587_flag|<punish-component\b|\/_____tmd_____\//.test(body);
 }
 
+const REDIRECTS = [301, 302, 303, 307, 308];
+/** Alibaba's slider and its punish page, as the address a redirect points to. */
+const SLIDER_TARGET = /\/_____tmd_____\/|\/punish\b|x5sec/i;
+
+/**
+ * Cainiao answers some reads with a redirect in place of the JSON, in spells of a few minutes that end on
+ * their own, however few reads go out. One to Alibaba's slider is its check served another way: a challenge,
+ * with no pause, which would cost more reads that load than it spares. Any other names its target's host and
+ * path, without the query, so a later look can tell where it leads.
+ */
+function redirected(status: number, location: string | null, url: string): Error {
+  let target: URL | null = null;
+  try { target = location ? new URL(location, url) : null; } catch { /* an unreadable address */ }
+  if (target && SLIDER_TARGET.test(`${target.pathname}${target.search}`)) {
+    return new ChallengeError(PROVIDER, 'Cainiao redirected the read to its slider');
+  }
+  return new TransportError(UPSTREAM, `${UPSTREAM} redirected the read (HTTP ${status}) to ${target ? `${target.host}${target.pathname}` : 'no readable address'}`);
+}
+
 /**
  * How long after a slider page no read is sent. The first read after the pause pauses them again
  * if it meets the slider too.
@@ -564,11 +583,13 @@ export class CainiaoTracker {
       if (!await paused(turn - now, budget.signal)) throw minuteCap(Math.max(1, turn - Date.now()));
       throwIfSliderPause(pace);
     }
-    const { bytes } = await fetchBounded(
+    const { bytes, response } = await fetchBounded(
       url,
       { signal: budget.signal, headers: { ...BASE_HEADERS, 'User-Agent': this.userAgent, Referer: referer } },
-      { provider: UPSTREAM, timeoutMs: Math.min(this.timeoutMs, budget.remainingMs()), fetcher: this.fetcher },
+      { provider: UPSTREAM, timeoutMs: Math.min(this.timeoutMs, budget.remainingMs()), fetcher: this.fetcher,
+        redirect: 'manual', allowHttpStatuses: REDIRECTS },
     );
+    if (REDIRECTS.includes(response.status)) throw redirected(response.status, response.headers.get('location'), url);
     if (sliderPage(decodeText(bytes))) {
       pace.until = Math.max(pace.until, Date.now() + SLIDER_PAUSE_MS);
       throw new ChallengeError(PROVIDER);

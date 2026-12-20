@@ -239,6 +239,10 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   slider too. Both hold for every tracker sending through the same fetcher, recognition and iMile's
   reads of Cainiao's leg included, and a restart forgets them. The catalog asks for a refresh at
   most every half hour, and an hour after a failed one, out for delivery included.
+- Cainiao also answers some reads with a redirect, in spells of a few minutes that end on their own
+  however few reads go out. A redirect to the slider is a `challenge` and starts no pause: one would
+  hold back more reads that load than it spares. Any other redirect is a `transport` failure that
+  names its target's host and path, without the query.
 - Scans without a bracketed town have no location. Customs, line-haul and pickup-point scans carry
   none.
 - No pickup point: the scans do not name it, and the consumer page leaves self-pickup details to a

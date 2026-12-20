@@ -131,6 +131,31 @@ describe('Cainiao wrong-number handling', () => {
     await expect(new CainiaoTracker({ fetcher: flagged }).fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
   });
 
+  it("reports a redirect to Alibaba's slider as a challenge without a pause, and any other by its target", async () => {
+    const moved = (location: string | null) => new Response(null, { status: 302, headers: location ? { Location: location } : {} });
+    const pending = () => jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] });
+    const slider = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(moved('https://global.cainiao.com//_____tmd_____/punish?x5secdata=secret&x5step=1&action=captcha'))
+      .mockResolvedValueOnce(pending());
+    const tracker = new CainiaoTracker({ fetcher: slider });
+    const challenge: unknown = await tracker.fetch(CAINIAO_WRONG_NUMBER).catch((error: unknown) => error);
+    expect(challenge).toMatchObject({ name: 'ChallengeError', kind: 'challenge', provider: 'Cainiao' });
+    expect(JSON.stringify(challenge)).not.toContain('secret');
+    // The spell passes on its own: the next read goes out at once.
+    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
+    expect(slider).toHaveBeenCalledTimes(2);
+    expect(slider.mock.calls[0]![1]).toMatchObject({ redirect: 'manual' });
+    // Another target is named without its query; so is a redirect without one. iMile's read of the leg goes the same way.
+    const elsewhere = vi.fn<typeof fetch>().mockResolvedValueOnce(moved('/error/notice.html?token=secret'))
+      .mockResolvedValueOnce(moved(null));
+    const other: unknown = await new CainiaoTracker({ fetcher: elsewhere }).fetch(CAINIAO_WRONG_NUMBER).catch((error: unknown) => error);
+    expect(other).toMatchObject({ name: 'TransportError', kind: 'transport',
+      message: 'Cainiao tracking redirected the read (HTTP 302) to global.cainiao.com/error/notice.html' });
+    expect(JSON.stringify(other)).not.toContain('secret');
+    await expect(new CainiaoTracker({ fetcher: elsewhere }).detail(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({
+      kind: 'transport', message: 'Cainiao tracking redirected the read (HTTP 302) to no readable address' });
+  });
+
   it('sends no read for a while after a slider page, through any tracker on the same transport', async () => {
     let now = Date.parse('2026-01-05T08:00:00Z');
     vi.spyOn(Date, 'now').mockImplementation(() => now);
