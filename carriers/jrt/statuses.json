@@ -2022,6 +2022,14 @@
       "note": "The inspection at the mainland and Hong Kong border, after which the truck left the crossing; the goods crossed again that evening."
     },
     {
+      "wording": "中港查验，等待退场",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-20",
+      "note": "The same inspection at the mainland and Hong Kong border, the truck waiting to leave the crossing."
+    },
+    {
       "wording": "重新过港",
       "language": "zh",
       "stage": "in_transit",

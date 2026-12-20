@@ -2338,6 +2338,9 @@ describe("universal providers' answers", () => {
       ['The shipment was taken care of at the post office', 'accepted'], ['The shipment is on delivery', 'out_for_delivery'],
       // Its own Italian as Ship24 relays it: the collection from the sender, then the departure.
       ["LA SPEDIZIONE E' STATA RITIRATA PRESSO IL MITTENTE", 'accepted'], ["LA SPEDIZIONE E' PARTITA", 'in_transit'],
+      // Mail Boxes Etc. Italy's hub printing the travel document for the next leg, as ParcelsApp relays it, and an
+      // airline's notice to the consignee that the freight arrived.
+      ['STAMPATO DOCUMENTO DI VIAGGIO', 'in_transit'], ['Notified, qty: 2, weight: 35', 'in_transit'],
       ['Shipment expected, but not yet arrived or processed at PostNL', 'registered'],
       ['Parcel linked to packaging tool', 'in_transit'], ['Your parcel has crossed the border', 'in_transit'],
       ['Shipment received from sender', 'accepted'],

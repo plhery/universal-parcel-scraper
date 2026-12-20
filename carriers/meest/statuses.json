@@ -578,6 +578,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "The Ukrainian wording of the same row without a code."
+    },
+    {
+      "wording": "Відправлено",
+      "language": "uk",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-20",
+      "note": "The same dispatch without a code or a place, an hour before Meest's consolidation in London takes the parcel in."
     }
   ]
 }

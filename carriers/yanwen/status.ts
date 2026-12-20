@@ -90,6 +90,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.', { status: 'pending', stage: 'registered' }],
   ['Accepted at USPS Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Accepted at USPS Regional Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
+  // USPS taking the parcel over from International Bridge in Puerto Rico, at the minute of its 'USPS in possession of item',
+  // and its delivering unit's receipt hours later.
+  ['Accepted at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Received by Local Unit', { status: 'in_transit', stage: 'in_transit' }],
   // USPS taking the parcel over from the line that brought it, relayed in capitals, as DHL eCommerce's map reads it.
   ['SHIPMENT ACCEPTED BY USPS', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at USPS Regional Origin Facility', { status: 'in_transit', stage: 'in_transit' }],

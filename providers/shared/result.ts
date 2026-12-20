@@ -505,9 +505,10 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/^shipment booked \(bkd\)\. flight: [a-z0-9]{2}\d{1,4}[a-z]?\. pieces: \d{1,4}\.?$/i.test(description)) return 'registered';
   // The same steps in another airline's status line, with the pieces and the weight: the booking ("Booking confirmed, Qty: 1,
   // Weight: 2") before the airline has the freight, then its receipt from the shipper and the freight manifested on a flight
-  // ("Manifested, Qty: 1"), an air leg.
+  // ("Manifested, Qty: 1"), an air leg, and the consignee notified of the freight's arrival ("Notified, qty: 1, weight: 2"),
+  // as the arrival notice naming the flight reads.
   if (/^booking confirmed, qty: \d{1,4}(?:, weight: \d{1,6}(?:[.,]\d{1,3})?)?\.?$/i.test(description)) return 'registered';
-  if (/^(?:received from shipper|manifested), qty: \d{1,4}(?:, weight: \d{1,6}(?:[.,]\d{1,3})?)?\.?$/i.test(description)) return 'in_transit';
+  if (/^(?:received from shipper|manifested|notified), qty: \d{1,4}(?:, weight: \d{1,6}(?:[.,]\d{1,3})?)?\.?$/i.test(description)) return 'in_transit';
   // A site's scan (FedEx International Connect's 217), a hub's storage (Pactic's 15) and a last mile's registration of the parcel: on the way.
   if (/^(?:site scan|hub storage|registered by last mile carrier)\.?$/i.test(description)) return 'in_transit';
   // A parcel shop or locker holding the parcel for the recipient, as Pactic's 30 and WanbExpress's partner read it.
@@ -937,6 +938,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // the sender, then gone on its way.
   if (/^la spedizione e'? stata ritirata presso il mittente[.!]?$/i.test(value)) return 'accepted';
   if (/^la spedizione e'? partita[.!]?$/i.test(value)) return 'in_transit';
+  // Mail Boxes Etc. Italy's hub printing the travel document for the next leg, as ParcelsApp relays it in capitals two
+  // hours before its "La spedizione è partita" at the same hub: on the way.
+  if (/^stampato documento di viaggio[.!]?$/i.test(value)) return 'in_transit';
   // An Post's item waiting at the post office it names (code 52), and GLS Italy's delivery round, as their own maps read them.
   if (/^your delivery is in [^,]{1,60}, post office[.!]?$/i.test(value)) return 'ready_for_pickup';
   // An item waiting for its recipient at a post office, as ParcelsApp relayed it for one bound for Slovenia.

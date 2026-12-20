@@ -38,11 +38,11 @@ describe('Benben tracking adapter', () => {
   it('reads every row on its wall clock, without the shipper’s details', () => {
     const result = parseBenbenTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
-      status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language', last_status_text: 'Item in transit', last_update: null, last_update_local: '2026-11-18T16:10:21', service_name: '犇犇美国经济专线 - 普货', destination_country: 'US',
+      status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Item in transit', last_update: null, last_update_local: '2026-11-18T16:10:21', service_name: '犇犇美国经济专线 - 普货', destination_country: 'US',
     });
     expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
-      ['2026-11-18T16:10:21', 'Item in transit', 'US', undefined, 'in_transit', 'wording:language'],
+      ['2026-11-18T16:10:21', 'Item in transit', 'US', undefined, 'in_transit', 'carrier_map'],
       ['2026-11-16T11:07:46', 'Custom clearance completed', 'US', undefined, 'in_transit', 'carrier_map'],
       ['2026-11-15T15:27:38', 'The package is being submitted for customs clearance', 'US', undefined, 'customs', 'carrier_map'],
       ['2026-11-13T19:20:46', 'Export customs declaration completed', undefined, undefined, 'in_transit', 'carrier_map'],

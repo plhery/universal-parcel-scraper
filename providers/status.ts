@@ -47,6 +47,8 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['in progress', 'A heading that names no step.'],
   ['you can view the recipient information in the "waybill data" section on the official website.',
     "Alibaba.com's pointer to the recipient's details on its own site, as ParcelsApp relays it beside the line warehouse's signature: not a scan."],
+  ['在官网“运单资料”，可查看签收人信息',
+    "The same pointer in Alibaba.com's Chinese, which ParcelsApp relays untranslated beside the English: not a scan."],
   ['information', 'A heading, as Ship24 relays it for Asendia parcels, that names no step.'],
   ['sms alert for the addressee - consignment delivery date.', "Česká pošta's text message to the recipient, as aggregators relay it: not a scan."],
   ['email alert for the addressee - consignment delivery date.', "Česká pošta's email to the recipient, as aggregators relay it: not a scan."],

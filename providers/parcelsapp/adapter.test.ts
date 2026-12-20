@@ -3317,9 +3317,10 @@ describe('ParcelsApp result parsing', () => {
   });
 
   it("leaves Alibaba.com's pointer to the recipient's details on its site without a stage", () => {
-    const pointer = 'You can view the recipient information in the "Waybill Data" section on the official website.';
-    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: pointer }))
-      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/not a scan/) });
+    for (const pointer of ['You can view the recipient information in the "Waybill Data" section on the official website.', '在官网“运单资料”，可查看签收人信息']) {
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: pointer }), pointer)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/not a scan/) });
+    }
   });
 
   it('reads a town of the state a country\'s code also names in that state, not the country', () => {

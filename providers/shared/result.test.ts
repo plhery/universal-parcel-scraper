@@ -119,7 +119,7 @@ describe('shared provider result', () => {
       ['Received from shipper (RCS). Flight: XX0000. Pieces: 1', 'in_transit'], ['Cargo received (FOH). Flight: XX0000. Pieces: 12.', 'in_transit'],
       // And in another airline's line with the pieces and weight: the booking first, then the receipt and the manifest.
       ['Booking confirmed, Qty: 2, Weight: 35', 'registered'], ['Received from Shipper, Qty: 2, Weight: 35', 'in_transit'],
-      ['Manifested, Qty: 2', 'in_transit'], ['Manifested, Qty: 2, Weight: 35.5', 'in_transit'],
+      ['Manifested, Qty: 2', 'in_transit'], ['Manifested, Qty: 2, Weight: 35.5', 'in_transit'], ['Notified, qty: 2, weight: 35', 'in_transit'],
       ['Site scan', 'in_transit'], ['site scan.', 'in_transit'], ['HUB Storage', 'in_transit'], ['Registered by last mile carrier', 'in_transit'],
       ['Placed in Parcelshop/Parcel locker', 'ready_for_pickup'],
     ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
