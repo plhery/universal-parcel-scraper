@@ -1,10 +1,10 @@
-# Yatatong International Logistics
+# YTT Express
 
-Tracks shipments of Yatatong International Logistics (亚塔通国际, 深圳市亚塔通国际物流有限公司), a Shenzhen forwarder whose main line is the United States, selling dedicated small-packet lines, express and overseas warehouses. Its site is yttgj.com.
+Tracks shipments of YTT Express (Yatatong International Logistics, 亚塔通国际, 深圳市亚塔通国际物流有限公司), a Shenzhen forwarder whose main line is the United States, selling dedicated small-packet lines, express and overseas warehouses. Its site is yttgj.com.
 
 ## How it works
 
-Yatatong International Logistics runs its own tenant of the Hualei (华磊) platform at `www.yttgj.com:8082`, over plain HTTP only.
+YTT Express runs its own tenant of the Hualei (华磊) platform at `www.yttgj.com:8082`, over plain HTTP only.
 The adapter is the platform's ([hualei.ts](../gzyl/hualei.ts)) with this carrier's host:
 
 1. `direct`: one GET to `selectTrack.htm?documentCode=<number>`, then, when the interface holds no
@@ -39,8 +39,8 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 ## Numbers
 
 A parcel the app tracked was numbered `YTTGJ`, the forwarder's own abbreviation, ten digits and two
-letters. ParcelsApp reported it from YTTGJ, and Yatatong's tracker answered it. No public page shows a
-whole number, so the rule offering Yatatong for that layout is low and recognition asks its tracker.
+letters. ParcelsApp reported it from YTTGJ, and YTT Express's tracker answered it. No public page shows a
+whole number, so the rule offering YTT Express for that layout is low and recognition asks its tracker.
 Other parcels reach it by an explicit carrier or a universal provider's carrier name. The synthetic
 sample is in [`numbers.json`](numbers.json), and the tests use made-up numbers.
 

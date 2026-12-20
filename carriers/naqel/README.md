@@ -1,6 +1,6 @@
-# Naqel Express
+# NAQEL Express
 
-Naqel Express is an express and e-commerce carrier owned by Saudi Post. It delivers across
+NAQEL Express is an express and e-commerce carrier owned by Saudi Post. It delivers across
 Saudi Arabia and in the other Gulf countries, and collects imports abroad that it clears and
 delivers there. Tracked through its tracking page.
 
@@ -25,7 +25,7 @@ delivers there. Tracked through its tracking page.
   with the waybill's summary and scans, and the waybill becomes `canonical_tracking_number`.
 - Each scan's clock is its day heading and a time to the minute, with no zone. A history
   spans several zones: an import's first scans are at the site abroad that collected it, and
-  Naqel works across the Gulf. The clocks stay in `local_time`, and a delivery gets no
+  NAQEL works across the Gulf. The clocks stay in `local_time`, and a delivery gets no
   `delivered_at`.
 - Scans carry wording only, which [status.ts](status.ts) stages. `Parcel Locker Request
   Created`, a delivery option, and `Re-Weight`, a weight recorded before any pickup scan, are
@@ -47,9 +47,9 @@ delivers there. Tracked through its tracking page.
 
 ## Numbers
 
-Naqel waybills are digit runs. Archived lookups on its tracker show eight digits in earlier
+NAQEL waybills are digit runs. Archived lookups on its tracker show eight digits in earlier
 years and nine digits more recently. A piece's label adds a five-digit piece counter, thirteen
-or fourteen digits in all. Saudi Post, which owns Naqel, accepts Naqel numbers of these four
+or fourteen digits in all. Saudi Post, which owns NAQEL, accepts NAQEL numbers of these four
 lengths in its own tracker. No rule claims them, because many carriers print digit runs of
 these lengths. The samples and their sources are in [`numbers.json`](numbers.json).
 

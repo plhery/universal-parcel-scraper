@@ -151,7 +151,7 @@ carrier's evidence shows its history.
 | [Old Dominion](../carriers/old-dominion/README.md) | Yes (local Chromium) | Unverified; alternate ✓ 18, intermittent | Unverified | Unverified | Unverified | Unverified | N/A |
 | [Swiss Post Cargo](../carriers/swiss-post-cargo/README.md) | Yes | Unverified | Unverified | Unverified | Unverified | Unverified | N/A |
 | [PostLogistics](../carriers/postlogistics/README.md) | Yes | Unverified | Unverified | Unverified | Unverified | Unverified | N/A |
-| [Hermes Einrichtungs-Service](../carriers/hermes/README.md) | Yes | ✓ 10 | No history | No history | No history | No history | N/A |
+| [Hermes Einrichtungs Service](../carriers/hermes/README.md) | Yes | ✓ 10 | No history | No history | No history | No history | N/A |
 | [Heppner](../carriers/heppner/README.md) | Yes (postcode) | Not tested (postcode) | No history | Wrong carrier | No history | Refused | N/A |
 | [Ciblex](../carriers/ciblex/README.md) | Yes | ✓ 7 | No history | Postcode prompt | No history | No history | N/A |
 | [C Chez Vous](../carriers/c-chez-vous/README.md) | Yes | No history | No history | No history | No history | Refused | N/A |

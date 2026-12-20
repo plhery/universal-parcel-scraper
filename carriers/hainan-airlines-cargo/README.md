@@ -1,7 +1,7 @@
-# Hainan Airlines Cargo
+# HNA Cargo
 
-Hainan Airlines Cargo (HNA Cargo, 海航货运) carries Hainan Airlines' air freight. Its numbers are air
-waybills: the airline's prefix 880 and an eight-digit serial.
+HNA Cargo (海航货运) carries the air freight of Hainan Airlines and the HNA group's other airlines.
+Its numbers are air waybills: Hainan Airlines' prefix 880 and an eight-digit serial.
 
 ## How it works
 
@@ -22,7 +22,7 @@ The tracking box on `www.hnacargo.com` posts the air waybill and a four-letter v
 ## Notes
 
 - Some forwarders write the origin airport between the prefix and the serial (`880-PEK-…`). Detection
-  names Hainan Airlines Cargo for that form and for the dashed air waybill. Readers also type the
+  names HNA Cargo for that form and for the dashed air waybill. Readers also type the
   eleven digits bare, a shape other carriers' numbers share, so there it is suggested first among
   them. The adapter checks the serial's IATA check digit.
 - Each scan's time is the station's wall clock with no zone, under the heading "local time". One

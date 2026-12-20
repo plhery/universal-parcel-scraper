@@ -508,11 +508,12 @@
     ]
   },
   "hermes": {
-    "displayName": "Hermes Einrichtungs-Service",
+    "displayName": "Hermes Einrichtungs Service",
     "color": "#0091cd",
     "aliases": [
       "HES",
-      "Hermes Einrichtungsservice"
+      "Hermes Einrichtungsservice",
+      "Hermes Einrichtungs-Service"
     ],
     "countries": [
       "DE"
@@ -6419,7 +6420,7 @@
   },
   "17post": {
     "displayName": "17Post",
-    "color": "#f08300",
+    "color": "#0387c7",
     "aliases": [
       "EQT",
       "17post56",
@@ -14953,10 +14954,11 @@
     "detectionRules": []
   },
   "apc-overnight": {
-    "displayName": "APC Overnight",
+    "displayName": "The APC",
     "color": "#243269",
     "aliases": [
       "APC",
+      "APC Overnight",
       "APC Overnight Ltd"
     ],
     "countries": [
@@ -29071,7 +29073,7 @@
   },
   "chilexpress": {
     "displayName": "Chilexpress",
-    "color": "#ffb81c",
+    "color": "#ffff00",
     "aliases": [
       "Chile Express"
     ],
@@ -29850,7 +29852,7 @@
   },
   "chuanshanjia": {
     "displayName": "Chuanshanjia Logistics",
-    "color": "#116699",
+    "color": "#ff0000",
     "aliases": [
       "CSJWL",
       "SZCSJWL",
@@ -31360,7 +31362,7 @@
   },
   "cn-express-za": {
     "displayName": "CN Express",
-    "color": "#00a98e",
+    "color": "#00b5cb",
     "aliases": [
       "CN Express International",
       "CN Express Intl"
@@ -45702,10 +45704,10 @@
     "detectionRules": []
   },
   "emile": {
-    "displayName": "Emile",
+    "displayName": "Emile Express",
     "color": "#e42920",
     "aliases": [
-      "Emile Express"
+      "Emile"
     ],
     "countries": [
       "CA"
@@ -61836,10 +61838,10 @@
     "detectionRules": []
   },
   "hainan-airlines-cargo": {
-    "displayName": "Hainan Airlines Cargo",
+    "displayName": "HNA Cargo",
     "color": "#cf422f",
     "aliases": [
-      "HNA Cargo",
+      "Hainan Airlines Cargo",
       "海航货运",
       "海南航空货运"
     ],
@@ -66257,7 +66259,7 @@
   },
   "horche-global": {
     "displayName": "Horche Global",
-    "color": "#0a4f87",
+    "color": "#1bb888",
     "aliases": [
       "HORCHE GLOBAL",
       "寰驰国际",
@@ -86103,7 +86105,7 @@
   },
   "lianyu-international": {
     "displayName": "Lianyu International",
-    "color": "#00838f",
+    "color": "#003978",
     "aliases": [
       "LYGJ Wuliu",
       "Shenzhen Lianyu International Freight Forwarding"
@@ -88730,7 +88732,7 @@
   },
   "longmao-international": {
     "displayName": "Longmao International",
-    "color": "#3949ab",
+    "color": "#d7151c",
     "aliases": [
       "龙猫国际",
       "深圳市龙猫国际物流有限公司",
@@ -97786,11 +97788,11 @@
     "detectionRules": []
   },
   "naqel": {
-    "displayName": "Naqel Express",
+    "displayName": "NAQEL Express",
     "color": "#06205c",
     "aliases": [
       "Naqel",
-      "NAQEL Express",
+      "Naqel Express",
       "ناقل",
       "ناقل إكسبرس"
     ],
@@ -98797,10 +98799,10 @@
     "detectionRules": []
   },
   "next-smart-ship": {
-    "displayName": "Next Smart Ship",
+    "displayName": "NextSmartShip",
     "color": "#0554f2",
     "aliases": [
-      "NextSmartShip",
+      "Next Smart Ship",
       "NSS Standard",
       "NSS Expedited"
     ],
@@ -107382,7 +107384,7 @@
   },
   "pigeonship": {
     "displayName": "PigeonShip",
-    "color": "#f2b02c",
+    "color": "#fdd903",
     "countries": [
       "US",
       "CA"
@@ -107506,7 +107508,7 @@
   },
   "pin-ag": {
     "displayName": "PIN AG",
-    "color": "#003366",
+    "color": "#94c11f",
     "aliases": [
       "PIN Mail",
       "PIN Mail AG",
@@ -112812,7 +112814,7 @@
   },
   "quick-rabbit": {
     "displayName": "Quick Rabbit",
-    "color": "#f6851f",
+    "color": "#4de4f7",
     "aliases": [
       "Quick Rabbit Logistic"
     ],
@@ -115891,7 +115893,7 @@
   },
   "rongding": {
     "displayName": "Rongding Supply Chain",
-    "color": "#0f6e8c",
+    "color": "#004298",
     "aliases": [
       "Rongding",
       "RUNDING",
@@ -128248,7 +128250,7 @@
   },
   "sptexp": {
     "displayName": "SPT Express",
-    "color": "#2ba0e8",
+    "color": "#0f3864",
     "aliases": [
       "SPT",
       "速派通",
@@ -140064,7 +140066,7 @@
     "detectionRules": []
   },
   "tsjy": {
-    "displayName": "TSJY",
+    "displayName": "Tonse Supply Chain",
     "color": "#4042e2",
     "aliases": [
       "TSJY",
@@ -143837,7 +143839,7 @@
   },
   "vdtrack": {
     "displayName": "VDtrack",
-    "color": "#ff6b35",
+    "color": "#25a8b1",
     "aliases": [
       "VD Track"
     ],
@@ -148302,7 +148304,7 @@
   },
   "wizmo": {
     "displayName": "Wizmo",
-    "color": "#34a5d5",
+    "color": "#40fcf5",
     "aliases": [
       "WIZMO Solutions",
       "Wizmo Solutions Inc.",
@@ -148430,7 +148432,7 @@
   },
   "wochi-international": {
     "displayName": "Wochi International Logistics",
-    "color": "#00838f",
+    "color": "#102440",
     "aliases": [
       "WCWL",
       "沃驰国际物流",
@@ -149344,7 +149346,7 @@
   },
   "xcargo": {
     "displayName": "X-Cargo",
-    "color": "#18fb8c",
+    "color": "#ff6a00",
     "aliases": [
       "Xcargo",
       "X Cargo",
@@ -151266,7 +151268,7 @@
   },
   "xinshi-tongda": {
     "displayName": "Xinshi Tongda International",
-    "color": "#6a1b9a",
+    "color": "#162a75",
     "aliases": [
       "新时通达",
       "新时通达国际物流",
@@ -153488,10 +153490,11 @@
     "detectionRules": []
   },
   "yatatong": {
-    "displayName": "Yatatong International Logistics",
+    "displayName": "YTT Express",
     "color": "#f02010",
     "aliases": [
       "YTTGJ",
+      "Yatatong International Logistics",
       "亚塔通国际",
       "深圳市亚塔通国际物流有限公司"
     ],
@@ -154110,7 +154113,7 @@
   },
   "yibai-supply-chain": {
     "displayName": "Yibai Supply Chain",
-    "color": "#2c58ab",
+    "color": "#ffe300",
     "aliases": [
       "YIBAI",
       "易佰",
@@ -155023,7 +155026,7 @@
   },
   "yinghui": {
     "displayName": "Yinghui International",
-    "color": "#01B1EC",
+    "color": "#015ea1",
     "aliases": [
       "Yinghui",
       "英荟国际",
@@ -155600,7 +155603,7 @@
   },
   "yitu": {
     "displayName": "YITU",
-    "color": "#ff613e",
+    "color": "#0241cb",
     "aliases": [
       "Yitu",
       "义途",

@@ -1,6 +1,6 @@
-# Next Smart Ship
+# NextSmartShip
 
-Next Smart Ship (NSS) is a Shenzhen fulfilment company for online shops, with warehouses in China
+NextSmartShip (NSS) is a Shenzhen fulfilment company for online shops, with warehouses in China
 and abroad. Its NSS Standard and NSS Expedited lines carry orders under its own `NSS` numbers and
 hand them to a carrier in the destination country, such as USPS or Australia Post. Tracked
 through the lookup its tracker at `fulfillship.nextsmartship.com/track` makes.
@@ -26,10 +26,10 @@ through the lookup its tracker at `fulfillship.nextsmartship.com/track` makes.
 ## Notes
 
 - Scan times are instants in UTC and are kept as such.
-- Scans carry wording only: Next Smart Ship's own lines, then the line's and the last-mile
+- Scans carry wording only: NextSmartShip's own lines, then the line's and the last-mile
   carrier's, relayed as each words them. Many open with a place in brackets, which becomes the
   scan's location; a bracket naming an agent rather than a place is dropped. A small map stages
-  Next Smart Ship's own lines and the last mile's acceptance scans, which come days after the
+  NextSmartShip's own lines and the last mile's acceptance scans, which come days after the
   parcel left the warehouse; the shared wording rules stage the rest.
 - The entry's status decides the stage. Within In Transit, the newest scan says when the last
   mile has gone further, such as out for delivery or waiting for collection, but a relayed
@@ -51,7 +51,7 @@ through the lookup its tracker at `fulfillship.nextsmartship.com/track` makes.
 
 ## Numbers
 
-Next Smart Ship numbers start `NSS`; the samples are `NSS` and 19 digits. The samples and their
+NextSmartShip numbers start `NSS`; the samples are `NSS` and 19 digits. The samples and their
 sources are in [`numbers.json`](numbers.json).
 
 ## Testing

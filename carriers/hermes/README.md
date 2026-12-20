@@ -1,4 +1,4 @@
-# Hermes Einrichtungs-Service
+# Hermes Einrichtungs Service
 
 Two-man delivery of furniture and white goods into the home by appointment, in Germany. A
 different company and tracking system from Hermes Germany's parcel network
@@ -51,7 +51,7 @@ different company and tracking system from Hermes Germany's parcel network
 myhes.de's FAQ gives the tracking number only as 16 to 25 digits, and says each sender sets its
 own piece numbers (Kollinummern). Every archived delivery note has the same layout, though: the
 year's last digit, the day of the year, six digits, `0000`, then three, five or seven digits. A
-low-confidence rule suggests Hermes Einrichtungs-Service for that layout, and recognition asks
+low-confidence rule suggests Hermes Einrichtungs Service for that layout, and recognition asks
 myhes.de, since these lengths are shared with other carriers. A piece's SSCC tracks too, but no
 rule claims it: its company prefix is the shipper's.
 

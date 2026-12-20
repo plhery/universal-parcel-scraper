@@ -1,6 +1,6 @@
-# Emile
+# Emile Express
 
-Tracks Emile's Canadian parcel history through its anonymous XML service.
+Tracks Emile Express's Canadian parcel history through its anonymous XML service.
 
 ## How it works
 

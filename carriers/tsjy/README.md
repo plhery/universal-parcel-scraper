@@ -1,6 +1,6 @@
-# TSJY
+# Tonse Supply Chain
 
-TSJY (通世集运) consolidates parcels in its warehouse in Kunshan, near Shanghai, and sends them
+Tonse Supply Chain (TSJY, 通世集运) consolidates parcels in its warehouse in Kunshan, near Shanghai, and sends them
 abroad on a line such as 17FEIA's. Tracked through the lookup the order search on its site makes.
 
 ## How it works

@@ -1,7 +1,7 @@
-# APC Overnight
+# The APC
 
-Tracks APC Overnight consignments, the UK next-day network of independent depots, through APC
-Choice's public tracking page.
+Tracks consignments of The APC, formerly APC Overnight, the UK next-day network of independent
+depots, through APC Choice's public tracking page.
 
 ## How it works
 
@@ -29,7 +29,7 @@ lookup.
 An APC waybill has twenty-two digits: the booking date as `20YYMMDD`, then digits that end with
 the seven-digit consignment number. The adapter takes only that shape with a real date; anything
 else is invalid without a request. Other carriers' numbers share the shape, so detection only
-suggests APC Overnight for it, and preflight asks APC first.
+suggests The APC for it, and preflight asks APC first.
 
 ## Notes
 

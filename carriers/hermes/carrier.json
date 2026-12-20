@@ -1,9 +1,10 @@
 {
   "id": "hermes",
-  "displayName": "Hermes Einrichtungs-Service",
+  "displayName": "Hermes Einrichtungs Service",
   "aliases": [
     "HES",
-    "Hermes Einrichtungsservice"
+    "Hermes Einrichtungsservice",
+    "Hermes Einrichtungs-Service"
   ],
   "region": {
     "countries": [
