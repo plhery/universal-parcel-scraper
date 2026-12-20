@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { Stage } from '../../core/status/index.js';
 import { TrawlClient, type TrawlCapturedResponse } from '../../core/transport/trawl.js';
@@ -223,6 +224,33 @@ describe('HuaHan guest tracking', () => {
     Object.assign(none.data[0]!, { Local_Carrier: '', Local_Number: NUMBER, Country_code: null });
     expect(parseHuahan(none, NUMBER)).not.toHaveProperty('delivery_tracking_number');
     expect(parseHuahan(none, NUMBER)).not.toHaveProperty('destination_country');
+  });
+
+  it("leaves out the place USPS's relayed rows repeat after their wording, keeping it as their location", () => {
+    const usps = fixture();
+    Object.assign(usps.data[0]!, { Local_Carrier: 'USPS', Local_Number: '9214490000000000000010_D104', Country_code: 'US', Detail: [
+      { Occur_date: '2026-01-06 06:12:00', Status: 'CB', Comment: 'Departed USPS Facility, CHICAGO IL DISTRIBUTION CENTER', track_area: 'CHICAGO IL DISTRIBUTION CENTER' },
+      { Occur_date: '2026-01-05 21:40:00', Status: '', Comment: 'Shipping Label Created, EXAMPLE CITY,IL,60000', track_area: 'EXAMPLE CITY,IL,60000' },
+      { Occur_date: '2026-01-04 15:28:22', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'US' },
+      { Occur_date: '2026-01-01 10:00:00', Status: 'DF', Comment: 'Departed from origin facility', track_area: 'SHENZHEN' },
+    ] });
+    const events = parseHuahan(usps, NUMBER).events!;
+    expect(events.slice(0, 2)).toMatchObject([
+      { description: 'Departed USPS Facility', location: 'CHICAGO IL DISTRIBUTION CENTER', stage: 'in_transit' },
+      { description: 'Shipping Label Created', location: 'EXAMPLE CITY,IL,60000', stage: 'registered' },
+    ]);
+    expect(events.at(-1)).toMatchObject({ description: 'Departed from origin facility', location: 'SHENZHEN' });
+  });
+
+  it('lets a USPS row an earlier release stored with its place repeated take the shorter wording', () => {
+    const policy = sameInstantIdentityPolicy('huahan', { supportsScanMatching: true })!;
+    const stored = { stage: 'in_transit', description: 'Departed USPS Facility, CHICAGO IL DISTRIBUTION CENTER', location: 'CHICAGO IL DISTRIBUTION CENTER', providerCode: 'CB' };
+    const incoming = { ...stored, description: 'Departed USPS Facility' };
+    expect(policy.matches!(incoming, stored)).toBe(true);
+    expect(policy.matches!(incoming, { ...incoming })).toBe(true);
+    for (const other of [{ ...stored, location: 'EXAMPLE IL DISTRIBUTION CENTER' }, { ...stored, providerCode: 'ND' }, { ...stored, description: 'Arrived at USPS Facility, CHICAGO IL DISTRIBUTION CENTER' }]) {
+      expect(policy.matches!(incoming, other), JSON.stringify(other)).toBe(false);
+    }
   });
 
   it('places the destination carrier\'s scans after the hand-off in a destination of one zone', () => {

@@ -8,6 +8,7 @@ import { languageStageStatus, type ClassifiedWording, type Stage } from '../../c
 import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { withoutOwnPlace } from '../../providers/shared/result.js';
 import { HUAHAN_ZONE, huahanBeijingArrival, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, landmarkManifest } from './clock.js';
 import { huahanNotice, huahanStage } from './status.js';
 
@@ -140,7 +141,10 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
     return { local_time: clock(text(scan, 'Occur_date', 32)), description, code: text(scan, 'Status', 32), location: text(scan, 'track_area', 200) };
   });
   const landmark = huahanLandmarkRelay(scans);
-  const events: CarrierEvent[] = withoutGenericCopies(scans).map(({ local_time, description, code, location }) => {
+  const events: CarrierEvent[] = withoutGenericCopies(scans).map(({ local_time, description: written, code, location }) => {
+    // USPS's rows repeat their place after their wording ("Arrived at USPS Facility, EXAMPLE CITY IL DISTRIBUTION
+    // CENTER" there): the wording reads as USPS's own, its place left to the location, whose clock it keeps.
+    const description = location ? withoutOwnPlace(written, location) : written;
     const staged = huahanStage(code, description);
     // Landmark Global's record of the sender's data names its own office, not a place the parcel has been.
     const place = landmark && landmarkManifest({ description, code }) ? '' : location;
