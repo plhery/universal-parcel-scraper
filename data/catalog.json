@@ -36103,10 +36103,10 @@
     "detectionRules": []
   },
   "dao": {
-    "displayName": "DAO",
+    "displayName": "dao",
     "color": "#e30613",
     "aliases": [
-      "dao",
+      "DAO",
       "Dansk Avis Omdeling",
       "DAO365"
     ],
@@ -110935,7 +110935,7 @@
   },
   "pwb": {
     "displayName": "PWB",
-    "color": "#2da0f8",
+    "color": "#ff0000",
     "aliases": [
       "Paiwanbang",
       "派万邦",
@@ -151752,10 +151752,10 @@
     "detectionRules": []
   },
   "xlcourier": {
-    "displayName": "XLCourier",
+    "displayName": "XL Courier",
     "color": "#044ad6",
     "aliases": [
-      "XL Courier",
+      "XLCourier",
       "XLC"
     ],
     "countries": [

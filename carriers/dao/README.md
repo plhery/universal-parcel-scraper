@@ -1,6 +1,6 @@
-# DAO
+# dao
 
-Tracks parcels of DAO, the Danish home-delivery and daoSHOP network, through the service its
+Tracks parcels of dao, the Danish home-delivery and daoSHOP network, through the service its
 tracking page asks.
 
 ## How it works
@@ -8,7 +8,7 @@ tracking page asks.
 The adapter first asks `GET https://dao.as/wp-json/dao-wp/v1/track-parcel?barcode={number}&lang=EN`.
 The service refuses a request without the page's Turnstile token with an HTTP 403 bot check
 (`dao_bot_check_failed`). A configured TRAWL service then opens the English tracking page in a
-fresh context. DAO's host first answers a fresh context with its own browser check, an HTTP 403
+fresh context. dao's host first answers a fresh context with its own browser check, an HTTP 403
 page that solves a proof of work and reloads itself onto the tracking page; the helper waits for
 that reload, up to twenty seconds, and types or clicks nothing for it. A check that asks for a
 click instead is not answered and ends as a challenge. The page owns its WordPress nonce, timing header and single-use Turnstile token.
@@ -21,25 +21,25 @@ so it is not found. A known parcel without scans, which older numbers return, ha
 reply must name the requested SSCC. A missing route, a rejected request, block pages, HTTP errors
 and malformed replies keep their own failure kinds. HTTP recognition never starts browser verification,
 so behind the bot check it cannot confirm a parcel. Browser recognition opens the page for the SSCCs
-DAO's rule offers, unless the HTTP read met a throttle or a malformed reply, and returns the history it reads.
+dao's rule offers, unless the HTTP read met a throttle or a malformed reply, and returns the history it reads.
 
 ## Numbers
 
-DAO's tracker says its numbers are twenty-digit SSCCs starting `00057`, thirteen digits starting
+dao's tracker says its numbers are twenty-digit SSCCs starting `00057`, thirteen digits starting
 `7` and the nine-digit code a sender writes on a parcel without a label. The adapter checks an
 SSCC's GS1 check digit and sends the other two forms as typed; a reply may name the parcel's SSCC
 for them, which becomes its canonical number.
 
-DAO issues SSCCs under its own GS1 company prefixes: `5715127` carries one dense serial run across
-several senders' parcels, and `5712696` is the prefix of the example in DAO's customer
-documentation, which the tracker still knows. `dao-1` suggests DAO for SSCCs under either prefix,
+dao issues SSCCs under its own GS1 company prefixes: `5715127` carries one dense serial run across
+several senders' parcels, and `5712696` is the prefix of the example in dao's customer
+documentation, which the tracker still knows. `dao-1` suggests dao for SSCCs under either prefix,
 and preflight asks it. PostNord's broader rule for Danish SSCCs also fits them. An SSCC under
-another prefix names whoever issued it, so no rule offers DAO for it, and nor does a rule cover the
+another prefix names whoever issued it, so no rule offers dao for it, and nor does a rule cover the
 shorter forms, which many carriers print.
 
 ## Notes
 
-Each scan has a clock, an event number, a leg and Danish or English wording. DAO numbers events
+Each scan has a clock, an event number, a leg and Danish or English wording. dao numbers events
 separately for home delivery and daoSHOP, so the adapter keeps both as `Home/11` and stages the
 pair: `Home/11` is a delivery, `Shop/11` an arrival at a terminal. A home delivery's scan carries
 its delivered text in the place field. A failed home delivery continues on the `Shop` leg.
@@ -54,13 +54,13 @@ are not read.
 Browser verification can remain unfinished within its bounded attempts; provider fallback stays available.
 The service gives scan clocks without an offset, so they stay local wall clocks. No live reply
 carried a partner number, and the thirteen-digit and e-label forms were not checked live.
-The business tracking API at `api.dao.as` needs a customer id and code, and the DAO app's API at
+The business tracking API at `api.dao.as` needs a customer id and code, and the dao app's API at
 `apiv2.dao.as` needs a signed-in user's token.
 
 ## Links
 
-DAO's tracker puts the number in the address fragment, as `#q={number}`, and reads it from there
-when the page opens. Older links from DAO's own site carry it in the `q` or `stregkode` parameter
+dao's tracker puts the number in the address fragment, as `#q={number}`, and reads it from there
+when the page opens. Older links from dao's own site carry it in the `q` or `stregkode` parameter
 of that page, of its English `track-your-parcel` page, of the home page or of the `dao-app` page;
 the library reads all of them.
 
