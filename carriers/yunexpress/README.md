@@ -88,7 +88,11 @@ nearest earlier scan with an instant, its own or its place's, and the place's
 clock does not, the scan is dated on its place's clock; otherwise the stated
 offset stands.
 [`identity.ts`](identity.ts) lets such a row take over the one an app
-stored for its wall clock under another offset, with the same place and wording. The
+stored for its wall clock under another offset, with the same place and wording.
+Emile's scans of a parcel it delivers in Canada, relayed after the flight in, are
+dated on Toronto's clock: Emile states Toronto's offset for each of them, in
+Vancouver or Calgary too, and the latest-scan record does for the newest. Read
+on their towns' clocks they would sit hours after Emile's own rows. The
 reply is inconclusive when its latest summary does not match the first scan.
 A shorter projection than the returned raw history is incomplete. An older row
 with a place but no wording is skipped. Each row joins wording and place with

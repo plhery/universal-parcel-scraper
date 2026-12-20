@@ -16,6 +16,7 @@ import { isRecord } from '../../core/types.js';
 import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.js';
 import { hasSeveralClocks, keepsZone, mainZone } from '../../places/zones.js';
 import { chinaPostAirline, chinaPostDestinationScan } from '../china-post/status.js';
+import { emileStage } from '../emile/status.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, yunExpressOriginLeg } from './clock.js';
@@ -175,6 +176,25 @@ function dateDestinationLeg(events: CarrierEvent[], offset: string | undefined, 
     : { ...event, time: eventClock(event.local_time, offset).time, time_zone: zone.name, time_zone_basis: 'neighbour' });
 }
 
+/** Toronto's clock, on which Emile dates every scan it makes, in Vancouver or Calgary too. */
+const EMILE_ZONE = 'America/Toronto';
+
+/**
+ * Emile's scans of a parcel handed to it in Canada, relayed after the flight
+ * in, on Emile's clock: Emile states Toronto's offset for each of them, and so
+ * does the latest-scan record for the newest. The feed names their towns, and
+ * on a western town's clock they would sit hours late.
+ */
+function dateEmileScans(events: CarrierEvent[], emile: boolean): CarrierEvent[] {
+  const arrival = emile ? events.map(wording).indexOf(ARRIVAL) : -1;
+  if (arrival < 0) return events;
+  return events.map((event, at) => {
+    if (at >= arrival || event.time || !event.local_time || !emileStage(event.description ?? '')) return event;
+    const time = firstOccurrence(DateTime.fromISO(event.local_time, { zone: EMILE_ZONE })).toISO({ suppressMilliseconds: true });
+    return time ? { ...event, time, time_zone: EMILE_ZONE, time_zone_basis: 'carrier' } : event;
+  });
+}
+
 /**
  * J&T Express Australia's scans of a parcel bound for Australia, which the
  * feed relays with a depot's code as place, keep their wall clocks for the
@@ -311,6 +331,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const deliveryNumber = clean(info.TrackingNumber, 64).toUpperCase();
   const declared = deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? deliveryNumber : '';
   const laPosteRelay = country === 'FR' && declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('la-poste');
+  const emileRelay = country === 'CA' && declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('emile');
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   const contents: string[] = [];
@@ -389,7 +410,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   }
   const domestic = /^[A-Z]{2}$/.test(country) && clean(info.OriginCountryCode, 8).toUpperCase() === country;
   const landed = dateArrivalAirport(events, info.DestAirport, country);
-  const dated = datePlacedLatest(unlabelJAndTAuScans(officesAsPlaces(dateDestinationLeg(dateChinaPostScans(dateOriginLeg(landed), country), lastOffset, domestic)), country), country);
+  const dated = datePlacedLatest(dateEmileScans(unlabelJAndTAuScans(officesAsPlaces(dateDestinationLeg(dateChinaPostScans(dateOriginLeg(landed), country), lastOffset, domestic)), country), emileRelay), country);
   // Each step dates the scans in place, one for one.
   const decided = decider && dated[events.indexOf(decider)];
   const latest = dated[0]!;

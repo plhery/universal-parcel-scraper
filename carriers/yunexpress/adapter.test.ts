@@ -793,6 +793,28 @@ describe('YunExpress captured response projection', () => {
     expect(parse(payload, NUMBER)).toMatchObject({ delivery_carrier: 'emile', delivery_tracking_number: 'EM000000000001CA' });
   });
 
+  it("dates Emile's relayed scans in western Canada on Toronto's clock, as Emile states them", () => {
+    const payload = (delivery: string) => {
+      const reply = fixture();
+      const item = reply.ResultList[0];
+      const scans = [['2026-03-24T15:10:00', 'DELIVERED----Edmonton'], ['2026-03-24T09:05:00', 'OUT FOR DELIVERY----Edmonton'],
+        ['2026-03-23T01:20:00', 'ORDER SORTED----Vancouver'], ['2026-03-22T23:45:00', 'ARRIVE TRANSITHUB----Vancouver']];
+      item.TrackData.ProcessGroupList.splice(0, 0, ...scans.map(([date, content]) => ({ ProcessDetailList: [{ ProcessDate: date, ProcessContent: content, IsSignature: false, Comments: [], marks: [] }] })));
+      Object.assign(item.TrackInfo, { DestinationCountryCode: 'CA', TrackingNumber: delivery });
+      Object.assign(item.TrackInfo.LastTrackEvent, { ProcessDate: '2026-03-24T15:10:00', ProcessContent: 'DELIVERED', ProcessLocation: 'Edmonton', GmtProcessTimezone: 'GMT-04:00' });
+      return reply;
+    };
+    const events = parse(payload('EM000000000001CA'), NUMBER).events!;
+    expect(events[0]).toMatchObject({ time: '2026-03-24T15:10:00-04:00', location: 'Edmonton' });
+    expect(events.slice(1, 4)).toEqual(['2026-03-24T09:05:00-04:00', '2026-03-23T01:20:00-04:00', '2026-03-22T23:45:00-04:00']
+      .map((time) => expect.objectContaining({ time, time_zone: 'America/Toronto', time_zone_basis: 'carrier' })));
+    // The rows before the flight in keep their clocks, and another last mile's scans keep their towns'.
+    const other = parse(payload('000000000001'), NUMBER).events!;
+    expect(events.slice(4)).toEqual(other.slice(4));
+    expect(other[1]).toMatchObject({ local_time: '2026-03-24T09:05:00', location: 'Edmonton' });
+    expect(other[1]).not.toHaveProperty('time');
+  });
+
   it('files every recorded wording under its recorded stage', () => {
     for (const entry of statuses.entries) {
       if (!entry.wording) expect(yunExpressCodeStatus(Number(entry.code)), entry.code).toBeDefined();
