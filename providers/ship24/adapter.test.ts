@@ -389,6 +389,21 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     expect(feed('dhl-express-tracking', 'DHL Express', [['2026-11-09T09:00:00+09:00', '']])).toEqual(['2026-11-09T00:00:00.000Z']);
   });
 
+  it('reads DHL\'s group feed on the destination\'s clock from the shipment\'s arrival there, as DHL\'s own adapter places it', () => {
+    // Synthetic: a German parcel handed to An Post, whose feed names Ireland; DHL's rows name no place and no offset.
+    const scans: [string, string | undefined, string?][] = [['2026-12-20T10:40:00', '', 'The recipient was not present.'],
+      ['2026-12-17T13:42:00', '', 'The shipment has arrived in the destination country/destination area'],
+      ['2026-12-15T06:54:00', '', 'The shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.']];
+    const couriers = [{ crawler_code: 'an-post-tracking', country_code: 'IE', translation: { name: 'An Post' } }, { crawler_code: 'dhl-group-tracking', translation: { name: 'DHL' } }];
+    const read = (data: Record<string, unknown>, rows = scans) => parseShip24Response({ data: { tracking_number: number, ...data, events: rows.map(([timestamp, location, status]) =>
+      ({ timestamp, location, status, courier: { crawler_code: 'dhl-group-tracking', translation: { name: 'DHL' } } })) } }, number, 'Europe/Berlin').events!.map((scan) => scan.time);
+    expect(read({ couriers })).toEqual(['2026-12-20T10:40:00.000Z', '2026-12-17T13:42:00.000Z', '2026-12-15T05:54:00.000Z']);
+    // Sent back, the rows return to Germany's clock; with no country named, all stay on DHL's.
+    expect(read({ couriers }, [['2026-12-28T09:00:00', '', 'The shipment is on its way back to the sender.'], ...scans]))
+      .toEqual(['2026-12-28T08:00:00.000Z', '2026-12-20T10:40:00.000Z', '2026-12-17T13:42:00.000Z', '2026-12-15T05:54:00.000Z']);
+    expect(read({ couriers: [couriers[1]] })).toEqual(['2026-12-20T09:40:00.000Z', '2026-12-17T12:42:00.000Z', '2026-12-15T05:54:00.000Z']);
+  });
+
   it('keeps the stage before DHL Freight\'s word to the consignee, which DHL\'s feed relays and which says nothing of the parcel\'s move', () => {
     const courier = { crawler_code: 'dhl-express-tracking', translation: { name: 'DHL Express' } };
     const parsed = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'DHL Express' } }], events: [

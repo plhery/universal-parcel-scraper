@@ -171,6 +171,8 @@ interface Journey {
   northAmerican: boolean;
   /** The first wall time the item was sent back, after which its UPU events run the other way. */
   returned: string | null;
+  /** The one country the reply's couriers name: the partner delivering a parcel DHL's group feed hands abroad. */
+  courierCountry: string | null;
   fallback: string | null;
 }
 
@@ -267,7 +269,26 @@ const HISTORY_FEEDS: ReadonlyMap<string, (statuses: readonly string[], journey: 
   // Korea Post's, newest first, on Korea's clock until the item leaves Korea, whose offices it can write as codes
   // ("KG." and the office) that read as another country's (carriers/korea-post/clock.ts).
   ['kpost-tracking', (statuses, journey) => koreanLegZones(statuses, journey.number)],
+  ['dhl-group-tracking', dhlDestinationLeg],
 ]);
+
+const DHL_ARRIVED = /^the shipment has arrived in the destination country/i;
+const DHL_SENT_BACK = /\b(?:return(?:ed)? to (?:the )?sender|back to the sender)\b/i;
+
+/**
+ * DHL's group feed relays DHL's German parcel network without places, each row on the wall clock of the place
+ * that recorded it: from the shipment's arrival in the destination country on, the destination's, where DHL's own
+ * adapter places them, until it is sent back. The destination is the reply's, else the country of the partner its
+ * other courier names (An Post's Ireland). Newest first.
+ */
+function dhlDestinationLeg(statuses: readonly string[], journey: Journey): (string | null)[] {
+  const arrived = statuses.findIndex((status) => DHL_ARRIVED.test(status.trim()));
+  const country = journey.destination ?? journey.courierCountry;
+  const zone = arrived >= 0 && country && country !== 'DE' ? countryTimeZone(country) : null;
+  let back = -1;
+  for (let index = 0; index <= arrived; index += 1) if (DHL_SENT_BACK.test(statuses[index]!)) back = index;
+  return statuses.map((_, index) => zone && index <= arrived && index > back ? zone : null);
+}
 
 /**
  * Feeds whose location names the network that recorded a scan, not a place: DPD UK's names DPD's networks
@@ -486,7 +507,10 @@ function journeyOf(data: Record<string, unknown>, events: unknown[], number: str
   const destination = replyCountry(data.destination_country_code);
   const returned = events.flatMap((scan) => isRecord(scan) && typeof scan.status === 'string' && RETURNED.test(scan.status)
     && typeof scan.timestamp === 'string' ? [scan.timestamp.slice(0, 19)] : []).sort()[0] ?? null;
-  return { number, couriers, origin, destination, fallback, returned,
+  const countries = new Set((Array.isArray(data.couriers) ? data.couriers.slice(0, MAX_COURIERS) : [])
+    .flatMap((courier) => isRecord(courier) ? [replyCountry(courier.country_code)].filter((code) => code !== null) : []));
+  const courierCountry = countries.size === 1 ? [...countries][0]! : null;
+  return { number, couriers, origin, destination, fallback, returned, courierCountry,
     postOrigin: !suffix || suffix === origin ? origin : null,
     domestic: origin && origin === destination ? origin : null,
     international: Boolean(origin && destination && origin !== destination),

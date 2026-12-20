@@ -111,6 +111,10 @@ No account, cookie, fingerprint or issued token is used.
   without a place for the steps of the delivery base and vehicle and the sender's data. Its
   offsets stand where it gives them; its unplaced wall clocks borrow a zone as the relabelling
   feeds' do (below).
+- `dhl-group-tracking` relays the same network with no offset and no place. From the shipment's
+  arrival in the destination country until it is sent back, its rows are on the destination's
+  clock, where DHL's own adapter places them: the reply's destination, else the one country its
+  couriers name (An Post's Ireland).
 - `inpost-uk-tracking` gives UTC instants with no offset: InPost's hub dates the same
   scans with one, and Collect+'s copies say `+01:00` on London's summer clock. They are
   read as UTC, not as wall clocks.
