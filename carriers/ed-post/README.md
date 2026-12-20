@@ -43,7 +43,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
 ## Limitations
 
 GOFO's and DHL's later scans come only as far as the tracker copies them. No delivery estimate or
-weight.
+weight. From data centres in the United States the tracking page answers the search with its empty
+form, which leaves the number out, so a lookup from there settles nothing.
 
 ## Numbers
 

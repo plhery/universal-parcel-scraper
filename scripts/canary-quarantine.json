@@ -16,6 +16,7 @@
   "adapters": {
     "Azerpost live guest tracking > answers a well-formed unknown code with a clean not-found": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
     "Azerpost live guest tracking > reads the history of the newest confirmed public record": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
+    "Canada Air Express live retrieval > reads the waybill’s rows": "The only public sample, the waybill kuaidi100's Canada Air Express page gives as an example, has aged out: the waybill page now answers it as unknown, as it does an invented number.",
     "Cargo King live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Cargo Lake Logistic live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Cargo2Lagos live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
@@ -23,6 +24,7 @@
     "carriers/gdkl/adapter.live.test.ts > reads the rows of a Kuailong Logistics waybill": "Kuailong Logistics rebuilt its site without the waybill page: the old query address now opens the new home page, and the page it served answers HTTP 404.",
     "Colbag Express live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Drago Expreso live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "ED POST live retrieval > reads an unknown number as not found": "From data centres in the United States, the canary's runner among them, ED POST's tracker answers the search with its empty form, leaving the number out, while Peek's host in Germany and a home network get the page that reads it as unknown.",
     "Encar Trading live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Envíos G&G live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Envíos hacia Guatemala live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
