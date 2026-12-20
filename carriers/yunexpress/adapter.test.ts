@@ -535,6 +535,22 @@ describe('YunExpress captured response projection', () => {
     expect(parse(payload, NUMBER).events?.[6]!.time).toBeUndefined();
   });
 
+  it("dates the export clearance and the flight out on China's clock when the destination cleared the parcel before it flew", () => {
+    const china = Object.fromEntries([9, 10, 11, 12].map((at) => [at, 'Mainland China, CN']));
+    const payload = placing({ ...china, 4: '', 5: '', 6: '', 7: '', 8: 'CHICAGO, ILLINOIS, US' });
+    const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
+    // The US clearance, started at its airport and completed before the export's, among China's rows.
+    rows[8]!.ProcessContent = 'Start Customs Clearence----CHICAGO, ILLINOIS, US';
+    rows[7]!.ProcessContent = 'Clearance processing completed - Import';
+    rows[6]!.ProcessContent = 'Clearence processing completed - Export';
+    const result = parse(payload, NUMBER);
+    for (const [at, time] of [[5, '2026-03-15T13:39:00+08:00'], [6, '2026-03-14T13:39:00+08:00']] as const) {
+      expect(result.events?.[at]).toMatchObject({ time, time_zone: 'Asia/Shanghai', time_zone_basis: 'neighbour' });
+    }
+    // The import rows stay the destination's.
+    expect(result.events?.[7]!.time_zone).not.toBe('Asia/Shanghai');
+  });
+
   it("dates the destination leg on the latest scan's stated offset when none of its rows names a place", () => {
     const payload = placing({ 0: '', 1: '', 2: '', 3: '' });
     const info = payload.ResultList[0].TrackInfo;

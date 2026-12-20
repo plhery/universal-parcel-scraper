@@ -22,7 +22,8 @@ export const YUNEXPRESS_IMPORT_CUSTOMS = /\s-\s?import$|^start customs clear[ae]
  * mainland China or Hong Kong; null for the others. A departure stated as the latest scan carries
  * +08:00, and read on the destination's clock the flight would land hours too soon. Its export
  * clearance and flight out from Hong Kong, unplaced, had the digits its own feed dates +08:00.
- * Import customs rows are not China's.
+ * Import customs rows are not China's, and lend no place: a destination that clears the parcel
+ * before it flies lists that clearance, at its own airport, among China's rows.
  */
 export function yunExpressOriginLeg(rows: readonly { location: string; wording: string }[]): (string | null)[] {
   const words = rows.map(({ wording }) => wording.replace(/\s+/g, ' ').trim().toLowerCase());
@@ -30,9 +31,10 @@ export function yunExpressOriginLeg(rows: readonly { location: string; wording: 
   const start = rows.findIndex((row, at) => at > arrival && (originZone(row.location) || DEPARTURES.has(words[at]!)));
   return rows.map((row, at) => {
     if (start < 0 || at < start || row.location || YUNEXPRESS_IMPORT_CUSTOMS.test(words[at]!)) return null;
+    const placeOf = (other: number) => YUNEXPRESS_IMPORT_CUSTOMS.test(words[other]!) ? '' : rows[other]!.location;
     let place = '';
-    for (let older = at + 1; !place && older < rows.length; older += 1) place = rows[older]!.location;
-    for (let newer = at - 1; !place && newer >= start; newer -= 1) place = rows[newer]!.location;
+    for (let older = at + 1; !place && older < rows.length; older += 1) place = placeOf(older);
+    for (let newer = at - 1; !place && newer >= start; newer -= 1) place = placeOf(newer);
     return originZone(place);
   });
 }

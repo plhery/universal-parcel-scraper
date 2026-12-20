@@ -61,7 +61,9 @@ flight lands at: the feed lists the import clearance after the flight out, which
 China's clock would put before it, and the start comes an hour before the
 completion on the airport's clock. Customs rows that
 name a town keep the town's clock, such as an import clearance started in
-Chicago while the parcel is still in China. The destination's leg, after the flight in or the whole history of a
+Chicago while the parcel is still in China; such a row lends its town to none of
+China's rows, so the export clearance and the flight out listed after it stay on
+China's clock. The destination's leg, after the flight in or the whole history of a
 parcel sent within its destination country, is dated on the latest scan's
 stated offset when none of its rows names a place: one partner relays it,
 and the carrier's home clock would be China's. With no flight in listed, the
