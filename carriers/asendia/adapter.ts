@@ -39,6 +39,7 @@
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { languageStageStatus, wordingStage, type Stage } from '../../core/status/index.js';
@@ -257,6 +258,17 @@ function parseEvents(details: JsonObject[]): ParsedEvent[] {
   return parsed.slice(0, MAX_EVENTS_TO_RETURN);
 }
 
+/**
+ * The number the partner's own tracking link opens. A parcel handed over again under a new
+ * number keeps the old one as the vendor reference, and only the link and the hand-over scan
+ * name the new one. The link is never followed.
+ */
+function handoffNumber(link: string, partner: string | undefined): string {
+  if (!partner || partner === 'asendia') return '';
+  const linked = parseTrackingInput(link);
+  return linked.source === 'link' && linked.carrier === partner ? comparable(normalizeTrackingNumber(linked.trackingNumber)) : '';
+}
+
 /** Pure projection of one Tracking reply for the requested number. */
 export function parseAsendiaA1TrackingResponse(payload: unknown, rawTrackingNumber: string): CarrierResult {
   const requested = normalizeAsendiaA1TrackingNumber(rawTrackingNumber);
@@ -283,7 +295,9 @@ export function parseAsendiaA1TrackingResponse(payload: unknown, rawTrackingNumb
   const stage: Stage | null = explicit?.stage ?? (latest ? wordingStage(latest.description ?? '') : null);
   const status: CarrierStatus = explicit?.status ?? (stage ? languageStageStatus(stage) : 'unknown');
 
-  const partner = carrierIdFromPartner('', clean(summary.finalMileTrackingLink, 500));
+  const link = clean(summary.finalMileTrackingLink, 500);
+  const partner = carrierIdFromPartner('', link);
+  const handoff = handoffNumber(link, partner) || vendor;
   const destination = clean(summary.destinationCountryIso2, 2).toUpperCase();
   const weight = weightKg(summary.weight);
   return {
@@ -296,7 +310,7 @@ export function parseAsendiaA1TrackingResponse(payload: unknown, rawTrackingNumb
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(partner && partner !== 'asendia' ? { delivery_carrier: partner } : {}),
-    ...(vendor && vendor !== requested && /^[A-Z0-9]{4,40}$/.test(vendor) ? { delivery_tracking_number: vendor } : {}),
+    ...(handoff && handoff !== requested && /^[A-Z0-9]{4,40}$/.test(handoff) ? { delivery_tracking_number: handoff } : {}),
     events,
   };
 }

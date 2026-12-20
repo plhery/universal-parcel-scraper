@@ -181,6 +181,18 @@ describe('Asendia A1 reply projection', () => {
     expect(parseAsendiaA1TrackingResponse(payload, NUMBER).delivery_carrier).toBeUndefined();
   });
 
+  it('hands over under the number the partner’s link opens, which a second hand-over renews', () => {
+    // Broadreach's B39: the partner relabels the parcel, and the vendor reference keeps the first number.
+    const payload = delivered();
+    payload.trackingBrandedSummary.finalMileTrackingLink = 'https://intelcom.ca/en/track-your-package/?tracking-id=baint000000000000017';
+    expect(parseAsendiaA1TrackingResponse(payload, NUMBER)).toMatchObject({
+      delivery_carrier: 'intelcom', delivery_tracking_number: 'BAINT000000000000017' });
+    // A link that opens no number leaves the vendor reference.
+    payload.trackingBrandedSummary.finalMileTrackingLink = 'https://intelcom.ca/en/track-your-package/';
+    expect(parseAsendiaA1TrackingResponse(payload, NUMBER)).toMatchObject({
+      delivery_carrier: 'intelcom', delivery_tracking_number: VENDOR_REFERENCE });
+  });
+
   it('separates not-found, other statuses and malformed replies', () => {
     expect(() => parseAsendiaA1TrackingResponse(NOT_FOUND, NUMBER)).toThrow(NotFoundError);
     const odd = { ...delivered(), responseStatus: { responseStatusCode: 500 } };

@@ -82,9 +82,11 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   country's zone when it keeps one clock, such as New Zealand or the United Kingdom.
   Australian scans, scans without a country and the label-data scan (`CI02`) keep a
   `local_time`. They keep A1's order.
-- A1's declared final-mile link becomes `delivery_carrier` only through catalog link rules; the
-  vendor reference becomes `delivery_tracking_number`, so the host can propose one
-  confirmation lookup with that operator.
+- A1's declared final-mile link becomes `delivery_carrier` only through catalog link rules. The
+  number that link opens becomes `delivery_tracking_number`, else the vendor reference, so the
+  host can propose one confirmation lookup with that operator. A partner that relabels the
+  parcel under a new number (Broadreach's `B39`) leaves the first one as the vendor reference,
+  which the partner then no longer knows; only the link and that scan name the new one.
 - A1 weight is converted from pounds; `destination_country` comes from the summary.
 - An A1 scan without an explicit offset is dropped.
 - `AS` + 9 digits + `US` needs no S10 checksum: a real A1 number fails it. The generic postal
