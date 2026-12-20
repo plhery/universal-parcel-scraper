@@ -907,6 +907,14 @@
       "note": "A1 partner scan wording (Broadreach B40), matched exactly: the pallet loaded in the minute of Asendia's dispatch."
     },
     {
+      "wording": "scanned to vehicle",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "Asendia UK's loading at Heathrow as ParcelsApp relays it, matched exactly: between its scan to a container and to the air waybill, before the manifest to the carrier."
+    },
+    {
       "wording": "received cross-dock",
       "language": "en",
       "stage": "in_transit",

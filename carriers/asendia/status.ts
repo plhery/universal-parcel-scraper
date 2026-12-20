@@ -178,6 +178,8 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   // customs release.
   'scanned to pallet': IN_TRANSIT,
   'received cross dock': IN_TRANSIT,
+  // Asendia UK's Heathrow loading, as a universal provider relays it, between its container and air waybill scans.
+  'scanned to vehicle': IN_TRANSIT,
   // USPS before it holds the item: a label, not a scan.
   'pre shipment usps awaiting item': REGISTERED,
   // Broadreach passing the shipment's data on to the carrier that delivers it, the minute Asendia processes the item:
