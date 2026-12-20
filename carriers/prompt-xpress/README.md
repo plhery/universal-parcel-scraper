@@ -52,9 +52,10 @@ them out while the tracker holds none of them. The samples and their sources are
 ## Links
 
 The portal opens one parcel at `web.promptxpress.lk/PublicTracking/TrackingStatus?trackingNo=`
-followed by the number. The tracking page on promptxpress.lk posts the number in a form, so no
-address of its own opens one item, and the former site's `/Home/Tracking/{number}` addresses
-are gone.
+followed by the number, and the same page without a number holds its own search field, which the
+catalog links as the search page and the canary opens. The tracking page on promptxpress.lk posts
+the number in a form, so no address of its own opens one item, and the former site's
+`/Home/Tracking/{number}` addresses are gone.
 
 ## Testing
 

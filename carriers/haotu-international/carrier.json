@@ -35,8 +35,7 @@
   "portal": {
     "url": "https://haotu.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "searchUrl": "https://haotu.kingtrans.net/WebTrack",
-    "helpUrl": "https://www.haotuguojiwuliu.com/p-contact.html",
-    "canaryUrl": "https://www.haotuguojiwuliu.com/",
+    "canaryUrl": "https://haotu.kingtrans.net/WebTrack",
     "shows": [
       "status",
       "history",

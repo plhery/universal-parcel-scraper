@@ -1,6 +1,6 @@
 # Haotu International Logistics
 
-Tracks shipments of Haotu International Logistics (皓途国际物流), a Yiwu forwarder selling air and sea lines to Europe and international express. 17TRACK lists it as HT, with its site, www.haotuguojiwuliu.com.
+Tracks shipments of Haotu International Logistics (皓途国际物流), a Yiwu forwarder selling air and sea lines to Europe and international express. 17TRACK lists it as HT, with its site, www.haotuguojiwuliu.com. That site answers HTTPS with its site builder's certificate for other names, so the catalog links no help page there and the canary opens the tracker.
 
 ## How it works
 

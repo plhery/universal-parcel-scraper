@@ -62576,10 +62576,9 @@
       "adapter": "haotu-international",
       "localClocks": true
     },
-    "canaryUrl": "https://www.haotuguojiwuliu.com/",
+    "canaryUrl": "https://haotu.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://haotu.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "trackingSearchUrl": "https://haotu.kingtrans.net/WebTrack",
-    "helpUrl": "https://www.haotuguojiwuliu.com/p-contact.html",
     "linkRules": [
       {
         "domains": [
@@ -110347,9 +110346,9 @@
       "recognitionRank": 583,
       "localClocks": true
     },
-    "canaryUrl": "https://promptxpress.lk/TrackItem.aspx",
+    "canaryUrl": "https://web.promptxpress.lk/PublicTracking/TrackingStatus",
     "trackingUrlTemplate": "https://web.promptxpress.lk/PublicTracking/TrackingStatus?trackingNo={trackingNumber}",
-    "trackingSearchUrl": "https://promptxpress.lk/TrackItem.aspx",
+    "trackingSearchUrl": "https://web.promptxpress.lk/PublicTracking/TrackingStatus",
     "helpUrl": "https://promptxpress.lk/ContactUs.aspx",
     "linkRules": [
       {
