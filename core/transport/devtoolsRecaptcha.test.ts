@@ -239,9 +239,17 @@ describe('submitRecaptchaForm', () => {
 
   it('asks no clip after a refused answer that the time left has no room for', async () => {
     FakeBrowser.scenario.verdicts = ['again', 'again', 'pass'];
-    const audio = allowance();
-    await expect(visit({ audio, timeoutMs: 40_000 })).rejects.toThrow('audio answer was refused');
-    expect(audio.asked.mock.calls.length).toBeLessThan(3);
+    // The pauses between clicks are random, and the third clip falls either side of the time left with them: at their
+    // middle the second clip is asked about 9 s in and the third would be about 13.6 s in, past the 12.5 s a 40 s visit
+    // leaves for a 25 s round.
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const audio = allowance();
+      await expect(visit({ audio, timeoutMs: 40_000 })).rejects.toThrow('audio answer was refused');
+      expect(audio.asked).toHaveBeenCalledTimes(2);
+    } finally {
+      random.mockRestore();
+    }
   });
 
   it('swaps a clip it could not hear for another, while it may ask one', async () => {
