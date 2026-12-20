@@ -1132,12 +1132,14 @@ describe('classifyWording', () => {
       ['Order canceled', 'exception'],
       ['Your parcel has been cancelled', 'exception'],
       ['Przesyłka anulowana', 'exception'],
+      // A forwarder's order cancelled and refunded, with its tracker's Chinese echo.
+      ['Order cancellation. Refunded(中文:订单取消。已退款)', 'exception'], ['Order cancellation', 'exception'],
     ] as const) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage, source: 'wording:language' });
     // A cancelled return, pickup or hold lets the parcel go on; a return
     // label is no new shipment; refused admission and a pickup round are
     // not these steps. Too specific or too bare to read: Paack's origin
     // scan, a Turkish "entered", Swiss Post's forward order.
-    for (const wording of ['Return cancelled', 'Pickup cancelled', 'Hold cancelled', 'Pickup order cancelled',
+    for (const wording of ['Return cancelled', 'Pickup cancelled', 'Hold cancelled', 'Pickup order cancelled', 'Order cancellation requested',
       'Return shipment created', 'No admitido', 'Out with driver for pickup', 'O pedido de devolução foi aceite',
       "in paack's distribution centre", 'girildi', 'order triggered by recipient: forward']) {
       expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'pending', source: 'none' });

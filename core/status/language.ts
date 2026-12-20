@@ -647,6 +647,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Carriers' own codes file a cancellation as an exception (17TRACK's
   // Exception_Cancel, Delhivery, Ninja Van, FedEx): it will not be delivered.
   if (CANCELLED.test(text)) return 'exception';
+  // So is a forwarder's order cancelled and refunded, with the Chinese its tracker echoes ("Order cancellation. Refunded
+  // (中文:订单取消。已退款)"), as ParcelsApp relays it for a Juxi Express parcel: the line will not carry the parcel on.
+  if (/^order cancell?ation(?:[.,;]? ?refunded)?\.?(?: ?[(（]中文[:：][^()（）]*[)）])?$/u.test(text)) return 'exception';
 
   // Sender data, not the parcel: "Shipment recorded by sender (data delivered)".
   if (/\b(?:data|information|details) delivered\b|\bdaten (?:ubermittelt|erhalten)|donnees (?:transmises|recues)/.test(text)) return 'registered';
