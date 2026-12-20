@@ -800,7 +800,8 @@ export function restoreLostLetters(result: CarrierResult): CarrierResult {
 
 /** `split` reads a country the text names apart from its town; without it the whole text is the town's. */
 function locate(location: string | null | undefined, hints: PlaceHints, split = true): Located | null {
-  const text = location?.trim();
+  // Chinese feeds part a place with a full-width comma ("，China"): read as a comma, not as a town's name (China, Maine).
+  const text = location?.replace(/，/gu, ',').trim();
   // A military post office's base can be anywhere in its region (`militaryPostOffice`).
   if (!text || militaryPostOffice(text)) return null;
   const facility = facilityPlace(text);

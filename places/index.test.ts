@@ -50,6 +50,9 @@ describe('locatePlace', () => {
     expectPlace('BARCELONA2', { country: 'ES', name: 'Barcelona', latitude: 41.39, longitude: 2.16 });
     // A depot's number after the country code.
     expectPlace('Vilvoorde - BE (depot 0001)', { country: 'BE', name: 'Vilvoorde', latitude: 50.93, longitude: 4.43 });
+    // A Chinese feed's full-width comma parts the place as a comma does: China, not China in Maine.
+    expect(locatePlace('，China', { countries: ['US'] })).toMatchObject({ country: 'CN', precision: 'country' });
+    expect(locatePlace('shenzhen，china')).toMatchObject({ country: 'CN', name: 'Shenzhen' });
   });
 
   it('uses states and provinces to pick the right town of a shared name', () => {

@@ -177,6 +177,7 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   nothing known, a code a US, Canadian or Australian state, a Swiss canton or an Italian
   province in brackets shares names no country ("Wilmington, DE", "TORINO (TO)"). Square brackets
   set a country or a code apart as round ones do ("EXAMPLE TOWN [France]", "…, 00000, [US]").
+  A full-width comma, as Chinese feeds write one ("，China"), parts a place as a comma does.
   A code alone names a country, as carriers write "DE" or "CA" alone, except an Australian
   state's as Australia's carriers print it ("NSW", "SA") on a parcel in Australia and not also
   in the country the code names: South Australia's is Saudi Arabia's.
