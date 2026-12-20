@@ -27,7 +27,7 @@ describe('GOX tracking lookup', () => {
     expect(result.current_stage).toBe('delivered');
     expect(fetcher).toHaveBeenCalledTimes(2);
     const [listUrl, listInit] = fetcher.mock.calls[0]!;
-    expect(String(listUrl)).toBe('https://gxgj.kingtrans.net/WebTrack?action=list');
+    expect(String(listUrl)).toBe('http://gxgj.kingtrans.net/WebTrack?action=list');
     expect(String(listUrl)).toBe(`${GOX_ORIGIN}/WebTrack?action=list`);
     expect(listInit).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
     expect(Object.fromEntries(new URLSearchParams(String(listInit!.body)))).toEqual(

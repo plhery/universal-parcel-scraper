@@ -33,9 +33,8 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "url": "https://gxgj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
-    "searchUrl": "https://gxgj.kingtrans.net/WebTrack",
-    "canaryUrl": "https://gxgj.kingtrans.net/WebTrack",
+    "url": "http://gxgj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "searchUrl": "http://gxgj.kingtrans.net/WebTrack",
     "shows": [
       "status",
       "history",

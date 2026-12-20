@@ -21,6 +21,9 @@ followed to the waybill, which the result gives as the canonical number.
 
 ## Notes
 
+- Kingtrans's HTTPS certificate for the tracker has expired, so the adapter and the links read it over
+  plain HTTP, which answers the same pages, and the weekly canary lists the carrier instead of probing
+  it. Pasted HTTPS links still read.
 - The record names the line, kept as the service name, and the destination country. The partner's
   number, the customer's reference, the weight and the piece count are not kept.
 - Rows keep their wall clocks with no instant, as the platform gives no zone; a consumer dates them

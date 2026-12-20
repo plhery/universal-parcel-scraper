@@ -33,9 +33,8 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "url": "https://jfgjwl.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
-    "searchUrl": "https://jfgjwl.kingtrans.net/WebTrack",
-    "canaryUrl": "https://jfgjwl.kingtrans.net/WebTrack",
+    "url": "http://jfgjwl.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "searchUrl": "http://jfgjwl.kingtrans.net/WebTrack",
     "shows": [
       "status",
       "history",

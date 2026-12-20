@@ -28,7 +28,7 @@ describe('Monsoon International Logistics', () => {
     const fetcher = unknownReplies();
     await expect(adapter(environment(fetcher)).track({ number: ` ${UNKNOWN.toLowerCase()} ` })).rejects.toMatchObject({ kind: 'not_found' });
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([
-      ['https://jfgjwl.kingtrans.net/WebTrack?action=list', 'POST'], ['https://jfgjwl.kingtrans.net/WebTrack?action=repeat', 'POST'],
+      ['http://jfgjwl.kingtrans.net/WebTrack?action=list', 'POST'], ['http://jfgjwl.kingtrans.net/WebTrack?action=repeat', 'POST'],
     ]);
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ headers: { Cookie: 'JSESSIONID=SYNTHETIC0123456789ABCDEF' } });
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });

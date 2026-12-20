@@ -28,7 +28,7 @@ describe('Binuo Supply Chain', () => {
     const fetcher = unknownReplies();
     await expect(adapter(environment(fetcher)).track({ number: ` ${UNKNOWN.toLowerCase()} ` })).rejects.toMatchObject({ kind: 'not_found' });
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([
-      ['https://szjd.kingtrans.net/WebTrack?action=list', 'POST'], ['https://szjd.kingtrans.net/WebTrack?action=repeat', 'POST'],
+      ['http://szjd.kingtrans.net/WebTrack?action=list', 'POST'], ['http://szjd.kingtrans.net/WebTrack?action=repeat', 'POST'],
     ]);
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ headers: { Cookie: 'JSESSIONID=SYNTHETIC0123456789ABCDEF' } });
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });

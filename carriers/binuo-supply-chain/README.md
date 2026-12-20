@@ -4,7 +4,7 @@ Binuo Supply Chain (广州市比诺供应链有限公司) is a Guangzhou forward
 
 ## How it works
 
-Its tracker at `szjd.kingtrans.net` is a tenant of the Kingtrans (金创) forwarder platform, over HTTPS, read by the
+Its tracker at `szjd.kingtrans.net` is a tenant of the Kingtrans (金创) forwarder platform, over plain HTTP, read by the
 shared client in [kingtrans.ts](../yinghui/kingtrans.ts) with this carrier's host:
 
 1. `direct`: the page's two requests. `POST /WebTrack?action=list` with the number keeps it in the
@@ -21,6 +21,8 @@ answers slowly, so the read gets twice the platform's usual budget.
   shared wording rules; a row they do not read has no stage.
 - The site, whose help page the catalog links, answers over plain HTTP only, so the weekly canary lists
   the carrier instead of probing it.
+- Kingtrans's HTTPS certificate for the tracker has expired, so the adapter and the links read it over
+  plain HTTP, which answers the same pages. Pasted HTTPS links still read.
 
 ## Limitations
 

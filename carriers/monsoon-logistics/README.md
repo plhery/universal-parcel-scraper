@@ -4,7 +4,7 @@ Monsoon International Logistics (季风国际物流, 深圳市季风国际物流
 
 ## How it works
 
-Its tracker at `jfgjwl.kingtrans.net` is a tenant of the Kingtrans (金创) forwarder platform, over HTTPS, read by the
+Its tracker at `jfgjwl.kingtrans.net` is a tenant of the Kingtrans (金创) forwarder platform, over plain HTTP, read by the
 shared client in [kingtrans.ts](../yinghui/kingtrans.ts) with this carrier's host:
 
 1. `direct`: the page's two requests. `POST /WebTrack?action=list` with the number keeps it in the
@@ -18,7 +18,9 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 - Rows keep their wall clocks with no instant, as the platform gives no zone. Rows are staged by the
   shared wording rules; a row they do not read has no stage.
-- The weekly canary probes the tracker page.
+- Kingtrans's HTTPS certificate for the tracker has expired, so the adapter and the links read it over
+  plain HTTP, which answers the same pages, and the weekly canary lists the carrier instead of probing
+  it. Pasted HTTPS links still read.
 
 ## Limitations
 

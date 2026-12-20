@@ -21225,8 +21225,8 @@
       "adapter": "binuo-supply-chain",
       "localClocks": true
     },
-    "trackingUrlTemplate": "https://szjd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
-    "trackingSearchUrl": "https://szjd.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "http://szjd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://szjd.kingtrans.net/WebTrack",
     "helpUrl": "http://www.binuologistics.com/zh/about.aspx?classid=0107",
     "linkRules": [
       {
@@ -60048,9 +60048,8 @@
       "adapter": "gox",
       "localClocks": true
     },
-    "canaryUrl": "https://gxgj.kingtrans.net/WebTrack",
-    "trackingUrlTemplate": "https://gxgj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
-    "trackingSearchUrl": "https://gxgj.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "http://gxgj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://gxgj.kingtrans.net/WebTrack",
     "linkRules": [
       {
         "domains": [
@@ -96170,9 +96169,8 @@
       "adapter": "monsoon-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://jfgjwl.kingtrans.net/WebTrack",
-    "trackingUrlTemplate": "https://jfgjwl.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
-    "trackingSearchUrl": "https://jfgjwl.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "http://jfgjwl.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://jfgjwl.kingtrans.net/WebTrack",
     "linkRules": [
       {
         "domains": [

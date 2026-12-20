@@ -7,8 +7,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { normalizeKingtransNumber, readKingtrans, type KingtransTenant } from '../yinghui/kingtrans.js';
 
-/** Monsoon International Logistics's tenant of the Kingtrans platform, over HTTPS. */
-export const ORIGIN = 'https://jfgjwl.kingtrans.net';
+/** Monsoon International Logistics's tenant of the Kingtrans platform, over plain HTTP: its HTTPS certificate expired. */
+export const ORIGIN = 'http://jfgjwl.kingtrans.net';
 
 /**
  * No Monsoon International Logistics row has been seen, so the carrier has no wordings of its own: a row is staged by the

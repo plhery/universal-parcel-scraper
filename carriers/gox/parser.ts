@@ -4,7 +4,7 @@ import { goxStage, statusMap } from './status.js';
 
 export const PROVIDER = 'GOX';
 export const CARRIER = 'gox';
-export const GOX_ORIGIN = 'https://gxgj.kingtrans.net';
+export const GOX_ORIGIN = 'http://gxgj.kingtrans.net';
 
 export const GOX: KingtransTenant = { carrier: CARRIER, provider: PROVIDER, origin: GOX_ORIGIN, stage: goxStage, statusMap };
 
