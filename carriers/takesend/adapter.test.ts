@@ -106,6 +106,8 @@ describe('Take Send HTTP adapter', () => {
     ['Flight Departed（航班飞离）', 'in_transit'],
     ['Flight Arrived（航班抵达）', 'in_transit'],
     ['Shipment Ready for Pick-up（准备提货）', 'in_transit'],
+    ['In transit to destination facility', 'in_transit'],
+    ['Arrival at Destination Facility', 'in_transit'],
   ] as const)('reads %s as %s in the shipment history', (description, stage) => {
     const payload = fixture('in-transit').replace('intro="Packaged" statusname="" ', `intro="${description}" statusname="" `);
     expect(parseTakesend(payload, NUMBER).events![0]).toMatchObject({ description, stage, stage_source: 'carrier_map' });
