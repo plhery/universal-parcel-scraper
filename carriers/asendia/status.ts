@@ -213,11 +213,14 @@ export function classifyAsendiaA1Event(
 // receptacle AB", Alberta), and the item on its way to a town in the province ("In transit to Example, BC").
 const PROVINCE_RECEPTACLE = /^scanned to receptacle [a-z]{2}$/;
 const TO_PROVINCE_TOWN = /^in transit to [a-z][a-z ]{1,40} [a-z]{2}$/;
+// Broadreach handing the item to the partner that delivers it under a new number, which the scan names: still on the
+// way. The partner and its number come from the shipment's own fields.
+const NEW_NUMBER = /^a new tracking number [a-z0-9]{6,40} has been assigned as the package has been transferred to a partner carrier\b/;
 
 function partnerWording(description: string): ClassifiedAsendiaStatus | undefined {
   const wording = comparableText(description);
   if (Object.hasOwn(PARTNER_WORDING, wording)) return PARTNER_WORDING[wording];
-  return PROVINCE_RECEPTACLE.test(wording) || TO_PROVINCE_TOWN.test(wording) ? IN_TRANSIT : undefined;
+  return PROVINCE_RECEPTACLE.test(wording) || TO_PROVINCE_TOWN.test(wording) || NEW_NUMBER.test(wording) ? IN_TRANSIT : undefined;
 }
 
 /** Asendia's own codes: A1's, its manual entries' and FullTrack's, which no two sources share. */

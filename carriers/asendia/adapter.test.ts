@@ -145,6 +145,9 @@ describe('Asendia A1 reply projection', () => {
     expect(result.events?.find((event) => event.description === 'Scanned to receptacle AB')?.stage).toBe('in_transit');
     expect(classifyAsendiaA1Event('Broadreach', 'B10', 'In transit to Example Town, BC')).toMatchObject({ stage: 'in_transit' });
     expect(classifyAsendiaA1Event('Broadreach', 'B10', 'In transit to')).toBeNull();
+    // Broadreach's hand-over to the delivering partner under a new number, whatever the number.
+    expect(classifyAsendiaA1Event('Broadreach', 'B39', 'A new tracking number, TEST00000000000001, has been assigned as the package has been '
+      + 'transferred to a partner carrier for continued delivery to the destination with an updated address.')).toMatchObject({ stage: 'in_transit' });
     // Partner scans without an exact mapping keep no stage for the shared rules.
     expect(result.events?.find((event) => event.description === 'Item received by carrier')?.stage).toBeUndefined();
   });

@@ -939,6 +939,14 @@
       "note": "A1 partner scan wording (Broadreach B10): the item on its way to a town in its destination province (BC, British Columbia); any town and two-letter province read the same."
     },
     {
+      "wording": "A new tracking number, ABCDE000000000000000, has been assigned as the package has been transferred to a partner carrier for continued delivery to the destination with an updated address.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "A1 partner scan wording (Broadreach B39): the item handed to the partner that delivers it, under the new number the scan names; any number reads the same."
+    },
+    {
       "wording": "Shipment transmitted to carrier",
       "language": "en",
       "stage": "registered",
