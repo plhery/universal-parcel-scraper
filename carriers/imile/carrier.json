@@ -127,6 +127,11 @@
       "id": "imile-6",
       "pattern": "^KW\\d{13}BR$",
       "confidence": "low"
+    },
+    {
+      "id": "imile-7",
+      "pattern": "^SE[A-Z]{2}\\d{10}YQ$",
+      "confidence": "low"
     }
   ]
 }

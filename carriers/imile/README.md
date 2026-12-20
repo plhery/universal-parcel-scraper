@@ -187,7 +187,10 @@ carriers' numbers can start with 49 too, so `imile-4` only suggests iMile. Every
 tracked in that layout was iMile's, so detection lists iMile first, ahead of the country hint,
 and keeps the others as candidates. Parcels for Brazil can also carry `KW`, thirteen digits and
 `BR`, a reference iMile's tracker answers with its own waybill. Anjun's parcels carry it too, so
-`imile-6` only suggests iMile and recognition asks both. The samples and their sources are in
+`imile-6` only suggests iMile and recognition asks both. Parcels for Spain can carry `SE`, two
+letters, ten digits and `YQ`, a sender's reference iMile's tracker also answers with its own
+waybill. Other senders end their references in `YQ` as well, so `imile-7` only suggests iMile and
+recognition asks its tracker. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Links
