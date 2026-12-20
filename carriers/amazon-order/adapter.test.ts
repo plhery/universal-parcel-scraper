@@ -7,7 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { universalPlan } from '../../providers/plan.js';
-import { adapter, RECHECK_PAUSE_MS } from './adapter.js';
+import { adapter, RECHECK_PAUSE_MS, UNAVAILABLE_PAUSE_MS } from './adapter.js';
 import { parseAmazonOrder } from './parser.js';
 import { amazonPromiseDays } from './promise.js';
 
@@ -273,6 +273,35 @@ describe('Amazon order adapter', () => {
       const signIn = vi.fn<typeof fetch>(async () => new Response(null, { status: 302, headers: { Location: '/gp/css/order-history/' } }));
       await expect(lookup(signIn)).resolves.toMatchObject({ kind: 'indeterminate' });
       expect(signIn).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('asks once more two seconds after a bare 503 from the tracking page, without the browser', async () => {
+    vi.useFakeTimers();
+    try {
+      const trawl = new TrawlClient('https://trawl.invalid');
+      const scrape = vi.spyOn(trawl, 'scrape');
+      const lookup = async (fetcher: typeof fetch, budgetMs = 20_000) => {
+        const tracker = adapter({ fetcher, env: {}, trawl, browserExecutablePath: null, recorder: NOOP_RECORDER });
+        const answer = tracker.track({ number, trackingUrl: link }, { budgetMs }).catch((error: unknown) => error);
+        await vi.advanceTimersByTimeAsync(UNAVAILABLE_PAUSE_MS);
+        return answer;
+      };
+      const unavailable = () => new Response('<html><body>Service Unavailable</body></html>', { status: 503 });
+      const recovered = vi.fn<typeof fetch>().mockResolvedValueOnce(unavailable()).mockResolvedValueOnce(new Response(fixture('colis-prive-in-transit')));
+      await expect(lookup(recovered)).resolves.toMatchObject({ current_stage: 'in_transit' });
+      expect(recovered).toHaveBeenCalledTimes(2);
+      // One more try only: a second 503 is the answer.
+      const down = vi.fn<typeof fetch>(async () => unavailable());
+      const error = await lookup(down);
+      expect(error).toMatchObject({ name: 'UpstreamHttpError', status: 503 });
+      expect(JSON.stringify(error)).not.toContain(FR);
+      expect(down).toHaveBeenCalledTimes(2);
+      // Too little time left for the pause and a request: the 503 stands.
+      const late = vi.fn<typeof fetch>(async () => unavailable());
+      await expect(lookup(late, 4_000)).resolves.toMatchObject({ status: 503 });
+      expect(late).toHaveBeenCalledTimes(1);
+      expect(scrape).not.toHaveBeenCalled();
     } finally { vi.useRealTimers(); }
   });
 });

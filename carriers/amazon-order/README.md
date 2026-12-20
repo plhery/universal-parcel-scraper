@@ -19,7 +19,8 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
    TRAWL's legacy `request.get` and its HTTP tier get the "Sorry" page too.
 4. `recheck`: without the browser service, or when the browser met the check too, the same
    request once more 10 seconds later. The check answers a run of requests from one address,
-   then lets them through again.
+   then lets them through again. A bare HTTP 503, without the check, is asked once more after
+   2 seconds: the tracking page answers some requests that way and the next one with the page.
 
 ## Notes
 

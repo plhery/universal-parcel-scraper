@@ -16,6 +16,9 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const CAPTCHA = /\/errors\/validateCaptcha|opfcaptcha|api-services-support@amazon\.com|awsWafCookieDomainList|\.awswaf\.com\//i;
 // Amazon's robot check answers a run of requests from one address, then lets them through again.
 export const RECHECK_PAUSE_MS = 10_000;
+// Amazon's tracking page answers some requests with HTTP 503 and no robot check, and the same request a moment later with
+// the page: it is asked once more after a short pause.
+export const UNAVAILABLE_PAUSE_MS = 2_000;
 // The least time the request asked again after the pause still needs.
 const RECHECK_FETCH_MS = 3_000;
 // The browser opens the page in about 4 seconds.
@@ -23,6 +26,8 @@ const BROWSER_MS = 30_000;
 const SHARE_PATH = '/progress-tracker/package/share/';
 
 // The share token is the parcel's only key: no error may carry the address.
+const unavailable = (error: unknown) => error instanceof UpstreamHttpError && error.status === 503;
+
 function withoutCapability(error: unknown): unknown {
   if (error instanceof UpstreamHttpError) return new UpstreamHttpError(PROVIDER, error.status, error.retryAfterMs);
   if (error instanceof UpstreamNetworkError) return new UpstreamNetworkError(PROVIDER, new Error('Amazon tracking link request failed'));
@@ -86,11 +91,12 @@ export class AmazonOrderTracker {
       networkRetryStep(({ signal, remainingMs }) => attempt(signal, remainingMs)),
       { id: 'browser', enabled: trawl !== null, recovers: error => error instanceof ChallengeError,
         run: ({ signal, remainingMs, previousError }) => browse(signal, remainingMs, previousError) },
-      { id: 'recheck', recovers: error => error instanceof ChallengeError,
+      { id: 'recheck', recovers: error => error instanceof ChallengeError || unavailable(error),
         run: async ({ signal, remainingMs, previousError }) => {
-          // A pause the lookup's end cuts short leaves the robot check as the answer.
-          if (RECHECK_PAUSE_MS + RECHECK_FETCH_MS > remainingMs || !await paused(RECHECK_PAUSE_MS, signal)) throw previousError;
-          return attempt(signal, remainingMs - RECHECK_PAUSE_MS);
+          const pauseMs = unavailable(previousError) ? UNAVAILABLE_PAUSE_MS : RECHECK_PAUSE_MS;
+          // A pause the lookup's end cuts short leaves the robot check or the 503 as the answer.
+          if (pauseMs + RECHECK_FETCH_MS > remainingMs || !await paused(pauseMs, signal)) throw previousError;
+          return attempt(signal, remainingMs - pauseMs);
         } },
     ]);
   }
