@@ -536,6 +536,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-17",
       "note": "Names the booked flight's day by month and day in figures, read as an ellipsis, before the take-off. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "wording": "包裹已经起飞",
+      "language": "zh",
+      "english": "The parcel has taken off",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-20",
+      "note": "Its flight's take-off, the day after the note naming that day, with the same Chinese echoed after it."
+    },
+    {
+      "wording": "预计…日起飞",
+      "language": "zh",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-20",
+      "note": "Names the booked flight's day by month and day, read as an ellipsis, the day before the take-off. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
     }
   ]
 }

@@ -13,11 +13,15 @@ const FLIGHT_DATE = /^(expected flight date is )\d{1,2}-\d{1,2}\.?$/;
 // The flight's landing names the airport: "Arrived at Sample Airport". The name becomes an ellipsis.
 const AIRPORT = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
 
+// Its notes in Chinese name the booked flight's day by month and day: "预计12.18日起飞". The day becomes an ellipsis.
+const FLIGHT_DAY_ZH = /^(预计)\d{1,2}\.\d{1,2}(日起飞)$/u;
 // China Post's labels on its leg name a place or an office in 【】: "邮件到达处理中心【东莞市】". The name becomes an ellipsis.
 const BRACKETED = /【[^【】]+】/g;
+// The tracker's echo of a row after it, the same Chinese again: "包裹已经起飞(中文:包裹已经起飞)". The row before it counts.
+const ECHOED = /^(.+?)\s*[(（]中文[:：][^()（）]*[)）]$/u;
 
-const key = (wording: string): string => wording.replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
-  .replace(AIRPORT, '$1…$2').replace(BRACKETED, '【…】');
+const key = (wording: string): string => wording.replace(ECHOED, '$1').replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
+  .replace(FLIGHT_DAY_ZH, '$1…$2').replace(AIRPORT, '$1…$2').replace(BRACKETED, '【…】');
 
 /** The stage Qilin's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
 export function qlgjStage(_code: string | null, wording: string): Stage | undefined {
@@ -26,7 +30,7 @@ export function qlgjStage(_code: string | null, wording: string): Stage | undefi
 
 /** The English the adapter shows for a row the line words only in Chinese. */
 export function qlgjEnglish(_code: string | null, wording: string): string | undefined {
-  return WORDINGS.english(wording);
+  return WORDINGS.english(wording.replace(ECHOED, '$1'));
 }
 
 /**
