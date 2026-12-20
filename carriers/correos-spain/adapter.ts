@@ -9,7 +9,7 @@ import { zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isCorreosExpressCode } from '../correos-express/status.js';
-import { CORREOS_HOME_ZONE, correosOriginZone, correosUnitZone } from './clock.js';
+import { CORREOS_HOME_ZONE, correosOriginZone } from './clock.js';
 import { classifyCorreosSpainStatus, correosSpainEnglishSummary } from './status.js';
 
 // Protocol provenance:
@@ -47,11 +47,11 @@ const STAMP_FORMAT = 'dd/MM/yyyy HH:mm:ss';
 /**
  * When a scan happened. Correos splits it into fecEvento (DD/MM/YYYY) and
  * horEvento (HH:MM:SS, midnight when absent), a wall clock, read in Spanish
- * time: Europe/Madrid. A Canary Islands delivery unit's scans, and an origin
- * post's scans on an item from abroad, have their own wall clock (clock.ts):
- * they are read in `origin`, that zone, or kept as a wall clock when `origin`
- * is null, as the post's country keeps several. `timestamp` orders the scans,
- * on Madrid's reading for a wall clock.
+ * time: Europe/Madrid, the Canary Islands' units included. An origin post's
+ * scans on an item from abroad have that post's wall clock (clock.ts): they
+ * are read in `origin`, its zone, or kept as a wall clock when `origin` is
+ * null, as the post's country keeps several. `timestamp` orders the scans, on
+ * Madrid's reading for a wall clock.
  */
 function parsedTime(dateValue: unknown, timeValue: unknown, origin: string | null | undefined): { time?: string; local_time?: string; timestamp: number } | null {
   const date = clean(dateValue, 16);
@@ -166,14 +166,12 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
   const codes = rows.map((rawEvent) => clean(rawEvent.codEvento, 32).toLocaleUpperCase('en-US')).filter(Boolean);
   // codired is the unit holding the parcel, whose address the office locator gives.
   const officeCode = cleanScalar(envelope.codired, 16);
-  const unitZone = correosUnitZone(officeCode, codes);
   rows.forEach((rawEvent) => {
     const code = clean(rawEvent.codEvento, 32).toLocaleUpperCase('en-US');
     // desTextoResumen is worded in the language codIdioma names. A code the
     // reply leaves without one, as the English does HI10002V, takes its English.
     const description = clean(rawEvent.desTextoResumen, 500) || correosSpainEnglishSummary(code) || code;
-    const origin = correosOriginZone(requested, { code });
-    const time = parsedTime(rawEvent.fecEvento, rawEvent.horEvento, origin === undefined ? unitZone(code) : origin);
+    const time = parsedTime(rawEvent.fecEvento, rawEvent.horEvento, correosOriginZone(requested, { code }));
     if (!time || !description) return;
     const identity = `${time.time ?? time.local_time}\u0000${description}\u0000${code}`;
     if (seen.has(identity)) return;
