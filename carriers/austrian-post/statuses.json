@@ -107,6 +107,15 @@
       "note": "Handed to a colleague at the delivery address, under status IZ, which otherwise reads as out for delivery; the summary reads it as delivered."
     },
     {
+      "code": "IZ",
+      "wording": "Sendung dem Empfänger übergeben/zum weiteren Transport an den Empfänger übergeben",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Handed over at a logistics centre to the recipient, or to the recipient for its own onward transport, under status IZ, which otherwise reads as out for delivery; the summary reads it as delivered."
+    },
+    {
       "code": "IMP",
       "stage": "in_transit",
       "confirmedBy": "live",

@@ -70,6 +70,9 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   // Processing at a logistics centre (BAU).
   'sendung im logistikzentrum in bearbeitung': SUMMARY.IV,
   eingeworfen: SUMMARY.ZU,
+  // The parcel handed over at a logistics centre (IZ), worded for a recipient who takes it there or takes it on for its
+  // own onward transport. The page sums the parcel up as delivered (ZU), and no scan follows.
+  'sendung dem empfänger übergeben/zum weiteren transport an den empfänger übergeben': SUMMARY.ZU,
   // A notice (RU, reason HS) of a parcel a partner abroad keeps for its recipient to collect.
   'sendung zur selbstabholung hinterlegt': SUMMARY.EB,
   // The pickup code sent by email or text (PKI), after the parcel was ready at the outlet or pickup station.

@@ -188,6 +188,13 @@ describe('Austrian Post public tracking', () => {
       // Delivered at the delivery address itself, under IZ.
       expect(austrianPostEventStatus('IZ', '', 'Sendung wurde an Lieferadresse zugestellt')?.stage).toBe('delivered');
       expect(statusMap.stage('IZ', 'sendung wurde an lieferadresse zugestellt')).toBe('delivered');
+      // Handed over at a logistics centre, to the recipient or for its onward transport, under IZ: the delivery, dated.
+      const handedOver = 'Sendung dem Empfänger übergeben/zum weiteren Transport an den Empfänger übergeben';
+      expect(statusMap.stage('IZ', handedOver.toLowerCase())).toBe('delivered');
+      const payload = fixture();
+      Object.assign(payload.data.einzelsendung.sendungsEvents.at(-1), { reasontypecode: '', trackingDesc: handedOver });
+      expect(parseAustrianPostResponse(payload, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered',
+        last_status_text: handedOver, delivered_at: '2026-03-29T13:00:00.747Z' });
       expect(austrianPostEventStatus('RU', '', 'Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.')?.stage)
         .not.toBe('delivered');
       expect(austrianPostEventStatus('IZ', '', 'Sendung in Zustellung')?.stage).toBe('out_for_delivery');
