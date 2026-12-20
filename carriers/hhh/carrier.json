@@ -36,6 +36,7 @@
   "portal": {
     "url": "http://szhhh.rtb56.com/track_query.aspx",
     "searchUrl": "http://szhhh.rtb56.com/track_query.aspx",
+    "helpUrl": "http://www.szhhh56.com/contact/",
     "shows": [
       "status",
       "history",

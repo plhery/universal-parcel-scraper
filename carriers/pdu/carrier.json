@@ -34,6 +34,7 @@
   "portal": {
     "url": "https://www.pduni.com/MV/en/customer-services/waybill-inquiry",
     "searchUrl": "https://www.pduni.com/MV/en/customer-services/waybill-inquiry",
+    "helpUrl": "https://www.pduni.com/MV/en/customer-services/online-service",
     "canaryUrl": "https://www.pduni.com/",
     "shows": [
       "status",

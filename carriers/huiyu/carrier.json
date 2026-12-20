@@ -42,6 +42,7 @@
   "portal": {
     "url": "http://81.71.24.16:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://81.71.24.16:8082/trackIndex.htm",
+    "helpUrl": "http://www.hygjlog.com/contact.asp",
     "shows": [
       "status",
       "history",

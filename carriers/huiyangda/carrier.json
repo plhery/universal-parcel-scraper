@@ -38,6 +38,7 @@
   "portal": {
     "url": "https://api.szhydo.cn/index/tracknumber/track?nos={trackingNumber}",
     "searchUrl": "https://api.szhydo.cn/index/tracknumber/track",
+    "helpUrl": "https://www.szhydo.cn/sy#llzx",
     "canaryUrl": "https://api.szhydo.cn/index/tracknumber/track",
     "shows": [
       "status",

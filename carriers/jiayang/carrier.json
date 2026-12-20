@@ -43,6 +43,7 @@
   "portal": {
     "url": "https://www.jygjgyl.com/index/tracknumber/track?nos={trackingNumber}",
     "searchUrl": "https://www.jygjgyl.com/",
+    "helpUrl": "https://www.jygjgyl.com/assets/12791/index.html",
     "canaryUrl": "https://www.jygjgyl.com/",
     "shows": [
       "status",

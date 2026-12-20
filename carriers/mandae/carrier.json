@@ -33,6 +33,7 @@
   "portal": {
     "url": "https://rastreae.com.br/resultado/{trackingNumber}",
     "searchUrl": "https://rastreae.com.br/busca",
+    "helpUrl": "https://mandaenuvemenvio.zendesk.com/hc/pt-br/sections/34305957068180-Informa%C3%A7%C3%B5es-para-o-destinat%C3%A1rio",
     "canaryUrl": "https://rastreae.com.br/busca",
     "shows": [
       "status",

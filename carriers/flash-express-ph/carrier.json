@@ -36,6 +36,7 @@
   "portal": {
     "url": "https://www.flashexpress.ph/fle/tracking?se={trackingNumber}",
     "searchUrl": "https://www.flashexpress.ph/fle/tracking",
+    "helpUrl": "https://www.flashexpress.ph/fle/contact-us",
     "canaryUrl": "https://www.flashexpress.ph/fle/tracking",
     "shows": [
       "status",

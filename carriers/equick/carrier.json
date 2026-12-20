@@ -42,6 +42,7 @@
   "portal": {
     "url": "http://www.equick.cn/#/support/supportWay?nums={trackingNumber}",
     "searchUrl": "http://www.equick.cn/#/support/supportWay",
+    "helpUrl": "http://www.equick.cn/#/about?type=1",
     "shows": [
       "status",
       "history",

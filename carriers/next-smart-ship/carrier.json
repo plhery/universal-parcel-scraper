@@ -38,6 +38,7 @@
   "portal": {
     "url": "https://fulfillship.nextsmartship.com/track?s={trackingNumber}",
     "searchUrl": "https://fulfillship.nextsmartship.com/track",
+    "helpUrl": "https://www.nextsmartship.com/contact-us/",
     "canaryUrl": "https://fulfillship.nextsmartship.com/track",
     "shows": [
       "status",

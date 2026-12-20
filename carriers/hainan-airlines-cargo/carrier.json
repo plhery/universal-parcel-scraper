@@ -32,6 +32,7 @@
   "portal": {
     "url": "https://www.hnacargo.com/",
     "searchUrl": "https://www.hnacargo.com/Portal2/AwbSearch.aspx",
+    "helpUrl": "https://www.hnacargo.com/Portal2/Contact.aspx",
     "canaryUrl": "https://www.hnacargo.com/Portal2/AwbSearch.aspx",
     "shows": [
       "status",

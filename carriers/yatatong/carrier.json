@@ -40,6 +40,7 @@
   "portal": {
     "url": "http://www.yttgj.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.yttgj.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.yttgj.com/contact.html",
     "shows": [
       "status",
       "history",

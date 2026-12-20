@@ -44,6 +44,7 @@
   "portal": {
     "url": "https://www.sekologistics.com/en/track/?trackingNumbers={trackingNumber}",
     "searchUrl": "https://www.sekologistics.com/en/track/",
+    "helpUrl": "https://www.sekologistics.com/en/contact-us/",
     "canaryUrl": "https://www.sekologistics.com/en/track/",
     "shows": [
       "status",

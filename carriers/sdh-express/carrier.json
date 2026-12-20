@@ -35,6 +35,7 @@
   "portal": {
     "url": "http://182.254.152.160:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://182.254.152.160:8082/trackIndex.htm",
+    "helpUrl": "https://sdh-express.com/home/pages/detail.html?id=2",
     "shows": [
       "status",
       "history",

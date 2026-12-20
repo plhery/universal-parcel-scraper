@@ -36,6 +36,7 @@
   "portal": {
     "url": "https://www.rincos.asia/out/TraceInfo_kr.do?SCGBN=20&P_VAL={trackingNumber}",
     "searchUrl": "https://www.rincos.co.kr/tracking/tracking?lang=en",
+    "helpUrl": "https://www.rincos.co.kr/board/qnaList?lang=en",
     "canaryUrl": "https://www.rincos.co.kr/",
     "shows": [
       "status",

@@ -35,6 +35,7 @@
   "portal": {
     "url": "https://www.geis.pl/pl/sledzenie-przesylki?packNumber={trackingNumber}",
     "searchUrl": "https://www.geis.pl/pl/sledzenie-przesylki",
+    "helpUrl": "https://www.geis.pl/pl/najczesciej-zadawane-pytania",
     "canaryUrl": "https://www.geis.pl/pl/sledzenie-przesylki",
     "shows": [
       "status",

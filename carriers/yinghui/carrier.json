@@ -36,6 +36,7 @@
   "portal": {
     "url": "https://www.yinghuiguoji.com/",
     "searchUrl": "https://yinghui.kingtrans.net/WebTrack",
+    "helpUrl": "https://www.yinghuiguoji.com/lianxiwomen/",
     "canaryUrl": "https://yinghui.kingtrans.net/WebTrack",
     "shows": [
       "status",

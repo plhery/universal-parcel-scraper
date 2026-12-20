@@ -53,6 +53,7 @@
   ],
   "portal": {
     "searchUrl": "https://mydelivery.atuhoraexpress.com/",
+    "helpUrl": "https://atuhoraexpress.com/#contactar",
     "canaryUrl": "https://mydelivery.atuhoraexpress.com/",
     "shows": [
       "status",

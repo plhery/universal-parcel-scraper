@@ -42,6 +42,7 @@
   "portal": {
     "url": "http://106.52.159.115:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://106.52.159.115:8082/trackIndex.htm",
+    "helpUrl": "http://www.sptexp.com/col.jsp?id=101",
     "shows": [
       "status",
       "history",

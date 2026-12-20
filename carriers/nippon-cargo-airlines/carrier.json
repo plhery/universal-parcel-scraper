@@ -24,6 +24,7 @@
   "capabilities": [],
   "portal": {
     "searchUrl": "https://www.nca.aero/icargoportal/portal/trackshipments",
+    "helpUrl": "https://www.nca.aero/e/contact/",
     "canaryUrl": "https://www.nca.aero/e/index.html",
     "shows": [],
     "scraped": [],

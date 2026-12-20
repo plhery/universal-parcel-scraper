@@ -43,6 +43,7 @@
   "portal": {
     "url": "https://tracking.skynetexpress.com/go/plm-tracking?stid=skynet&cn={trackingNumber}",
     "searchUrl": "https://tracking.skynetexpress.com/go/plm-tracking_search?stid=skynet",
+    "helpUrl": "https://www.skynetexpress.com/contactus",
     "canaryUrl": "https://tracking.skynetexpress.com/go/plm-tracking",
     "shows": [
       "status",

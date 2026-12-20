@@ -41,6 +41,7 @@
   "portal": {
     "url": "http://kmgj.rtb56.com/track_query.aspx",
     "searchUrl": "http://kmgj.rtb56.com/track_query.aspx",
+    "helpUrl": "http://www.komonexpress.com/aboutus/contact",
     "shows": [
       "status",
       "history",

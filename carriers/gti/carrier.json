@@ -36,6 +36,7 @@
   "portal": {
     "url": "http://gti568.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://gti568.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.gti56.com/contact/",
     "shows": [
       "status",
       "history",

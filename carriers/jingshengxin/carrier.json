@@ -36,6 +36,7 @@
   "portal": {
     "url": "http://120.76.43.89:8480/track?waybillnumber={trackingNumber}",
     "searchUrl": "http://120.76.43.89:8480/track",
+    "helpUrl": "https://www.jsxguoji.com/lxwm.html",
     "shows": [
       "status",
       "history",

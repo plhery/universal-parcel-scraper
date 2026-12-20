@@ -36,6 +36,7 @@
   "portal": {
     "url": "https://hwyx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "searchUrl": "https://hwyx.kingtrans.net/WebTrack",
+    "helpUrl": "https://www.huawei138.cn/lianxi/",
     "canaryUrl": "https://hwyx.kingtrans.net/WebTrack",
     "shows": [
       "status",

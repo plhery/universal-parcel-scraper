@@ -38,6 +38,7 @@
   "portal": {
     "url": "https://www.turkishcargo.com/en/cargo-tracking",
     "searchUrl": "https://www.turkishcargo.com/en/cargo-tracking",
+    "helpUrl": "https://www.turkishcargo.com/en/contact-us",
     "canaryUrl": "https://www.turkishcargo.com/en/cargo-tracking",
     "shows": [
       "status",

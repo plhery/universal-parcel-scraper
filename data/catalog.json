@@ -7703,6 +7703,7 @@
     },
     "canaryUrl": "https://mydelivery.atuhoraexpress.com/",
     "trackingSearchUrl": "https://mydelivery.atuhoraexpress.com/",
+    "helpUrl": "https://atuhoraexpress.com/#contactar",
     "linkRules": [],
     "detectionRules": [
       {
@@ -20677,6 +20678,7 @@
     "canaryUrl": "https://tracking.bettertrucks.com/",
     "trackingUrlTemplate": "https://tracking.bettertrucks.com/tracking?trackingNumber={trackingNumber}",
     "trackingSearchUrl": "https://tracking.bettertrucks.com/",
+    "helpUrl": "https://bettertruckslastmiledelivery.zendesk.com/hc/en-us/",
     "linkRules": [
       {
         "domains": [
@@ -31340,6 +31342,7 @@
     },
     "canaryUrl": "https://www.cma-cgm.com/",
     "trackingSearchUrl": "https://www.cma-cgm.com/ebusiness/tracking",
+    "helpUrl": "https://mycustomerservice.cma-cgm.com/s/contact-support-guest?language=en_US",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31381,6 +31384,7 @@
     "canaryUrl": "https://tms.cmtexpress.com.cn/en/trackIndex.htm",
     "trackingUrlTemplate": "https://tms.cmtexpress.com.cn/en/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "https://tms.cmtexpress.com.cn/en/trackIndex.htm",
+    "helpUrl": "https://www.cmtexpress.com.cn/kfzx.html",
     "linkRules": [
       {
         "domains": [
@@ -40130,6 +40134,7 @@
     "canaryUrl": "https://tracking.dobropost.com/",
     "trackingUrlTemplate": "https://tracking.dobropost.com/?trackNumber={trackingNumber}",
     "trackingSearchUrl": "https://tracking.dobropost.com/",
+    "helpUrl": "https://dobropost.com/support",
     "linkRules": [
       {
         "domains": [
@@ -47112,6 +47117,7 @@
     },
     "trackingUrlTemplate": "http://www.equick.cn/#/support/supportWay?nums={trackingNumber}",
     "trackingSearchUrl": "http://www.equick.cn/#/support/supportWay",
+    "helpUrl": "http://www.equick.cn/#/about?type=1",
     "linkRules": [
       {
         "domains": [
@@ -52851,6 +52857,7 @@
     "canaryUrl": "https://www.flashexpress.ph/fle/tracking",
     "trackingUrlTemplate": "https://www.flashexpress.ph/fle/tracking?se={trackingNumber}",
     "trackingSearchUrl": "https://www.flashexpress.ph/fle/tracking",
+    "helpUrl": "https://www.flashexpress.ph/fle/contact-us",
     "linkRules": [
       {
         "domains": [
@@ -56680,6 +56687,7 @@
     "canaryUrl": "https://www.geis.pl/pl/sledzenie-przesylki",
     "trackingUrlTemplate": "https://www.geis.pl/pl/sledzenie-przesylki?packNumber={trackingNumber}",
     "trackingSearchUrl": "https://www.geis.pl/pl/sledzenie-przesylki",
+    "helpUrl": "https://www.geis.pl/pl/najczesciej-zadawane-pytania",
     "linkRules": [
       {
         "domains": [
@@ -56991,6 +56999,7 @@
     "canaryUrl": "https://www.geswl.com/",
     "trackingUrlTemplate": "https://www.geswl.com:8088/ld_express//businessExpressController.do?gotrack&ids={trackingNumber}",
     "trackingSearchUrl": "https://www.geswl.com/",
+    "helpUrl": "https://www.geswl.com/about/contact",
     "linkRules": [
       {
         "domains": [
@@ -60864,6 +60873,7 @@
     },
     "trackingUrlTemplate": "http://gti568.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://gti568.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.gti56.com/contact/",
     "linkRules": [
       {
         "domains": [
@@ -61905,6 +61915,7 @@
     "canaryUrl": "https://www.hnacargo.com/Portal2/AwbSearch.aspx",
     "trackingUrlTemplate": "https://www.hnacargo.com/",
     "trackingSearchUrl": "https://www.hnacargo.com/Portal2/AwbSearch.aspx",
+    "helpUrl": "https://www.hnacargo.com/Portal2/Contact.aspx",
     "linkRules": [],
     "detectionRules": [
       {
@@ -63137,6 +63148,7 @@
     },
     "trackingUrlTemplate": "http://www.xchcrd.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.xchcrd.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.xchcrd.com/chatus.html",
     "linkRules": [
       {
         "domains": [
@@ -64346,6 +64358,7 @@
     },
     "trackingUrlTemplate": "http://szhhh.rtb56.com/track_query.aspx",
     "trackingSearchUrl": "http://szhhh.rtb56.com/track_query.aspx",
+    "helpUrl": "http://www.szhhh56.com/contact/",
     "linkRules": [
       {
         "domains": [
@@ -68220,6 +68233,7 @@
     "canaryUrl": "https://hwyx.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://hwyx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "trackingSearchUrl": "https://hwyx.kingtrans.net/WebTrack",
+    "helpUrl": "https://www.huawei138.cn/lianxi/",
     "linkRules": [
       {
         "domains": [
@@ -69016,6 +69030,7 @@
     "canaryUrl": "https://api.szhydo.cn/index/tracknumber/track",
     "trackingUrlTemplate": "https://api.szhydo.cn/index/tracknumber/track?nos={trackingNumber}",
     "trackingSearchUrl": "https://api.szhydo.cn/index/tracknumber/track",
+    "helpUrl": "https://www.szhydo.cn/sy#llzx",
     "linkRules": [
       {
         "domains": [
@@ -69078,6 +69093,7 @@
     },
     "trackingUrlTemplate": "http://81.71.24.16:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://81.71.24.16:8082/trackIndex.htm",
+    "helpUrl": "http://www.hygjlog.com/contact.asp",
     "linkRules": [
       {
         "domains": [
@@ -75923,6 +75939,7 @@
     "canaryUrl": "https://www.jygjgyl.com/",
     "trackingUrlTemplate": "https://www.jygjgyl.com/index/tracknumber/track?nos={trackingNumber}",
     "trackingSearchUrl": "https://www.jygjgyl.com/",
+    "helpUrl": "https://www.jygjgyl.com/assets/12791/index.html",
     "linkRules": [
       {
         "domains": [
@@ -76896,6 +76913,7 @@
     },
     "trackingUrlTemplate": "http://120.76.43.89:8480/track?waybillnumber={trackingNumber}",
     "trackingSearchUrl": "http://120.76.43.89:8480/track",
+    "helpUrl": "https://www.jsxguoji.com/lxwm.html",
     "linkRules": [
       {
         "domains": [
@@ -81967,6 +81985,7 @@
     },
     "trackingUrlTemplate": "http://kmgj.rtb56.com/track_query.aspx",
     "trackingSearchUrl": "http://kmgj.rtb56.com/track_query.aspx",
+    "helpUrl": "http://www.komonexpress.com/aboutus/contact",
     "linkRules": [
       {
         "domains": [
@@ -91779,6 +91798,7 @@
     "canaryUrl": "https://rastreae.com.br/busca",
     "trackingUrlTemplate": "https://rastreae.com.br/resultado/{trackingNumber}",
     "trackingSearchUrl": "https://rastreae.com.br/busca",
+    "helpUrl": "https://mandaenuvemenvio.zendesk.com/hc/pt-br/sections/34305957068180-Informa%C3%A7%C3%B5es-para-o-destinat%C3%A1rio",
     "linkRules": [
       {
         "domains": [
@@ -98882,6 +98902,7 @@
     "canaryUrl": "https://fulfillship.nextsmartship.com/track",
     "trackingUrlTemplate": "https://fulfillship.nextsmartship.com/track?s={trackingNumber}",
     "trackingSearchUrl": "https://fulfillship.nextsmartship.com/track",
+    "helpUrl": "https://www.nextsmartship.com/contact-us/",
     "linkRules": [
       {
         "domains": [
@@ -99211,6 +99232,7 @@
     },
     "canaryUrl": "https://www.nca.aero/e/index.html",
     "trackingSearchUrl": "https://www.nca.aero/icargoportal/portal/trackshipments",
+    "helpUrl": "https://www.nca.aero/e/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -105894,6 +105916,7 @@
     "canaryUrl": "https://www.pduni.com/",
     "trackingUrlTemplate": "https://www.pduni.com/MV/en/customer-services/waybill-inquiry",
     "trackingSearchUrl": "https://www.pduni.com/MV/en/customer-services/waybill-inquiry",
+    "helpUrl": "https://www.pduni.com/MV/en/customer-services/online-service",
     "linkRules": [],
     "detectionRules": [
       {
@@ -109806,6 +109829,7 @@
     "canaryUrl": "https://szprd.rtb56.com/track_query.aspx",
     "trackingUrlTemplate": "https://szprd.rtb56.com/track_query.aspx",
     "trackingSearchUrl": "https://szprd.rtb56.com/track_query.aspx",
+    "helpUrl": "https://www.primexpslogistics.com/contact.html",
     "linkRules": [
       {
         "domains": [
@@ -115127,6 +115151,7 @@
     "canaryUrl": "https://www.rincos.co.kr/",
     "trackingUrlTemplate": "https://www.rincos.asia/out/TraceInfo_kr.do?SCGBN=20&P_VAL={trackingNumber}",
     "trackingSearchUrl": "https://www.rincos.co.kr/tracking/tracking?lang=en",
+    "helpUrl": "https://www.rincos.co.kr/board/qnaList?lang=en",
     "linkRules": [
       {
         "domains": [
@@ -119620,6 +119645,7 @@
     },
     "trackingUrlTemplate": "http://182.254.152.160:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://182.254.152.160:8082/trackIndex.htm",
+    "helpUrl": "https://sdh-express.com/home/pages/detail.html?id=2",
     "linkRules": [
       {
         "domains": [
@@ -119960,6 +119986,7 @@
     "canaryUrl": "https://www.sekologistics.com/en/track/",
     "trackingUrlTemplate": "https://www.sekologistics.com/en/track/?trackingNumbers={trackingNumber}",
     "trackingSearchUrl": "https://www.sekologistics.com/en/track/",
+    "helpUrl": "https://www.sekologistics.com/en/contact-us/",
     "linkRules": [
       {
         "domains": [
@@ -125803,6 +125830,7 @@
     "canaryUrl": "https://tracking.skynetexpress.com/go/plm-tracking",
     "trackingUrlTemplate": "https://tracking.skynetexpress.com/go/plm-tracking?stid=skynet&cn={trackingNumber}",
     "trackingSearchUrl": "https://tracking.skynetexpress.com/go/plm-tracking_search?stid=skynet",
+    "helpUrl": "https://www.skynetexpress.com/contactus",
     "linkRules": [
       {
         "domains": [
@@ -128344,6 +128372,7 @@
     },
     "trackingUrlTemplate": "http://106.52.159.115:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://106.52.159.115:8082/trackIndex.htm",
+    "helpUrl": "http://www.sptexp.com/col.jsp?id=101",
     "linkRules": [
       {
         "domains": [
@@ -140887,6 +140916,7 @@
     "canaryUrl": "https://www.turkishcargo.com/en/cargo-tracking",
     "trackingUrlTemplate": "https://www.turkishcargo.com/en/cargo-tracking",
     "trackingSearchUrl": "https://www.turkishcargo.com/en/cargo-tracking",
+    "helpUrl": "https://www.turkishcargo.com/en/contact-us",
     "linkRules": [
       {
         "domains": [
@@ -153589,6 +153619,7 @@
     },
     "trackingUrlTemplate": "http://www.yttgj.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.yttgj.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.yttgj.com/contact.html",
     "linkRules": [
       {
         "domains": [
@@ -155125,6 +155156,7 @@
     "canaryUrl": "https://yinghui.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://www.yinghuiguoji.com/",
     "trackingSearchUrl": "https://yinghui.kingtrans.net/WebTrack",
+    "helpUrl": "https://www.yinghuiguoji.com/lianxiwomen/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -155705,6 +155737,7 @@
     },
     "trackingUrlTemplate": "http://ytgyl.rtb56.com/track_query.aspx",
     "trackingSearchUrl": "http://ytgyl.rtb56.com/track_query.aspx",
+    "helpUrl": "http://www.ytgyl.com/Contact.aspx?ClassID=23",
     "linkRules": [
       {
         "domains": [
@@ -157201,6 +157234,7 @@
     },
     "trackingUrlTemplate": "http://106.55.233.167:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://106.55.233.167:8082/trackIndex.htm",
+    "helpUrl": "https://www.ysdpost.com/web/index.html#contact",
     "linkRules": [
       {
         "domains": [

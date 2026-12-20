@@ -41,6 +41,7 @@
   "portal": {
     "url": "https://tracking.dobropost.com/?trackNumber={trackingNumber}",
     "searchUrl": "https://tracking.dobropost.com/",
+    "helpUrl": "https://dobropost.com/support",
     "canaryUrl": "https://tracking.dobropost.com/",
     "shows": [
       "status",

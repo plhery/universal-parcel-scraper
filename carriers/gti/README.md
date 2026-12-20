@@ -52,6 +52,9 @@ answers explicit selection. The sample and its source are in [`numbers.json`](nu
 The tracking page is plain HTTP, so its links use it, and the weekly canary lists the carrier
 instead of probing it.
 
+The help link is the site's 联系我们 link. The site serves its home page there, whose contact
+block gives the hotline, QQ and WeChat.
+
 ## Testing
 
 `GTI_TRACKING_NUMBER=… GTI_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/gti`

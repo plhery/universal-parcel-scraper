@@ -57,6 +57,11 @@ open their waybills with their own code and end them with YQ, as GZYL and
 number low in the range can be a real waybill; the corpus holds one far beyond the range in use.
 `sptexp-1` has low confidence, and recognition asks the tracker.
 
+## Links
+
+The help link is the site's About page, the only one with a message form, phone, QQ and WeChat,
+over plain HTTP as the site's HTTPS certificate names another host.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/sptexp`, with `SPTEXP_TRACKING_NUMBER` and optionally

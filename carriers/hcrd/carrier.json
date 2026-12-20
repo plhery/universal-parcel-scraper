@@ -35,6 +35,7 @@
   "portal": {
     "url": "http://www.xchcrd.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.xchcrd.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.xchcrd.com/chatus.html",
     "shows": [
       "status",
       "history",

@@ -41,6 +41,7 @@
   "portal": {
     "url": "http://ytgyl.rtb56.com/track_query.aspx",
     "searchUrl": "http://ytgyl.rtb56.com/track_query.aspx",
+    "helpUrl": "http://www.ytgyl.com/Contact.aspx?ClassID=23",
     "shows": [
       "status",
       "history",

@@ -35,6 +35,7 @@
   "portal": {
     "url": "http://106.55.233.167:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://106.55.233.167:8082/trackIndex.htm",
+    "helpUrl": "https://www.ysdpost.com/web/index.html#contact",
     "shows": [
       "status",
       "history",
