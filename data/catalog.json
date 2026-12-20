@@ -152369,8 +152369,6 @@
       "mode": "automatic",
       "adapter": "xs-express"
     },
-    "trackingUrlTemplate": "http://tms.xs-exp.com:8082/trackIndex.htm?documentCode={trackingNumber}",
-    "trackingSearchUrl": "http://tms.xs-exp.com:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [

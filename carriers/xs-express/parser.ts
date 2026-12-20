@@ -1,7 +1,7 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { escapeRegExp } from '../../core/transport/index.js';
-import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
+import { parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import { withoutEventKind } from '../gzyl/text.js';
 import { kunExpressClock } from '../kun-express/parser.js';
 import { xsExpressStage } from './status.js';
@@ -33,15 +33,15 @@ export function splitXsExpressRow(content: string, location: string): { content:
  * Xinshu Logistics's (新树物流, XS Express) tenant of the Hualei platform. Its own numbers are XSECN,
  * digits and YQ; on its US line USPS's number takes the record's tracking number, without a channel
  * name. The tracker copies USPS's scans the way Kun Express's does: to the minute on the facility's
- * clock, while the line's own rows come to the second on the platform's Beijing clock.
+ * clock, while the line's own rows come to the second on the platform's Beijing clock. The tenant
+ * serves no tracking page any more (`trackIndex.htm` answers 404), so the interface's no-row answer
+ * is the not-found, for an order without scans too.
  */
 export const XS_EXPRESS: HualeiTenant = {
   carrier: 'xs-express', provider: PROVIDER, origin: XS_EXPRESS_ORIGIN, stage: xsExpressStage,
-  split: splitXsExpressRow, clock: kunExpressClock, ownNumber: /^XSECN\d+YQ$/, unlabelledPartners: ['usps'],
+  split: splitXsExpressRow, clock: kunExpressClock, ownNumber: /^XSECN\d+YQ$/, unlabelledPartners: ['usps'], trackOnly: true,
 };
 
 /** The track interface's reply, or null when it holds no row for the number. */
 export const parseXsExpressTrack = (payload: unknown, number: string, readAt?: number): CarrierResult | null =>
   parseHualeiTrack(payload, number, XS_EXPRESS, readAt);
-export const parseXsExpressPage = (html: string, number: string, readAt?: number): CarrierResult =>
-  parseHualeiPage(html, number, XS_EXPRESS, readAt);

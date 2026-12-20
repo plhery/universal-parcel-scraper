@@ -35,8 +35,6 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "url": "http://tms.xs-exp.com:8082/trackIndex.htm?documentCode={trackingNumber}",
-    "searchUrl": "http://tms.xs-exp.com:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",

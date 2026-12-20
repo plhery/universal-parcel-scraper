@@ -4250,7 +4250,6 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"xpress-logistics-lu":{"trackingSearchUrl":"https://www.xpress-logistics.lu/suivi-colis/","helpUrl":"https://www.xpress-logistics.lu/contact/"}',
   '"xpressbees":{"trackingSearchUrl":"https://shipmentv2.xpressbees.com/orders/tracking/","helpUrl":"https://www.xpressbees.com/contact-us"}',
   '"xpressen":{"helpUrl":"https://www.xpressen.dk/kontakt/"}',
-  '"xs-express":{"trackingSearchUrl":"http://tms.xs-exp.com:8082/trackIndex.htm"}',
   '"xsb56":{"trackingSearchUrl":"http://www.xsb56.cn/Tracking.shtml","helpUrl":"http://www.xsb56.cn/Preview_332.shtml"}',
   '"xtra-express-logistics":{"helpUrl":"https://www.xtraexpress.co.uk/contact/"}',
   '"xuanchen-international":{"trackingSearchUrl":"http://101.42.41.90:8082/trackIndex.htm"}',

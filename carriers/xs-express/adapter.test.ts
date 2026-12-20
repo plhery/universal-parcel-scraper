@@ -5,7 +5,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, XsExpressTracker } from './adapter.js';
-import { parseXsExpressPage, parseXsExpressTrack, splitXsExpressRow, XS_EXPRESS_ORIGIN } from './parser.js';
+import { parseXsExpressTrack, splitXsExpressRow, XS_EXPRESS_ORIGIN } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -18,7 +18,6 @@ const UNKNOWN = 'ZZ0000000000ZZ';
 const READ_AT = Date.parse('2026-11-25T00:00:00Z');
 type Reply = ReturnType<typeof JSON.parse>;
 const fixture = (name: string): Reply => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
-const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
 const html = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html;charset=utf-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
@@ -80,17 +79,15 @@ describe('Xinshu Logistics tracking adapter', () => {
     expect(splitXsExpressRow('Delivered, In/At Mailbox', 'CHARLOTTESVILLE')).toEqual({ content: 'Delivered, In/At Mailbox', location: 'CHARLOTTESVILLE' });
   });
 
-  it('reads the no-row answer for an unknown number, which the page settles as not found', async () => {
+  it('reads the no-row answer for an unknown number as not found, with no tracking page to ask', async () => {
     expect(parseXsExpressTrack(fixture('no-track'), UNKNOWN, READ_AT)).toBeNull();
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track')));
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
-    expect(fetcher.mock.calls[1]![0]).toEqual(new URL(`${XS_EXPRESS_ORIGIN}/trackIndex.htm`));
-    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST' });
-    expect(() => parseXsExpressPage(page('page-unknown'), UNKNOWN, READ_AT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('recognizes by the same lookup', async () => {
-    const unknown = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
+    const unknown = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track')));
     await expect(adapter(environment(unknown)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     const known = vi.fn<typeof fetch>().mockResolvedValue(json(fixture('delivered')));
     await expect(adapter(environment(known)).recognize!(NUMBER)).resolves.toMatchObject({ known: true });

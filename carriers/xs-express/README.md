@@ -9,12 +9,13 @@ clocks and its status map.
 ## How it works
 
 1. `direct`: one GET to `selectTrack.htm?documentCode=<number>` on the tracker at
-   `tms.xs-exp.com:8082`, the address of the site's "运单查询" and "新树查询" links, then, when the
-   interface holds no row for the number, one POST of the same `documentCode` to the tracking page
-   `trackIndex.htm`, which settles not-found ([hualei.ts](../gzyl/hualei.ts)).
+   `tms.xs-exp.com:8082` ([hualei.ts](../gzyl/hualei.ts)).
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser is needed.
+The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser is needed. The
+tenant serves no tracking page any more: `trackIndex.htm` answers 404, and xs-exp.com shows its
+host's page for a missing domain. The interface's no-row answer is therefore the not-found, for an
+order without scans too.
 
 ## Notes
 
@@ -49,8 +50,8 @@ is the line's own layout, so the rule claims it with high confidence.
 
 ## Links
 
-The tracker's `trackIndex.htm?documentCode=` opens one number. The tracker is plain HTTP, so portal
-links use it, and the weekly canary lists the carrier instead of probing it.
+The tracker's `trackIndex.htm` answers 404, so the catalog gives no tracking link. An old link to
+`trackIndex.htm?documentCode=` still reads as the number.
 
 ## Testing
 
