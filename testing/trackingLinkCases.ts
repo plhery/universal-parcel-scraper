@@ -1016,9 +1016,9 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'omgo', number: 'OMGO9999999999980',
     route: /^https:\/\/omgoexpress\.cn\/track-package\//,
     marker: /Track Your Package|Enter tracking number\(s\)/i, forwarding: 'none' },
-  // The tracker fills its box from the link and looks the number up when asked.
+  // The tracker fills its box from the link and looks the number up when asked. Its router adds `#/`.
   { carrier: 'topyou', number: 'TYZRZ0000000009YQ',
-    route: /^https:\/\/track\.szty56\.com\/\?track=TYZRZ0000000009YQ$/,
+    route: /^https:\/\/track\.szty56\.com\/\?track=TYZRZ0000000009YQ(?:#\/)?$/,
     marker: /通邮集团|查\s*询/ },
   { carrier: 'wanbexpress', number: 'WNBAA0000000001YQ',
     route: /^https:\/\/tracking\.wanbexpress\.com\/\?trackingNumbers=WNBAA0000000001YQ$/,
