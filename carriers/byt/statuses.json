@@ -90,6 +90,8 @@
     {"wording": "Leaving Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "That sorting centre sending the packed parcel on, before the export clearance."},
     {"wording": "The package is being submitted for customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Submitted for import clearance an hour after the flight's landing, before the release: the clearance under way at the destination."},
     {"wording": "Case Fail,The recipient was not present during delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The last mile's delivery attempt that failed because nobody was at the address, after the round."},
-    {"wording": "ARRIVED AT PICKUP POINT", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "After the failed delivery attempt, the parcel taken to a pickup point that holds it for its recipient, as BYT's other arrivals at a pickup point are."}
+    {"wording": "ARRIVED AT PICKUP POINT", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "After the failed delivery attempt, the parcel taken to a pickup point that holds it for its recipient, as BYT's other arrivals at a pickup point are."},
+    {"wording": "arrived at airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The flight landing in the destination country, before customs."},
+    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20"}
   ]
 }

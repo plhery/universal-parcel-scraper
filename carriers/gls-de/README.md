@@ -44,8 +44,9 @@ optional for theirs.
   for the right postcode. GLS also answers `E609` to a malformed request,
   so gls-ch's tests pin the detail request's shape. Any other code, or a 404 without GLS's reply, is
   inconclusive: the service also returns 404 for challenges, which must not
-  look like an expired parcel. Delivered parcels age out of public history and
-  then return `E000`.
+  look like an expired parcel. That includes `E138`, which carries the same no-results
+  words as `E206` but came for parcels GLS had shown an hour before. Delivered parcels
+  age out of public history and then return `E000`.
 - The postcode is the recipient's, in any country's format: the GROUP service
   answers for parcels GLS delivers across its network, and this carrier is
   where a GLS parcel from another country is filed. GLS refuses fewer than three

@@ -38,6 +38,8 @@
     {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "HHH collecting the parcel from the sender, after the sender's preparation and before its sorting centre."},
     {"wording": "Released From Export Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "Export clearance done, as the map reads the import release."},
     {"wording": "Arrive at international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The parcel at the airport for its international flight."},
-    {"wording": "Item Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19"}
+    {"wording": "Item Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19"},
+    {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The delivering network's sorting centre in France receiving the parcel, its town in the row's place."},
+    {"wording": "The package left sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The same sorting centre sending the parcel on."}
   ]
 }

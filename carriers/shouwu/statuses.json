@@ -1781,6 +1781,8 @@
     {"wording": "Package at pick-up location", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The parcel waiting at the pick-up location after the last mile's \"Parcel delivered to pick up location\", for the recipient to collect."},
     {"wording": "Pick-up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The last mile collecting the parcel after the destination's clearance, a day after the warehouse sent it on: not the sender's hand-over."},
     {"wording": "HUB scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The last mile's hub, after its pickup."},
-    {"wording": "Inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The last mile's local facility receiving the parcel, hours after its hub and before the round."}
+    {"wording": "Inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The last mile's local facility receiving the parcel, hours after its hub and before the round."},
+    {"wording": "Shipment Arrived at Origin Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The parcel at the port it leaves China from, before export customs."},
+    {"wording": "Customs Released from Origin Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "Export customs at that port releasing the parcel: it moves on."}
   ]
 }
