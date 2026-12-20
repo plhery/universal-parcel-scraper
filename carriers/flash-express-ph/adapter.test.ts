@@ -109,6 +109,12 @@ describe('Flash Express Philippines HTTP adapter', () => {
     }), RETURNED);
     expect(auto).toMatchObject({ current_stage: 'returned', last_status_text: 'Synthetic handover' });
     expect(auto.events![0]).toMatchObject({ stage: 'returned', provider_leg: 'return' });
+    // A pickup visit at which the sender had nothing ready moves nothing either.
+    const unprepared = parseFlashExpressPh(changed('returned', (_body, entry) => {
+      entry.parcel_routes.find((route) => route.message === 'Sender Not at Pickup Location')!.message = 'Sender Have Not Prepared the Parcel';
+    }), RETURNED);
+    expect(unprepared.events!.at(-1)).toMatchObject({ description: 'Sender Have Not Prepared the Parcel' });
+    expect(unprepared.events!.at(-1)).not.toHaveProperty('stage');
   });
 
   it('reads the newer wording, the van scans and an unfinished journey', () => {

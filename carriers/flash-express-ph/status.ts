@@ -25,6 +25,7 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
 /** Wording that came without a code and moves nothing. */
 const WORDING_GAPS = [
   { wording: 'sender not at pickup location', note: 'A courier came to pick the parcel up and the sender was not there; nothing was handed over.' },
+  { wording: 'sender have not prepared the parcel', note: 'A courier came to pick the parcel up and the sender had not prepared it; nothing was handed over.' },
 ] as const;
 const UNCODED_GAPS = new Set<string>(WORDING_GAPS.map((gap) => gap.wording));
 
