@@ -35,6 +35,9 @@ UPS for exports to North America. Tracked through the lookup its tracking page m
 - A scan's line starts with the name of its country and a full stop, as in
   `Ukraine.Delivered`. The name becomes the scan's location and the rest its description. The
   scan's `code` stages it, the same in every language.
+- Some waybills come worded in Ukrainian whatever the language asked (`Японія.Вибуло з
+  аеропорту`). The country's Ukrainian name is cut off the same way, and the reply's country
+  code stays the location, since places read no Ukrainian names.
 - `bills` lists the parcel's other numbers without saying whose each is: the sending carrier's,
   Nova Poshta's waybill and, for an export, UPS's. `partner` names the carrier that delivers.
   The adapter hands the parcel to that carrier only with the one number of its own shape.

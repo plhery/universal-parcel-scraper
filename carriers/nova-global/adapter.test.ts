@@ -125,6 +125,20 @@ describe('Nova Global HTTP adapter', () => {
     expect(result.events![1]).not.toHaveProperty('location');
   });
 
+  it('takes the country’s Ukrainian name off a line worded in Ukrainian, keeping the reply’s code as the place', () => {
+    const result = parseNovaGlobal(changed('delivered', (body) => {
+      body.historyStatus[0]!.status = 'Японія.Вибуло з аеропорту';
+      body.historyStatus[0]!.location = 'JP';
+      body.historyStatus[1]!.status = 'Україна.Прибуло у відділення';
+      body.historyStatus[2]!.status = 'Польща.Вибуло з аеропорту';
+    }), DELIVERED);
+    expect(result.events!.slice(0, 3).map((event) => [event.description, event.location ?? null])).toEqual([
+      ['Вибуло з аеропорту', 'JP'],
+      ['Прибуло у відділення', 'UA'],
+      ['Польща.Вибуло з аеропорту', 'UA'],
+    ]);
+  });
+
   it('names a delivery partner only with the one number of its own shape', () => {
     const handoff = (change: (body: Reply) => void) => {
       const result = parseNovaGlobal(changed('delivered', change), DELIVERED);

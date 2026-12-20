@@ -70,15 +70,22 @@ function clockOf(row: Record<string, unknown>, place: string): { time: string } 
   return { local_time: local };
 }
 
+let ukrainianCountries: Intl.DisplayNames | undefined;
+const ukrainianName = (code: string) => (ukrainianCountries ??= new Intl.DisplayNames(['uk'], { type: 'region' })).of(code);
+
 /**
  * The scan's line, which starts with the name of the country the scan names
- * and a full stop ("Ukraine.Delivered"); the name becomes its location.
+ * and a full stop ("Ukraine.Delivered"); the name becomes its location. Some
+ * waybills come worded in Ukrainian whatever the language asked
+ * ("Японія.Вибуло з аеропорту"): their country's name goes too, and the
+ * reply's code stays the location, as places read no Ukrainian name.
  */
 function wordingOf(status: string, place: string): { description: string; location: string } {
   const stop = status.indexOf('.');
   const name = stop > 0 ? status.slice(0, stop).trim() : '';
   const rest = stop > 0 ? clean(status.slice(stop + 1)) : '';
   if (place && name && rest && countryCode(name) === place) return { description: rest, location: name };
+  if (place && name && rest && name.toLocaleLowerCase('uk') === ukrainianName(place)?.toLocaleLowerCase('uk')) return { description: rest, location: place };
   return { description: status, location: place };
 }
 
