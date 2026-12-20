@@ -4,7 +4,7 @@
  * passes its host, language, number layouts and status map; `spx-my`, `spx-sg`,
  * `spx-th` and `spx-vn` share this module with `spx-id`.
  */
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
@@ -212,10 +212,20 @@ export class SpxRegionalTracker {
   }
 }
 
-/** A network's adapter. It has no recognition: a Shopee number's absence proves nothing, and SPX's own numbers need none. */
-export function spxRegionalAdapter(network: SpxNetwork): AdapterFactory {
+/**
+ * A network's adapter. SPX's own numbers need no recognition. A network that has it for its Shopee numbers reads one
+ * as known only on the tracker's answer for it: their absence proves nothing, as a parcel from abroad is found only
+ * by its SPX number.
+ */
+export function spxRegionalAdapter(network: SpxNetwork, options: { readonly recognizes?: boolean } = {}): AdapterFactory {
   return (environment) => {
     const tracker = new SpxRegionalTracker(network, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
-    return { id: network.id, recordsSteps: true, steps: ['direct'], track: (input, context) => tracker.fetch(input.number, context) };
+    return {
+      id: network.id, recordsSteps: true, steps: ['direct'], track: (input, context) => tracker.fetch(input.number, context),
+      ...(options.recognizes ? {
+        recognize: (number: string, context?: TrackingContext) => recognizeFromLookup(() => tracker.fetch(number, context),
+          () => accepted(() => normalizeSpxNumber(network, number))),
+      } : {}),
+    };
   };
 }

@@ -5,4 +5,5 @@ import { SPX_TH } from './parser.js';
 /** The lookup the tracker on spx.co.th makes for the number in its address. */
 export const SPX_TH_API = spxOrderApi(SPX_TH);
 
-export const adapter: AdapterFactory = spxRegionalAdapter(SPX_TH);
+/** Recognition confirms the Shopee numbers the low rule suggests SPX Thailand for, when the tracker finds them. */
+export const adapter: AdapterFactory = spxRegionalAdapter(SPX_TH, { recognizes: true });

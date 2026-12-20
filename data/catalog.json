@@ -128564,7 +128564,8 @@
     "timezone": "Asia/Bangkok",
     "tracking": {
       "mode": "automatic",
-      "adapter": "spx-th"
+      "adapter": "spx-th",
+      "recognitionRank": 594
     },
     "canaryUrl": "https://spx.co.th/track",
     "trackingUrlTemplate": "https://spx.co.th/track?{trackingNumber}",

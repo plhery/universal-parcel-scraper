@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -76,6 +77,19 @@ describe('SPX Express Thailand HTTP adapter', () => {
     await expect(lookup(UNKNOWN, '<html><title>Verify</title></html>', { headers: { 'Content-Type': 'text/html' } })).rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup(UNKNOWN, '{"retcode":0,')).rejects.toMatchObject({ kind: 'schema' });
     await expect(lookup('TH260000000009Z', fixture('in-transit'))).rejects.toMatchObject({ kind: 'indeterminate' });
+  });
+
+  it('confirms a Shopee number the tracker finds, and leaves one it misses unanswered', async () => {
+    const recognize = (number: string, body: unknown) =>
+      carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body))).recognize!(number, { budgetMs: 3000 });
+    await expect(recognize(DELIVERED_SLS, fixture('delivered'))).resolves.toMatchObject({ known: true });
+    // A parcel from abroad is found only by its SPX number, so the miss proves nothing.
+    await expect(recognize('TH260000000003D', fixture('not-found'))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(recognize(UNKNOWN, fixture('not-found'))).resolves.toEqual({ known: false });
+    const fetcher = vi.fn<typeof fetch>();
+    await expect(carrier(fetcher).recognize!('TH26000000001', {})).resolves.toEqual({ known: false });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(recognitionAskedCarriers(IN_TRANSIT_SLS)).toEqual(['spx-th']);
   });
 
   it.each([[403, 'challenge'], [429, 'rate_limited'], [503, 'maintenance']] as const)('preserves HTTP %s as %s', async (status, kind) => {

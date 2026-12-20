@@ -21,7 +21,10 @@
     "adapter": "spx-th",
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 594
+    }
   },
   "capabilities": [
     "history",

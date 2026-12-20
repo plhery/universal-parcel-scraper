@@ -548,6 +548,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "spring-gds": 524,
   "sptexp": 154,
   "spx-br": 982,
+  "spx-th": 594,
   "st-courier": 753,
   "stallion-express": 105,
   "starex-az": 785,

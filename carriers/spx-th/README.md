@@ -18,6 +18,9 @@ networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian networks.
   number that answer is inconclusive. A message saying the order has no scans is no history;
   other failures are inconclusive. A 404 or a redirect is a moved route, and a web page in
   place of the JSON is a gateway's check.
+- Recognition makes the same lookup. It confirms a Shopee number the tracker finds, but leaves
+  one it misses unanswered: that miss cannot tell an unknown number from a parcel from abroad,
+  found only by its SPXTH number. An SPXTH number needs no recognition.
 - The reply must name the number asked. A reply to an SPXTH number for a parcel from abroad
   names only its Shopee number, so it is accepted when that number has Thailand's layout; an
   order SPX ships on its own names both of its numbers.
@@ -45,8 +48,6 @@ networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian networks.
 
 - Shopee numbers of parcels from abroad are not found by themselves, so enabled providers
   answer them.
-- No recognition: the lookup cannot tell an unknown Shopee number from one it only finds
-  through its SPXTH number.
 - No delivery estimate, weight or delivery partner.
 
 ## Numbers
@@ -55,8 +56,8 @@ Marketplace parcels carry SPXTH followed by eleven digits and a final digit or l
 tracker pairs each with an SLS number, TH followed by twelve digits and usually a final digit
 or letter. The SPXTH prefix names this network, so its rule has high confidence. The
 low-confidence rule suggests SPX Express Thailand for the SLS layout, whose TH prefix alone
-does not rule out other senders. Flash Express numbers also start with TH but mix letters into
-the middle, so the two rules do not overlap.
+does not rule out other senders, so recognition asks the tracker. Flash Express numbers also
+start with TH but mix letters into the middle, so the two rules do not overlap.
 
 ## Links
 
