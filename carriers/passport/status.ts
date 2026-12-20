@@ -19,6 +19,14 @@ const OWN: ReadonlyMap<string, Stage> = new Map([
 const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['your parcel is in the air and is heading your way.', 'in_transit'],
   ['touchdown! your parcel has landed.', 'in_transit'],
+  // Parcel Right's steps around the flight into Australia: its origin facility in the United States, the collection
+  // from the airline, the customs check and its clearance, then the sort for delivery.
+  ['we’ve received your delivery details. we’ll let you know as soon as your parcel is in our hands.', 'registered'],
+  ['we’ve processed your parcel at our origin facility. next, on the move to you!', 'in_transit'],
+  ['we’ve collected your parcel from the airline and it’s being processed.', 'in_transit'],
+  ['your parcel is being checked by customs. we’ll let you know when it’s cleared.', 'customs'],
+  ['all clear! your parcel’s passed customs and is ready for the next leg.', 'in_transit'],
+  ['we’ve got your parcel and it’s been sorted for delivery.', 'in_transit'],
   ['your parcel’s left the transfer country and is back on the move.', 'in_transit'],
   ['your parcel’s on its way to you, almost there!', 'out_for_delivery'],
   ['parcel received by uniuni', 'in_transit'],
