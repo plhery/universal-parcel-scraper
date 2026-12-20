@@ -1,7 +1,9 @@
 {
   "id": "aramex",
   "displayName": "Aramex",
-  "aliases": [],
+  "aliases": [
+    "أرامكس"
+  ],
   "region": {
     "countries": [
       "AE",

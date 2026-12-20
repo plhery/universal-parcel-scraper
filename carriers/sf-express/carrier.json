@@ -1,7 +1,12 @@
 {
   "id": "sf-express",
   "displayName": "SF Express",
-  "aliases": [],
+  "aliases": [
+    "顺丰速运",
+    "順豐速運",
+    "顺丰",
+    "順豐"
+  ],
   "region": {
     "countries": [
       "CN",

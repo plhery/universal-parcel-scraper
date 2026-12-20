@@ -4891,6 +4891,12 @@
   "sf-express": {
     "displayName": "SF Express",
     "color": "#dc1e32",
+    "aliases": [
+      "顺丰速运",
+      "順豐速運",
+      "顺丰",
+      "順豐"
+    ],
     "countries": [
       "CN",
       "HK"
@@ -5897,6 +5903,9 @@
   "aramex": {
     "displayName": "Aramex",
     "color": "#dc291e",
+    "aliases": [
+      "أرامكس"
+    ],
     "countries": [
       "AE",
       "SA",
@@ -12102,7 +12111,8 @@
       "Algerie Poste",
       "EMS Champion Post Algérie",
       "EMS Champion Post Algeria",
-      "EMS Algeria Post"
+      "EMS Algeria Post",
+      "بريد الجزائر"
     ],
     "countries": [
       "DZ"
@@ -109202,7 +109212,8 @@
       "Posta Srbije",
       "Serbian Post",
       "Serbia Post",
-      "Post Express"
+      "Post Express",
+      "Пошта Србије"
     ],
     "countries": [
       "RS"
@@ -127985,7 +127996,8 @@
     "aliases": [
       "Speedy AD",
       "Speedy Bulgaria",
-      "Speedy (DPD)"
+      "Speedy (DPD)",
+      "Спиди"
     ],
     "countries": [
       "BG",
