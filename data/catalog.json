@@ -7370,8 +7370,8 @@
       "localClocks": true,
       "linkToken": true
     },
-    "canaryUrl": "https://api.7hoursexpress.com/tracking/",
-    "trackingSearchUrl": "https://api.7hoursexpress.com/tracking/",
+    "canaryUrl": "https://www.7hoursexpress.com/tracking/",
+    "trackingSearchUrl": "https://www.7hoursexpress.com/tracking/",
     "helpUrl": "https://7hoursexpress.com/contact.html",
     "linkRules": [
       {
@@ -152388,6 +152388,7 @@
       "mode": "automatic",
       "adapter": "xs-express"
     },
+    "helpUrl": "https://www.xs-exp.com/lxwm",
     "linkRules": [
       {
         "domains": [

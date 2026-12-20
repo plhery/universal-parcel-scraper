@@ -136,7 +136,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"5th-dimension-logistix":"https://5dmlx.e-courier.com/5dmlx/home/Wizard_tracking.asp"',
   '"615-scm":"https://615scm.ollogistic.com/tracking"',
   '"66post":"https://www.66post.com/"',
-  '"7hours-express":"https://api.7hoursexpress.com/tracking/"',
+  '"7hours-express":"https://www.7hoursexpress.com/tracking/"',
   '"99minutos":"https://tracking.99minutos.com/"',
   '"a-1-delivery":"https://a1delivery.com/"',
   '"a-duie-pyle":"https://aduiepyle.com/resources/shipment-status/"',

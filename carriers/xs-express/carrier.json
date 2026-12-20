@@ -35,6 +35,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "helpUrl": "https://www.xs-exp.com/lxwm",
     "shows": [
       "status",
       "history",

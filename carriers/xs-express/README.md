@@ -13,8 +13,8 @@ clocks and its status map.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
 The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser is needed. The
-tenant serves no tracking page any more: `trackIndex.htm` answers 404, and xs-exp.com shows its
-host's page for a missing domain. The interface's no-row answer is therefore the not-found, for an
+tenant serves no tracking page any more: `trackIndex.htm` answers 404, though the waybill button
+on xs-exp.com still links it. The interface's no-row answer is therefore the not-found, for an
 order without scans too.
 
 ## Notes
@@ -51,7 +51,7 @@ is the line's own layout, so the rule claims it with high confidence.
 ## Links
 
 The tracker's `trackIndex.htm` answers 404, so the catalog gives no tracking link. An old link to
-`trackIndex.htm?documentCode=` still reads as the number.
+`trackIndex.htm?documentCode=` still reads as the number. The help link is the site's contact page.
 
 ## Testing
 

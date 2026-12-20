@@ -6,8 +6,9 @@ same day or the next with its own fleet. Its site is 7hoursexpress.com.
 ## Retrieval
 
 7 Hours Express's message to the recipient links its tracking page,
-`api.7hoursexpress.com/tracking/?objectId=<order>`. The page's script posts the order id and a
-language to the Parse cloud function `queryOrderV2` on the same host, with the application id
+`api.7hoursexpress.com/tracking/?objectId=<order>`, which now redirects to the same page on
+www.7hoursexpress.com. The page's script posts the order id and a language to the Parse cloud
+function `queryOrderV2`, which stays on the api host, with the application id
 the page gives every visitor and no session, token or CAPTCHA. The adapter sends the same
 request in English and reads the order's rows: a date, a time, a wording and a note each.
 
