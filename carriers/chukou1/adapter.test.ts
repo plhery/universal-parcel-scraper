@@ -198,6 +198,30 @@ describe('Chukou1 HTTP adapter', () => {
     expect(parsed('ZZ1 1ZZ', 'Exampleton, Delivered, signed by A. SAMPLE')).toMatchObject({ signed_by: 'A. SAMPLE' });
   });
 
+  it('parts a partner’s scan headed by an address into its place and wording', () => {
+    const result = parseChukou1(changed('delivered', (shipment) => {
+      shipment.destinctPostCode = 'ZZ1 1ZZ';
+      shipment.supplierTrackingDetails[0]!.trackingDetails = [
+        'GB,GB,EXAMPLETON,ZZ1 1ZZ, EXAMPLETON, GB, ZZ1 1ZZ, United Kingdom, Shipment delivered to customer',
+        'GB, United Kingdom, GB,【GB】Out for delivery',
+        'GB, United Kingdom, UK,【UK】Shipment loaded, prepare to send to next station.',
+        'GB,Exampleton, Exampleton, United Kingdom, Shipment arrived in the destination country',
+        'CN,guangdong,示例市,000001, 示例市, guangdong, 000001, China, Carrier received the shipment, pick up',
+        // No country's name after the code: kept whole.
+        'DE, Exampleton, Arrived at the depot',
+      ].map((description, index) => ({ description, dateTimeString: `Sep 2${5 - index} 2026 10:00 AM`, viewOrder: index + 1 }));
+    }), DELIVERED);
+    expect(result.events!.slice(0, 6).map((event) => [event.location, event.description, event.stage, event.stage_source])).toEqual([
+      ['EXAMPLETON, United Kingdom', 'Shipment delivered to customer', 'delivered', 'carrier_map'],
+      ['United Kingdom', 'Out for delivery', 'out_for_delivery', 'carrier_map'],
+      ['United Kingdom', 'Shipment loaded, prepare to send to next station.', 'in_transit', 'carrier_map'],
+      ['Exampleton, United Kingdom', 'Shipment arrived in the destination country', 'in_transit', 'carrier_map'],
+      ['示例市, guangdong, China', 'Carrier received the shipment, pick up', 'accepted', 'carrier_map'],
+      [undefined, 'DE, Exampleton, Arrived at the depot', 'in_transit', 'wording:language'],
+    ]);
+    expect(JSON.stringify(result.events)).not.toMatch(/ZZ1 1ZZ|000001/);
+  });
+
   it('keeps the page’s Delivered over an earlier scan, and a later return over it', () => {
     const delivered = parseChukou1(changed('delivered', (shipment) => { shipment.supplierTrackingDetails = []; }), DELIVERED);
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

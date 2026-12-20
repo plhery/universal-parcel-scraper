@@ -101,12 +101,39 @@ function scanParts(raw: string, postcode: string): string[] {
   });
 }
 
+// A country's two-letter code as a part of its own; the United Kingdom's can be UK.
+const COUNTRY_CODE = /^[A-Z]{2}$/;
+
+/**
+ * A partner scan that heads its wording with an address: the country's code,
+ * region, town and postcode, then the same place written out and the
+ * country's name ("GB,ZZ,EXAMPLETON,ZZ1 1ZZ, EXAMPLETON, ZZ, ZZ1 1ZZ, United
+ * Kingdom, Shipment delivered to customer"). Its parts, without the postcodes
+ * and repeats, part at the country's name: the town, region and country are
+ * the place, and what follows is the wording, without a country code before
+ * it or as a tag ("【GB】Out for delivery"). Null for any other scan.
+ */
+function addressedScan(parts: string[]): { location: string; description: string } | null {
+  const code = parts[0]!;
+  if (!COUNTRY_CODE.test(code)) return null;
+  const country = code === 'UK' ? 'GB' : code;
+  const at = parts.findIndex((part, index) => index > 0 && !COUNTRY_CODE.test(part) && countryCode(part) === country);
+  if (at < 0) return null;
+  const rest = parts.slice(at + 1);
+  while (rest.length && COUNTRY_CODE.test(rest[0]!)) rest.shift();
+  const description = clean(rest.join(', ').replace(/^【[A-Z]{2}】/, ''), 300);
+  if (!description) return null;
+  // The address runs from the country to the town; a place reads from the town.
+  const place = parts.slice(1, at).filter((part) => !COUNTRY_CODE.test(part)).reverse();
+  return { location: clean([...place, parts[at]!].join(', '), 120), description };
+}
+
 interface Scan { local: string; event: CarrierEvent; tail: string; signatory?: string }
 
 /**
  * One scan. Chukou1's own scans write the place, then the wording ("SHENZHEN,
  * China, Item received by Logistics Centre"). A partner's scan is kept whole,
- * since its wording can itself hold commas.
+ * since its wording can itself hold commas, unless an address heads it.
  */
 function projectScan(row: unknown, postcode: string, own: boolean): Scan | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chukou1 returned an invalid scan');
@@ -117,8 +144,9 @@ function projectScan(row: unknown, postcode: string, own: boolean): Scan | null 
   if (!parts.length) return null;
   const whole = parts.join(', ');
   const split = own && parts.length > 1;
-  const description = clean(split ? parts.at(-1)! : whole, 300);
-  const location = split ? clean(parts.slice(0, -1).join(', '), 120) : '';
+  const addressed = own ? null : addressedScan(parts);
+  const description = addressed?.description ?? clean(split ? parts.at(-1)! : whole, 300);
+  const location = addressed?.location ?? (split ? clean(parts.slice(0, -1).join(', '), 120) : '');
   const staged = chukou1Stage(description);
   const event: CarrierEvent = {
     local_time: local,

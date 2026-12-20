@@ -67,6 +67,13 @@
     {"wording": "到达寄达地", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-10-19", "note": "China Post's scan in its feed, after the place, read as China Post's scans relayed in Chinese are."},
     {"wording": "到达境外经转局", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-10-19", "note": "China Post's scan in its feed, after the place, read as China Post's scans relayed in Chinese are."},
     {"wording": "The instruction data for this shipment have been provided by the sender to DHL electronically.", "language": "en", "stage": "registered", "confirmedBy": "live"},
-    {"wording": "The shipment is in transit to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live"}
+    {"wording": "The shipment is in transit to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Carrier received the shipment, pick up", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The partner's pickup, as its feed writes the open API's PickUp."},
+    {"wording": "Shipment arrived at an air hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "A partner's scan in its feed, after the address that heads it."},
+    {"wording": "Shipment is awaiting customs clearance at origin", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "Export clearance before the flight, a routine step, as the open API's ORIGINAL_CUSTOMS_FINISHED wording is read."},
+    {"wording": "Shipment has been sorted at the carrier facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "A partner's scan in its feed, after the address that heads it."},
+    {"wording": "Shipment in transit. Thanks for your waiting.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The partner's scan in the destination country, after its address and a country tag such as 【GB】."},
+    {"wording": "Shipment loaded, prepare to send to next station.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "A partner's scan in its feed, after the address that heads it."},
+    {"wording": "Shipment has arrived at the station and unloading.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "A partner's scan in its feed, after the address that heads it."}
   ]
 }

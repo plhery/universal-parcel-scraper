@@ -5,22 +5,27 @@ import { chinaPostRelayedStage } from '../china-post/status.js';
 /**
  * Chukou1's own scan wordings, as its first leg writes them after the place,
  * with the descriptions of the scan codes its open API lists. Scans carry no
- * code. China Post's are read as China Post's relayed scans; another partner's
- * wording is left to the shared wording rules.
+ * code. A partner that heads its scans with an address writes those
+ * descriptions and a few of its own, read here too. China Post's are read as
+ * China Post's relayed scans; another partner's wording is left to the shared
+ * wording rules.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment information received', 'registered'], // The seller's order reached Chukou1.
   ['carrier received the manifest', 'registered'],
   ['item received by logistics centre', 'accepted'], // At Chukou1's sorting centre in China.
   ['carrier received the shipment', 'accepted'],
+  ['carrier received the shipment, pick up', 'accepted'], // As a partner's feed writes the pickup.
   ['item was sent out from logistics centre', 'in_transit'],
   ['shipment arrived at a carrier facility', 'in_transit'],
   ['shipment departed from a carrier facility', 'in_transit'],
   ['transfer to airport of origin', 'in_transit'],
   ['arrived at airport of origin', 'in_transit'],
   ['departed from airport of origin', 'in_transit'],
+  ['shipment arrived at an air hub', 'in_transit'],
   // Export clearance started, or finished as its code says: a routine step before the flight, not a hold.
   ['shipment started the customs clearance process at origin', 'in_transit'],
+  ['shipment is awaiting customs clearance at origin', 'in_transit'],
   ['arrived at airport of destination', 'in_transit'],
   ['shipment arrived in the destination country', 'in_transit'],
   ['customs clearance in progress', 'customs'],
@@ -30,6 +35,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['customs declaration completed', 'in_transit'],
   ['shipment completed the customs clearance process at destination', 'in_transit'],
   ['transport to next facility', 'in_transit'],
+  // A partner's scans in the destination country, after its address.
+  ['shipment has been sorted at the carrier facility', 'in_transit'],
+  ['shipment in transit. thanks for your waiting.', 'in_transit'],
+  ['shipment loaded, prepare to send to next station.', 'in_transit'],
+  ['shipment has arrived at the station and unloading.', 'in_transit'],
   ['turned over to last mile facility', 'in_transit'], // Handed to the destination carrier.
   ['last mile ascan', 'in_transit'], // The destination carrier's first scan.
   ['arrived at post office', 'in_transit'],
@@ -37,6 +47,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['the shipment is in transit to dhl', 'in_transit'],
   ['in transit', 'in_transit'],
   ['shipment is out for delivery', 'out_for_delivery'],
+  ['out for delivery', 'out_for_delivery'],
   ['wrong address', 'failed_attempt'],
   ['refused', 'failed_attempt'],
   ['cannot be delivered', 'failed_attempt'],

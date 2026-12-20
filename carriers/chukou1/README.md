@@ -37,7 +37,10 @@ the parcel under Chukou1.
   Logistics Centre`. The place becomes the location and the map stages the wording. The open
   API's scan codes never reach the page, which shows only their wordings.
 - Each carrier the parcel was handed to has its own feed of scans, kept whole because their
-  wordings hold commas. The shared wording rules stage the English ones. China Post's Chinese
+  wordings hold commas. The shared wording rules stage the English ones. A partner can head
+  each scan with an address, the country's code, region, town and postcode, then the place
+  again with the country's name. Its place is split off at the country's name, and Chukou1's
+  map reads the wording after it, since such a partner writes the open API's descriptions. China Post's Chinese
   wording, after the place, is read as China Post's scans relayed in Chinese are, as the other
   forwarders that carry them read it. China Post can come in two
   feeds that repeat the same scans with their places written differently; a scan another feed
