@@ -20,7 +20,11 @@ Recognition asks the same lookup: a row says Qilin holds the number.
 
 - Rows in China, placed in Chinese, in Latin letters ("shen zhen", "shanghai") or nowhere, are
   read on Beijing's clock. A row placed abroad, such as the flight's arrival at its airport, keeps
-  its wall clock: the tracker states no zone for it.
+  its wall clock: the tracker states no zone for it. The interface also says when the platform
+  wrote each row, on Beijing's clock: a row abroad written after its wall clock read there, but
+  before any clock of its place would date it, is on Beijing's clock too, as a customs row placed
+  only in the United States was. The flight's rows name Shanghai "SH", which is Saint Helena's
+  country code; they are read as Shanghai's.
 - The rows it copies from DHL, most without a place, are on DHL's clock where DHL scanned the
   parcel: a town's when one is named, Germany's for those before the parcel leaves for the
   destination country, else the destination's. Read on Beijing's clock, they would come seven

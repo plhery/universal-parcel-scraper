@@ -94,6 +94,33 @@ describe('Qilin International tracking adapter', () => {
     }
   });
 
+  it('dates a row abroad written before its place’s clock would date it on Beijing’s, and reads SH as Shanghai', async () => {
+    vi.useFakeTimers({ now: READ_AT, toFake: ['Date'] });
+    try {
+      const payload = JSON.parse(own('track.json'));
+      const record = payload[0].data[0];
+      const copy = (id: string, date: string, written: string, content: string, location: string) => ({
+        ...record.trackDetails[0], track_id: id, track_date: date, track_createdate: written, track_content: content, track_location: location,
+      });
+      record.trackDetails.unshift(
+        copy('20000012', '2026-05-24 10:08:57', '2026-05-24 11:10:36', '包裹清关中', 'US'),
+        copy('20000011', '2026-05-24 01:00:00', '2026-05-24 20:00:00', 'Arrived at Destinated Airport', 'US'),
+        copy('20000010', '2026-05-23 18:16:07', '2026-05-23 20:50:44', '包裹已经起飞', 'SH'),
+      );
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(payload)));
+      const result = await new QlgjTracker({ fetcher, recorder: NOOP_RECORDER }).fetch(NUMBER);
+      const at = (written: string) => result.events?.find((event) => event.written_at?.startsWith(written));
+      // Written an hour after its wall clock on Beijing's: on any US clock it would come after its writing.
+      expect(at('2026-05-24T11:10:36')).toMatchObject({ time: '2026-05-24T10:08:57+08:00', location: 'US', stage: 'customs' });
+      // Written after every US clock's reading: it keeps its wall clock.
+      expect(at('2026-05-24T20:00:00')).toMatchObject({ local_time: '2026-05-24T01:00:00', location: 'US' });
+      expect(at('2026-05-24T20:00:00')).not.toHaveProperty('time');
+      expect(at('2026-05-23T20:50:44')).toMatchObject({ time: '2026-05-23T18:16:07+08:00', location: 'Shanghai' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('reads the moves, round and delivery after the partner sends the parcel back as the way back to the sender', async () => {
     vi.useFakeTimers({ now: READ_AT, toFake: ['Date'] });
     try {

@@ -553,6 +553,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
       "note": "Names the booked flight's day by month and day, read as an ellipsis, the day before the take-off. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "wording": "包裹清关中",
+      "language": "zh",
+      "english": "Parcel in customs clearance",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-20",
+      "note": "The destination's clearance under way, placed only in the destination country two days after the take-off, with the same Chinese echoed after it."
     }
   ]
 }
