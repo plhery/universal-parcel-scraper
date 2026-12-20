@@ -34,8 +34,10 @@ before GOFO's own instant for it and showed twice beside GOFO's scan. DPD's in A
 way, each at DPD's own instant read as UTC. So a relayed scan's clock other than `+08:00` is read as UTC. iMile's in Germany state TopYou's own `+08:00` on a UTC wall
 clock, eight hours before iMile's instants, and so do GOFO's in the Netherlands and some in France,
 eight hours before GOFO's: a scan relayed from iMile, or in GOFO's English wording, is read as UTC
-whatever it states. TopYou's hand-over and delivery rows on such a parcel had UTC wall clocks too, but they
-are worded as on its other lines, so they keep their reading. TopYou's own end of the
+whatever it states. TopYou's own rows for the hand-over to the delivery carrier and the delivery ("Shipment is out
+for delivery", "Shipment delivered to customer") are written from that carrier's scans and state `+08:00` on a UTC
+wall clock too: each that had the delivery carrier's scan beside it, GOFO's in France and the Netherlands or
+Ecoscooting's, came eight hours before that scan to the second, so they are read as UTC as well. TopYou's own end of the
 destination's clearance ("Shipment completed the customs clearance process at destination") and
 its post line's airline legs and clearances ("Airline arrived at destination country", "Export
 clearance success", "Import clearance success" and the like), which it states `+08:00` on other waybills, can come at times

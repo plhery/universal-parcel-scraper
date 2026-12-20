@@ -203,8 +203,8 @@ describe('TopYou HTTP adapter', () => {
       ['2026-04-18T01:26:59Z', '20', 'in_transit'],
       ['2026-04-17T23:30:20Z', '20', 'in_transit'],
       ['2026-04-17T21:10:05Z', '20', 'in_transit'],
-      // The hand-over to GOFO is TopYou's own wording, and keeps its reading.
-      ['2026-04-17T18:00:00+08:00', '20', 'in_transit'],
+      // TopYou's own hand-over to GOFO is on the same UTC wall clock.
+      ['2026-04-17T18:00:00Z', '20', 'in_transit'],
     ]);
     // TopYou's own sorting scans at the first mile are not GOFO's.
     expect(['Arrived at the first mile sorting center', 'Departed from the first mile sorting center', 'Inbound in sorting center',
@@ -223,7 +223,7 @@ describe('TopYou HTTP adapter', () => {
       );
     });
     expect(scans(parseTopyou(cleared, IN_TRANSIT)).slice(0, 2)).toEqual([
-      ['2026-04-17T15:33:16+08:00', '20', 'in_transit'],
+      ['2026-04-17T15:33:16Z', '20', 'in_transit'],
       ['2026-04-17T09:34:05+08:00', '20', 'in_transit'],
     ]);
     expect(parseTopyou(cleared, IN_TRANSIT).events![1]).toMatchObject({ local_time: '2026-04-17T09:34:05', time_zone: 'Asia/Shanghai',
@@ -288,6 +288,12 @@ describe('TopYou HTTP adapter', () => {
     });
     expect(parseTopyou(own, IN_TRANSIT)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-04-20T15:00:00+08:00',
       last_update: '2026-04-20T15:00:00+08:00' });
+    // Its row for the delivery carrier's delivery states +08:00 on a UTC wall clock.
+    const written = changed('in-transit', (track) => {
+      track.status = 30;
+      track.trackInfo!.push({ ...track.trackInfo!.at(-1)!, changeDate: '2026/04/20 15:00:00', record: 'Shipment delivered to customer', status: '30', location: null });
+    });
+    expect(parseTopyou(written, IN_TRANSIT)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-04-20T15:00:00Z' });
   });
 
   it('stages customs by its code and lets the summary settle a return', () => {
