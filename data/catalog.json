@@ -453,7 +453,9 @@
     "color": "#02a232",
     "aliases": [
       "SYPost",
-      "SunYou - Sytrack"
+      "SunYou - Sytrack",
+      "顺友物流",
+      "顺友"
     ],
     "countries": [
       "CN"
@@ -3758,7 +3760,8 @@
     "color": "#ffbe0c",
     "aliases": [
       "EMS Ukraine",
-      "Ukraine EMS"
+      "Ukraine EMS",
+      "Укрпошта"
     ],
     "countries": [
       "UA"
@@ -4544,6 +4547,10 @@
   "yunexpress": {
     "displayName": "YunExpress",
     "color": "#008284",
+    "aliases": [
+      "云途物流",
+      "云途"
+    ],
     "countries": [
       "CN"
     ],
@@ -4595,7 +4602,9 @@
     "displayName": "4PX",
     "color": "#005add",
     "aliases": [
-      "4PX Express"
+      "4PX Express",
+      "递四方速递",
+      "递四方"
     ],
     "countries": [
       "CN"
@@ -4989,7 +4998,8 @@
     "displayName": "Yunda Express",
     "color": "#ffce00",
     "aliases": [
-      "uda International"
+      "uda International",
+      "韵达速递"
     ],
     "countries": [
       "CN"
@@ -5028,6 +5038,9 @@
   "yto": {
     "displayName": "YTO Express",
     "color": "#4d148c",
+    "aliases": [
+      "圆通速递"
+    ],
     "countries": [
       "CN"
     ],
@@ -5263,6 +5276,9 @@
   "thailand-post": {
     "displayName": "Thailand Post",
     "color": "#ef172f",
+    "aliases": [
+      "ไปรษณีย์ไทย"
+    ],
     "countries": [
       "TH"
     ],
@@ -5457,6 +5473,10 @@
   "hongkong-post": {
     "displayName": "Hongkong Post",
     "color": "#008965",
+    "aliases": [
+      "香港郵政",
+      "香港邮政"
+    ],
     "countries": [
       "HK"
     ],
@@ -5588,7 +5608,8 @@
       "China Post Air Mail",
       "China Post Air Parcel",
       "China Post EMS",
-      "China Post Small Packet Plus"
+      "China Post Small Packet Plus",
+      "中国邮政"
     ],
     "countries": [
       "CN"
@@ -6036,7 +6057,9 @@
     "displayName": "Yanwen",
     "color": "#8cbe1e",
     "aliases": [
-      "Yanwen Logistics"
+      "Yanwen Logistics",
+      "燕文物流",
+      "燕文"
     ],
     "countries": [
       "CN"

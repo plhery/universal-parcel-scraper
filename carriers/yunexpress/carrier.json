@@ -1,7 +1,10 @@
 {
   "id": "yunexpress",
   "displayName": "YunExpress",
-  "aliases": [],
+  "aliases": [
+    "云途物流",
+    "云途"
+  ],
   "region": {
     "countries": [
       "CN"

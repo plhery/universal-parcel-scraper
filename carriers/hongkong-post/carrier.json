@@ -1,7 +1,10 @@
 {
   "id": "hongkong-post",
   "displayName": "Hongkong Post",
-  "aliases": [],
+  "aliases": [
+    "香港郵政",
+    "香港邮政"
+  ],
   "region": {
     "countries": [
       "HK"

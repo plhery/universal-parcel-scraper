@@ -1,7 +1,9 @@
 {
   "id": "yto",
   "displayName": "YTO Express",
-  "aliases": [],
+  "aliases": [
+    "圆通速递"
+  ],
   "region": {
     "countries": [
       "CN"

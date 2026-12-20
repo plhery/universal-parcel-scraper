@@ -6,7 +6,8 @@
     "China Post Air Mail",
     "China Post Air Parcel",
     "China Post EMS",
-    "China Post Small Packet Plus"
+    "China Post Small Packet Plus",
+    "中国邮政"
   ],
   "region": {
     "countries": [

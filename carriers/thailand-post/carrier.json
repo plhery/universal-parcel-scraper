@@ -1,7 +1,9 @@
 {
   "id": "thailand-post",
   "displayName": "Thailand Post",
-  "aliases": [],
+  "aliases": [
+    "ไปรษณีย์ไทย"
+  ],
   "region": {
     "countries": [
       "TH"
