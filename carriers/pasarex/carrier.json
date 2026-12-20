@@ -40,6 +40,7 @@
   ],
   "portal": {
     "url": "https://tracking.pasarex.com/?awb={trackingNumber}",
+    "helpUrl": "https://pasarex.com/co/soporte/",
     "canaryUrl": "https://pasarex.com/co/",
     "shows": [
       "status",

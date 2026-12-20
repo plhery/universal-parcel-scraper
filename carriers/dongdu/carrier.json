@@ -42,6 +42,7 @@
   "portal": {
     "url": "https://www.ddgyl.vip/index/tracknumber/track?nos={trackingNumber}",
     "searchUrl": "https://www.ddgyl.vip/index/tracknumber/track",
+    "helpUrl": "https://www.ddgyl.vip/",
     "canaryUrl": "https://www.ddgyl.vip/",
     "shows": [
       "status",

@@ -43,6 +43,7 @@
   "portal": {
     "url": "https://www.cjpacket.com/?trackingNumber={trackingNumber}",
     "searchUrl": "https://www.cjpacket.com/",
+    "helpUrl": "https://www.cjpacket.com/pc-status",
     "canaryUrl": "https://www.cjpacket.com/",
     "shows": [
       "status",

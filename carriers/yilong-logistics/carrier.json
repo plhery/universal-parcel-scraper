@@ -38,6 +38,7 @@
   "portal": {
     "url": "http://www.yxhlexpress.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.yxhlexpress.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.yxhlexpress.com/contact.html",
     "shows": [
       "status",
       "history",

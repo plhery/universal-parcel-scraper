@@ -34,6 +34,7 @@
   "portal": {
     "url": "https://track.gfsxpress.com/#/track-order?trackingStr={trackingNumber}",
     "searchUrl": "https://track.gfsxpress.com/",
+    "helpUrl": "https://www.gfsxpress.com/",
     "canaryUrl": "https://track.gfsxpress.com/",
     "shows": [
       "status",

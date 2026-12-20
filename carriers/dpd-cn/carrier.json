@@ -35,6 +35,7 @@
   "portal": {
     "url": "https://tracking.dpd.cn/?trackNo={trackingNumber}",
     "searchUrl": "https://tracking.dpd.cn/",
+    "helpUrl": "https://www.dpd.com/cn/zh/contact/",
     "canaryUrl": "https://tracking.dpd.cn/",
     "shows": [
       "status",

@@ -35,6 +35,7 @@
   "portal": {
     "url": "http://www.pwbpost.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.pwbpost.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.pwbpost.com/contact.html",
     "shows": [
       "status",
       "history",

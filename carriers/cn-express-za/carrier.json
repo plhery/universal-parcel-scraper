@@ -34,6 +34,7 @@
   "portal": {
     "url": "https://www.cnexpressintl.com/service-support/track?order_no={trackingNumber}",
     "searchUrl": "https://www.cnexpressintl.com/service-support/track",
+    "helpUrl": "https://www.cnexpressintl.com/",
     "canaryUrl": "https://www.cnexpressintl.com/service-support/track",
     "shows": [
       "status",

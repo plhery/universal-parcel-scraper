@@ -35,6 +35,7 @@
   "portal": {
     "url": "https://www.linhan56.com/index/tracknumber/track?nos={trackingNumber}",
     "searchUrl": "https://www.linhan56.com/index/tracknumber/track",
+    "helpUrl": "https://www.linhan56.com/#concat",
     "canaryUrl": "https://www.linhan56.com/",
     "shows": [
       "status",

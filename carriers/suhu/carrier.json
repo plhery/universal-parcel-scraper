@@ -42,6 +42,7 @@
   "portal": {
     "url": "https://www.suhusupplychain.com/",
     "searchUrl": "https://www.suhusupplychain.com/",
+    "helpUrl": "https://www.suhusupplychain.com/contactinfo/",
     "canaryUrl": "https://www.suhusupplychain.com/",
     "shows": [
       "status",

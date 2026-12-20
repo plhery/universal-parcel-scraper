@@ -68,6 +68,9 @@ files the parcel under AliExpress with GFS proposed.
 `track.gfsxpress.com/#/track-order?trackingStr=<number>` looks one number up, and the library reads
 the number from that address.
 
+The site is one page, whose footer lists the customer-support line for each country, its complaints
+address and WhatsApp, so the help link is the home page.
+
 ## Testing
 
 Set `GFS_EXPRESS_TRACKING_NUMBER` (and `GFS_EXPRESS_UNKNOWN_NUMBER` for the inconclusive answer)

@@ -38,6 +38,7 @@
   "portal": {
     "url": "https://info.sending.es/fgts/pub/locNumSeguimiento.seam?web=S&localizador={trackingNumber}",
     "searchUrl": "https://www.sending.es/localiza-tu-envio/",
+    "helpUrl": "https://www.sending.es/formulario-contacto/",
     "canaryUrl": "https://www.sending.es/localiza-tu-envio/",
     "shows": [
       "status",

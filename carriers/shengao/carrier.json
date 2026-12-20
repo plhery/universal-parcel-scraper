@@ -35,6 +35,7 @@
   "portal": {
     "url": "http://www.shengaoguojiwuliu.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.shengaoguojiwuliu.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.shengaoguojiwuliu.com/contact.html",
     "shows": [
       "status",
       "history",

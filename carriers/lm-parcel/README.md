@@ -22,4 +22,7 @@ together take two to three seconds on a cold connection, more than half of recog
 seconds. A waybill the search binds to the whole reference is held, and the search's scan gives
 its wall clock and whether it was delivered.
 
+The site's 联系我们 menu item leads nowhere, so the help link is its About page, whose contact
+block gives the enquiries phone and the complaints email.
+
 Run `LM_PARCEL_TRACKING_NUMBER=… LM_PARCEL_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/lm-parcel/adapter.live.test.ts` with private inputs.

@@ -47,6 +47,7 @@
   "portal": {
     "url": "https://t.meest-group.com/n/{trackingNumber}",
     "searchUrl": "https://t.meest-group.com/n/",
+    "helpUrl": "https://ua.meest.com/contact-center",
     "canaryUrl": "https://t.meest-group.com/n/",
     "shows": [
       "status",

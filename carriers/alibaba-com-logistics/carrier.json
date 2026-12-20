@@ -25,6 +25,7 @@
   "portal": {
     "url": "https://logistics.alibaba.com/",
     "searchUrl": "https://track.alibaba.com/",
+    "helpUrl": "https://helpcenter.alibaba.com/s/buyer",
     "canaryUrl": "https://track.alibaba.com/",
     "shows": [],
     "scraped": [],

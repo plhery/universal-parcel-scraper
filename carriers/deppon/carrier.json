@@ -30,6 +30,7 @@
   "portal": {
     "url": "https://www.deppon.com/orderTrack?value=%5B%22{trackingNumber}%22%5D",
     "searchUrl": "https://www.deppon.com/orderTrack",
+    "helpUrl": "https://www.deppon.com/contactDp",
     "canaryUrl": "https://www.deppon.com/orderTrack",
     "shows": ["status", "history"],
     "scraped": ["status", "history", "provider_code"],

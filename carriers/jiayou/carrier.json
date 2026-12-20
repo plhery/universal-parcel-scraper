@@ -38,6 +38,7 @@
   ],
   "portal": {
     "searchUrl": "http://www.jiayouexp.com/inquire",
+    "helpUrl": "http://www.jiayouexp.com/ContactUs",
     "shows": [
       "status",
       "history",

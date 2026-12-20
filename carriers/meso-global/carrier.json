@@ -37,6 +37,7 @@
   "portal": {
     "url": "http://www.mesoglobal.cc:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.mesoglobal.cc:8082/trackIndex.htm",
+    "helpUrl": "http://www.mesoglobal.cc/contact.html",
     "shows": [
       "status",
       "history",

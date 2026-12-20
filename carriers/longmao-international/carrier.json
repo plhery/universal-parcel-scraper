@@ -36,6 +36,7 @@
   "portal": {
     "url": "http://159.75.54.38:8888/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "searchUrl": "http://159.75.54.38:8888/WebTrack",
+    "helpUrl": "http://www.longmaoguoji.com/?cn/None75/Info79/",
     "shows": [
       "status",
       "history",

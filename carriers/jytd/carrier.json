@@ -37,6 +37,7 @@
   "portal": {
     "url": "http://123.207.50.250:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://123.207.50.250:8082/trackIndex.htm",
+    "helpUrl": "https://www.jytd88.cn/company-contact.html",
     "shows": [
       "status",
       "history",

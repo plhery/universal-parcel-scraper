@@ -61,6 +61,7 @@
   "portal": {
     "url": "https://oftc.myraben.com/link/ShipmentInformation?ShipmentNumber={trackingNumber}&Language=EN",
     "searchUrl": "https://www.raben-group.com/",
+    "helpUrl": "https://www.raben-group.com/contact",
     "canaryUrl": "https://oftc.myraben.com/",
     "shows": [
       "status",

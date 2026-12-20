@@ -77,6 +77,9 @@ consumer. No public TSJY or CFJY number has been found, so the corpus holds synt
 takes the numbers of the lines TSJY books parcels on, so the link names TSJY only for its own
 numbers.
 
+The site is one page whose 客服中心 section gives the customer-service phone, email and WeChat, so
+the help link is the home page.
+
 ## Testing
 
 `TSJY_TRACKING_NUMBER=... TSJY_UNKNOWN_NUMBER=... npm run test:carriers:live -- carriers/tsjy`

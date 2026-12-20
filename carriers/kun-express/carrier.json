@@ -39,6 +39,7 @@
   "portal": {
     "url": "http://1.117.249.36:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://1.117.249.36:8082/trackIndex.htm",
+    "helpUrl": "https://www.kun-express.com/contact",
     "shows": [
       "status",
       "history",

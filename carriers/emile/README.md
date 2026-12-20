@@ -43,6 +43,11 @@ images are excluded. Locations use only the feed's city and province. Histories
 beyond the output limit are marked partial. The retired OMS hostname is needed
 only as source evidence, not during retrieval.
 
+## Links
+
+The site has no contact page: the home page's Contact Us button opens Emile's customer-service
+chat, so the help link is the home page.
+
 ## Live test
 
 Set `EMILE_TRACKING_NUMBER` outside the repository and run

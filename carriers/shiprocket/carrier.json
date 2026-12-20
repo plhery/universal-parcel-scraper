@@ -40,6 +40,7 @@
   "portal": {
     "url": "https://shiprocket.co/tracking/{trackingNumber}",
     "searchUrl": "https://www.shiprocket.in/shipment-tracking/",
+    "helpUrl": "https://www.shiprocket.in/contact/",
     "canaryUrl": "https://shiprocket.co/tracking",
     "shows": [
       "status",

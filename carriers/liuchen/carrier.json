@@ -39,6 +39,7 @@
   "portal": {
     "url": "https://www.liuchenwl.com/index/tracknumber/track?nos={trackingNumber}",
     "searchUrl": "https://www.liuchenwl.com/",
+    "helpUrl": "https://www.liuchenwl.com/",
     "canaryUrl": "https://www.liuchenwl.com/",
     "shows": [
       "status",

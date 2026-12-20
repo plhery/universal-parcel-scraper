@@ -34,6 +34,7 @@
   "portal": {
     "url": "https://www.emileps.com/tracking?tracking={trackingNumber}",
     "searchUrl": "https://www.emileps.com/tracking",
+    "helpUrl": "https://www.emileps.com/",
     "canaryUrl": "https://www.emileps.com/",
     "shows": [
       "status",

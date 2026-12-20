@@ -39,6 +39,7 @@
   "portal": {
     "url": "https://totalconecta.totalexpress.com.br/rastreamento?codigo={trackingNumber}",
     "searchUrl": "https://totalconecta.totalexpress.com.br/rastreamento",
+    "helpUrl": "https://www.totalexpress.com.br/suporte",
     "canaryUrl": "https://totalconecta.totalexpress.com.br/rastreamento",
     "shows": [
       "status",

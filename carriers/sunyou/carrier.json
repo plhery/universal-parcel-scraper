@@ -36,6 +36,7 @@
   "portal": {
     "url": "https://sypost.net/search?orderNo={trackingNumber}",
     "searchUrl": "https://sypost.net/search",
+    "helpUrl": "https://www.sypost.com/views/contact.html",
     "canaryUrl": "https://sypost.net/",
     "shows": [
       "status",

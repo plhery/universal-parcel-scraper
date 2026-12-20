@@ -35,6 +35,7 @@
   "portal": {
     "url": "https://espace-client.geodis.com/services/destinataires/#/fr/suivi/{trackingNumber}",
     "searchUrl": "https://espace-client.geodis.com/services/destinataires/",
+    "helpUrl": "https://geodis.com/fr/nous-contacter",
     "canaryUrl": "https://espace-client.geodis.com/services/destinataires/",
     "shows": [
       "status",

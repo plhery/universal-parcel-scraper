@@ -39,6 +39,7 @@
   "portal": {
     "url": "https://www.lmparcel.com/search?nums={trackingNumber}",
     "searchUrl": "https://www.lmparcel.com/search",
+    "helpUrl": "https://www.lmparcel.com/about",
     "canaryUrl": "https://www.lmparcel.com/search",
     "shows": [
       "status",

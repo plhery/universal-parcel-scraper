@@ -40,6 +40,9 @@ tracking link.
 
 The tracker opens numbers from its `nos` parameter.
 
+The site has no contact page; its home page gives the phone and email in its footer, so the help
+link is the home page.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/dongdu`, with `DONGDU_TRACKING_NUMBER` and optionally

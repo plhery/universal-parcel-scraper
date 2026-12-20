@@ -40,6 +40,7 @@
   "portal": {
     "url": "http://119.29.253.160:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://119.29.253.160:8082/trackIndex.htm",
+    "helpUrl": "https://www.bbgjwl.cn/contact-us/",
     "shows": [
       "status",
       "history",

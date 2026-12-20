@@ -40,6 +40,9 @@ tracking link.
 
 The tracker opens numbers from its `nos` parameter.
 
+The site's contact links answer 404; its home page gives the phone, email and address in its
+footer, so the help link is the home page.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/liuchen`, with `LIUCHEN_TRACKING_NUMBER` and optionally

@@ -39,6 +39,7 @@
   "portal": {
     "url": "https://www.tsjy56.com/orderResult.html?nos={trackingNumber}",
     "searchUrl": "https://www.tsjy56.com/",
+    "helpUrl": "https://www.tsjy56.com/",
     "canaryUrl": "https://www.tsjy56.com/",
     "shows": [
       "status",

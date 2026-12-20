@@ -37,6 +37,7 @@
   "portal": {
     "url": "http://www.yiwangda.cn/track.html?c={trackingNumber}",
     "searchUrl": "http://www.yiwangda.cn/track.html",
+    "helpUrl": "http://www.yiwangda.cn/about/contact",
     "shows": [
       "status",
       "history",

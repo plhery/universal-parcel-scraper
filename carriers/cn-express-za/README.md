@@ -41,6 +41,9 @@ digits, a Fastway South Africa label. The adapter takes 6 to 40 letters and digi
 it, and the library reads the number from that address. The address with `service_support` shows the site's 404 page,
 but links written that way are still read.
 
+The site has no contact page; its home page gives the customer-service email, phone and WhatsApp
+in its footer, so the help link is the home page.
+
 ## Testing
 
 Set `CN_EXPRESS_ZA_TRACKING_NUMBER` (and `CN_EXPRESS_ZA_UNKNOWN_NUMBER` for the not-found answer) outside the
