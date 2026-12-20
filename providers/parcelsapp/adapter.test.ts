@@ -420,6 +420,34 @@ describe('ParcelsApp YTO scans', () => {
     ]);
   });
 
+  it("reads Passport's UTC label as Passport's page does, and Parcel Right's digits as its wall clock", () => {
+    // Shape of ParcelsApp's copy of a Passport parcel into Queensland: Passport's own steps and the Parcel Right scans it
+    // converts carry Passport's UTC digits; Parcel Right's own rows carry its local clock under the same label.
+    const parsed = parseParcelsAppResponse({ carriers: ['Passport Shipping', 'ParcelRight'], destination: 'Australia', states: [
+      { date: '2026-12-18T08:20:43Z', status: 'Touchdown! Your parcel has landed.', location: 'BNE, AU', carrier: 1 },
+      { date: '2026-12-18T06:27:00Z', status: 'All clear! Your parcel’s passed customs and is ready for the next leg.', location: 'Mansfield, Brisbane AU', carrier: 0 },
+      { date: '2026-12-17T21:20:00Z', status: 'Touchdown! Your parcel has landed.', location: 'BNE AU', carrier: 0 },
+      { date: '2026-12-14T14:07:40Z', status: 'We’ve received your delivery details. We’ll let you know as soon as your parcel is in our hands.', location: 'Example Town, US', carrier: 1 },
+      { date: '2026-12-14T13:01:00Z', status: 'Shipped from origin processing center', location: 'Example City, NJ, US', carrier: 0 },
+    ] }, number, identity());
+    expect(parsed.events?.map((event) => [(event.description ?? '').slice(0, 20), event.time ?? null, event.local_time ?? null])).toEqual([
+      ['Touchdown! Your parc', null, '2026-12-18T08:20:43.000'],
+      ['All clear! Your parc', '2026-12-18T06:27:00.000Z', null],
+      ['Touchdown! Your parc', '2026-12-17T21:20:00.000Z', null],
+      ['We’ve received your ', null, '2026-12-14T14:07:40.000'],
+      ['Shipped from origin ', '2026-12-14T13:01:00.000Z', null],
+    ]);
+    // Without a partner Passport converts, its own steps keep the label and a relayed scan takes its place's clock.
+    const relayed = parseParcelsAppResponse({ carriers: ['Passport Shipping', 'PostNL'], destination: 'Netherlands', states: [
+      { date: '2026-12-18T09:15:00Z', status: 'Delivered', location: 'Amsterdam, NL', carrier: 0 },
+      { date: '2026-12-14T13:01:00Z', status: 'Shipped from origin processing center', location: 'Example City, NJ, US', carrier: 0 },
+    ] }, number, identity());
+    expect(relayed.events?.map((event) => [event.description, event.time ?? null, event.local_time ?? null])).toEqual([
+      ['Delivered', '2026-12-18T08:15:00.000Z', null],
+      ['Shipped from origin processing center', '2026-12-14T13:01:00.000Z', null],
+    ]);
+  });
+
   it("reads a scan at a Correios unit on Correios's clock, whoever relays it", () => {
     const instant = (time: unknown) => (typeof time === 'string' ? new Date(time).toISOString() : time);
     // Shape of ParcelsApp's copy of a Deutsche Post parcel to Brazil: UPU's row at a Correios unit (BR, the state's letters,

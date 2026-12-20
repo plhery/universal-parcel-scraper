@@ -1,6 +1,6 @@
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { load, type CheerioAPI } from 'cheerio';
-import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { carrierIdFromName, carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -9,7 +9,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { passportOwnWording, passportStage } from './status.js';
+import { PASSPORT_UTC_PARTNERS, passportOwnWording, passportStage } from './status.js';
 
 export const PROVIDER = 'Passport';
 export const PASSPORT_ORIGIN = 'https://track.passportglobal.com';
@@ -25,9 +25,6 @@ const CHALLENGE = /<title>\s*Human Verification\s*</i;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY = /^([A-Z][a-z]{2}) (\d{2})$/;
 const CLOCK = /^(\d{2}):(\d{2})$/;
-// Passport converts these partners' scans to UTC, as its own; it relays the
-// others' wall clocks under the same UTC label.
-const UTC_PARTNERS = new Set(['uniuni', 'parcel right', 'fleetoptics']);
 // A scan dated weeks before the order belongs to the next year.
 const ORDER_SLACK_MS = 30 * 86_400_000;
 const MAX_ROWS = 300;
@@ -194,7 +191,7 @@ export function parsePassport(html: string, raw: string, readAt = Date.now()): C
   const rows = rowsOf($);
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   const partner = partnerOf($, number);
-  const utcPartner = UTC_PARTNERS.has(partner.name.toLowerCase());
+  const utcPartner = PASSPORT_UTC_PARTNERS.has(carrierIdFromName(partner.name) ?? '');
   // Scans come after the order; without its time, none is later than the lookup.
   const after = shipment.orderedAt === null ? readAt + 2 * 86_400_000 - 365 * 86_400_000 : shipment.orderedAt - ORDER_SLACK_MS;
   const seen = new Set<string>();

@@ -646,7 +646,14 @@ Node alone is enough. The browser step exists for future protocol changes.
   under "Dragonfly Shipping Canada" are those instants. Step 1 reads them on that clock. "International Bridge" has UTC
   instants, wherever the scan was: its receipt and departure at a facility came at the minutes
   USPS states for the same scans, so they are read as UTC, not on its Utah clock. Veho's rows are UTC too: one at a
-  California facility came at the second of Veho's own instant, so they are not read on New York's clock, the catalog's. SunYou's feed dates its destination leg,
+  California facility came at the second of Veho's own instant, so they are not read on New York's clock, the catalog's. "Passport Shipping" has
+  the digits of Passport's page, which labels every clock UTC: its own steps, and on a parcel whose reply also files
+  the partner Passport converts (UniUni, FleetOptics or Parcel Right), all its rows, are UTC instants, as Passport's
+  own lookup reads them; read on New York's clock, its copies of Parcel Right's landing in Brisbane and customs
+  clearance came five hours after Passport's rows of them. Its other rows take their place's clock, or keep their
+  wall clock without one. "ParcelRight" has DAI Post's local clocks under the UTC label: its landing in Brisbane read
+  as UTC came ten hours after Passport's row of it, so a scan in a country of one clock takes that clock and the rest
+  keep their wall clock, as DAI Post's own lookup reads them. SunYou's feed dates its destination leg,
   from "Arrived At Destination Country Airport" to the delivery, the delivery office's arrival
   and the pickup point's readiness included, on the destination's clock ("+02:00" for Spain,
   where EcoScooting's own instants agree), so those scans take the destination's single clock,

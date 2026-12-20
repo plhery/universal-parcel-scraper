@@ -67,6 +67,12 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
 // The page writes its apostrophes curly; a straight one reads the same.
 const wordingOf = (description: string) => normalizeStatusWording(description.replaceAll("'", '’'));
 
+/**
+ * The partners whose scans Passport converts to UTC, as its own, by catalog id: UniUni, FleetOptics and Parcel Right,
+ * DAI Post's Australian brand. It relays the others' wall clocks under the same UTC label.
+ */
+export const PASSPORT_UTC_PARTNERS: ReadonlySet<string> = new Set(['uniuni', 'fleetoptics', 'dai-post']);
+
 /** Whether a scan is in Passport's own wording, which keeps Passport's UTC clock. */
 export function passportOwnWording(description: string): boolean {
   return OWN.has(wordingOf(description));

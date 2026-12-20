@@ -55,6 +55,7 @@ import { EMIRATES_POST_ZONE, UAE_PLACE } from '../../carriers/emirates-post/cloc
 import { epostGlobalCopyZone, epostGlobalFacilityScan } from '../../carriers/epost-global/status.js';
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from '../../carriers/first-line/clock.js';
 import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
+import { PASSPORT_UTC_PARTNERS, passportOwnWording } from '../../carriers/passport/status.js';
 import { sfcAbroadZone } from '../../carriers/sfc/clock.js';
 import { sxwAbroadZone } from '../../carriers/sxw-express/parser.js';
 import { HAYPOST_ZONE, haypostEdiReceived } from '../../carriers/haypost/clock.js';
@@ -1877,6 +1878,15 @@ function jsExpressFeedCopy(payload: Record<string, unknown>, name: unknown): boo
     && payload.carriers.some((carrier: unknown) => typeof carrier === 'string' && carrierIdFromName(carrier) === 'js-express');
 }
 
+/**
+ * Whether a Passport Shipping state is an instant under Passport's UTC label: a step in Passport's own wording, or any
+ * of its states on a parcel whose reply also files the partner Passport converts (`PASSPORT_UTC_PARTNERS`).
+ */
+function passportUtcRow(payload: Record<string, unknown>, status: string): boolean {
+  return passportOwnWording(status) || (Array.isArray(payload.carriers)
+    && payload.carriers.some((name: unknown) => typeof name === 'string' && PASSPORT_UTC_PARTNERS.has(carrierIdFromName(name) ?? '')));
+}
+
 /** The wording of each state in a reply. */
 function stateStatuses(payload: Record<string, unknown>): string[] {
   return (Array.isArray(payload.states) ? payload.states : []).flatMap((raw: unknown) =>
@@ -2085,6 +2095,19 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // hub arrival, round and delivery came at the minutes of the courier's own pickup, loading and delivery read on
   // Auckland's clock. Read on Singapore's, they came eight hours early, as a second round and delivery before the real ones.
   if (carrier === 'dpex') return 'UTC';
+  // Passport's page labels every clock UTC (carriers/passport): its own steps and the partner scans it converts
+  // (`passportUtcRow`) are instants, the other partners' scans their wall clocks. ParcelsApp keeps its digits: read on New
+  // York's clock, the catalog's, its copies of Parcel Right's landing in Brisbane and customs clearance came five hours after
+  // Passport's own rows of them, the landing after Parcel Right's collection from the airline.
+  if (carrier === 'passport') return passportUtcRow(payload, status) || !scanLocation(name, state.location) ? null : undefined;
+  // DAI Post's tracker, Parcel Right's in Australia, shows each scan's local clock without an offset (carriers/dai-post),
+  // which ParcelsApp keeps under a UTC label: read so, Parcel Right's landing in Brisbane came ten hours after Passport's
+  // row of it, and after Parcel Right's own collection from the airline and customs clearance. As DAI Post's own lookup
+  // reads them, a scan in a country of one clock is on that clock and the rest keep their wall clock.
+  if (carrier === 'dai-post') {
+    const country = countryCode(lastPlace(scanLocation(name, state.location)));
+    return country && !hasSeveralClocks(country) ? countryTimeZone(country) ?? null : null;
+  }
   // So are Veho's, whose own tracker states instants: on a parcel back at its California facility after a failed round,
   // ParcelsApp's "Issue with order" came at the second of Veho's own return to the facility. Read on New York's clock,
   // the catalog's, it came five hours late, and Veho's facilities span the country's zones.
@@ -2439,8 +2462,9 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
       'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel', 'xs-express', 'dsv',
-      'fedex-international-connect'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+      'fedex-international-connect', 'dai-post'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || (ownCarrier === 'apc-postal-logistics' && !APC_OWN_SCAN.test(status.trim()))
+    || (ownCarrier === 'passport' && !passportUtcRow(payload, status))
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;
