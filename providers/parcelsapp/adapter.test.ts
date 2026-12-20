@@ -406,6 +406,20 @@ describe('ParcelsApp YTO scans', () => {
     ]);
   });
 
+  it("reads Veho's rows as instants, wherever its facility", () => {
+    // Shape of ParcelsApp's copy of a Veho parcel back at its California facility: the row comes at the second of
+    // Veho's own instant for it, so New York's clock, the catalog's, would put it five hours late.
+    const parsed = parseParcelsAppResponse({ carriers: ['Veho'], destination: 'United States', states: [
+      { date: '2026-12-19T17:39:00Z', status: 'Issue with order', location: 'Sample Valley, CA', carrier: 0 },
+      { date: '2026-12-18T13:04:45Z', status: 'Arrived at Veho facility', location: 'Sample Valley, CA', carrier: 0 },
+    ] }, number, identity());
+    const instant = (time: unknown) => (typeof time === 'string' ? new Date(time).toISOString() : time);
+    expect(parsed.events?.map((event) => [event.description, instant(event.time)])).toEqual([
+      ['Issue with order', '2026-12-19T17:39:00.000Z'],
+      ['Arrived at Veho facility', '2026-12-18T13:04:45.000Z'],
+    ]);
+  });
+
   it("dates Cainiao's linehaul steps on the partner line's clock when the line gives the same scan at its instant", () => {
     // Shape of ParcelsApp's copy of a parcel GFS Express flies to Saudi Arabia: Cainiao's tracker states its arrival at the
     // departure hub and its flight out on GMT+3, and GFS's own scans of them come at those digits on Riyadh's clock.

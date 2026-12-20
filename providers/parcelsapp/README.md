@@ -645,7 +645,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   clock, four hours before Intelcom's own instants in summer and five in winter, while its rows
   under "Dragonfly Shipping Canada" are those instants. Step 1 reads them on that clock. "International Bridge" has UTC
   instants, wherever the scan was: its receipt and departure at a facility came at the minutes
-  USPS states for the same scans, so they are read as UTC, not on its Utah clock. SunYou's feed dates its destination leg,
+  USPS states for the same scans, so they are read as UTC, not on its Utah clock. Veho's rows are UTC too: one at a
+  California facility came at the second of Veho's own instant, so they are not read on New York's clock, the catalog's. SunYou's feed dates its destination leg,
   from "Arrived At Destination Country Airport" to the delivery, the delivery office's arrival
   and the pickup point's readiness included, on the destination's clock ("+02:00" for Spain,
   where EcoScooting's own instants agree), so those scans take the destination's single clock,

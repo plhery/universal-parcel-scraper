@@ -2079,6 +2079,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // hub arrival, round and delivery came at the minutes of the courier's own pickup, loading and delivery read on
   // Auckland's clock. Read on Singapore's, they came eight hours early, as a second round and delivery before the real ones.
   if (carrier === 'dpex') return 'UTC';
+  // So are Veho's, whose own tracker states instants: on a parcel back at its California facility after a failed round,
+  // ParcelsApp's "Issue with order" came at the second of Veho's own return to the facility. Read on New York's clock,
+  // the catalog's, it came five hours late, and Veho's facilities span the country's zones.
+  if (carrier === 'veho') return 'UTC';
   if (carrier === 'correios-br') return CORREIOS_BRAZIL_CLOCK;
   if (carrier === 'spx-br') return SHOPEE_BRAZIL_CLOCK;
   // FedEx International Connect's catalog clock, London's, is only its British hub's: its tracker writes each scan on
