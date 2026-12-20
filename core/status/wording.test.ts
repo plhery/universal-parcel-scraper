@@ -995,6 +995,9 @@ describe('classifyWording', () => {
       ['Returned to BUFFALO warehouse[JHBDC]', 'exception'],
       // UniUni's local warehouse and driver, as Ship24 relays them before the round goes out.
       ['Parcel sent to local UniUni warehouse for delivery', 'in_transit'], ['Your parcel has been assigned to a delivery driver', 'in_transit'],
+      // Mondial Relay's English, as ParcelsApp relays it: the sender preparing the parcel, then a site taking it in and sending it on.
+      ['Parcel in preparation at the sender', 'registered'], ['Parcel taken over by agency HUB EXAMPLE TOWN', 'in_transit'],
+      ['Parcel shipped from the site HUB EXAMPLE TOWN', 'in_transit'],
       // The sender's hand-in at a shop, as ParcelsApp relays a Nordic carrier's.
       ['Shipment has been handed in to Example Kiosk Shop and Wine.', 'accepted'],
       ['The warehouse changed the last-mile vendor due to the weight difference, the new tracking number is GFUS0000000000', 'in_transit'],

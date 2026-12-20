@@ -1212,6 +1212,11 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // the local warehouse (255).
   if (/^(?:the |your )?parcel (?:has been |was )?sent to (?:the )?local [a-z][a-z&' ]{0,40} warehouse for delivery$/.test(text)
     || /^(?:the |your )?parcel (?:has been |was )?assigned to (?:a |the |your )?delivery driver$/.test(text)) return 'in_transit';
+  // Mondial Relay's English, as ParcelsApp relays it for a parcel filed under no carrier: its sender preparing the parcel
+  // ("Colis en préparation chez l'expéditeur"), a logistics site taking it in, logged at every site it passes ("Aceite na
+  // Agência …" in its Portuguese), and a site sending it on ("Colis expédié depuis le site …"), as its map reads them.
+  if (/^parcel in preparation at the sender$/.test(text)) return 'registered';
+  if (/^parcel (?:taken over by agency|shipped from the site) \S/.test(text)) return 'in_transit';
   // A carrier's receipt of a request about the parcel takes up the request, not the parcel, and moves nothing:
   // Mondial Relay's "Nous avons bien pris en charge de votre demande, une réponse vous sera apportée …".
   if (/\bprise? en charge (?:de )?votre demande\b/.test(text)) return undefined;
