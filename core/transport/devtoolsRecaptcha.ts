@@ -56,9 +56,9 @@ const CHALLENGE_URL = /^https:\/\/www\.(google\.com|recaptcha\.net)\/recaptcha\/
 const BLOCKED = '.rc-doscaptcha-header-text, .rc-doscaptcha-body-text';
 /** Time kept back from the visit to dispose of its contexts. */
 const CLEANUP_MS = 2_500;
-/** Two clips at most: Google often asks for a second after a first answer it took. */
-const MAX_ROUNDS = 2;
-/** What a second clip needs: its download, its hearing, the typing and Google's verdict. */
+/** Four clips at most: Google often takes a right answer and still asks for more ("Multiple correct solutions required"). */
+const MAX_ROUNDS = 4;
+/** What another clip needs: its download, its hearing, the typing and Google's verdict. */
 const ROUND_MS = 25_000;
 const MAX_CLIP_BYTES = 1_000_000;
 
@@ -255,7 +255,7 @@ class RecaptchaForm {
     return this.#listen(anchor);
   }
 
-  /** Asks for the audio challenge and answers its clips, two at most. */
+  /** Asks for the audio challenge and answers its clips, four at most, swapping one the speech service could not make out. */
   async #listen(anchor: string): Promise<RecaptchaPass> {
     const { provider, audio } = this.options;
     if (!audio || !audio.allow()) throw new ChallengeError(provider, `${provider}'s reCAPTCHA asked for pictures`);
@@ -281,7 +281,12 @@ class RecaptchaForm {
       }
       previous = served.source;
       const words = await this.#hear(served.source, challenge);
-      if (!words) throw new ChallengeError(provider, `${provider}'s audio challenge could not be heard`);
+      if (!words) {
+        const reload = this.#another(audio, round) ? await this.#inFrame(CHALLENGE, '#recaptcha-reload-button', challenge) : null;
+        if (!reload) throw new ChallengeError(provider, `${provider}'s audio challenge could not be heard`);
+        await this.#click(reload, 0.4);
+        continue;
+      }
       const field = await this.#inFrame(CHALLENGE, '#audio-response', challenge);
       if (!field) throw new ChallengeError(provider, `${provider}'s audio challenge has no answer field`);
       await this.#click(field, 0.5);
@@ -291,16 +296,29 @@ class RecaptchaForm {
       const verify = await this.#inFrame(CHALLENGE, '#recaptcha-verify-button', challenge);
       if (!verify) throw new ChallengeError(provider, `${provider}'s audio challenge has no button`);
       await this.#click(verify, 0.4);
+      // A new clip in the answered one's place is Google's verdict too: it wants another answer.
       const verdict = await this.#waitFor(async () => (await this.#checked(anchor) ? 'passed'
-        : await this.#shows(BLOCKED, challenge) ? 'blocked' : null), 7_000);
+        : await this.#shows(BLOCKED, challenge) ? 'blocked'
+          : await this.#fresh(previous, challenge) ? 'again' : null), 7_000);
       if (verdict === 'passed') return 'audio';
       if (verdict === 'blocked') {
         audio.blocked();
         throw new ChallengeError(provider, `Google refused ${provider}'s audio challenge from this address`);
       }
-      // Google puts another clip in a refused one's place.
-      if (round >= MAX_ROUNDS || this.#left() < ROUND_MS || !audio.allow()) throw new ChallengeError(provider, `${provider}'s audio answer was refused`);
+      // Google puts another clip in the answered one's place, whether it took the answer and wants more or not.
+      if (!this.#another(audio, round)) throw new ChallengeError(provider, `${provider}'s audio answer was refused`);
     }
+  }
+
+  /** Whether the challenge holds a clip other than `previous`. */
+  async #fresh(previous: string | null, challenge: string): Promise<boolean> {
+    const source = await this.#attribute('#audio-source', 'src', challenge).catch(() => null);
+    return !!source && source !== previous;
+  }
+
+  /** Whether the visit may ask for one more clip: within the rounds, the time one needs, and the allowance. */
+  #another(audio: RecaptchaAudio, round: number): boolean {
+    return round < MAX_ROUNDS && this.#left() >= ROUND_MS && audio.allow();
   }
 
   /** The words of the clip at `source`, downloaded in the challenge's frame and decoded apart. */

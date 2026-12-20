@@ -15,7 +15,7 @@ interface Sent { id: number; method: string; params: Record<string, unknown>; se
 interface Element { box: [number, number, number, number]; attributes?: Record<string, string>; hidden?: boolean }
 interface Scenario {
   document?: number; checkbox?: boolean; passes?: boolean; audio?: 'served' | 'blocked' | 'elsewhere';
-  hiddenBlock?: boolean; verdicts?: Array<'pass' | 'again' | 'blocked'>; form?: { status: number; body: string } | null; refuseOpen?: boolean;
+  hiddenBlock?: boolean; reload?: boolean; verdicts?: Array<'pass' | 'again' | 'blocked'>; form?: { status: number; body: string } | null; refuseOpen?: boolean;
 }
 const SESSIONS: Record<string, string> = { 'page-target': 'page', 'scratch-target': 'scratch', 'anchor-target': 'anchor', 'bframe-target': 'bframe' };
 
@@ -27,6 +27,7 @@ class FakeBrowser extends EventTarget {
   readyState = 0;
   readonly sent: Sent[] = [];
   readonly typed: string[] = [];
+  reloads = 0;
   readonly dom: Record<string, Record<string, Element>>;
   #targets = 0;
   #contexts = 0;
@@ -48,6 +49,7 @@ class FakeBrowser extends EventTarget {
       bframe: {
         '#recaptcha-audio-button': { box: [60, 520, 40, 40] }, '#audio-response': { box: [20, 300, 300, 30] },
         '#recaptcha-verify-button': { box: [300, 530, 90, 40] },
+        ...(scenario.reload === false ? {} : { '#recaptcha-reload-button': { box: [120, 520, 40, 40] } }),
         ...(scenario.hiddenBlock ? { [BLOCKED]: { box: [0, 0, 0, 0], hidden: true } } : {}),
       },
     };
@@ -123,7 +125,10 @@ class FakeBrowser extends EventTarget {
       else this.dom.page![CHALLENGE]!.box = [500, 100, 400, 580];
     } else if (on(CHALLENGE, '#recaptcha-audio-button')) {
       if (scenario.audio === 'blocked') this.dom.bframe![BLOCKED] = { box: [20, 40, 300, 30] };
-      else this.serve(scenario.audio === 'elsewhere' ? 'https://elsewhere.example/recaptcha/audio.mp3' : undefined);
+      else this.serve();
+    } else if (on(CHALLENGE, '#recaptcha-reload-button')) {
+      this.reloads += 1;
+      this.serve();
     } else if (on(CHALLENGE, '#audio-response')) {
       this.typed.push('');
     } else if (on(CHALLENGE, '#recaptcha-verify-button')) {
@@ -140,7 +145,9 @@ class FakeBrowser extends EventTarget {
     }
   }
 
-  serve(source = `${CLIP}${++this.#clips}`) {
+  serve() {
+    const clip = ++this.#clips;
+    const source = FakeBrowser.scenario.audio === 'elsewhere' ? `https://elsewhere.example/recaptcha/audio.mp3?${clip}` : `${CLIP}${clip}`;
     this.dom.bframe!['#audio-source'] = { box: [0, 0, 0, 0], attributes: { src: source } };
   }
 
@@ -213,17 +220,46 @@ describe('submitRecaptchaForm', () => {
     expect(browser.sent.filter(m => m.method === 'Target.disposeBrowserContext').map(m => m.params.browserContextId)).toEqual(['context-1', 'context-2']);
   });
 
-  it('answers a second clip when Google wants one, and stops after two', async () => {
-    FakeBrowser.scenario.verdicts = ['again', 'pass'];
-    const audio = allowance();
-    await expect(visit({ audio })).resolves.toMatchObject({ passed: 'audio' });
-    expect(audio.asked).toHaveBeenCalledTimes(2);
-    expect(FakeBrowser.last!.typed).toEqual(['Seven Two Nine', 'Seven Two Nine']);
-
+  it('answers more clips while Google wants them, and stops after four', async () => {
     FakeBrowser.scenario.verdicts = ['again', 'again', 'pass'];
+    const audio = allowance();
+    const started = performance.now();
+    await expect(visit({ audio })).resolves.toMatchObject({ passed: 'audio' });
+    // A refused answer's round ends once the next clip is in place, not after the whole wait for a verdict.
+    expect(performance.now() - started).toBeLessThan(28_000);
+    expect(audio.asked).toHaveBeenCalledTimes(3);
+    expect(FakeBrowser.last!.typed).toEqual(['Seven Two Nine', 'Seven Two Nine', 'Seven Two Nine']);
+    expect(FakeBrowser.last!.reloads).toBe(0);
+
+    FakeBrowser.scenario.verdicts = ['again', 'again', 'again', 'again', 'pass'];
     const again = allowance();
     await expect(visit({ audio: again })).rejects.toThrow(new ChallengeError('Tracker', 'Tracker\'s audio answer was refused'));
-    expect(again.asked).toHaveBeenCalledTimes(2);
+    expect(again.asked).toHaveBeenCalledTimes(4);
+  });
+
+  it('asks no clip after a refused answer that the time left has no room for', async () => {
+    FakeBrowser.scenario.verdicts = ['again', 'again', 'pass'];
+    const audio = allowance();
+    await expect(visit({ audio, timeoutMs: 40_000 })).rejects.toThrow('audio answer was refused');
+    expect(audio.asked.mock.calls.length).toBeLessThan(3);
+  });
+
+  it('swaps a clip it could not hear for another, while it may ask one', async () => {
+    const audio = allowance({ transcribe: vi.fn<RecaptchaAudio['transcribe']>(async () => 'Seven Two Nine').mockResolvedValueOnce(null) });
+    await expect(visit({ audio })).resolves.toMatchObject({ passed: 'audio' });
+    expect(FakeBrowser.last!.reloads).toBe(1);
+    expect(audio.asked).toHaveBeenCalledTimes(2);
+    expect(FakeBrowser.last!.typed).toEqual(['Seven Two Nine']);
+
+    FakeBrowser.scenario.reload = false;
+    const plain = allowance({ transcribe: vi.fn<RecaptchaAudio['transcribe']>(async () => 'Seven Two Nine').mockResolvedValueOnce(null) });
+    await expect(visit({ audio: plain })).rejects.toThrow('Tracker\'s audio challenge could not be heard');
+
+    FakeBrowser.scenario.reload = true;
+    const spent = allowance({ transcribe: vi.fn<RecaptchaAudio['transcribe']>(async () => 'Seven Two Nine').mockResolvedValueOnce(null) });
+    spent.allow.mockReturnValueOnce(true).mockReturnValue(false);
+    await expect(visit({ audio: spent })).rejects.toThrow('could not be heard');
+    expect(FakeBrowser.last!.reloads).toBe(0);
   });
 
   it('asks no second clip the allowance has no room for', async () => {
@@ -270,6 +306,8 @@ describe('submitRecaptchaForm', () => {
     FakeBrowser.scenario.audio = 'served';
     const deaf = allowance({ transcribe: vi.fn<RecaptchaAudio['transcribe']>(async () => null) });
     await expect(visit({ audio: deaf })).rejects.toThrow('could not be heard');
+    expect(deaf.transcribe).toHaveBeenCalledTimes(4);
+    expect(FakeBrowser.last!.reloads).toBe(3);
     expect(FakeBrowser.last!.typed).toEqual([]);
   });
 

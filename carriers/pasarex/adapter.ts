@@ -16,7 +16,7 @@ const PASAREX_BROWSER_MS = 60_000;
 export const pasarexUrl = (number: string): string => `${PASAREX_PAGE}?${new URLSearchParams({ awb: normalizePasarexNumber(number) })}`;
 /** The tracking form's button, which sends the number already in its field. */
 const PASAREX_SUBMIT = 'form button[type="submit"]';
-/** The longest the Chrome's read may take: the page, its checkbox, two audio clips and the form. */
+/** The longest the Chrome's read may take: the page, its checkbox, up to four audio clips and the form. */
 const PASAREX_DEVTOOLS_MS = 75_000;
 /** The least a Chrome read needs: the page, its checkbox and one clip. */
 const PASAREX_DEVTOOLS_MIN_MS = 40_000;
@@ -34,10 +34,11 @@ export function pasarexFormRequest(address: string, method: string, number: stri
 }
 
 /**
- * Audio clips one address may ask Google for in an hour. A lookup asks one, two when Google wants a
- * second. Google answers an address that asks too often with its "Try again later" page.
+ * Audio clips one address may ask Google for in an hour. A lookup asks one, and up to four when Google
+ * wants more answers or a clip could not be heard. Google answers an address that asks too often with
+ * its "Try again later" page.
  */
-export const PASAREX_AUDIO_PER_HOUR = 6;
+export const PASAREX_AUDIO_PER_HOUR = 10;
 /** How long an address asks for no audio once Google answered with that page. */
 export const PASAREX_AUDIO_REST_MS = 3_600_000;
 const audioClips = new Map<string, number[]>();

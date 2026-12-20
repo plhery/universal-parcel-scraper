@@ -17,9 +17,11 @@ the proxy `PASAREX_DEVTOOLS_PROXY_SERVER` names in Chrome's form, `direct://` fo
 address when the Chrome runs behind a proxy. The clip is heard by the speech service
 `SPEECH_RECOGNITION_URL` names: Google's speech API v2 `recognize` address with its key and
 `lang=en-US`, as Chrome's own speech input asks it. Without that address, a checkbox that asks
-for a challenge is not passed. Google answers an address that asks for audio too often with a "Try
-again later" page, so the Chrome asks for six clips an hour at most, two in a lookup, and none for
-an hour after that page; until then, and in a lookup too short for a clip, the step is left out.
+for a challenge is not passed. Google often takes a right answer and still asks for more ("Multiple
+correct solutions required"), and a clip the speech service cannot make out is swapped for another.
+Google answers an address that asks for audio too often with a "Try again later" page, so the
+Chrome asks for ten clips an hour at most, four in a lookup, and none for an hour after that page;
+until then, and in a lookup too short for a clip, the step is left out.
 The step keeps the reply to the form's request for the whole number and reads its page as the
 helper below does. A checkbox not passed goes on to `trawl`.
 
