@@ -102,6 +102,15 @@
     },
     {
       "code": "690",
+      "wording": "Rozpoczął się transport do kraju docelowego organizowany przez Vinted. ORLEN Paczka zakończyła obsługę tej przesyłki. Dalszą drogę przesyłki możesz śledzić w aplikacji Vinted",
+      "stage": "in_transit",
+      "language": "pl",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "The transport to the destination country Vinted organises has started and ORLEN has finished with the parcel, under the code and short category of a parcel waiting for pickup; the wording decides."
+    },
+    {
+      "code": "690",
       "wording": "Paczka w innym kraju",
       "stage": "in_transit",
       "language": "pl",

@@ -51,8 +51,10 @@ own current time in that zone. A wall clock the zone repeats or skips stays loca
 Each scan has a numeric code, a short category and a sentence. The sentence is kept as the
 scan's wording and the code sets its stage; parcels of some services carry an older sentence
 for the same code. A parcel handed to another country's carrier arrives under the code and
-category of a parcel waiting at its point, so that wording, or a shorter one saying the parcel
-is in another country, keeps it in transit. Code 1200, a collected return parcel, ends a
+category of a parcel waiting at its point, so that wording, a shorter one saying the parcel
+is in another country, or one saying ORLEN has finished with a parcel whose transport to the
+destination country Vinted organises, keeps it in transit. None of them names the next carrier
+or its number. Code 1200, a collected return parcel, ends a
 customer's return at the merchant's warehouse: ORLEN's
 [API documentation](https://www.orlenpaczka.pl/wp-content/uploads/2026/08/API_ORLENPaczka_v_1_26_004_ENG.pdf)
 gives it only to returns to the sender's warehouse, so it reads as returned under the same short

@@ -54,6 +54,9 @@ describe('ORLEN Paczka parser', () => {
     expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-02-02T20:30:00+01:00' });
     expect(parseOrlenPaczka(envelope([scan('16-01-2026, 20:00', '690', 'Paczka w innym kraju')]), NUMBER))
       .toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(parseOrlenPaczka(envelope([scan('16-01-2026, 20:00', '690', 'Rozpoczął się transport do kraju docelowego organizowany przez Vinted. '
+      + 'ORLEN Paczka zakończyła obsługę tej przesyłki. Dalszą drogę przesyłki możesz śledzić w aplikacji Vinted')]), NUMBER))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(parseOrlenPaczka(envelope([scan('16-01-2026, 20:00', '690', 'Twoja paczka czeka na odbiór w punkcie')]), NUMBER))
       .toMatchObject({ current_stage: 'ready_for_pickup' });
   });
