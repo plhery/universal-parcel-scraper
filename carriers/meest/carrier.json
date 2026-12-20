@@ -145,6 +145,12 @@
       "id": "meest-4",
       "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
       "confidence": "low"
+    },
+    {
+      "id": "meest-5",
+      "pattern": "^MYCV\\d{9}GB$",
+      "confidence": "low",
+      "checksum": "s10-serial"
     }
   ]
 }

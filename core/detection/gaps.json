@@ -3140,12 +3140,6 @@
     "reason": "Meest's US-origin CV numbers do not always carry a valid S10 check digit, so the postal routing misses those; two such samples, the family is not established."
   },
   {
-    "carrier": "meest",
-    "pattern": "^MYCV\\d{9}GB$",
-    "kind": "open",
-    "reason": "One Meest number of this shape; the family is not established."
-  },
-  {
     "carrier": "messenger-cz",
     "pattern": "^[0-9A-F]{8}$",
     "kind": "by_design",

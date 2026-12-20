@@ -93529,6 +93529,11 @@
       {
         "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^MYCV\\d{9}GB$",
+        "confidence": "low",
+        "checksum": "s10-serial"
       }
     ]
   },

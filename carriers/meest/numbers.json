@@ -378,7 +378,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "meest"
+        ]
       },
       "note": "Looked up on Meest's own tracker, as an archived address shows; the capture was not opened."
     },

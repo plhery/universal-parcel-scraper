@@ -37,6 +37,9 @@ rule claims that shape, and a low-confidence rule offers Meest for it. A low-con
 for numbers of `MGR`, two letters, ten digits and `YQ`, a consolidator's waybill whose parcels
 its tracker answers from their registration in China. AliExpress is offered beside it, since
 Cainiao follows the same waybill, and an AliExpress answer hands the parcel on to Meest.
+Numbers of `MYCV`, an S10 serial and `GB` appear in an archived link to Meest's tracker, and its
+tracker answered the parcels the app followed in that series, so a low-confidence rule offers
+Meest for them once the serial's check digit holds.
 The tracker also knows the S10 numbers other posts and senders give the parcels Meest carries,
 which stay with the postal routing, and partners' references of many shapes. The adapter takes
 six to forty letters and digits with at least one digit; anything else is invalid without a

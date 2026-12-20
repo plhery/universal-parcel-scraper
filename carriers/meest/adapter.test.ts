@@ -314,6 +314,12 @@ describe('Meest HTTP adapter', () => {
     for (const number of ['MGRAE800000046YQ', 'MGRAE80000000046YQ', 'MGRAE8000000046YX', 'MGSAE8000000046YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
     }
+    // In the shape of parcels the app tracked that Meest's tracker answered and of an archived link to it: MYCV, an S10 serial and GB.
+    expect(detectCarrierMatch('MYCV800000047GB')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['meest'] });
+    expect(recognitionAskedCarriers('MYCV800000047GB')).toContain('meest');
+    for (const number of ['MYCV800000048GB', 'MYCV80000047GB', 'MYCV800000047UA', 'MYCX800000047GB']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
+    }
     // Senders' S10 numbers and partners' references stay with their own routing.
     for (const number of [DOMESTIC, REFERENCE]) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
