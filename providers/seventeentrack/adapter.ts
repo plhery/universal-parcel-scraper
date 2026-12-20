@@ -40,7 +40,7 @@ import { HYWL_CHINA_ZONE, hywlInChina } from '../../carriers/hywl/clock.js';
 import { firstLineInChina } from '../../carriers/first-line/clock.js';
 import { SEVENTEENFEIA_HOME_ZONE, seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { quickFortRow } from '../../carriers/quick-fort/row.js';
-import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
+import { juxiExpressAbroadZone, juxiExpressFeedRows } from '../../carriers/juxi-express/clock.js';
 import { jsExpressRowZones } from '../../carriers/js-express/parser.js';
 import {
   huahanAbroadZone, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, huahanStatedWall, huahanUspsFeed, huahanUspsRow,
@@ -268,7 +268,9 @@ const HYWL = 192109;
  * 17TRACK's carrier 190384, Juxi Express (SHJX), whose leg relays the scans of the carrier that
  * delivers the parcel abroad at each facility's wall clock, and 17TRACK labels them +08:00. A row
  * placed abroad is read on its place's clock (`juxiExpressAbroadZone`), or keeps its wall clock in
- * a country of several; Juxi's own rows keep 17TRACK's reading.
+ * a country of several; Juxi's own rows keep 17TRACK's reading. A history that relays the delivering
+ * carrier's own feed gives that feed's rows at their instant (`juxiExpressFeedRows`): they keep it,
+ * on their place's clock.
  */
 const JUXI_EXPRESS = 190384;
 
@@ -1119,6 +1121,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const hywl = reported.key === HYWL;
     const juxi = reported.key === JUXI_EXPRESS;
     const juxiBound = juxi ? recipientCountry(shipment) : null;
+    // The delivering carrier's own feed in Juxi's history, at its instant under 17TRACK's +08:00.
+    const juxiFeed = juxi ? juxiExpressFeedRows(provider.events.map((raw: unknown) => (
+      isRecord(raw) ? { location: text(raw.location), wording: text(raw.description) } : { location: '', wording: '' }))) : [];
     const huahan = reported.key === HUAHAN;
     const huahanBound = huahan ? recipientCountry(shipment) : null;
     const huahanUsps = huahan && huahanUspsFeed(provider.events.map((raw: unknown) => (isRecord(raw) ? text(raw.description) : '')));
@@ -1220,8 +1225,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const juxiAbroad = juxi ? juxiExpressAbroadZone(text(raw.location), text(raw.description), juxiBound)
         : beijing && huahanZone === null ? undefined : huahanZone;
       // The facility's clock a HuaHan row abroad states in its wording, as USPS's sentences do, or USPS's instant on that facility's clock.
+      // So does a row of the delivering carrier's own feed that Juxi relays.
       const stated = huahan && juxiAbroad !== undefined
-        ? huahanStatedWall(text(raw.description)) ?? (beijing && juxiAbroad ? zonedWall(raw, juxiAbroad) : null) : null;
+        ? huahanStatedWall(text(raw.description)) ?? (beijing && juxiAbroad ? zonedWall(raw, juxiAbroad) : null)
+        : juxiFeed[index] && juxiAbroad ? zonedWall(raw, juxiAbroad) : null;
       // JS Express's row on the clock its own adapter reads it on, whatever offset it states.
       const jsZone = jsZones[index] ?? null;
       // A FIRST LINE, OCK or Suhu row at the destination, on its facility's wall clock.

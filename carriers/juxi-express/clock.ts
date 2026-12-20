@@ -18,6 +18,28 @@ const OWN_MILESTONES = new Set([
   'Customs clearance in progress', 'Customs released',
 ].map(WORDING_KEY));
 
+// The Chinese copy Juxi writes after a row it keys in itself: "Out for Delivery(中文:Out for Delivery)".
+const ECHO = /[(（]中文[:：]/u;
+// A US place as a delivering carrier's own feed writes it: a town, a state's code and a ZIP code ("St Paul, MN 55114").
+const FEED_PLACE = /,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/;
+
+/**
+ * Which rows of a Juxi Express history are the delivering carrier's own feed, which 17TRACK relays
+ * at their instant under its +08:00 instead of at the facility's wall clock. A history relays that
+ * feed when a row without Juxi's Chinese copy places itself by a town, a state's code and a ZIP code;
+ * its rows without the copy are then the feed's. Juxi keys in the rows that carry the copy at the
+ * facility's wall clock. One parcel carried both copies of a scan at Arlington Heights, the bare one
+ * fourteen hours after the other on its digits: on Beijing's clock they meet to the second, and on
+ * Chicago's the bare one came seven hours after the check that first returned it. On another, USPS's
+ * own rows put the round in Bethlehem at 7 pm and the pickup at the post office after the check
+ * that returned it; on Beijing's the round came at 6 am and the pickup that afternoon.
+ */
+export function juxiExpressFeedRows(rows: readonly { location: string; wording: string }[]): boolean[] {
+  const bare = rows.map(({ wording }) => !ECHO.test(wording));
+  const feed = rows.some(({ location }, index) => bare[index] && FEED_PLACE.test(location.trim()));
+  return bare.map((own) => feed && own);
+}
+
 /**
  * The clock of a scan abroad that Juxi Express relays from the carrier delivering the parcel. Juxi
  * gives it at the facility's wall clock, and 17TRACK and ParcelsApp put Beijing's clock on it: a copy

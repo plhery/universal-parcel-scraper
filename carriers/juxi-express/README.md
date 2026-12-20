@@ -40,6 +40,9 @@ on their place's clock by the
 ([clock.ts](clock.ts)). A delivery with no place is the delivering carrier's, since Juxi delivers
 nothing abroad, and takes the destination's clock where that country keeps one. So does the
 delivering carrier's announcement that the parcel will be handed over to it.
+Some 17TRACK histories also relay the delivering carrier's own feed: rows without the Chinese copy
+Juxi writes after the rows it keys in, placed by a town, a state's code and a ZIP code. Those come
+at their instant under Beijing's offset, and keep it.
 
 ## Links
 

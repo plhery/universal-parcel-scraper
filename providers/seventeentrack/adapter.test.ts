@@ -1192,6 +1192,19 @@ describe('17TRACK result parsing', () => {
       row('2026-11-12', '10:00:00', 'In Transit to Next Facility', 'US')]), number).events
       ?.map((event) => event.time ?? `local ${event.local_time}`)).toEqual([
       'local 2026-11-12T10:00:00', '2026-11-11T01:58:31.000Z', '2026-11-10T16:17:12.000Z', '2026-11-10T01:02:42.000Z']);
+    // The delivering carrier's own feed, bare of Juxi's Chinese copy and placed by a state's code and a ZIP code, comes at its
+    // instant: its copy of a scan Juxi keyed in at the facility's wall clock meets it to the second, on the place's clock.
+    expect(parse17TrackResponse(reply(190384, 'US', [
+      row('2026-12-18', '13:29:59', 'Processing at Designated Facility', 'Example Town, IL 60601'),
+      row('2026-12-17', '23:29:59', 'Processing at Designated Facility(中文:Processing at Designated Facility)', 'Example Town, IL 60601'),
+      row('2026-12-15', '19:10:00', 'Out for Delivery', 'EXAMPLETOWN,PA 18015'),
+      row('2026-12-12', '06:14:00', 'Arrived at USPS Regional Origin Facility', 'Pittsburgh, PA'),
+    ]), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-12-18T05:29:59.000Z', 'America/Chicago', 'place'],
+      ['2026-12-18T05:29:59.000Z', 'America/Chicago', 'place'],
+      ['2026-12-15T11:10:00.000Z', 'America/New_York', 'place'],
+      ['2026-12-11T22:14:00.000Z', 'America/New_York', 'place'],
+    ]);
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, 'US', [row('2026-11-08', '11:14:15', 'Arrived', 'Miami,FL')]), number).events?.[0]?.time)
       .toBe('2026-11-08T03:14:15.000Z');

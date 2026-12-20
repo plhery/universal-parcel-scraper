@@ -271,7 +271,11 @@ carrier.
   place names, or of its country where that keeps one, and keeps its wall clock in a country of
   several. A delivery with no place is the delivering carrier's, on the destination's clock: on
   Beijing's, Swiss Post's came seven hours before its arrival at the delivery point. Juxi's own
-  rows, in China or with no place, keep 17TRACK's reading.
+  rows, in China or with no place, keep 17TRACK's reading. Some histories also relay the
+  delivering carrier's own feed, whose rows lack the Chinese copy Juxi writes after the rows it
+  keys in and place themselves by a town, a state's code and a ZIP code. Those rows come at their
+  instant under the `+08:00`: one parcel carried both copies of a scan, which meet to the second
+  on Beijing's clock. They keep that instant, shown on their place's clock.
 - HuaHan Logistics' leg (carrier key 190003) relays the delivering carrier's scans abroad the
   same way, under the same `+08:00`: so read, an American courier's scans came half a day
   before the line's own rows of them. A row placed abroad is read on its place's clock, or keeps
