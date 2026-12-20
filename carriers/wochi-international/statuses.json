@@ -10,6 +10,12 @@
     {"wording": "航班已到达/The flight has arrived", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight's landing at the destination."},
     {"wording": "清关中/Customs clearance in progress", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The destination's import clearance under way, hours after the landing."},
     {"wording": "清关完成/Customs clearance completed", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "That clearance done the next day: the parcel goes on, held by no customs."},
-    {"wording": "交本地服务商/Contact local service providers", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The hand-over to the destination's local service provider (交本地服务商) after the clearance; the English is the line's own. The provider's hub scan follows."}
+    {"wording": "交本地服务商/Contact local service providers", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The hand-over to the destination's local service provider (交本地服务商) after the clearance; the English is the line's own. The provider's hub scan follows."},
+    {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "GOFO's first scan in the United States, relayed after the hand-over to the local service provider: the parcel loaded at a GOFO hub."},
+    {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "GOFO's departure from a regional hub, relayed."},
+    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's scan in the United States, relayed after the hand-over: the parcel at the station that delivers it."},
+    {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's move between its sites, relayed."},
+    {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's delivery round, relayed."},
+    {"wording": "Delivered, Door/Yard.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's delivery, relayed with the support line GOFO appends, which the map reads without."}
   ]
 }

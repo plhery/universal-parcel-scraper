@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { dateLocalClocks } from '../../places/index.js';
 import { adapter, TENANT } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
@@ -50,7 +51,23 @@ describe('Wochi International Logistics', () => {
       expect(TENANT.notice?.(null, normalizeStatusWording(description)), description).toBe(true);
     }
     expect(TENANT.notice?.(null, normalizeStatusWording('航班配载中'))).toBe(false);
+    for (const [description, stage] of [['Loaded on Vehicle', 'in_transit'], ['Departed GOFO Regional Hub', 'in_transit'],
+      ['In Transit to Next Facility', 'in_transit'], ['Arrived at GOFO Delivery Station', 'in_transit'], ['Out for Delivery', 'out_for_delivery'],
+      ['Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-0000 Or support@example.com', 'delivered']] as const) {
+      expect(statusMapAnswer({ carrier: 'wochi-international', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
     expect(statusMapAnswer({ carrier: 'wochi-international', providerCode: null, description: '预计航班' })).toEqual({ kind: 'unknown' });
+  });
+
+  it('reads its SZ as Shenzhen, where the flight takes off, not as Eswatini', async () => {
+    const payload = JSON.parse(shared('track.json'));
+    const record = payload[0].data[0];
+    record.trackDetails.unshift({ ...record.trackDetails[0], track_content: '航班已起飞/The flight has taken off', track_location: 'SZ',
+      track_date: '2026-03-07 13:56:18', track_createdate: '2026-03-07 14:00:00' });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(JSON.stringify(payload)));
+    const result = dateLocalClocks('wochi-international', await adapter(environment(fetcher)).track({ number: 'GZYL-TEST000001' }));
+    expect(result.events?.find((event) => event.local_time === '2026-03-07T13:56:18'))
+      .toMatchObject({ location: 'Shenzhen', time: '2026-03-07T13:56:18+08:00', time_zone: 'Asia/Shanghai' });
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

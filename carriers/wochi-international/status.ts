@@ -1,6 +1,7 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { withoutGofoSupportLine } from '../gofo/support.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -8,8 +9,11 @@ const WORDINGS = statusWordings(statuses.entries);
 // The note on the flight booked for the parcel names its month and day: "预计1.15航班". The date becomes an ellipsis.
 const FLIGHT_DATE = /^(预计)\d{1,2}\.\d{1,2}(航班)$/;
 
-/** The wording a row is listed under: a flight's date stands as "…". */
-const key = (wording: string): string => wording.replace(FLIGHT_DATE, '$1…$2');
+/**
+ * The wording a row is listed under: a flight's date stands as "…", and a scan relayed from GOFO in the United States
+ * drops the support line GOFO appends to its delivery, which names its phone and email.
+ */
+const key = (wording: string): string => withoutGofoSupportLine(wording.replace(FLIGHT_DATE, '$1…$2'));
 
 /**
  * The stage Wochi International's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides

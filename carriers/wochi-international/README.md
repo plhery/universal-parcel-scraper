@@ -20,7 +20,11 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
   which the shared reader reads unchanged; a found record is read in the layout the platform's other
   tenants give. Its map ([status.ts](status.ts)) stages the wordings [statuses.json](statuses.json)
   lists, in Chinese or in Chinese and English, and reads the flight booked for the parcel as a notice
-  that moves nothing; the shared wording rules stage the rest they read.
+  that moves nothing; the shared wording rules stage the rest they read. In the United States the
+  record relays GOFO's scans after the hand-over, its delivery with the support line GOFO appends,
+  which the map reads without.
+- The record writes Shenzhen, where the flight takes off, as "SZ", Eswatini's country code, so the
+  adapter names that place Shenzhen and the shared places date it on Beijing's clock.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier

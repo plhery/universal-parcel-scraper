@@ -5,13 +5,16 @@ import { isWochiNotice, wochiStage } from './status.js';
 /** Wochi International Logistics's tenant of the Hualei platform, which answers over plain HTTP only. */
 export const ORIGIN = 'http://175.178.67.204:8082';
 
+/** Wochi writes Shenzhen, where its flights take off, as "SZ", Eswatini's country code. */
+const splitWochiRow = (content: string, location: string) => ({ content, location: location.trim() === 'SZ' ? 'Shenzhen' : location });
+
 /**
  * The tenant names no number shape or partner of its own. Its map stages the wordings its records carry, reads the
  * flight booked for the parcel as a notice and leaves the rest to the shared rules. Rows a partner abroad writes can
  * come on its clock, which the record does not name, so every row keeps its wall clock.
  */
 export const TENANT: HualeiTenant = { carrier: 'wochi-international', provider: 'Wochi International Logistics', origin: ORIGIN, stage: wochiStage,
-  notice: (_code, wording) => isWochiNotice(wording), wallClocks: true };
+  notice: (_code, wording) => isWochiNotice(wording), split: splitWochiRow, wallClocks: true };
 
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new HualeiTracker(TENANT, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
