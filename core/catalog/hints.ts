@@ -44,6 +44,7 @@ export const CARRIER_NAME_ALIASES: Readonly<Record<string, string>> = Object.fre
   portugalctt: 'ctt', portugalpostportugalctt: 'ctt', postennorgenorwaypost: 'bring-posten',
   italypost: 'poste-italiane', italysda: 'poste-italiane', deutschepostdhlpaket: 'dhl', austriapost: 'austrian-post',
   evri: 'evri-uk', chilepost: 'correos-chile', chilecorreos: 'correos-chile', correoschilecorreoschile: 'correos-chile',
+  aramexauformerlyfastwayau: 'aramex-au',
   // La Poste's names for its delivery partners abroad, in French or as the postal union lists them.
   posteitalienne: 'poste-italiane', posteirlandaise: 'an-post', postegb: 'royal-mail',
   directiondespostesalgerie: 'algerie-poste', organismenationaldespostesegypt: 'egypt-post',

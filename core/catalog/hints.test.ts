@@ -272,7 +272,7 @@ describe('carrier names reported by universal providers', () => {
     ['AustrianPostIntl', 'austrian-post'], ['Bring Group', 'bring-posten'],
     ['DHL Freight Active Tracing', 'dhl-freight'], ['Spring Global Mail', 'spring-gds'],
     ['PostNL International Mail', 'spring-gds'], ['Nl Post', 'spring-gds'],
-    ['CTT Express Tracking', 'ctt-express'], ['Sameday Bulgaria', 'sameday'],
+    ['CTT Express Tracking', 'ctt-express'], ['Sameday Bulgaria', 'sameday'], ['Aramex AU (formerly Fastway AU)', 'aramex-au'],
     // Brands their network's tracker answers for.
     ['StarTrack', 'australia-post'], ['Star Track Express', 'australia-post'], ['Homerr', 'vinted-go'],
     ['InPost Spain', 'mondial-relay'], ['InPost España', 'mondial-relay'], ['InPost (ES)', 'mondial-relay'],
