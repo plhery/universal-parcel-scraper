@@ -10,9 +10,11 @@ Sagawa reopened its shipment inquiry after suspending it over unauthorized acces
 [Netshop Impress reports](https://netshop.impress.co.jp/n/2026/10/26/16922), but the inquiry
 host, `k2k.sagawa-exp.co.jp`, answers Akamai's Access Denied to networks outside Japan. The
 search page the catalog gives, `www.sagawa-exp.co.jp/howto-search/`, posts the waybill there.
-The widget of the Android app `jp.co.sagawa.SagawaOfficialApp` answers outside Japan too, with
-one state per waybill, and that is all this adapter reads. The app shows history only by
-opening the inquiry page.
+The widget of the Android app `jp.co.sagawa.SagawaOfficialApp` gives one state per waybill,
+and that is all this adapter reads. The app shows history only by opening the inquiry page.
+The widget's host now answers the same Access Denied outside Japan, so a consumer outside
+Japan sends it through a Japanese exit. Through one, the inquiry page answers too: it is the
+lead for a history.
 
 ## How it works
 
