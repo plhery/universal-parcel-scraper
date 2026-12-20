@@ -251,6 +251,22 @@ describe('dateLocalClocks', () => {
     ]);
   });
 
+  it('dates a Chinese city a forwarder based in China writes by a country\'s code on China\'s clock', () => {
+    // Live shapes: Shouwu's "SZ" after Shenzhen's airport was read as Eswatini, six hours late, and JCEX's
+    // "SH" before the flight to Chicago as Saint Helena, eight hours late.
+    const china = (carrier: string, location: string, destination_country?: string) => dateLocalClocks(carrier, { status: 'in_transit',
+      ...(destination_country ? { destination_country } : {}), events: [
+        { local_time: '2026-11-17T02:50:58', description: 'Depart from the sorting center', location },
+        { local_time: '2026-11-16T17:40:09', description: 'Shipment arrived at facility', location: 'SZX' },
+      ] }).events!.map(dated)[0];
+    expect(china('shouwu', 'SZ', 'GB')).toEqual(['2026-11-17T02:50:58+08:00', 'Asia/Shanghai', 'place']);
+    expect(china('jcex', 'SH', 'US')).toEqual(['2026-11-17T02:50:58+08:00', 'Asia/Shanghai', 'place']);
+    expect(china('jcex', 'BJ')).toEqual(['2026-11-17T02:50:58+08:00', 'Asia/Shanghai', 'place']);
+    // For a parcel to the country of that code, or from a carrier based elsewhere, the code is the country.
+    expect(china('shouwu', 'SZ', 'SZ')).toEqual(['2026-11-17T02:50:58+02:00', 'Africa/Mbabane', 'place']);
+    expect(china('meest', 'SZ')).toEqual(['2026-11-17T02:50:58+02:00', 'Africa/Mbabane', 'place']);
+  });
+
   it('dates a landing with no place after it on the destination’s clock, not the clock of the country the parcel left', () => {
     const scans = (destination_country?: string, events: CarrierEvent[] = []) => dateLocalClocks('yunexpress', { status: 'in_transit', destination_country, events: [
       { local_time: '2026-10-28T16:33:00', description: 'Export customs clearance completed', location: 'Shenzhen' },

@@ -1686,6 +1686,36 @@ function carrierHomes(carrier: string): string[] {
 }
 
 /**
+ * Chinese cities that forwarders based in China write by two letters that are also a country's code:
+ * JCEX's and Qilin's "SH" is Shanghai, not Saint Helena, and Shouwu's and Wochi's "SZ" Shenzhen, not Eswatini.
+ */
+const CHINESE_CITY_CODES: Readonly<Record<string, string>> = {
+  SH: 'Shanghai', SZ: 'Shenzhen', BJ: 'Beijing', TJ: 'Tianjin', CD: 'Chengdu', SY: 'Shenyang',
+};
+const CHINA = new Set(['CN', 'HK']);
+
+/** Whether a carrier is based in China or Hong Kong: its first country, or its catalog clock. */
+function chinaBased(carrier: string): boolean {
+  const definition = (CARRIER_DEFINITIONS as Record<string, { countries?: readonly string[]; timezone?: string } | undefined>)[carrier];
+  const clock = definition?.timezone ? timeZoneCountry(definition.timezone) : null;
+  return CHINA.has(definition?.countries?.[0] ?? '') || CHINA.has(clock ?? '');
+}
+
+/**
+ * A scan's place as written, or, for a parcel a carrier based in China handles, the Chinese city its
+ * bare two-letter code names, unless the parcel goes to the country of that code.
+ */
+function chineseCityCodes(locations: readonly (string | null | undefined)[], carriers: readonly string[],
+  destinationCountry: string | null | undefined): readonly (string | null | undefined)[] {
+  const city = (location: string | null | undefined) => {
+    const code = location?.trim() ?? '';
+    return /^[A-Z]{2}$/.test(code) && code !== destinationCountry ? CHINESE_CITY_CODES[code] : undefined;
+  };
+  if (!locations.some(city) || !carriers.some(chinaBased)) return locations;
+  return locations.map((location) => city(location) ?? location);
+}
+
+/**
  * Places for a parcel's scans, oldest first. A scan that names no country
  * borrows one from the scans around it, then the destination and the
  * carriers' home countries, so "Buchs" after "Zürich" stays in Switzerland.
@@ -1698,10 +1728,11 @@ function carrierHomes(carrier: string): string[] {
  * without being a world city. A carrier's own point for a scan, or for
  * another scan with the same text, moves it from the town's centre to the
  * facility, if the two are within 30 km of each other. Given the scans'
- * stages and times, a scan the parcel was not at gets no place (see `awayScans`).
+ * stages and times, a scan the parcel was not at gets no place (see `awayScans`). A carrier based in
+ * China writes some of its cities by a country's code (`chineseCityCodes`).
  */
 export function placesForEvents(
-  locations: readonly (string | null | undefined)[],
+  given: readonly (string | null | undefined)[],
   { destinationCountry, carrierCountries = [], carriers = [], points = [], stages = [], times = [] }: {
     destinationCountry?: string | null;
     carrierCountries?: readonly string[];
@@ -1715,6 +1746,7 @@ export function placesForEvents(
     times?: readonly (string | null | undefined)[];
   } = {},
 ): (EventPlace | null)[] {
+  const locations = chineseCityCodes(given, carriers, destinationCountry);
   const base = [...new Set([destinationCountry, ...carrierCountries, ...carriers.flatMap(carrierHomes)].filter((code): code is string => Boolean(code)))];
   const read = locations.map((location) => cachedPlace(location, base, carriers));
   // A carrier that writes a scan's place as a country's code alone ("US") writes its others so: Meest's

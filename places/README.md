@@ -130,6 +130,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   country whose nearest scans before and after it place towns there ("NE" between "OMAHA, NE"
   and "DUBUQUE, IA" is Nebraska, not Niger), unless a scan places the parcel in the country of
   those letters. At either end of the history, the scan beside it must write that state.
+- A forwarder based in China or Hong Kong writes some of its cities by two letters that are also
+  a country's code: on its parcels "SH" alone is Shanghai, not Saint Helena, and "SZ" Shenzhen,
+  not Eswatini (also "BJ", "TJ", "CD" and "SY"), unless the parcel goes to that country.
 - Two letters after the town are a country when a town of that name is there ("MONTE CARLO
   MC"), or when the parcel is. Otherwise they may be a province or an office: "PINEROLO
   (TO)" is in the province of Turin, not Tonga, and Royal Mail's "Norwich MC" is a mail
