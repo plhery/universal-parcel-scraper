@@ -754,9 +754,11 @@ describe('Chronopost direct tracking', () => {
     expect(normalizeChronopostNumber('xu 99999 99999 99p')).toBe('XU999999999999P');
     expect(normalizeChronopostNumber('xm 99999 99999 97b')).toBe('XM999999999997B');
     expect(normalizeChronopostNumber('pc 99999 99999 98w')).toBe('PC999999999998W');
+    expect(normalizeChronopostNumber('zm 99999 99999 99h')).toBe('ZM999999999999H');
     for (const invalid of ['12345678901234A', '6A00000000000', '1234567890123', 'XN24681357902', 'XN99999999999999', 'XM246813579024',
       'XR999999999998', 'XR99999999999980', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A', 'XW999999999996',
-      'XW99999999999960', 'XU99999999999P', 'XU999999999999PP', 'PC99999999999W', 'PC999999999998WW', number + '<tag>']) {
+      'XW99999999999960', 'XU99999999999P', 'XU999999999999PP', 'PC99999999999W', 'PC999999999998WW', 'ZM99999999999H',
+      'ZM999999999999', number + '<tag>']) {
       expect(() => normalizeChronopostNumber(invalid)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'chronopost', confidence: 'high' });
