@@ -184,16 +184,23 @@ function countryCode(value: unknown): string {
   return /^[A-Z]{2}$/.test(code) ? code : '';
 }
 
+// A UPU item number and the country of the post that issued it.
+const UPU_ITEM = /^[A-Z]{2}\d{9}([A-Z]{2})$/;
+
 /**
  * `arrivalCountry` repeats `originCountry` on some international items, whatever
  * the route: inbound ones name their origin and some outbound ones name France.
- * Such a pair stands only while every scan stays in that country; otherwise the
- * country of a delivery scan is the destination.
+ * Such a pair stands only while every scan stays in that country, and not for a
+ * post's own item still in its country abroad, which names where it comes from:
+ * an item Ukraine's post issued, scanned only in Ukraine on its way out, named
+ * Ukraine both ways. Otherwise the country of a delivery scan is the destination.
  */
-function destinationCountry(context: JsonObject, events: CarrierEvent[], latest: CarrierEvent | undefined): string {
+function destinationCountry(context: JsonObject, events: CarrierEvent[], latest: CarrierEvent | undefined, number: string): string {
   const arrival = countryCode(context.arrivalCountry);
   if (!arrival || arrival !== countryCode(context.originCountry)) return arrival;
-  if (events.every((event) => !event.location || countryCode(event.location) === arrival)) return arrival;
+  if (events.every((event) => !event.location || countryCode(event.location) === arrival)) {
+    return arrival !== 'FR' && UPU_ITEM.exec(number)?.[1] === arrival ? '' : arrival;
+  }
   return latest?.stage === 'delivered' ? countryCode(latest.location) : '';
 }
 
@@ -344,7 +351,7 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const latestGroup = clean(latestRaw.group, 40);
   const latestCode = clean(latestRaw.code, 40);
   const context = isRecord(shipment.contextData) ? shipment.contextData : {};
-  const destination = destinationCountry(context, events, latest);
+  const destination = destinationCountry(context, events, latest, requested);
   const shipped = clean(shipment.idShip, 64).toLocaleUpperCase('en-US');
   // The merchant La Poste shows on the tracking page. Recipient blocks stay unread.
   const sender = clean(context.merchantName, 200);

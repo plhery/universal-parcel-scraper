@@ -114,6 +114,19 @@ describe('La Poste tracking input', () => {
     Object.assign(outbound[0]!.shipment, { contextData: { arrivalCountry: 'DE', originCountry: 'FR' } });
     expect(parseLaPosteTrackingResponse(outbound, TRACKING_NUMBER).destination_country).toBe('DE');
   });
+  it('gives no destination for a post’s own item still in its country that the pair names both ways', () => {
+    const abroad = (number: string, country: string) => {
+      const data = deliveredFixture();
+      Object.assign(data[0]!.shipment, { idShip: number, contextData: { arrivalCountry: country, originCountry: country } });
+      for (const event of data[0]!.shipment.event) event.country = country;
+      return parseLaPosteTrackingResponse(data, number).destination_country;
+    };
+    // Ukraine's post's item, scanned only in Ukraine on its way out, names where it comes from.
+    expect(abroad('RA999999987UA', 'UA')).toBeUndefined();
+    // Another post's item there, and La Poste's own item in France, keep the pair.
+    expect(abroad('RA999999987GB', 'UA')).toBe('UA');
+    expect(abroad('RA999999987FR', 'FR')).toBe('FR');
+  });
   it('normalizes domestic and UPU identifiers and builds official URLs', () => {
     expect(normalizeLaPosteTrackingNumber('ab 123.456-78901')).toBe(TRACKING_NUMBER);
     expect(normalizeLaPosteTrackingNumber('RA999999987FR')).toBe('RA999999987FR');

@@ -161,7 +161,9 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   coordinates are not read. A delivered parcel has none, collected there or not.
 - `arrivalCountry` repeats `originCountry` on some international items, inbound
   ones included. Such a pair stands only while every scan stays in that
-  country; otherwise a delivery scan's country is the destination.
+  country; otherwise a delivery scan's country is the destination. A foreign
+  post's own UPU item still in its country names where it comes from, so a pair
+  naming that country gives no destination.
 
 ## Rejected approaches
 
