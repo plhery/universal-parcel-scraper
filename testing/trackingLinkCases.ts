@@ -25,7 +25,8 @@ export interface TrackingLinkCase {
    * looked up, displayed or prefilled. `notFound` is the carrier's specific
    * answer to an unknown number when that answer clears the number from the
    * page, or the rows of a public sample on a page that leaves its number out;
-   * `none` marks a link that carries no number or one the site ignores.
+   * `none` marks a link that carries no number, one the site ignores, or one it keeps only in its
+   * address until its own check is passed.
    */
   forwarding?: { notFound: RegExp } | 'none';
 }
@@ -1015,10 +1016,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'omgo', number: 'OMGO9999999999980',
     route: /^https:\/\/omgoexpress\.cn\/track-package\//,
     marker: /Track Your Package|Enter tracking number\(s\)/i, forwarding: 'none' },
-  // The tracker reads numbers from its form only.
+  // The tracker fills its box from the link and looks the number up when asked.
   { carrier: 'topyou', number: 'TYZRZ0000000009YQ',
-    route: /^https:\/\/track\.szty56\.com\//,
-    marker: /通邮集团|查\s*询/, forwarding: 'none' },
+    route: /^https:\/\/track\.szty56\.com\/\?track=TYZRZ0000000009YQ$/,
+    marker: /通邮集团|查\s*询/ },
   { carrier: 'wanbexpress', number: 'WNBAA0000000001YQ',
     route: /^https:\/\/tracking\.wanbexpress\.com\/\?trackingNumbers=WNBAA0000000001YQ$/,
     marker: /Track & Trace Platform|TrackingNumbers at most/i },
@@ -1059,8 +1060,9 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/centrodeayuda\.chilexpress\.cl\/(?:pre-seguimiento\/9900000000|seguimiento|home)$/,
     marker: /Rastrea tu envío/i },
   { carrier: 'correos-express', number: '9900000000000002',
-    route: /^https:\/\/s\.correosexpress\.com\//,
-    marker: /Localiza tu envío|Sigue tu envío/i, forwarding: 'none' },
+    route: /^https:\/\/s\.correosexpress\.com\/c\?n=9900000000000002$/,
+    marker: /Localiza tu envío|Sigue tu envío|no se ha encontrado ningún envío/i,
+    forwarding: { notFound: /no se ha encontrado ningún envío con el número indicado/i } },
   { carrier: 'nz-post', number: '00000000000000000001',
     route: /^https:\/\/www\.nzpost\.co\.nz\/tools\/tracking/,
     marker: /Tracking number|Track.*parcel|Tracking reference/i },
@@ -1114,8 +1116,15 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'purolator', number: '199999999977',
     route: /^https:\/\/www\.purolator\.com\/en\/shipping\/tracker/,
     marker: /Track.*shipment|Tracking|Tracking number/i },
+  { carrier: 'jadlog', number: '10000000000001',
+    route: /^https:\/\/www\.jadlog\.com\.br\/jadlog\/captcha\?cte=10000000000001$/,
+    marker: /CNPJ OU REMESSA|Rastreio/i },
+  { carrier: 'xyl-ships', number: 'XLWL0000000001',
+    route: /^https:\/\/xylships\.com\/\?trackNo=XLWL0000000001$/,
+    marker: /XYL|Track/i },
+  // The search form opens this page, which shows the parcel in its address only until its slider is passed.
   { carrier: 'yto', number: 'YT0000000000001',
-    route: /^https:\/\/www\.yto\.net\.cn\/ytoExpress\/waybill\/search/,
+    route: /^https:\/\/www\.yto\.net\.cn\/ytoExpress\/waybill\/waybillDetail\/?\?mailNo=YT0000000000001$/,
     marker: /运单|快递|Waybill|Tracking/i, forwarding: 'none' },
   { carrier: 'sto', number: '777000000000001',
     route: /^https:\/\/www\.sto\.cn\//,
@@ -1134,8 +1143,8 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.yuntrack\.com\/parcelTracking\?id=/,
     marker: /Tracking|Track.*parcel|Tracking Number/i },
   { carrier: 'austrian-post', number: '1000000000000000000001',
-    route: /^https:\/\/www\.post\.at\/v2\/tnt\/en\/track-and-trace\/?$/,
-    marker: /Track.*Trace|Track a shipment|Shipment tracking|tracking number/i, forwarding: 'none' },
+    route: /^https:\/\/www\.post\.at\/v2\/tnt\/en\/item-details\?snr=1000000000000000000001$/,
+    marker: /Track.*Trace|Shipment tracking|no additional data has been recorded for this shipment/i },
   { carrier: 'tnt', number: '123456784',
     route: /^https:\/\/www\.tnt\.com\/express\/en_gb\/site\/shipping-tools\/tracking\.html\?/,
     marker: /Track your shipment|Consignment note/i },

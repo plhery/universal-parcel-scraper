@@ -29,7 +29,7 @@
     "location"
   ],
   "portal": {
-    "url": "https://www.yto.net.cn/ytoExpress/waybill/search",
+    "url": "https://www.yto.net.cn/ytoExpress/waybill/waybillDetail?mailNo={trackingNumber}",
     "searchUrl": "https://www.yto.net.cn/ytoExpress/waybill/search",
     "helpUrl": "https://www.ytoglobal.com/rich/question/",
     "canaryUrl": "https://www.yto.net.cn/ytoExpress/waybill/search",

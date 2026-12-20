@@ -33,7 +33,7 @@
   "portal": {
     "url": "https://www.jtexpress.de/tracking?q={trackingNumber}",
     "searchUrl": "https://www.jtexpress.de/tracking",
-    "helpUrl": "https://www.jtexpress.de/contact",
+    "helpUrl": "https://www.jtexpress.de/get-help",
     "canaryUrl": "https://www.jtexpress.de/tracking",
     "shows": [
       "status",

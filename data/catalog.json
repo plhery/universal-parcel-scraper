@@ -975,7 +975,7 @@
       "recognitionPattern": "^(?:9261\\d{22}|80\\d{16})$",
       "browser": true
     },
-    "canaryUrl": "https://www.ups.com/assets/resources/webcontent/en_US/terms_service.pdf",
+    "canaryUrl": "https://www.ups.com/assets/resources/webcontent/en_GB/terms_carriage_eur.pdf",
     "trackingUrlTemplate": "https://www.ups.com/track?tracknum={trackingNumber}",
     "trackingSearchUrl": "https://www.ups.com/track",
     "helpUrl": "https://www.ups.com/gb/en/support/contact-us",
@@ -1217,7 +1217,7 @@
   },
   "gls-de": {
     "displayName": "GLS",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Germany",
       "General Logistics Systems",
@@ -1344,7 +1344,7 @@
   },
   "gls-ch": {
     "displayName": "GLS Switzerland",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "General Logistics Systems",
       "GLS Group"
@@ -1553,7 +1553,7 @@
   },
   "mondial-relay": {
     "displayName": "Mondial Relay",
-    "color": "#ef3026",
+    "color": "#96154a",
     "aliases": [
       "InPost Spain",
       "InPost España",
@@ -1848,7 +1848,7 @@
   },
   "gls-fr": {
     "displayName": "GLS France",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "General Logistics Systems France"
     ],
@@ -2979,7 +2979,7 @@
       }
     },
     "canaryUrl": "https://www.post.at/v2/tnt/en/track-and-trace",
-    "trackingUrlTemplate": "https://www.post.at/v2/tnt/en/track-and-trace",
+    "trackingUrlTemplate": "https://www.post.at/v2/tnt/en/item-details?snr={trackingNumber}",
     "trackingSearchUrl": "https://www.post.at/v2/tnt/en/track-and-trace",
     "helpUrl": "https://www.post.at/k/c/kontakt",
     "linkRules": [],
@@ -3207,7 +3207,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://s.correosexpress.com/",
-    "trackingUrlTemplate": "https://s.correosexpress.com/",
+    "trackingUrlTemplate": "https://s.correosexpress.com/c?n={trackingNumber}",
     "trackingSearchUrl": "https://s.correosexpress.com/",
     "helpUrl": "https://www.correosexpress.es/es/atencion-al-cliente/contacto/atencion-al-cliente",
     "linkRules": [],
@@ -5036,7 +5036,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.yto.net.cn/ytoExpress/waybill/search",
-    "trackingUrlTemplate": "https://www.yto.net.cn/ytoExpress/waybill/search",
+    "trackingUrlTemplate": "https://www.yto.net.cn/ytoExpress/waybill/waybillDetail?mailNo={trackingNumber}",
     "trackingSearchUrl": "https://www.yto.net.cn/ytoExpress/waybill/search",
     "helpUrl": "https://www.ytoglobal.com/rich/question/",
     "linkRules": [
@@ -58119,7 +58119,7 @@
   },
   "gls-at": {
     "displayName": "GLS Austria",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Österreich",
       "General Logistics Systems Austria"
@@ -58186,7 +58186,7 @@
   },
   "gls-ca": {
     "displayName": "GLS Canada",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "Dicom",
       "Dicom Transportation Group"
@@ -58221,7 +58221,7 @@
   },
   "gls-cz": {
     "displayName": "GLS Czech Republic",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Česká republika"
     ],
@@ -58268,7 +58268,7 @@
   },
   "gls-es": {
     "displayName": "GLS Spain",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS España",
       "ASM Transporte Urgente",
@@ -58354,7 +58354,7 @@
   },
   "gls-hu": {
     "displayName": "GLS Hungary",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Magyarország",
       "GLS General Logistics Systems Hungary"
@@ -58402,7 +58402,7 @@
   },
   "gls-it": {
     "displayName": "GLS Italy",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Italia",
       "General Logistics Systems Italy"
@@ -58454,7 +58454,7 @@
   },
   "gls-nl": {
     "displayName": "GLS Netherlands",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Nederland",
       "GLS NL",
@@ -58524,7 +58524,7 @@
   },
   "gls-pl": {
     "displayName": "GLS Poland",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Polska",
       "General Logistics Systems Poland"
@@ -58591,7 +58591,7 @@
   },
   "gls-ro": {
     "displayName": "GLS Romania",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS România"
     ],
@@ -58631,7 +58631,7 @@
   },
   "gls-si": {
     "displayName": "GLS Slovenia",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Slovenija"
     ],
@@ -58678,7 +58678,7 @@
   },
   "gls-sk": {
     "displayName": "GLS Slovakia",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS Slovensko"
     ],
@@ -58725,7 +58725,7 @@
   },
   "gls-us": {
     "displayName": "GLS US",
-    "color": "#ffdd00",
+    "color": "#061ab1",
     "aliases": [
       "GLS USA",
       "GSO",
@@ -73128,7 +73128,7 @@
     "canaryUrl": "https://www.jtexpress.de/tracking",
     "trackingUrlTemplate": "https://www.jtexpress.de/tracking?q={trackingNumber}",
     "trackingSearchUrl": "https://www.jtexpress.de/tracking",
-    "helpUrl": "https://www.jtexpress.de/contact",
+    "helpUrl": "https://www.jtexpress.de/get-help",
     "linkRules": [
       {
         "domains": [
@@ -73486,6 +73486,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.jadlog.com.br/jadlog/home",
+    "trackingUrlTemplate": "https://www.jadlog.com.br/jadlog/captcha?cte={trackingNumber}",
     "trackingSearchUrl": "https://www.jadlog.com.br/jadlog/home",
     "helpUrl": "https://www.jadlog.com.br/jadlog/atendimento",
     "linkRules": [
@@ -74946,7 +74947,7 @@
   },
   "jetspeed": {
     "displayName": "JETSPEED",
-    "color": "#ff6600",
+    "color": "#044c94",
     "aliases": [
       "Jetspeed Express",
       "捷速达",
@@ -80518,7 +80519,7 @@
   },
   "kazpost": {
     "displayName": "Kazpost",
-    "color": "#fed201",
+    "color": "#0157a5",
     "aliases": [
       "Казпочта",
       "Kazpochta",
@@ -137305,7 +137306,7 @@
       "browser": true
     },
     "canaryUrl": "https://track.szty56.com/",
-    "trackingUrlTemplate": "https://track.szty56.com/",
+    "trackingUrlTemplate": "https://track.szty56.com/?track={trackingNumber}",
     "trackingSearchUrl": "https://track.szty56.com/",
     "helpUrl": "https://szty56.com/view?path=about/about",
     "linkRules": [],
@@ -152890,6 +152891,7 @@
       }
     },
     "canaryUrl": "https://xylships.com/",
+    "trackingUrlTemplate": "https://xylships.com/?trackNo={trackingNumber}",
     "trackingSearchUrl": "https://xylships.com/",
     "helpUrl": "https://xylships.com/",
     "linkRules": [],

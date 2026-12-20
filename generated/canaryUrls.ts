@@ -17,7 +17,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"dachser":"https://customeriberia.dachser.com/customerarea/"',
   '"dhl":"https://www.dhl.de/en/privatkunden/dhl-sendungsverfolgung.html"',
   '"dhl-ecommerce":"https://www.dhl.com/ch-en/home/tracking.html"',
-  '"ups":"https://www.ups.com/assets/resources/webcontent/en_US/terms_service.pdf"',
+  '"ups":"https://www.ups.com/assets/resources/webcontent/en_GB/terms_carriage_eur.pdf"',
   '"amazon-shipping":"https://track.amazon.fr/"',
   '"fedex":"https://www.fedex.com/fedextrack/"',
   '"gls-de":"https://gls-group.eu/EU/en/parcel-tracking"',

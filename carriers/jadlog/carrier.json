@@ -34,6 +34,7 @@
     "provider_code"
   ],
   "portal": {
+    "url": "https://www.jadlog.com.br/jadlog/captcha?cte={trackingNumber}",
     "searchUrl": "https://www.jadlog.com.br/jadlog/home",
     "helpUrl": "https://www.jadlog.com.br/jadlog/atendimento",
     "canaryUrl": "https://www.jadlog.com.br/jadlog/home",

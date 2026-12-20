@@ -31,6 +31,7 @@
     "canonical_tracking_number"
   ],
   "portal": {
+    "url": "https://xylships.com/?trackNo={trackingNumber}",
     "searchUrl": "https://xylships.com/",
     "helpUrl": "https://xylships.com/",
     "canaryUrl": "https://xylships.com/",

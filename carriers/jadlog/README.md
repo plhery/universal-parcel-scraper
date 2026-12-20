@@ -63,8 +63,8 @@ reads, with Jadlog's business unit.
 ## Limitations
 
 - Neither source gives places, a pickup point or an estimate.
-- The tracker shows a parcel only after its reCAPTCHA, so results link to Jadlog's search page
-  rather than to the parcel.
+- The tracker shows a parcel only after its reCAPTCHA checkbox, which the parcel's link opens
+  first.
 - A CNPJ with a single shipment reads as that shipment: its page does not tell a CNPJ from a `cte`.
 
 ## Numbers
@@ -86,8 +86,8 @@ recognition asks Jadlog about them in the same way.
 ## Links
 
 Jadlog's tracking form sends the number as `cte` to `jadlog.com.br/jadlog/captcha`, and
-archived lookups show that address with `?cte=`. The page asks for a CAPTCHA before it shows a
-parcel, so the library reads the number from such an address but does not build one.
+archived lookups show that address with `?cte=`. The parcel's link is that address: it opens the
+reCAPTCHA checkbox with the number held in its form, which looks the parcel up once ticked.
 
 ## Testing
 

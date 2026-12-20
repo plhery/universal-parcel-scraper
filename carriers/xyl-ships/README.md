@@ -59,8 +59,9 @@ once and only those few rows come later, a number is looked up at most every six
 
 ## Links
 
-The site's only contact is an email on its home page. Its `/contact` route redirects there, as
-every deep link does, so the help link is the home page.
+The home page reads a number from its `trackNo` parameter and looks it up, so the parcel's link
+is the home page with it. The site's only contact is an email on that page. Its `/contact` route
+redirects there, as its other paths do, so the help link is the home page.
 
 ## Testing
 

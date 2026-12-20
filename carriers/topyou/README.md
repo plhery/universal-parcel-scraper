@@ -81,7 +81,8 @@ transfer number, but the adapter takes TopYou's waybills only.
 
 ## Links
 
-The tracker reads the number from its form only, so no link opens one parcel.
+The tracker fills its box from the `track` parameter but looks the number up only when its button
+is pressed, so the parcel's link opens the search with the number in place.
 
 ## Testing
 

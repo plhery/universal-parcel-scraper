@@ -1989,7 +1989,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"j-and-t-cargo-br":{"trackingSearchUrl":"https://www.jtcargo.com.br/networkQuery","helpUrl":"https://www.jtcargo.com.br/problem/qa"}',
   '"j-and-t-cn":{"trackingSearchUrl":"https://www.jtexpress.com.cn/","helpUrl":"https://www.jtexpress.com.cn/aboutUs.html?type=LX"}',
   '"j-and-t-co":{"trackingSearchUrl":"https://www.jtexpress.co/tracking","helpUrl":"https://www.jtexpress.co/contact"}',
-  '"j-and-t-de":{"trackingSearchUrl":"https://www.jtexpress.de/tracking","helpUrl":"https://www.jtexpress.de/contact"}',
+  '"j-and-t-de":{"trackingSearchUrl":"https://www.jtexpress.de/tracking","helpUrl":"https://www.jtexpress.de/get-help"}',
   '"j-and-t-eg":{"trackingSearchUrl":"https://www.jtexpress-eg.com/trajectoryQuery"}',
   '"j-and-t-middle-east":{"trackingSearchUrl":"https://www.jtexpress.me/KSA/trackOrder","helpUrl":"https://www.jtexpress.me/KSA/contact-us"}',
   '"j-and-t-mx":{"trackingSearchUrl":"https://www.jtexpress.mx/trajectoryQuery","helpUrl":"https://www.jtexpress.mx/aboutNew?flag=6"}',

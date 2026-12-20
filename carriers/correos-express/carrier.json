@@ -36,7 +36,7 @@
     "pickup_code"
   ],
   "portal": {
-    "url": "https://s.correosexpress.com/",
+    "url": "https://s.correosexpress.com/c?n={trackingNumber}",
     "searchUrl": "https://s.correosexpress.com/",
     "helpUrl": "https://www.correosexpress.es/es/atencion-al-cliente/contacto/atencion-al-cliente",
     "canaryUrl": "https://s.correosexpress.com/",

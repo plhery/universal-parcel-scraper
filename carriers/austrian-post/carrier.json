@@ -42,7 +42,7 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "url": "https://www.post.at/v2/tnt/en/track-and-trace",
+    "url": "https://www.post.at/v2/tnt/en/item-details?snr={trackingNumber}",
     "searchUrl": "https://www.post.at/v2/tnt/en/track-and-trace",
     "helpUrl": "https://www.post.at/k/c/kontakt",
     "canaryUrl": "https://www.post.at/v2/tnt/en/track-and-trace",
