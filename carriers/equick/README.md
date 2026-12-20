@@ -52,8 +52,9 @@ sources are in [`numbers.json`](numbers.json).
 ## Links
 
 The tracker at `www.equick.cn/#/support/supportWay` reads `nums` from the address fragment and
-looks the numbers up at once; its copy-link button builds that address. The site answers on
-HTTP only, so there is no search page and no URL template.
+looks the numbers up at once; its copy-link button builds that address, and so does the catalog.
+The site answers on plain HTTP only, which `scripts/plain-http-front-doors.mjs` allows for it, so
+the weekly probe skips it.
 
 ## Testing
 

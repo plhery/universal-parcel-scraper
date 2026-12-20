@@ -7040,6 +7040,18 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'sol-express', number: 'TEST0000000199',
     route: /^https:\/\/www\.sol-track\.com\/TEST0000000199$/,
     marker: /Tracking Information/ },
+  // SFC's tracker fills its box from the address and lists what each status tab holds for the numbers in it.
+  { carrier: 'sfc', number: 'SFC1ZZ0000000000199',
+    route: /^https:\/\/www\.sendfromchina\.com\/track\?tracknumbers=SFC1ZZ0000000000199$/,
+    marker: /SFC Receives the Parcel/ },
+  // Palletways' consignment page keeps the number in its box beside its not-found notice.
+  { carrier: 'palletways', number: '99999999199',
+    route: /^https:\/\/track2\.palletways\.com\/index\.php\?dc_syscon=99999999199$/,
+    marker: /Consignment not found/ },
+  // Equick's tracker reads the numbers from the address fragment into its box and answers an unknown one in the page.
+  { carrier: 'equick', number: 'EQKZZ0000000199YQ',
+    route: /^http:\/\/www\.equick\.cn\/#\/support\/supportWay\?nums=EQKZZ0000000199YQ$/,
+    marker: /暂无物流信息/ },
 ];
 
 /**
@@ -7579,7 +7591,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'total-express': 'totalconecta.totalexpress.com.br answers many networks with an Akamai Access Denied page, so number forwarding cannot be verified daily; the page puts the number from its address in its search field',
   trackon: 'the page answers an unknown number with its empty search form, without the number or a notice, and shows only consignments of the last 75 days, so only a recent real consignment verifies the link',
   'tst-cf-express': 'the results page shows any PRO it holds to anyone, and a synthetic PRO can belong to another shipment, so only a known PRO verifies the link',
-  sagawa: 'the inquiry page the link opens answers Access Denied while Sagawa keeps its inquiry service suspended after unauthorized access',
+  sagawa: 'the inquiry page the link opens answers Akamai\'s Access Denied to networks outside Japan, so number forwarding cannot be verified',
   sending: 'Sending\'s tracker gives the same not-found notice, without the number, for an unknown number and for an address with none, so only a real shipment verifies the link',
   servientrega: 'the tracker shows its result in a frame from mobile.servientrega.com, which does not answer connections from Europe, North America or Asia, so number forwarding cannot be verified daily',
   slgtrax: 'sonic.pk drops connections from the daily check\'s network and some others, so number forwarding cannot be verified daily; the page looks up the number in its address as it opens',
@@ -7612,7 +7624,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   jetpak: 'The tracking app fills its result in the browser from the booking reply the adapter reads, and no public waybill finds a shipment.',
   'superb-express': 'The tracking page fills its list in the browser from the search reply the adapter reads, and no public number finds a parcel.',
   'chic-express': 'The tracking page fills its list in the browser from the query reply the adapter reads, and no public number finds a parcel.',
-  danniao: 'The home page fills its list in the browser from the package query reply the adapter reads, and no public number finds a parcel.',
+  danniao: 'The home page lists the parcel its address names, but Danniao\'s numbers are so dense that a made-up one of their shape can belong to a real parcel, so no made-up number checks the page.',
   'dex-i': 'The tracking page fills its list in the browser from the list reply the adapter reads, and no public number finds a parcel.',
   'kerry-express-tw': 'The list page fills its table in the browser from the handler reply the adapter reads, and the tracker keeps three months, past every public number.',
   xportel: 'The tracking page fills its timeline in the browser from the API reply the adapter reads, and no public number finds an order.',

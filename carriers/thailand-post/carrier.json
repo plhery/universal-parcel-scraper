@@ -29,7 +29,7 @@
   ],
   "portal": {
     "url": "https://track.thailandpost.co.th/?trackNumber={trackingNumber}",
-    "searchUrl": "https://international.thailandpost.com/track-status/?lang=en",
+    "searchUrl": "https://track.thailandpost.co.th/",
     "helpUrl": "https://www.thailandpost.co.th/un/contact_thp/un/41",
     "canaryUrl": "https://track.thailandpost.co.th/",
     "shows": [

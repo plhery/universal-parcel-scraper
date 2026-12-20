@@ -40,7 +40,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://api.equick.cn/",
+    "url": "http://www.equick.cn/#/support/supportWay?nums={trackingNumber}",
+    "searchUrl": "http://www.equick.cn/#/support/supportWay",
     "shows": [
       "status",
       "history",

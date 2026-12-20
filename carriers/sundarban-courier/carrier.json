@@ -35,7 +35,7 @@
   "portal": {
     "url": "https://operation.sundarbancourierltd.com/?cnnumber={trackingNumber}",
     "searchUrl": "https://operation.sundarbancourierltd.com/",
-    "helpUrl": "https://www.sundarbancourierltd.com/Support",
+    "helpUrl": "https://sundarban.com.bd/contact-us",
     "canaryUrl": "https://operation.sundarbancourierltd.com/",
     "shows": [
       "status",

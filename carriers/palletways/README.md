@@ -46,8 +46,8 @@ them. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
-The search form opens `https://track2.palletways.com/index.php?dc_syscon={id}`, one consignment's page; the
-catalog does not read such links.
+The search form opens `https://track2.palletways.com/index.php?dc_syscon={id}`, one consignment's page,
+and the catalog links it. Such links are not read back.
 
 ## Testing
 

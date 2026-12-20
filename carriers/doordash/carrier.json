@@ -33,7 +33,7 @@
   "portal": {
     "url": "https://www.doordash.com/orders/drive?trackingNumber={trackingNumber}",
     "helpUrl": "https://help.doordash.com/consumers/s",
-    "canaryUrl": "https://www.doordash.com/orders/drive/help",
+    "canaryUrl": "https://help.doordash.com/consumers/s",
     "shows": [
       "status",
       "eta",

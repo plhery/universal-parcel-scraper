@@ -174,6 +174,7 @@ export const plainHttpFrontDoors = {
   'ed-post': 'its tracker is a Hualei tenant on www.666post.com:8082, served over plain HTTP only',
   'ekuaiyun-supply-chain': 'its tracker is a jiyunamei tenant on eky56.jiyunamei.com:5903, served over plain HTTP only',
   'eps-cross-border': 'its tracker is a Hualei tenant on www.eps56.com:8082, served over plain HTTP only',
+  equick: 'its site and tracker on www.equick.cn are served over plain HTTP only; its HTTPS refuses the connection',
   esoway: 'its tracker is a GInfo server on www.esoway.com, served over plain HTTP only',
   europai: 'its tracker is a 宇腾 member system on tghcms.yutengsoft.cc, whose API is on 8.218.8.156:8009, served over plain HTTP only',
   fandaguoji: 'its tracker is an ASP.NET page on the bare address 43.247.68.241:8028, served over plain HTTP only',

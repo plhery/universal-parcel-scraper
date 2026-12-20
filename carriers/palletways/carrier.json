@@ -35,6 +35,7 @@
     "eta"
   ],
   "portal": {
+    "url": "https://track2.palletways.com/index.php?dc_syscon={trackingNumber}",
     "searchUrl": "https://track2.palletways.com/",
     "helpUrl": "https://www.palletways.com/contact/",
     "canaryUrl": "https://track2.palletways.com/",

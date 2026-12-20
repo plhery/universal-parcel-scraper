@@ -41,6 +41,7 @@
     "destination_country"
   ],
   "portal": {
+    "url": "https://www.sendfromchina.com/track?tracknumbers={trackingNumber}",
     "searchUrl": "https://www.sendfromchina.com/track",
     "helpUrl": "https://www.sendfromchina.com/contact-us",
     "canaryUrl": "https://www.sendfromchina.com/track",

@@ -42,6 +42,7 @@
   ],
   "portal": {
     "url": "https://tracking.skynetexpress.com/go/plm-tracking?stid=skynet&cn={trackingNumber}",
+    "searchUrl": "https://tracking.skynetexpress.com/go/plm-tracking_search?stid=skynet",
     "canaryUrl": "https://tracking.skynetexpress.com/go/plm-tracking",
     "shows": [
       "status",

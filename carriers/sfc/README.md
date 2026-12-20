@@ -67,7 +67,8 @@ samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
-The tracking form posts the numbers, so no address opens one parcel and no link is read.
+The tracker fills its box from the `tracknumbers` parameter and looks the numbers up at once, so
+the catalog links `www.sendfromchina.com/track?tracknumbers={id}`. Such links are not read back.
 
 ## Testing
 

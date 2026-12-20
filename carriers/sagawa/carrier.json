@@ -25,8 +25,9 @@
   "capabilities": [],
   "portal": {
     "url": "https://k2k.sagawa-exp.co.jp/p/sagawa/web/okurijoinput.jsp",
+    "searchUrl": "https://www.sagawa-exp.co.jp/howto-search/",
     "helpUrl": "https://www.sagawa-exp.co.jp/contact/",
-    "canaryUrl": "https://www.sagawa-exp.co.jp/send/howto-search.html",
+    "canaryUrl": "https://www.sagawa-exp.co.jp/howto-search/",
     "shows": [
       "status",
       "history"

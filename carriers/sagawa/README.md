@@ -6,15 +6,13 @@ only: no history, no scan times, no places. The official tracking link is recogn
 
 ## Why the widget
 
-Sagawa suspended its public shipment inquiry service and its inquiry API after
-unauthorized access to the inquiry service, as its
-[official service FAQ](https://www2.sagawa-exp.co.jp/information/detail/425/) explains; it
-asks customers to call their local office for a parcel's progress. No shipment history can
-be read from Sagawa while that lasts. Its search page sends every visitor to the maintenance
-notice (`k2k.sagawa-exp.co.jp/sys_sorry`), so the catalog gives no search page until the
-service resumes. The widget of the Android app
-`jp.co.sagawa.SagawaOfficialApp` still answers with one state per waybill, and that is all
-this adapter reads. The app shows history only by opening the suspended inquiry page.
+Sagawa reopened its shipment inquiry after suspending it over unauthorized access, as
+[Netshop Impress reports](https://netshop.impress.co.jp/n/2026/10/26/16922), but the inquiry
+host, `k2k.sagawa-exp.co.jp`, answers Akamai's Access Denied to networks outside Japan. The
+search page the catalog gives, `www.sagawa-exp.co.jp/howto-search/`, posts the waybill there.
+The widget of the Android app `jp.co.sagawa.SagawaOfficialApp` answers outside Japan too, with
+one state per waybill, and that is all this adapter reads. The app shows history only by
+opening the inquiry page.
 
 ## How it works
 

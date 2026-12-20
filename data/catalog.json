@@ -2159,6 +2159,7 @@
     },
     "canaryUrl": "https://secure.extranet.ciblex.fr/extranet/client/corps.php",
     "trackingUrlTemplate": "https://secure.extranet.ciblex.fr/extranet/client/corps.php?module=colis&colis={trackingNumber}",
+    "trackingSearchUrl": "https://ciblex.eu/suivi-colis-express/",
     "linkRules": [
       {
         "domains": [
@@ -5272,7 +5273,7 @@
     },
     "canaryUrl": "https://track.thailandpost.co.th/",
     "trackingUrlTemplate": "https://track.thailandpost.co.th/?trackNumber={trackingNumber}",
-    "trackingSearchUrl": "https://international.thailandpost.com/track-status/?lang=en",
+    "trackingSearchUrl": "https://track.thailandpost.co.th/",
     "helpUrl": "https://www.thailandpost.co.th/un/contact_thp/un/41",
     "linkRules": [
       {
@@ -40965,7 +40966,7 @@
       "mode": "automatic",
       "adapter": "doordash"
     },
-    "canaryUrl": "https://www.doordash.com/orders/drive/help",
+    "canaryUrl": "https://help.doordash.com/consumers/s",
     "trackingUrlTemplate": "https://www.doordash.com/orders/drive?trackingNumber={trackingNumber}",
     "helpUrl": "https://help.doordash.com/consumers/s",
     "linkRules": [
@@ -47065,7 +47066,8 @@
       "recognitionRank": 853,
       "localClocks": true
     },
-    "canaryUrl": "https://api.equick.cn/",
+    "trackingUrlTemplate": "http://www.equick.cn/#/support/supportWay?nums={trackingNumber}",
+    "trackingSearchUrl": "http://www.equick.cn/#/support/supportWay",
     "linkRules": [
       {
         "domains": [
@@ -103787,6 +103789,7 @@
       "adapter": "palletways"
     },
     "canaryUrl": "https://track2.palletways.com/",
+    "trackingUrlTemplate": "https://track2.palletways.com/index.php?dc_syscon={trackingNumber}",
     "trackingSearchUrl": "https://track2.palletways.com/",
     "helpUrl": "https://www.palletways.com/contact/",
     "linkRules": [],
@@ -117851,8 +117854,9 @@
       "mode": "automatic",
       "adapter": "sagawa"
     },
-    "canaryUrl": "https://www.sagawa-exp.co.jp/send/howto-search.html",
+    "canaryUrl": "https://www.sagawa-exp.co.jp/howto-search/",
     "trackingUrlTemplate": "https://k2k.sagawa-exp.co.jp/p/sagawa/web/okurijoinput.jsp",
+    "trackingSearchUrl": "https://www.sagawa-exp.co.jp/howto-search/",
     "helpUrl": "https://www.sagawa-exp.co.jp/contact/",
     "linkRules": [
       {
@@ -120860,6 +120864,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.sendfromchina.com/track",
+    "trackingUrlTemplate": "https://www.sendfromchina.com/track?tracknumbers={trackingNumber}",
     "trackingSearchUrl": "https://www.sendfromchina.com/track",
     "helpUrl": "https://www.sendfromchina.com/contact-us",
     "linkRules": [],
@@ -125730,6 +125735,7 @@
     },
     "canaryUrl": "https://tracking.skynetexpress.com/go/plm-tracking",
     "trackingUrlTemplate": "https://tracking.skynetexpress.com/go/plm-tracking?stid=skynet&cn={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.skynetexpress.com/go/plm-tracking_search?stid=skynet",
     "linkRules": [
       {
         "domains": [
@@ -130302,7 +130308,7 @@
     "canaryUrl": "https://operation.sundarbancourierltd.com/",
     "trackingUrlTemplate": "https://operation.sundarbancourierltd.com/?cnnumber={trackingNumber}",
     "trackingSearchUrl": "https://operation.sundarbancourierltd.com/",
-    "helpUrl": "https://www.sundarbancourierltd.com/Support",
+    "helpUrl": "https://sundarban.com.bd/contact-us",
     "linkRules": [
       {
         "domains": [
