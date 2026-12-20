@@ -112,13 +112,16 @@ interface Scan {
   at: number;
 }
 
-/** One milestone: its heading, its number, and its scans' lines and clocks side by side, newest first. */
+/**
+ * One milestone: its heading, its number, and its scans' lines and clocks side by side, newest first.
+ * A milestone without lines, as a parcel that has only been ordered shows, is its heading at each clock.
+ */
 function readMilestone(row: unknown): Scan[] {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Shadowfax returned an invalid milestone');
   const title = heading(row);
   const code = milestoneCode(row);
-  const lines = row.sub_status ?? [];
   const clocks = row.time ?? [];
+  const lines = row.sub_status ?? (Array.isArray(clocks) ? clocks.map(() => '') : []);
   if (!Array.isArray(lines) || !Array.isArray(clocks) || lines.length !== clocks.length) {
     throw new SchemaError(PROVIDER, 'Shadowfax returned a milestone whose scans and clocks differ');
   }

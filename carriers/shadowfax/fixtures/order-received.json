@@ -1,0 +1,27 @@
+{
+  "message": "Success",
+  "order_details": {
+    "awb_number": "SF10000000005",
+    "customer_contact": "XXXXXX0000",
+    "exp_delivery_date": "24 December 2026, Thursday",
+    "status_id": "order_received",
+    "final_status": "Order Received.",
+    "remarks": "Sample remark",
+    "genuine_nc": false
+  },
+  "map_view": false,
+  "data": [
+    {
+      "main_status": "Order Received",
+      "time": ["2026-12-18T09:15:42"],
+      "main_status_id": 1
+    }
+  ],
+  "return_alert_flag": false,
+  "pod_data": [],
+  "consent_details": {
+    "is_consent_required": false,
+    "select_all_by_default": false,
+    "customer_consents": []
+  }
+}

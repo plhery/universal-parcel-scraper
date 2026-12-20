@@ -33,6 +33,8 @@ marketplaces and online shops. Tracked through the delivery service its tracker 
 - A scan's description is its milestone's heading, then its own line, as the page lists them:
   `In Transit: Shipment is received at …`. The milestone's number (`main_status_id`) stages it,
   else its heading. The summary's `status_id` stages a parcel whose newest scan has no stage.
+- A milestone without lines of its own, as a parcel that has only been ordered shows, is its
+  heading at each of its clocks.
 - `Delivery failed`, milestone 8, means Shadowfax sends the parcel back to the seller, so it is
   an exception rather than a failed attempt.
 - The location is the facility a scan's line names.

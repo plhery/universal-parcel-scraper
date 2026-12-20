@@ -15,6 +15,7 @@ const DELIVERED = 'SF1000000001SMP';
 const IN_TRANSIT = 'SF1000000002SMP';
 const FAILED = 'SF1000000003SMP';
 const NO_HISTORY = 'R1000000004SMP';
+const ORDERED = 'SF10000000005';
 const UNKNOWN = 'SF1000000009SMP';
 
 type Row = Record<string, unknown>;
@@ -141,6 +142,18 @@ describe('Shadowfax HTTP adapter', () => {
     expect(shadowfaxWording('Delivered', 'Delivered')).toBe('Delivered');
     expect(shadowfaxWording('Order Received.', 'Order received. Waiting for pickup')).toBe('Order received. Waiting for pickup');
     expect(shadowfaxWording('In Transit', '')).toBe('In Transit');
+  });
+
+  it('reads a milestone without lines as its heading at its clock', () => {
+    const result = parseShadowfax(fixture('order-received'), ORDERED);
+    expect(result.events).toEqual([
+      { time: '2026-12-18T09:15:42+05:30', description: 'Order Received', provider_code: '1', stage: 'registered', stage_source: 'carrier_map' },
+    ]);
+    expect(result).toMatchObject({ current_stage: 'registered', last_status_text: 'Order Received', expected_delivery: '2026-12-24' });
+    expect(result.history_truncated).toBeUndefined();
+    // Lines that do not match the clocks are still a changed reply.
+    expect(() => parseShadowfax(changed('order-received', (body) => { body.data[0]!.sub_status = ['Order is received', 'Order is received']; }), ORDERED))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it('reads a record without scans as no history, and recognizes it as known', async () => {
