@@ -1312,42 +1312,47 @@ describe('JS Express tracking adapter', () => {
         await expect(settled(carrier(twice).track({ number: DELIVERED }))).resolves.toMatchObject({ status: 'delivered' });
         expect(twice).toHaveBeenCalledTimes(3);
         const limited = vi.fn<typeof fetch>(async () => reply(TOO_MANY));
-        await expect(settled(carrier(limited).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
+        await expect(settled(carrier(limited).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 30_000 });
         expect(limited).toHaveBeenCalledTimes(3);
         // A budget without room for the pause and an answer after it keeps the refusal.
         const short = vi.fn<typeof fetch>(async () => reply(TOO_MANY));
-        await expect(carrier(short).track({ number: DELIVERED }, { budgetMs: 6_000 })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
+        await expect(carrier(short).track({ number: DELIVERED }, { budgetMs: 6_000 })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 30_000 });
         expect(short).toHaveBeenCalledTimes(1);
       } finally {
         vi.useRealTimers();
       }
     });
 
-    it('rests after a third refusal, longer while the refusals go on, until a reply ends the spell', async () => {
+    it('rests after a third refusal, longer while the refusals go on up to two minutes, until a reply ends the spell', async () => {
       vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
       try {
         vi.setSystemTime(new Date('2026-05-02T04:00:00Z'));
         const fetcher = vi.fn<typeof fetch>(async () => reply(TOO_MANY));
-        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
+        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 30_000 });
         // Meanwhile the lookups through the same transport, recognition's included, send nothing and say how long they wait:
         // the rest began with the third refusal, after the pauses.
         vi.setSystemTime(new Date('2026-05-02T04:00:30Z'));
-        await expect(carrier(fetcher).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 36_000 });
+        await expect(carrier(fetcher).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 6_000 });
         await expect(carrier(fetcher).recognize!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
         expect(fetcher).toHaveBeenCalledTimes(3);
         // Another transport is another address: it asks.
         const other = vi.fn<typeof fetch>(async () => reply(page('delivered')));
         await expect(carrier(other).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
-        // Refused again after the rest, the next one is twice as long.
-        vi.setSystemTime(new Date('2026-05-02T04:01:10Z'));
-        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 120_000 });
+        // Refused again after the rest, the next one is twice as long, and never longer than two minutes.
+        vi.setSystemTime(new Date('2026-05-02T04:00:40Z'));
+        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
         expect(fetcher).toHaveBeenCalledTimes(6);
+        vi.setSystemTime(new Date('2026-05-02T04:01:50Z'));
+        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 120_000 });
+        vi.setSystemTime(new Date('2026-05-02T04:04:00Z'));
+        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 120_000 });
+        expect(fetcher).toHaveBeenCalledTimes(12);
         // A reply after it ends the spell: the next refusal starts over.
-        vi.setSystemTime(new Date('2026-05-02T04:03:30Z'));
+        vi.setSystemTime(new Date('2026-05-02T04:06:30Z'));
         fetcher.mockResolvedValueOnce(reply(page('delivered')));
         await expect(carrier(fetcher).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
-        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
-        expect(fetcher).toHaveBeenCalledTimes(10);
+        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 30_000 });
+        expect(fetcher).toHaveBeenCalledTimes(16);
       } finally {
         vi.useRealTimers();
       }

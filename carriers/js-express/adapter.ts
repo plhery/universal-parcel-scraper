@@ -46,12 +46,14 @@ const turns = new WeakMap<object, ReturnType<typeof singleFlight>>();
 /**
  * The rest after that 429 page. The gateway refuses lookups with it through China's day, however seldom they
  * come: most from 02:00 to 06:00 UTC, around midday in China, often until about 18:00 UTC, and seldom in China's
- * early morning. After one, the lookups sent through the
- * same transport rest: they send nothing and fail as our own pacing, with the wait, so the caller asks again
- * once the rest ends. Each refusal that follows doubles the rest, up to the longest; a reply ends the spell.
+ * early morning. Its refusals come in spells of a few seconds to half a minute, an idle address gets them too, and
+ * the lookup after a spell answers. After a lookup's third refusal, the lookups sent through the same transport
+ * rest: they send nothing and fail as our own pacing, with the wait, so the caller asks again once the rest ends.
+ * Each refusal that follows doubles the rest, up to the longest; a reply ends the spell. A rest longer than a spell
+ * only turns lookups the gateway would answer into our own pacing.
  */
-const FIRST_REST_MS = 60_000;
-const LONGEST_REST_MS = 40 * 60_000;
+const FIRST_REST_MS = 30_000;
+const LONGEST_REST_MS = 2 * 60_000;
 interface Spell { until: number; restMs: number }
 /** Each transport's spell, by the fetcher the host gives every tracker. */
 const spells = new WeakMap<object, Spell>();

@@ -29,9 +29,12 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   budget leaves time the lookup is sent up to twice more, three seconds apart. Lookups sent
   together get it far more often than lookups sent one after another, so each transport sends
   one at a time. The gateway also sends it through China's day, however seldom the lookups
-  come, most around midday in China and seldom in its early morning, so after a third refusal the lookups through the same transport rest for a
-  minute: they send nothing and fail as our own pacing with the wait. Each refusal after a
-  rest doubles the next, up to 40 minutes, and a reply ends the spell.
+  come, most around midday in China and seldom in its early morning. Its refusals come in spells
+  of a few seconds to half a minute, an idle address gets them too, and the lookup after a spell
+  answers. So after a third refusal the lookups through the same transport
+  rest for half a minute: they send nothing and fail as our own pacing with the wait. Each refusal
+  after a rest doubles the next, up to two minutes, and a reply ends the spell. A longer rest only
+  turned lookups the gateway would have answered into our own pacing.
   Another web page under HTTP 200, which the lookup sends now and then, is the tracker
   failing, so the lookup is tried again, and is unavailable rather than its reply changed when
   the page comes back.
