@@ -125,7 +125,7 @@
     {
       "id": "aliexpress-cnbr",
       "pattern": "^CNBR\\d{11}$",
-      "confidence": "low"
+      "confidence": "high"
     },
     {
       "id": "aliexpress-cnmex",

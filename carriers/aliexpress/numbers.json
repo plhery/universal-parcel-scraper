@@ -339,11 +339,8 @@
         "service": "Cainiao tracking leg"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "aliexpress"
-        ]
+        "carrier": "aliexpress",
+        "confidence": "high"
       },
       "note": "A Cainiao tracking link archived by the Wayback Machine. Cainiao's tracker returns its history."
     },
@@ -528,11 +525,8 @@
         "service": "Cainiao tracking leg"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "aliexpress"
-        ]
+        "carrier": "aliexpress",
+        "confidence": "high"
       },
       "note": "Cainiao's tracking reply, archived by the Wayback Machine, lists its history: an AliExpress parcel to Brazil."
     },

@@ -314,13 +314,19 @@ describe('partner numbers Cainiao follows', () => {
     }
   });
 
+  it('names AliExpress for CNBR and eleven digits, the Cainiao reference of a parcel to Brazil', () => {
+    for (const value of ['CNBR00000000001', 'cnbr 000 0000 0001']) {
+      expect(detectCarrierMatch(value), value).toMatchObject({ carrier: 'aliexpress', confidence: 'high', candidates: ['aliexpress'] });
+    }
+  });
+
   it('names AliExpress for AECA and fourteen digits, its reference for a parcel to Canada', () => {
     for (const value of ['AECA00009999999990', 'aeca 0000 9999 9999 90']) {
       expect(detectCarrierMatch(value), value).toMatchObject({ carrier: 'aliexpress', confidence: 'high', candidates: ['aliexpress'] });
     }
   });
 
-  it.each(['CNUSUP00000000001', 'CNBR00000000001', 'CNMEX0000000001', 'CACAINIAO00000000001',
+  it.each(['CNUSUP00000000001', 'CNMEX0000000001', 'CACAINIAO00000000001',
     'RLV00000001', 'RLDW00000001', 'JNCN000000000001', 'ECSC00AARO00000001', 'PA0000000001', 'F00000000000001',
     '9C0000I000001', '9C0000J999980', 'RTZ5P00D99999980', 'FMP5P00D99999980', 'APT5P00D99999980', '6947889999999980', 'SH999999999980PE', 'ZB999LGG9999999980'])('asks Cainiao about %s', (value) => {
     expect(detectCarrierMatch(value)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: [] });

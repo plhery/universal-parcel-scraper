@@ -163,8 +163,8 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   placed abroad, the Cainiao scans in the fourteen hours before iMile's first stay out, and its
   record of iMile's order stays in.
 - The tracker also answers marketplace references with CNBR and AP prefixes, which belong to
-  the sender's logistics partner. The adapter tracks one filed under iMile, but no rule claims
-  them.
+  the sender's logistics partner. The adapter tracks one filed under iMile, while detection
+  names AliExpress for them.
 
 ## Numbers
 

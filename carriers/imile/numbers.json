@@ -461,11 +461,8 @@
         "assessment": "scope_review"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "aliexpress"
-        ]
+        "carrier": "aliexpress",
+        "confidence": "high"
       },
       "note": "Archived lookup on iMile's own tracker; the tracking service reply captured with the page shows a Brazilian history, but the CNBR prefix is an AliExpress/Cainiao order reference that iMile accepts as a partner number."
     },
