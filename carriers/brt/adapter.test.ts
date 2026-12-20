@@ -245,6 +245,21 @@ describe('BRT direct tracking', () => {
       plannedEvents: [expect.objectContaining({ local_time: '2026-09-03', stage: 'out_for_delivery' })] }));
   });
 
+  it('reads an out-of-home depot as one of BRT\'s in Italy, so its round listed the day before waits for midnight in Rome', () => {
+    // A parcel for a BRT-fermopoint: the page names no arrival depot, and the delivering depot opens with OOH.
+    const page = changed(parcelPage, $ => {
+      const rows = $('.table_stato_dati').first().find('tr');
+      rows.eq(4).children('td').first().text('03.09.2026');
+      rows.slice(1, 4).remove();
+      $('td').filter((_, node) => $(node).text() === 'Filiale di arrivo').next().text('');
+    }).replaceAll('TEST DEPOT (991)', 'OOH TEST (991)');
+    // The 3rd has begun at UTC+14 since 10:00Z on the 2nd, not yet in Rome.
+    const before = parseBrt(page, SHIPMENT, undefined, Date.parse('2026-09-02T12:00:00Z'));
+    expect(before).toMatchObject({ current_stage: 'in_transit', last_status_text: 'ARRIVED AT DEPOT', last_update: '2026-09-02T08:32:00+02:00',
+      planned_events: [expect.objectContaining({ local_time: '2026-09-03', location: 'OOH TEST (991)', stage: 'out_for_delivery' })] });
+    expect(before.events!.map(event => event.description)).not.toContain('FOR DELIVERY');
+  });
+
   it('holds back a collection or departure BRT dates at the end of its round, after the lookup, until it is due', () => {
     expect(adapter(environment(vi.fn<typeof fetch>())).plannedScans).toBe(true);
     // Collected and sent on the 1st: BRT entered both scans before the hours that end their rounds, 18:00 and 21:00 in Rome.

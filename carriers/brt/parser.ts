@@ -176,17 +176,22 @@ function codeZones(place: string): string[] | null {
   return zones.size ? [...zones] : null;
 }
 
+// BRT's out-of-home depot, which delivers to its BRT-fermopoint points and lockers, is named "OOH" and its town
+// ("OOH MILANO (550)"); a parcel for such a point gets no arrival depot on its page.
+const OUT_OF_HOME = /^OOH\s/i;
+
 /**
  * The clocks a scan's place may keep. A depot named after a country keeps
  * that country's clock or BRT's own, Italy's. A depot naming none is one of
- * BRT's in Italy only where the caller knows it to be; elsewhere a two-letter
- * country code in its name counts as its country.
+ * BRT's in Italy only where the caller knows it to be or where it is BRT's
+ * out-of-home depot; elsewhere a two-letter country code in its name counts as
+ * its country.
  */
 function clockZones(place: string, inItaly: boolean): string[] | null {
   const zones = depotZones(place);
   if (!zones) return null;
   if (zones.length) return [HOME_ZONE, ...zones];
-  if (inItaly && !/^DPD\b/i.test(place)) return [HOME_ZONE];
+  if ((inItaly || OUT_OF_HOME.test(place)) && !/^DPD\b/i.test(place)) return [HOME_ZONE];
   const codes = codeZones(place);
   return codes ? [HOME_ZONE, ...codes] : null;
 }

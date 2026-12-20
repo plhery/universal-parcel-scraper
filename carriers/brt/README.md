@@ -122,8 +122,10 @@ BRT's already, so a hand-over or intake among them is in transit.
 BRT's depots in Italy keep Italian civil time, which San Marino and the
 Vatican share, so their scans become instants. A scan counts as one of them
 when its place has BRT's depot form and names neither DPD nor a country, and
-either the page names the depot delivering the shipment in Italy or the scan
-is at the depot where the shipment started. The DPD network's depots abroad
+either the page names the depot delivering the shipment in Italy, the scan
+is at the depot where the shipment started, or the depot is BRT's out-of-home
+one, `OOH` and its town, which serves BRT-fermopoint points and lockers: a
+page for a parcel going to such a point names no delivering depot. The DPD network's depots abroad
 come in the same form, and a shipment BRT hands to a partner abroad names no
 delivering depot, so its other places are not known to be in Italy. A depot
 named after a country, such as `DPD-ROV-AUSTRIA`, shows either that country's
