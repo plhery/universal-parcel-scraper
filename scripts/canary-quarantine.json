@@ -60,26 +60,36 @@
     "Wayne Cargo España live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Wayne Cargo USA live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "BMXPS live retrieval > retrieves the order history with providers disabled": "BMXPS's site answers HTTP 404 for every page, its tracking page and route included, wherever it answers, and does not answer European connections.",
-    "BMXPS live retrieval > reads an unknown number as not found": "BMXPS's site answers HTTP 404 for every page, its tracking page and route included, wherever it answers, and does not answer European connections."
+    "BMXPS live retrieval > reads an unknown number as not found": "BMXPS's site answers HTTP 404 for every page, its tracking page and route included, wherever it answers, and does not answer European connections.",
+    "American Expediting live retrieval > reads an invented order id as not found": "American Expediting's tracker host, amexpediting.dsapp.io, is gone from DNS."
   },
   "tracking-links": {
+    "UI tracking links (rendered public pages) > american-expediting opens a tracking page": "American Expediting's tracker host, amexpediting.dsapp.io, is gone from DNS.",
     "UI tracking links (rendered public pages) > azerpost opens a tracking page": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
+    "UI tracking links (rendered public pages) > bmxps opens a tracking page": "BMXPS's site serves an expired TLS certificate, so browsers refuse the page.",
+    "UI tracking links (rendered public pages) > huanfang-xingtong opens a tracking page": "Huanfang Xingtong's tracker on port 8082 does not answer.",
     "UI tracking links (rendered public pages) > optimus-courier opens a tracking page": "Optimus Courier's cached tracking page carries an expired session token and answers every lookup with 'Sesiune invalida'.",
     "UI tracking links (rendered public pages) > safeway-express-cargo opens a tracking page": "Safe Way's rebuilt tracker fails its own lookup with HTTP 500 and shows its unavailable screen.",
     "UI tracking links (rendered public pages) > wynn-express opens a tracking page": "Wynn Express's tenant pages on its tracking host answer HTTP 404 while its lookup interface still answers."
   },
   "search-pages": {
     "carrier search pages (rendered at phone size) > alljoy shows a field for the number": "AllJoy's tracking host serves an expired TLS certificate, so browsers refuse the page.",
+    "carrier search pages (rendered at phone size) > american-expediting shows a field for the number": "American Expediting's tracker host, amexpediting.dsapp.io, is gone from DNS.",
     "carrier search pages (rendered at phone size) > bh-posta shows a field for the number": "BH Pošta's tracker, which its page frames from another host, does not answer.",
+    "carrier search pages (rendered at phone size) > bmxps shows a field for the number": "BMXPS's site serves an expired TLS certificate, so browsers refuse the page.",
     "carrier search pages (rendered at phone size) > hey-couriers shows a field for the number": "Hey Couriers' site serves a TLS certificate browsers refuse as out of date, so the page never opens.",
+    "carrier search pages (rendered at phone size) > huanfang-xingtong shows a field for the number": "Huanfang Xingtong's tracker on port 8082 does not answer.",
     "carrier search pages (rendered at phone size) > iag-cargo shows a field for the number": "IAG Cargo's Akamai front refuses scripted browsers with HTTP 403, and the page the check reaches has no field.",
     "carrier search pages (rendered at phone size) > jingguang-logistics shows a field for the number": "Jingguang Logistics' host resets every TLS connection, so the page never opens.",
+    "carrier search pages (rendered at phone size) > ltexp shows a field for the number": "Letian Express's site serves an expired TLS certificate, so browsers refuse the page.",
     "carrier search pages (rendered at phone size) > m-xpress shows a field for the number": "M Xpress's tracking host accepts no connection in time, so the page never opens.",
+    "carrier search pages (rendered at phone size) > newpackets shows a field for the number": "NewPackets' site serves an expired TLS certificate, so browsers refuse the page.",
     "carrier search pages (rendered at phone size) > pickupp-my shows a field for the number": "Pickupp Malaysia's tracking backend answers HTTP 503, so the tracker its page frames renders blank.",
     "carrier search pages (rendered at phone size) > pickupp-tw shows a field for the number": "Pickupp Taiwan's tracking backend answers HTTP 503, so the tracker its page frames renders blank.",
     "carrier search pages (rendered at phone size) > pullman-cargo shows a field for the number": "Pullman Cargo's tracking host name no longer resolves, so the page never opens.",
     "carrier search pages (rendered at phone size) > qantas-cargo shows a field for the number": "Qantas Freight's page times out or renders without its field in scripted browsers, as its bot protection does.",
     "carrier search pages (rendered at phone size) > safexpress shows a field for the number": "Safexpress's home page, an Angular app that draws its tracking field from scripts, renders without the field on GitHub's runners while it shows it from European networks.",
+    "carrier search pages (rendered at phone size) > shiva-innovatrix shows a field for the number": "SHIVA's tracking host points at a load balancer that no longer has an address, so the page does not load.",
     "carrier search pages (rendered at phone size) > uparcel shows a field for the number": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200."
   }
 }
