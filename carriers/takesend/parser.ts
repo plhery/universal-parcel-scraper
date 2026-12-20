@@ -8,7 +8,7 @@ import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
-import { airportTimeZone } from '../../places/index.js';
+import { airportTimeZone, locatePlace } from '../../places/index.js';
 import { chinaClock } from '../china-post/parser.js';
 import { takesendStage, takesendStatusStage } from './status.js';
 
@@ -62,16 +62,25 @@ function handoff(track: Cheerio<Element>, number: string): Pick<CarrierResult, '
  * another country's code, from the flight's last stop to the destination's customs, carry that
  * place's wall clock: read on Beijing's, a parcel landed in the United States four hours after
  * its last stop in Hong Kong. So do the airline's scans it places at an airport's code ("AMS"),
- * which the airport's zone dates. A country with one clock dates them; another keeps the wall
- * clock alone, for the facade to date by its place.
+ * which the airport's zone dates, and the delivering carrier's scans at a town abroad, named in
+ * that carrier's style ("Newark, NJ 07100 NJ 07100", "New York NY USA", "gb,example do"):
+ * read on Beijing's, an arrival at a facility in Virginia came thirteen hours before a copy of the
+ * same scan stating -05:00 at the same digits. A country with one clock dates them; another keeps
+ * the wall clock alone, for the facade to date by its place.
  */
 function scanClock(local: string, place: string): Pick<CarrierEvent, 'local_time' | 'time' | 'time_zone' | 'time_zone_basis'> {
   const airport = /^[A-Z]{3}$/.test(place) ? airportTimeZone(place) : null;
-  const country = airport ? null : countryCode(place);
+  const country = airport ? null : placeCountry(place);
   if (!airport && (!country || country === 'CN')) return chinaClock(local);
   const zone = airport ?? countryTimeZone(country!);
   const time = zone ? isoTime(local, zone) : null;
   return time ? { local_time: local, time: time.iso, time_zone: zone!, time_zone_basis: 'place' } : { local_time: local };
+}
+
+/** The country a scan's place names: as a country, by the code before a comma ("gb,…"), or as a town. */
+function placeCountry(place: string): string | null {
+  if (!place) return null;
+  return countryCode(place) ?? countryCode(/^([a-z]{2}),/i.exec(place)?.[1]) ?? locatePlace(place)?.country ?? null;
 }
 
 /** The earliest instant a scan's clock can mean: its time, or its wall clock in the zone furthest ahead. */

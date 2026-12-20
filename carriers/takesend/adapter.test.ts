@@ -72,6 +72,23 @@ describe('Take Send HTTP adapter', () => {
     expect(result).toMatchObject({ last_update: null, last_update_local: '2026-09-08T17:45:00' });
   });
 
+  it('reads the delivering carrier’s rows at a town abroad on that town’s clock, not on Beijing’s', () => {
+    const row = (index: string, sdate: string, place: string, intro: string) =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
+    // Shapes of the places a delivering carrier names in the United States and Royal Mail's offices after the country's code.
+    const abroad = fixture('in-transit').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-09-10 06:15:06', 'Newark, NJ 07100 NJ 07100', 'Arrival at Destination Facility')
+      + row('a', '2026-09-09 21:33:42', 'New York NY USA', 'In transit to destination facility')
+      + row('b', '2026-09-09 08:00:00', 'gb,example do', 'Processing at Designated Facility')
+      + row('c', '2026-09-08 09:00:00', 'SHENZHEN', 'Leaving Scan'));
+    const result = dateLocalClocks('takesend', parseTakesend(abroad, NUMBER));
+    expect(result.events!.slice(0, 4).map((event) => [event.time, event.time_zone])).toEqual([
+      ['2026-09-10T06:15:06-04:00', 'America/New_York'],
+      ['2026-09-09T21:33:42-04:00', 'America/New_York'],
+      ['2026-09-09T08:00:00+01:00', 'Europe/London'],
+      ['2026-09-08T09:00:00+08:00', 'Asia/Shanghai'],
+    ]);
+  });
+
   it('has its rows in the United States dated on the destination’s clock', () => {
     const abroad = fixture('in-transit').replace(/(<trackitem index="trackitem_0_0")[^>]*\/>/, '$1 sdate="2026-09-08 12:40:00" place="US" intro="Arrived at destination airport" statusname="" statusnameus="" />'
       + '<trackitem index="trackitem_0_b" sdate="2026-09-07 08:30:00" place="HK" intro="Next stop destination airport" statusname="" statusnameus="" />');
