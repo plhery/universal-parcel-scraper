@@ -56,9 +56,16 @@ reads, with Jadlog's business unit.
 - The reply names Jadlog's business unit as `060`. Recognition reads the current country, as
   DPD Netherlands' does, since one sample does not show which parcels carry that code.
 - The catalog asks for no postcode: neither source needs one.
-- [DPD's map](../dpd/status.ts) stages the guest codes, and the codes it leaves unmapped stay
-  so. A scan without a code, from Jadlog's tracker or as providers relay it, reads Jadlog's
-  Portuguese wording ([status.ts](status.ts)).
+- Geopost's milestones that the tracker also shows (handed in, transfer, at the delivering unit,
+  delivered) take the tracker's Portuguese wording under DPD's code, so a history keeps one
+  language when the tracker fails for a check. "Parcel handed to DPD" becomes "Seu produto já
+  está com a Jadlog.": its date can fall between the tracker's drop-off and collection rows, so
+  it is neither. The order's creation and the round keep DPD's English label, having no tracker
+  row. A row stored in that English takes the Portuguese one over at the same instant.
+- [DPD's map](../dpd/status.ts) stages the guest codes. A code it leaves unmapped reads the stage
+  of the tracker's wording, and stays unmapped under DPD's label. A scan without a code, from
+  Jadlog's tracker or as providers relay it, reads Jadlog's Portuguese wording
+  ([status.ts](status.ts)).
 
 ## Limitations
 

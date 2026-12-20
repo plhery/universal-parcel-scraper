@@ -1,11 +1,12 @@
 import { recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { carrierErrorKind, InvalidInputError, NoHistoryError, NotFoundError } from '../../core/errors/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { JADLOG_PROVIDER, readJadlogSite } from './site.js';
+import { statusMap, TRACKER_WORDINGS } from './status.js';
 
 /** The time Jadlog's tracker gets while Geopost can still answer after it. It answers in a second or two. */
 const SITE_BEFORE_GROUP_MS = 8_000;
@@ -46,7 +47,7 @@ export class JadlogTracker {
       run: async ({ signal, remainingMs, previousError }) => {
         try {
           // The catalog asks for no postcode, so Geopost answers without verifying the recipient.
-          return await this.geopost.fetch(number, '', { signal, budgetMs: remainingMs });
+          return inTrackerWording(await this.geopost.fetch(number, '', { signal, budgetMs: remainingMs }));
         } catch (error) {
           context.signal?.throwIfAborted();
           // The tracker's own answer stands for a shipment it is preparing.
@@ -83,6 +84,25 @@ export class JadlogTracker {
     if (listed.known) return listed;
     return { known: await this.geopost.recognizes(number!, { signal: context.signal, budgetMs: remainingMs() }) };
   }
+}
+
+/**
+ * Geopost's answer with the tracker's wording for the milestones the tracker shows, under DPD's code. A
+ * milestone DPD's map leaves without a stage takes that wording's, and so does the parcel when its newest
+ * milestone gives it.
+ */
+function inTrackerWording(result: CarrierResult): CarrierResult {
+  const worded = (event: CarrierEvent) => (Object.hasOwn(TRACKER_WORDINGS, event.provider_code ?? '') ? TRACKER_WORDINGS[event.provider_code!] : undefined);
+  if (!result.events?.some(worded)) return result;
+  const events = result.events.map((event): CarrierEvent => {
+    const description = worded(event);
+    if (!description) return event;
+    const stage = event.stage ? undefined : statusMap.stage(null, description);
+    return { ...event, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+  });
+  const newest = events[result.events.findIndex((event) => event.description === result.last_status_text)];
+  return { ...result, events, ...(newest ? { last_status_text: newest.description } : {}),
+    ...(!result.current_stage && newest?.stage ? { current_stage: newest.stage } : {}) };
 }
 
 /** Jadlog's collection code, nine digits, which its tracker's field also takes. */

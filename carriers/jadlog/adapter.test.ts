@@ -95,6 +95,25 @@ describe("Jadlog through Geopost's guest service, when its tracker does not list
     expect(result.delivery_carrier).toBeUndefined();
   });
 
+  it("words Geopost's milestones as Jadlog's tracker does, and keeps DPD's label for the others", async () => {
+    const result = await jadlog(guest(Response.json(fixture('delivered.json')))).track({ number: NUMBER });
+    expect(result.events?.map(event => [event.provider_code, event.description, event.stage])).toEqual([
+      ['DELIVERED', 'Produto entregue com sucesso.', 'delivered'],
+      ['PARCEL_OUT_FOR_DELIVERY', 'Parcel out for delivery', 'out_for_delivery'],
+      ['AT_DELIVERY_CENTER', 'Seu produto está a caminho do seu endereço.', 'in_transit'],
+      ['IN_TRANSIT', 'Seu produto está em transferência interna para Jadlog destino.', 'in_transit'],
+      ['PARCEL_HANDED', 'Seu produto já está com a Jadlog.', 'accepted'],
+      ['ORDER_CREATED', 'Order created', 'registered'],
+    ]);
+    expect(result.last_status_text).toBe('Produto entregue com sucesso.');
+    // A parcel at the unit that delivers it takes the tracker's stage for that row.
+    const reply = fixture('delivered.json');
+    reply.parcelHistory = reply.parcelHistory.slice(0, 4);
+    reply.status = { ...reply.status, description: 'AT_DELIVERY_CENTER' };
+    const atUnit = await jadlog(guest(Response.json(reply))).track({ number: NUMBER });
+    expect(atUnit).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Seu produto está a caminho do seu endereço.' });
+  });
+
   it('returns every declared capability across the fixtures', async () => {
     const produced = new Set<string>();
     for (const name of ['registered.json', 'delivered.json', 'site-delivered.html', 'site-transit.html']) {
@@ -285,6 +304,16 @@ describe("Jadlog's tracker", () => {
       expect(policy.matches!(site, other), JSON.stringify(other)).toBe(false);
     }
   });
+
+  it("lets Geopost's scan in the tracker's wording take over the row an earlier release stored in DPD's English", () => {
+    const policy = sameInstantIdentityPolicy('jadlog', { supportsScanMatching: true })!;
+    const english = { stage: 'accepted', description: 'Parcel handed to DPD', location: '', providerCode: 'PARCEL_HANDED' };
+    const worded = { stage: 'accepted', description: 'Seu produto já está com a Jadlog.', location: '', providerCode: 'PARCEL_HANDED' };
+    expect(policy.matches!(worded, english)).toBe(true);
+    for (const other of [{ ...english, providerCode: 'IN_TRANSIT' }, { ...english, location: 'TEST UNIT' }, { ...english, description: 'Your parcel is on its way' }]) {
+      expect(policy.matches!(worded, other), JSON.stringify(other)).toBe(false);
+    }
+  });
 });
 
 describe('Jadlog recognition', () => {
@@ -338,6 +367,7 @@ describe('Jadlog status map', () => {
     expect(answer('ORDER_CREATED', 'Order created')).toEqual({ kind: 'mapped', stage: 'registered' });
     expect(answer('DELIVERED', 'Delivered')).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(answer('PARCEL_HANDED', 'Parcel handed to DPD')).toMatchObject({ kind: 'intentional_gap' });
+    expect(answer('PARCEL_HANDED', 'Seu produto já está com a Jadlog.')).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(answer(null, 'Em rota de entrega')).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(answer(null, 'Your parcel is on its way')).toEqual({ kind: 'unknown' });
   });
