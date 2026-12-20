@@ -89,7 +89,7 @@ describe('DPD South Africa HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/000 000|example\.test|CONTACT NOT AVAILABLE/);
   });
 
-  it('settles a delivery or an exception by the rail, and falls back to it without a staged scan', () => {
+  it('settles a delivery or an exception by the rail, leaves Data Received to the scans, and falls back to the rail without a staged scan', () => {
     const exception = parseDpdZa(changed('in-transit', (body) => { body.opsStatusId = 35; }), IN_TRANSIT);
     expect(exception).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     const delivered = parseDpdZa(changed('in-transit', (body) => { body.opsStatusId = 21; }), IN_TRANSIT);
@@ -99,6 +99,17 @@ describe('DPD South Africa HTTP adapter', () => {
     expect(parseDpdZa(changed('delivered', (body) => { body.opsStatusId = null; }), DELIVERED)).toMatchObject({ current_stage: 'in_transit' });
     const unstaged = parseDpdZa(changed('in-transit', (body) => { body.trackingEvents = [body.trackingEvents.at(-1)!]; }), IN_TRANSIT);
     expect(unstaged).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
+    // Data Received stays on the summary after the depot and delivery scans, so it leaves them to decide.
+    const received = (change: (body: Reply) => void = () => {}) => parseDpdZa(changed('in-transit', (body) => {
+      body.opsStatusId = 1;
+      body.opsStatusStr = 'Data Received';
+      change(body);
+    }), IN_TRANSIT);
+    expect(received()).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
+    expect(received((body) => { body.trackingEvents = body.trackingEvents.filter((scan) => ['52', '1', '3'].includes(String(scan.trackingEventTypeId))); }))
+      .toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
+    expect(received((body) => { body.trackingEvents = [body.trackingEvents.at(-1)!]; }))
+      .toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map' });
     const notice = parseDpdZa(changed('in-transit', (body) => { body.opsStatusId = 0; body.trackingEvents = [body.trackingEvents.at(-1)!]; }), IN_TRANSIT);
     expect(notice).toMatchObject({ status: 'unknown', events: [{ provider_code: '48' }] });
     expect(notice).not.toHaveProperty('current_stage');
@@ -286,6 +297,6 @@ describe('DPD South Africa status vocabulary', () => {
 
   it('reads the rail the app lights from the summary', () => {
     expect([4, 13, 5, 9, 18, 17, 21, 1, 35, 43, 0, 2].map(dpdZaRailStage)).toEqual(['accepted', 'in_transit', 'in_transit', 'in_transit',
-      'in_transit', 'out_for_delivery', 'delivered', 'exception', 'exception', 'exception', undefined, undefined]);
+      'in_transit', 'out_for_delivery', 'delivered', 'registered', 'exception', 'exception', undefined, undefined]);
   });
 });

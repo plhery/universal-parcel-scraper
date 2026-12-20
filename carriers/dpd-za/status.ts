@@ -30,9 +30,12 @@ const NOTICES = new Set(['48']);
 /**
  * The stage the page's progress rail gives the summary's `opsStatusId`: the
  * page lights Received, In transit, At depot, On delivery and Delivered from
- * it, and shows Exception in place of the rail for 1, 35 and 43.
+ * it, and shows Exception in place of the rail for 1, 35 and 43. The reply
+ * names 1 Data Received, and keeps it while depot and delivery scans follow,
+ * so it is the waybill's data and no exception.
  */
 const RAIL: ReadonlyMap<number, Stage> = new Map([
+  [1, 'registered'],
   [4, 'accepted'],
   [13, 'in_transit'],
   [5, 'in_transit'],
@@ -40,7 +43,6 @@ const RAIL: ReadonlyMap<number, Stage> = new Map([
   [18, 'in_transit'],
   [17, 'out_for_delivery'],
   [21, 'delivered'],
-  [1, 'exception'],
   [35, 'exception'],
   [43, 'exception'],
 ]);

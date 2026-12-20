@@ -38,7 +38,9 @@ share, and it does not know their fourteen-digit parcel numbers.
   with the recipient moves nothing. The map is in [status.ts](status.ts).
 - The summary's `opsStatusId` drives the app's progress rail. Its delivered and exception
   values decide the parcel's stage, because manifest and proof-of-delivery scans can come after
-  a delivery. Otherwise the newest staged scan does, as it is more precise than the rail.
+  a delivery. Otherwise the newest staged scan does, as it is more precise than the rail. The
+  app shows Exception for 1 too, but the reply names 1 Data Received and keeps it after the
+  depot and delivery scans, so it counts as registered.
 - The depot's copy of a scan names its branch, and the reply can repeat it without one at the
   same second; the copy without a branch is dropped. Scans the app hides, marked not to be shown
   or without wording, are left out.
