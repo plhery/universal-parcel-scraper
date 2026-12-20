@@ -99,7 +99,7 @@
   },
   "quickpac": {
     "displayName": "Quickpac",
-    "color": "#ed1c24",
+    "color": "#34a02e",
     "countries": [
       "CH"
     ],
@@ -13598,6 +13598,7 @@
       "recognitionRank": 976
     },
     "canaryUrl": "https://www.andreani.com/",
+    "trackingUrlTemplate": "https://www.andreani.com/envio/{trackingNumber}",
     "helpUrl": "https://www.andreani.com/preguntas-frecuentes",
     "linkRules": [
       {
@@ -37640,6 +37641,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.deppon.com/orderTrack",
+    "trackingUrlTemplate": "https://www.deppon.com/orderTrack?value=%5B%22{trackingNumber}%22%5D",
     "trackingSearchUrl": "https://www.deppon.com/orderTrack",
     "linkRules": [],
     "detectionRules": [
@@ -43420,13 +43422,13 @@
     "detectionRules": []
   },
   "e24metro-ca": {
-    "displayName": "E24",
+    "displayName": "Metro Supply Chain",
     "color": "#545859",
     "aliases": [
       "Metro E24",
       "Metro E24 Solutions",
       "e24 Metro",
-      "Metro Supply Chain",
+      "E24",
       "Metro Supply Chain Group"
     ],
     "countries": [
@@ -84791,9 +84793,9 @@
       "recognitionRank": 100,
       "localClocks": true
     },
-    "canaryUrl": "https://www.pasts.lv/izsekot-sutijumu",
+    "canaryUrl": "https://pasts.lv/izsekot-sutijumu",
     "trackingUrlTemplate": "https://mans.pasts.lv/track?locale=lv-LV&id={trackingNumber}",
-    "trackingSearchUrl": "https://www.pasts.lv/izsekot-sutijumu",
+    "trackingSearchUrl": "https://pasts.lv/izsekot-sutijumu",
     "helpUrl": "https://pasts.lv/klientu-atbalsts",
     "linkRules": [
       {
@@ -114351,9 +114353,17 @@
       "localClocks": true
     },
     "canaryUrl": "https://relaytech.co/track-order",
+    "trackingUrlTemplate": "https://track.relaytech.co/orders/{trackingNumber}",
     "trackingSearchUrl": "https://relaytech.co/track-order",
     "helpUrl": "https://www.relaytech.co/track-order-contact-form",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "track.relaytech.co"
+        ],
+        "path": "^/orders/([^/?#]+)(?:/enter-pcv)?/?$"
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^RELR[A-Z0-9]{8}$",
@@ -120010,7 +120020,7 @@
   },
   "sending": {
     "displayName": "Sending",
-    "color": "#e52021",
+    "color": "#003c81",
     "aliases": [
       "Sending Transporte Urgente",
       "Sending Transporte Urgente y Logística",

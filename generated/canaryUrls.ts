@@ -2088,7 +2088,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"latam-global-express":"https://latamglobalexpress.com/"',
   '"latam-you":"https://latamyou.com/"',
   '"latino-pack":"https://latinoamericapack.helgasys.com/consulta-estado/consulta-estado"',
-  '"latvijas-pasts":"https://www.pasts.lv/izsekot-sutijumu"',
+  '"latvijas-pasts":"https://pasts.lv/izsekot-sutijumu"',
   '"lbc-express":"https://www.lbcexpress.com/track/"',
   '"lbtx":"https://www.lbtxkd.com/"',
   '"lca-international":"https://www.lcainternational.co.uk/"',

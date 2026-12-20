@@ -43,6 +43,11 @@ Deppon's Huawei cloud firewall answers HTTP 418 with a block page to addresses o
 China, browsers included, and the adapter reports it as a challenge. Hong Kong and mainland exits
 pass, so a consumer routes `www.deppon.com` through one.
 
+## Links
+
+The site's own search opens `orderTrack?value=` with the numbers as a JSON array, and the catalog
+link does the same for one number. The page asks for its slider check before it looks the number up.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/deppon`. Set `DEPPON_TRACKING_NUMBER` for a known

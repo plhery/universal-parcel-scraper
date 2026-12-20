@@ -50,6 +50,7 @@
     "delivered_at"
   ],
   "portal": {
+    "url": "https://track.relaytech.co/orders/{trackingNumber}",
     "searchUrl": "https://relaytech.co/track-order",
     "helpUrl": "https://www.relaytech.co/track-order-contact-form",
     "canaryUrl": "https://relaytech.co/track-order",
@@ -87,7 +88,14 @@
       "weight"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "track.relaytech.co"
+      ],
+      "path": "^/orders/([^/?#]+)(?:/enter-pcv)?/?$"
+    }
+  ],
   "detection": [
     {
       "id": "relaytech-1",

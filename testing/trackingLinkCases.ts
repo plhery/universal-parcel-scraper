@@ -1886,6 +1886,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'dx', number: 'L0000001',
     route: /^https:\/\/my\.dxdelivery\.com\/t\/L0000001$/,
     marker: /Track my DX|Enter your postcode/ },
+  // The page keeps the number in its address and asks for the delivery postcode before it shows the parcel.
+  { carrier: 'relaytech', number: 'RELR00000001',
+    route: /^https:\/\/track\.relaytech\.co\/orders\/RELR00000001\/enter-pcv\?redirectTo=%2Forders%2FRELR00000001$/,
+    marker: /Enter your postcode to view your shipment/, forwarding: 'none' },
   // The page fills its barcode field in from the address and looks the number up on load.
   { carrier: 'fg-delivery', number: 'FGD0000000000000000000101',
     route: /^https:\/\/fgdelivery\.it\/tracciabilita\/\?barcode=FGD0000000000000000000101$/,
@@ -7097,6 +7101,8 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'loadmaster-no': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'manzhouli-yuanhao': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'cnk-express': 'The rtb56 page asks for a slider check before it shows its search form, and no public waybill is known to check the page against.',
+  deppon: "Deppon's page asks for its slider check before it looks up the number from its address, so an automated browser stops at the puzzle.",
+  andreani: "Andreani's firewall answers automated browsers with a block page on every page of its site, so only a person's browser opens the shipment page.",
   sinodidi: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   slicity: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'rongbang-international': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',

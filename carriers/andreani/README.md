@@ -62,7 +62,8 @@ The tracker also knows numbers of a `G` and fourteen digits and of a `U` and eig
 
 Andreani's notification emails link one shipment at `andreani.com/envio/{number}`, and archived
 lookups use the same path on `seguimiento.andreani.com`. The library reads the number from those
-addresses but builds none, because the site blocks automated checks of its search page.
+addresses and links that page. The site's firewall answers automated browsers with a block page, so
+no automated check opens the link.
 
 ## Testing
 

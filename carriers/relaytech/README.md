@@ -59,6 +59,12 @@ Relay's tracking IDs are `RELR` and eight capital letters and digits. No other c
 numbers start with Relay's prefix, so `relaytech-1` claims them. The sample and its source are in
 [`numbers.json`](numbers.json).
 
+## Links
+
+The tracking app opens one parcel at `track.relaytech.co/orders/{ID}` and asks for the postcode
+before it shows anything. Relay's own form adds the postcode as `pcv`; the catalog link leaves it
+out, so the reader types it on the page.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/relaytech`, with `RELAYTECH_POSTCODE` and

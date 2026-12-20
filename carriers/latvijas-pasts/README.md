@@ -75,7 +75,7 @@ like an unknown code.
 
 ## Links
 
-Latvijas Pasts's search page on `www.pasts.lv/izsekot-sutijumu` sends the number to
+Latvijas Pasts's search page on `pasts.lv/izsekot-sutijumu` sends the number to
 `mans.pasts.lv/track?locale=lv-LV&id={number}`, which looks up the number it finds in the address.
 
 ## Live test

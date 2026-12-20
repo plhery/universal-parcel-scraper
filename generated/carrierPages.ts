@@ -2317,7 +2317,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"latam-global-express":{"trackingSearchUrl":"https://tracking.latamglobalexpress.com/"}',
   '"latam-you":{"trackingSearchUrl":"https://latamyou.com/#/newTrack"}',
   '"latino-pack":{"trackingSearchUrl":"https://latinoamericapack.helgasys.com/consulta-estado/consulta-estado"}',
-  '"latvijas-pasts":{"trackingSearchUrl":"https://www.pasts.lv/izsekot-sutijumu","helpUrl":"https://pasts.lv/klientu-atbalsts"}',
+  '"latvijas-pasts":{"trackingSearchUrl":"https://pasts.lv/izsekot-sutijumu","helpUrl":"https://pasts.lv/klientu-atbalsts"}',
   '"lbc-express":{"helpUrl":"https://www.lbcexpress.com/contact-support/"}',
   '"lbtx":{"trackingSearchUrl":"https://www.lbtxkd.com/search_kj.aspx","helpUrl":"https://www.lbtxkd.com/Contact.aspx?ClassID=23"}',
   '"lca-international":{"trackingSearchUrl":"https://lcaint.couriernavigator-secure.com/tracking","helpUrl":"https://www.lcainternational.co.uk/contact.html"}',

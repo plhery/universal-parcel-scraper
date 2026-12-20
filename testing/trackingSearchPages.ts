@@ -100,6 +100,7 @@ export const carriersWithoutSearchPage: Partial<Record<CarrierId, string>> = {
   trusk: 'track.trusk.com has no search box; an order opens only at its own address',
   xpressen: 'track.xpressen.dk has no number field and answers that it cannot find the shipment without one; a shipment opens only at its own address',
   yimidida: 'www.yimidida.com answers the search-page check with its cloud firewall\'s 405 block page; a waybill opens at its own address',
+  andreani: 'www.andreani.com answers automated browsers with its firewall\'s block page on every page; a shipment opens at its own address',
   'yongcheng-international': 'Yongcheng has turned on its tracking platform\'s track hiding: zjycgj.ollogistic.com/tracking, where its site\'s form leads, tells every visitor the firm hides its tracks',
   'zes-express': 'zes-express.com has no number field; its tracker is a plain-HTTP page on a bare IP address, which the catalog does not link',
 };
