@@ -37,6 +37,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['AMZ_SUPERVISOR_A3_NS', 'returned'],
   ['AMZ_DELIVERY_A3_G6', 'returned'],
   ['AMZ_DELIVERY_A3_G6_SUP', 'returned'],
+  ['AMZ_DELIVERY_SH_DM', 'exception'], // Package is Damaged: found damaged after the round left, so it is not delivered.
 ]);
 
 /** Received at Terminal, Precision's and Amazon's code: the parcel's first physical scan at a Precision terminal. */
@@ -58,5 +59,6 @@ export function precisionStage(code: string, wording: string): ClassifiedWording
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? precisionMappedStage(code) : undefined),
   // A sort scan that names no sort ("NA"), written at the manifest's minute: no sign the parcel was scanned at all.
-  gaps: [{ code: 'SCANSORT_NA', note: 'A sort scan naming no sort, written with the manifest before any terminal scan: the parcel keeps the stage of the scan before it.' }],
+  gaps: [{ code: 'SCANSORT_NA', note: 'A sort scan naming no sort, written with the manifest before any terminal scan: the parcel keeps the stage of the scan before it.' },
+    { code: 'SCANSORT_EXCEPTION', note: 'A sort scan filing the exception recorded seconds before it: the parcel keeps the stage of the scan before it.' }],
 };

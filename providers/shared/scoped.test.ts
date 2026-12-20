@@ -88,7 +88,8 @@ describe('carrier-scoped wording', () => {
     for (const [key, stage] of [['HEAD_WAIT_PICKUP', 'registered'], ['HEAD_PICKUP', 'accepted'], ['HEAD_SIGN', 'in_transit'],
       ['CONFIRM', 'in_transit'], ['PAY_ONLINE', 'in_transit'], ['Leave warehouse', 'in_transit'],
       ['CENTER_CHARGE_CONFIRM_SUCCESS', 'in_transit'], ['LINE_DELIVER_MAINLINE_SUCCESS', 'in_transit'], ['航班起飞', 'in_transit'],
-      ['航班到达', 'in_transit']]) {
+      ['航班到达', 'in_transit'], ['揽收异常：经客户同意,更改收派时间', 'registered'],
+      ['顺丰速运 已收取快件，您的期待，我们定竭诚守护，不负所托。', 'accepted']]) {
       expect(scopedWordingStage(key!, { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' }), key).toBe(stage);
     }
     expect(scopedWordingStage('HEAD_SIGN', { carrier: 'aliexpress', provider: 'ParcelsApp' })).toBeUndefined();

@@ -210,11 +210,12 @@ it('reads a last mile\'s sentences after its town, with its milestone or without
   }
 });
 
-it('reads a wording the map knows after an airport\'s code, a town and country, or the country and its code', () => {
+it('reads a wording the map knows after an airport\'s code, a town, a town and country, or the country and its code', () => {
   expect(['HKG, Flight departure', 'China-Example, Parcel departed from facility', 'Example, China, Export customs declaration completed',
-    'China-Example, parcel arrived at facility', 'Mainland China, CN, Arrived at origin facility', 'Mainland China CN Departed from sort facility']
+    'China-Example, parcel arrived at facility', 'Mainland China, CN, Arrived at origin facility', 'Mainland China CN Departed from sort facility',
+    'Exampleville, Arrived at sorting center', 'Exampleville, The package left sorting center']
     .map((wording) => shouwuStage(wording)))
-    .toEqual(Array(6).fill({ stage: 'in_transit', source: 'carrier_map' }));
+    .toEqual(Array(8).fill({ stage: 'in_transit', source: 'carrier_map' }));
   // The forwarder's first scan, after the order data, at the airport's code.
   expect(shouwuStage('SZX, Shipment arrived at facility')).toEqual({ stage: 'accepted', source: 'carrier_map' });
   expect(shouwuStage('HKG, Synthetic wording')?.source).not.toBe('carrier_map');

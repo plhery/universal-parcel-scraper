@@ -178,10 +178,11 @@ const CARRIER_NOTE = /, carrier note: .*$/;
 // the code: "签收,FR, Votre colis est livré dans votre boite aux lettres.". The sentence alone is in the map.
 const RELAYED_SENTENCE = /^(?:签收,)?[a-z]{2}, (.+?)(?:,[^,]*)?$/;
 
-// Another line writes its place before the map's wording: the airport's code ("HKG, Flight departure"), the town and
-// country either way round ("China-Shenzhen, …", "Shenzhen, China, …"), or the country and its code, with commas or
-// without ("Mainland China, CN, …", "Mainland China CN …").
-const PLACE_BEFORE = /^(?:(?:[a-z]{3}|[a-z]+-[a-z]+|[a-z]+, [a-z]+),|mainland china,? cn,?) (.+)$/;
+// Another line writes its place before the map's wording: the airport's code ("HKG, Flight departure"), a town alone
+// ("Paris, Arrived at sorting center", GOFO's sorting centre in France), the town and country either way round
+// ("China-Shenzhen, …", "Shenzhen, China, …"), or the country and its code, with commas or without ("Mainland China,
+// CN, …", "Mainland China CN …").
+const PLACE_BEFORE = /^(?:(?:[a-z]+, [a-z]+|[a-z]+-[a-z]+|[a-z]{3,20}),|mainland china,? cn,?) (.+)$/;
 
 function relayedSentence(wording: string): Stage | undefined {
   const sentence = RELAYED_SENTENCE.exec(wording)?.[1];

@@ -178,6 +178,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Shipping Label Created', { status: 'pending', stage: 'registered' }],
   // Royal Mail's notice that the sender has despatched the item, before Royal Mail has it, as Royal Mail's map reads it.
   ['Sender has despatched item', { status: 'pending', stage: 'registered' }],
+  // Royal Mail's scan at each of its sites after the hand-over, relayed several times a day before the round: Royal Mail's
+  // own map cannot place it among its movement scans.
+  ['Item Received', { status: 'in_transit', stage: 'in_transit' }],
   // The same label in YunExpress's own words, before the carrier has the parcel.
   ['Shipper created a label, Carrier\'s has not received the package yet.', { status: 'pending', stage: 'registered' }],
   // The US partner's collection of the parcel for the last-mile carrier, its first scan after the label, as GOFO's and 4PX's maps read it.

@@ -221,6 +221,17 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     carrier: 'alibaba-com-logistics', wording: '航班到达', stage: 'in_transit',
     note: "The line's flight landing, in Alibaba.com's Chinese as ParcelsApp relays it untranslated.",
   },
+  // The first leg's courier, as ParcelsApp relays its Chinese untranslated around HEAD_WAIT_PICKUP and HEAD_PICKUP.
+  {
+    carrier: 'alibaba-com-logistics', wording: '揽收异常：经客户同意,更改收派时间', stage: 'registered',
+    note: "The first leg's collection moved to another time with the supplier's consent, after the order and before the "
+      + 'courier took the packages: nothing moved yet.',
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: '顺丰速运 已收取快件，您的期待，我们定竭诚守护，不负所托。', stage: 'accepted',
+    note: "SF Express collecting the packages from the supplier for the first leg, in the half hour after HEAD_PICKUP: the "
+      + "first movement, on its way to the line's warehouse.",
+  },
   // The first leg's notices in Alibaba.com's English, as universal providers relay them, 17TRACK under generic transit:
   // a clock and a day, the pickup courier's name and phone, and a town stand as ellipses.
   {

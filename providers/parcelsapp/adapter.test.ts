@@ -3316,6 +3316,12 @@ describe('ParcelsApp result parsing', () => {
     for (const check of ['Buyer info. Tax ID OK', 'Buyer info. TN Validation OK']) expect(answer(check)).toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it("leaves Alibaba.com's pointer to the recipient's details on its site without a stage", () => {
+    const pointer = 'You can view the recipient information in the "Waybill Data" section on the official website.';
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: pointer }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/not a scan/) });
+  });
+
   it('reads a town of the state a country\'s code also names in that state, not the country', () => {
     const times = (location: string) => parseParcelsAppResponse({ carriers: ['Example Courier'], states: [
       { date: '2026-07-10T12:00:00Z', status: 'In transit', carrier: 0, location },

@@ -72,6 +72,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "142",
+      "wording": "In transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-20",
+      "note": "A depot's scan of the parcel on its way."
+    },
+    {
       "code": "144",
       "wording": "Handed over",
       "language": "en",
