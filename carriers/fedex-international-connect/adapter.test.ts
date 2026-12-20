@@ -6,7 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/index.js';
-import { adapter, FIC_TRACKER, FicTracker } from './adapter.js';
+import { adapter, datePostedArrivals, FIC_TRACKER, FicTracker } from './adapter.js';
 import { normalizeFicNumber, parseFic } from './parser.js';
 import { ficStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -86,6 +86,32 @@ describe('FedEx International Connect HTTP adapter', () => {
     ]);
     // A destination on several clocks leaves them to the scans around them.
     expect(parseFic(value('UNITED STATES'), DELIVERED).events!.every((event) => !('time' in event))).toBe(true);
+  });
+
+  it('keeps the place\'s clock of an arrival at the destination hub posted up to half an hour ahead, and of no other row', () => {
+    const readAt = Date.parse('2026-12-21T03:16:00Z');
+    const result = {
+      status: 'in_transit' as const,
+      events: [
+        // Montreal's 22:34 is 03:34Z, 18 minutes after the read; 23:00 there would be 44 minutes after it.
+        { local_time: '2026-12-20T23:00:00', description: 'ARRIVAL AT DESTINATION HUB', location: 'MONTREAL / PIERRE ELLIOTT TRUDEAU' },
+        { local_time: '2026-12-20T22:34:00', description: 'ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS', location: 'MONTREAL / PIERRE ELLIOTT TRUDEAU' },
+        { local_time: '2026-12-20T22:34:00', description: 'ARRIVAL AT DESTINATION HUB', location: 'MONTREAL / PIERRE ELLIOTT TRUDEAU' },
+        { local_time: '2026-12-20T10:35:00', description: 'IN TRANSIT - HUB SCAN', location: 'NEWARK' },
+      ],
+    };
+    const posted = datePostedArrivals(result, readAt);
+    expect(posted.events!.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      [undefined, undefined, undefined],
+      [undefined, undefined, undefined],
+      ['2026-12-20T22:34:00-05:00', 'America/Toronto', 'place'],
+      [undefined, undefined, undefined],
+    ]);
+    // The shared dating then dates the rest with its own limit: the customs row ahead of the read keeps its wall clock.
+    expect(dateLocalClocks('fedex-international-connect', posted, readAt).events!.map((event) => event.time)).toEqual([
+      undefined, undefined, '2026-12-20T22:34:00-05:00', '2026-12-20T10:35:00-05:00',
+    ]);
+    expect(datePostedArrivals({ ...result, events: result.events.slice(3) }, readAt)).toEqual({ ...result, events: result.events.slice(3) });
   });
 
   it('names no partner for a button to another site or another number', () => {

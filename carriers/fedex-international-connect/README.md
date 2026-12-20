@@ -33,6 +33,9 @@ Recognition makes the same request.
   it is FedEx collecting the parcel.
 - Scans give a wall clock and no zone. FIC's own scans are on the clock of the hub that made them.
   They stay in `local_time`, and Node lookups date them on the zone of their place or leg.
+  `ARRIVAL AT DESTINATION HUB` is posted ahead of the flight, eighteen minutes before Montreal's clock
+  on one parcel, so it keeps its place's clock up to half an hour after the read. Other rows keep the
+  shared limit of five minutes, beyond which the zone is taken for a wrong one.
 - From `RECEIVED BY PARTNER CARRIER` on, the scans without a place are the partner's, on its clock.
   The British hub's London time put a Dutch post's scans for Hungary an hour late, so they are read
   in the destination's zone when it keeps one clock, and otherwise stay local.
