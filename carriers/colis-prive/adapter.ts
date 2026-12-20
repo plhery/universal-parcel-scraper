@@ -16,7 +16,7 @@
 
 import { load } from 'cheerio';
 import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { colisPrivePostcode } from '../../core/catalog/postcode.js';
+import { colisPrivePostcode, isColisPriveCredential } from '../../core/catalog/postcode.js';
 import { InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { UpstreamHttpError, clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -37,11 +37,6 @@ const CREDENTIAL_MESSAGE = 'Colis Privé tracking requires the 12-character ship
 const SHIPMENT = /^[A-Z0-9]{12}$/;
 
 /** The shipment with its postcode at the end, as Colis Privé's links carry it. */
-function combined(number: string): boolean {
-  const postcode = number.slice(12);
-  return SHIPMENT.test(number.slice(0, 12)) && colisPrivePostcode(postcode) === postcode;
-}
-
 function shipmentPart(credential: string): string {
   return credential.slice(0, 12);
 }
@@ -93,7 +88,7 @@ export function normalizeColisPriveCredential(raw: string, rawPostcode = ''): st
     return `${number}${postcode}`;
   }
   if (SHIPMENT.test(number)) throw new InputRequiredError(PROVIDER, 'the recipient postcode', CREDENTIAL_MESSAGE);
-  if (!combined(number)) throw new InvalidInputError(PROVIDER, CREDENTIAL_MESSAGE);
+  if (!isColisPriveCredential(number)) throw new InvalidInputError(PROVIDER, CREDENTIAL_MESSAGE);
   return number;
 }
 
@@ -314,6 +309,6 @@ export const adapter: AdapterFactory = (environment) => {
     track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context),
     // Recognition gets no postcode, so a bare 12-character number reads as unknown.
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, '', context),
-      () => combined(number.trim().toLocaleUpperCase('en-US'))),
+      () => isColisPriveCredential(number.trim().toLocaleUpperCase('en-US'))),
   };
 };

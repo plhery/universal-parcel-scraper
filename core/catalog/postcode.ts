@@ -19,3 +19,12 @@ export function colisPrivePostcode(value: string): string | null {
   if (!match) return null;
   return `${match[1]?.charAt(0) ?? ''}${match[2]}`;
 }
+
+/**
+ * Colis Privé's page credential as one value: its twelve-character shipment number with the recipient's postcode
+ * written after it, as `colisPrivePostcode` gives it. Colis Privé's tracker opens nothing else.
+ */
+export function isColisPriveCredential(value: string): boolean {
+  const postcode = value.slice(12);
+  return /^[A-Z0-9]{12}$/.test(value.slice(0, 12)) && colisPrivePostcode(postcode) === postcode;
+}

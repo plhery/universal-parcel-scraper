@@ -36,6 +36,8 @@ const IMILE_CENTRE = /^【[^】]+】/u;
 const REASON = /^<[^<>]+>$/;
 // The Spanish last mile's wording in the agent's feed: capitals, as "MANIFESTED OR RECORDED" and "IN DELIVERY".
 const SPANISH_LAST_MILE = /^[A-Z][A-Z ]*$/;
+// Colis Privé's notices, which Shouwu relays on its line into France, name the carrier that delivers the parcel, though not its number.
+const COLIS_PRIVE = /\bColis Priv[ée]/i;
 // An agent's own milestones abroad in its template's words, written without a place.
 const AGENT_MILESTONE = /^Shipment (?:arrived in the destination country|(?:started|completed) the customs clearance process at destination|is out for delivery)$/;
 const MAX_ENTRIES = 20;
@@ -354,6 +356,7 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...destination,
+    ...(events.some((event) => COLIS_PRIVE.test(event.description ?? '')) ? { delivery_carrier: 'colis-prive' } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

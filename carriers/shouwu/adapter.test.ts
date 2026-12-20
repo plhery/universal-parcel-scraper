@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
@@ -406,6 +407,17 @@ describe('Shouwu International HTTP adapter', () => {
       order.traceStatus = null;
       traces.splice(0, traces.length, trace(1776361152, ''), trace(1776361152, null), trace(null, 'Delivered'));
     }), DELIVERED)).toThrow(NoHistoryError);
+  });
+
+  it('names Colis Privé as the carrier that delivers a parcel its relayed notices name it for, without its number to ask it', () => {
+    const relayed = parseShouwu(changed((traces, order) => {
+      order.countryCodeTwo = 'FR';
+      traces.push(trace(1775790000, 'Your package is in transit to Colis Privé'));
+    }), DELIVERED);
+    expect(relayed).toMatchObject({ destination_country: 'FR', delivery_carrier: 'colis-prive' });
+    expect(relayed).not.toHaveProperty('delivery_tracking_number');
+    expect(deliveryHandoff('shouwu', DELIVERED, relayed, 'FR')).toBeNull();
+    expect(parseShouwu(fixture('delivered'), DELIVERED)).not.toHaveProperty('delivery_carrier');
   });
 
   it('reads only the tracker’s empty answer as not found, and only the entries naming the whole number asked', () => {

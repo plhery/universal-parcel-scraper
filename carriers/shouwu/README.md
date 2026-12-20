@@ -45,7 +45,9 @@ numbers `shouwu-1` offers.
   or "null", as "FR, Votre envoi a été distribué.,签收成功", is shown and staged as the sentence
   alone; the code is the scan's place.
   Colis Privé's relayed notices that its partner has the parcel, or carries it there, come beside
-  that intake, before the parcel leaves the warehouse, and are accepted too. On the line Yanwen
+  that intake, before the parcel leaves the warehouse, and are accepted too. They name Colis Privé
+  as the carrier that delivers (`delivery_carrier`), but not its number, and Colis Privé's page needs
+  that number and the postcode, so the parcel stays followed here. On the line Yanwen
   carries to the United States, Yanwen's pickup and its data entry are accepted as Yanwen's own
   tracker reads them; Yanwen's label seconds after that entry repeats Shouwu's label word for word,
   a notice on the stage the parcel had, on Yanwen's clock rather than the label USPS made before
@@ -131,7 +133,8 @@ numbers `shouwu-1` offers.
 
 ## Limitations
 
-- No estimate, weight, service, last-mile carrier or last-mile number: the page shows none.
+- No estimate, weight, service or last-mile number: the page shows none. It names the last mile only
+  in the notices Colis Privé's line relays.
 - No delivery instant: scans give wall clocks in no stated zone.
 
 ## Links

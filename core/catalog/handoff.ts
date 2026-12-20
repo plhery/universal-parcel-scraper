@@ -3,6 +3,7 @@ import { NoHistoryError } from '../errors/index.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { activeRequirements, AUTOMATIC_CARRIER_IDS, carrierAdapter, requiredRequirements } from './index.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
+import { isColisPriveCredential } from './postcode.js';
 import { carrierIdsFromPartnerLinks, nationalPostCandidate } from './hints.js';
 import { followsPartnerNumbers } from './partners.js';
 import { dhlExpressPieceId } from '../detection/dhlExpress.js';
@@ -93,6 +94,8 @@ const REFERENCES_LOOKED_UP: Readonly<Record<string, (number: string) => boolean>
   'acs-courier': isAcsVoucherNumber,
   'correos-chile': isCorreosChileLookup,
   'qatar-post': isValidS10TrackingNumber,
+  // Colis Privé opens a parcel only with its own number and the recipient's postcode, which no partner names.
+  'colis-prive': isColisPriveCredential,
 };
 
 // DHL Paket's international parcels, its `C` postal numbers, go to the partner

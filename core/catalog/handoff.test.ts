@@ -343,6 +343,12 @@ describe('delivery partners with an optional input', () => {
     // Without its own number the partner would be asked about the postal one.
     expect(deliveryHandoff('la-poste', 'CW123456785FR', { delivery_carrier: 'dpd' })).toBeNull();
   });
+
+  it('asks Colis Privé only with its own number and the postcode after it, which a partner never names', () => {
+    expect(hasDirectHandoffAdapter('colis-prive', 'AB999999999975012')).toBe(true);
+    for (const number of ['AB9999999999', 'SWECN999999999901YQ', 'CW123456785FR']) expect(hasDirectHandoffAdapter('colis-prive', number)).toBe(false);
+    expect(deliveryHandoff('shouwu', 'SWECN999999999901YQ', { delivery_carrier: 'colis-prive', destination_country: 'FR' }, 'FR')).toBeNull();
+  });
 });
 
 describe('delivery partners that look up only their own references', () => {
