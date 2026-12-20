@@ -9,7 +9,7 @@ import { withoutRepeatedScans } from '../result/repeats.js';
 import { readNewestStage } from '../result/unstaged.js';
 import { runSteps } from '../runner/index.js';
 import type { StepRecorder } from '../telemetry/index.js';
-import { dateLocalClocks } from '../../places/clocks.js';
+import { carrierHomeZone, dateLocalClocks } from '../../places/clocks.js';
 import { restoreLostLetters } from '../../places/index.js';
 import { readPartnerPreAdvice } from '../../places/preAdvice.js';
 import type { CarrierAdapter, KnownEstimate, TrackingInput } from './index.js';
@@ -36,7 +36,7 @@ export interface AdapterLookup {
 export function finishAdapterAnswer(carrier: string, result: unknown, plannedScans = false): CarrierResult {
   const answer = normalizeCarrierResult(result);
   return readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutRepeatedScans(dateLocalClocks(carrier,
-    restoreLostLetters(plannedScans ? dueScans(answer, carrier) : answer), Date.now())))));
+    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now())))));
 }
 
 /**

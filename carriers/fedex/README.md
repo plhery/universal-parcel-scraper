@@ -184,6 +184,8 @@ fallback')`.
   pickup on the evening before.
 - FedEx enters some transit scans at their planned time, before they happen. A scan dated
   more than five minutes after the lookup is held back until it is due (`plannedScans`).
+  FedEx can also date its pickup by a day still to come, above scans that already moved the
+  parcel: it shows once that day begins on the clock of its place.
 - FedEx labels a scan it records after a clock change with the offset its place has kept since,
   even when the scan came before: a hub's departure the evening before October's change came
   as +01:00 beside the +02:00 of scans recorded in time. When a scan's place keeps one clock

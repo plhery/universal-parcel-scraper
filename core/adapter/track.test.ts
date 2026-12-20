@@ -47,6 +47,28 @@ describe('consumer dispatch', () => {
     expect((await trackCarrier('test', { number: 'TEST0001' }, { registry: registry(false), universal: {} as UniversalTracker })).events).toHaveLength(2);
   });
 
+  it("holds back a scan an adapter dates by a day that has not begun on its answer's clock", async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-03T12:00:00Z'));
+    try {
+      // Synthetic: a pickup dated by the next day, which began at UTC+14 but not yet in New York.
+      const answer = (timezone?: string) => ({ status: 'in_transit', ...(timezone ? { timezone } : {}), last_update_local: '2026-01-04', events: [
+        { local_time: '2026-01-04', description: 'Picked up', stage: 'accepted' },
+        { time: '2026-01-03T06:21:00-05:00', description: 'Arrived at facility', stage: 'in_transit' },
+      ] });
+      const registry = (timezone?: string) => new AdapterRegistry({ factories: { test: () => ({ id: 'test', steps: ['direct'], plannedScans: true,
+        track: vi.fn().mockResolvedValue(answer(timezone)) }) }, carriers: { test: 'test' } }, environment);
+      const held = await trackCarrier('test', { number: 'TEST0001' }, { registry: registry('America/New_York'), universal: {} as UniversalTracker });
+      expect(held.events!.map((event) => event.description)).toEqual(['Arrived at facility']);
+      expect(held).not.toHaveProperty('last_update_local');
+      // Without a clock of its own, the day is due once it begins anywhere.
+      const kept = await trackCarrier('test', { number: 'TEST0001' }, { registry: registry(), universal: {} as UniversalTracker });
+      expect(kept.events).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("finishes a browser confirmation's retained history as the carrier's lookups are, for each carrier asked", async () => {
     // A partner's label written after the parcel moved, and a scan the carrier enters at its planned time.
     const soon = new Date(Date.now() + 2 * 3_600_000).toISOString();

@@ -21,6 +21,24 @@ describe('scans entered at their planned time', () => {
     expect(dueScans(answer, 'example', Date.parse('2026-01-03T10:57:00Z'))).toBe(answer);
   });
 
+  it('include a scan dated by its day alone until that day begins on the clock a host starts it on', () => {
+    // Synthetic: a pickup the carrier dates by the next day, listed above the scans of the day before.
+    const pickup = { local_time: '2026-01-04', description: 'Picked up', stage: 'accepted' };
+    const dated = { ...answer, current_stage: 'accepted', last_status_text: 'Picked up', last_update_local: pickup.local_time,
+      last_update: undefined, events: [pickup, arrived, accepted] };
+    const held = dueScans(dated, 'example', READ_AT, 'America/New_York');
+    expect(held).toMatchObject({ status: 'unknown', last_status_text: 'Arrived at facility', last_update: arrived.time, events: [arrived, accepted] });
+    for (const field of ['current_stage', 'last_update_local']) expect(held).not.toHaveProperty(field);
+    // Due once the day begins there, and without a zone once it begins anywhere (UTC+14).
+    expect(dueScans(dated, 'example', Date.parse('2026-01-04T05:00:00Z'), 'America/New_York')).toBe(dated);
+    expect(dueScans(dated, 'example', READ_AT)).toBe(dated);
+    expect(dueScans(dated, 'example', Date.parse('2026-01-03T09:40:00Z')).events).toEqual([arrived, accepted]);
+    // A day-dated scan left as the newest keeps its day.
+    const older = { local_time: '2026-01-03', description: 'Picked up', stage: 'accepted' };
+    expect(dueScans({ ...dated, events: [pickup, older, accepted] }, 'example', READ_AT, 'America/New_York'))
+      .toMatchObject({ last_update: null, last_update_local: '2026-01-03', events: [older, accepted] });
+  });
+
   it('leave an answer of nothing but them without history', () => {
     expect(() => dueScans({ ...answer, events: [departed] }, 'example', READ_AT)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
     expect(() => dueScans({ status: 'in_transit', last_update: departed.time, summary_only: true, events: [] }, 'example', READ_AT)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
