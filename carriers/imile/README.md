@@ -52,7 +52,8 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
 - The shipment must echo the number asked. A partner's reference, such as `IM` and sixteen digits on a
   parcel GOFO delivers in the United States, can come back as iMile's own thirteen-digit waybill,
   which then becomes the canonical number: iMile matches the whole reference, and one a digit off
-  gets no shipment. A waybill asked must come back itself.
+  gets no shipment. A `KW` reference on a parcel for Brazil comes back as a fourteen-digit waybill.
+  A waybill asked, thirteen or fourteen digits, must come back itself.
 - Recognition makes the same read without Cainiao: a shipment with scans is known, the empty
   reply is not.
 
@@ -184,7 +185,9 @@ iMile's own tracker answered two of them with their history, though no public pa
 number in that layout. Fourteen digits are shared with DPD, BRT and others, and Turkish
 carriers' numbers can start with 49 too, so `imile-4` only suggests iMile. Every parcel the app
 tracked in that layout was iMile's, so detection lists iMile first, ahead of the country hint,
-and keeps the others as candidates. The samples and their sources are in
+and keeps the others as candidates. Parcels for Brazil can also carry `KW`, thirteen digits and
+`BR`, a reference iMile's tracker answers with its own waybill. Anjun's parcels carry it too, so
+`imile-6` only suggests iMile and recognition asks both. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Links

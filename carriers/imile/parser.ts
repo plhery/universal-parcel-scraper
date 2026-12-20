@@ -15,10 +15,11 @@ import { imileDisplayWording, PLACE_RECEIVER, withoutOperator } from './wording.
 export const PROVIDER = 'iMile';
 // A long history is a few kilobytes.
 export const IMILE_MAX_BYTES = 512 * 1024;
-// Letters and digits with at least one digit: iMile's own thirteen digits and the partners' references its tracker also answers.
+// Letters and digits with at least one digit: iMile's own waybills and the partners' references its tracker also answers.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,40}$/;
-// iMile's own waybill, thirteen digits, which its tracker can answer a partner's reference with.
-const WAYBILL = /^\d{13}$/;
+// iMile's own waybill, which its tracker can answer a partner's reference with: thirteen digits, or fourteen, as those
+// from 49 and the Brazilian ones it answers a `KW` reference with.
+const WAYBILL = /^\d{13,14}$/;
 const WALL_CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const CODE = /^\d{1,6}$/;
 // How a service words a refusal to answer more requests.

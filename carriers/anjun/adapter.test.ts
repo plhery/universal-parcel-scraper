@@ -604,9 +604,9 @@ describe('Anjun numbers', () => {
     }
   });
 
-  it('suggests Anjun for KW, thirteen digits and BR, which its tracker answers', () => {
-    expect(detectCarrierMatch('KW9999999999901BR')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['anjun'] });
-    expect(recognitionAskedCarriers('KW9999999999901BR')[0]).toBe('anjun');
+  it('suggests Anjun beside iMile for KW, thirteen digits and BR, which both trackers answer', () => {
+    expect(detectCarrierMatch('KW9999999999901BR')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['anjun', 'imile'] });
+    expect(recognitionAskedCarriers('KW9999999999901BR')).toEqual(['imile', 'anjun']);
     for (const number of ['KW999999999990BR', 'KW99999999999901BRA', 'KW9999999999901US']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('anjun');
     }

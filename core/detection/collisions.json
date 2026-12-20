@@ -11037,5 +11037,13 @@
       "gls-it"
     ],
     "reason": "BYT's tracker answers client numbers of YY and nine digits with its own warehouse scans, and GLS Italy reads any two letters and nine digits as a depot code and parcel number. Both rules are low confidence; recognition asks both."
+  },
+  {
+    "shape": "KW, thirteen digits and BR",
+    "carriers": [
+      "anjun",
+      "imile"
+    ],
+    "reason": "Parcels for Brazil carry this reference whichever carrier delivers them: Anjun's tracker answers some, and iMile's answers others with its own waybill. Neither rule is more than a suggestion, and recognition asks both."
   }
 ]

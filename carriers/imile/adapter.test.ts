@@ -459,6 +459,11 @@ describe('iMile HTTP adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'iMile answered for another shipment' }));
     expect(() => parseImile(changed('in-transit', (shipment) => { shipment.waybillNo = 'IM2699999999999902'; }), 'IM2699999999999901'))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    const brazilian = '50999999999901';
+    expect(parseImile(changed('in-transit', (shipment) => { shipment.waybillNo = brazilian; }), 'KW9999999999901BR'))
+      .toMatchObject({ canonical_tracking_number: brazilian });
+    expect(() => parseImile(changed('in-transit', (shipment) => { shipment.waybillNo = brazilian; }), '49999999999987'))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'iMile answered for another shipment' }));
   });
 
   it('rejects a changed reply', () => {
@@ -769,6 +774,14 @@ describe('iMile HTTP adapter', () => {
       expect(recognitionAskedCarriers('49999999999987', { countryHint }).slice(0, 2), countryHint ?? 'no hint').toEqual(['imile', next]);
     }
     for (const number of ['48000000000017', '4900000000017', '490000000000017']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('imile');
+    }
+  });
+
+  it('suggests iMile beside Anjun for KW, thirteen digits and BR, a reference its tracker answers with its own waybill', () => {
+    expect(detectCarrierMatch('KW9999999999902BR')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['anjun', 'imile'] });
+    expect(recognitionAskedCarriers('KW9999999999902BR', { countryHint: 'BR' })).toEqual(['imile', 'anjun']);
+    for (const number of ['KW999999999990BR', 'KW9999999999902US', 'KX9999999999902BR']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('imile');
     }
   });
