@@ -14,9 +14,9 @@ export const PROVIDER = 'Nova Global';
 // A long history is a few kilobytes.
 export const NOVA_GLOBAL_MAX_BYTES = 512 * 1024;
 // Two letters, nine to sixteen digits and NPG, as rule nova-global-1 claims; a shop's order, five
-// letters, ten digits and NPG, as rule nova-global-2 claims; or TE, sixteen digits and NGUS, as rule
-// nova-global-3 claims, a waybill from China the tracker answers.
-const NUMBER = /^(?:(?:[A-Z]{2}\d{9,16}|[A-Z]{5}\d{10})NPG|TE\d{16}NGUS)$/;
+// letters, ten digits and NPG, as rule nova-global-2 claims; or two letters, sixteen digits and NGUS, as
+// rule nova-global-3 claims, a waybill from China or Japan the tracker answers.
+const NUMBER = /^(?:(?:[A-Z]{2}\d{9,16}|[A-Z]{5}\d{10})NPG|[A-Z]{2}\d{16}NGUS)$/;
 const WALL_CLOCK = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -26,7 +26,7 @@ const NOT_FOUND = 203;
 /** A Nova Global waybill, in capitals; anything else is not a number it issues. */
 export function normalizeNovaGlobalNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Nova Global waybills are two letters, nine to sixteen digits and NPG, five letters, ten digits and NPG, or TE, sixteen digits and NGUS');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Nova Global waybills are two letters, nine to sixteen digits and NPG, five letters, ten digits and NPG, or two letters, sixteen digits and NGUS');
   return number;
 }
 
