@@ -274,16 +274,17 @@ describe('DHL public tracking normalization', () => {
   });
 
   it('reads the round after the return start of a shipment DHL flags as sent back as the way back to the sender', () => {
-    const read = (ruecksendung: boolean) => {
+    const read = (ruecksendung: boolean, delivered = false) => {
       const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
       const payload = shipment({ ruecksendung, sendungsverlauf: { ...timeline, status: 'In Zustellung', datumAktuellerStatus: '2026-08-13T06:15:55+02:00' },
-        zustellung: { zustellzeitfensterVon: '2026-08-13', zustellzeitfensterBis: '2026-08-13' } });
+        zustellung: { zustellzeitfensterVon: '2026-08-13', zustellzeitfensterBis: '2026-08-13' }, ...(delivered ? { istZugestellt: true } : {}) });
       payload.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push(
         { datum: '2026-08-11T02:59:59+02:00', status: 'Die Sendung wird von DHL nachverpackt.' },
         { datum: '2026-08-11T03:00:59+02:00', status: 'Aufgrund einer Beschädigung wurde die Sendung von DHL nachverpackt und befindet sich jetzt auf dem Weg zum Absender. Der DHL Kundenservice wird den Vertragspartner kontaktieren.' },
         { datum: '2026-08-11T03:23:39+02:00', status: 'Die Sendung wurde von DHL bearbeitet und wird für den Weitertransport in die Region des Empfängers vorbereitet.' },
         { datum: '2026-08-13T05:45:35+02:00', status: 'Die Sendung ist in der Region des Empfängers angekommen und wird im nächsten Schritt zur Zustellbasis transportiert.' },
         { datum: '2026-08-13T06:15:55+02:00', status: 'Die Sendung wurde in das Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.' });
+      if (delivered) payload.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push({ datum: '2026-08-13T08:54:10+02:00', status: 'Die Sendung wurde erfolgreich zugestellt.' });
       return parseDHLTrackingResponse(payload, NUMBER);
     };
     const back = read(true);
@@ -293,6 +294,10 @@ describe('DHL public tracking normalization', () => {
     const round = read(false);
     expect(round).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-08-13' });
     expect(round.events?.slice(0, 4).map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'returned']);
+    // Delivered under the flag, the round and the moves before it, back to the return start, are the way to the sender.
+    const home = read(true, true);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(home.events?.slice(0, 6).map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'returned', 'in_transit']);
   });
 
   it('keeps the correct event order, stages and dates without private recipient data', () => {

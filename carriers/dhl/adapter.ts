@@ -368,15 +368,14 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
       Object.assign(event, { stage: events.slice(index + 1).find((older) => !keepsStage(older.description ?? ''))?.stage ?? 'registered', stage_source: 'none' });
     }
   });
-  // The moves after DHL's latest return start carry the parcel back to the sender, and so does the round after it while
-  // DHL flags the shipment as sent back.
-  const sentBack = details.ruecksendung === true;
-  for (const event of events.slice(0, returnTrip(events.map((event) => event.stage), sentBack))) event.stage = 'returned';
   // A shipment DHL flags as sent back and delivered went back to its sender: its delivery is the return's end.
-  if (details.istZugestellt === true && details.ruecksendung === true) {
-    const delivery = events.find((event) => event.stage === 'delivered');
-    if (delivery) delivery.stage = 'returned';
-  }
+  const sentBack = details.ruecksendung === true;
+  const returnEnd = details.istZugestellt === true && sentBack ? events.findIndex((event) => event.stage === 'delivered') : -1;
+  if (returnEnd >= 0) events[returnEnd]!.stage = 'returned';
+  // The moves after DHL's latest return start carry the parcel back to the sender, up to that delivery when there is one,
+  // and so does the round after it while DHL flags the shipment as sent back.
+  const older = events.slice(returnEnd + 1);
+  for (const event of older.slice(0, returnTrip(older.map((event) => event.stage), sentBack))) event.stage = 'returned';
   // A second acceptance after the parcel moved on, as the courier's pickup ("Die Sendung wurde abgeholt.") minutes after
   // DHL took the parcel out of the Packstation the sender posted it in, is that move, not a step back.
   let accepted = false;

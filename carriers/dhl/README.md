@@ -192,7 +192,8 @@ how a consumer learns that DHL holds one behind a postcode.
   return start are returned too, and the parcel gets no delivery date. A round, a failed
   attempt or a delivery after the return ends it, as DHL can try the recipient again after
   announcing one. While DHL flags the shipment as sent back (`ruecksendung`), its round after
-  the return start is the delivery to the sender and stays returned, as that delivery does.
+  the return start is the delivery to the sender and stays returned, as that delivery does,
+  and so do the moves between the return start and that delivery.
 - `fortschritt` is only the fallback for unmapped wording (`<= 1` means the
   parcel is still announced); the wording explains progress better.
 - Timestamps carry an offset and are kept verbatim, except on scans DHL places
