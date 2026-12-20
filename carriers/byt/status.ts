@@ -20,8 +20,9 @@ const USPS_SENTENCE = /^([^>]{1,80}?) -> your item\b/;
 const BRACKETED = /\[[^[\]]*\]/g;
 const ORIGIN_POST_NOTE = GAPS.find(({ wording }) => wording === 'origin post is preparing shipment')?.note;
 const REPEATED = /^(.+?)\s*\(\1\)$/;
-// A row that is a waybill alone, the last-mile carrier's (GOFO's "GFUS…"), written when BYT labels the parcel for it.
-const WAYBILL_ROW = /^[a-z]{2,4}\d{10,30}$/;
+// A row that is a waybill alone, the last-mile carrier's (GOFO's "GFUS…", or another's under up to six letters or
+// none), written when BYT labels the parcel for it.
+const WAYBILL_ROW = /^[a-z]{0,6}\d{10,34}$/;
 const WAYBILL_NOTE = 'The last-mile carrier\'s waybill written as a row of its own, which hands the parcel on rather than moving '
   + 'it: the parcel keeps the stage of the scan before it.';
 

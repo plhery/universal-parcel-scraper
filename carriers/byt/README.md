@@ -37,9 +37,9 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   rows are arrivals.
 - When the warehouse changes the last-mile carrier, a row gives the new number ("the new
   tracking number is …"). A number GOFO's own high-confidence rule claims whole becomes the
-  delivery carrier's number, so GOFO can be asked for the last leg. A row can also be GOFO's
-  waybill alone, written when the parcel is labelled for it: it hands the parcel to GOFO only
-  when GOFO's rule claims it, since nothing else names the carrier, and moves nothing.
+  delivery carrier's number, so GOFO can be asked for the last leg. A row can also be a
+  waybill alone, written when the parcel is labelled for the last mile: it moves nothing, and it
+  hands the parcel to GOFO only when GOFO's rule claims it, since nothing else names the carrier.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back. USPS's rows carry the facility's wall clock, with its offset after the place

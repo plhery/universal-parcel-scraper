@@ -153,6 +153,10 @@ describe('BYT tracking adapter', () => {
     expect(unclaimed.delivery_carrier ?? unclaimed.delivery_tracking_number).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: GOFO }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    for (const description of ['ABCDEF000000000000000001', '000000000000000000000000000001']) {
+      expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description }))
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    }
   });
 
   it.each([
