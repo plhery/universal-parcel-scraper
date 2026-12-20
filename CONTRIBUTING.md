@@ -52,6 +52,10 @@ That issue is a good place to find work. The run fails while one of its own chec
 or one of its jobs broke. A check that fails on the carrier's side for a known reason, such as a
 CAPTCHA before every lookup, goes in [canary-quarantine.json](scripts/canary-quarantine.json) with
 that reason: it still runs and is listed, asks for nothing, and the issue says when it passes again.
+A page that gets no answer from GitHub's runners but answers from Europe goes in
+[canary-region.json](scripts/canary-region.json) instead. Its no-answer days are listed apart and
+never make it a carrier down for two weeks, while a change on a page that answers still asks for a
+look.
 
 ## Add a carrier
 

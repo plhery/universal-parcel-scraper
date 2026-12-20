@@ -245,12 +245,13 @@ jobs:
       contents: read
       issues: write
     steps:
-      # The script and its quarantine alone: it has no dependencies.
+      # The script and its lists alone: it has no dependencies.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           sparse-checkout: |
             scripts/canary-issue.mjs
             scripts/canary-quarantine.json
+            scripts/canary-region.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:

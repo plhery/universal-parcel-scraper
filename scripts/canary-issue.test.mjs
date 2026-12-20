@@ -89,7 +89,9 @@ test('leaves quarantined checks out of the count of failures at once', () => {
   // 81 besides the quarantined ones is the runner's network.
   const network = nextState(empty, failing(121), '2026-11-09', new Set(), quarantine).checks.adapters;
   assert.deepEqual(Object.keys(network), ['The job']);
-  assert.match(network['The job'].reason, /^81 checks failed at once, besides the quarantined ones/);
+  assert.match(network['The job'].reason, /^81 checks failed at once, besides the quarantined and region-only ones/);
+  // Region-only checks fail every day too.
+  assert.equal(Object.keys(nextState(empty, failing(120), '2026-11-09', new Set(), {}, quarantine).checks.adapters).length, 120);
   // Without the quarantine, the same 120 are the runner's network.
   assert.deepEqual(Object.keys(nextState(empty, failing(120), '2026-11-09').checks.adapters), ['The job']);
   // The issue's record and the run's red checks follow the same count.
@@ -106,7 +108,7 @@ test('asks for a look at a check failing two days running, and at a carrier down
   } } };
   const groups = sections(state, '2026-11-04');
   assert.deepEqual(Object.fromEntries(Object.entries(groups).map(([group, items]) => [group, items.map(item => item.check)])), {
-    look: [link('seur')], longDown: [link('algerie-poste')], down: [link('jcex')], once: [link('spx-br')], quarantined: [],
+    look: [link('seur')], longDown: [link('algerie-poste')], down: [link('jcex')], once: [link('spx-br')], region: [], quarantined: [],
   });
   const body = renderBody(state, '2026-11-04', runUrl);
   assert.match(body, /^### Needs a look\n/);
@@ -297,6 +299,36 @@ test('keeps a quarantined check in the record, out of what needs a look, with it
   assert.equal(readState(body).checks['tracking-links'][link('seur')].days, 2);
   assert.match(body, /<details><summary>Quarantined \(1\)<\/summary>[\s\S]*seur opens a tracking page`: `[^`]*` \(failing since 2026-11-04, on 2 days; quarantined: The tracker asks for a CAPTCHA before each lookup\.\)/);
   assert.match(body, /<details><summary>Quarantined checks that pass \(1\)<\/summary>[\s\S]*- `A > passes`\n/);
+});
+
+test('never counts a region-only check with no answer as a carrier down, and still asks about a changed page', () => {
+  const state = { notified: [], checks: { 'tracking-links': {
+    [link('algerie-poste')]: { reason: timeout, down: true, since: '2026-10-21', last: '2026-11-04', days: 15 },
+    [link('seur')]: { reason: changed, down: false, since: '2026-11-03', last: '2026-11-04', days: 2 },
+  } } };
+  const region = { 'tracking-links': { [link('algerie-poste')]: 'Answers from Europe; GitHub\'s US runners get no answer.',
+    [link('seur')]: 'Answers from Europe; GitHub\'s US runners get no answer.', [link('jcex')]: 'Answers from Europe; GitHub\'s US runners get no answer.' } };
+  const groups = sections(state, '2026-11-04', {}, region);
+  assert.deepEqual(groups.region.map(item => item.check), [link('algerie-poste')]);
+  assert.deepEqual(groups.longDown, []);
+  assert.deepEqual(groups.look.map(item => item.check), [link('seur')]);
+  assert.deepEqual(redChecks(state, '2026-11-04', {}, region).map(item => item.check), [link('seur')]);
+  assert.deepEqual(clearedQuarantine(state, {}, region).map(item => [item.check, item.regionOnly]), [[link('jcex'), true]]);
+  const body = renderBody(state, '2026-11-04', runUrl, {}, region);
+  assert.match(body, /<details><summary>No answer from the runner only \(1\)<\/summary>[\s\S]*algerie-poste opens a tracking page`: `TimeoutError[^`\n]*` \(failing since 2026-10-21, on 15 days; region-only: Answers from Europe; GitHub's US runners get no answer\.\)/);
+  assert.match(body, /<details><summary>Quarantined checks that pass \(1\)<\/summary>[\s\S]*- `[^`]*jcex opens a tracking page` \(region-only\)\n/);
+  assert.doesNotMatch(body, /Carrier down/);
+});
+
+test('lists a check as region-only with a reason, and never beside a quarantine', () => {
+  const quarantine = readQuarantine();
+  for (const [job, checks] of Object.entries(readQuarantine(new URL('./canary-region.json', import.meta.url)))) {
+    assert.ok(Object.hasOwn({ probe: 1, adapters: 1, 'tracking-links': 1, 'search-pages': 1 }, job), job);
+    for (const [check, reason] of Object.entries(checks)) {
+      assert.match(reason, /^\S.{20,}\.$/s, check);
+      assert.equal(quarantine[job]?.[check], undefined, check);
+    }
+  }
 });
 
 test('quarantines only checks with a reason', () => {

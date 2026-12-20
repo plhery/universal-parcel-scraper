@@ -1,0 +1,32 @@
+{
+  "probe": {
+    "air-botswana-cargo (www.airbotswana.co.bw)": "Answers from Europe; GitHub's US runners get no answer.",
+    "branding-worldwide (brandingworldwide.com.au)": "Answers from Europe; GitHub's US runners get no answer.",
+    "iran-airtour-cargo (iranairtour.ir)": "Answers from Europe; GitHub's US runners get no answer.",
+    "mng-kargo (www.dhlecommerce.com.tr)": "Answers from Europe; GitHub's US runners get server errors.",
+    "moran-transportation (tracking.carrierlogistics.com)": "Answers from Europe; GitHub's US runners get server errors.",
+    "spicexpress (www.spicexpress.com)": "Answers from Europe; GitHub's US runners get server errors.",
+    "transport-rdl (transportrdl.com)": "Answers from Europe; GitHub's US runners get no answer."
+  },
+  "adapters": {
+    "MAX Pakket live retrieval > reads a code and order number the app does not know as not found": "Answers from Europe; GitHub's US runners get no answer.",
+    "MAX Pakket live retrieval > retrieves the order the track and trace link names with providers disabled": "Answers from Europe; GitHub's US runners get no answer."
+  },
+  "tracking-links": {
+    "UI tracking links (rendered public pages) > brt opens a tracking page": "Answers from Europe; GitHub's US runners get server errors.",
+    "UI tracking links (rendered public pages) > pbt opens a tracking page": "Answers from Europe; GitHub's US runners get server errors.",
+    "UI tracking links (rendered public pages) > topdelivery opens a tracking page": "Answers from Europe; GitHub's US runners get no answer.",
+    "UI tracking links (rendered public pages) > yuanhong-supply-chain opens a tracking page": "Answers from Europe; GitHub's US runners get server errors."
+  },
+  "search-pages": {
+    "carrier search pages (rendered at phone size) > branding-worldwide shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > domesa shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > evergreen-line shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > horoz shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > moran-transportation shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
+    "carrier search pages (rendered at phone size) > spicexpress shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
+    "carrier search pages (rendered at phone size) > tengxin shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > tuomeida shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
+    "carrier search pages (rendered at phone size) > yunda-freight shows a field for the number": "Answers from Europe; GitHub's US runners get no answer."
+  }
+}

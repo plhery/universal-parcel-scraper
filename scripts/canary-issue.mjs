@@ -11,8 +11,12 @@ import { pathToFileURL } from 'node:url';
 // that is down needs no change here until then; a check that failed once is
 // listed and left. A check that fails on the carrier's side for a known reason
 // is quarantined in canary-quarantine.json: still run and recorded, it asks for
-// nothing. The run fails while one of its own checks needs a look, or one of
-// its jobs broke. Runs in the report job with no dependencies installed.
+// nothing. A check that gets no answer from GitHub's runners while its page
+// answers from Europe is listed in canary-region.json: its no-answer days are
+// shown apart and never count as a carrier down, but a page that answers and
+// changed still asks for a look. The run fails while one of its own checks
+// needs a look, or one of its jobs broke. Runs in the report job with no
+// dependencies installed.
 
 /** Canary jobs, by their key in the workflow, with their names. */
 export const JOBS = {
@@ -88,21 +92,22 @@ function failing(previous, reason, today) {
  * it no longer lists passed. A job that was skipped, ran out of time or failed
  * before reporting keeps its record, since it says nothing about them; the
  * last two become a failure of the job itself. `timedOut` holds the keys of
- * jobs that ran out of time; `quarantine` is canary-quarantine.json.
+ * jobs that ran out of time; `quarantine` is canary-quarantine.json and
+ * `region` canary-region.json.
  */
-export function nextState(previous, needs, today, timedOut = new Set(), quarantine = {}) {
+export function nextState(previous, needs, today, timedOut = new Set(), quarantine = {}, region = {}) {
   const checks = {};
   for (const job of Object.keys(JOBS)) {
     const recorded = previous.checks[job] ?? {};
     const { result, outputs } = needs[job] ?? {};
     const failures = parseFailures(outputs?.failures);
-    const counted = failures.filter(({ check }) => !quarantine[job]?.[check]).length;
+    const counted = failures.filter(({ check }) => !quarantine[job]?.[check] && !region[job]?.[check]).length;
     // On main a job's checks leave it green, and the exit status of its checks says whether they failed.
     const failed = result === 'failure' || (outputs?.status ?? '0') !== '0';
     let jobFailure;
     if (result === 'cancelled' && timedOut.has(job)) jobFailure = 'Ran out of time before reporting checks; see the run log.';
     else if (failed && !failures.length) jobFailure = 'Failed before reporting checks; see the run log.';
-    else if (counted > (MASS_FAILURE[job] ?? MASS_FAILURE.default)) jobFailure = `${counted} checks failed at once, besides the quarantined ones, which points at the runner's network; see the run log.`;
+    else if (counted > (MASS_FAILURE[job] ?? MASS_FAILURE.default)) jobFailure = `${counted} checks failed at once, besides the quarantined and region-only ones, which points at the runner's network; see the run log.`;
     if (jobFailure || !['success', 'failure'].includes(result)) {
       checks[job] = { ...recorded };
       delete checks[job]['The job'];
@@ -117,20 +122,21 @@ export function nextState(previous, needs, today, timedOut = new Set(), quaranti
 
 /**
  * The quarantine: for each job, the checks known to fail on the carrier's side, each with the
- * reason it is left alone.
+ * reason it is left alone. canary-region.json has the same shape.
  */
 export function readQuarantine(file = new URL('./canary-quarantine.json', import.meta.url)) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
 /** What each recorded failure is, as of today. */
-export function sections(state, today, quarantine = {}) {
-  const groups = { look: [], longDown: [], down: [], once: [], quarantined: [] };
+export function sections(state, today, quarantine = {}, region = {}) {
+  const groups = { look: [], longDown: [], down: [], once: [], region: [], quarantined: [] };
   for (const [job, checks] of Object.entries(state.checks)) {
     for (const [check, entry] of Object.entries(checks)) {
       const item = { key: `${job}\n${check}`, job, check, ...entry };
       const why = quarantine[job]?.[check];
       if (why) groups.quarantined.push({ ...item, quarantine: why });
+      else if (entry.down && region[job]?.[check]) groups.region.push({ ...item, regionOnly: region[job][check] });
       else if (entry.down) groups[entry.days >= 2 && daysBetween(entry.since, today) >= LONG_DOWN_DAYS ? 'longDown' : 'down'].push(item);
       else groups[entry.days >= 2 ? 'look' : 'once'].push(item);
     }
@@ -144,8 +150,9 @@ const HEADINGS = {
   longDown: ['Carrier down for two weeks', `No answer, or server errors, for ${LONG_DOWN_DAYS} days or more: decide whether to keep checking it.`],
   down: ['Carrier down', 'No answer, or server errors, for less than two weeks so far.'],
   once: ['Failed once', 'Failed on one day only so far.'],
+  region: ['No answer from the runner only', 'No answer from GitHub\'s runners, while the page answers from Europe, as scripts/canary-region.json lists: still checked, they need no look.'],
   quarantined: ['Quarantined', 'Known to fail on the carrier\'s side, for the reason given in scripts/canary-quarantine.json: still checked, they need no look.'],
-  cleared: ['Quarantined checks that pass', 'Passed in their job\'s last run: take them off scripts/canary-quarantine.json.'],
+  cleared: ['Quarantined checks that pass', 'Passed in their job\'s last run: take them off scripts/canary-quarantine.json, or scripts/canary-region.json for those marked region-only.'],
 };
 
 /**
@@ -153,17 +160,18 @@ const HEADINGS = {
  * that failed or ran out of time before reporting, or reported a flood. A first failure, a carrier
  * down for less than two weeks and a quarantined check leave it green.
  */
-export function redChecks(state, today, quarantine = {}) {
-  const { look, longDown, down, once } = sections(state, today, quarantine);
+export function redChecks(state, today, quarantine = {}, region = {}) {
+  const { look, longDown, down, once } = sections(state, today, quarantine, region);
   return [...look, ...longDown, ...[...down, ...once].filter(item => item.check === 'The job')]
     .filter(item => item.last === today);
 }
 
-/** Quarantined checks with no failure on record: their job's last run passed them. */
-export function clearedQuarantine(state, quarantine = {}) {
-  return Object.entries(quarantine).flatMap(([job, checks]) => Object.keys(checks)
+/** Quarantined and region-only checks with no failure on record: their job's last run passed them. */
+export function clearedQuarantine(state, quarantine = {}, region = {}) {
+  const passed = (list, more) => Object.entries(list).flatMap(([job, checks]) => Object.keys(checks)
     .filter(check => !state.checks[job]?.[check])
-    .map(check => ({ key: `${job}\n${check}`, job, check })));
+    .map(check => ({ key: `${job}\n${check}`, job, check, ...more })));
+  return [...passed(quarantine, {}), ...passed(region, { regionOnly: true })];
 }
 
 /**
@@ -185,11 +193,11 @@ function list(items, withReasons = true) {
     lines.push(`#### ${JOBS[job]}`, '');
     for (const item of own) {
       if (!item.last) {
-        lines.push(`- \`${item.check}\``);
+        lines.push(`- \`${item.check}\`${item.regionOnly ? ' (region-only)' : ''}`);
         continue;
       }
       const record = item.days > 1 ? `failing since ${item.since}, on ${item.days} days` : `failed ${item.last}`;
-      const held = item.quarantine ? `; quarantined: ${item.quarantine}` : '';
+      const held = item.quarantine ? `; quarantined: ${item.quarantine}` : item.regionOnly ? `; region-only: ${item.regionOnly}` : '';
       lines.push(`- \`${item.check}\`${withReasons ? `: ${codeSpan(item.reason)}` : ''} (${record}${held})`);
     }
     lines.push('');
@@ -209,14 +217,15 @@ function serialize(state) {
   return `<!-- canary-state\n${JSON.stringify(state).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')}\n-->`;
 }
 
-export function renderBody(state, today, runUrl, quarantine = {}) {
-  const groups = sections(state, today, quarantine);
-  const cleared = clearedQuarantine(state, quarantine);
+export function renderBody(state, today, runUrl, quarantine = {}, region = {}) {
+  const groups = sections(state, today, quarantine, region);
+  const cleared = clearedQuarantine(state, quarantine, region);
   const head = groups.look.length || groups.longDown.length ? [] : ['Nothing needs a look.', ''];
   const visible = (withReasons) => [...head,
     ...section('look', groups.look, { withReasons }), ...section('longDown', groups.longDown, { withReasons }),
     ...section('cleared', cleared, { collapsed: true }),
     ...section('down', groups.down, { collapsed: true, withReasons }), ...section('once', groups.once, { collapsed: true, withReasons }),
+    ...section('region', groups.region, { collapsed: true, withReasons }),
     ...section('quarantined', groups.quarantined, { collapsed: true, withReasons }),
     `Run: ${runUrl}`, ''].join('\n');
   const body = visible(true) + '\n' + serialize(state);
@@ -243,15 +252,15 @@ export function renderBody(state, today, runUrl, quarantine = {}) {
 }
 
 /** The issue writes for this run, given the canary issue as it stands, if any. */
-export function plan({ issue, needs, today, runUrl, timedOut, quarantine = {} }) {
+export function plan({ issue, needs, today, runUrl, timedOut, quarantine = {}, region = {} }) {
   const previous = readState(issue?.body);
-  const state = nextState(previous, needs, today, timedOut, quarantine);
-  const groups = sections(state, today, quarantine);
+  const state = nextState(previous, needs, today, timedOut, quarantine, region);
+  const groups = sections(state, today, quarantine, region);
   const actionable = [...groups.look, ...groups.longDown];
   const known = new Set(previous.notified);
   const fresh = actionable.filter(item => !known.has(item.key));
   state.notified = actionable.map(item => item.key);
-  const body = renderBody(state, today, runUrl, quarantine);
+  const body = renderBody(state, today, runUrl, quarantine, region);
   const details = [...section('look', fresh.filter(item => !item.down)), ...section('longDown', fresh.filter(item => item.down)), `Run: ${runUrl}`].join('\n');
   const notice = details.length <= BODY_LIMIT ? details : `${fresh.length} new failures need attention. See the issue body and run log.\n${runUrl}`.slice(0, BODY_LIMIT);
   const actions = [];
@@ -301,7 +310,7 @@ function failRun(red, env) {
 }
 
 export function main({ env = process.env, gh = defaultGh, today = new Date().toISOString().slice(0, 10),
-  quarantine = readQuarantine(), fail = failRun } = {}) {
+  quarantine = readQuarantine(), region = readQuarantine(new URL('./canary-region.json', import.meta.url)), fail = failRun } = {}) {
   const repo = env.GH_REPO;
   const needs = JSON.parse(env.NEEDS);
   const timedOut = timedOutJobs(gh, repo, env.RUN_ID, needs);
@@ -319,7 +328,7 @@ export function main({ env = process.env, gh = defaultGh, today = new Date().toI
     if (found?.state === 'open' || issues.length < 100) break;
   }
   const issue = found ? { number: String(found.number), state: found.state.toUpperCase(), body: found.body ?? '' } : null;
-  const actions = plan({ issue, needs, today, runUrl: env.RUN_URL, timedOut, quarantine });
+  const actions = plan({ issue, needs, today, runUrl: env.RUN_URL, timedOut, quarantine, region });
   let number = issue?.number;
   for (const action of actions) {
     if (action.type === 'create') number = gh(['issue', 'create', '--title', TITLE, '--body-file', '-'], action.body).trim().split('/').pop();
@@ -328,7 +337,7 @@ export function main({ env = process.env, gh = defaultGh, today = new Date().toI
     else if (action.type === 'close') gh(['issue', 'close', number, '--comment', action.comment]);
     else if (action.type === 'reopen') gh(['issue', 'reopen', number]);
   }
-  const red = redChecks(nextState(readState(issue?.body), needs, today, timedOut, quarantine), today, quarantine);
+  const red = redChecks(nextState(readState(issue?.body), needs, today, timedOut, quarantine, region), today, quarantine, region);
   if (red.length) fail(red, env);
   return actions;
 }
