@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 // listed and left. A check that fails on the carrier's side for a known reason
 // is quarantined in canary-quarantine.json: still run and recorded, it asks for
 // nothing. A check that gets no answer from GitHub's runners while its page
-// answers from Europe is listed in canary-region.json: its no-answer days are
+// answers elsewhere is listed in canary-region.json: its no-answer days are
 // shown apart and never count as a carrier down, but a page that answers and
 // changed still asks for a look. The run fails while one of its own checks
 // needs a look, or one of its jobs broke. Runs in the report job with no
@@ -150,7 +150,7 @@ const HEADINGS = {
   longDown: ['Carrier down for two weeks', `No answer, or server errors, for ${LONG_DOWN_DAYS} days or more: decide whether to keep checking it.`],
   down: ['Carrier down', 'No answer, or server errors, for less than two weeks so far.'],
   once: ['Failed once', 'Failed on one day only so far.'],
-  region: ['No answer from the runner only', 'No answer from GitHub\'s runners, while the page answers from Europe, as scripts/canary-region.json lists: still checked, they need no look.'],
+  region: ['No answer from the runner only', 'No answer from GitHub\'s runners, while the page answers elsewhere, as scripts/canary-region.json lists: still checked, they need no look.'],
   quarantined: ['Quarantined', 'Known to fail on the carrier\'s side, for the reason given in scripts/canary-quarantine.json: still checked, they need no look.'],
   cleared: ['Quarantined checks that pass', 'Passed in their job\'s last run: take them off scripts/canary-quarantine.json, or scripts/canary-region.json for those marked region-only.'],
 };

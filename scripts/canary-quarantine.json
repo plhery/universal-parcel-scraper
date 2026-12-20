@@ -75,7 +75,6 @@
   "search-pages": {
     "carrier search pages (rendered at phone size) > alljoy shows a field for the number": "AllJoy's tracking host serves an expired TLS certificate, so browsers refuse the page.",
     "carrier search pages (rendered at phone size) > american-expediting shows a field for the number": "American Expediting's tracker host, amexpediting.dsapp.io, is gone from DNS.",
-    "carrier search pages (rendered at phone size) > bh-posta shows a field for the number": "BH Pošta's tracker, which its page frames from another host, does not answer.",
     "carrier search pages (rendered at phone size) > bmxps shows a field for the number": "BMXPS's site serves an expired TLS certificate, so browsers refuse the page.",
     "carrier search pages (rendered at phone size) > hey-couriers shows a field for the number": "Hey Couriers' site serves a TLS certificate browsers refuse as out of date, so the page never opens.",
     "carrier search pages (rendered at phone size) > huanfang-xingtong shows a field for the number": "Huanfang Xingtong's tracker on port 8082 does not answer.",

@@ -1,10 +1,12 @@
 {
   "probe": {
     "air-botswana-cargo (www.airbotswana.co.bw)": "Answers from Europe; GitHub's US runners get no answer.",
+    "bh-posta (bhpwebout.posta.ba)": "Answers from some European networks; GitHub's US runners get no answer.",
     "branding-worldwide (brandingworldwide.com.au)": "Answers from Europe; GitHub's US runners get no answer.",
     "iran-airtour-cargo (iranairtour.ir)": "Answers from Europe; GitHub's US runners get no answer.",
     "mng-kargo (www.dhlecommerce.com.tr)": "Answers from Europe; GitHub's US runners get server errors.",
     "moran-transportation (tracking.carrierlogistics.com)": "Answers from Europe; GitHub's US runners get server errors.",
+    "ptt (www.ptt.gov.tr)": "Answers only from Turkish networks, as PTT's own service does; GitHub's US runners get no answer.",
     "spicexpress (www.spicexpress.com)": "Answers from Europe; GitHub's US runners get server errors.",
     "transport-rdl (transportrdl.com)": "Answers from Europe; GitHub's US runners get no answer."
   },
@@ -19,11 +21,13 @@
     "UI tracking links (rendered public pages) > yuanhong-supply-chain opens a tracking page": "Answers from Europe; GitHub's US runners get server errors."
   },
   "search-pages": {
+    "carrier search pages (rendered at phone size) > bh-posta shows a field for the number": "The tracker its page frames answers from some European networks; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > branding-worldwide shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > domesa shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > evergreen-line shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > horoz shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > moran-transportation shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
+    "carrier search pages (rendered at phone size) > ptt shows a field for the number": "Answers only from Turkish networks, as PTT's own service does; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > spicexpress shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
     "carrier search pages (rendered at phone size) > tengxin shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > tuomeida shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
