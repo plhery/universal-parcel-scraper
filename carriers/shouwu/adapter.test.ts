@@ -829,6 +829,8 @@ describe('Shouwu International status vocabulary', () => {
     expect(shouwuStage('MANIFESTED OR RECORDED')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(shouwuStage('TRNSIT HUB')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(shouwuStage('DESTIN HUB')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    // The last mile's pickup after the destination's clearance, its hub and its local facility.
+    for (const wording of ['Pick-up', 'HUB scan', 'Inbound']) expect(shouwuStage(wording)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(shouwuStage('Hand over to airline')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // Some lines close the wording with a full stop, and name the arrival abroad after the hand-over.
     expect(shouwuStage('Hand over to airline.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });

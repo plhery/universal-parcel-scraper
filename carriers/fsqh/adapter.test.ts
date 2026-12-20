@@ -212,6 +212,8 @@ describe('Foshan Qianhe tracking adapter', () => {
     Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
     const result = parseHualeiTrack(payload, GB_NUMBER, FSQH, READ_AT)!;
     expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual(rows.map(() => ['in_transit', 'carrier_map']));
+    // The line collecting the parcel from the warehouse, after the warehouse's own receipt.
+    expect(fsqhStage(null, 'item has been collected')).toBe('in_transit');
     expect(fsqhStage(null, '通关放行，预计到港时间：11-30；customs clearance, estimated arrival time：11-30')).toBe('in_transit');
     expect(fsqhStage(null, '通关放行，预计到港时间：soon；customs clearance, estimated arrival time：soon')).toBeUndefined();
   });
