@@ -1431,9 +1431,6 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'sunyou', number: 'SY00000000000',
     route: /^https:\/\/sypost\.net\/search\?/,
     marker: /Track Number|Not Found/ },
-  { carrier: 'aliexpress', number: 'LP00000000000000',
-    route: /^https:\/\/global\.cainiao\.com\/detail\.htm\?/,
-    marker: /Track|Suivre/ },
   { carrier: 'ems', number: 'EB999999987CN',
     route: /^https:\/\/items\.ems\.post\/api\/publicTracking\/track\?/,
     marker: /Public Tracking|no results found/i },
@@ -7676,6 +7673,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   postaplus: "PostaPlus's home page is a script app that draws the waybill from its tracking service's answer as late as it draws its tracking form, after the automated check gives up.",
   'hey-couriers': "heycouriers.com.au serves an expired certificate, so a browser refuses its tracking page; the tracking service the adapter asks is on another host whose certificate is valid.",
   qtrack: "QTrack's page opens the number from its path but sends a number it does not hold to its not-found page, and no public number is known to keep the page on the tracker.",
+  aliexpress: "Cainiao's tracking site does not answer data centres in the United States, the canary's runner among them, whose browser lands on Taobao's error page, while Peek's host in Germany and a home network get the tracking page.",
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];
