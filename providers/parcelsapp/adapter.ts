@@ -688,6 +688,8 @@ const HOME_CLOCKS: Readonly<Record<string, string>> = {
  * ("Country, CHINA") are that post's (`RELAYING_POSTS`).
  */
 const CORREIOS_BRAZIL_CLOCK = 'America/Sao_Paulo';
+// A Correios unit as UPU's feed and the posts that relay it name one: BR, the state's two letters, the unit's number.
+const CORREIOS_UNIT = /^BR(?:A[CLMP]|BA|CE|DF|ES|GO|M[AGST]|P[ABEIR]|R[JNORS]|S[CEP]|TO)\d{3}$/;
 /**
  * Shopee Express Brazil's dates are on Shopee's UTC+8 clock under a UTC label,
  * wherever in Brazil the scan was: SPX's own tracker dates the same scans, to
@@ -1911,6 +1913,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   }
   if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship' || carrier === 'ptt' || carrier === 'jcex'
     || ownOffset(name, state.date, scanLocation(name, state.location)) || labeledOffsetClock(state.date, state.location)) return null;
+  // A scan at a Correios unit (`CORREIOS_UNIT`) has Correios's digits, whoever relays it: UPU's copy on a Deutsche Post
+  // parcel came at the minute of Correios's own row of it, and India Post's copy of a posting in Brazil at UPU's digits.
+  // Read on the relaying carrier's clock, they came four and eight and a half hours early.
+  if (CORREIOS_UNIT.test(scanLocation(name, state.location))) return CORREIOS_BRAZIL_CLOCK;
   // BUFFALO's rows are UTC instants, in China and South Africa alike: Yanwen's own rows date the same parcel's hand-over
   // and BUFFALO's intake two minutes apart on that reading. Read on South Africa's clock, each came two hours early.
   if (carrier === 'buffalo-ex') return null;

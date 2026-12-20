@@ -420,6 +420,31 @@ describe('ParcelsApp YTO scans', () => {
     ]);
   });
 
+  it("reads a scan at a Correios unit on Correios's clock, whoever relays it", () => {
+    const instant = (time: unknown) => (typeof time === 'string' ? new Date(time).toISOString() : time);
+    // Shape of ParcelsApp's copy of a Deutsche Post parcel to Brazil: UPU's row at a Correios unit (BR, the state's letters,
+    // the unit's number) has the digits of Correios's own row of that scan, on Brasília's clock. Read on Berlin's, the
+    // parcel carrier's, it came four hours before Correios's.
+    const toBrazil = parseParcelsAppResponse({ carriers: ['Deutsche Post - DHL Paket', 'Universal Postal Union'], destination: 'Brazil', states: [
+      { date: '2026-12-19T11:24:00Z', status: 'Item out of sorting centre', location: 'BRPR100', carrier: 1 },
+      { date: '2026-12-16T10:39:00Z', status: 'Departed from sorting center in destination country', location: 'CURITIBA, Brazil', carrier: 1 },
+    ] }, number, identity());
+    expect(toBrazil.events?.map((event) => [event.description, instant(event.time)])).toEqual([
+      ['Item out of sorting centre', '2026-12-19T14:24:00.000Z'],
+      ['Departed from sorting center in destination country', '2026-12-16T13:39:00.000Z'],
+    ]);
+    // India Post's copy of a posting in Brazil has UPU's digits for it: read on Kolkata's clock, it came eight and a half
+    // hours before UPU's.
+    const fromBrazil = parseParcelsAppResponse({ carriers: ['India Post', 'Universal Postal Union'], origin: 'Brazil', destination: 'India', states: [
+      { date: '2026-11-19T10:20:00Z', status: 'Item Booked', location: 'BRSC100', carrier: 0 },
+      { date: '2026-11-19T10:20:00Z', status: 'Posting/Collection', location: 'BRSC100', carrier: 1 },
+    ] }, number, identity());
+    expect(fromBrazil.events?.map((event) => [event.description, instant(event.time)])).toEqual([
+      ['Item Booked', '2026-11-19T13:20:00.000Z'],
+      ['Posting/Collection', '2026-11-19T13:20:00.000Z'],
+    ]);
+  });
+
   it("dates Cainiao's linehaul steps on the partner line's clock when the line gives the same scan at its instant", () => {
     // Shape of ParcelsApp's copy of a parcel GFS Express flies to Saudi Arabia: Cainiao's tracker states its arrival at the
     // departure hub and its flight out on GMT+3, and GFS's own scans of them come at those digits on Riyadh's clock.
