@@ -9,6 +9,7 @@ export const JUMPPOINT_INTERNATIONAL_STAGES: Readonly<Record<string, Stage>> = {
   'On way to next Sorting Station': 'in_transit',
   'Arrived at Main Sorting Warehouse': 'in_transit',
   'Import Customs Handover To Lastmile': 'in_transit',
+  'Pickup by Last Mile Delivery': 'in_transit',
   'Arrival at Destination Airport': 'in_transit',
   'Departure from Origin Airport': 'in_transit',
   'Handover to Linehaul': 'in_transit',

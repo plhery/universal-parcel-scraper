@@ -38,6 +38,14 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Pickup by Last Mile Delivery",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-20",
+      "note": "The delivering carrier collects the parcel after its flight, before its own scans."
+    },
+    {
       "wording": "Arrival at Destination Airport",
       "stage": "in_transit",
       "language": "en",
