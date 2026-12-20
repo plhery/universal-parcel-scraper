@@ -17,11 +17,19 @@ const COUNTRY = /,\s*US$/u;
 /** Whether a row is one the line from the US warehouse copies from USPS: placed USPS's way, or naming USPS. */
 const isUspsCopy = (content: string, location: string): boolean => USPS_PLACE.test(location.trim()) || USPS.test(content);
 
+// A US partner's row that writes its place in brackets before the wording, its empty fields kept, and no place apart:
+// "[Example Town,FL,,US] Shipping Order Created.".
+const BRACKETED = /^\[([^\]]{1,120})\]\s*(\S[\s\S]*)$/u;
+
 /**
- * A row copied from USPS is cut as Kun Express cuts its copies: USPS's explanation after an arrow and the place's ZIP
- * code go, and so does the country after the place, so the copies of one scan read alike.
+ * A row that heads its wording with its place in brackets has the place taken out. A row copied from USPS is cut as
+ * Kun Express cuts its copies: USPS's explanation after an arrow and the place's ZIP code go, and so does the country
+ * after the place, so the copies of one scan read alike.
  */
-export function splitFsqhRow(content: string, location: string): { content: string; location: string } {
+export function splitFsqhRow(raw: string, place: string): { content: string; location: string } {
+  const bracketed = place.trim() ? null : BRACKETED.exec(raw.trim());
+  const content = bracketed ? bracketed[2]! : raw;
+  const location = bracketed ? bracketed[1]!.split(',').map((part) => part.trim()).filter(Boolean).join(', ') : place;
   if (!isUspsCopy(content, location)) return { content, location };
   const parts = splitKunExpressRow(content, location);
   return { content: parts.content, location: parts.location.replace(COUNTRY, '') };

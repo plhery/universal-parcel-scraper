@@ -155,6 +155,21 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(china.events?.find((event) => event.description === 'Departed GOFO Regional Hub')).toMatchObject({ local_time: '2026-05-22T08:32:24' });
   });
 
+  it('takes the place a US partner writes in brackets before its order row out of the wording', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    const template = record.trackDetails[0];
+    record.trackDetails = [
+      ['2026-05-20 18:38:23', '广州', 'ARRIVAL', 'Package received and scanned at warehouse'],
+      ['2026-05-20 06:35:40', '', '', '[Example Town,FL,,US] Shipping Order Created.'],
+    ].map(([date, location, kind, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_location: location, track_kind: kind, track_content: content }));
+    Object.assign(record, { trackContent: 'Package received and scanned at warehouse', trackDate: '2026-05-20 18:38:23', trackLocation: '广州' });
+    const result = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
+    expect(result.events?.at(-1)).toMatchObject({ time: '2026-05-20T06:35:40+08:00', description: 'Shipping Order Created.',
+      location: 'Example Town, FL', stage: 'registered', stage_source: 'carrier_map' });
+  });
+
   it('names Royal Mail on the line to Britain and shows the line’s Chinese rows in English', () => {
     const result = parseHualeiTrack(JSON.parse(own('gb-line.json')), GB_NUMBER, FSQH, READ_AT)!;
     expect(result).toMatchObject({
