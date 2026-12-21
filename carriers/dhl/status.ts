@@ -88,11 +88,13 @@ export function missedRound(text: string): boolean {
 }
 
 /**
- * DHL's summary of the next round, "Zustellversuch am nächsten Werktag": it follows a failed attempt at the
- * door and a round DHL did not complete for its own reasons alike, so the newest scan says which.
+ * DHL's summary of the next round, "Zustellversuch am nächsten Werktag", in English "Delivery attempt on the next
+ * business day": it follows a failed attempt at the door and a round DHL did not complete for its own reasons alike, so
+ * the newest scan says which.
  */
 export function announcesRound(text: string): boolean {
-  return /^zustellversuch am\b/i.test(text.trim()) && !/\b(?:nicht|erfolglos|gescheitert)\b/i.test(text);
+  return /^(?:zustellversuch am|delivery attempt on)\b/i.test(text.trim())
+    && !/\b(?:nicht|erfolglos|gescheitert|not|unsuccessful|failed)\b/i.test(text);
 }
 
 /**

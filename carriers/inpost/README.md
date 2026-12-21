@@ -92,6 +92,11 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   marked `history_truncated`, so a fuller provider history naming InPost replaces it instead of
   sending the parcel back to registered. The hub's first warehouse scan ends this. The `trawl` step
   asks InPost UK's tracker for such a parcel when the browser service is configured.
+- InPost UK's tracker can also hold such a parcel only by its creation and a change of collection
+  point while the providers relay its whole journey under Yodel's name, as sentences without codes.
+  The carrier-scoped wording rules (`core/status/scoped.ts`) read the ones the shared rules miss or
+  misread: the national hub, the driver's round, and "Your parcel has been collected", which is the
+  recipient emptying the locker.
 - Each event keeps its place, a town or hub with its country. A delivered parcel keeps
   its delivery time, and the destination country is kept; the origin country is not.
 - The hub's recipient name and address are read, and on a delivered parcel the name given as its

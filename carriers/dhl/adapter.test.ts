@@ -633,6 +633,10 @@ describe('DHL public tracking normalization', () => {
     expect(read('Die Sendung konnte nicht zugestellt werden.')).toMatchObject({ current_stage: 'failed_attempt', status: 'exception' });
     // A summary that says an attempt failed is that failure.
     expect(read(delay, 'Zustellversuch am 10.08. nicht erfolgreich').current_stage).toBe('failed_attempt');
+    // The same summary in English.
+    const english = 'Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.';
+    expect(read(english, 'Delivery attempt on the next business day')).toMatchObject({ current_stage: 'in_transit', status: 'in_transit' });
+    expect(read('The shipment could not be delivered.', 'Delivery attempt on the next business day').current_stage).toBe('failed_attempt');
   });
 
   it('puts the expected delivery off to the next working day after a round DHL missed for its own reasons', () => {

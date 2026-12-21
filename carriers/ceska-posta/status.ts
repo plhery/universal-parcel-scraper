@@ -23,6 +23,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   // of exchange, cleared by its customs, then on to its delivery. None is an acceptance from the sender.
   'C1': 'in_transit',
   'C5': 'in_transit',
+  // Česká pošta's own office of exchange taking in an item from abroad, after the origin post sent it (C5).
+  'D8': 'in_transit',
   '-C': 'in_transit',
   'EZ': 'in_transit',
   'FB': 'in_transit',

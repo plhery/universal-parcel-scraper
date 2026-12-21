@@ -418,6 +418,15 @@
       "stage": "exception",
       "confirmedBy": "live",
       "note": "Abroad, the destination post sending an unclaimed item back: the return starts, before its collection for the way back."
+    },
+    {
+      "code": "4040",
+      "wording": "Container with your item is processed at the airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The container the item travels in processed at the destination airport, ten minutes before its arrival there (4021)."
     }
   ]
 }

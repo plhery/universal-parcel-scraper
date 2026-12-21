@@ -308,6 +308,26 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage('Almacenado temporalmente', { carrier: 'tipsa', provider: '17TRACK' })).toBeUndefined();
   });
 
+  it("reads InPost UK's sentences on a Yodel parcel as providers relay them under Yodel's name", () => {
+    expect(scopedWordingStage('Your parcel is at our national hub', { carrier: 'inpost', provider: 'ParcelsApp' })).toBe('in_transit');
+    expect(scopedWordingStage('Your parcel is with one of our drivers for delivery', { carrier: 'inpost', provider: 'Ship24' })).toBe('out_for_delivery');
+    expect(scopedWordingStage('Your parcel is with one of our drivers for delivery (due between 12:25 - 14:25)', { carrier: 'inpost', provider: 'ParcelsApp' }))
+      .toBe('out_for_delivery');
+    expect(scopedWordingStage('Your parcel has been collected', { carrier: 'inpost', provider: 'ParcelsApp' })).toBe('delivered');
+    // Elsewhere a parcel collected is one a courier took from its sender.
+    expect(scopedWordingStage('Your parcel has been collected', { carrier: 'dpd-uk', provider: 'ParcelsApp' })).toBeUndefined();
+    expect(classifyEvent('Your parcel has been collected')).toMatchObject({ stage: 'accepted' });
+    // ParcelsApp names Yodel for these rows; the locker's collection after its notice becomes the headline.
+    const read = withScopedWording({ tracking_provider: 'ParcelsApp', status: 'in_transit', current_stage: 'in_transit', discovered_carrier: 'inpost',
+      reported_carriers: ['Yodel'], events: [
+        { time: '2026-03-04T10:46:00.000Z', description: 'Your parcel has been collected', stage: 'in_transit', stage_source: 'wording:provider', reporting_carrier: 'Yodel' },
+        { time: '2026-03-04T08:14:00.000Z', description: 'Your parcel is ready to collect', stage: 'ready_for_pickup', stage_source: 'wording:language', reporting_carrier: 'Yodel' },
+        { time: '2026-03-04T07:00:00.000Z', description: 'Your parcel is with one of our drivers for delivery', stage: 'pending', stage_source: 'none', reporting_carrier: 'Yodel' },
+      ] }, 'ParcelsApp');
+    expect(read.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery']);
+    expect(read).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
   const answer = (overrides: Partial<CarrierResult> = {}): CarrierResult => ({
     tracking_provider: 'ParcelsApp', status: 'pending', current_stage: 'pending', discovered_carrier: 'buffalo-ex',
     reported_carriers: ['Buffalo Logistics'],

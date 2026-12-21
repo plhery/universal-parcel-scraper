@@ -95,6 +95,8 @@ const SCAN_STAGES: readonly [RegExp, Stage][] = [
   [/^(?:The shipment (?:has been|was) delivered to the recipient|Przesyłka została doręczona do odbiorcy)\.$/i, 'delivered'],
   // The courier found nobody: a DHL POP point or locker nearby will hold the parcel.
   [/^(?:DHL Courier did not reach the Recipient at the indicated delivery address\. The shipment will be waiting for collection in DHL POP in the nearest area|Kurier DHL nie zastał Odbiorcy pod wskazanym adresem doręczenia\. Przesyłka będzie oczekiwać na odbiór w Punkcie DHL POP \/ Automacie DHL POP BOX w najbliższej okolicy)\.$/i, 'failed_attempt'],
+  // Or the courier tries again the next working day.
+  [/^DHL Courier did not reach the Recipient at the indicated delivery address\. Next delivery attempt will take place in the next working day\.$/i, 'failed_attempt'],
   // The recipient refused the parcel, or left it uncollected, and it goes back: a return under way, then its end.
   [/^(?:The Recipient has refused to accept the shipment and it will be returned to the Sender|Odbiorca odmówił przyjęcia przesyłki i zostanie ona zwrócona do Nadawcy)\.?$/i, 'exception'],
   [/^(?:Shipment returned do sender\. Time for receipt has passed|Zwrot przesyłki do nadawcy - minął termin odbioru)\.?$/i, 'exception'],

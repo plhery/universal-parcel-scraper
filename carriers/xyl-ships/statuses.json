@@ -39,6 +39,7 @@
     {"wording": "Customs clearance was not approved. Awaiting further submission of documents for review. Again", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same hold written again days later, after the inspection."},
     {"wording": "Customs clearanceisin progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The destination's clearance under way, as the tracker runs its words together."},
     {"wording": "The goods are undergoing inspection.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The destination's customs inspecting the goods, between its clearance under way and its hold for documents: still in customs."},
-    {"wording": "Customs clearanceisin progress finished", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same clearance finished, two days before the parcel leaves the transit hub for the destination city: released, the parcel moves on."}
+    {"wording": "Customs clearanceisin progress finished", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same clearance finished, two days before the parcel leaves the transit hub for the destination city: released, the parcel moves on."},
+    {"wording": "Customs clearance delay: Awaiting payment of duties", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The destination's customs still holding the parcel until its duties are paid, days after the rows that named their amount."}
   ]
 }

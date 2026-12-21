@@ -32,6 +32,8 @@ const CODES: Record<string, ClassifiedStatus> = {
   '4021': { status: 'in_transit', stage: 'in_transit' },
   '4024': { status: 'in_transit', stage: 'in_transit' },
   '4074': { status: 'in_transit', stage: 'in_transit' },
+  // The container the item travels in processed at the destination's airport, minutes before its arrival there (4021).
+  '4040': { status: 'in_transit', stage: 'in_transit' },
   '41000': { status: 'delivered', stage: 'delivered' },
   '48000': { status: 'delivered', stage: 'delivered' },
   '67300': { status: 'in_transit', stage: 'in_transit' },

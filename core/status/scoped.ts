@@ -335,6 +335,25 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     carrier: 'valmo', wording: 'left … hub', stage: 'in_transit',
     note: "Valmo's ORDER_LEFT_HUB, with the hub's town: the parcel leaving a hub for the next one or the round.",
   },
+  // InPost UK's sentences on a parcel in Yodel's layouts, which providers relay under Yodel's or InPost's name and InPost's
+  // own trackers do not hold past its creation. SXW Express's and Techlink's maps read the same rows in their copies.
+  {
+    carrier: 'inpost', wording: 'your parcel is at our national hub', stage: 'in_transit',
+    note: "InPost UK's national hub taking the parcel in, after the flight landed and before its delivery depot.",
+  },
+  {
+    carrier: 'inpost', wording: 'your parcel is with one of our drivers for delivery', stage: 'out_for_delivery',
+    note: "InPost UK's driver's round from the depot that delivers the parcel, to the door or to a locker.",
+  },
+  {
+    carrier: 'inpost', wording: 'your parcel is with one of our drivers for delivery (due between … - …)', stage: 'out_for_delivery',
+    note: 'The same round with the two hours the parcel is due between.',
+  },
+  {
+    carrier: 'inpost', wording: 'your parcel has been collected', stage: 'delivered',
+    note: "The recipient taking the parcel out of an InPost locker, hours after InPost said it was ready to collect there. "
+      + 'Elsewhere a parcel collected is one a courier took from its sender.',
+  },
 ];
 
 // A rule whose wording has ellipses reads any wording that fills each of them with a short run.

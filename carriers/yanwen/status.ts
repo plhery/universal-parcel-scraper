@@ -112,6 +112,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at USPS Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   // The addressee is not known at the address: the round ends without a delivery, as USPS's own map reads it.
   ['Addressee Unknown', { status: 'exception', stage: 'failed_attempt' }],
+  // USPS sending the parcel back to its sender after a delivery it took back, with the reason it gives, as USPS's own
+  // map reads every return to sender.
+  ['Return to Sender', { status: 'exception', stage: 'returned' }],
+  ['Return to Sender Processed, No Mail Receptacle', { status: 'exception', stage: 'returned' }],
   // The post office holding the parcel for the recipient to collect, as the recipient asked, after its arrival there,
   // as USPS's own map reads it.
   ['Held at Post Office, At Customer Request', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],

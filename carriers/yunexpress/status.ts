@@ -63,6 +63,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // code 51 ("entered for delivery") comes at the minute its own history says the parcel is being prepared for delivery.
   ['Processing at Designated Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed from overseas hub', { status: 'in_transit', stage: 'in_transit' }],
+  // The last mile in Estonia taking the parcel in at its depot, then at the depot that delivers it, hours after the
+  // hand-over to it.
+  ['Your parcel arrived at our depot', { status: 'in_transit', stage: 'in_transit' }],
+  ['Your parcel arrived at our delivery depot', { status: 'in_transit', stage: 'in_transit' }],
   ['21 - Řádně podaná zásilka - do rozhodné doby', { status: 'in_transit', stage: 'in_transit' }],
   ['51 - pořízeno na dodání', { status: 'in_transit', stage: 'in_transit' }],
   // The hand-over to iMile, in the words 4PX gives it too.
