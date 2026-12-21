@@ -814,6 +814,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "Relayed without a code: SpeedX's scan 57102 at a facility after its arrival there, at the same second as its coded line."
+    },
+    {
+      "wording": "A preferred location was designated as a reception option for this shipment.",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "DHL's note, relayed without a code between the flight's departure and arrival, that the recipient chose a preferred place for the parcel: an instruction, not a scan, so the parcel keeps the stage it had."
     }
   ]
 }

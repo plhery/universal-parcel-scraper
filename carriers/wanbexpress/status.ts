@@ -81,6 +81,9 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['your parcel is on its way to inpost. please check back for updates', 'registered'],
   ['we have your parcel. please check back for updates', 'accepted'],
   ["we'll apply your my account preferences to this parcel delivery", null],
+  // DHL's note, relayed without a code between the flight's departure and arrival, that the recipient chose a preferred
+  // place for the parcel: an instruction, not a scan.
+  ['a preferred location was designated as a reception option for this shipment.', null],
   // A partner's pre-advice in other words, at the instant of the parcel's data; its sorting centre's arrival, also sent
   // under SupplierAndLastMileReceive; and its courier calling the recipient at the minute of an attempt.
   ['your parcel will soon be handed over to us! it is being prepared by the sender.', 'registered'],

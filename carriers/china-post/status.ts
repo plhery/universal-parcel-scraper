@@ -249,7 +249,8 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^【[^【】]+】退回(?:[，,]备注[:：].+)?$/u, 'exception'],
   [/^出口海关\/留存待验$/u, 'customs'],
   [/^(?:邮件|快件)(?:到达|离开)(?:$|[【，])/u, 'in_transit'],
-  [/^邮件已在【[^【】]+】完成分拣，准备发出$/u, 'in_transit'],
+  // Track123 words a domestic parcel's sorting at the collecting office with 快件 ("快件已在【…】完成分拣，准备发出").
+  [/^(?:邮件|快件)已在【[^【】]+】完成分拣，准备发出$/u, 'in_transit'],
   [/^邮件已乘机由【[^【】]+】飞往【[^【】]+】$/u, 'in_transit'],
   [/^【[^【】]+】已出口直封$/u, 'in_transit'],
   [/^(?:已交承运商运输|已?送交承运商|揽投配发)$/u, 'in_transit'],

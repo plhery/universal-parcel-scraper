@@ -163,6 +163,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // day after the hand-off, then its round, without a code.
   ['sorting center inbound, your shipment has arrived at sorting center', 'in_transit'],
   ['out for delivery, your shipment is out for delivery', 'out_for_delivery'],
+  // The Mexican last mile's round, relayed without a code.
+  ['shipment is out with courier for delivery', 'out_for_delivery'],
   // USPS's delivery office taking the parcel in, under CA, the day before its delivery.
   ['arrived at post office', 'in_transit'],
   // The local carrier's sorting centre, under CA, the day after HuaHan gave it the parcel.

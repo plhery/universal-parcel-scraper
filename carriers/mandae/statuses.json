@@ -25,6 +25,7 @@
     {"code": "Expirada", "wording": "Expirada", "unmapped": true, "language": "pt", "confirmedBy": "bundle", "note": "An order state (situacaoEncomenda) in Rastreaê's script, which shows the result from it; shown as a warning without saying whether the parcel ever left the store; the scans decide."},
     {"code": "Extraviada", "wording": "Extraviada", "stage": "exception", "language": "pt", "confirmedBy": "bundle", "note": "An order state (situacaoEncomenda) in Rastreaê's script, which shows the result from it; lost, filed among finished parcels."},
     {"code": "Cancelada", "wording": "Cancelada", "stage": "exception", "language": "pt", "confirmedBy": "bundle", "note": "An order state (situacaoEncomenda) in Rastreaê's script, which shows the result from it; cancelled, filed among finished parcels."},
-    {"code": "Bloqueada", "wording": "Bloqueada", "stage": "exception", "language": "pt", "confirmedBy": "bundle", "note": "An order state (situacaoEncomenda) in Rastreaê's script, which shows the result from it; blocked, filed among finished parcels."}
+    {"code": "Bloqueada", "wording": "Bloqueada", "stage": "exception", "language": "pt", "confirmedBy": "bundle", "note": "An order state (situacaoEncomenda) in Rastreaê's script, which shows the result from it; blocked, filed among finished parcels."},
+    {"wording": "Análise fiscal: encomenda liberada", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The end of the tax check on the way: the parcel released, its journey going on."}
   ]
 }

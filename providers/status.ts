@@ -115,6 +115,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['returns', "A bare returns scan: a courier bringing the parcel back to its depot after a round, as BUFFALO's between two rounds, or a return to the sender: the wording does not say which."],
   ['returned not verified', "A courier's trip back at its depot without a delivery, as BUFFALO's local courier's between two trips, or a parcel returned to its sender: the wording does not say which."],
   ['returns process instruction', "A courier's instruction for a parcel back from a round undelivered, as ParcelsApp relays it on BUFFALO's parcels before the next trip: it moves nothing."],
+  ['pod scanned', "A proof of delivery scanned at the courier's depot, as ParcelsApp relays it on BUFFALO's parcels hours after the delivery or the return to the sender it proves: paperwork, not a scan of the parcel."],
   ['exceptional parcel returned', "A forwarder's line, relayed between export and import clearance for parcels that went on to the last-mile carrier: the wording does not say what went back, or where."],
   ['common pracel status', 'A placeholder relayed beside Poczta Polska\'s scans, misspelt as it comes: it names no step.'],
   // Charges, paperwork and notices, as ParcelsApp relays them between scans.

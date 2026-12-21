@@ -230,6 +230,10 @@ describe('WanbExpress', () => {
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null,
       description: 'Your shipment address has been updated successfully , we wil arrange delivery according to new address' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+    // DHL's note that the recipient chose a preferred place, relayed between the flight's departure and arrival.
+    expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null,
+      description: 'A preferred location was designated as a reception option for this shipment.' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
     // And closes it as a gap that keeps the stage before it, whatever day it names.
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: 'Scheduled to <2031-04-23> .' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });

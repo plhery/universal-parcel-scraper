@@ -620,6 +620,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The parcel packed and taken to the airport in China, before the domestic clearance and the hand-over to the airline."
+    },
+    {
+      "wording": "Accepted at USPS Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "USPS taking the parcel in on the American last mile, after the line's hand-over: a step on the way, not the parcel's acceptance."
+    },
+    {
+      "wording": "Arrived at USPS Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A USPS facility receiving the parcel on the American last mile."
+    },
+    {
+      "wording": "Departed USPS Facility -> …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A USPS facility sending the parcel on, with USPS's sentence naming the facility, the day and the time, read as an ellipsis."
     }
   ]
 }

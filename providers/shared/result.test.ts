@@ -192,6 +192,45 @@ describe('shared provider result', () => {
     expect(classifyEvent('ESTIMATED DELIVERY DATE')).toEqual({ stage: 'pending', stage_source: 'none' });
   });
 
+  it("reads China Post's receipt and its sorting at the collecting office as Track123 relays them, as China Post's own map reads them", () => {
+    expect(classifyEvent('China Post has received the item')).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
+    expect(classifyEvent('快件已在【示例市揽收部】完成分拣，准备发出')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    // Sorted, without the parcel being ready to leave, stays unread as China Post's own relayed scans leave it.
+    expect(classifyEvent('快件已在【示例市揽收部】完成分拣')).toEqual({ stage: 'pending', stage_source: 'none' });
+  });
+
+  it("reads InPost Italy's titles as ParcelsApp relays them: the shipment created before InPost has the parcel, then its depots and sorting centres on the way", () => {
+    expect(classifyEvent('In preparazione La spedizione è stata creata ma il pacco non è ancora stato affidato alla rete InPost.'))
+      .toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    for (const wording of ['Pacco in deposito Il pacco si trova nel nostro deposito, da qui riprenderà il suo viaggio.',
+      'Pacco in attesa di trasferimento Il tuo pacco è in attesa di essere trasferito.',
+      'Partito dal centro di smistamento Il tuo pacco è partito da uno dei nostri centri di smistamento.', 'Pacco in deposito']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(wording) }), wording)
+        .toMatchObject({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // The title alone does not say who prepares the parcel.
+    expect(classifyEvent('In preparazione')).toEqual({ stage: 'pending', stage_source: 'none' });
+  });
+
+  it("reads WINIT's packing, relayed for the carrier that collects the parcel, as the time before that carrier has it", () => {
+    expect(classifyEvent('Item(s) packed')).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    expect(statusMapAnswer({ carrier: 'winit', providerCode: 'PAC', description: 'Item(s) packed' })).toMatchObject({ stage: 'accepted' });
+    // A bare packing still does not say whose.
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'packed' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
+  it("reads DHL's hand-over to the partner that delivers the parcel as a step on the way, not as a delivery forecast", () => {
+    const wording = 'Your shipment will be delivered by our logistics partner CTT. You can check the delivery status here:';
+    expect(classifyEvent(wording)).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(statusMapAnswer({ carrier: 'dhl-ecommerce-es', providerCode: null, description: wording })).toMatchObject({ stage: 'in_transit' });
+  });
+
+  it("leaves out the proof of delivery a South African courier scans after the trip, as ParcelsApp relays it on BUFFALO's parcels", () => {
+    expect(classifyEvent('POD SCANNED')).toEqual({ stage: 'pending', stage_source: 'none' });
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'pod scanned' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it("reads SkyPostal's hub steps relayed whole as its own map reads their codes, whichever carriers the provider names", () => {
     for (const [code, wording] of [['TIC', 'TAX ID COLLECTED'], ['DCO', 'DOCUMENTATION COMPLETE'], ['RUT', 'RECEPTACLE RECEIVED IN US TRANSPORT FACILITY'],
       ['XRS', 'X-RAY SCAN'], ['INC', 'NESTED TO RECEPTACLE'], ['PCN', 'PRE CUSTOMS ENTRY']] as const) {

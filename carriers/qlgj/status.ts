@@ -12,6 +12,9 @@ const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is |expected fligh
 const FLIGHT_DATE = /^(expected flight date is )\d{1,2}-\d{1,2}\.?$/;
 // The flight's landing names the airport: "Arrived at Sample Airport". The name becomes an ellipsis.
 const AIRPORT = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
+// USPS's rows on the American last mile can add its sentence naming the facility, the day and the time after an arrow:
+// "Departed USPS Facility -> Your item departed our USPS facility in …". The sentence becomes an ellipsis.
+const USPS_SENTENCE = /^([a-z][a-z ]{2,60} usps facility -> )your item .+$/;
 
 // Its notes in Chinese name the booked flight's day by month and day: "预计12.18日起飞". The day becomes an ellipsis.
 const FLIGHT_DAY_ZH = /^(预计)\d{1,2}\.\d{1,2}(日起飞)$/u;
@@ -21,7 +24,7 @@ const BRACKETED = /【[^【】]+】/g;
 const ECHOED = /^(.+?)\s*[(（]中文[:：][^()（）]*[)）]$/u;
 
 const key = (wording: string): string => wording.replace(ECHOED, '$1').replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
-  .replace(FLIGHT_DAY_ZH, '$1…$2').replace(AIRPORT, '$1…$2').replace(BRACKETED, '【…】');
+  .replace(FLIGHT_DAY_ZH, '$1…$2').replace(AIRPORT, '$1…$2').replace(USPS_SENTENCE, '$1…').replace(BRACKETED, '【…】');
 
 /** The stage Qilin's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
 export function qlgjStage(_code: string | null, wording: string): Stage | undefined {

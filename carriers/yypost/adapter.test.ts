@@ -323,4 +323,13 @@ describe('YYpost status vocabulary', () => {
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
     }
   });
+
+  it("reads the French last mile's failed attempts by their headline, whatever reason the brackets give", () => {
+    for (const reason of ['Recipient not at home', 'Unable to contact recipient', 'Address incomplete']) {
+      const wording = `Delivery Failed, Your shipment delivery attempt failed [${reason}]`;
+      expect(yypostStage(wording), wording).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'yypost', providerCode: null, description: wording }), wording)
+        .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
+  });
 });

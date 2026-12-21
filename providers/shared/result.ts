@@ -320,6 +320,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Intelcom's round (300), as its own map reads the title, before an explanation that says the parcel
   // "will be delivered today".
   if (/^on our way to you!(?:\s|$)/i.test(description)) return 'out_for_delivery';
+  // DHL's hand-over to the partner that delivers the parcel, with the link it gives cut off ("… our logistics partner CTT.
+  // You can check the delivery status here:"), as DHL eCommerce Spain's own map reads it: the hand-over, not a forecast.
+  if (/^your shipment will be delivered by our logistics partner [a-z][a-z .&-]{1,30}\. you can check the delivery status here:?$/i.test(description)) return 'in_transit';
   // A delivery still to come is no movement; only the rest of the text counts.
   const reported = deliveryForecastRemainder(description);
   if (reported !== undefined) return reported ? sourceEventStage(reported, includeBroadMovement) : undefined;
@@ -1183,6 +1186,17 @@ function providerWordingStage(description: string): Stage | undefined {
   // China Post's receipt of the mail without its first character ("国邮政已收取邮件"), as ParcelsApp relays it for a
   // Juxi Express parcel: read as the whole wording is.
   if (/^国邮政已收取邮件$/u.test(value)) return 'accepted';
+  // The same receipt in English, as ParcelsApp translates it and Track123 words it for a domestic parcel.
+  if (/^china post has received the (?:item|mail)[.!]?$/i.test(value)) return 'accepted';
+  // InPost Italy's titles, each with the sentence after it, as ParcelsApp relays them for a Mondial Relay parcel InPost
+  // carries in Italy: the shipment created before the parcel reaches InPost's network, then a depot holding it, the wait
+  // for its next transfer and its departure from a sorting centre, between the courier's collection and the round.
+  if (/^in preparazione la spedizione e stata creata ma il pacco non e ancora stato affidato alla rete inpost[.!]?$/i.test(value)) return 'registered';
+  if (/^(?:pacco in deposito(?: il pacco si trova nel nostro deposito, da qui riprendera il suo viaggio)?|pacco in attesa di trasferimento(?: il tuo pacco e in attesa di essere trasferito)?|partito dal centro di smistamento(?: il tuo pacco e partito da uno dei nostri centri di smistamento)?)[.!]?$/i.test(value)) return 'in_transit';
+  // WINIT's overseas warehouse packing the order (its PAC), as ParcelsApp relays it for the carrier that collects the
+  // parcel there, between that carrier's electronic data and the wait for its pickup: the carrier does not have the parcel
+  // yet. WINIT's own map reads it as the acceptance, since there WINIT is the carrier.
+  if (/^item\(s\) packed[.!]?$/i.test(value)) return 'registered';
   // A Chinese forwarder's arrival at its receiving point ("到达收货点") and departure from its operations centre
   // ("货物离开操作中心") without their first characters, as ParcelsApp relays them for a DHL parcel: read as the whole
   // wordings are.

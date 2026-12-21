@@ -393,6 +393,14 @@
     {"code": "OIT", "wording": "Package received by carrier. Origin scan", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The carrier's origin scan, after JS Express's warehouse collected the parcel."},
     {"code": "OIT", "wording": "Shipment departed origin facility. In transit.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The departure from the origin facility after its scan there."},
     {"code": "OIT", "wording": "Package en route to regional processing center.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "On its way to a regional processing centre, after the departure from origin."},
-    {"code": "OIT", "wording": "Arrived at regional hub. Processing.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The arrival at that regional hub, which processes the parcel on."}
+    {"code": "OIT", "wording": "Arrived at regional hub. Processing.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The arrival at that regional hub, which processes the parcel on."},
+    {"code": "OIT", "wording": "Handed to the carrier for transport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The origin leg in China: the parcel given to the carrier that takes it to the export flight."},
+    {"code": "OIT", "wording": "Sorted and ready to leave", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A Chinese sorting centre on the origin leg, before its departure scan."},
+    {"code": "OIT", "wording": "Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A departure scan on the origin leg in China, between two sorting centres."},
+    {"code": "OIT", "wording": "Departed for the next office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The origin leg's sorting centre sending the parcel on to the next one."},
+    {"code": "OIT", "wording": "Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "An arrival scan on the origin leg in China, at the next sorting centre."},
+    {"code": "OIT", "wording": "Departed for the next stop", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The origin leg's sorting centre sending the parcel on toward the airport."},
+    {"code": "OIT", "wording": "Received by airline", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airline taking the parcel for the export flight, before its departure."},
+    {"code": "OIT", "wording": "Airline departure", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export flight leaving China, before the destination's arrival and clearance."}
   ]
 }

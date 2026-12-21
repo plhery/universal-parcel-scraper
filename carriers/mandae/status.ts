@@ -17,6 +17,8 @@ export const MANDAE_EVENTS: Readonly<Record<string, Stage>> = {
   'Encomenda em rota': 'in_transit',
   // A tax check on the way, between the partner carrier's units: the parcel waits, then goes on.
   'Encomenda em análise fiscal': 'in_transit',
+  // The end of that check: the parcel released, its journey going on.
+  'Análise fiscal: encomenda liberada': 'in_transit',
   'Encomenda em rota final': 'out_for_delivery',
   'Entrega realizada': 'delivered',
 };

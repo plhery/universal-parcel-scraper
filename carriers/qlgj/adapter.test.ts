@@ -186,7 +186,11 @@ describe('Qilin International tracking adapter', () => {
       ['包裹已经起飞(中文:包裹已经起飞)', 'in_transit'],
       // The destination's import clearance under way, then completed, each with its English after it in brackets.
       ['目的国进口清关中（ Currently undergoing customs clearance in the destination country ）', 'customs'],
-      ['目的国清关完成 (Customs clearance in the destination country has been completed ）', 'in_transit']] as const) {
+      ['目的国清关完成 (Customs clearance in the destination country has been completed ）', 'in_transit'],
+      // USPS's rows on the American last mile, echoed, one with USPS's sentence naming the facility, day and time.
+      ['Accepted at USPS Facility(中文:Accepted at USPS Facility)', 'in_transit'],
+      ['Arrived at USPS Facility(中文:Arrived at USPS Facility)', 'in_transit'],
+      ['Departed USPS Facility -> Your item departed our USPS facility in SAMPLE DISTRIBUTION CENTER on March 5, 2031 at 4:35 am. The item is currently in transit to the destination.(中文:Departed USPS Facility -> Your item departed our USPS facility in SAMPLE DISTRIBUTION CENTER on March 5, 2031 at 4:35 am. The item is currently in transit to the destination.)', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
     for (const description of ['Estimated departure is March 5th', 'Estimated arrival date is March 22nd', 'Expected flight on Mar. 5th',

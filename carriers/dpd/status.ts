@@ -93,6 +93,7 @@ export function apiStage(description: unknown): Stage | null {
  * enumeration named beside them. CCO has no twin; it ends customs clearance.
  * HUI, HUS, DLS and DLQ are the hub and delivery-depot scans a verified
  * domestic history lists between ORI and DLO, each labelled with one movement.
+ * A Belgian history to Ireland adds HUO as the parcel leaves the hub.
  * A German history adds SPX before the line haul, the failed rounds DEX, DLR
  * and DLW, and the pickup-point scans: DEHD and DEHDY when the parcel reaches
  * the point, DODEI (twin AVAILABLE_FOR_COLLECTION) and the notice DOMSDLO when
@@ -130,6 +131,7 @@ const SCAN_STAGES: Readonly<Record<string, Stage>> = {
   SPX: 'in_transit', // "Your parcel is on our premises, it will soon be on its way"
   SPW: 'in_transit', // "Your parcel is on our premises", at a hub after HUS
   HUI: 'in_transit', // "Your parcel arrived at our hub"
+  HUO: 'in_transit', // "Your parcel left our hub"
   HUS: 'in_transit', // "Your parcel is ready to be transported to our next premises"
   LHI: 'in_transit', // "Your parcel is on its way", between the hub and the delivery depot
   DLI: 'in_transit', // "Destination depot - Inbound", twin AT_DELIVERY_CENTER

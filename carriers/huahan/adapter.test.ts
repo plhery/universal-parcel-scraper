@@ -507,6 +507,9 @@ describe('HuaHan status map', () => {
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'Cancellation of parcel rerouting. Forwarding to home address' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     expect(huahanStage('', 'Cancellation of parcel rerouting. Forwarding to home address')).toBeNull();
+    // The Mexican last mile's round, relayed without a code.
+    expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'Shipment is out with courier for delivery' }))
+      .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     // The destination carrier's address change, relayed without a code after the hand-off.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'Change of delivery address' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // Its transfer warehouse collecting the parcel after the departure from the origin facility and shipping it out.

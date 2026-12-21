@@ -19,6 +19,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => e
 // GOFO's own map reads its code 206.
 const GOFO_ATTEMPT = /^delivery exception, /;
 
+// The French last mile's failed attempt, its reason in brackets after the sentence: "Delivery Failed, Your shipment
+// delivery attempt failed [Recipient not at home]".
+const FAILED_ATTEMPT = /^delivery failed, your shipment delivery attempt failed \[[^\]]+\]$/;
+
 // iMile's scans on its last mile, its sentence after YYpost's event name: "Delivery, Your order has arrived
 // at 【…】". They read as iMile's map reads them, and its delivery day booked moves nothing.
 const IMILE_LEG = /^delivery, (?=\S)/;
@@ -30,7 +34,7 @@ const IMILE_LEG = /^delivery, (?=\S)/;
 function mappedStage(wording: string): Stage | null | undefined {
   const stripped = withoutGofoSupportLine(wording);
   const text = stripped === wording ? wording : stripped.replace(/\.$/, '');
-  const mapped = WORDINGS.get(normalizeStatusWording(text)) ?? (GOFO_ATTEMPT.test(text.toLowerCase()) ? 'failed_attempt' : undefined);
+  const mapped = WORDINGS.get(normalizeStatusWording(text)) ?? (GOFO_ATTEMPT.test(text.toLowerCase()) || FAILED_ATTEMPT.test(text.toLowerCase()) ? 'failed_attempt' : undefined);
   const leg = mapped ? null : IMILE_LEG.exec(text.toLowerCase());
   return leg ? imileSentenceStage('', text.slice(leg[0].length)) : mapped;
 }

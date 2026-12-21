@@ -50,6 +50,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-16",
       "note": ""
+    },
+    {
+      "code": "HUO",
+      "wording": "Your parcel left our hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Scan code: the parcel leaving a hub, after HUI's arrival there."
     }
   ]
 }
