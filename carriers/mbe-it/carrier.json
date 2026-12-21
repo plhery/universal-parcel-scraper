@@ -29,7 +29,8 @@
     "history",
     "location",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.mbe.it/it/tracking?c={trackingNumber}",

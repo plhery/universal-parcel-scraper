@@ -44,8 +44,8 @@ function clockOf(value: string): string | undefined {
 /**
  * The tracker's page for one code (`/es/tracking?c=<code>`). It shows the code with the courier
  * that carries the shipment, who signed for it, and the courier's scans newest first, each as its
- * place and its wording in the courier's Spanish. The signer stays behind; the scans keep their
- * wall clock, as the page gives no zone.
+ * place and its wording in the courier's Spanish. The scans keep their wall clock, as the page
+ * gives no zone.
  */
 export function parseMbeEs(html: string, raw: string): CarrierResult {
   const code = normalizeMbeEsNumber(raw);
@@ -77,6 +77,7 @@ export function parseMbeEs(html: string, raw: string): CarrierResult {
 
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? fields.get('Firmado por') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -84,6 +85,7 @@ export function parseMbeEs(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

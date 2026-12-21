@@ -63,7 +63,11 @@ describe('MBE Italy HTTP adapter', () => {
     expect(result.events!.at(-1)).not.toHaveProperty('location');
     expect(result).toMatchObject({ status: 'delivered', delivery_carrier: 'ups', delivery_tracking_number: fixture('history-es')[0].packageTrackingNumber,
       last_update: null, last_update_local: '2026-11-13T10:45:01' });
-    expect(JSON.stringify(result)).not.toContain('signature');
+    // The fixture's signer is removed.
+    expect(result).not.toHaveProperty('signed_by');
+    const signed = fixture('history-es');
+    signed[0].signature = 'SAMPLE SIGNER';
+    expect(hub(signed, SPAIN)).toMatchObject({ signed_by: 'SAMPLE SIGNER' });
   });
 
   it('reads the package a code names, and the first for the whole shipment', () => {
@@ -71,6 +75,13 @@ describe('MBE Italy HTTP adapter', () => {
     expect(hub(payload, `${SPAIN}-02`)).toMatchObject({ last_status_text: 'DELIVERED', delivery_tracking_number: payload[1].packageTrackingNumber });
     expect(hub([...payload].reverse(), SPAIN)).toMatchObject({ last_status_text: 'ENTREGADO', delivery_tracking_number: payload[0].packageTrackingNumber });
     expect(() => hub(payload, `${SPAIN}-04`)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it("reads the package a courier's own number is on", () => {
+    const payload = fixture('history-es');
+    expect(parseMbeIt(fixture('delivered-brt'), fixture('delivered-brt')[0].courierTracking)).toMatchObject({ last_status_text: 'CONSEGNATA' });
+    expect(parseMbeIt(payload, payload[1].packageTrackingNumber)).toMatchObject({ last_status_text: 'DELIVERED' });
+    expect(() => parseMbeIt(payload, UPS)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it('names a courier only when its rules claim the number and the hub calls it by that name', () => {

@@ -5072,6 +5072,10 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.mbe\.es\/es\/tracking(?:\?c=ES9999-0X-000000AAAA)?$/,
     marker: /No se ha encontrado ningún envío para el código introducido/,
     forwarding: { notFound: /No se ha encontrado ningún envío para el código introducido/ } },
+  // The page asks the MBE hub for the number in its address and draws the shipment or its notice, which names no number.
+  { carrier: 'mbe-hr', number: 'HR9999-0X-000000AAAA',
+    route: /^https:\/\/www\.mbe\.hr\/tracking\/\?trackingNumber=HR9999-0X-000000AAAA$/,
+    marker: /Nema rezultata\. Molimo pokušajte ponovo\./ },
   { carrier: 'mbe-it', number: 'IT9999-0X-000000AAAA',
     route: /^https:\/\/www\.mbe\.it\/it\/tracking(?:\?c=IT9999-0X-000000AAAA)?$/,
     marker: /Nessuna spedizione trovata per il codice inserito/,

@@ -1,0 +1,53 @@
+[
+  {
+    "mbeTrackingNumber": "HR9999-0X-000000AAAA-01",
+    "packageTrackingNumber": "9000000017",
+    "courierName": "BOXNOW",
+    "currentCourierStatus": "in-depot",
+    "currentCourierStatusDescr": "in-depot",
+    "signature": "",
+    "courierTracking": "9000000017",
+    "trackingDate": "2026-12-01 09:15",
+    "histories": [
+      {
+        "date": "2026-12-02T08:10:20Z",
+        "courierStatus": "in-depot",
+        "courierStatusDescription": "in-depot",
+        "locationDescription": "",
+        "city": "Synthetic depot",
+        "mbeCode": "3",
+        "mbeCodeDescr": "In Transit"
+      },
+      {
+        "date": "2026-12-01T09:15:30Z",
+        "courierStatus": "new",
+        "courierStatusDescription": "new",
+        "locationDescription": "",
+        "city": "Synthetic sender",
+        "mbeCode": "3",
+        "mbeCodeDescr": "In Transit"
+      }
+    ]
+  },
+  {
+    "mbeTrackingNumber": "HR9999-0X-000000AAAA-02",
+    "packageTrackingNumber": "9000000025",
+    "courierName": "BOXNOW",
+    "currentCourierStatus": "new",
+    "currentCourierStatusDescr": "new",
+    "signature": "",
+    "courierTracking": "9000000025",
+    "trackingDate": "2026-12-01 09:15",
+    "histories": [
+      {
+        "date": "2026-12-01T09:15:30Z",
+        "courierStatus": "new",
+        "courierStatusDescription": "new",
+        "locationDescription": "",
+        "city": "",
+        "mbeCode": "3",
+        "mbeCodeDescr": "In Transit"
+      }
+    ]
+  }
+]

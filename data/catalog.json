@@ -93274,12 +93274,25 @@
     "timezone": "Europe/Zagreb",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mbe-hr",
+      "localClocks": true
     },
     "canaryUrl": "https://www.mbe.hr/",
+    "trackingUrlTemplate": "https://www.mbe.hr/tracking/?trackingNumber={trackingNumber}",
     "trackingSearchUrl": "https://www.mbe.hr/tracking/",
     "helpUrl": "https://www.mbe.hr/contact/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "mbe.hr"
+        ],
+        "pathPattern": "^/(?:en/)?tracking/?$",
+        "params": [
+          "trackingNumber",
+          "c"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "mbe-it": {

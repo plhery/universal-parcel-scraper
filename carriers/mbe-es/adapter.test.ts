@@ -115,8 +115,7 @@ describe('MBE Spain replies', () => {
     ]);
     expect(result.events!.at(-1)).toEqual({ local_time: '2026-11-12T16:17:00', description: 'El remitente creó una etiqueta; UPS aún no ha recibido el paquete.',
       stage: 'registered', stage_source: 'carrier_map' });
-    // The signer stays behind.
-    expect(JSON.stringify(result)).not.toContain('FIRMANTE');
+    expect(result.signed_by).toBe('FIRMANTE');
   });
 
   it('reads a shipment on its way by its newest staged scan, and one without scans as listed', () => {

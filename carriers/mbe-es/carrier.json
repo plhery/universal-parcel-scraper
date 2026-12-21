@@ -31,7 +31,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.mbe.es/es/tracking?c={trackingNumber}",
@@ -49,12 +50,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
       "delivery_partner",
-      "delivered_at",
-      "signatory"
+      "delivered_at"
     ],
     "unavailable": [
       "offset_timestamps",

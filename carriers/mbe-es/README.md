@@ -34,8 +34,7 @@ Tracked through the MBE network's hub, then that page.
 - Each scan is the courier's place, a hyphen, then its wording in Spanish. The place goes to the
   location and the wording is staged.
 - The page gives clocks without a zone, so each scan keeps its wall clock as `local_time`.
-- The signer and the delivery clock in the page's header are not kept; the delivered scan has the
-  same clock.
+- The delivery clock in the page's header is not kept; the delivered scan has the same clock.
 - No detection rule claims the code yet; it is an open gap in
   [`core/detection/gaps.json`](../../core/detection/gaps.json) until more samples show its shape.
 

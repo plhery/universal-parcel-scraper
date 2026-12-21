@@ -1833,6 +1833,7 @@ import { adapter as maxPakket } from '../carriers/max-pakket/adapter.js';
 import { adapter as maxway } from '../carriers/maxway/adapter.js';
 import { adapter as mayiyinfu } from '../carriers/mayiyinfu/adapter.js';
 import { adapter as mbeEs } from '../carriers/mbe-es/adapter.js';
+import { adapter as mbeHr } from '../carriers/mbe-hr/adapter.js';
 import { adapter as mbeIt } from '../carriers/mbe-it/adapter.js';
 import { adapter as mcExpress } from '../carriers/mc-express/adapter.js';
 import { adapter as mcmCourier } from '../carriers/mcm-courier/adapter.js';
@@ -5146,6 +5147,7 @@ export const REGISTRY: RegistryDefinition = {
     "maxway": maxway,
     "mayiyinfu": mayiyinfu,
     "mbe-es": mbeEs,
+    "mbe-hr": mbeHr,
     "mbe-it": mbeIt,
     "mc-express": mcExpress,
     "mcm-courier": mcmCourier,
@@ -9660,7 +9662,7 @@ export const REGISTRY: RegistryDefinition = {
     "mbe-de": "universal",
     "mbe-es": "mbe-es",
     "mbe-fr": "universal",
-    "mbe-hr": "universal",
+    "mbe-hr": "mbe-hr",
     "mbe-it": "mbe-it",
     "mbw-courier": "universal",
     "mc-express": "mc-express",

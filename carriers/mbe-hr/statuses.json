@@ -1,4 +1,8 @@
 {
   "carrier": "mbe-hr",
-  "entries": []
+  "entries": [
+    {"code": "new", "wording": "Parcel has been registered in the system", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "BOX NOW's own code, which the hub gives as a scan's status and wording. BOX NOW's other codes are in its adapter's vocabulary."},
+    {"code": "1", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The hub's own code beside a courier's delivery scan; seen for an MBE Spain package."},
+    {"code": "3", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The hub's own code beside a courier's scans between collection and delivery; seen for an MBE Spain package."}
+  ]
 }

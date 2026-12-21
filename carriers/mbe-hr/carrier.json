@@ -18,11 +18,23 @@
   "timezone": "Europe/Zagreb",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "mbe-hr",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number",
+    "signed_by"
+  ],
   "portal": {
+    "url": "https://www.mbe.hr/tracking/?trackingNumber={trackingNumber}",
     "searchUrl": "https://www.mbe.hr/tracking/",
     "helpUrl": "https://www.mbe.hr/contact/",
     "canaryUrl": "https://www.mbe.hr/",
@@ -31,6 +43,17 @@
     "discarded": [],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "mbe.hr"
+      ],
+      "pathPattern": "^/(?:en/)?tracking/?$",
+      "params": [
+        "trackingNumber",
+        "c"
+      ]
+    }
+  ],
   "detection": []
 }

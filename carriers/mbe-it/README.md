@@ -18,16 +18,19 @@ its two digits.
 - The hub finds a code only with its hyphens and in capitals, so the adapter writes them back.
 - The reply lists the shipment's packages. A code for the whole shipment reads its first package; a package's code
   reads that package.
-- The courier is named, with its number, when that courier's rules claim the number whole at high confidence and the
-  hub calls the courier by that carrier's name. BRT's eighteen-digit label number is no number BRT's rules claim.
+- The hub finds a package by the courier's own number too. The reply then lists every package of its shipment, and
+  the adapter reads the one that carries the number.
+- The courier is named, with its number, when its rules allow the number and the hub gives its name in full, or when
+  they claim the number whole at high confidence and the hub's name starts with its own. BRT's eighteen-digit label
+  number is no number BRT's rules claim.
 - Some couriers come with their scans, newest first: the courier's wording, its town and the hub's own code, which
   files every scan between collection and delivery as in transit. Others, BRT among them, come with their current
   status and its clock only, kept as one scan.
 - The hub writes a scan's clock with a Z, but the hours are the courier's wall clock, as MBE's own pages show them
   unchanged, so each scan keeps it as `local_time`.
-- The hub answers a code from any MBE country whatever country it is sent with; the adapter takes Italian codes only.
-- A code the hub holds nothing under is answered with HTTP 404 and "Tracking number not found". The signer stays
-  behind.
+- The hub answers a code from any MBE country whatever country it is sent with; the adapter takes Italian codes
+  only. [MBE Croatia](../mbe-hr/README.md) reads the same hub.
+- A code the hub holds nothing under is answered with HTTP 404 and "Tracking number not found".
 - No detection rule claims the code yet; it is an open gap in
   [`core/detection/gaps.json`](../../core/detection/gaps.json) until more samples show its shape.
 

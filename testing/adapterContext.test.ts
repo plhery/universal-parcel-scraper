@@ -149,7 +149,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'smartpost-genova': ['TEST0000000001'], 'la-nuova-posta': ['1000010000001'], 'infotec-servizi': ['TEST0000000001'],
   sharf: ['TEST0000000001'], 'pallex-it': ['IT0000000001'],
   akropost: ['AKZZ9000000017'], 'tdv-group': ['TEST0000000001'],
-  'ec-courier-network': ['ECN0000000001'],
+  'ec-courier-network': ['ECN0000000001'], 'mbe-hr': ['HR9999-0X-000000AAAA'],
   'tap-cargo': ['04799999981'], rangel: ['TEST0000000001'], 'tarom-cargo': ['281-40404044'],
   'air-algerie-cargo': ['124-99999992'], 'air-astana-cargo': ['465-99999992'], 'pia-cargo': ['214-99999992'],
   'wideroe-cargo': ['701-99999992'], 'air-india-cargo': ['098-99999992'],
