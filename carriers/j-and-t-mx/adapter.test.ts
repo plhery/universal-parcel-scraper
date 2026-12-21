@@ -99,7 +99,7 @@ describe('J&T Express Mexico HTTP adapter', () => {
 
   it('names no one where the brackets for who took the parcel are empty', () => {
     const result = parseJAndTMx(changed('delivered', (body) => {
-      body.data.details[0].customerTracking = '【Sample City Branch】¡Envío entregado! La persona que recibió el envío【】. Si requieres mayor información, comunícate al: 5500000000';
+      body.data.details[0]!.customerTracking = '【Sample City Branch】¡Envío entregado! La persona que recibió el envío【】. Si requieres mayor información, comunícate al: 5500000000';
     }), DELIVERED);
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events![0]!.original_description)

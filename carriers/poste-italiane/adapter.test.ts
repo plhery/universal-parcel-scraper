@@ -592,7 +592,7 @@ describe('Poste Italiane response parsing', () => {
     // The scan stored before its place was read stays the same one.
     const at = '2026-01-02T00:00:00.000Z';
     const wording = 'disponibile per il ritiro entro i termini indicati su sms/email';
-    expect(sameInstantIdentityPolicy.matches({ time: at, description: wording, location: 'EXAMPLE TOWN (XX), IT' } as never,
+    expect(sameInstantIdentityPolicy.matches!({ time: at, description: wording, location: 'EXAMPLE TOWN (XX), IT' } as never,
       { time: at, description: wording, location: '' } as never)).toBe(true);
   });
 
