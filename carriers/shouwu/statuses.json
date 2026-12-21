@@ -1792,6 +1792,7 @@
     {"wording": "Shipment Sorting Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Shouwu's facility in China sorting the parcel, after its arrival there."},
     {"wording": "Shipment Staged for Dispatch", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel readied at that facility to leave it, days before its departure."},
     {"wording": "Shipment Arrived at Destination Country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel in the destination country after export customs released it at the origin port, before the import clearance."},
-    {"wording": "Sent to the service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Shouwu handing the parcel to the carrier that delivers it in the destination country, two days after the flight landed."}
+    {"wording": "Sent to the service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Shouwu handing the parcel to the carrier that delivers it in the destination country, two days after the flight landed."},
+    {"wording": "Hand over from driver to ParcelShop", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD's driver handing the parcel to a Pickup ParcelShop, hours after the round's \"Delivered.\" in France: the parcel waits at the shop for its recipient, as DPD Austria's HANDOVER/SHOP."}
   ]
 }
