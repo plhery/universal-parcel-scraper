@@ -32,6 +32,14 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Przesyłka w Oddziale Ambro Express",
+      "stage": "in_transit",
+      "language": "pl",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The parcel at the delivering branch, after the sending branch sent it out and before the courier's round."
+    },
+    {
       "wording": "Przesyłka przekazana do doręczenia",
       "stage": "out_for_delivery",
       "language": "pl",
