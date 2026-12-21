@@ -148,11 +148,18 @@ describe('Foshan Qianhe tracking adapter', () => {
       ['2026-05-20T01:46:35+08:00', 'Shipping Label Created', ''],
     ]);
     expect(result.events?.some((event) => event.local_time || event.time_zone)).toBe(false);
-    // A record with a row in China is on a line from China, where GOFO’s rows keep their wall clock.
+    // A record with a row in China is on a line from China, where GOFO’s rows keep their wall clock when the platform wrote
+    // them a day after it.
     record.trackDetails.push({ ...template, track_id: '9', track_date: '2026-05-19 10:00:00', track_createdate: '2026-05-19 10:00:00',
       track_location: '广州', track_kind: '', track_content: '货物已到达仓库' });
+    record.trackDetails[0].track_createdate = '2026-05-23 14:21:07';
     const china = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
     expect(china.events?.find((event) => event.description === 'Departed GOFO Regional Hub')).toMatchObject({ local_time: '2026-05-22T08:32:24' });
+    // Written hours after its clock, the copy is on the platform's: read on the place's, the scan would come after its writing.
+    record.trackDetails[0].track_createdate = '2026-05-22 16:32:30';
+    const written = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
+    expect(written.events?.find((event) => event.description === 'Departed GOFO Regional Hub')).toMatchObject({ time: '2026-05-22T08:32:24+08:00' });
+    expect(written.events?.find((event) => event.description === 'Departed GOFO Regional Hub')).not.toHaveProperty('local_time');
   });
 
   it('takes the place a US partner writes in brackets before its order row out of the wording', () => {

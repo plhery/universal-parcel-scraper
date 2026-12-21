@@ -54,6 +54,25 @@ function fromUsWarehouse(rows: readonly HualeiRow[]): boolean {
     && warehouse.every((row) => /^[A-Z]{2}$/.test(row.location.trim()) && usStateTimeZone(row.location) !== null);
 }
 
+// The platform's stamps, on Beijing's clock, and a row's clock, as the track interface writes them.
+const HUALEI_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
+const digits = (clock: string | undefined): number => {
+  const match = HUALEI_CLOCK.exec(clock?.trim() ?? '');
+  return match ? Date.parse(`${match[1]}T${match[2]}Z`) : Number.NaN;
+};
+// Every US clock is at least twelve hours behind Beijing's.
+const US_BEHIND_BEIJING_MS = 12 * 3_600_000;
+
+/**
+ * Whether the platform wrote a row less than twelve hours after its clock's digits. Read on a US place's clock, the
+ * scan would then come after the row was written, so the row is on the platform's clock: a copy of GOFO's hub scan
+ * written eight hours after its digits, GOFO's own reply giving the same instant on Chicago's clock 14 hours earlier.
+ */
+function writtenBeforeUsScan(clock: string, written: string | undefined): boolean {
+  const gap = digits(written) - digits(clock);
+  return Number.isFinite(gap) && gap < US_BEHIND_BEIJING_MS;
+}
+
 /**
  * A row's clock. The line's rows in China, placed in Chinese, at "CN" or without a place, or worded
  * in Chinese, are on the platform's Beijing clock, and so is a row the platform stamped as it wrote
@@ -63,13 +82,14 @@ function fromUsWarehouse(rows: readonly HualeiRow[]): boolean {
  * 00:40 the next day, its label's copies give the same minute to the second and to the minute, and
  * GOFO's hub scans and label come thirteen to sixteen hours after their place's clock. A row copied
  * from USPS is read so on any line. The rows other lines copy from abroad, an airport, warehouse or
- * hub named in English, keep that place's wall clock, and so does GOFO's label.
+ * hub named in English, keep that place's wall clock, and so does GOFO's label, unless the platform wrote a US
+ * partner's row less than twelve hours after its clock: that row is on the platform's clock too.
  */
 function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' {
   const { clock, content, location, written } = row;
   if (written && written.trim() === clock.trim()) return 'platform';
   if (isUspsCopy(content, location) || fromUsWarehouse(rows)) return 'platform';
-  if (isHualeiUsPartnerRow(content, location)) return 'wall';
+  if (isHualeiUsPartnerRow(content, location)) return writtenBeforeUsScan(clock, written) ? 'platform' : 'wall';
   return !location.trim() || inChina(row) ? 'platform' : 'wall';
 }
 
