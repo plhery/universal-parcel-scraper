@@ -116,6 +116,22 @@ describe('Nova Poshta movement parser', () => {
     value.alternativeNumbersGWNew.pop();
     expect(() => parseNovaPoshtaHistory(value, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
+  it('follows a parcel nobody collected back to its sender under its return waybill', () => {
+    const BACK = '59000000000003';
+    const value = history(); value.alternativeNumbersGWNew.push({ name: 'NPU_Return', number: BACK });
+    const [accepted, waiting] = value.tracking;
+    waiting.event_status = 'passed';
+    const row = (day: number, code: string, event: string, event_name: string, parcel_number = BACK) => ({ ...waiting, code, event, event_name,
+      parcel_number, number: parcel_number, date: `2026-01-0${day}T10:00:00.000000Z` });
+    value.tracking = [accepted, waiting, row(4, '102', 'OrderCargoReturn', 'Return', NUMBER), row(5, '5', 'Departure', 'Left the branch'),
+      row(6, '7', 'ArrivalRecipientWarehouse', 'Arrived at the branch'), { ...row(7, '9', 'ReceivedDoors', 'Delivered at the address'), event_status: 'now' }];
+    const result = parseNovaPoshtaHistory(value, NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender', last_update: '2026-01-07T10:00:00Z' });
+    for (const field of ['delivered_at', 'pickup_point', 'expected_delivery', 'receiver_address']) expect(result).not.toHaveProperty(field);
+    expect(result.events!.map((event) => [event.stage, event.provider_leg, event.original_description])).toEqual([
+      ['returned', 'return', 'Delivered at the address'], ['returned', 'return', undefined], ['returned', 'return', undefined],
+      ['returned', undefined, undefined], ['ready_for_pickup', undefined, undefined], ['accepted', undefined, undefined]]);
+  });
   it('allows administrative references when the actual parcel identity is bound', () => {
     const value = history(); value.tracking[1].number = '104-SYNTHETIC'; value.tracking[1].code = '104';
     value.tracking[1].event = 'OrderRedirecting'; value.tracking[1].event_name = 'Delivery location has been changed';

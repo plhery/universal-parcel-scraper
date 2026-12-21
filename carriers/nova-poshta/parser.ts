@@ -19,6 +19,10 @@ const PICKUP_EVENTS = new Set(['ArrivalRecipientWarehouse', 'ArrivalRecipientPos
 // Partners abroad that deliver Nova Poshta exports under their own number.
 const PARTNERS: Readonly<Record<string, string>> = { UPS: 'ups', PylonLogisticsUPS: 'ups', PylonLogisticsGofoExpress: 'gofo' };
 const DELIVERY_REFERENCES = new Set(['NPU', 'NPU_Redirecting']);
+// The waybill a parcel goes back to its sender under. The feed goes on with that waybill's movements.
+const RETURN_REFERENCE = 'NPU_Return';
+// The stages a movement towards the sender takes as the return: its rounds, its wait and its delivery are the sender's.
+const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 function movementTime(value: unknown): string | undefined {
   const text = clean(value, 64);
   // Luxon normalizes impossible offsets; those must remain unresolved.
@@ -108,8 +112,9 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
       parcelNumbers.add(normalizeTrackingNumber(parcel.number));
     }
   }
-  // The website lists redirected waybills separately from return and payment
-  // references. Only a declared delivery reference may extend this history.
+  // The website lists redirected and return waybills beside payment and order
+  // references. Only the waybills the parcel itself travels under may extend this history.
+  const returnNumbers = new Set<string>();
   for (const field of ['alternativeNumbersGW', 'alternativeNumbersGWNew']) {
     const references = payload[field];
     if (references === undefined) continue;
@@ -118,14 +123,15 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
       if (!isRecord(reference) || typeof reference.name !== 'string' || typeof reference.number !== 'string'
         || !reference.number.trim() || reference.number.length > 64) throw new SchemaError(PROVIDER);
       if (DELIVERY_REFERENCES.has(reference.name)) parcelNumbers.add(normalizeTrackingNumber(reference.number));
+      if (reference.name === RETURN_REFERENCE) returnNumbers.add(normalizeTrackingNumber(reference.number));
     }
   }
   let current: CarrierEvent | undefined;
   const points = new Map<CarrierEvent, string>();
   const events: CarrierEvent[] = payload.tracking.flatMap(row => {
-    if (!isRecord(row) || typeof row.parcel_number !== 'string' || !parcelNumbers.has(normalizeTrackingNumber(row.parcel_number))) {
-      throw new SchemaError(PROVIDER, 'Nova Poshta returned mixed shipment history');
-    }
+    const waybill = isRecord(row) && typeof row.parcel_number === 'string' ? normalizeTrackingNumber(row.parcel_number) : '';
+    const returning = !parcelNumbers.has(waybill) && returnNumbers.has(waybill);
+    if (!isRecord(row) || !returning && !parcelNumbers.has(waybill)) throw new SchemaError(PROVIDER, 'Nova Poshta returned mixed shipment history');
     if (typeof row.event_status !== 'string' || !['passed', 'now', 'future'].includes(row.event_status)) throw new SchemaError(PROVIDER, 'Nova Poshta returned an invalid movement state');
     // A dated future rail point is a plan, not a completed scan.
     if (row.event_status === 'future') return [];
@@ -133,11 +139,14 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
     if (!description || !code) throw new SchemaError(PROVIDER, 'Nova Poshta returned an empty movement');
     const timeText = clean(row.date, 64), time = movementTime(timeText);
     const name = clean(row.event, 64);
-    const stage = EVENT_STAGES[name] ?? movementStage(code);
+    const mapped = EVENT_STAGES[name] ?? movementStage(code);
+    const stage = returning && mapped && TRIP.has(mapped) ? 'returned' : mapped;
     const location = clean(row.settlement_name, 200);
     const clock = time ? abroadClock(time, location) ?? { time } : timeText ? { provider_time_text: timeText } : {};
-    const event: CarrierEvent = { description, provider_code: code, ...clock,
-      ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+    const event: CarrierEvent = { ...(returning && mapped === 'delivered'
+      ? { description: 'Returned to the sender', original_description: description } : { description }),
+      provider_code: code, ...clock, ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(returning ? { provider_leg: 'return' } : {}) };
     const division = clean(row.division_name, 200);
     if (PICKUP_EVENTS.has(name) && division) points.set(event, location ? `${division}\n${location}` : division);
     if (row.event_status === 'now') {
