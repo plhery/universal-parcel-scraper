@@ -340,3 +340,27 @@ describe('scans the scraper staged', () => {
     expect(again.events.map((event) => event.stage_inferred)).toEqual([true, true, undefined, undefined, undefined]);
   });
 });
+
+describe('the last day to collect a waiting parcel', () => {
+  const waiting = { status: 'in_transit', current_stage: 'ready_for_pickup', events: [] };
+
+  it('is a calendar day or a moment with its offset', () => {
+    for (const pickup_deadline of ['2026-03-09', '2026-03-09T18:00:00+01:00', '2026-03-09T17:00:00Z']) {
+      expect(normalizeCarrierResult({ ...waiting, pickup_deadline }).pickup_deadline).toBe(pickup_deadline);
+    }
+    for (const pickup_deadline of ['', '2026-02-30', '09.03.2026', '2026-03-09T18:00:00', '7 days', 7, null]) {
+      expect(normalizeCarrierResult({ ...waiting, pickup_deadline })).not.toHaveProperty('pickup_deadline');
+    }
+  });
+
+  it('stands only while the parcel waits', () => {
+    const pickup_deadline = '2026-03-09';
+    for (const current_stage of ['in_transit', 'out_for_delivery', 'delivered', 'returned']) {
+      expect(normalizeCarrierResult({ ...waiting, current_stage, pickup_deadline })).not.toHaveProperty('pickup_deadline');
+    }
+    // Without a stage of the adapter's own, the newest scan's decides.
+    const scan = (stage: string) => ({ status: 'unknown', pickup_deadline, events: [{ time: '2026-03-02T10:00:00+01:00', description: 'Synthetic scan', stage }] });
+    expect(resolveResult(scan('ready_for_pickup')).pickup_deadline).toBe(pickup_deadline);
+    expect(resolveResult(scan('delivered'))).not.toHaveProperty('pickup_deadline');
+  });
+});

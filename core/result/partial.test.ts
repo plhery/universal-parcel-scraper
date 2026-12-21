@@ -31,6 +31,12 @@ describe('partial carrier answers', () => {
       import_charges });
     // The provider's events are not resolved: hosts classify them as they persist them.
     expect(filled?.events).toEqual(history.events);
+    // The last day to collect stands beside a history in which the parcel still waits.
+    const waits = { ...summary, current_stage: 'ready_for_pickup', pickup_deadline: '2026-01-09' };
+    const arrival = { time: '2026-01-04T09:00:00Z', description: 'Ready for collection', stage: 'ready_for_pickup' };
+    const relayed = { ...history, last_status_text: 'Ready for collection', last_update: arrival.time, events: [arrival, ...history.events] };
+    expect(fillPartialAnswer('ups', NUMBER, waits, { ...relayed, current_stage: 'ready_for_pickup' })?.pickup_deadline).toBe('2026-01-09');
+    expect(fillPartialAnswer('ups', NUMBER, waits, { ...relayed, current_stage: 'delivered', status: 'delivered' })).not.toHaveProperty('pickup_deadline');
     // A carrier's withdrawn estimate is one of its facts too.
     const withdrawn = { ...summary, expected_delivery: null, expected_delivery_withdrawn: true as const };
     const stale = { ...history, expected_delivery: summary.expected_delivery, expected_delivery_from: '2026-01-04' };

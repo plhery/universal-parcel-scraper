@@ -2,7 +2,7 @@
  * Whether a delivered parcel was collected from its pickup point or brought to
  * the door, read from its scans. The app reads its stored scans the same way.
  */
-import { explicitOffsetTime } from '../time/index.js';
+import { calendarDay, explicitOffsetTime } from '../time/index.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 
 /** Stages that move a parcel: notices, problem reports and a delivery itself do not. */
@@ -44,4 +44,12 @@ export function deliveredToDoor(result: CarrierResult): boolean {
   const delivery = events.findIndex((event) => event.stage === 'delivered');
   if (delivery < 0 || events.slice(0, delivery).some((event) => MOVEMENTS.has(event.stage ?? ''))) return false;
   return lastMovement(events.slice(delivery + 1)) === 'out_for_delivery';
+}
+
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Whether a carrier's last moment to collect a parcel is one: a calendar day, or a time that states its offset. */
+export function isPickupDeadline(value: unknown): value is string {
+  const day = typeof value === 'string' ? DAY.exec(value) : null;
+  return day ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) !== null : explicitOffsetTime(value) !== null;
 }

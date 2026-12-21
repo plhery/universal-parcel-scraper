@@ -74,5 +74,7 @@ export function resolveResult(input: unknown): ResolvedResult {
       stage_source: declared ? stageSource(declared, event.description ?? '', event.stage_source) : classified.source,
       instant: explicitOffsetTime(event.time)?.iso ?? null, ...(inferred ? { stage_inferred: true as const } : {}) };
   });
-  return { ...result, ...(current ? { current_stage: current } : {}), events };
+  const resolved: ResolvedResult = { ...result, ...(current ? { current_stage: current } : {}), events };
+  if (current !== 'ready_for_pickup') delete resolved.pickup_deadline;
+  return resolved;
 }

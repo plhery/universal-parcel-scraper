@@ -456,7 +456,9 @@ estimate can pass it as `knownEstimate` with the `last_update` it came with: an 
 estimate costs a request of its own, as
 Mondial Relay's website does after its app, keeps it while its day is ahead and no newer scan
 shows. An answer without an estimate says nothing about an earlier one; a carrier that states its
-estimate no longer holds, without a new one, marks the answer `expected_delivery_withdrawn`. An adapter with `recordsSteps` reports its own lookup, so dispatch
+estimate no longer holds, without a new one, marks the answer `expected_delivery_withdrawn`. Until
+when a waiting parcel can be collected goes in `pickup_deadline`, only as the carrier states it for
+that parcel: a rule its site prints for every parcel, such as seven days, is none. An adapter with `recordsSteps` reports its own lookup, so dispatch
 does not wrap its telemetry a second time. The errors a `StepRecorder` receives keep what
 explains a failure, the tracking number, postcode or phone digits in a query or body included,
 and no house number or credential where a serializer finds it: `UpstreamHttpError` and `UpstreamNetworkError`
