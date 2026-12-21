@@ -9,7 +9,7 @@
     { "code": "LEFT_GARAGE", "language": "en", "stage": "delivered", "confirmedBy": "live" },
     { "code": "RETURN_REQUEST_RECEIVED", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Rail 0: a customer return is booked." },
     { "code": "DELAY_FIX_NWD", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "A delay notice; its rail sets the stage, here rail 1." },
-    { "code": "DELAY_FIX_NWD", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The same notice on rail 2." },
+    { "code": "DELAY_FIX_NWD", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The same notice on rail 2, and on rail 6_INFO after the sender's depot sorted the parcel: a delay, out again the next working day." },
     { "code": "ACCEPTED_BY_HERMES", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Rail 2 point: the Evri gateway accepted the parcel." },
     { "code": "ARRIVED_PARCELSHOP", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Rail 2 point: dropped off at a ParcelShop." },
     { "code": "QUADIENT_LOCKER_DROPOFF", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Rail 2 point: dropped off at an Evri locker." },
