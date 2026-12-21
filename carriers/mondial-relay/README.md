@@ -34,6 +34,9 @@ so only the Spanish names resolve here. InPost Spain's own `FV` numbers are read
      A caller's `knownEstimate` whose day is after today in Paris stands in its
      place, and the website is not read, while the app shows no scan newer than
      the estimate's `lastUpdate`.
+   - The app leaves the delivery point out for most parcels waiting at one, and the
+     website names it: it is read the same way for such a parcel, once per arrival,
+     and only the point is added.
 2. `trawl`: requests through the browser service, on one solved identity.
    - Load `/suivi-de-colis/` and read the `token` attribute of `#tracking` from
      the captured response body (`trawlBody()`), not the rendered HTML: the Vue
@@ -175,7 +178,7 @@ shipment → `SchemaError`.
   point: its name, then its street and town on their own lines. The website
   gives a relay's record (`DetailPointRelais`) on the scans made there, the
   sender's drop-off included, so only a record on the scans since the parcel
-  reached its pickup point counts: its arrival there and the locker countdown. The app gives the parcel's delivery point
+  reached its pickup point counts: its arrival there and the locker countdown. The app can give the parcel's delivery point
   (`detail.deliveryPointModel`), whose first address line is its name, as the
   app shows it. A delivered parcel has none, collected there or not.
 - InPost Spain's page carries `trackingDetailsStatus` in its props: 404 for an

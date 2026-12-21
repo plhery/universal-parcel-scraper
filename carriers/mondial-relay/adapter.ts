@@ -51,6 +51,8 @@ const HUB_TIMEOUT_MS = 5_000;
  * second, the page several more. A token the website no longer takes is dropped and the page loaded again.
  */
 const TOKEN_REUSE_MS = 30 * 60_000;
+/** How many waiting parcels' points are remembered. */
+const MAX_POINTS = 500;
 /** The stages of a parcel on its way, whose app answer the website's estimate completes. */
 const ON_THE_WAY = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
 const ZONE = 'Europe/Paris';
@@ -465,6 +467,8 @@ export class MondialRelayTracker {
   readonly #serialize = singleFlight();
   /** The page's request token and when it was read, for the lookups after it. */
   #token: { value: string; at: number } | undefined;
+  /** The points the website named for parcels that wait at one, by shipment and the scan before their arrival. */
+  readonly #points = new Map<string, string>();
 
   constructor(options: MondialRelayTrackerOptions = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -537,9 +541,15 @@ export class MondialRelayTracker {
           const query = { shipment: credential.shipment, postcode: credential.barcode ? '' : credential.postcode };
           const result = this.#link(await app!.track(query, { signal, timeoutMs: Math.min(remainingMs, this.directTimeoutMs) }),
             credential, 'mobile-app-response');
-          if (!trawl || !ON_THE_WAY.has(String(result.current_stage))) return result;
+          // The app does not name the point of most parcels that wait at one, and the website does: its
+          // answer adds the point to the app's, read once for each arrival.
+          const waiting = result.current_stage === 'ready_for_pickup' && !result.pickup_point;
+          const arrival = `${credential.canonicalShipment || credential.shipment} ${result.events?.find((event) => event.stage !== 'ready_for_pickup')?.time ?? ''}`;
+          const point = waiting ? this.#points.get(arrival) : undefined;
+          if (point) return { ...result, pickup_point: point };
+          if (!trawl || !(waiting || ON_THE_WAY.has(String(result.current_stage)))) return result;
           // The caller's estimate stands while its day is ahead and the app shows no newer scan.
-          const kept = keptEstimate(context.knownEstimate, result, this.#now());
+          const kept = waiting ? null : keptEstimate(context.knownEstimate, result, this.#now());
           if (kept) return { ...result, expected_delivery: kept };
           // The app gives no delivery estimate and the website does: for a parcel on its way, its
           // answer adds the estimate to the app's, which stands without it. The browser service
@@ -551,6 +561,12 @@ export class MondialRelayTracker {
             context.signal?.throwIfAborted();
             return null;
           });
+          if (waiting) {
+            if (!website?.pickup_point) return result;
+            if (this.#points.size >= MAX_POINTS) this.#points.delete(this.#points.keys().next().value!);
+            this.#points.set(arrival, website.pickup_point);
+            return { ...result, pickup_point: website.pickup_point };
+          }
           const latestDay = expectedDelivery(result.last_update ?? result.last_update_local);
           const estimate = website?.expected_delivery;
           return estimate && (!latestDay || estimate >= latestDay) ? { ...result, expected_delivery: estimate } : result;
