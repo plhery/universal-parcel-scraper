@@ -143,6 +143,31 @@ function onDestinationClock(events: CarrierEvent[], country: string): CarrierEve
   });
 }
 
+// The delivering posts' own notices, which name no place: Canada Post's, DHL's and Swiss Post's. Each post's tracker
+// gives the same notice at the same wall clock an hour behind the offset Yanwen states in winter, on Ottawa's clock for
+// Canada Post's.
+const POST_NOTICE = /^(?:electronic information submitted by shipper|expected delivery date updated|delivery may be delayed\b.*|the shipment is in transit to dhl|time at which your consignment was mailed)\.?$/i;
+const POST_CLOCKS: Readonly<Record<string, string>> = { CA: 'America/Toronto' };
+
+/**
+ * Rows without a place on the clock the scans beside them came to: a row stated at the instant of a scan that
+ * `onDestinationClock` read an hour later takes that scan's clock, as Canada Post's new delivery date beside the sorting it
+ * follows, and a delivering post's own notice stated an hour ahead of its country's clock keeps its wall clock on that one.
+ */
+function noticesOnPostClock(events: CarrierEvent[], read: CarrierEvent[], country: string): CarrierEvent[] {
+  const moved = new Map(read.flatMap((event, index) => event.time !== events[index]!.time ? [[events[index]!.time, event] as const] : []));
+  const zone = POST_CLOCKS[country] ?? countryTimeZone(country);
+  return read.map((event) => {
+    if (event.location || !event.time) return event;
+    const beside = moved.get(event.time);
+    if (beside) return { ...event, time: beside.time!, ...(beside.time_zone ? { time_zone: beside.time_zone, time_zone_basis: beside.time_zone_basis } : {}) };
+    if (!zone || event.provider_code || !POST_NOTICE.test(event.description ?? '')) return event;
+    const wall = DateTime.fromISO(event.time, { setZone: true });
+    const local = isoTime(wall.toISO({ includeOffset: false }), zone);
+    return local && wall.offset === DateTime.fromISO(local.iso, { setZone: true }).offset + 60 ? { ...event, time: local.iso } : event;
+  });
+}
+
 /**
  * Some partner histories come twice: on the local wall clock and on the UTC
  * wall clock under the same offset, which puts US scans hours late. A scan with
@@ -265,7 +290,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const country = clean(columns.eq(3).text(), 8).toUpperCase();
     const local = withoutUtcCopies(scanned);
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
-    const clocked = country !== 'FR' ? onDestinationClock(local, country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
+    const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(local, country), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
     const events = withNotices(clocked.map(onDayAlone));
     const latest = events[0]!;
     // A notice moves nothing: the newest scan before it gives the parcel's status.

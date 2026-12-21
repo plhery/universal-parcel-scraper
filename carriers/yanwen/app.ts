@@ -28,13 +28,21 @@ function lostJAndTContact(incoming: SameInstantScan, stored: SameInstantScan): b
     && incoming.stage === stored.stage && same(incoming.location) === same(stored.location);
 }
 
+/** The same scan, words, place and stage alike: with `matchWallClock`, one the adapter now reads on the last mile's clock. */
+function sameRow(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  return Boolean(same(incoming.description)) && same(incoming.description) === same(stored.description)
+    && same(incoming.location) === same(stored.location) && incoming.stage === stored.stage;
+}
+
 // A relayed scan stored without a place can take it from the UTC copy the
 // adapter now drops, one stored with a placeholder as its place loses it and
 // takes the stage the map now gives notices and handovers that came with one,
-// and one stored with J&T Australia's customer service line loses that.
+// and one stored with J&T Australia's customer service line loses that. A scan
+// stored at the offset Yanwen states keeps its row when the adapter reads its
+// wall clock an hour later, on the last mile's own clock.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'yanwen', storedSources: ['yanwen'], requireProviderCode: false,
-  matchEachScan: true,
-  matches: (incoming, stored) => matchesLocationEnrichment(incoming, stored) || droppedPlaceholder(incoming, stored)
+  matchEachScan: true, matchWallClock: true,
+  matches: (incoming, stored) => sameRow(incoming, stored) || matchesLocationEnrichment(incoming, stored) || droppedPlaceholder(incoming, stored)
     || lostJAndTContact(incoming, stored),
 };

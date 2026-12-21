@@ -198,6 +198,9 @@ describe('Yanwen result projection', () => {
     const incoming = { stage: 'in_transit', description: 'Arrived at delivery centre', location: '', providerCode: '' };
     expect(sameInstantIdentityPolicy.matches?.(incoming, { ...incoming, location: 'Not Available' })).toBe(true);
     expect(sameInstantIdentityPolicy.matches?.(incoming, { ...incoming, location: 'AA' })).toBe(true);
+    // The same scan stored at Yanwen's own offset, an hour ahead of the last mile's.
+    expect(sameInstantIdentityPolicy.matches?.(incoming, { ...incoming })).toBe(true);
+    expect(sameInstantIdentityPolicy.matchWallClock).toBe(true);
     expect(sameInstantIdentityPolicy.matches?.(incoming, { ...incoming, location: 'Example Town' })).toBe(false);
     expect(sameInstantIdentityPolicy.matches?.(incoming, { ...incoming, location: 'Not Available', description: 'Delivered' })).toBe(false);
     expect(result.last_status_text).toBe('Delivered in the mailbox , PIN: 0000 , Door NO: 00. If you have any questions, please contact Example.');
@@ -272,6 +275,19 @@ describe('Yanwen result projection', () => {
       ['2026-12-20T02:17:59-05:00', 'America/Toronto', 'place'],
       ['2026-12-16T15:36:00-05:00', undefined, undefined],
     ]);
+    // A row without a place at the instant of such a scan goes with it, and the delivering post's own notices keep their
+    // wall clock on the post's clock, before the hand-over too. Another partner's row without a place stays.
+    expect(times('CA', [
+      ['2026-12-08', '03:29:57 [GMT-04]', '', 'EXPECTED DELIVERY DATE UPDATED'],
+      ['2026-12-08', '03:29:57 [GMT-04]', 'KITCHENER', 'ITEM PROCESSED'],
+      ['2026-12-07', '16:24:00 [GMT-04]', '', 'EXPECTED DELIVERY DATE UPDATED'],
+      ['2026-12-07', '11:02:00 [GMT-04]', '', 'Scanned arrived at example hub'],
+      ['2026-12-06', '07:20:00 [GMT-05]', '', 'Batch delivery to carrier', 'LH40'],
+      ['2026-12-04', '05:18:09 [GMT-04]', '', 'ELECTRONIC INFORMATION SUBMITTED BY SHIPPER'],
+    ])).toEqual(['2026-12-08T03:29:57-05:00', '2026-12-08T03:29:57-05:00', '2026-12-07T16:24:00-05:00', '2026-12-07T11:02:00-04:00',
+      '2026-12-06T07:20:00-05:00', '2026-12-04T05:18:09-05:00']);
+    expect(times('DE', [['2026-12-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL'],
+      ['2026-07-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL']])).toEqual(['2026-12-16T12:45:19+01:00', '2026-07-16T12:45:19+02:00']);
     // Norway under +02:00 in December, after a hand-over on its own offset.
     expect(times('NO', [
       ['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'],

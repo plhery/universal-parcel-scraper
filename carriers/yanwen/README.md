@@ -95,7 +95,11 @@ offset an hour ahead of the destination's, keeps its wall clock on the
 destination's own. In a country with several zones the scan's town names that
 clock: Canada Post's Kitchener scans come as "[GMT-04]" in December, an hour
 ahead of Ontario's. A town the places don't know keeps Yanwen's offset, and
-France keeps the reading above.
+France keeps the reading above. A row without a place at the instant of such a
+scan goes with it. So do the notices Canada Post, DHL and Swiss Post write
+themselves, such as Canada Post's new delivery date, whose own trackers give
+them at the same wall clock an hour behind; Canada Post's are on Ottawa's clock.
+A scan stored at Yanwen's offset keeps its row when it is read an hour later.
 
 The parcel summary provides the last-mile reference. The notes name its
 distributor and site; that carrier becomes `delivery_carrier` when the catalog
