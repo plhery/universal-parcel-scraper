@@ -401,9 +401,23 @@ function requestsBeforeParcel(events: CarrierEvent[]): void {
   }
 }
 
-/** Stages a parcel reaches only on its delivery leg. */
 /** Delivered to an access point, and held there: the scans whose parcel waits at the reply's access point. */
 const AT_ACCESS_POINT: ReadonlySet<string> = new Set(['2Q', 'ZP']);
+/** What may follow those scans at the same point: the reminder to collect the parcel, and its collection there. */
+const STILL_AT_ACCESS_POINT: ReadonlySet<string> = new Set(['5G', '2W']);
+
+/**
+ * Whether the parcel waits at the reply's access point or was collected there: its newest scan, a notice, the
+ * reminder and the collection aside, has it there. A reply can name an access point the parcel never reached or
+ * has left, and the reminder alone does not say where a parcel is held. Events are newest first.
+ */
+function atAccessPoint(events: readonly CarrierEvent[]): boolean {
+  const codes = events.map((event) => (event.provider_code ?? '').trim().toUpperCase());
+  const last = codes.find((code) => !isUpsNotice(code) && !STILL_AT_ACCESS_POINT.has(code));
+  return last !== undefined && AT_ACCESS_POINT.has(last);
+}
+
+/** Stages a parcel reaches only on its delivery leg. */
 const DELIVERY_LEG: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 
 /**
@@ -663,10 +677,7 @@ export function parseUPSTrackingResponse(
   const country = [detail.shipToAddress, detail.deliveryAddress]
     .map((address) => (isRecord(address) ? cleanScalar(address.country, 8).toUpperCase() : ''))
     .find((code) => /^[A-Z]{2}$/.test(code));
-  // Only a parcel the newest scan has at the access point waits there: a reminder to collect a held parcel
-  // does not say where it is held, and the reply can name an access point the parcel has left.
-  const pickupPoint = stage === 'ready_for_pickup' && AT_ACCESS_POINT.has(clean(decider?.provider_code).toUpperCase())
-    ? accessPoint(detail) : '';
+  const pickupPoint = atAccessPoint(events) ? accessPoint(detail) : '';
   // UPS writes its service names with trademark signs ("UPS Standard&#174;"), which are not part of the name.
   const information = isRecord(detail.additionalInformation) ? detail.additionalInformation.serviceInformation : null;
   const service = isRecord(information) ? clean(text(information.serviceName, 200).replace(/[®™℠]/g, ' '), 80) : '';
@@ -744,6 +755,33 @@ function accessPoint(detail: JsonObject): string {
   return [name, street, more, town].filter(Boolean).join('\n');
 }
 
+/**
+ * The access point in the API's reply (`accessPointInformation`, under a parcel UPS sent to one), written as the
+ * page's: its business name, then its street and its town when UPS gives both.
+ */
+function apiAccessPoint(detail: JsonObject): string {
+  const point = isRecord(detail.accessPointInformation) ? detail.accessPointInformation : null;
+  const name = point ? text(point.companyName, 200) : '';
+  const address = point && isRecord(point.address) ? point.address : null;
+  return name && address && text(address.addressLine1, 120) && text(address.city, 80) ? `${name}\n${postalAddress(address)}` : name;
+}
+
+/** The API's weight in kilograms, from the unit it names; none for zero, which is no weighing. */
+function apiWeight(detail: JsonObject): number | null {
+  const weight = isRecord(detail.weight) ? detail.weight : {};
+  const amount = Number(cleanScalar(weight.weight, 16) || NaN);
+  const factor = { KGS: 1, LBS: 0.45359237 }[cleanScalar(weight.unitOfMeasurement, 8).toUpperCase()];
+  return factor && Number.isFinite(amount) && amount > 0 ? Math.round(amount * factor * 1000) / 1000 : null;
+}
+
+/** The API's length, width and height in the unit it names; a missing or zero side drops all three. */
+function apiDimensions(detail: JsonObject): string | null {
+  const size = isRecord(detail.dimension) ? detail.dimension : {};
+  const unit = cleanScalar(size.unitOfDimension, 8).toLowerCase();
+  const sides = [size.length, size.width, size.height].map((side) => Number(cleanScalar(side, 16) || NaN));
+  return ['cm', 'in'].includes(unit) && sides.every((side) => Number.isFinite(side) && side > 0) ? `${sides.join(' × ')} ${unit}` : null;
+}
+
 const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
 
 /** A town UPS's API writes in capitals, written as its page shows it: "DES MOINES" is "Des Moines". */
@@ -816,10 +854,10 @@ function apiEstimate(detail: JsonObject): string | null {
  * The official Track API's answer (`GET /api/track/v1/details/{number}`), as
  * the same shipment the page's reply makes: the scans with their activity
  * codes, the status, the scheduled day and its window, the service, the
- * destination's country, name and address, who took a delivered parcel and the
+ * destination's country, name and address, who took a delivered parcel, the
+ * access point it waits at or was collected from, its weight and size and the
  * USPS number of a parcel handed to the post office. The origin, signature,
- * photo, proof of delivery, payments and references are never read, and
- * neither is the access point, which the API does not name.
+ * photo, proof of delivery, payments and references are never read.
  */
 export function parseUPSApiResponse(payload: unknown, trackingNumber: string): CarrierResult {
   const shipments = isRecord(payload) && isRecord(payload.trackResponse) && Array.isArray(payload.trackResponse.shipment)
@@ -881,6 +919,9 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
   const shipTo = postalAddress(destination);
   const taker = delivered && isRecord(detail.deliveryInformation) ? text(detail.deliveryInformation.receivedBy, 120) : '';
   const service = isRecord(detail.service) ? clean(text(detail.service.description, 200).replace(/[®™℠]/g, ' '), 80) : '';
+  const pickupPoint = atAccessPoint(events) ? apiAccessPoint(detail) : '';
+  const weight = apiWeight(detail);
+  const dimensions = apiDimensions(detail);
   // A parcel UPS hands to the U.S. Postal Service names its USPS number among the alternate numbers.
   const postal = upgraded(events) ? null : (Array.isArray(detail.alternateTrackingNumber) ? detail.alternateTrackingNumber.filter(isRecord) : [])
     .filter((entry) => cleanScalar(entry.type).toUpperCase().startsWith('USPS'))
@@ -893,11 +934,14 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     last_update: newest?.time ?? null,
     expected_delivery: delivered ? null : apiEstimate(detail),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(shipTo ? { receiver_address: shipTo } : {}),
     ...(taker ? { signed_by: taker } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
+    ...(dimensions ? { dimensions_text: dimensions } : {}),
     ...(postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
     events,
   };

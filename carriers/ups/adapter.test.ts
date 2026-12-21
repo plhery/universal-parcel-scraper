@@ -721,7 +721,16 @@ describe('UPS structured response', () => {
     expect(collected).toMatchObject({
       status: 'delivered', current_stage: 'delivered', delivered_at: '2026-08-11T10:14:47Z', expected_delivery: null,
     });
-    expect(collected.pickup_point).toBeUndefined();
+    // On a delivered parcel, the point it was collected from.
+    expect(collected.pickup_point).toBe(KIOSK);
+    // One UPS took back from the access point and brought to the door was not collected there.
+    const toDoor = parseUPSTrackingResponse(withScans([
+      scan('KB', 'DELIVERED ', '20260813 10:14:47'),
+      scan('OF', 'Out For Delivery ', '20260813 07:14:47'),
+      scan('ZP', 'UPS Access Point™ possession ', '20260811 09:22:52'),
+    ], { progressBarType: 'Delivered', upsAccessPoint: ACCESS_POINT }), TRACKING_NUMBER, TODAY);
+    expect(toDoor).toMatchObject({ current_stage: 'delivered' });
+    expect(toDoor.pickup_point).toBeUndefined();
 
     // A suggested access point on a parcel still on its way is not a pickup point.
     const suggested = parseUPSTrackingResponse(withScans([scan('AR', 'Arrived at Facility', '20260806 10:00:00')],
@@ -732,7 +741,7 @@ describe('UPS structured response', () => {
       { upsAccessPoint: { ...ACCESS_POINT, location: { ...ACCESS_POINT.location, companyName: '' } } }), TRACKING_NUMBER, TODAY);
     expect(unnamed).toMatchObject({ current_stage: 'ready_for_pickup' });
     expect(unnamed.pickup_point).toBeUndefined();
-    for (const result of [waiting, collected, suggested, unnamed]) {
+    for (const result of [waiting, collected, toDoor, suggested, unnamed]) {
       const serialized = JSON.stringify({ ...result, receiver_address: null, signed_by: null });
       for (const value of ['PRIVATE', '1.2345', '2.3456']) expect(serialized).not.toContain(value);
     }
@@ -746,8 +755,13 @@ describe('UPS structured response', () => {
     expect(reminded).toMatchObject({ current_stage: 'ready_for_pickup' });
     expect(reminded.events?.map((event) => [event.stage, event.stage_source])).toEqual([
       ['ready_for_pickup', 'carrier_map'], ['failed_attempt', 'carrier_map']]);
-    // The reminder does not say where the parcel is held.
+    // The reminder alone does not say where the parcel is held; the access point's own scans before it do.
     expect(reminded.pickup_point).toBeUndefined();
+    expect(parseUPSTrackingResponse(withScans([
+      scan('5G', 'Pick up your package soon as it is nearing the maximum hold limit and may be returned to the sender.', '20260813 11:16:56'),
+      scan('ZP', 'UPS Access Point™ possession ', '20260811 09:22:52'),
+      scan('2Q', 'Delivered to UPS Access Point™ ', '20260811 09:22:39'),
+    ], { upsAccessPoint: ACCESS_POINT }), TRACKING_NUMBER, TODAY)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: KIOSK });
   });
 
   it('reads a parcel UPS holds at its facility at the receiver\'s request as waiting for pickup', () => {

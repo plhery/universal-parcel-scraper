@@ -69,8 +69,7 @@ first, over HTTP.
   rules and ship-to country. Its towns come in capitals and its places as codes; they are
   written like the page's ("Koeln, Germany", "Des Moines, IA, United States"), so a scan
   read once from each source stays one scan. The page writes a delivery's place, and its
-  delivered banner's, the API's way ("KOELN, DE"), and it is rewritten the same way. The API names no access point, so its result
-  has no `pickup_point`.
+  delivered banner's, the API's way ("KOELN, DE"), and it is rewritten the same way.
 - Credentials UPS refuses (HTTP 400, 401 or 403 for a token, or a second 401 on a fresh
   token) fail the step at once for ten minutes, as a transport failure, instead of asking
   again on every lookup. Errors carry neither the credentials nor the token.
@@ -124,17 +123,19 @@ first, over HTTP.
   importer's identification number (`B5`) sets `tax_id`. Import charges collected at the
   door (`1C`) are transit: the parcel goes on, and nothing is asked before it moves.
 - UPS's reminder to collect a parcel before its hold ends (`5G`) is `ready_for_pickup`: the parcel
-  is returned only if no one collects it. It does not say where the parcel is held.
-- `pickup_point` names the access point only while the newest scan is `2Q` or `ZP`. Replies
-  can carry an access point the parcel never reached. It is the business name, then the
-  street and the town on their own lines when `upsAccessPoint.location` gives both, as the
-  tracking page shows them. The attention name is never read: it can name a person.
+  is returned only if no one collects it. Alone, it does not say where the parcel is held.
+- `pickup_point` names the access point while the parcel waits there, its newest scan `2Q` or `ZP`
+  with or without the reminder (`5G`) after it, and once it was collected there (`2W`). Replies
+  can carry an access point the parcel never reached or has left. It is the business name, then the
+  street and the town on their own lines when the reply gives both (`upsAccessPoint.location` on the
+  page, `accessPointInformation` in the API), as the tracking page shows them. The attention name is never read: it can name a person.
 - `delivered_at` is the delivering scan's time; `destination_country` the ship-to or delivery
   country code.
 - `receiver_address` is the ship-to address, else the delivery address: the street lines, then
   "City, ST 12345" when a state or province is named and "12345 City" otherwise. Once the parcel
   is delivered, `receivedBy` is `signed_by`. The API also names the destination, which becomes
   `receiver_name`.
+- `weight_kg` and `dimensions_text` come from the API, in the units its reply names.
 - A government agency's release and "A hold on your package has been resolved." move the parcel on
   under the codes that otherwise hold it at customs, and the latter ends what `B5` or `7F` asks.
 - `service_name` is the service `additionalInformation.serviceInformation` names, without

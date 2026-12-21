@@ -411,6 +411,38 @@ describe('UPS API reply', () => {
     expect(held.events?.map((event) => [event.provider_code, event.recipient_action ?? null])).toEqual([['OQ', 'duties'], ['Z1', null]]);
   });
 
+  it('names the access point a parcel waits at or was collected from, and no point it only passed', () => {
+    const accessPointInformation = {
+      companyName: 'EXAMPLE KIOSK', upsAccessPointLocationID: 'U00000000', pickupByDate: '20260811',
+      address: { addressLine1: '1 EXAMPLE STREET ', addressLine2: '', city: 'EXAMPLE CITY', stateProvince: '', postalCode: '00000', countryCode: 'DE', country: 'DE' },
+    };
+    const read = (codes: string[], point: Item = accessPointInformation) => parseUPSApiResponse(apiFixture((item) => {
+      item.accessPointInformation = point;
+      item.activity = codes.map((code) => activity(code, code));
+    }), TRACKING_NUMBER).pickup_point;
+    const kiosk = 'EXAMPLE KIOSK\n1 EXAMPLE STREET\n00000 EXAMPLE CITY';
+    expect(read(['ZP', '2Q', 'OT'])).toBe(kiosk);
+    expect(read(['5G', 'ZP', '2Q'])).toBe(kiosk);
+    expect(read(['2W', 'ZP', '2Q'])).toBe(kiosk);
+    expect(read(['5G', '48'])).toBeUndefined();
+    expect(read(['KB', 'OF', 'ZP', '2Q'])).toBeUndefined();
+    expect(read(['OT'])).toBeUndefined();
+    expect(read(['ZP'], { ...accessPointInformation, address: {} })).toBe('EXAMPLE KIOSK');
+    expect(read(['ZP'], { ...accessPointInformation, companyName: '' })).toBeUndefined();
+  });
+
+  it('reads the weight and size in the units the reply names', () => {
+    const read = (weight: Item, dimension: Item) => {
+      const { weight_kg, dimensions_text } = parseUPSApiResponse(apiFixture((item) => Object.assign(item, { weight, dimension })), TRACKING_NUMBER);
+      return [weight_kg, dimensions_text];
+    };
+    const size = { length: '40.00', width: '30.50', height: '9.00', unitOfDimension: 'CM' };
+    expect(read({ unitOfMeasurement: 'KGS', weight: '1.20' }, size)).toEqual([1.2, '40 × 30.5 × 9 cm']);
+    expect(read({ unitOfMeasurement: 'LBS', weight: '2.00' }, { ...size, unitOfDimension: 'IN' })).toEqual([0.907, '40 × 30.5 × 9 in']);
+    expect(read({ unitOfMeasurement: 'KGS', weight: '0.00' }, { unitOfDimension: 'CM' })).toEqual([undefined, undefined]);
+    expect(read({ unitOfMeasurement: 'STN', weight: '1.00' }, { ...size, height: '0.00' })).toEqual([undefined, undefined]);
+  });
+
   it('names the USPS number of a parcel handed to the post office, and nothing that is not one', () => {
     const handed = (alternate: Item[]) => parseUPSApiResponse(apiFixture((item) => { item.alternateTrackingNumber = alternate; }), TRACKING_NUMBER);
     expect(handed([{ type: 'USPS_PIC', number: POSTAL_PIC }])).toMatchObject({ delivery_carrier: 'usps', delivery_tracking_number: POSTAL_PIC });
@@ -433,7 +465,7 @@ describe('UPS API reply', () => {
     for (const value of [
       'PRIVATE RECIPIENT', 'PRIVATE DOOR', 'PRIVATE-SIGNATURE-IMAGE', 'PRIVATE-PROOF-OF-DELIVERY', 'PRIVATE SHIPPER',
       '1 PRIVATE ORIGIN STREET', 'PRIVATE ORIGIN CITY', 'PRIVATE ORIGIN POSTCODE', 'PRIVATE ATTENTION NAME',
-      'PRIVATE-REFERENCE', 'PRIVATE-PAYMENT-ID', 'receivedBy', 'weight',
+      'PRIVATE-REFERENCE', 'PRIVATE-PAYMENT-ID', 'receivedBy', 'unitOfMeasurement',
     ]) {
       expect(serialized).not.toContain(value);
     }
