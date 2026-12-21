@@ -33,6 +33,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['the shipment item is under transportation', 'in_transit'],
   ['the shipment item is under transportation.', 'in_transit'],
   ['data processed', 'in_transit'],
+  // The arrival at the destination's processing centre after the flight, under ND or JY, and a transit airport's
+  // operation centre holding the parcel for its next flight.
+  ['arrived at overseas processing center.', 'in_transit'],
+  ['arriving at airport operation center waiting for flight.', 'in_transit'],
   // The line to DHL, relayed under ND, and the hand-over to the service provider's warehouse (交仓), under IA.
   ['the shipment is in transit to dhl.', 'in_transit'],
   ['transferred to service provider(交仓）', 'in_transit'],

@@ -104,6 +104,14 @@
       "note": "The courier found no one in and left a notice."
     },
     {
+      "wording": "CONSIGNEE CLOSED",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The courier found the recipient's premises closed and could not deliver."
+    },
+    {
       "wording": "Redirect to BRT-fermopoint",
       "language": "en",
       "stage": "in_transit",

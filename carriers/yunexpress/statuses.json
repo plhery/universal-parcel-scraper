@@ -207,6 +207,22 @@
       "note": "A British last mile's trailer loaded at its sort, after the hand-over."
     },
     {
+      "wording": "The shipment item has been loaded.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Relayed from PostNord without its code: the parcel loaded at a Swedish terminal, as PostNord's own map reads it."
+    },
+    {
+      "wording": "Arrived at Carrier Regional Destination Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The last-mile carrier's regional facility, before its round, as its GOFO wording is read."
+    },
+    {
       "wording": "At national hub (<hub>)",
       "stage": "in_transit",
       "language": "en",

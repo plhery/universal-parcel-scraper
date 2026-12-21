@@ -104,6 +104,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // A British last mile's steps: its trailer loaded at the sort, the arrival at its delivery depot, and its driver on
   // the way to the recipient at the minute of its Out for delivery.
   ['Sort - loaded to trailer', { status: 'in_transit', stage: 'in_transit' }],
+  // PostNord's loading at a Swedish terminal, relayed without its code, and a last-mile carrier's regional facility.
+  ['The shipment item has been loaded.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at Carrier Regional Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at depot', { status: 'in_transit', stage: 'in_transit' }],
   // The delivering post office receiving the parcel, before its round, and holding it for collection at the
   // recipient's request after it.
