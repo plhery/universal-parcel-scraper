@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, KunExpressTracker } from './adapter.js';
 import { KUN_EXPRESS_ORIGIN, kunExpressClock, parseKunExpressPage, parseKunExpressTrack, repeatsKunExpressRow, splitKunExpressRow } from './parser.js';
 import { statusMap } from './status.js';
@@ -94,6 +95,24 @@ describe('Kun Express tracking adapter', () => {
     expect(kunExpressClock(row('2026-03-03 00:00:00'))).toBe('day');
     // A row to the second at midnight is still the forwarder's.
     expect(kunExpressClock(row('2026-03-03 00:00:07'))).toBe('platform');
+  });
+
+  it("reads GOFO's rows to the second on their station's clock, live too", async () => {
+    const scans = [['2026-03-08 19:44:33', 'Delivered, Door/Yard.', 'SAMPLETOWN,NJ'], ['2026-03-08 06:56:50', 'Out for Delivery', 'Example City,NJ'],
+      ['2026-03-07 19:00:12', 'In Transit to Next Facility', ''], ['2026-03-06 18:09:06', 'Departed GOFO Regional Hub', 'Carteret,NJ']] as const;
+    for (const [clock, content, place] of scans) expect(kunExpressClock({ ...row(clock, content, place), written: '2026-03-10 14:00:00' }), content).toBe('wall');
+    // Written less than twelve hours after its digits, a row can't be on a US clock.
+    expect(kunExpressClock({ ...row('2026-03-08 06:56:50', 'Out for Delivery', 'Example City,NJ'), written: '2026-03-08 08:00:00' })).toBe('platform');
+    const reply = fixture('track');
+    const details = reply[0].data[0].trackDetails;
+    reply[0].data[0].trackDetails = [...scans.map(([track_date, track_content, track_location], at) =>
+      ({ ...details[0], track_id: `20001${at}`, track_date, track_content, track_location, track_kind: '', track_createdate: '2026-03-10 14:00:00' })), ...details.slice(-4)];
+    const tracker = new KunExpressTracker({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(json(reply)), recorder: NOOP_RECORDER });
+    const { events } = dateLocalClocks('kun-express', await tracker.fetch(NUMBER));
+    expect(events!.slice(0, 5).map(({ time, time_zone_basis }) => [time, time_zone_basis])).toEqual([
+      ['2026-03-08T19:44:33-04:00', 'place'], ['2026-03-08T06:56:50-04:00', 'place'], ['2026-03-07T19:00:12-05:00', 'neighbour'],
+      ['2026-03-06T18:09:06-05:00', 'place'], ['2026-03-03T09:09:05+08:00', undefined],
+    ]);
   });
 
   it('cuts the place a copied row leads with, USPS’s explanation and the ZIP code', () => {

@@ -5262,7 +5262,7 @@
       "KR"
     ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
       "adapter": "korea-post",

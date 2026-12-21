@@ -298,6 +298,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Parcel was scanned by courier before going out of terminal for delivery to consignee.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Parcel was inserted in Parcel locker or parcel was collected from courier by Parcel shop.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Parcel was delivered by courier to pickup point.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // DPD's drop at a pickup point in the Baltics, and the parcel waiting there, as DPD's own map reads them.
+  ['Your parcel has been delivered to the retrieval point, it will soon be available for collection', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  ['Your parcel is available at the retrieval point', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // GLS's data record before the hand-over, as GLS's own maps read it.
   ['The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.', { status: 'pending', stage: 'registered' }],
   // GOFO's line haul between its facilities, relayed without the next one.

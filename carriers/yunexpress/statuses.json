@@ -1603,6 +1603,8 @@
     {"wording": "Onboard for delivery, Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Aramex's round."},
     {"wording": "Ready for pickup next business day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The pickup point has the parcel only the next working day."},
     {"wording": "Delivered,handed_to_customer", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A last mile's delivery with its code for how it was made."},
-    {"wording": "NOA received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airline's notice of arrival, between the landing and the start of the import customs."}
+    {"wording": "NOA received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airline's notice of arrival, between the landing and the start of the import customs."},
+    {"wording": "Your parcel has been delivered to the retrieval point, it will soon be available for collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD's drop at a pickup point in the Baltics, as DPD's own map reads it."},
+    {"wording": "Your parcel is available at the retrieval point", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD's parcel waiting at the pickup point for its recipient."}
   ]
 }

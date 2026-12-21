@@ -136,6 +136,15 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.(incoming, { ...incoming, description: 'Delivered to: someone@example.com' })).toBe(false);
   });
 
+  it.each(['null', '-', '待补充'])('lets a scan without a place take over its row stored with the placeholder %s', (location) => {
+    const policy = sameInstantIdentityPolicy('gls-de', { supportsScanMatching: true });
+    const incoming = { stage: 'in_transit', description: 'In transport', location: '', providerCode: '' };
+    expect(policy?.matches?.(incoming, { ...incoming, location })).toBe(true);
+    expect(policy?.matches?.({ ...incoming, location: 'Example Town' }, { ...incoming, location })).toBe(false);
+    expect(policy?.matches?.(incoming, incoming)).toBe(false);
+    expect(policy?.matches?.(incoming, { ...incoming, location: 'Example Town' })).toBe(false);
+  });
+
   it("matches a row stored with an e-mail address by its source's own evidence", () => {
     const policy = sameInstantIdentityPolicy('gofo-it', { supportsScanMatching: true });
     const stored = { stage: 'in_transit', description: 'Arrivato alla struttura di destinazione regionale GOFO', location: 'FI-ARS', providerCode: '201' };

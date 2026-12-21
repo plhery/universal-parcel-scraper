@@ -107,6 +107,7 @@ import { sameInstantIdentityPolicy as zto } from '../../carriers/zto/identity.js
 import { sameInstantIdentityPolicy as ztoInternational } from '../../carriers/zto-international/identity.js';
 import { sameInstantIdentityPolicy as universal } from '../../providers/shared/app.js';
 import { namesEmail, withoutEmail } from '../result/email.js';
+import { namesNoPlace } from '../result/noPlace.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import type { CarrierDefinition } from './types.js';
 
@@ -190,20 +191,20 @@ function localClockPolicy(sourceCarrierId: string, policy: SameInstantIdentityPo
 }
 
 /**
- * A stored scan as a release that drops e-mail addresses reads it: its words without one, and no
- * place for a place naming one. None when it names none.
+ * A stored scan as a release that drops e-mail addresses and placeholder places reads it: its words
+ * without an address, and no place for one naming an address or none. None when it changes nothing.
  */
-function withoutEmails(scan: SameInstantScan): SameInstantScan | undefined {
-  const description = withoutEmail(scan.description), location = namesEmail(scan.location) ? '' : scan.location;
+function asResultsRead(scan: SameInstantScan): SameInstantScan | undefined {
+  const description = withoutEmail(scan.description), location = scan.location && (namesEmail(scan.location) || namesNoPlace(scan.location)) ? '' : scan.location;
   return description === scan.description && location === scan.location ? undefined : { ...scan, description, location };
 }
 
 /**
- * Results drop the e-mail addresses scan words and places name. A scan takes over the row an
- * earlier release stored with one when it has the row's wording and place without it, or as its
- * source's policy would match the row without it.
+ * Results drop the e-mail addresses scan words and places name, and a place such as "null". A scan
+ * takes over the row an earlier release stored with one when it has the row's wording and place
+ * without it, or as its source's policy would match the row without it.
  */
-function emailPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
+function resultPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   if (policy && !policy.matches) return policy;
   if (!policy && !Object.hasOwn(CARRIER_DEFINITIONS, sourceCarrierId)) return undefined;
   const matches = policy?.matches ?? (() => false);
@@ -211,7 +212,7 @@ function emailPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy 
     ...(policy ?? { sourceCarrierId, storedSources: [sourceCarrierId], requireProviderCode: false, matchEachScan: true }),
     matches: (incoming, stored) => {
       if (matches(incoming, stored)) return true;
-      const read = withoutEmails(stored);
+      const read = asResultsRead(stored);
       return read !== undefined && (sameScan(incoming, read) || matches(incoming, read));
     },
   };
@@ -222,7 +223,7 @@ export function sameInstantIdentityPolicy(
   sourceCarrierId: string,
   options: { supportsScanMatching?: boolean } = {},
 ): SameInstantIdentityPolicy | undefined {
-  const policy = emailPolicy(sourceCarrierId, localClockPolicy(sourceCarrierId, policies.get(sourceCarrierId)));
+  const policy = resultPolicy(sourceCarrierId, localClockPolicy(sourceCarrierId, policies.get(sourceCarrierId)));
   // Older app versions only check the clock and provider code.
   return policy?.matches && !options.supportsScanMatching ? undefined : policy;
 }

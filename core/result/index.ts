@@ -15,6 +15,7 @@ import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../detection/usps.js';
 import { deliveredToDoor, isPickupDeadline } from './pickup.js';
 import { namesEmail, withoutEmail } from './email.js';
+import { namesNoPlace } from './noPlace.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
 import { withTieOrder } from './order.js';
 import { windowOpens, writtenWindow } from './window.js';
@@ -411,10 +412,10 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     }
     if (event.original_description === '') delete event.original_description;
     if (event.location && namesEmail(event.location)) delete event.location;
-    // A blank place is no place, and a place joined from parts keeps the parts it has: ",,,CA" is "CA", ",,," none.
+    // A blank place or a placeholder is no place, and a place joined from parts keeps the parts it has: ",,,CA" is "CA", ",,," none.
     if (typeof event.location === 'string') {
       const place = EMPTY_PART.test(event.location) ? event.location.split(',').filter((part) => part.trim()).join(',').trim() : event.location;
-      if (place.trim()) event.location = place;
+      if (!namesNoPlace(place)) event.location = place;
       else delete event.location;
     }
     if (event.point !== undefined) {

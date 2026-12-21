@@ -34,6 +34,9 @@ CAPTCHA or browser is needed.
   second, on the platform's Beijing clock. The rows it copies from USPS come to the minute on
   the facility's clock, as USPS's explanation of each row states, so a row to the minute keeps
   its wall clock in `local_time`, and one at midnight, USPS's row without a time, only its day.
+  GOFO's rows, under a US town and state, come to the second on their station's clock
+  ([gofo-rows.ts](../gzyl/gofo-rows.ts)): on Beijing's, a parcel would leave for delivery in the
+  evening and arrive before dawn. So does its move between two sites, which names neither.
   A row dated after the lookup on Beijing time is held back.
 - The tracker can copy one USPS scan three times: alone, after its place, and with USPS's
   explanation after an arrow, which can add the scan's category before the wording. The place

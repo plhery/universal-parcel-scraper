@@ -44,8 +44,8 @@ const DEPARTURE = /^(DEPARTED BY [A-Z]+ TO .+?) FROM (.+)$/;
 const ARRIVAL = /^(ARRIVED BY [A-Z]+ FROM .+?) TO (.+)$/;
 // The tracker's capitalized wording, then IN and the place of the scan.
 const PLACED = /^([A-Z]+(?: [A-Z]+)*?) IN (\S.*)$/;
-// RAM's word for the sender's premises, which names no place.
-const CLIENT_SITE = /^client site$/i;
+// RAM's word for the sender's premises and the platform a shop books RAM through, which name no place.
+const NO_PLACE = /^(?:client site|bob go)$/i;
 
 /**
  * A line of the tracker as a scan's wording and place: the place after `IN`
@@ -61,7 +61,7 @@ export function ramLine(raw: string): { description: string; location?: string }
   const wording = road?.[1] ?? placed?.[1] ?? head;
   const place = clean(road?.[2] ?? placed?.[2], 120);
   const description = DETAIL.test(detail) ? `${wording} - ${detail}` : wording;
-  return { description, ...(place && !CLIENT_SITE.test(place) ? { location: place } : {}) };
+  return { description, ...(place && !NO_PLACE.test(place) ? { location: place } : {}) };
 }
 
 /**

@@ -25,7 +25,8 @@ makes.
   The place after `IN` becomes the location and the wording keeps `OUT FOR DELIVERY`, so the
   wording does not change with the branch. A road leg names both ends: the end where the scan
   happened becomes the location and the other stays in the wording. `Client Site`, RAM's word
-  for the sender's premises, names no place and is no location.
+  for the sender's premises, and `Bob Go`, a platform shops book RAM through, name no place and are no
+  location.
 - The page shows a run of the same line on one day once, at its last time: one line per parcel
   of the waybill. The adapter does the same.
 - A line keeps one detail after ` - `, such as a failed delivery's reason or a call's subject, in

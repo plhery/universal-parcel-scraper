@@ -98,6 +98,7 @@ describe('RAM HTTP adapter', () => {
     expect(ramLine('Outgoing Email - sample@example.com')).toEqual({ description: 'Outgoing Email' });
     expect(ramLine('OUT FOR DELIVERY IN SAMPLETON.')).toEqual({ description: 'OUT FOR DELIVERY', location: 'SAMPLETON' });
     expect(ramLine('INTO CONTAINER IN Client Site.')).toEqual({ description: 'INTO CONTAINER' });
+    expect(ramLine('CONSIGNED IN Bob Go.')).toEqual({ description: 'CONSIGNED' });
     expect(ramLine('Synthetic note')).toEqual({ description: 'Synthetic note' });
   });
 

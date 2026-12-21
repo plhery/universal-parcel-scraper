@@ -161,6 +161,14 @@ describe('event places', () => {
   });
 });
 
+describe('places', () => {
+  it('drop what a carrier writes where a scan has none', () => {
+    const places = ['null', 'UNDEFINED', 'Unknown', 'N/A', '待补充', '-', '---', '.', 'Null Town', '4', 'B-1'];
+    const events = normalizeCarrierResult({ status: 'in_transit', events: places.map((location) => ({ time: '2026-01-02T10:00:00Z', description: 'In transport', location })) }).events!;
+    expect(events.map((event) => event.location ?? null)).toEqual([null, null, null, null, null, null, null, null, 'Null Town', '4', 'B-1']);
+  });
+});
+
 describe('recipient actions', () => {
   it('flags a scan whose customs wording asks the recipient to act, and keeps a carrier\'s own flag', () => {
     const events = normalizeCarrierResult({ status: 'in_transit', events: [

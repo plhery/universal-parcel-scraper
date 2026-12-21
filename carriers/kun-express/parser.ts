@@ -1,5 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { escapeRegExp } from '../../core/transport/index.js';
+import { dateHualeiGofoRows, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
 import { kunExpressStage } from './status.js';
 
@@ -30,15 +31,20 @@ export function splitKunExpressRow(content: string, location: string): { content
   return { content: wording, location: parts.join(', ').replace(ZIP, '') };
 }
 
+// GOFO's move between two of its sites, which names neither.
+const BETWEEN_SITES = /^in transit to next facility$/i;
+
 /**
  * Kun Express writes its own rows to the second, on the platform's Beijing
  * clock. The rows it copies from USPS come to the minute on the facility's
  * clock, as USPS's explanation of them shows, and keep their wall clocks; one
- * at midnight carries only its day.
+ * at midnight carries only its day. GOFO's come to the second on its station's
+ * clock: read on Beijing's, a parcel out for delivery at 06:56 in New Jersey
+ * would have left the evening before and been delivered before dawn.
  */
-export function kunExpressClock(row: HualeiRow): 'platform' | 'wall' | 'day' {
-  if (!row.clock.endsWith(':00')) return 'platform';
-  return row.clock.endsWith(' 00:00:00') ? 'day' : 'wall';
+export function kunExpressClock({ clock, content, location, written }: HualeiRow): 'platform' | 'wall' | 'day' {
+  if (clock.endsWith(':00')) return clock.endsWith(' 00:00:00') ? 'day' : 'wall';
+  return (isHualeiUsPartnerRow(content, location) || BETWEEN_SITES.test(content.trim())) && !writtenBeforeUsScan(clock, written) ? 'wall' : 'platform';
 }
 
 /**
@@ -54,7 +60,9 @@ export const KUN_EXPRESS: HualeiTenant = { carrier: 'kun-express', provider: PRO
   split: splitKunExpressRow, clock: kunExpressClock, repeats: repeatsKunExpressRow, departure: 'SHIPMENT' };
 
 /** The track interface's reply, or null when it holds no row for the number. */
-export const parseKunExpressTrack = (payload: unknown, number: string, readAt?: number): CarrierResult | null =>
-  parseHualeiTrack(payload, number, KUN_EXPRESS, readAt);
+export const parseKunExpressTrack = (payload: unknown, number: string, readAt?: number): CarrierResult | null => {
+  const result = parseHualeiTrack(payload, number, KUN_EXPRESS, readAt);
+  return result && dateHualeiGofoRows(result);
+};
 export const parseKunExpressPage = (html: string, number: string, readAt?: number): CarrierResult =>
-  parseHualeiPage(html, number, KUN_EXPRESS, readAt);
+  dateHualeiGofoRows(parseHualeiPage(html, number, KUN_EXPRESS, readAt));
