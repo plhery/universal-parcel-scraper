@@ -502,6 +502,15 @@
       "note": "Scan code: the driver takes the sender's hand-in from the pickup point on to the origin depot."
     },
     {
+      "code": "PKYD",
+      "wording": "Your parcel has been collected from the retrieval point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Scan code at DODEH's minute: the same collection by the driver."
+    },
+    {
       "code": "ORS",
       "wording": "Your parcel is ready to be transported to our next premises",
       "language": "en",

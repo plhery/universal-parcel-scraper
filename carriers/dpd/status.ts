@@ -107,7 +107,7 @@ export function apiStage(description: unknown): Stage | null {
  * exchange ends and the parcel reaches the origin depot. A German parcel the
  * sender left at a pickup point opens with CNP, DPD receiving its label data,
  * then DOPKY for the hand-in at the point, DODEH when the driver collects it
- * there, and ORS, worded like HUS, as the origin depot sends it on. A PKY after
+ * there with PKYD beside it, and ORS, worded like HUS, as the origin depot sends it on. A PKY after
  * DODEH is the same collection and the adapter reads it as transit.
  * LHI, worded like IN_TRANSIT, comes between the hub and the delivery depot;
  * DEXD is a round that ended at a pickup point with no space for the parcel.
@@ -126,6 +126,7 @@ const SCAN_STAGES: Readonly<Record<string, Stage>> = {
   PKY: 'accepted', // "We have collected your parcel", the pickup from the sender
   DOPKY: 'accepted', // "Your parcel has been dropped off in the retrieval point", the sender's hand-in
   DODEH: 'in_transit', // "Your parcel has been collected by the driver from the retrieval point"
+  PKYD: 'in_transit', // "Your parcel has been collected from the retrieval point", beside DODEH
   ORS: 'in_transit', // "Your parcel is ready to be transported to our next premises"
   CCO: 'in_transit', // "Customs - Out"
   SPX: 'in_transit', // "Your parcel is on our premises, it will soon be on its way"
