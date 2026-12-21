@@ -185,8 +185,9 @@ export function postNLDomesticNotice(description: string): boolean {
  * The domestic tracker's notices that name no step, which the adapter keeps without a stage: the PIOS notice
  * (observation code A04) in the second of PostNL's receipt of the parcel, the RCS notice (K50) and an observation
  * labelled "empty" (K33), seconds after a receipt at the depot, the apology for a new delivery time (Y07), at the
- * minute of the round, the first estimate of the delivery time (A18), seconds after the sorting, and the recipient's
- * change of the delivery (A94), which can come before PostNL has the parcel.
+ * minute of the round, the first estimate of the delivery time (A18), seconds after the sorting, the recipient's
+ * change of the delivery (A94), which can come before PostNL has the parcel, and the note that the parcel gets a new
+ * label (P12), in the second of a sorting, after which it goes on under its original number.
  */
 const DOMESTIC_NOTES = new Map<string, string>([
   ['pios notice', "PostNL's PIOS notice (observation code A04), in the second of its receipt of the parcel: it names no step, so it keeps the stage of the scan before it."],
@@ -195,6 +196,8 @@ const DOMESTIC_NOTES = new Map<string, string>([
   ['sorry, delivery time has been updated', "PostNL's notice of a new delivery time (observation code Y07), at the minute of the round: not a scan, so it keeps the stage of the scan before it."],
   ['initial calculation of eta', "PostNL's first estimate of the delivery time (observation code A18), seconds after the sorting: a forecast, not a scan, so it keeps the stage of the scan before it."],
   ['delivery changed by customer', "The recipient's change of the delivery (observation code A94), which can come while PostNL still expects the parcel: an instruction, not a scan, so it keeps the stage of the scan before it."],
+  ['shipment to be relabelled due to incorrect data. please use the original (3s) tracking code only',
+    "PostNL's note that the parcel gets a new label for data it found wrong (observation code P12), in the second of a sorting, after which the parcel goes on under its original number: not a scan, so it keeps the stage of the scan before it."],
 ]);
 
 /** Whether a domestic tracker observation is a notice that names no step, which keeps the stage of the scan before it. */

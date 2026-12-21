@@ -673,6 +673,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
       "note": "A label of PostNL's domestic tracker, after the pre-advice while PostNL still expected the parcel: the recipient changed the delivery, an instruction, not a scan, so it keeps the stage of the scan before it."
+    },
+    {
+      "code": "P12",
+      "wording": "Shipment to be relabelled due to incorrect data. Please use the original (3S) tracking code only",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A label of PostNL's domestic tracker, in the second of a sorting, after which the parcel goes on under its original number: a new label for data PostNL found wrong, not a scan, so it keeps the stage of the scan before it."
     }
   ]
 }
