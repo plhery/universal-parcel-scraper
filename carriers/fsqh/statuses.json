@@ -96,6 +96,7 @@
     {"wording": "The driver is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "GOFO's driver out with the parcel, hours after its regional destination facility, as Shouwu's and BYT's lines read it."},
     {"wording": "Delivered by Mailbox, PIN: …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "GOFO France's delivery to the letterbox, hours after its driver went out, then its note of the PIN and door number used and its contact line, read as \"…\"."},
     {"wording": "The goods have been picked up abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "Collected from the airline's handling agent at the destination airport, after its notice of arrival and before import clearance."},
+    {"wording": "collection by overseas warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The warehouse abroad collecting the parcel at the destination airport, between the line's two rows of its pickup there and before import clearance."},
     {"wording": "Released From Import Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The destination's customs released the parcel, after its pickup at the airport: it is not held."}
   ]
 }
