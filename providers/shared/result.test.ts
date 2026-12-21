@@ -40,6 +40,8 @@ describe('shared provider result', () => {
     for (const wording of [
       'The parcel has been delivered to 【Kiosk Sample, 1 Example Street】. Please collect your parcel promptly at 【Kiosk Sample】 using your pickup code.',
       'The parcel has been delivered to 【】. Please collect your parcel promptly at 【】 using your pickup code.',
+      'The parcel has been delivered to . Please collect your parcel promptly at using your pickup code. If you have any questions, please contact the pickup point at .',
+      'The parcel has been delivered to Kiosk Sample. Please collect your parcel promptly at 1 Example Street using your pickup code.',
       'The parcel has been delivered to 【Kiosk Sample】. Please collect your parcel promptly at 【Kiosk Sample】 using your pickup code. If you have any questions, please contact the pickup point at 【Kiosk Sample】.',
     ]) expect(classifyEvent(wording), wording).toEqual({ stage: 'ready_for_pickup', stage_source: 'wording:provider' });
     expect(classifyEvent('The parcel has been delivered to 【Kiosk Sample】.').stage).toBe('delivered');
