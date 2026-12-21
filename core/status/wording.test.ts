@@ -389,6 +389,13 @@ describe('classifyWording', () => {
     ]) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'in_transit', source: 'wording:language' });
     // Held at a counter for the recipient to collect.
     expect(wordingStage('Held at Post Office, At Customer Request')).toBe('ready_for_pickup');
+    // The recipient handed the parcel at the pickup point, not the parcel left there.
+    for (const wording of ['Delivered to customer at pick up point', 'Your parcel has been delivered to the recipient at the pick-up point.', 'Delivered to addressee from parcel locker']) {
+      expect(trackingLanguageStage(wording), wording).toBe('delivered');
+    }
+    for (const wording of ['Parcel delivered to pick up location', "Delivered to recipient's pick up point", 'Delivered to customer service at pick up point']) {
+      expect(trackingLanguageStage(wording), wording).toBe('ready_for_pickup');
+    }
     // Ready for the customs agent, as DealerSend words it, is customs at work.
     expect(wordingStage('Customs Agent: Ready For Pickup')).toBe('customs');
     expect(wordingStage('Fermo in ufficio postale su richiesta del destinatario')).toBe('ready_for_pickup');

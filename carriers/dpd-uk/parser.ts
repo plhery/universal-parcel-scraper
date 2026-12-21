@@ -83,6 +83,7 @@ const VERIFIED_WORDING: Readonly<Record<string, Stage>> = {
   'your parcel has arrived at our depot': 'in_transit',
   'your parcel is at our depot ready for delivery': 'in_transit',
   "your parcel has left our sortation facility and is on it's onwards journey": 'in_transit',
+  "there's a delay with your parcel at our sortation facility": 'in_transit',
   'the parcel has arrived at the delivery depot': 'in_transit',
   'the parcel is in transit to its final destination': 'in_transit',
   // The summary alone, while the history holds no scan after the order record.

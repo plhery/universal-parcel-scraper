@@ -165,6 +165,23 @@
       "note": "The milestone label of an item going back to the sender, as tracking guides explain it: seen over an \"In transit\" scan after the item waited at a parcel locker. The return is on its way, not yet with the sender."
     },
     {
+      "wording": "Returning to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The milestone label of an item turned back at the sender's request, over the scan that says so and the sorting scans after it. The return is on its way, not yet with the sender."
+    },
+    {
+      "code": "TTP-ER24",
+      "wording": "Returned to Sender - At Sender Request",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The sender's request turned the item back between two facilities: sorting scans follow, so the sender does not have it yet."
+    },
+    {
       "wording": "Return to sender",
       "language": "en",
       "stage": "returned",

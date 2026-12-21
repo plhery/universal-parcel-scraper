@@ -145,6 +145,7 @@ describe('Australia Post parser', () => {
     ['Returned to sender', 'exception', 'returned'],
     ['Delayed', 'exception', 'exception'],
     ['Contact sender', 'exception', 'exception'],
+    ['Returning to sender', 'exception', 'exception'],
   ])('does not mistake %s for final delivery', (label, status, stage) => {
     const payload = fixture(); payload[0].shipment.articles[0].trackStatusOfArticle = label;
     expect(parse(payload, NUMBER)).toMatchObject({ status, current_stage: stage });
@@ -346,6 +347,25 @@ describe('Australia Post status codes and places', () => {
     const result = journey('GB', [again, departing, lodged], "It's on its way");
     expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted']);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
+  it('reads the sorting scans under Returning to sender as the return on its way, an exception', () => {
+    const sorted = scan('AFP-ER87', 'Item processed at sorting facility', 'MELBOURNE VIC', '2026-06-06T09:41:07+10:00');
+    const turned = scan('TTP-ER24', 'Returned to Sender - At Sender Request', 'MELBOURNE VIC', '2026-06-07T12:50:53+10:00', 'Returning to sender');
+    const back = scan('NSS-ER42', 'Item processed at sorting facility', 'SYDNEY NSW', '2026-06-07T22:47:44+10:00', 'Returning to sender');
+    const result = journey('AU', [back, turned, sorted], 'Returning to sender');
+    expect(result.events?.map((event) => event.stage)).toEqual(['exception', 'exception', 'in_transit']);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Returning to sender' });
+    for (const providerCode of ['TTP-ER24/Returning to sender', 'NSS-ER42/Returning to sender']) {
+      expect(statusMapAnswer({ carrier: 'australia-post', providerCode, description: 'Any wording' })).toEqual({ kind: 'mapped', stage: 'exception' });
+    }
+  });
+
+  it("answers Australia Post's wordings a universal provider relays without their code", () => {
+    for (const [description, stage] of [['Received by our network', 'accepted'], ['Item processed at sorting facility', 'in_transit'],
+      ['Cleared and awaiting international departure', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'australia-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
   });
 
   it("reads a customer's enquiry as a notice on the stage of the scan before it, which leaves the parcel's status to the scans", () => {

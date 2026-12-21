@@ -79,6 +79,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['received.', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
   ['received', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
   ['package received', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
+  ['encoded', "A bare encoding: a DHL eCommerce facility's between its receipt and its bag, as ParcelsApp relays it, an order's data entered elsewhere."],
   ['received shipment', "A bare receipt that names no receiver: UBI Smart Parcel's own intake in its words, a centre's elsewhere."],
   ['shipped', "A dispatch that does not say whether the seller or a carrier sent the parcel on."],
   ['package shipped', "A dispatch that does not say whether the seller or a carrier sent the parcel on. ParcelsApp's relay of Morocco Post's under that name is read by Barid Al-Maghrib's map."],

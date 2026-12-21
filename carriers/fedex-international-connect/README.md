@@ -45,8 +45,8 @@ Recognition makes the same request.
   it on take the destination's main clock rather than the US hub's, which put a delivery in Australia
   after the read.
 - The "View More Tracking" button opens the partner's tracker for the number the page gives as the
-  parcel's tracking number. When the catalog lists that site as the partner's own, as Royal Mail's
-  or USPS's, the two become `delivery_carrier` and `delivery_tracking_number`. A button to
+  parcel's tracking number. When the catalog lists that site as the partner's own, as Royal Mail's,
+  USPS's or Canada Post's, the two become `delivery_carrier` and `delivery_tracking_number`. A button to
   PostNord's DirectLink, which carries a post's number for many destinations, names none.
 - The destination country, service and weight are read. The shipper's reference and the partner's
   local number are not.

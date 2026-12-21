@@ -25,7 +25,8 @@ tracking page makes.
   whatever language the page asks for. The event and status codes are always zero, so the event
   name sets the stage, and unknown wording goes to the shared rules.
 - `Приемане` is an office's intake, written at each office an item passes, so it is in transit.
-  The first scan of all is the posting office's, and there it is the acceptance. `Създаване`, the
+  The first scan of all is the posting office's, and there it is the acceptance. Written after the
+  delivery, with no other scan since, it moves nothing and the item stays delivered. `Създаване`, the
   record Bulgarian Posts creates beside an intake or after the acceptance of an item posted in
   Bulgaria, is no label and keeps the stage of the scan before it, with no source of its own.
   Before any scan it is registered: Bulgarian Posts knows the item, which has not moved yet.

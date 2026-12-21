@@ -117,6 +117,22 @@ describe('Bulgarian Posts tracking adapter', () => {
     ]);
   });
 
+  it('keeps an item delivered when an office writes its intake after the delivery, until another scan moves it', () => {
+    const rows = [
+      row('2026-03-04T09:02:00', 'БЪЛГАРИЯ, 9999  ОБРАЗЕЦ 7', 'За получаване в ПС'),
+      row('2026-03-04T14:48:00', 'БЪЛГАРИЯ, 9999  ОБРАЗЕЦ 7', 'Доставена'),
+      row('2026-03-06T02:40:00', 'БЪЛГАРИЯ, 9999  ПРИМЕРНО', 'Приемане'),
+    ];
+    const result = parseBulgarianPosts({ parcels: rows, bulpost: {} }, DOMESTIC);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Доставена',
+      last_update: '2026-03-04T14:48:00+02:00', delivered_at: '2026-03-04T14:48:00+02:00' });
+    expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual([
+      ['delivered', 'none'], ['delivered', 'carrier_map'], ['ready_for_pickup', 'carrier_map']]);
+    const moved = parseBulgarianPosts({ parcels: [...rows, row('2026-03-07T09:00:00', 'БЪЛГАРИЯ, 9999  ДРУГО 7', 'За получаване в ПС')], bulpost: {} }, DOMESTIC);
+    expect(moved).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(moved).not.toHaveProperty('delivered_at');
+  });
+
   it('reads the second visit, the second notice after ten days at the post office, as still waiting for collection', () => {
     const result = parseBulgarianPosts({ parcels: [
       row('2026-03-03T13:25:00', 'БЪЛГАРИЯ, 9999  ОБРАЗЕЦ 7', 'Приемане'),

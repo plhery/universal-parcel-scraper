@@ -156,6 +156,13 @@ describe('FedEx International Connect HTTP adapter', () => {
     expect(datePostedArrivals({ ...result, events: result.events.slice(3) }, readAt)).toEqual({ ...result, events: result.events.slice(3) });
   });
 
+  it('names Canada Post by its details link for another post\'s number, which its tracker follows too', () => {
+    const value = page('delivered').replaceAll('OJ000000014GB', 'EH000000014JE')
+      .replaceAll('https:\\/\\/www.royalmail.com\\/track-your-item#\\/tracking-results\\/', 'https:\\/\\/www.canadapost.ca\\/trackweb\\/en#\\/details\\/');
+    expect(value).toContain('canadapost.ca\\/trackweb\\/en#\\/details\\/EH000000014JE');
+    expect(parseFic(value, DELIVERED)).toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: 'EH000000014JE' });
+  });
+
   it('names no partner for a button to another site or another number', () => {
     const result = parseFic(page('in-transit'), TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', destination_country: 'KR', weight_kg: 0.4 });

@@ -142,11 +142,12 @@ export function parseBulgarianPosts(payload: unknown, rawNumber: string): Carrie
   if (clock(events[0]!) <= clock(events.at(-1)!)) events.reverse();
   // Oldest first: a notice keeps the stage of the scan before it, and with none before it the item is registered.
   // Bulgarian Posts writes an intake (Приемане) at each office an item passes; the first scan of all is the posting
-  // office's, which accepts the item.
+  // office's, which accepts the item. One after the delivery, at a sorting centre two days later on an item with no
+  // scan since, moves nothing.
   let previous: Stage | undefined;
   for (const [index, event] of [...events].reverse().entries()) {
     const name = event.description!.split(': ')[0]!;
-    if (isBulgarianPostsNotice(name)) {
+    if (isBulgarianPostsNotice(name) || (previous === 'delivered' && isBulgarianPostsIntake(name))) {
       Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
       continue;
     }
@@ -154,9 +155,9 @@ export function parseBulgarianPosts(payload: unknown, rawNumber: string): Carrie
     previous = (event.stage as Stage | undefined) ?? previous;
   }
 
-  const latest = events[0]!;
   const current = events.find(event => event.stage && event.stage_source !== 'none');
   const stage = current?.stage as Stage | undefined;
+  const latest = stage === 'delivered' ? current! : events[0]!;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),

@@ -4,6 +4,7 @@ import { adapter, CanadaPostTracker, canadaPostTrackingUrl, parseCanadaPostTrack
 import { canadaPostLookupKind, normalizeCanadaPostNumber, resolveCanadaPostPin } from './parser.js';
 import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, canadaPostStatus, isKnownCanadaPostScan, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { parseTrackingInput } from '../../core/detection/index.js';
 import { wordingStage } from '../../core/status/index.js';
 import { BudgetExceededError, carrierErrorKind, IndeterminateError, SchemaError, InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
@@ -461,6 +462,18 @@ describe('Canada Post bounded native lookup', () => {
   it('uses a pathname tracking link rather than a legacy hash route', () => {
     const url = new URL(canadaPostTrackingUrl(NUMBER)); expect(url.pathname).toBe('/track-reperage/en/search');
     expect(url.searchParams.get('searchFor')).toBe(NUMBER); expect(url.hash).toBe('');
+  });
+});
+
+describe('Canada Post links', () => {
+  it.each([
+    ['https://www.canadapost-postescanada.ca/track-reperage/en/details/', 'EH000000014JE'],
+    ['https://www.canadapost-postescanada.ca/track-reperage/fr/details/', '7000000000000002'],
+    ['https://www.canadapost-postescanada.ca/track-reperage/en#/details/', '7000000000000002'],
+    ['https://www.canadapost.ca/trackweb/en#/details/', 'EH000000014JE'],
+    ['https://www.canadapost-postescanada.ca/track-reperage/en/search?searchFor=', 'EH000000014JE'],
+  ])('reads the number on a parcel page, %s', (link, trackingNumber) => {
+    expect(parseTrackingInput(`${link}${trackingNumber}`)).toMatchObject({ source: 'link', carrier: 'canada-post', confidence: 'high', trackingNumber });
   });
 });
 

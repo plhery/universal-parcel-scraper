@@ -18,6 +18,8 @@ const CODES: Record<string, ClassifiedStatus> = {
   ...filed(['INT-0030', 'INT-0031', 'INT-0044'], 'customs', 'in_transit'),
   ...filed(['AFP-ER13', 'INT-0074'], 'out_for_delivery', 'out_for_delivery'),
   ...filed(['DD-ER5', 'DD-ER11', 'INT-0036'], 'failed_attempt', 'exception'),
+  // Turned back at the sender's request: sorting scans follow, so the sender does not have it yet.
+  ...filed(['TTP-ER24'], 'exception', 'exception'),
   ...filed(['DD-ER4', 'NT-ER4', 'INT-0075'], 'ready_for_pickup', 'in_transit'),
   ...filed(['DD-ER13', 'DD-ER14', 'DD-ER15', 'DD-ER37', 'DD-ER38', 'INT-0037'], 'delivered', 'delivered'),
 };
@@ -45,15 +47,21 @@ const LABELS: Record<string, ClassifiedStatus> = {
   'delayed': { stage: 'exception', status: 'exception' },
   // The item goes back to the sender: the scans under it are the return on its way, not yet with the sender.
   'contact sender': { stage: 'exception', status: 'exception' },
+  'returning to sender': { stage: 'exception', status: 'exception' },
   'return to sender': { stage: 'returned', status: 'exception' },
   'returned to sender': { stage: 'returned', status: 'exception' },
 };
 
+// The labels of an item on its way back: a movement under them, such as NSS-ER42, is the return's.
+const RETURNING: ReadonlySet<string> = new Set(['contact sender', 'returning to sender']);
+
 export function australiaPostStatus(label: string, code?: string): ClassifiedStatus | undefined {
   if (code && NOTICES.has(code)) return undefined;
-  if (code && Object.hasOwn(CODES, code)) return CODES[code];
   const key = label.trim().toLowerCase().replace(/’/g, "'");
-  return Object.hasOwn(LABELS, key) ? LABELS[key] : undefined;
+  const labelled = Object.hasOwn(LABELS, key) ? LABELS[key] : undefined;
+  const coded = code && Object.hasOwn(CODES, code) ? CODES[code] : undefined;
+  if (coded && RETURNING.has(key) && (coded.stage === 'accepted' || coded.stage === 'in_transit')) return labelled;
+  return coded ?? labelled;
 }
 
 /**
@@ -72,7 +80,11 @@ export function australiaPostCodeParts(providerCode: string): { code: string; mi
 }
 
 /** Australia Post's wordings a universal provider relays without their event code, by that code. */
-const RELAYED: Readonly<Record<string, string>> = { 'cleared and awaiting international departure': 'INT-0008' };
+const RELAYED: Readonly<Record<string, string>> = {
+  'cleared and awaiting international departure': 'INT-0008',
+  'received by our network': 'AFC-ER31',
+  'item processed at sorting facility': 'AFP-ER87',
+};
 
 /**
  * What the map says about one scan: its event code and milestone label, as the adapter reads

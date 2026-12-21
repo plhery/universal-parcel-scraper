@@ -90,6 +90,8 @@ it.each([
   ['Item processed at sorting facility', 'in_transit'],
   ['Arrived at Regional Destination Facility', 'in_transit'],
   ['Parcel shipped from branch', 'in_transit'],
+  ['Parcel delivered to pick up location', 'ready_for_pickup'],
+  ['Delivered to customer at pick up point', 'delivered'],
 ] as const)('maps the Shouwu scan %s to %s', (wording, stage) => {
   const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording)));
   expect(parseShouwu(payload, DELIVERED).events?.[0]).toMatchObject({

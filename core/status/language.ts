@@ -388,6 +388,7 @@ const RECIPIENT_COLLECTED = new RegExp([
   String.raw`\britirat[oaie]\b${SENTENCE}*? dal(?:la)? (?:destinatari[oa]|cliente)\b|\b(?:destinatari[oa]|cliente) ha ritirato\b|\britirat[oaie] (?:presso|in|al|nel|nella) (?:il |la |lo |l')?(?:punto (?:di )?ritiro|locker|ufficio postale)\b`,
   String.raw`\b(?:recogid|retirad)[oa]s? por (?:el |la )?destinatari[oa]\b|\bdestinatari[oa] (?:ya )?ha (?:recogido|retirado)\b|\b(?:levantad|retirad)[oa]s? pel[oa] destinatari[oa]\b|\bodebran[aeoy] przez (?:odbiorce|adresata)\b`,
 ].join('|'));
+const DELIVERED_AT_POINT = new RegExp(String.raw`^(?:(?:the |your )?(?:parcel|package|shipment|item|order) )?(?:(?:has been|was) )?delivered to (?:the )?${RECIPIENT} (?:at|from) (?:the |a |its |their )?(?:pick ?up location|(?:pick ?up )?parcel ?shop|${COLLECTION_PLACE})\.?$`);
 const COLLECT_VERB = String.raw`(?:picked up|collected|retire|abgeholt|ritirat|recogid|retirad|levantad|odebran)`;
 /** A collection negated, still to come or made a condition, in each language. */
 const COLLECTION_PENDING = new RegExp(String.raw`(?:\b(?:not|never|nothing|non|pas|jamais|nicht|nao|nie)\b|n't)${SENTENCE}*?${COLLECT_VERB}|\bno (?:(?:ha|han|fue|sido|se) )*(?:recogid|retirad)|\b(?:be|being|once|when|until|till|if|unless|before|etre|sera|seront|serait|essere|sara|saranno|verra|verranno)(?: [\w']+){0,3}? ${COLLECT_VERB}|\babgeholt (?:werden|wird)\b|\b(?:wird|werden|kann|konnen|muss|soll)\b${SENTENCE}*?\babgeholt\b`);
@@ -670,6 +671,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // at the pickup point the scan may also name; the courier's or the sender's
   // collection is an acceptance below.
   if (RECIPIENT_COLLECTED.test(text) && !COLLECTION_PENDING.test(text) && !COLLECTED_BY_CARRIER.test(text)) return 'delivered';
+  // The recipient handed the parcel at the pickup point, the whole scan: "Delivered to customer at pick up point".
+  if (DELIVERED_AT_POINT.test(text)) return 'delivered';
   // "Delivered to" a pickup point or an intermediary is not delivery to the
   // recipient; a parcel already waiting at its pickup point outranks the
   // "sera remis" (will be handed over) that follows in La Poste's sentence.
