@@ -5,6 +5,7 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { isValidDhlExpressWaybill } from '../../core/detection/numericChecksums.js';
 import { BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { recoverableByDefault, runSteps, type StepContext } from '../../core/runner/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
@@ -165,6 +166,30 @@ function blankCheckpoint(row: unknown): boolean {
 }
 
 /**
+ * The scan DHL's own headline names ("Delivered : Monday, October 05, 2026 at 15:06"), 0 when it names none. Counters
+ * follow the wall clocks, so a scan of a facility hours ahead can come before a later one: the headline is the later.
+ */
+function headlineScan(shipment: Record<string, unknown>, rows: readonly unknown[]): number {
+  const [, wording, date, time] = /^(.+) : (.+) at (\d{1,2}:\d{2})$/.exec(clean(shipment.description)) ?? [];
+  if (!wording) return 0;
+  return Math.max(0, rows.findIndex((row) => isRecord(row) && clean(row.description) === wording && clean(row.date) === date && clean(row.time) === time));
+}
+
+// The minutes of the UTC clock at which a day ends in the world's zones.
+const DAY_END_MINUTES: ReadonlySet<number> = new Set([59, 29, 14, 44]);
+
+/**
+ * The day of the mobile API's delivery estimate, the global page's day. `eddDate` and `eddTime` are one instant at the
+ * offset the request states (`timezoneOffset`), UTC: the end of the day at the destination, whose zone the reply does
+ * not name. "2026-12-23" and "04:59 am" end the 22nd in New York, "2026-12-29" and "12:59 pm" the 29th in Sydney. New
+ * Zealand's day ends first, at 10:59 am. A clock that ends no day is left unread.
+ */
+function estimatedDayEnd(date: unknown, time: unknown): string | null {
+  const end = DateTime.fromFormat(`${clean(date, 20)} ${clean(time, 20)}`, 'yyyy-MM-dd h:mm a', { zone: 'utc', locale: 'en' });
+  return end.isValid && DAY_END_MINUTES.has(end.minute) ? end.minus({ hours: 10, minutes: 59 }).toISODate() : null;
+}
+
+/**
  * A waybill can be reused. Multiple or duplicate shipments need recipient disambiguation.
  * A delivered shipment's proof of delivery (`signature`) names who signed for it.
  */
@@ -195,14 +220,17 @@ export function parse(payload: unknown, raw: string): CarrierResult {
     return { description, ...clock(row.date, row.time, location), ...(typeof row.location === 'string' ? { location } : {}),
       stage: mapped.stage, stage_source: mapped.source };
   }))));
-  const current = events[0]!;
+  const current = events[headlineScan(shipment, shipment.checkpoints)]!;
   const status: CarrierStatus = current.stage === 'delivered' ? 'delivered' : current.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['exception', 'failed_attempt', 'returned'].includes(current.stage!) ? 'exception'
       : ['pending', 'registered'].includes(current.stage!) ? 'pending' : 'in_transit';
+  const estimate = estimatedDayEnd(shipment.eddDate, shipment.eddTime);
   const signatory = current.stage === 'delivered' && isRecord(shipment.signature) ? clean(shipment.signature.signatory, 120) : '';
   return { status, current_stage: current.stage, current_stage_source: current.stage_source,
     last_status_text: current.description, last_update: current.time ?? null,
     ...(typeof current.local_time === 'string' ? { last_update_local: current.local_time } : {}),
+    expected_delivery: ['delivered', 'returned'].includes(current.stage!) ? null : estimate,
+    ...(!estimate && clean(shipment.eddDate) ? unreadEstimates({ eddDate: shipment.eddDate, eddTime: shipment.eddTime }) : {}),
     ...(signatory ? { signed_by: signatory } : {}), events,
     ...(typeof shipment.consigneeCountryCode === 'string' && /^[A-Z]{2}$/.test(shipment.consigneeCountryCode)
       ? { destination_country: shipment.consigneeCountryCode } : {}) };

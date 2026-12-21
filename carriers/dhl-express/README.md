@@ -75,7 +75,10 @@ its history. A browser read TRAWL gives up for lack of time fails as `budget`, n
 service's HTTP 500.
 
 The tracking API and the global page give DHL's delivery estimate (`estimatedTimeOfDelivery`),
-kept as its day until the shipment is delivered or returned. `direct` reads no estimate.
+kept as its day until the shipment is delivered or returned. The mobile API gives the same
+estimate as `eddDate` and `eddTime`, the instant the day ends at the destination, on the UTC
+clock the request asks for (`timezoneOffset`). `direct` reads the destination's day from it; a
+clock that ends no day is named in `unread_estimates`.
 
 Checkpoints are worded in the reader's language for a reader of French, German, Spanish or
 Italian. The mobile API words them for its `languageCd` and the global page for its `language`;
@@ -123,7 +126,9 @@ The app reads `countrySettingsBySettingName` under the `common` service;
 `captchaVerificationData`. Returned shipments use `id` and `checkpoints`, with
 localized `date`/`date_en` and `time` fields. Summary status can be empty despite
 usable scans, so the adapter derives status from checkpoints ordered by their
-counter and uses `date_en` for English facility-local clocks. An encryption
+counter and uses `date_en` for English facility-local clocks. Counters follow those clocks, so
+the scan of a facility hours ahead can stand before a later one: the scan the shipment's
+`description` names, DHL's headline, is the latest. An encryption
 requirement or CAPTCHA stays a challenge and can recover through the browser.
 The mobile API can report its CAPTCHA code inside HTTP 503; that explicit code
 is verification evidence rather than a maintenance or missing-shipment answer.

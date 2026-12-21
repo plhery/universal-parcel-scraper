@@ -358,6 +358,44 @@ describe('DHL mobile API', () => {
       events: [{ stage: 'delivered', local_time: '2026-10-05T15:06:00' }, { stage: 'out_for_delivery' }, { stage: 'accepted' }] });
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private|signature|signatory|pIds|counter|pieces/);
   });
+  it('gives the day the estimate ends at the destination, from the UTC clock the request asks for', () => {
+    const estimated = (eddDate: unknown, eddTime: unknown, delivered = false) => {
+      const data = mobilePayload();
+      if (!delivered) data[0]!.checkpoints.shift();
+      return parseMobile([{ ...data[0]!, eddDate, eddTime }], number);
+    };
+    // The end of the 22nd in New York, of the 29th in Paris, Sydney, Mumbai and Auckland.
+    for (const [date, time, day] of [['2026-12-23', '04:59 am', '2026-12-22'], ['2026-12-29', '10:59 pm', '2026-12-29'], ['2026-12-29', '12:59 pm', '2026-12-29'],
+      ['2026-12-29', '06:29 pm', '2026-12-29'], ['2026-12-29', '10:59 am', '2026-12-29']]) {
+      const result = estimated(date, time);
+      expect(result.expected_delivery).toBe(day);
+      expect(result).not.toHaveProperty('unread_estimates');
+    }
+    for (const empty of [undefined, null, '']) {
+      const result = estimated(empty, empty);
+      expect(result.expected_delivery).toBeNull();
+      expect(result).not.toHaveProperty('unread_estimates');
+    }
+    // A clock that ends no day is named, not guessed.
+    expect(estimated('2026-12-23', '11:00 am')).toMatchObject({ expected_delivery: null, unread_estimates: ['eddDate', 'eddTime'] });
+    expect(estimated('2026-12-23', '')).toMatchObject({ expected_delivery: null, unread_estimates: ['eddDate'] });
+    expect(estimated('2026-12-23', '04:59 am', true)).toMatchObject({ status: 'delivered', expected_delivery: null });
+  });
+  it('takes the scan DHL\'s headline names as the latest, not the one whose facility clock is ahead', () => {
+    const row = (counter: number, description: string, location: string, date_en: string, time: string) => ({ counter, description, location, date: date_en, date_en, time, pIds: [] });
+    const checkpoints = [
+      row(3, 'Arrived at DHL Sort Facility  EXAMPLE CITY - AUSTRALIA', 'EXAMPLE CITY - AUSTRALIA', 'Tuesday, December 22, 2026', '04:32'),
+      row(2, 'Shipment has departed from a DHL facility HONG KONG - HONG KONG SAR, CHINA', 'HONG KONG - HONG KONG SAR, CHINA', 'Tuesday, December 22, 2026', '03:39'),
+      row(1, 'Shipment information received', 'HONG KONG - HONG KONG SAR, CHINA', 'Monday, December 21, 2026', '09:00'),
+    ];
+    const headline = (description: string) => parseMobile([{ id: number, status: '', description, checkpoints }], number);
+    const departed = checkpoints[1]!.description;
+    expect(headline(`${departed} : Tuesday, December 22, 2026 at 03:39`)).toMatchObject({ last_status_text: departed, last_update: '2026-12-22T03:39:00+08:00' });
+    // Another clock, or no headline, leaves the counters to say it.
+    for (const other of [`${departed} : Tuesday, December 22, 2026 at 03:40`, '']) {
+      expect(headline(other).last_status_text).toBe('Arrived at DHL Sort Facility EXAMPLE CITY - AUSTRALIA');
+    }
+  });
   it('rejects foreign identities, duplicate shipments, invalid counters and empty histories', () => {
     expect(() => parseMobile(mobilePayload(), '1234567880')).toThrow(SchemaError);
     const data = mobilePayload(); data.push(data[0]!);
