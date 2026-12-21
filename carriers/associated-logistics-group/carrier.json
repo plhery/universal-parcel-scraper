@@ -30,7 +30,7 @@
   "portal": {
     "url": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
     "searchUrl": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking",
-    "helpUrl": "https://associatedlogisticsgroup.com/",
+    "helpUrl": "https://associatedlogistics.com/contact/",
     "canaryUrl": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking",
     "shows": [
       "status",

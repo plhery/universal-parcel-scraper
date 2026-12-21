@@ -1,7 +1,9 @@
 {
   "id": "canada-post",
   "displayName": "Canada Post",
-  "aliases": [],
+  "aliases": [
+    "Postes Canada"
+  ],
   "region": {
     "countries": [
       "CA"

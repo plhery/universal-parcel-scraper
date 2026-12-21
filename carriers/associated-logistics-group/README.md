@@ -2,7 +2,7 @@
 
 Tracks Associated Logistics Group's loads by its load number or the moving carrier's PRO number.
 
-Associated Logistics Group is a freight broker and third-party logistics firm in Saint Paul, Minnesota. Its site, associatedlogisticsgroup.com, links its tracking page and its customer login on Hyperion TMS, the transport management system it runs
+Associated Logistics Group is a freight broker and third-party logistics firm in Saint Paul, Minnesota. Its site, associatedlogistics.com, links its tracking page and its customer login on Hyperion TMS, the transport management system it runs
 its loads on, at `associatedlogisticsgroup.hyperiontms.com`.
 
 ## How it works

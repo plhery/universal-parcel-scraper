@@ -1,7 +1,9 @@
 {
   "id": "blue-dart",
   "displayName": "Blue Dart",
-  "aliases": [],
+  "aliases": [
+    "Blue Dart Express"
+  ],
   "region": {
     "countries": [
       "IN"
