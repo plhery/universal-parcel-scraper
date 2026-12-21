@@ -18,8 +18,9 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 - The tenant answers an unknown number with the platform's own no-row reply and bare echo page,
   which the shared reader reads unchanged; a found record is read in the layout the platform's
-  other tenants give. The carrier has no status map of its own, so the shared wording rules stage
-  the rows they read, and the rest keep no stage.
+  other tenants give. The carrier's map stages the platform's own rows in Chinese, which the shared
+  wording rules do not read, and the export declaration done before the flight, which they would read
+  as customs; the shared rules stage the partners' rows.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier

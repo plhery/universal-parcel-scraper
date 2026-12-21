@@ -2563,7 +2563,7 @@ describe('declared status maps', () => {
     'sentral-cargo', 'shipgce', 'sway', 'tamex', 'tig-freight', 'tiui', 'uof-express', 'usea-express', 'velocity-express-in', 'wangjing-3cq',
     'x-trac', 'xindus', 'magnum-transportation', 'international-bridge', 'peru-box-air', 'postplus', 'tdv-group', 'oxperta-express',
     'go-rush',
-    'annto', 'airmia', 'wochi-international',
+    'annto', 'airmia', 'wochi-international', 'lianyu-international',
     'max-express-ae', 'ddu-express',
     'aics', 'khubani-air-pack', 'horche-global', 'jingshengxin',
     'collicare', 'samus', 'pigeon-express', 'transpress', 'credifin', 'gle-colombia', 'dimex', 'nord-wheel', 'cargo-partner',
