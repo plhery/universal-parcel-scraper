@@ -11,6 +11,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   '21': 'accepted',
   // The same posting under another code, the first row with a post office.
   '01': 'accepted',
+  // The posting abroad, as Česká pošta relays an item sent to it from another post: that post's first scan.
+  'A1': 'accepted',
   '-F': 'in_transit',
   '-I': 'in_transit',
   '-B': 'in_transit',
@@ -20,6 +22,7 @@ const CODES: Readonly<Record<string, Stage>> = {
   // Abroad, as the destination post reports the item: sent there, taken in or held by its office
   // of exchange, cleared by its customs, then on to its delivery. None is an acceptance from the sender.
   'C1': 'in_transit',
+  'C5': 'in_transit',
   '-C': 'in_transit',
   'EZ': 'in_transit',
   'FB': 'in_transit',
