@@ -33,8 +33,8 @@ export function boundPosIndonesiaAction(request, number, page) {
 }
 
 /**
- * The action's value in its React reply: the first row is `["$@<row>", …]` and names the row that holds it.
- * Anything else is not a reply this helper reads.
+ * The action's value in its React reply: the first row names the row that holds it, as `["$@<row>", …]` or, since the
+ * site moved to a newer Next.js, as `{"a":"$@<row>", …}`. Anything else is not a reply this helper reads.
  */
 export function posIndonesiaActionValue(text) {
   const rows = new Map();
@@ -43,7 +43,8 @@ export function posIndonesiaActionValue(text) {
     if (match && !rows.has(match[1])) rows.set(match[1], match[2]);
   }
   let head; try { head = JSON.parse(rows.get('0') ?? ''); } catch { return { error: 'invalid-reply' }; }
-  const ref = Array.isArray(head) && typeof head[0] === 'string' ? /^\$@([0-9a-f]{1,4})$/.exec(head[0])?.[1] : undefined;
+  const named = Array.isArray(head) ? head[0] : head !== null && typeof head === 'object' ? head.a : undefined;
+  const ref = typeof named === 'string' ? /^\$@([0-9a-f]{1,4})$/.exec(named)?.[1] : undefined;
   if (!ref || !rows.has(ref)) return { error: 'invalid-reply' };
   try { return { value: JSON.parse(rows.get(ref)) }; } catch { return { error: 'invalid-reply' }; }
 }

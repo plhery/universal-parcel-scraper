@@ -61,7 +61,10 @@ test('reads the value the reply’s first row names', () => {
   assert.deepEqual(posIndonesiaActionValue(reply(shipment)), { value: shipment });
   assert.deepEqual(posIndonesiaActionValue(reply(null)), { value: null });
   assert.deepEqual(posIndonesiaActionValue('0:["$@2",["build",null]]\n1:"other"\n2:"CAPTCHA_INVALID"\n'), { value: 'CAPTCHA_INVALID' });
-  for (const bad of ['', 'not a reply', '0:["$@1",null]\n', '0:{}\n1:null\n', '0:["$@1"]\n1:{bad\n', '0:["x"]\n1:null\n'])
+  // The first row as the site's newer Next.js writes it.
+  assert.deepEqual(posIndonesiaActionValue(`0:{"a":"$@1","q":"","i":false,"b":"build"}\n1:${JSON.stringify(shipment)}\n`), { value: shipment });
+  for (const bad of ['', 'not a reply', '0:["$@1",null]\n', '0:{}\n1:null\n', '0:["$@1"]\n1:{bad\n', '0:["x"]\n1:null\n',
+    '0:{"a":"x"}\n1:null\n', '0:{"a":"$@2"}\n1:null\n', '0:{"b":"$@1"}\n1:null\n', '0:null\n1:null\n'])
     assert.equal(posIndonesiaActionValue(bad).error, 'invalid-reply');
 });
 test('projects the item’s number, product, posting time and scans, without names, addresses or links', () => {
