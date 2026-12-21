@@ -181,6 +181,15 @@
       "note": "Its group is the one a provider relayed with the scan."
     },
     {
+      "code": "LI856",
+      "wording": "EN REVISIÓN POR ADUANAS.",
+      "language": "es",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Under the EN ADUANAS group, hours after SEUR registered the parcel: customs reviewing it."
+    },
+    {
       "code": "LD223",
       "wording": "LA MERCANCÍA HA SIDO DESPACHADA Y PRÓXIMAMENTE SALDRÁ A REPARTO.",
       "language": "es",

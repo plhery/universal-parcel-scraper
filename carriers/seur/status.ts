@@ -74,6 +74,8 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   LJ105: { group: 'EN TRÁNSITO', wording: 'LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS Y SE ENTREGARÁ EN UN PUNTO SEUR PICKUP.', mapped: inTransit },
   LD221: { group: 'EN ADUANAS', wording: 'EL ENVÍO HA LLEGADO A LA ADUANA DE DESTINO. INICIAMOS LOS TRÁMITES DE DESPACHO ADUANERO.', mapped: { status: 'in_transit', stage: 'customs' } },
   LI580: { group: 'EN ADUANAS', wording: 'EL ENVÍO ESTÁ EN GESTIÓN POR LA ADUANA. TRAMITANDO DESPACHO ADUANERO.', mapped: { status: 'in_transit', stage: 'customs' } },
+  // Customs reviewing the parcel, its group the same, hours after SEUR registered it.
+  LI856: { group: 'EN ADUANAS', wording: 'EN REVISIÓN POR ADUANAS.', mapped: { status: 'in_transit', stage: 'customs' } },
   // Cleared and about to go out for delivery.
   LD223: { group: 'EN ADUANAS', wording: 'LA MERCANCÍA HA SIDO DESPACHADA Y PRÓXIMAMENTE SALDRÁ A REPARTO.', mapped: inTransit },
   // The pickup made on a pickup reference, before SEUR's origin facility receives the parcel.
