@@ -13,11 +13,13 @@ const LABELS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly
 // and place; both in `normalizeStatusWording` form.
 const ENGLISH: ReadonlyMap<string, string> = new Map(([
   ['Recolectado', 'Pick-up'], ['En tránsito', 'Shipped'], ['En ruta de entrega', 'Delivery'], ['Entregado', 'Delivered'],
+  ['Paquete con problema', 'Unusual package'],
 ] as const).map(([spanish, english]) => [normalizeStatusWording(spanish), normalizeStatusWording(english)]));
 
-/** The English label of a scan the tracker labels in Spanish, both in `normalizeStatusWording` form. */
-export function jAndTMxEnglish(label: string): string | undefined {
-  return ENGLISH.get(label);
+/** A scan's label in English, or as the tracker gives it when no English one is known, in `normalizeStatusWording` form. */
+export function jAndTMxEnglishLabel(label: string): string {
+  const normalized = normalizeStatusWording(label);
+  return ENGLISH.get(normalized) ?? normalized;
 }
 
 /** The stage J&T Express Mexico's labels give a scan. */
@@ -33,7 +35,8 @@ export function jAndTMxStage(label: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+// A scan told by its sentence has its label as its code; one described by its label has none.
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => jAndTMxMappedStage(wording),
+  stage: (code, wording) => jAndTMxMappedStage(code ?? wording),
   gaps: [],
 };

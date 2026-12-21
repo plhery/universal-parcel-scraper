@@ -10,6 +10,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { jAndTMxStage, statusMap } from './status.js';
+import { jAndTMxHubSentence, jAndTMxPlace, jAndTMxSentence, jAndTMxSigner } from './wording.js';
 
 export const PROVIDER = 'J&T Express Mexico';
 // A long history is a few dozen kilobytes.
@@ -33,8 +34,6 @@ const THROTTLED = /too many|too frequent|frequently|rate limit|demasiad|请求(?
 const IDENTITY = ['waybillNo', 'billCode', 'keyword'] as const;
 // The place the page sets apart at the head of a scan's sentence, in 【】 or square brackets.
 const LEADING_PLACE = /^\s*(?:【([^【】]{1,100})】|\[([^[\]]{1,100})\])/u;
-// Seven digits in a row are a phone, not a place.
-const PHONE = /\d(?:[\s().-]?\d){6}/u;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -69,35 +68,40 @@ function scanInstant(row: Record<string, unknown>): { iso: string; timestamp: nu
   return { iso, timestamp: parsed.toMillis() };
 }
 
-/** The place at the head of a scan's sentence, which the page sets apart; nothing else of the sentence is read. */
+/** The place at the head of a scan's sentence, which the page sets apart. */
 function leadingPlace(sentence: unknown): string {
   const match = typeof sentence === 'string' ? LEADING_PLACE.exec(sentence) : null;
-  const place = clean(match?.[1] ?? match?.[2], 100);
-  return place && !PHONE.test(place) ? place : '';
+  return jAndTMxPlace(match?.[1], match?.[2]);
 }
 
 /**
  * One scan: its instant, the label the page lists it under and the place at
- * the head of its sentence. The rest of the sentence (`customerTracking`),
- * which can name the courier, is not read.
+ * the head of its sentence (`customerTracking`). A move between hubs is told
+ * by its sentence, with the label as its code; any other sentence, which names
+ * the courier or who took the parcel, is kept whole under the label.
  */
-function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent } {
+function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent; signer: string } {
   checkIdentity(row, number);
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
     throw new SchemaError(PROVIDER, 'J&T Express Mexico returned an invalid scan status');
   }
-  const description = textFromHtml(row.status, 120);
-  if (!description) throw new SchemaError(PROVIDER, 'J&T Express Mexico returned a scan without a status');
+  const label = textFromHtml(row.status, 120);
+  if (!label) throw new SchemaError(PROVIDER, 'J&T Express Mexico returned a scan without a status');
   const { iso, timestamp } = scanInstant(row);
   const location = leadingPlace(row.customerTracking);
-  const staged = jAndTMxStage(description);
+  const sentence = jAndTMxHubSentence(row.customerTracking);
+  const description = sentence ?? label;
+  const original = sentence ? '' : jAndTMxSentence(row.customerTracking);
+  const staged = jAndTMxStage(label);
   const event: CarrierEvent = {
     time: iso,
     description,
     ...(location ? { location } : {}),
+    ...(sentence ? { provider_code: label } : {}),
+    ...(original && original !== label ? { original_description: original } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([timestamp, description, location]), timestamp, event };
+  return { key: JSON.stringify([timestamp, label, description, location]), timestamp, event, signer: jAndTMxSigner(row.customerTracking) };
 }
 
 /** The refusal or failure a reply that is not a success stands for. */
@@ -135,12 +139,14 @@ export function parseJAndTMx(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const scans: { timestamp: number; index: number; event: CarrierEvent }[] = [];
+  const signers = new Map<CarrierEvent, string>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'J&T Express Mexico returned an invalid scan');
     const scan = projectRow(row, number);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event });
+    if (scan.signer) signers.set(scan.event, scan.signer);
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; scans at one instant keep the reply's order.
@@ -150,6 +156,7 @@ export function parseJAndTMx(payload: unknown, raw: string): CarrierResult {
   const staged = leadingScan(newestFirst, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? staged!.time as string : null;
+  const signer = delivered ? signers.get(staged!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -157,6 +164,7 @@ export function parseJAndTMx(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
