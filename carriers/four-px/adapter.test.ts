@@ -361,7 +361,7 @@ describe('4PX result projection', () => {
     ['FPX_C_SPQS', '4px received shipment.', 'in_transit', 'accepted', 'carrier_map'],
     ['FPX_O_IR', 'Waybill generated', 'pending', 'registered', 'carrier_map'],
     ['FPX_O_IR', 'Waybill generated for EM000000000001CA', 'pending', 'registered', 'carrier_map'],
-    ['FPX_O_IR', 'The shipment item has arrived at the country of destination.', 'in_transit', 'in_transit', 'wording:language'],
+    ['FPX_O_IR', 'The shipment item has arrived at the country of destination.', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_O_IRI', 'Picked up by shipping partner, usps awaiting item', 'in_transit', 'accepted', 'wording:language'],
     // A US partner's pickup, arrival and departure for USPS under FPX_O_IRD, written before the flight: on the way.
     ['FPX_O_IRD', 'Picked up by shipping partner', 'in_transit', 'in_transit', 'carrier_map'],

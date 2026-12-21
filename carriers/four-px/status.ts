@@ -107,6 +107,7 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI', 'FPX_O_IRD']);
 // ready for transport", and "Arrival at facilities" between the flight's departure and its landing.
 // A US partner that hands parcels to USPS writes its pickup, arrival and departure under FPX_O_IRD while the parcel is
 // still at 4PX's facility, before the flight: on its way, not the parcel's acceptance, which 4PX's own pickup was.
+// PostNord's arrival in Sweden comes under them in its own words, after 4PX's partner sent the parcel on from Belgium.
 const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
   ['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
@@ -115,7 +116,7 @@ const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wor
   ['item deposited to local postal operator', 'registered'], ['your international parcel is ready to be handled by bpost', 'in_transit'],
   ['shipment ready for transport', 'in_transit'], ['arrival at facilities', 'in_transit'],
   ['picked up by shipping partner', 'in_transit'], ['arrived shipping partner facility', 'in_transit'],
-  ['departed shipping partner facility', 'in_transit']]);
+  ['departed shipping partner facility', 'in_transit'], ['the shipment item has arrived at the country of destination.', 'in_transit']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
   ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move and keeps the stage of the scan before it."],
