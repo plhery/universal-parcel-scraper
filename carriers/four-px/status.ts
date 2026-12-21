@@ -81,9 +81,14 @@ const CODES = new Map<string, ClassifiedStatus>([
 // record of the parcel on its way to DHL, relayed without a code beside it, also comes under FPX_O_MSCAN and FPX_O_TD.
 // NZ Post's depot holding a parcel until the recipient gets in touch, its event code ("Hldfr8") leading the sentence,
 // comes under FPX_M_IT: a problem the recipient has to act on, as the delivering partner's own copy reads it.
+// GLS Spain's agency that delivers comes under 4PX's delivery code the evening before its round, and the round itself
+// under FPX_D_FAD. Evri's gateway and its pickup from the line's partner come under FPX_O_IRD and FPX_O_IRO, after 4PX
+// carried the parcel: hand-overs, not its acceptance.
 const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit'],
   ['FPX_D_FAD\u0000配達中', 'out_for_delivery'], ['FPX_D_FAD\u0000your parcel is out for delivery', 'out_for_delivery'],
   ['FPX_O_MSCAN\u0000the shipment is in transit to dhl', 'in_transit'], ['FPX_O_TD\u0000the shipment is in transit to dhl', 'in_transit'],
+  ['FPX_D_SD\u0000en plataforma de destino', 'in_transit'], ['FPX_D_FAD\u0000en reparto', 'out_for_delivery'],
+  ['FPX_O_IRD\u0000accepted by evri gateway', 'in_transit'], ['FPX_O_IRO\u0000collected by evri', 'in_transit'],
   ['FPX_M_IT\u0000hldfr8 item has been held in the depot. please contact your local branch', 'exception']]);
 // Colissimo's record of the label for the last mile in France, copied hours before 4PX's pickup: the parcel is still
 // with the sender. 4PX writes the ô as "?". It comes without a code, or under a code that relays a partner's step.
@@ -111,11 +116,12 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI', 'FPX_O_IRD']);
 // A US partner that hands parcels to USPS writes its pickup, arrival and departure under FPX_O_IRD while the parcel is
 // still at 4PX's facility, before the flight: on its way, not the parcel's acceptance, which 4PX's own pickup was.
 // PostNord's arrival in Sweden comes under them in its own words, after 4PX's partner sent the parcel on from Belgium.
+// GLS Spain's "Grabado" is its record of the parcel's data.
 const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
   ['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
   ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
-  ['shipping order created.', 'registered'], ['shipment information received', 'registered'],
+  ['shipping order created.', 'registered'], ['shipment information received', 'registered'], ['grabado', 'registered'],
   ['item deposited to local postal operator', 'registered'], ['your international parcel is ready to be handled by bpost', 'in_transit'],
   ['shipment ready for transport', 'in_transit'], ['arrival at facilities', 'in_transit'],
   ['picked up by shipping partner', 'in_transit'], ['arrived shipping partner facility', 'in_transit'],
@@ -144,12 +150,24 @@ const NOTICES: readonly IntentionalStatusGap[] = [
   { wording: 'common pracel status',
     note: "A partner's placeholder relayed without a code, which names no step: the parcel keeps the stage of the scan before it." },  { wording: 'we are exchanging data internally',
     note: "A Swedish partner's notice relayed without a code that it is passing the parcel's data between its systems: the parcel keeps the stage of the scan before it." },
+  // GLS Spain's desk work on a parcel its round could not leave, relayed without a code between two rounds.
+  { wording: 'retener a espera de solucion',
+    note: "GLS Spain keeping the parcel until someone says what to do after a missed delivery: the attempt before it carries the stage, so the parcel keeps the stage of the scan before it." },
+  { wording: 'solucionada por usuario',
+    note: "GLS Spain's incident answered by the recipient: no movement, so the parcel keeps the stage of the scan before it." },
+  { wording: 'pod anotado en dst',
+    note: "GLS Spain's proof of delivery filed at the destination agency, a record beside the signature: no movement, so the parcel keeps the stage of the scan before it." },
   // A line's flight estimates, relayed without a code beside the flight's own departure (FPX_M_DFOA) and arrival (FPX_M_ATA).
   { wording: 'estimated time of departure',
     note: "The flight's estimated departure, relayed without a code: a forecast, not a movement, so the parcel keeps the stage of the scan before it." },
   { wording: 'estimated time of arrival',
     note: "The flight's estimated arrival, relayed without a code: a forecast, not a movement, so the parcel keeps the stage of the scan before it." },
 ];
+// GLS Spain's answer from the recipient to a missed delivery, what they asked for after two dashes.
+const CUSTOMER_SOLUTION = /^facilitada soluci[oó]n por el cliente(?: --.*)?$/;
+const SOLUTION_NOTE = "What the recipient asked GLS Spain to do after a missed delivery: no movement, so the parcel keeps the stage of the scan before it.";
+// GLS Spain's round that found no one, with the time it was noted and the driver's note: "Ausente (anotado …) --".
+const ABSENT = /^ausente(?: \(anotado [^)]*\))?(?: --.*)?$/;
 const LABEL_FOR = /^waybill generated for [a-z0-9]+$|^order information has been transmitted to [a-z][a-z .-]{0,30}$/;
 // Scans a partner relays without a code, by `normalizeStatusWording` wording.
 // A partner's order made before it has the parcel is a label, not a receipt.
@@ -211,14 +229,15 @@ const FAILED_ATTEMPT = /^your shipment delivery attempt failed \[[^\]]+\]$/;
 const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording)
   ?? (PRE_ADVICE.test(wording) ? 'registered' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : undefined);
 // The same pre-advice also comes under FPX_D_TDS, before the pickup and again after the hand-over to the airline.
-const codedPreAdvice = (code: string, wording: string): Stage | undefined => (code === 'FPX_D_TDS' && PRE_ADVICE.test(wording) ? 'registered' : undefined);
+const codedPattern = (code: string, wording: string): Stage | undefined => (code === 'FPX_D_TDS' && PRE_ADVICE.test(wording) ? 'registered'
+  : code === 'FPX_D_FAD' && ABSENT.test(wording) ? 'failed_attempt' : undefined);
 
 export interface FourPxStatus extends ClassifiedStatus {
   source: string;
 }
 
 export function fourPxStatus(code: string, description = ''): FourPxStatus | undefined {
-  const restaged = RESTAGED.get(`${code}\u0000${normalizeStatusWording(description)}`) ?? codedPreAdvice(code, normalizeStatusWording(description));
+  const restaged = RESTAGED.get(`${code}\u0000${normalizeStatusWording(description)}`) ?? codedPattern(code, normalizeStatusWording(description));
   if (restaged) return { status: languageStageStatus(restaged), stage: restaged, source: 'carrier_map' };
   const mapped = CODES.get(code);
   if (mapped) return { ...mapped, source: 'carrier_map' };
@@ -243,11 +262,11 @@ function wordedStage(wording: string): Stage | undefined {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     if (!code) return uncodedStage(wording);
-    return RESTAGED.get(`${code}\u0000${wording}`) ?? codedPreAdvice(code, wording) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
+    return RESTAGED.get(`${code}\u0000${wording}`) ?? codedPattern(code, wording) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
   },
   gaps: NOTICES,
   gapNote: (code, wording) => {
-    if (!code) return DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? DPD_DAY_NOTE : undefined;
+    if (!code) return DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? DPD_DAY_NOTE : CUSTOMER_SOLUTION.test(wording) ? SOLUTION_NOTE : undefined;
     return WORDED.has(code) ? RELAYED_NOTICES.get(wording) : undefined;
   },
 };

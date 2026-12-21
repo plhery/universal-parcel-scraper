@@ -6,6 +6,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  * page are mapped; another code falls to the wording rules.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
+  ['ORDER_CREATED', 'registered'], // The order's data, before DPD has the parcel.
   ['007', 'accepted'], // The sender dropped the parcel at a pickup point.
   ['012', 'in_transit'], // The pickup point handed the parcel to DPD.
   // Collected by the courier; after an earlier movement, as at the pickup point

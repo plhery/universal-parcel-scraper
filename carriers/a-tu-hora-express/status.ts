@@ -21,6 +21,7 @@ const INCIDENTS: ReadonlyMap<string, Stage> = new Map([
   ['ausente', 'failed_attempt'],
   ['dirección incorrecta o incompleta', 'failed_attempt'],
   ['rechazado', 'failed_attempt'], // The recipient refused the parcel.
+  ['concertado', 'in_transit'], // The delivery agreed with the recipient for another day.
   ['no cumplimiento agencia', 'exception'], // The delivering agency did not deliver.
   ['incumplimiento de la agencia', 'exception'],
   ['falta parcial', 'exception'], // Part of the shipment's packages is missing.

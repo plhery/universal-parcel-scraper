@@ -16,6 +16,7 @@
     {"code": "3", "wording": "Incidencia - Falta parcial", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "A partial shortage: some of the shipment's packages are missing."},
     {"wording": "Incidencia - No cumplimiento agencia", "stage": "exception", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express. The delivering agency did not carry out the delivery."},
     {"wording": "Incidencia - Incumplimiento de la agencia", "stage": "exception", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express. The delivering agency did not carry out the delivery."},
-    {"wording": "Devuelto", "stage": "returned", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express."}
+    {"wording": "Devuelto", "stage": "returned", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express."},
+    {"wording": "Incidencia - Concertado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivery agreed with the recipient for another day."}
   ]
 }

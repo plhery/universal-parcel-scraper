@@ -30,6 +30,17 @@
     {"wording": "Out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "Relayed DPD event."},
     {"wording": "Item out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "Relayed Canada Post event."},
     {"wording": "Delivered.", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Relayed DPD event."},
-    {"wording": "Item successfully delivered to recipient's front door", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Relayed Canada Post event."}
+    {"wording": "Item successfully delivered to recipient's front door", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Relayed Canada Post event."},
+    {"wording": "Arrived at International airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "At the airport the parcel leaves from."},
+    {"wording": "Departed from original airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight's departure."},
+    {"wording": "Released by Outbound Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Export customs releasing the parcel: it goes on."},
+    {"wording": "In clearance process", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The destination's customs, before the release."},
+    {"wording": "Parcel is being loaded for transport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The Norwegian last mile loading the parcel at its terminal."},
+    {"wording": "Parcel has arrived at local service point", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The pickup point has the parcel; its message to the recipient and a pickup deadline follow."},
+    {"wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The last mile's round."},
+    {"wording": "Parcel delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The last mile's delivery, or the recipient's collection at the pickup point."},
+    {"wording": "Communication sent", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The last mile messaged the recipient: the parcel does not move and keeps the stage of the scan before it."},
+    {"wording": "Parcel activated", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The last mile's record made active: no movement, so the parcel keeps the stage of the scan before it."},
+    {"wording": "Pick-up deadline has been extended", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "More days to collect the parcel: it does not move and keeps the stage of the scan before it."}
   ]
 }

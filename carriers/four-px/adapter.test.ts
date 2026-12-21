@@ -391,7 +391,7 @@ describe('4PX result projection', () => {
     expect(result.events?.[0]).toMatchObject({ stage, stage_source: source });
   });
 
-  it("reads who signed from GLS Spain's delivery wording without the identity document, and a GLS point's signature as the parcel waiting there", () => {
+  it.each(['FPX_S_OK', 'FPX_S_OKSC'])("reads who signed from GLS Spain's delivery wording without the identity document, and a GLS point's signature under %s as the parcel waiting there", (pointCode) => {
     const relayed = (rows: [string, string][]) => {
       const payload = fixture();
       const tracks = payload.data[0].tracks;
@@ -402,7 +402,7 @@ describe('4PX result projection', () => {
     expect(home).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGADO CON TIPO DE FIRMA (MANUSCRITA)',
       signed_by: 'EXAMPLE PERSON' });
     expect(home.pickup_point ?? null).toBeNull();
-    const point = relayed([['FPX_S_OK', 'Entregado con tipo de firma (sin firma) DNI: NOMBRE:PS 000001 - PS Example Shop'],
+    const point = relayed([[pointCode, 'Entregado con tipo de firma (sin firma) DNI: NOMBRE:PS 000001 - PS Example Shop'],
       ['FPX_D_FD', 'Ausente (anotado 28/03/2026 14:30:03) -- example note'], ['', 'Facilitada solución por el cliente -- example note']]);
     expect(point).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'PS Example Shop',
       last_status_text: 'Entregado con tipo de firma (sin firma)' });
@@ -569,6 +569,21 @@ describe('4PX result projection', () => {
     expect(statusMap.stage('FPX_O_TD', 'synthetic partner step')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description: 'Customs data received – Shipment on route to destination country' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+  });
+
+  it("reads GLS Spain's and Evri's rows by what they say, and leaves GLS Spain's desk work without a stage", () => {
+    for (const [tkCode, tkDesc, stage] of [['FPX_O_IR', 'Grabado', 'registered'], ['FPX_D_SD', 'En plataforma de destino', 'in_transit'],
+      ['FPX_D_FAD', 'En reparto', 'out_for_delivery'], ['FPX_D_FAD', 'Ausente (anotado 28/03/2026 14:30:03) --', 'failed_attempt'],
+      ['FPX_O_IRD', 'Accepted by evri gateway', 'in_transit'], ['FPX_O_IRO', 'Collected by evri', 'in_transit']] as const) {
+      const payload = fixture(); Object.assign(payload.data[0].tracks[0], { tkCode, tkDesc });
+      expect(parse(payload, NUMBER).events?.[0], tkDesc).toMatchObject({ stage, stage_source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'four-px', providerCode: tkCode, description: tkDesc }), tkDesc).toEqual({ kind: 'mapped', stage });
+    }
+    for (const description of ['Retener a espera de solucion', 'Solucionada por usuario', 'Facilitada solución por el cliente -- example note', 'Pod anotado en dst']) {
+      expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    }
+    expect(statusMap.stage('FPX_D_FAD', 'ausentes')).toBeUndefined();
   });
 
   it('reads a pickup listed after the facility sent the parcel to the partner as the partner collecting it', () => {

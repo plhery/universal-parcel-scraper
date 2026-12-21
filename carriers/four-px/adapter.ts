@@ -176,7 +176,7 @@ function shopRecord(description: string): { point?: string } | undefined {
 const SIGNER = /\s*\bdni:.*?(?:\bnombre:\s*(.*))?$/i;
 // A GLS point signs with PS, its number and its name: the parcel waits there for the recipient, whatever 4PX's code says.
 const SIGNED_BY_POINT = /\bdni:.*\bnombre:\s*ps \d+\s*-\s*(.+)$/i;
-const DELIVERED = 'FPX_S_OK';
+const DELIVERED: ReadonlySet<string> = new Set(['FPX_S_OK', 'FPX_S_OKSC']);
 const AT_POINT = { status: 'out_for_delivery', stage: 'ready_for_pickup', source: 'carrier_map' } as const;
 
 // 4PX's pickup (`FPX_C_SPLS`) is its taking the parcel from the seller. Listed after its facility sent the
@@ -241,7 +241,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const key = JSON.stringify([time, description, location, code]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const classified = point && code === DELIVERED ? AT_POINT : fourPxStatus(code, description);
+    const classified = point && DELIVERED.has(code) ? AT_POINT : fourPxStatus(code, description);
     events.push({ ...time, description, location, ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   }
@@ -250,7 +250,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   if (!latest) throw new IndeterminateError('4PX', '4PX returned no parcel scans');
   const classified = latest.provider_code === PICKED_UP && latest.stage === 'in_transit'
     ? { status: 'in_transit' as const, stage: 'in_transit' as const, source: 'carrier_map' }
-    : latest.provider_code === DELIVERED && latest.stage === AT_POINT.stage ? AT_POINT
+    : DELIVERED.has(latest.provider_code ?? '') && latest.stage === AT_POINT.stage ? AT_POINT
     : fourPxStatus(latest.provider_code ?? '', latest.description);
   // Result normalization keeps only the package number of a USPS routing barcode.
   const deliveryNumber = clean(item.serverCode, 64).toUpperCase();

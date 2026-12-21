@@ -24,6 +24,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // its drop-off at USPS's international service center (ShipmentDropoff), before USPS's own scans.
   ['outbound shipment pickup', 'in_transit'],
   ['tendered to postal service', 'in_transit'],
+  // Correios's record of the posting abroad, relayed after ePost Global shipped the parcel: no new acceptance.
+  ['objeto postado', 'in_transit'],
   // USPS's international scans after that drop-off, relayed with USPS's event codes: its international service center
   // (BB) and the despatch readied there (DD), the airline's acceptance and uplift (AP, AT), the departure (AH), the
   // destination's office of exchange (D0, MF), its customs and their release (E0, F0), and the destination post's attempt

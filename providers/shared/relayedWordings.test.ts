@@ -29,6 +29,11 @@ describe('whole sentences providers relay', () => {
     ['您的快件已送达至', 'delivered'],
     ['Пратката е доставена успешно.', 'delivered'],
     ['In giacenza', 'exception'],
+    ['Collection Request Succesfully booked for item', 'registered'],
+    ['Order received from the sender----GB', 'registered'],
+    ["Pick up at shipper's warehouse----CL", 'accepted'],
+    ['NOA received----London, England, GB', 'in_transit'],
+    ['Scheduled for delivery', 'in_transit'],
   ])('reads %s as %s', (wording, stage) => {
     expect(classifyEvent(wording)).toEqual({ stage, stage_source: 'wording:provider' });
     expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording })).toMatchObject({ stage });

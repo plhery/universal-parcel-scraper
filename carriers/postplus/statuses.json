@@ -25,6 +25,7 @@
     {"code": "TRANSIT_CANCELLED", "wording": "TRANSIT_CANCELLED", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a delivery problem. Its message was not seen."},
     {"code": "INFO", "wording": "INFO", "language": "en", "confirmedBy": "bundle", "note": "A notice the page shows greyed out, keeping the stage of the event before it."},
     {"code": "INFO_INTERNAL", "wording": "INFO_INTERNAL", "language": "en", "confirmedBy": "bundle", "note": "An internal notice the page shows greyed out, keeping the stage of the event before it."},
-    {"code": "ITEM_AT_DESTINATION_HUB", "wording": "Sorted", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Sorted at the destination hub, a day after the dispatch left the office of exchange: on its way to the last mile."}
+    {"code": "ITEM_AT_DESTINATION_HUB", "wording": "Sorted", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Sorted at the destination hub, a day after the dispatch left the office of exchange: on its way to the last mile."},
+    {"code": "IN_LOCAL_TRANSIT", "wording": "Picked up at locker by courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The courier taking a parcel nobody collected out of the locker: a movement, not the parcel's acceptance."}
   ]
 }

@@ -1,5 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap, type IntentionalStatusGap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 type Entry = { code?: string; wording: string; stage?: string; note?: string };
@@ -11,16 +11,22 @@ const WORDINGS = new Map<string, Stage>(ENTRIES.filter((entry) => !entry.code &&
 // A depot, hub, operation centre or airport named by its three-letter code, which changes with the route.
 const SITE_SCAN = /^(?:arrived at|departed from) [a-z]{3} (?:depot|hub|operation center|airport)$/;
 
+/** The rows recorded without a stage: notices, each with the note that says why. */
+const GAPS: readonly IntentionalStatusGap[] = ENTRIES.filter((entry) => !entry.code && !entry.stage)
+  .map((entry) => ({ wording: normalizeStatusWording(entry.wording), note: entry.note! }));
+const NOTICES: ReadonlySet<string> = new Set(GAPS.map((gap) => gap.wording!));
+
 /** The stage Equick's map gives a scan's wording. */
 export function equickStage(wording: string): Stage | undefined {
   const key = normalizeStatusWording(wording);
   return WORDINGS.get(key) ?? (SITE_SCAN.test(key) ? 'in_transit' : undefined);
 }
 
-/** A scan's stage: Equick's map, else the shared wording rules, else none. */
+/** A scan's stage: Equick's map, none for a notice, else the shared wording rules. */
 export function equickScanStage(wording: string): ClassifiedWording | null {
   const mapped = equickStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (NOTICES.has(normalizeStatusWording(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -31,5 +37,5 @@ export function equickScanStage(wording: string): ClassifiedWording | null {
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code === null ? equickStage(wording) : undefined),
-  gaps: [],
+  gaps: GAPS,
 };

@@ -14,6 +14,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['registered', /^the posting of the item was announced to deutsche post by the customer on \d{1,2}\.\d{1,2}\.\d{4}$/],
   // Hermes before it has the parcel, as it says itself.
   ['registered', /^the shipment will be forwarded to hermes\. more information will follow as soon as we receive the shipment$/],
+  // Royal Mail's collection booked for an item, spelt as Royal Mail writes it, and the order's data in Ship24's words.
+  ['registered', /^(?:collection request succ?ess?fully booked for item|order received from the sender(?:-{4}.{1,60})?)$/],
   // JD's order placed, with the station that will serve it in 【】.
   ['registered', /^您已下单成功[，,]\s*由【[^【】]{1,40}】为您服务$/u],
   // Joom Logistics' warehouse in China checking an order in, then receiving it, as Joom's own map reads both.
@@ -23,6 +25,10 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['accepted', /^揽收员\S{1,20}?已取件(?:[(（].*[)）])?$/u],
   ['accepted', /^国邮政已收取邮件$/u],
   ['accepted', /^(?:the item was received for shipping|ingreso a correo uruguayo|recevoir les envois du client \(otb\))$/],
+  // The line's pickup at the sender's warehouse, with the place Ship24 adds after four dashes.
+  ['accepted', /^pick up at shipper['’]s warehouse(?:-{4}.{1,60})?$/],
+  // Its notice of arrival at the destination and the delivery it plans, days before the round, in the same form.
+  ['in_transit', /^(?:noa received|scheduled for delivery)(?:-{4}.{1,60})?$/],
   // The post's offices at work on an item, in UPU's French, in PTT's Turkish translated, and Israel Post's dispatch with the
   // bag's office before it.
   ['in_transit', /^(?:inserer envoi dans (?:le sac \(otb\)|un sac domestique)|recevoir envoi au bureau echange \(inb\)|outbound item des?patched|sent from the outward office of exchange|added to the bag|the bag was closed|the recipient opened the center bag|[a-z ]{2,30} bag - item shipped|bundling scan|bag received(?: for forwarding)?|item received at destination|acceptance at destination(?:, [a-z .'-]{1,40}, [a-z]{2})?)$/],

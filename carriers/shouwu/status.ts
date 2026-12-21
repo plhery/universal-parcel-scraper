@@ -154,6 +154,9 @@ const FEDEX_PLACE = /^[a-z][a-z .'-]{1,60}, [a-z]{2}, us, \d{5}(?:-\d{4})?, (pic
 // ("sample town mi distribution center, arrived at usps facility") or a post office's town, state and ZIP code.
 const USPS_PLACE = /^[a-z][a-z .'-]{0,40}(?: [a-z]{2} [a-z][a-z &-]{1,60}|, [a-z]{2} \d{5}(?:-\d{4})?), (.*\busps\b.*)$/;
 
+// USPS's movement in two words after its place, whose town can hold a comma: "Example, Town of, WI, US, 53800, On the way".
+const USPS_ON_THE_WAY = /^[a-z][a-z .,'-]{0,60}, [a-z]{2}, us, \d{5}(?:-\d{4})?, on the way$/;
+
 /**
  * A wording's stage in Shouwu's map, the wording in `normalizeStatusWording` form. On the line into
  * Italy the delivering partner is iMile, whose rows open with its centre in 【】 ("【Milan center】Received."):
@@ -164,7 +167,7 @@ const USPS_PLACE = /^[a-z][a-z .'-]{0,40}(?: [a-z]{2} [a-z][a-z &-]{1,60}|, [a-z
 function mappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? wording)) ?? pipedDetail(wording) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
     ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording) ?? imileLabelledStage(wording)
-    ?? WORDINGS.get(unstopped(USPS_PLACE.exec(wording)?.[1] ?? '')) ?? undefined;
+    ?? WORDINGS.get(unstopped(USPS_PLACE.exec(wording)?.[1] ?? '')) ?? (USPS_ON_THE_WAY.test(wording) ? 'in_transit' : undefined);
 }
 
 // The line's milestone, a pipe, then the scan it stands for in the delivering carrier's words: "Shipment is out for

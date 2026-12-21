@@ -273,6 +273,12 @@ describe('Equick status vocabulary', () => {
         expect(entry.stage, entry.code).toBeUndefined();
         continue;
       }
+      if (!entry.stage) {
+        expect(equickScanStage(entry.wording), entry.wording).toBeNull();
+        expect(statusMapAnswer({ carrier: 'equick', providerCode: null, description: entry.wording }), entry.wording)
+          .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+        continue;
+      }
       expect(equickScanStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'equick', providerCode: null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });

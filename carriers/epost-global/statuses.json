@@ -120,6 +120,7 @@
     {"code": "06", "wording": "Parcel returned due to an exception (e.g. an invalid address).", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Back at the depot after a round: the parcel is not with the sender."},
     {"code": "3033", "wording": "Parcel is processed in sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "PostNL's sorting."},
     {"code": "6060", "wording": "Item is cleared by customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The customs release."},
-    {"code": "6010", "wording": "Information sent to Customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The item's data with customs, between the arrival and the release."}
+    {"code": "6010", "wording": "Information sent to Customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The item's data with customs, between the arrival and the release."},
+    {"wording": "Objeto postado", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Correios's record of the posting abroad, relayed after ePost Global shipped the parcel."}
   ]
 }

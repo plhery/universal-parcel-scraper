@@ -141,6 +141,8 @@ export const KAZPOST_CODES: Readonly<Record<string, Entry>> = {
   TRNPST: ['Прибытие в постамат', 'ready_for_pickup'],
   // Not in the page's dictionary: the payment customs asks of the recipient, before the import clearance goes on.
   PaymentRequired: ['PaymentRequired', 'customs'],
+  // Not in the page's dictionary either, and it names no step.
+  EXCLUDE: ['EXCLUDE'],
 };
 
 /**
@@ -189,6 +191,9 @@ export function kazpostStage(code: string): Stage | undefined {
 /** Every scan and summary carries its code, which alone gives the stage. */
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? kazpostStage(code) : undefined),
-  gaps: ['RETSCSTR_I', 'RETSCSTR_O'].map((code) => ({ code,
-    note: 'The page words it as waiting at the pickup point, while Kazpost\'s dictionary names a return from storage at a sorting centre.' })),
+  gaps: [
+    ...['RETSCSTR_I', 'RETSCSTR_O'].map((code) => ({ code,
+      note: 'The page words it as waiting at the pickup point, while Kazpost\'s dictionary names a return from storage at a sorting centre.' })),
+    { code: 'EXCLUDE', note: 'A code the dictionary does not have, between two scans on the way: it names no step, so the parcel keeps the stage of the scan before it.' },
+  ],
 };
