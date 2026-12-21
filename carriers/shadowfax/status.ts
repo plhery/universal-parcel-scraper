@@ -21,6 +21,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
  */
 const HEADINGS: ReadonlyMap<string, Stage> = new Map([
   ['order received', 'registered'],
+  // A rider assigned to collect the order from the seller: nobody has the parcel yet.
+  ['pick up order assigned', 'registered'],
   ['shipment has been picked', 'accepted'],
   ['item picked', 'accepted'],
   ['in transit', 'in_transit'],
