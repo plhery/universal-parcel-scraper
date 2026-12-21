@@ -201,6 +201,29 @@
       "note": "Put into a Hermes Box, a pickup locker. Hermes's Hermes Box terms (myhermes.de/content/pdf/hermesbox_nutzungsbedingungen.pdf) have the recipient generate a pickup code on the tracking page and take the parcel out within 72 hours, or it goes back to the sender."
     },
     {
+      "code": "HBX_DEPOSITED_BY_DRIVER",
+      "wording": "The shipment is ready for pick up in the Hermes Box for max. 72 hours.",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "Put into a Hermes Box by the driver, under the box's own code."
+    },
+    {
+      "code": "HBX_DEPOSITED_BY_DRIVER",
+      "wording": "Die Sendung liegt in der Hermes Box max. 72 Stunden zur Abholung bereit.",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "HBX_COLLECTED_BY_CUSTOMER",
+      "wording": "Die Sendung wurde vom Empfänger aus der Hermes Box abgeholt.",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "Taken out of the Hermes Box by its recipient."
+    },
+    {
       "code": "PICKED_UP_BY_RECIPIENT",
       "stage": "delivered",
       "confirmedBy": "official-doc",

@@ -485,16 +485,31 @@ describe('Hermes Germany', () => {
     expect(parseHermesGermanyResponse(inBox('DELIVERED_PARCELBOX', undefined,
       [{ parcelStatus: 'PICKED_UP_BY_RECIPIENT', timestamp: '2026-09-04T09:00:00Z' }]), NUMBER))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // Hermes's own codes for the box: put in by the driver, then taken out, which the flag does not undo.
+    expect(parseHermesGermanyResponse(inBox('HBX_DEPOSITED_BY_DRIVER'), NUMBER)).toMatchObject(waiting);
+    const taken = [{ parcelStatus: 'HBX_COLLECTED_BY_CUSTOMER', timestamp: '2026-09-03T18:00:00Z' }];
+    for (const view of [undefined, { readyForParcelBoxCollection: true }]) {
+      expect(parseHermesGermanyResponse(inBox('HBX_DEPOSITED_BY_DRIVER', view, taken), NUMBER))
+        .toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-09-03T18:00:00.000Z' });
+    }
     // A doorstep or neighbour delivery stays delivered, and the flag never hides a return.
     expect(parseHermesGermanyResponse(inBox('DELIVERED_NEIGHBOUR'), NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(parseHermesGermanyResponse(inBox('RETURN_TO_SENDER', { readyForParcelBoxCollection: true }), NUMBER).current_stage).toBe('exception');
   });
 
-  it('names the ParcelShop that holds the parcel or handed it over, and no other address', () => {
+  it('names the ParcelShop or Hermes Box that holds the parcel or handed it over, and no other address', () => {
     expect(parseHermesGermanyResponse(atShop('PARCELSHOP_READY_FOR_COLLECTION'), NUMBER).pickup_point)
       .toBe('Example Kiosk\nBeispielweg 1\n10115 Beispielstadt');
     expect(parseHermesGermanyResponse(atShop('PARCELSHOP_COLLECTED_BY_CUSTOMER'), NUMBER))
       .toMatchObject({ current_stage: 'delivered', pickup_point: 'Example Kiosk\nBeispielweg 1\n10115 Beispielstadt' });
+    // A Hermes Box, with its house number in a field of its own as the page reads it.
+    const inBox = atShop('HBX_DEPOSITED_BY_DRIVER');
+    inBox[0]!.address = { addressType: 'PARCELBOX', firstName: 'Hermes Box', lastName: '0001', street: 'Beispielallee', houseNumber: '7', zipCode: '10115', city: 'Beispielstadt' };
+    expect(parseHermesGermanyResponse(inBox, NUMBER).pickup_point).toBe('Hermes Box 0001\nBeispielallee 7\n10115 Beispielstadt');
+    // Taken out of the box, the reply keeps the country alone.
+    const takenOut = atShop('HBX_COLLECTED_BY_CUSTOMER');
+    takenOut[0]!.address = { addressType: 'PARCELBOX', country: 'DEU' };
+    expect(parseHermesGermanyResponse(takenOut, NUMBER).pickup_point).toBeUndefined();
     // A booked shop the parcel never reached, and addresses that are not a shop.
     expect(parseHermesGermanyResponse(atShop('DELIVERED_NEIGHBOUR'), NUMBER).pickup_point).toBeUndefined();
     expect(parseHermesGermanyResponse(atShop('SORTED'), NUMBER).pickup_point).toBeUndefined();

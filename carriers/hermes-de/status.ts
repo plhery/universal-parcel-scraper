@@ -70,6 +70,8 @@ export const STATUSES: Record<string, Milestone> = {
   // A Hermes Box is a pickup locker: the recipient takes the parcel out with
   // a pickup code within 72 hours, or it goes back to the sender.
   DELIVERED_PARCELBOX: milestone('ready_for_pickup', 'out_for_delivery', 'Ready for collection from the Hermes Box'),
+  HBX_DEPOSITED_BY_DRIVER: milestone('ready_for_pickup', 'out_for_delivery', 'Ready for collection from the Hermes Box'),
+  HBX_COLLECTED_BY_CUSTOMER: milestone('delivered', 'delivered', 'Collected from the Hermes Box'),
   READY_FOR_PICKUP: milestone('ready_for_pickup', 'out_for_delivery', 'Ready for collection'),
   PARCELSHOP_ITEMS_FOR_COLLECTION: milestone('ready_for_pickup', 'out_for_delivery', 'Ready for collection at the ParcelShop'),
   READY_FOR_COLLECTION: milestone('ready_for_pickup', 'out_for_delivery', 'Ready for collection'),
@@ -150,8 +152,11 @@ export function hermesGermanyRowMilestone(parcelStatus: string, wording: string)
 /** The code for a parcel put into a Hermes Box, which waits there for its recipient. */
 export const IN_PARCELBOX = 'DELIVERED_PARCELBOX';
 
-/** Codes for a parcel the recipient collected at a ParcelShop. */
-export const COLLECTED_AT_PARCELSHOP = new Set(['PARCELSHOP_COLLECTED_BY_CUSTOMER', 'DELIVERED_PARCELSHOP']);
+/** The code for a parcel its recipient took out of a Hermes Box. */
+export const TAKEN_FROM_PARCELBOX = 'HBX_COLLECTED_BY_CUSTOMER';
+
+/** Codes for a parcel the recipient collected at a ParcelShop or from a Hermes Box. */
+export const COLLECTED_AT_POINT: ReadonlySet<string> = new Set(['PARCELSHOP_COLLECTED_BY_CUSTOMER', 'DELIVERED_PARCELSHOP', TAKEN_FROM_PARCELBOX]);
 
 /** The milestone for a `parcelStatus`, or undefined when the code is not mapped. */
 export function hermesGermanyMilestone(parcelStatus: string): Milestone | undefined {

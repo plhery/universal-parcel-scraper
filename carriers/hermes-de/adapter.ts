@@ -12,8 +12,8 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  COLLECTED_AT_PARCELSHOP, DELIVERED_ABROAD, hermesGermanyMilestone, hermesGermanyRowMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, LINE_HANDOVER, type Milestone,
-  NOT_COLLECTED_ABROAD, ON_ITS_WAY, RETURN_HANDOVER, RETURN_LEG, SENT_BACK, TAKEOVER,
+  COLLECTED_AT_POINT, DELIVERED_ABROAD, hermesGermanyMilestone, hermesGermanyRowMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, LINE_HANDOVER, type Milestone,
+  NOT_COLLECTED_ABROAD, ON_ITS_WAY, RETURN_HANDOVER, RETURN_LEG, SENT_BACK, TAKEN_FROM_PARCELBOX, TAKEOVER,
 } from './status.js';
 
 // Public recipient protocol inspected 2026-09-08:
@@ -94,21 +94,25 @@ export function normalizeHermesGermanyNumber(raw: string): string {
   return value;
 }
 
+/** The kinds of address that are Hermes's own pickup points: a ParcelShop and a Hermes Box. */
+const POINT_ADDRESSES: ReadonlySet<unknown> = new Set(['PARCELSHOP', 'PARCELBOX']);
+
 /**
- * The ParcelShop holding the parcel, or the one it was collected from: its
- * name, street and town. Only a ParcelShop address is read; any other address
- * type is the recipient's or a neighbour's and is never touched.
+ * The ParcelShop or Hermes Box holding the parcel, or the one it was collected
+ * from: its name, street and town, as the tracking page puts them together.
+ * Any other address type is the recipient's or a neighbour's and is never
+ * touched.
  */
-function parcelShop(parcel: Record<string, unknown>, latest: { metadata?: Milestone; event: CarrierEvent }): string | null {
+function pickupPointOf(parcel: Record<string, unknown>, latest: { metadata?: Milestone; event: CarrierEvent }): string | null {
   const address = isRecord(parcel.address) ? parcel.address : {};
-  if (address.addressType !== 'PARCELSHOP') return null;
-  const atShop = latest.metadata?.stage === 'ready_for_pickup'
-    || COLLECTED_AT_PARCELSHOP.has(String(latest.event.provider_code));
-  if (!atShop) return null;
-  const name = clean(address.lastName, 120);
+  if (!POINT_ADDRESSES.has(address.addressType)) return null;
+  const atPoint = latest.metadata?.stage === 'ready_for_pickup'
+    || COLLECTED_AT_POINT.has(String(latest.event.provider_code));
+  if (!atPoint) return null;
+  const line = (...parts: unknown[]) => parts.map((part) => clean(part, 120)).filter(Boolean).join(' ');
+  const name = line(address.firstName, address.lastName);
   if (!name) return null;
-  const town = [clean(address.zipCode, 16), clean(address.city, 80)].filter(Boolean).join(' ');
-  return [name, clean(address.street, 120), town].filter(Boolean).join('\n');
+  return [name, line(address.street, address.houseNumber), line(address.zipCode, address.city)].filter(Boolean).join('\n');
 }
 
 // Rows carry no location field, but their wording, in English or German,
@@ -273,7 +277,8 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   const boxReady = view.readyForParcelBoxCollection;
   const latestCode = latest.event.provider_code;
   const readsDelivered = !latest.metadata || latest.metadata.stage === 'delivered';
-  const inBox = latestCode === IN_PARCELBOX ? boxReady !== false : boxReady === true && readsDelivered;
+  const inBox = latestCode === IN_PARCELBOX ? boxReady !== false
+    : boxReady === true && readsDelivered && latestCode !== TAKEN_FROM_PARCELBOX;
   const takenOut = latestCode === IN_PARCELBOX && boxReady === false;
   if (inBox) {
     latest.metadata = hermesGermanyMilestone(IN_PARCELBOX);
@@ -300,7 +305,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   const status = delivered ? 'delivered' as const : latest.metadata!.status;
   const stage = takenOut ? 'delivered' : latest.metadata?.stage ?? (delivered ? 'delivered' : 'in_transit');
   const deliveredAt = delivered ? latest.event.time : null;
-  const pickupPoint = parcelShop(parcel, latest);
+  const pickupPoint = pickupPointOf(parcel, latest);
   return {
     status,
     current_stage: stage,

@@ -116,17 +116,19 @@ tracking page shows them in the visitor's zone like Hermes's own.
 - A Hermes Box is a pickup locker: the recipient asks the tracking page for a
   pickup code and takes the parcel out within 72 hours, as the
   [Hermes Box terms](https://www.myhermes.de/content/pdf/hermesbox_nutzungsbedingungen.pdf)
-  say. `DELIVERED_PARCELBOX` is therefore ready for pickup, and so is any
-  newest row that reads as delivered while the reply's
+  say. Its own codes are `HBX_DEPOSITED_BY_DRIVER`, ready for pickup, and
+  `HBX_COLLECTED_BY_CUSTOMER`, delivered. `DELIVERED_PARCELBOX` is ready for
+  pickup too, and so is any other newest row that reads as delivered while the reply's
   `viewParameters.readyForParcelBoxCollection` is true, the flag the page
   shows its pickup-code form for. The delivered flag does not override
   either. A box delivery becomes delivered once a collection row follows it
   or Hermes sets that flag to false.
-- `pickup_point` is the ParcelShop holding the parcel, or the one the recipient
-  collected it from: the shop's name, street and town from the reply's
-  `address` block, read only when its `addressType` is `PARCELSHOP` and the
-  newest row says the parcel waits there or was collected there. A booked shop
-  the parcel never reached gives none.
+- `pickup_point` is the ParcelShop or Hermes Box holding the parcel, or the one
+  the recipient collected it from: the point's name, street and town from the
+  reply's `address` block, read only when its `addressType` is `PARCELSHOP` or
+  `PARCELBOX` and the newest row says the parcel waits there or was collected
+  there. A booked shop the parcel never reached gives none, and once a box is
+  emptied the block keeps its country alone.
 - The estimate is `forecast`, two UTC instants (`deliveryTimeFromUTC`,
   `deliveryTimeToUTC`). Ends spanning a whole Berlin day give that day, a
   narrower slot within one day `expected_delivery_from` and `expected_delivery`
@@ -157,9 +159,9 @@ tracking page shows them in the visitor's zone like Hermes's own.
   one, or a link to a home page leaves the partner unnamed.
 - History expires: an old delivered number answers 404, shown as not found.
 - Hermes answers 403 to some networks, including GitHub runners.
-- The `address` block is read only for a ParcelShop. A home, neighbour or
-  safe-place address and the delivery preferences in the payload are never
-  read.
+- The `address` block is read only for a ParcelShop or a Hermes Box. A home,
+  neighbour or safe-place address and the delivery preferences in the payload
+  are never read.
 
 ## Testing
 
