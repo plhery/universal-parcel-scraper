@@ -1823,6 +1823,7 @@
     {"wording": "The inspection has been completed and approved", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The security inspection before the flight, passed."},
     {"wording": "Shipment onforwarded by delivery facility…", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The onward leg from a facility abroad, its Chinese label garbled after it."},
     {"wording": "On the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "USPS's row between facilities."},
-    {"wording": "Parcel departed from Local Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The destination carrier's local facility sending the parcel on."}
+    {"wording": "Parcel departed from Local Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The destination carrier's local facility sending the parcel on."},
+    {"wording": "Transfer, heading to next hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The destination line sending the parcel on from its hub to the next, after the sorting center."}
   ]
 }
