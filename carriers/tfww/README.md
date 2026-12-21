@@ -18,8 +18,9 @@ The adapter is the platform's ([hyperion.ts](../mountain-movers/hyperion.ts)), w
 
 ## Notes
 
-- No TFWW load has been seen. The tenant answers an invented number with an empty list, which
-  the adapter reads as not found; a found load is read in the layout of the vendor's documented reply.
+- The tenant answers an invented number with an empty list, which the adapter reads as not found.
+  A load delivered and closed reads Completed, which counts as delivered (see
+  [Mountain Movers](../mountain-movers/README.md)).
 - The reply is one summary per load, without scans. Its status becomes the only row, dated by
   that status's own day and without its clock, since no date names a zone. The delivery's day is the
   estimate until the load is delivered.
@@ -34,9 +35,10 @@ The adapter is the platform's ([hyperion.ts](../mountain-movers/hyperion.ts)), w
 
 ## Numbers
 
-No public page shows one of its load or PRO numbers, so there is no rule and the corpus holds no
-sample. Detection never offers the carrier: parcels reach it by an explicit carrier or a link to its
-tracking page, which opens a load number from `loadnumber` and a PRO number from `pronumber`.
+The archived addresses of its quote page give load numbers, which the corpus keeps as samples.
+They are plain serials of eight digits, so there is no rule. Detection never offers the carrier:
+parcels reach it by an explicit carrier or a link to its tracking page, which opens a load number
+from `loadnumber` and a PRO number from `pronumber`.
 
 ## Testing
 

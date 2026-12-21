@@ -27,7 +27,11 @@ several numbers, holds it. Two loads for one number are inconclusive.
 ## Notes
 
 - No Mountain Movers load has been seen. The host answers an invented number with an empty list;
-  the reader is tested against the reply the vendor documents for the lookup.
+  the reader is tested against the reply the vendor documents for the lookup and against
+  [TFWW's](../tfww/README.md) live reply for a public load.
+- A load the broker has delivered and closed reads Completed, which the vendor's status list leaves
+  out. It counts as delivered, in the delivery's town. On the load seen its status date was empty,
+  so that row has no day.
 - A summary holds the status, its three status dates, the pickup and delivery dates and places,
   the carrier and its PRO number, and the freight. It has no scans, so the status is the only row.
   The status's own date gives the row its day: the delivery date for Delivered, the pickup date

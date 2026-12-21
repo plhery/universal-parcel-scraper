@@ -9,6 +9,7 @@
     {"wording": "InTransit", "stage": "in_transit", "language": "en", "confirmedBy": "documentation", "note": "The same status as Hyperion TMS's API documentation lists it, without a space."},
     {"wording": "Unloading", "stage": "out_for_delivery", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists: the truck is unloading at the delivery; its place is the delivery's town."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists, dated by the delivery status's day; its place is the delivery's town."},
+    {"wording": "Completed", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "TFWW's tracker gives it for loads delivered and closed, with isDelivered set; its place is the delivery's town."},
     {"wording": "Canceled", "stage": "exception", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists: the broker cancelled the load."}
   ]
 }

@@ -53,11 +53,12 @@ const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s]|$)/;
 const TOWN = /^[A-Z][A-Z .'-]{0,40}$/i;
 const STATE = /^([A-Z]{2})(?:\s+[A-Z0-9][A-Z0-9 -]{2,9})?$/i;
 // The status date each status names, and the place it happens at; another status keeps neither.
+// A completed load is a delivered one the broker has closed.
 const DATED: Readonly<Record<string, string>> = {
-  delivered: 'deliverStatusDate', intransit: 'pickupStatusDate', dispatched: 'dispatchStatusDate',
+  delivered: 'deliverStatusDate', completed: 'deliverStatusDate', intransit: 'pickupStatusDate', dispatched: 'dispatchStatusDate',
 };
 const PLACED: Readonly<Record<string, string>> = {
-  delivered: 'deliveryLocation', unloading: 'deliveryLocation', loading: 'pickupLocation',
+  delivered: 'deliveryLocation', completed: 'deliveryLocation', unloading: 'deliveryLocation', loading: 'pickupLocation',
 };
 const REDIRECTS = [301, 302, 303, 307, 308];
 // Bot checks a CDN or firewall could put in place of the reply.

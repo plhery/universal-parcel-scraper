@@ -1,0 +1,31 @@
+[
+  {
+    "pickupDate": "8/10/2026 5:00 PM",
+    "pickupLocation": "626 W. 6th Ave, Escondido, CA 92025",
+    "deliveryDate": "8/18/2026 8:04 AM",
+    "deliveryLocation": "575 Old Speedway Drive Northwest, Concord, NC 28027",
+    "poReference": null,
+    "clientLoadId": 21319451,
+    "serviceType": "LTL",
+    "totalPieces": 1,
+    "totalWeight": 269.0,
+    "weightUnit": null,
+    "packaging": "Pallets",
+    "isDispatched": true,
+    "isIntransit": true,
+    "isDelivered": true,
+    "status": "Completed",
+    "dispatchStatusDate": null,
+    "pickupStatusDate": null,
+    "deliverStatusDate": null,
+    "proNumber": "70026214",
+    "carrierScac": "AACT, FALV",
+    "carrierName": "AAA COOPER TRANSPORTATION",
+    "isMacroPointEnable": false,
+    "customerId": 1077448,
+    "loadId": 331946,
+    "carrierTrackingURL": "https://www.aaacooper.com/workspace/action-trac?PG=ProNumber&id=70026214",
+    "bolLabel": null,
+    "linkedLoads": []
+  }
+]

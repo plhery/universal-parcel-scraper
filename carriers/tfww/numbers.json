@@ -1,5 +1,32 @@
 {
   "carrier": "tfww",
-  "gap": "No public page shows a TFWW load or PRO number.",
-  "records": []
+  "gap": "Only the archived addresses of its quote page show TFWW load numbers.",
+  "records": [
+    {
+      "number": "21319451",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260810195123/https://tfww.hyperiontms.com/pages/rateengine/1077448/21319451",
+        "date": "2026-08-10",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "TFWW LTL load",
+        "reportedRole": "load number in the quote page's address",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "The Wayback Machine holds TFWW's quote page at this load's address. TFWW's tracker finds the load by its load number, completed."
+    }
+  ]
 }
