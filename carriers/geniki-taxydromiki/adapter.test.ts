@@ -142,6 +142,9 @@ describe('Geniki Taxydromiki checkpoints', () => {
     expect(statusMap.gaps).toContainEqual(expect.objectContaining({ code: 'C_EA_DP' }));
     expect(statusMapAnswer({ carrier: 'geniki-taxydromiki', providerCode: 'C_EA_DP', description: 'Attempted Delivery - Delivery in 2-3 days' }))
       .toMatchObject({ kind: 'intentional_gap' });
+    // So does the parcel left out of the day's distribution there.
+    expect(statusMapAnswer({ carrier: 'geniki-taxydromiki', providerCode: 'C_EA_DD', description: 'Attempted Delivery - Not Distributed' }))
+      .toMatchObject({ kind: 'intentional_gap', note: expect.stringMatching(/left out of that day's distribution/) });
     const statuses = JSON.parse(readFileSync(new URL('./statuses.json', import.meta.url), 'utf8')).entries as { code: string; stage?: string }[];
     for (const entry of statuses) expect(genikiStage(entry.code), entry.code).toBe(entry.stage);
   });

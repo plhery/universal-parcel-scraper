@@ -114,6 +114,15 @@
       "note": "Recorded at the service point right after the parcel arrived there, with no courier run before it: the delivery is put off two or three days. The tracking page files it with the attempts, but no attempt is shown, so it keeps the stage before it."
     },
     {
+      "code": "C_EA_DD",
+      "wording": "Attempted Delivery - Not Distributed",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Recorded at the service point two hours after the parcel arrived there, with no courier run before it: the parcel was left out of that day's distribution. The tracking page files it with the attempts, but no attempt is shown, so it keeps the stage before it."
+    },
+    {
       "code": "C_W2",
       "wording": "Shipment Delivered",
       "language": "en",
