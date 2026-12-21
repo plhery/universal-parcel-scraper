@@ -456,6 +456,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Parcel was picked up in DPD terminal.', { status: 'in_transit', stage: 'in_transit' }],
   ['cel was accepted in terminal.', { status: 'in_transit', stage: 'in_transit' }],
   ['Order received from the sender', { status: 'in_transit', stage: 'in_transit' }],
+  // The airline's notice of arrival, between the landing and the start of the import customs.
+  ['NOA received', { status: 'in_transit', stage: 'in_transit' }],
   // Its facilities before the round, PostNord's as its own map reads them, and a round planned or put off for want of couriers.
   ['Arrived at Carrier Regional Hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrivé au hub régional du transporteur', { status: 'in_transit', stage: 'in_transit' }],
@@ -659,6 +661,13 @@ const DHL_PRE_ADVICE = normalizeStatusWording('Shipment in transit to DHL');
  */
 export function isYunExpressDhlPreAdvice(description: string): boolean {
   return normalizeStatusWording(description) === DHL_PRE_ADVICE;
+}
+
+const WAREHOUSE_PICKUP = normalizeStatusWording("Pick up at shipper's warehouse");
+
+/** Whether the wording is the line's pickup at the sender's warehouse in China, which names the destination country as its place. */
+export function isYunExpressWarehousePickup(description: string): boolean {
+  return normalizeStatusWording(description) === WAREHOUSE_PICKUP;
 }
 
 /** Whether the wording is a relayed notice the map gives no stage on purpose. */

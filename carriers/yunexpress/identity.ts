@@ -1,15 +1,15 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { chinaPostAirline } from '../china-post/status.js';
-import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDhlPreAdvice, withoutRepeatedParts } from './status.js';
+import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDhlPreAdvice, isYunExpressWarehousePickup, withoutRepeatedParts } from './status.js';
 
 const normalized = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 const wording = (scan: SameInstantScan) => normalized(scan.description);
 /**
  * A stored row's place: an airline stored as one (邮政航空) is none, and so is the country DHL's
- * pre-advice named; a part stored twice in a row is read once.
+ * pre-advice or the warehouse's pickup named; a part stored twice in a row is read once.
  */
 const place = (scan: SameInstantScan) => chinaPostAirline(scan.location)
-  || (isYunExpressDhlPreAdvice(scan.description) && /^[A-Z]{2}$/.test(scan.location.trim())) ? '' : withoutRepeatedParts(scan.location.trim());
+  || ((isYunExpressDhlPreAdvice(scan.description) || isYunExpressWarehousePickup(scan.description)) && /^[A-Z]{2}$/.test(scan.location.trim())) ? '' : withoutRepeatedParts(scan.location.trim());
 
 /** One row, by its wording and place. Yuntrack's rows have no code. */
 function sameRow(incoming: SameInstantScan, stored: SameInstantScan): boolean {

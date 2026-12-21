@@ -221,12 +221,17 @@ interface Feed {
   borrows?: (status: string) => boolean;
   /** The feed's offsets are as the scans had them: only its offset-less scans are wall clocks, which borrow. */
   keepsOffsets?: true;
+  /** An offset-less scan nothing places takes the offset of the feed's scan before it. */
+  borrowsOffset?: true;
 }
 
 /** 17FEIA's words in Ship24's status, without the label or "OTHER" after them. */
 const feiaWords = (status: string): string => status.replace(/,\s*[^,]*$/, '').trim();
 
 const RELABELLED_FEEDS: Readonly<Record<string, Omit<Feed, 'code'>>> = {
+  // Cainiao gives each scan the offset of where it was made, except the last mile's forecast ("Carrier update"),
+  // written seconds after the sorting centre's departure on that centre's clock.
+  'cainiao-tracking': { keepsOffsets: true, borrowsOffset: true },
   'canada-post-tracking': {},
   'uniuni-tracking': {},
   'gofo-express-tracking': { country: 'US', place: (location, _journey, status) => gofoScanZone(location, status), own: 'America/Los_Angeles' },
@@ -659,6 +664,8 @@ interface Reading {
   /** Whether it is the postal union's copy of a scan. */
   upu?: boolean;
   zulu?: { digits: string; home: string } | null;
+  /** The wall clock and the whole-hour offset, as a zone, of a scan whose timestamp names both. */
+  stated?: { wall: string; zone: string } | null;
   /** The feed it came from (`courier.crawler_code`). */
   courier?: string;
 }
@@ -727,6 +734,22 @@ function borrowedZone(readings: readonly Reading[], reading: Reading, journey: J
     }
   }
   return earlier?.zone ?? later?.zone ?? null;
+}
+
+const STATED_OFFSET = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?([+-])(\d{2}):?00$/;
+
+function statedOffset(scan: Record<string, unknown>): { wall: string; zone: string } | null {
+  const match = typeof scan.timestamp === 'string' ? STATED_OFFSET.exec(scan.timestamp) : null;
+  const hours = Number(match?.[3]);
+  // `Etc/GMT` zones count westward: UTC+8 is `Etc/GMT-8`.
+  return match && hours <= 14 ? { wall: match[1]!, zone: hours ? `Etc/GMT${match[2] === '+' ? '-' : '+'}${hours}` : 'UTC' } : null;
+}
+
+/** The offset of the feed's nearest scan before one that names none, else of the nearest after it. */
+function borrowedOffset(readings: readonly Reading[], reading: Reading): string | null {
+  const stated = readings.flatMap((other) => other.stated && other.feed?.code === reading.feed?.code ? [other.stated] : [])
+    .sort((a, b) => a.wall < b.wall ? -1 : 1);
+  return (stated.filter(({ wall }) => wall <= reading.wall!).at(-1) ?? stated[0])?.zone ?? null;
 }
 
 /**
@@ -830,7 +853,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
       ?? (sent !== undefined ? carrierZone(sent) : placedZone(journey, raw, wall, feed)
         ?? (unnamed ? null : carrierZone(scanCourierZone(journey, raw, wall) ?? namedZone(journey, wall, raw))));
     readings.push({ event: parsed, wall, feed, country: feed?.country ?? locationCountry(raw.location), zone: placed?.zone ?? null, basis: placed?.basis,
-      upu: isRecord(raw.courier) && raw.courier.crawler_code === UPU_FEED, zulu: zuluWall(raw),
+      upu: isRecord(raw.courier) && raw.courier.crawler_code === UPU_FEED, zulu: zuluWall(raw), stated: feed?.borrowsOffset ? statedOffset(raw) : null,
       courier: isRecord(raw.courier) && typeof raw.courier.crawler_code === 'string' ? raw.courier.crawler_code : undefined });
   }
   // A scan the feed dated without an offset is read on a zone chosen here, which it names.
@@ -839,7 +862,8 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     if (abroad) return abroad;
     const { event, wall, feed } = reading;
     const borrows = !feed?.walls || Boolean(feed.borrows?.(typeof event.description === 'string' ? event.description : ''));
-    const borrowed = reading.zone || !wall || !feed || !borrows ? null : borrowedZone(readings, reading, journey);
+    const borrowed = reading.zone || !wall || !feed || !borrows ? null
+      : borrowedZone(readings, reading, journey) ?? (feed.borrowsOffset ? borrowedOffset(readings, reading) : null);
     const chosen: Placed | null = reading.zone ? { zone: reading.zone, basis: reading.basis ?? 'carrier' }
       : borrowed ? { zone: borrowed, basis: 'neighbour' } : wall && feed && !feed.walls ? carrierZone(namedZone(journey, wall) ?? feed.own) : null;
     const instant = wall && chosen ? firstOccurrence(DateTime.fromISO(wall, { zone: chosen.zone })) : null;

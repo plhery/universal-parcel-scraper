@@ -104,8 +104,10 @@ country DHL's pre-advice ("Shipment in transit to DHL") names before the flight 
 pre-advice keeps that country's clock, the offset its latest-scan record states. The other
 notices a last-mile carrier writes among China's rows keep that carrier's digits: DPD's data
 record is on Germany's clock, Canada Post's on Toronto's, and CTT Express's statuses on UTC, as
-the latest-scan record states for them later on. A partner's place can give its
-town twice ("MADRID, MADRID, ES"), which is read once, and the row takes over
+the latest-scan record states for them later on. The line's pickup at the sender's warehouse
+("Pick up at shipper's warehouse") names the destination country too, and is on China's clock:
+read on Chile's, it came after the operation hub's scans it precedes. A partner's place can give
+its town twice ("MADRID, MADRID, ES"), which is read once, and the row takes over
 the one an app stored with the repeat.
 
 The downstream reference is retained for separate carrier confirmation. The
@@ -163,7 +165,9 @@ its processing centre's arrival through import customs to the delivery, carry
 that post's wall clock, as in China Post's adapter: they take the destination's
 clock where it keeps one, else the scans around them date them. The latest-scan
 record states China's offset for them too, so it is not read for them. A line with kana
-or hangul is a partner's. Other clocks are dated on the feed's places first. [`identity.ts`](identity.ts)
+or hangul is a partner's, and so is a Japanese courier's without them (`集荷`,
+`輸送中`, `配達中`), which is on Japan's clock. Other clocks are dated on the feed's
+places first. [`identity.ts`](identity.ts)
 lets such a row take over the one stored with the office in its wording, in
 Chinese or at the airline.
 

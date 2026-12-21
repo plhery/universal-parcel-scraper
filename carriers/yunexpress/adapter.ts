@@ -20,7 +20,7 @@ import { emileStage } from '../emile/status.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, yunExpressNoticeZone, yunExpressOriginLeg } from './clock.js';
-import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, keepBrokerAfterClearance, readDhlRoundLoading, withoutMarkup, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
+import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, isYunExpressWarehousePickup, keepBrokerAfterClearance, readDhlRoundLoading, withoutMarkup, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const API = 'https://services.yuntrack.com/Track/Query';
 const MAX_BYTES = 1_000_000;
@@ -102,6 +102,16 @@ function datePartnerNotices(events: CarrierEvent[], cttExpress: boolean): Carrie
 }
 
 /**
+ * The line's pickup at the sender's warehouse in China, which names the destination country too. It is on China's
+ * clock: read on Chile's, it came after the operation hub's scans, and Ship24 states it +08:00, two hours before them.
+ */
+function originPickup(description: string, location: string, country: string, origin: string) {
+  if (!isYunExpressWarehousePickup(description) || location !== country || origin === country) return undefined;
+  return (clock: { time?: string; local_time?: string }): CarrierEvent => clock.time || !clock.local_time ? { ...clock, location: '' }
+    : { ...clock, time: eventClock(clock.local_time, '+08:00').time, time_zone: ORIGIN_ZONE, time_zone_basis: 'carrier', location: '' };
+}
+
+/**
  * Dates the rows without a place that China's leg holds, up to the flight
  * out, on China's or Hong Kong's clock when the nearest row with a place, the
  * older one first, is there (`yunExpressOriginLeg`). Events are newest first.
@@ -139,9 +149,13 @@ function dateArrivalAirport(events: CarrierEvent[], airport: unknown, country: s
   });
 }
 
-/** A scan China Post relays in Chinese; a line with kana or hangul is a partner's. */
+// A Japanese courier's wording without kana: 集荷, 輸送中, 配達中. China Post writes 输 and 达.
+const JAPANESE_COURIER = /集荷|[輸達営]/u;
+
+/** A scan China Post relays in Chinese; a line with kana or hangul, or in Japan's own characters, is a partner's. */
 function chinaPostRelay(description: string): boolean {
-  return /\p{Script=Han}/u.test(description) && !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(description);
+  return /\p{Script=Han}/u.test(description) && !JAPANESE_COURIER.test(description)
+    && !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(description);
 }
 
 /**
@@ -337,6 +351,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const last = isRecord(info.LastTrackEvent) ? info.LastTrackEvent : {};
   const lastOffset = /^GMT([+-]\d{2}:\d{2})$/.exec(clean(last.GmtProcessTimezone, 32))?.[1];
   const country = clean(info.DestinationCountryCode, 8).toUpperCase();
+  const origin = clean(info.OriginCountryCode, 8).toUpperCase();
   const deliveryNumber = clean(info.TrackingNumber, 64).toUpperCase();
   const declared = deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? deliveryNumber : '';
   const laPosteRelay = country === 'FR' && declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('la-poste');
@@ -389,8 +404,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       if (seen.has(key)) continue;
       seen.add(key);
       const classified = yunExpressStatus(description, exactLast ? last.TrackingStatus : undefined);
-      const preAdvice = destinationPreAdvice(description, location, country);
-      const event: CarrierEvent = { ...(preAdvice ? preAdvice(clock) : { ...clock, location }), description,
+      const placeless = destinationPreAdvice(description, location, country) ?? originPickup(description, location, country, origin);
+      const event: CarrierEvent = { ...(placeless ? placeless(clock) : { ...clock, location }), description,
         ...(classified ? { stage: classified.stage } : {}) };
       // A relayed notice leaves the status to the scan before it.
       if (!decider && (classified || !isYunExpressNotice(description))) {
@@ -418,7 +433,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   if (Array.isArray(info.TrackEventDetails) && info.TrackEventDetails.length > scans) {
     throw new IndeterminateError('YunExpress', 'YunExpress returned incomplete parcel history');
   }
-  const domestic = /^[A-Z]{2}$/.test(country) && clean(info.OriginCountryCode, 8).toUpperCase() === country;
+  const domestic = /^[A-Z]{2}$/.test(country) && origin === country;
   const landed = dateArrivalAirport(datePartnerNotices(events, cttExpressRelay), info.DestAirport, country);
   const dated = datePlacedLatest(dateEmileScans(unlabelJAndTAuScans(officesAsPlaces(dateDestinationLeg(dateChinaPostScans(dateOriginLeg(landed), country), lastOffset, domestic)), country), emileRelay), country);
   // Each step dates the scans in place, one for one.

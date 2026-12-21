@@ -130,6 +130,7 @@ describe('Postal Ninja result parsing', () => {
     const gofo = (destCn?: string) => postal(number, destCn, [{ ds: 'GOFO Express', dt: '2026-08-17T11:17:00', dsc: 'Delivered' }]);
     expect(parsePostalNinjaResponse(gofo('US'), number).last_update).toBe('2026-08-17T18:17:00.000Z');
     expect(parsePostalNinjaResponse(gofo('FR'), number).last_update).toBe('2026-08-17T09:17:00.000Z');
+    expect(parsePostalNinjaResponse(gofo('IT'), number).last_update).toBe('2026-08-17T09:17:00.000Z');
     expect(parsePostalNinjaResponse(gofo(), number).last_update).toBeNull();
     // The Chinese forwarders before GOFO France write Beijing's wall clock, not the parcel's carrier's.
     const forwarded = postal(number, 'FR', [
@@ -404,6 +405,11 @@ describe('Postal Ninja result parsing', () => {
       '2026-08-10T07:00:00.000Z', '2026-08-08T13:09:00.000Z', '2026-08-07T21:07:00.000Z', '2026-08-07T14:30:00.000Z',
       '2026-08-06T08:39:00.000Z', '2026-08-05T15:37:10.000Z', '2026-08-05T08:46:11.000Z',
     ]);
+    // The consolidation warehouse's arrival and receipt, where routing passes no zone.
+    expect(times(parsePostalNinjaResponse(postal(item, 'IT', [
+      { ds: 'Cainiao', dt: '2026-08-05T14:06:28', dsc: 'Arrived at the warehouse' },
+      { ds: 'Cainiao', dt: '2026-08-05T22:14:52', dsc: 'Received by warehouse' },
+    ]), item))).toEqual(['2026-08-05T14:14:52.000Z', '2026-08-05T06:06:28.000Z']);
     // Cainiao names the sorting centre's town before some steps in China, in brackets.
     expect(times(parsePostalNinjaResponse(postal(item, 'CH', [{ ds: 'Cainiao', dt: '2026-08-05T10:31:23',
       dsc: '[Example Town] Package not accepted by sorting center' }]), item, 'Europe/Zurich', 'swiss-post'))).toEqual(['2026-08-05T02:31:23.000Z']);

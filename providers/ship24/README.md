@@ -111,6 +111,9 @@ No account, cookie, fingerprint or issued token is used.
   without a place for the steps of the delivery base and vehicle and the sender's data. Its
   offsets stand where it gives them; its unplaced wall clocks borrow a zone as the relabelling
   feeds' do (below).
+- `cainiao-tracking` gives each scan the offset of where it was made, except the last mile's
+  forecast, "Carrier update", which has none: it takes the offset of the scan before it, the
+  sorting centre's departure seconds earlier.
 - `dhl-group-tracking` relays the same network with no offset and no place. From the shipment's
   arrival in the destination country until it is sent back, its rows are on the destination's
   clock, where DHL's own adapter places them: the reply's destination, else the one country its

@@ -389,6 +389,22 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     expect(feed('dhl-express-tracking', 'DHL Express', [['2026-11-09T09:00:00+09:00', '']])).toEqual(['2026-11-09T00:00:00.000Z']);
   });
 
+  it('reads the row Cainiao dates without an offset on the offset of the scan before it, not on the carrier\'s clock', () => {
+    // Synthetic: Ecoscooting's clock is UTC; Cainiao's last-mile forecast follows a sorting centre's departure in China.
+    const courier = { crawler_code: 'cainiao-tracking', country_code: 'CN', translation: { name: 'Cainiao' } };
+    const read = (rows: [string, string][]) => parseShip24Response({ data: { tracking_number: number, couriers: [courier], origin_country_code: 'CN', destination_country_code: 'PT',
+      events: rows.map(([timestamp, status]) => ({ timestamp, status, courier })) } }, number, 'UTC').events!
+      .map((scan) => [scan.description, scan.time, scan.time_zone, scan.time_zone_basis]);
+    expect(read([['2026-12-05T18:05:00+01:00', 'Departed from customs'], ['2026-12-02T07:46:46', 'Carrier update'],
+      ['2026-12-02T07:46:08+08:00', '[Example Town] Departed from sorting center']])).toEqual([
+      ['Departed from customs', '2026-12-05T17:05:00.000Z', undefined, undefined],
+      ['Carrier update', '2026-12-01T23:46:46.000Z', 'Etc/GMT-8', 'neighbour'],
+      ['[Example Town] Departed from sorting center', '2026-12-01T23:46:08.000Z', undefined, undefined]]);
+    // Before every scan with an offset, it takes the first one's.
+    expect(read([['2026-12-02T07:46:08+08:00', 'Departed from sorting center'], ['2026-12-01T09:00:00', 'Carrier update']])[1]!.slice(1))
+      .toEqual(['2026-12-01T01:00:00.000Z', 'Etc/GMT-8', 'neighbour']);
+  });
+
   it('reads DHL\'s group feed on the destination\'s clock from the shipment\'s arrival there, as DHL\'s own adapter places it', () => {
     // Synthetic: a German parcel handed to An Post, whose feed names Ireland; DHL's rows name no place and no offset.
     const scans: [string, string | undefined, string?][] = [['2026-12-20T10:40:00', '', 'The recipient was not present.'],

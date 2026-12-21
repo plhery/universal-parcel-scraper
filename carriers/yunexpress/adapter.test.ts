@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/index.js';
 import { adapter, normalizeYunExpressNumber, parse, parseCaptured, YunExpressTracker, yunExpressTrackingUrl } from './adapter.js';
 import { InvalidInputError } from '../../core/errors/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { isYunExpressDataRecord, isYunExpressNotice, statusMap, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
@@ -502,6 +503,20 @@ describe('YunExpress captured response projection', () => {
     }
   });
 
+  it("names no place for the pickup at the sender's warehouse, which gives the destination country, and dates it on China's clock", () => {
+    const payload = placing({ 9: 'CL' });
+    const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
+    rows[9]!.ProcessContent = "Pick up at shipper's warehouse----CL";
+    const info = payload.ResultList[0].TrackInfo;
+    Object.assign(info, { OriginCountryCode: 'CN', DestinationCountryCode: 'CL' });
+    expect(parse(payload, NUMBER).events?.[9]).toEqual({ description: "Pick up at shipper's warehouse", location: '', stage: 'accepted',
+      time: '2026-03-11T13:39:00+08:00', local_time: '2026-03-11T13:39:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier' });
+    // A parcel sent within that country is picked up there.
+    info.OriginCountryCode = 'CL';
+    expect(parse(payload, NUMBER).events?.[9]).toMatchObject({ location: 'CL', local_time: '2026-03-11T13:39:00' });
+    expect(parse(payload, NUMBER).events?.[9]!.time).toBeUndefined();
+  });
+
   it("dates the flight's arrival and import customs without a place on the clock of the airport the flight lands at", () => {
     const payload = placing({ 0: '', 1: '', 4: 'US', 5: '' });
     const info = payload.ResultList[0].TrackInfo;
@@ -667,6 +682,21 @@ describe('YunExpress captured response projection', () => {
     // A partner's row keeps its wall clock, in Japanese too.
     rows[1].ProcessContent = 'お届け済み----Sample Town';
     expect(parse(payload, NUMBER).events?.[1]!.time).toBeUndefined();
+  });
+
+  it("dates a Japanese courier's rows on Japan's clock, not China Post's", () => {
+    const payload = fixture();
+    const item = payload.ResultList[0];
+    const rows = item.TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
+    ['配達中----見本営業所', '輸送中----見本中継センター', '集荷----見本営業所', 'Delivered to local carrier----', 'Clearance processing completed - Import----',
+      'International flight has arrived----'].forEach((content, at) => { rows[at].ProcessContent = content; });
+    Object.assign(item.TrackInfo, { DestinationCountryCode: 'JP', DestAirport: 'KIX' });
+    Object.assign(item.TrackInfo.LastTrackEvent, { ProcessContent: '配達中', ProcessLocation: '見本営業所', GmtProcessTimezone: 'GMT+09:00' });
+    const events = dateLocalClocks('yunexpress', parse(payload, NUMBER)).events!;
+    expect(events.slice(0, 4).map(({ time, time_zone }) => [time, time_zone])).toEqual([
+      ['2026-03-20T13:39:00+09:00', undefined], ['2026-03-19T13:39:00+09:00', 'Asia/Tokyo'],
+      ['2026-03-18T13:39:00+09:00', 'Asia/Tokyo'], ['2026-03-17T13:39:00+09:00', 'Asia/Tokyo'],
+    ]);
   });
 
   it("dates the destination post's own scans China Post relays on the destination's clock", () => {

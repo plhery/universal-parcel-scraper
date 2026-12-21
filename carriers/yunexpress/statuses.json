@@ -1602,6 +1602,7 @@
     {"wording": "Out for delivery with our courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The round."},
     {"wording": "Onboard for delivery, Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Aramex's round."},
     {"wording": "Ready for pickup next business day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The pickup point has the parcel only the next working day."},
-    {"wording": "Delivered,handed_to_customer", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A last mile's delivery with its code for how it was made."}
+    {"wording": "Delivered,handed_to_customer", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A last mile's delivery with its code for how it was made."},
+    {"wording": "NOA received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airline's notice of arrival, between the landing and the start of the import customs."}
   ]
 }

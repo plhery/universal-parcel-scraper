@@ -18,6 +18,8 @@ export const CAINIAO_CHINA_ZONE = 'Asia/Shanghai';
  */
 export const CAINIAO_CHINA_LEG: readonly string[] = [
   'pending shipping by the seller', 'order received successfully', 'order has been cancelled', 'shipment cancelled', 'package finished', 'leave the warehouse',
+  // The consolidation warehouse's arrival and receipt, which Cainiao states +08:00 on a parcel ParcelsApp or Postal Ninja reads elsewhere.
+  'arrived at (?:the )?warehouse', 'received by warehouse',
   'departed from warehouse', 'accepted by carrier', 'shipment information received by warehouse electronically',
   'product sorting is completed', 'package ready for shipping from warehouse', 'package shipped out from warehouse',
   '(?:inbound|outbound) in sorting center', 'processing at sorting center', 'processing delay at (?:the )?sorting center', 'departed from sorting center',

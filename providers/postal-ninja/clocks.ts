@@ -220,7 +220,7 @@ const FOUR_PX = '4PX Express';
 
 /** Services with one clock per network, by the parcel's destination: GOFO's US network keeps Los Angeles time in New York. */
 const NETWORK_CLOCKS: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
-  ['GOFO Express', new Map([['US', 'America/Los_Angeles'], ['FR', 'Europe/Paris']])],
+  ['GOFO Express', new Map([['US', 'America/Los_Angeles'], ['FR', 'Europe/Paris'], ['IT', 'Europe/Rome']])],
 ]);
 
 /**

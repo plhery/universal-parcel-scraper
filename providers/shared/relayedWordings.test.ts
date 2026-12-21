@@ -30,7 +30,7 @@ describe('whole sentences providers relay', () => {
     ['Пратката е доставена успешно.', 'delivered'],
     ['In giacenza', 'exception'],
     ['Collection Request Succesfully booked for item', 'registered'],
-    ['Order received from the sender----GB', 'registered'],
+    ['Order received from the sender----GB', 'in_transit'],
     ["Pick up at shipper's warehouse----CL", 'accepted'],
     ['NOA received----London, England, GB', 'in_transit'],
     ['Scheduled for delivery', 'in_transit'],

@@ -1191,6 +1191,9 @@ describe('same-instant identity policies', () => {
     const policy = sameInstantIdentityPolicy('yunexpress', { supportsScanMatching: true });
     const incoming = { stage: 'in_transit', description: 'Shipment in transit to DHL', location: '', providerCode: '' };
     expect(policy?.matches?.(incoming, { ...incoming, location: 'DE' })).toBe(true);
+    // The line's pickup at the sender's warehouse named the country too.
+    const pickup = { ...incoming, stage: 'accepted', description: "Pick up at shipper's warehouse" };
+    expect(policy?.matches?.(pickup, { ...pickup, location: 'CL' })).toBe(true);
     for (const different of [
       { ...incoming, location: 'Sample Town, DE' },
       { ...incoming, description: 'Shipment is in transit to carrier', location: 'DE' },
