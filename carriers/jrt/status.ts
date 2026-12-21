@@ -179,11 +179,28 @@ const DHL_GERMAN_ROW = /^the instruction data\b|\b(?:in transit to dhl|of origin
 // its sentences shortened, as "shipment in transit to dhl".
 const DHL_EVENT = /^(?:(?:un)?loaded (?:to|from) movement \/ tour vehicle|movement \/ tour vehicle arrived|pick-up was successful|sorted$|not delivered-(?:consignee|bad address)\b|held for consignee collection|shipment will be returned to origin\b|shipment in transit to dhl$)/i;
 
+// Any other of DHL's texts beside a town or a country's code, the text and the place both in lower case, as "repacked" at
+// "münchen", "in facility" at "it" or "not delivered" at "es": JRT writes none of its own rows so.
+const LOWER_CASE = /^\p{Ll}[^\p{Lu}\p{Script=Han}]*$/u;
+
 /**
  * Whether a row is one DHL wrote that the tracker copies, on DHL's wall clock where it scanned the parcel: its
  * sentences, to the minute and without a place, and its event texts and sentences with a town or a country's code.
  */
-export const isJrtDhlRow = (wording: string): boolean => DHL_SENTENCE.test(wording.trim()) || DHL_EVENT.test(wording.trim());
+export const isJrtDhlRow = (wording: string, place = ''): boolean => DHL_SENTENCE.test(wording.trim()) || DHL_EVENT.test(wording.trim())
+  || (LOWER_CASE.test(wording.trim()) && LOWER_CASE.test(place.trim()));
+
+// DHL's label made for the parcel, "shipment information received" in lower case and without a place, comes on UTC's
+// clock: DHL's own notice of the data follows from the next run after that instant, which on Germany's clock would have
+// left runs out. JRT words its own row of the shipment's data with a capital.
+const DHL_LABEL = /^shipment information received$/;
+/** Whether a row is DHL's label, which the tracker copies on UTC's clock. */
+export const isJrtDhlLabel = (wording: string, place: string): boolean => !place.trim() && DHL_LABEL.test(wording.trim());
+
+// Royal Mail's pre-advice, which the tracker copies at Royal Mail's own digits on the line into the United Kingdom.
+const ROYAL_MAIL_ADVICE = /^shipment announced$/i;
+/** Whether a row is Royal Mail's pre-advice, on British time. */
+export const isJrtRoyalMailAdvice = (wording: string, place: string): boolean => !place.trim() && ROYAL_MAIL_ADVICE.test(wording.trim());
 
 /** Whether a DHL row is one from Germany, before the parcel leaves for the destination country. */
 export const isJrtDhlGermanRow = (wording: string): boolean => DHL_GERMAN_ROW.test(wording);

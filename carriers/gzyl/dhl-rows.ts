@@ -8,7 +8,7 @@ import type { HualeiRow } from './hualei.js';
 /** Which rows of a tenant's record are DHL's, and which of those DHL wrote in Germany. */
 export interface DhlRows {
   /** Whether a row is one the tracker copies from DHL, on DHL's wall clock where it scanned the parcel. */
-  readonly isRow: (wording: string) => boolean;
+  readonly isRow: (wording: string, place: string) => boolean;
   /** Whether a DHL row is one from Germany, before the parcel leaves for the destination country. */
   readonly isGermanRow: (wording: string) => boolean;
 }
@@ -37,7 +37,7 @@ export function dateDhlRows(result: CarrierResult, rows: DhlRows): CarrierResult
   const destination = country ? mainZone(country) : null;
   const events = result.events?.map((event): CarrierEvent => {
     const description = event.description ?? '';
-    if (event.time || !event.local_time || !rows.isRow(description)) return event;
+    if (event.time || !event.local_time || !rows.isRow(description, event.location ?? '')) return event;
     const [zone, basis] = townZone(event.location ?? '', country)
       ?? (rows.isGermanRow(description) || !destination ? [DHL_ZONE, 'carrier'] : [destination, 'destination']);
     const time = firstOccurrence(DateTime.fromISO(event.local_time, { zone })).toISO({ suppressMilliseconds: true });

@@ -1708,6 +1708,22 @@
       "note": "The hand-over to DPD on the line into Europe, a day after the delivering company received the parcel: the parcel moves on, it is not accepted again."
     },
     {
+      "wording": "repacked",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "DHL's event text for a parcel it repacks at its centre, as DHL's own tracker says at the same minute."
+    },
+    {
+      "wording": "in facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "DHL's event text for a parcel at one of its facilities, beside the destination's code."
+    },
+    {
       "wording": "At delivery centre",
       "language": "en",
       "stage": "in_transit",

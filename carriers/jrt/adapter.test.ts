@@ -362,6 +362,45 @@ describe('JRT tracking adapter', () => {
     expect(dateLocalClocks('jrt', elsewhere).events?.[0]).toMatchObject({ time: '2026-02-14T05:12:40-05:00', time_zone_basis: 'place' });
   });
 
+  it('reads the rows of the couriers that end its lines into Europe on their clocks', () => {
+    // Live shapes: each of these rows comes at the digits the courier's own reply gives the same scan.
+    const read = (country: string, ...added: [string, string, string][]) => {
+      const payload = fixture('track-gofo') as { data: Record<string, unknown>[] }[];
+      const record = payload[0]!.data[0]!;
+      const base = (record.trackDetails as Record<string, unknown>[])[0]!;
+      record.consigneeCountry = country;
+      record.trackDetails = added.map(([date, content, location]) => ({ ...base, track_content: content, track_date: date, track_location: location,
+        track_createdate: '2026-02-15 20:00:00' }));
+      const parsed = parseJrtTrack(payload, 'UP0000000000000004', Date.parse('2026-02-16T00:00:00Z'))!;
+      return dateLocalClocks('jrt', parsed).events!.map(({ time, time_zone, time_zone_basis, description, location, stage }) =>
+        [time, time_zone, time_zone_basis, description, location, stage]);
+    };
+    // DHL's event texts in lower case, beside a town or a country's code in lower case, and DHL's label, on UTC's clock.
+    expect(read('IT', ['2026-02-14 07:20:00', 'in facility', 'it'], ['2026-02-13 18:43:32', 'repacked', 'münchen'],
+      ['2026-02-13 19:54:00', 'not delivered', 'it'], ['2026-02-09 08:54:29', 'shipment information received', ''],
+      ['2026-02-09 11:19:00', 'Shipment information received', ''], ['2026-02-09 21:00:00', 'Customs clearance completed', 'NL'])).toEqual([
+      ['2026-02-14T07:20:00+01:00', 'Europe/Rome', 'destination', 'in facility', 'IT', 'in_transit'],
+      ['2026-02-13T19:54:00+01:00', 'Europe/Rome', 'destination', 'not delivered', 'IT', 'failed_attempt'],
+      ['2026-02-13T18:43:32+01:00', 'Europe/Berlin', 'place', 'repacked', 'münchen', 'in_transit'],
+      ['2026-02-09T21:00:00+08:00', undefined, undefined, 'Customs clearance completed', 'NL', 'in_transit'],
+      ['2026-02-09T08:54:29Z', undefined, undefined, 'shipment information received', undefined, 'registered'],
+      ['2026-02-09T11:19:00+08:00', undefined, undefined, 'Shipment information received', undefined, 'registered'],
+    ]);
+    // DPD's rows from its hand-over on, on the destination's clock, after the line's own.
+    expect(read('CH', ['2026-02-14 10:04:29', 'Delivered', ''], ['2026-02-14 04:01:00', 'At delivery centre', ''],
+      ['2026-02-13 15:36:25', 'Parcel handed to DPD', ''], ['2026-02-12 15:33:00', 'Customs clearance completed', '']).map((row) => row.slice(0, 4))).toEqual([
+      ['2026-02-14T10:04:29+01:00', 'Europe/Zurich', 'destination', 'Delivered'],
+      ['2026-02-14T04:01:00+01:00', 'Europe/Zurich', 'destination', 'At delivery centre'],
+      ['2026-02-13T15:36:25+01:00', 'Europe/Zurich', 'destination', 'Parcel handed to DPD'],
+      ['2026-02-12T15:33:00+08:00', undefined, undefined, 'Customs clearance completed'],
+    ]);
+    // GOFO France's data row on Paris time, and Royal Mail's pre-advice on British time.
+    expect(read('FR', ['2026-02-13 12:27:09', 'Your package is being prepared by the sender and will be handed over to us soon', '']).map((row) => row.slice(0, 3)))
+      .toEqual([['2026-02-13T12:27:09+01:00', 'Europe/Paris', 'carrier']]);
+    expect(read('GB', ['2026-02-13 10:23:26', 'Shipment Announced', '']).map((row) => row.slice(0, 3)))
+      .toEqual([['2026-02-13T10:23:26+00:00', 'Europe/London', 'carrier']]);
+  });
+
   it('dates USPS’s sentence at the clock and state it names, beside the partner’s row at that minute', () => {
     // Live shape: the tracker gives the partner's departure on the platform's clock at the right instant, and the
     // sentence naming 3:14 am in Illinois an hour before it, as if on Eastern time.
@@ -725,6 +764,11 @@ describe('JRT tracking adapter', () => {
     expect(answer('sorted')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(isJrtDhlRow('sorted')).toBe(true);
     expect(isJrtDhlRow('sorted at the airport')).toBe(false);
+    // Another of its texts is one in lower case beside a place in lower case; JRT's own rows are not.
+    expect(isJrtDhlRow('repacked', 'münchen')).toBe(true);
+    expect(isJrtDhlRow('in facility', 'it')).toBe(true);
+    expect(isJrtDhlRow('repacked')).toBe(false);
+    expect(isJrtDhlRow('Arrived at the airline, flight departed', 'shanghai')).toBe(false);
     // DHL's row on the way to it, in DHL's own case, is DHL's too.
     expect(answer('The shipment is in transit to DHL')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(isJrtDhlRow('The shipment is in transit to DHL')).toBe(true);

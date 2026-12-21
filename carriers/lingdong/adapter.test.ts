@@ -190,6 +190,25 @@ describe('Lingdong International tracking adapter', () => {
     expect(result.last_update).toBe('2026-03-06T05:12:40-06:00');
   });
 
+  it('reads GOFO France’s and DPD’s rows on their clocks', () => {
+    const read = (country: string, ...rows: [string, string, string][]) => {
+      const payload = structuredClone(fixture('track')) as Array<{ data: Array<Record<string, unknown> & { trackDetails: Array<Record<string, string>> }> }>;
+      const record = payload[0]!.data[0]!;
+      record.consigneeCountry = country;
+      record.trackDetails.unshift(...rows.map(([content, location, date]) => ({ ...record.trackDetails[0]!, track_content: content, track_kind: '',
+        track_location: location, track_date: date, track_createdate: '2026-03-07 09:30:00' })));
+      return parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-08T00:00:00Z'))!.events!.slice(0, rows.length)
+        .map(({ time, time_zone, time_zone_basis }) => [time, time_zone, time_zone_basis]);
+    };
+    expect(read('FR', ['Arrived at sorting center', 'Paris', '2026-03-06 10:25:56'],
+      ['Your package is being prepared by the sender and will be handed over to us soon', '', '2026-03-05 08:30:13'])).toEqual([
+      ['2026-03-06T10:25:56+01:00', 'Europe/Paris', 'carrier'], ['2026-03-05T08:30:13+01:00', 'Europe/Paris', 'carrier'],
+    ]);
+    // The line's own sorting centre in China stays on Beijing's clock.
+    expect(read('FR', ['Arrived at sorting center', 'SHENZHEN', '2026-03-05 10:25:56'])).toEqual([['2026-03-05T10:25:56+08:00', undefined, undefined]]);
+    expect(read('CH', ['Parcel handed to DPD', '', '2026-03-06 11:54:28'])).toEqual([['2026-03-06T11:54:28+01:00', 'Europe/Zurich', 'destination']]);
+  });
+
   it('keeps each UPS scan once, in UPS’s English, and a scan copied in Chinese alone on UPS’s wall clock at its town', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;

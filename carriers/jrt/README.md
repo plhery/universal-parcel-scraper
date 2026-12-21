@@ -113,6 +113,14 @@ is needed.
   that way is taken over by the same row on its wall clock. A help link DHL adds to a row is left
   out of its text. The tracker writes the country's code in lower case ("de"); it is shown in upper
   case, as other places name a country, and a row stored beside the lower case is taken over.
+- Any row in lower case beside a town or a code in lower case ("repacked" at "münchen", "in facility" at
+  "it") is DHL's, as JRT writes none so. DHL's label, "shipment information received" in lower case without
+  a place, comes on UTC's clock: DHL's own notice of the data then always follows from its next run,
+  while on Germany's clock some would have waited past one. JRT's own row of the data has a capital.
+- From DPD's hand-over row on ("Parcel handed to DPD"), the rows in English without a place are DPD's,
+  on the destination's clock. GOFO France's data row ("Your package is being prepared by the sender …")
+  is on Paris time and Royal Mail's pre-advice ("Shipment Announced") on British time. Each comes at the
+  digits the courier's own reply gives ([europe-rows.ts](../gzyl/europe-rows.ts)).
 - DHL loads a parcel "to movement / tour vehicle" for a trunk run as for its round. Straight after
   the destination parcel centre it is the round, out for delivery, unless the record holds DHL's
   export rows: that centre is then the export centre in Germany, and the vehicle crosses the border.
