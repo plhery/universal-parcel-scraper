@@ -8,6 +8,8 @@ const STATUSES: Record<string, ClassifiedStatus & { wording: string }> = {
   '派送中': { status: 'in_transit', stage: 'out_for_delivery', wording: 'Out for delivery' },
   '待取件': { status: 'in_transit', stage: 'ready_for_pickup', wording: 'Ready for pickup' },
   '已签收': { status: 'delivered', stage: 'delivered', wording: 'Delivered' },
+  // Yunda's label for a parcel its network flags as abnormal, here after days without a scan: the parcel is held up.
+  '物流异常提醒': { status: 'exception', stage: 'exception', wording: 'Logistics exception notice' },
 };
 
 export const yundaStatus = (label: string) => Object.hasOwn(STATUSES, label.trim()) ? STATUSES[label.trim()]! : null;

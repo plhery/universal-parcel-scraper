@@ -81,6 +81,13 @@ describe('Yunda domestic history', () => {
     expect(result.events?.[0]).not.toHaveProperty('stage');
   });
 
+  it('reads the network\'s anomaly notice as an exception, in English', () => {
+    const value = fixture(); rows(value).at(-1).status = '物流异常提醒';
+    const result = normalizeCarrierResult(parseYunda(value, NUMBER));
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Logistics exception notice' });
+    expect(result.events?.[0]).toMatchObject({ provider_code: '物流异常提醒', stage: 'exception' });
+  });
+
   it.each(['2026-02-30 18:00:00', '2026-01-03', '2026-01-03 25:00:00', 'unknown', ''])('keeps newest unresolved clock %s without borrowing an older instant', clock => {
     const value = fixture(); rows(value).at(-1).scanTm = clock;
     const result = parseYunda(value, NUMBER);
