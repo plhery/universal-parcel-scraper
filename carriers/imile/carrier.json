@@ -14,7 +14,29 @@
       "MX",
       "CO",
       "IT",
-      "CN"
+      "CN",
+      "AT",
+      "BH",
+      "DE",
+      "DO",
+      "ES",
+      "GB",
+      "GT",
+      "HN",
+      "HU",
+      "JO",
+      "KW",
+      "LB",
+      "MK",
+      "NZ",
+      "OM",
+      "PE",
+      "PL",
+      "QA",
+      "SK",
+      "SV",
+      "TR",
+      "ZA"
     ]
   },
   "brand": {
@@ -109,6 +131,12 @@
     {
       "id": "imile-4",
       "pattern": "^49\\d{12}$",
+      "confidence": "low",
+      "preferred": true
+    },
+    {
+      "id": "imile-8",
+      "pattern": "^3(?:6[67]|7[18]|80)\\d{10}$",
       "confidence": "low",
       "preferred": true
     },

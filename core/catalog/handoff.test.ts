@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff, hasDirectHandoffAdapter, noHistoryHandoff } from './handoff.js';
 import { followsPartnerNumbers, partnerNumberOwner } from './partners.js';
-import { requiredRequirements } from './definitions.js';
+import { CARRIER_DEFINITIONS, requiredRequirements } from './definitions.js';
 import { recognitionAskedCarriers } from './recognition.js';
 import { AdapterRegistry } from '../adapter/index.js';
 import { detectCarrierMatch } from '../detection/index.js';
@@ -348,6 +348,63 @@ describe('delivery partners with an optional input', () => {
     expect(hasDirectHandoffAdapter('colis-prive', 'AB999999999975012')).toBe(true);
     for (const number of ['AB9999999999', 'SWECN999999999901YQ', 'CW123456785FR']) expect(hasDirectHandoffAdapter('colis-prive', number)).toBe(false);
     expect(deliveryHandoff('shouwu', 'SWECN999999999901YQ', { delivery_carrier: 'colis-prive', destination_country: 'FR' }, 'FR')).toBeNull();
+  });
+});
+
+describe('a reference several carriers could have issued', () => {
+  // iMile's dated waybill, named by a forwarder that says where the parcel goes and not who delivers it.
+  const waybill = '6121226000001';
+
+  it('asks the only one that delivers where the parcel goes', () => {
+    expect(detectCarrierMatch(waybill)).toMatchObject({ confidence: 'low' });
+    for (const [country, reference, carrier] of [['DE', waybill, 'imile'], ['AT', waybill, 'imile'], ['ES', waybill, 'imile'], ['HU', waybill, 'imile'],
+      ['CA', 'EM0000000000000001CA', 'emile'], ['PL', '520000000000000000000001', 'inpost'], ['GB', 'JJD0000000000000001', 'inpost'],
+      ['CA', 'CRIN00000000000001', 'intelcom'], ['CH', '06080000000002', 'dpd'],
+      ['EE', '05600000000001', 'dpd-group'], ['SK', '06500000000001', 'dpd-group']] as const) {
+      expect(deliveryHandoff('js-express', 'JSE0000000001', { delivery_tracking_number: reference, destination_country: country }))
+        .toEqual({ carrier, number: reference, basis: 'reference' });
+    }
+    expect(deliveryHandoff('js-express', 'JSE0000000001', normalizeCarrierResult({ status: 'in_transit',
+      delivery_tracking_number: waybill, destination_country_name: 'Germany' }))).toEqual({ carrier: 'imile', number: waybill, basis: 'reference' });
+  });
+  it('takes the country the parcel is looked up from when the origin names none', () => {
+    const result = { delivery_tracking_number: waybill };
+    expect(deliveryHandoff('js-express', 'JSE0000000001', result)).toBeNull();
+    expect(deliveryHandoff('js-express', 'JSE0000000001', result, 'de')).toEqual({ carrier: 'imile', number: waybill, basis: 'reference' });
+    expect(deliveryHandoff('js-express', 'JSE0000000001', { ...result, destination_country: 'FR' }, 'DE')).toBeNull();
+  });
+  it('asks nobody where none delivers, about a short run of digits, or the origin about its own number', () => {
+    const handoff = (delivery_tracking_number: string, destination_country: string, origin = 'js-express') =>
+      deliveryHandoff(origin, 'JSE0000000001', { delivery_tracking_number, destination_country });
+    expect(handoff(waybill, 'JP')).toBeNull();
+    expect(detectCarrierMatch('00000000001').candidates).toContain('gls-at');
+    expect(handoff('00000000001', 'AT')).toBeNull();
+    expect(handoff('000000000001', 'IT')).toBeNull();
+    expect(handoff(waybill, 'DE', 'imile')).toBeNull();
+  });
+  it('asks the one number evidence backs when several deliver there, and nobody when it backs none', () => {
+    const local = (number: string) => detectCarrierMatch(number).candidates
+      .filter((id) => CARRIER_DEFINITIONS[id]?.countries?.includes('GB') && hasDirectHandoffAdapter(id, number)).sort();
+    const handoff = (number: string) => deliveryHandoff('js-express', 'JSE0000000001', { delivery_tracking_number: number, destination_country: 'GB' });
+    // DPD UK's own range and DHL eCommerce UK's, then fourteen digits either could print.
+    for (const [number, carrier] of [['15500000000001', 'dpd-uk'], ['60120000000001', 'dhl-ecommerce-uk'], ['36000000000001', null]] as const) {
+      expect(local(number)).toEqual(['dhl-ecommerce-uk', 'dpd-uk']);
+      expect(handoff(number)).toEqual(carrier && { carrier, number, basis: 'reference' });
+    }
+  });
+  it('asks the one at home there when several deliver and number evidence backs none', () => {
+    // SDA's waybill, which Sengi Express also follows to Italy from China.
+    expect(deliveryHandoff('js-express', 'JSE0000000001', { delivery_tracking_number: '9C0000J000001', destination_country: 'IT' }))
+      .toEqual({ carrier: 'poste-italiane', number: '9C0000J000001', basis: 'reference' });
+    // iMile's Australian waybills name it before Direct Freight Express, which numbers its consignments in thirteen digits too.
+    for (const [number, carrier] of [['3780000000001', 'imile'], ['3430000000001', 'direct-freight-express']] as const) {
+      expect(deliveryHandoff('js-express', 'JSE0000000001', { delivery_tracking_number: number, destination_country: 'AU' }))
+        .toEqual({ carrier, number, basis: 'reference' });
+    }
+  });
+  it('leaves a partner the origin names', () => {
+    expect(deliveryHandoff('js-express', 'JSE0000000001', { delivery_carrier: 'gofo', delivery_tracking_number: waybill, destination_country: 'DE' }))
+      .toEqual({ carrier: 'gofo', number: waybill, basis: 'partner' });
   });
 });
 

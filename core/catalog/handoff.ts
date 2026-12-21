@@ -7,7 +7,7 @@ import { isColisPriveCredential } from './postcode.js';
 import { carrierIdsFromPartnerLinks, nationalPostCandidate } from './hints.js';
 import { followsPartnerNumbers } from './partners.js';
 import { dhlExpressPieceId } from '../detection/dhlExpress.js';
-import { detectCarrierMatch, isValidDhlExpressWaybill, isValidS10TrackingNumber, supportsSwissPostHandoff } from '../detection/index.js';
+import { detectCarrierMatch, isValidDhlExpressWaybill, isValidS10TrackingNumber, supportsSwissPostHandoff, type CarrierDetection } from '../detection/index.js';
 import { isAcsVoucherNumber } from '../detection/acsCourier.js';
 import { isAnotherPostItemAtChronopost } from '../detection/chronopost.js';
 import { isCorreosChileLookup } from '../detection/correosChile.js';
@@ -135,6 +135,23 @@ export function hasDirectHandoffAdapter(carrier: string, number: string): boolea
 }
 
 /**
+ * The carrier to ask about a reference that several could have issued: of those serving the
+ * destination whose rule fits it and whose adapter can look it up, the only one, else the only one
+ * number evidence backs, else the only one at home there. iMile's dated waybills, which forwarders
+ * name for their parcels to Germany, fit a dozen carriers and one that delivers there. A bare run of
+ * up to twelve digits names nobody: too many carriers count that far, and one of them would hold a
+ * stranger's parcel under it.
+ */
+function localReferenceCarrier(origin: string, reference: string, detected: CarrierDetection, country: string | null): string | undefined {
+  if (!country || /^\d{1,12}$/.test(reference)) return undefined;
+  const local = detected.candidates.filter((candidate) => candidate !== origin
+    && CARRIER_DEFINITIONS[candidate]?.countries?.includes(country) && hasDirectHandoffAdapter(candidate, reference));
+  const backed = local.filter((candidate) => detected.preferred.includes(candidate));
+  const home = (backed.length ? backed : local).filter((candidate) => CARRIER_DEFINITIONS[candidate]?.countries?.[0] === country);
+  return [local, backed, home].find((candidates) => candidates.length === 1)?.[0];
+}
+
+/**
  * Propose one confirmation lookup; a candidate never changes the carrier by itself.
  * `countryHint` is the country the parcel is looked up from, which names a
  * postal item's destination for this proposal only when nothing else does.
@@ -196,10 +213,13 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
     if (target) basis = 'destination';
   }
   // A downstream reference binds the two identities, but does not prove its
-  // operator. Only a unique high-confidence catalog match may propose a probe.
+  // operator. The carrier whose high-confidence rule claims it may be asked, or
+  // the only one it fits that delivers where the parcel goes.
   if (!target && result.delivery_tracking_number) {
     const detected = detectCarrierMatch(reference);
-    if (detected.confidence === 'high') { target = detected.carrier; basis = 'reference'; }
+    target = detected.confidence === 'high' ? detected.carrier
+      : localReferenceCarrier(carrier, reference, detected, countryCode(destination ?? countryHint?.trim().toUpperCase()));
+    if (target) basis = 'reference';
   }
   // Compatibility with the common AliExpress Swiss letter-post journey. This
   // remains a bounded confirmation lookup, never an automatic carrier choice.

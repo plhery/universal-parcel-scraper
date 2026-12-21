@@ -41598,6 +41598,16 @@
   "dpd-group": {
     "displayName": "DPD",
     "color": "#dc0032",
+    "countries": [
+      "CZ",
+      "EE",
+      "HR",
+      "LT",
+      "LU",
+      "LV",
+      "SI",
+      "SK"
+    ],
     "selectable": false,
     "timezone": "Europe/Brussels",
     "tracking": {
@@ -70696,7 +70706,29 @@
       "MX",
       "CO",
       "IT",
-      "CN"
+      "CN",
+      "AT",
+      "BH",
+      "DE",
+      "DO",
+      "ES",
+      "GB",
+      "GT",
+      "HN",
+      "HU",
+      "JO",
+      "KW",
+      "LB",
+      "MK",
+      "NZ",
+      "OM",
+      "PE",
+      "PL",
+      "QA",
+      "SK",
+      "SV",
+      "TR",
+      "ZA"
     ],
     "selectable": true,
     "timezone": "Asia/Dubai",
@@ -70733,6 +70765,11 @@
       },
       {
         "pattern": "^49\\d{12}$",
+        "confidence": "low",
+        "preferred": true
+      },
+      {
+        "pattern": "^3(?:6[67]|7[18]|80)\\d{10}$",
         "confidence": "low",
         "preferred": true
       },

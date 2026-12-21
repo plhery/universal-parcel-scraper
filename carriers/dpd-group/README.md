@@ -22,6 +22,9 @@ wherever DPD places it, as [DPD Belgium](../dpd-be/README.md) does.
 
 ## Notes
 
+- The catalog's countries are those where DPD has a unit, with a site of its own such as
+  [dpd.com/ee](https://www.dpd.com/ee/), and the catalog has no entry for it. A forwarder's parcel
+  to one of them whose reference is a DPD parcel number is handed to this entry.
 - Not selectable: a reader picks a country's network. Only recognition files a parcel here.
 - DPD has no unit in Denmark, Norway or Finland: its pages for them lead to PostNord, which
   collects and delivers DPD's parcels there. The group's history carries PostNord's scans, so the

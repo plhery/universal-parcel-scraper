@@ -1,7 +1,9 @@
 # iMile
 
 iMile delivers cross-border e-commerce parcels, mostly flown in from China, in the Middle East,
-Latin America, Europe, South Africa and Australia. Tracked through the lookup its tracking page
+Latin America, Europe, South Africa and Australia. The catalog's countries are the ones its
+[site](https://www.imile.com/en/) lists in its pages' data as those it operates in, so a forwarder's
+parcel to one of them whose reference fits iMile's waybills is handed to it. Tracked through the lookup its tracking page
 makes, with the China leg Cainiao's global tracker holds under the same number.
 
 ## How it works
@@ -177,7 +179,8 @@ was iMile's, so detection lists iMile first, ahead of the country hint, and keep
 candidates. The waybills that start with 3 show no such date. Most thirteen-digit numbers from 3
 the app tracked were iMile's, but FAN Courier's AWBs and other carriers' counters start with 3
 too, so `imile-5` suggests iMile for them at low confidence, without listing it first, and
-recognition asks its tracker. Its Italian parcels also carry `IM` and fourteen digits, which
+recognition asks its tracker. The ranges of its Australian, New Zealand and Colombian waybills
+were nobody else's among them, so `imile-8` lists iMile first there. Its Italian parcels also carry `IM` and fourteen digits, which
 iMile calls their waybill number. Every sample starts `IM0601`, so `imile-3`
 names iMile for that prefix. No other carrier's rule takes the layout, and `imile-1` suggests
 iMile with low confidence for other prefixes. Other Italian parcels carry 49 and twelve digits:

@@ -351,7 +351,12 @@ S10 item with no partner named proposes the post of the destination country its 
 reports, or for a DHL Paket parcel the partner DHL names there, if that partner looks up
 DHL's number. When none is reported, a consumer may give
 `deliveryHandoff` the country the parcel is looked up from, which stands in unless it issued
-the item. AliExpress follows some parcels under the delivery carrier's own number and
+the item. A `delivery_tracking_number` without a partner proposes the carrier whose
+high-confidence rule claims it, else the only carrier serving that same country whose rule fits it
+and whose adapter can look it up, such as iMile for its dated waybills on a forwarder's parcel to
+Germany. Of several, it is the only one number evidence backs, then the only one at home there. A
+bare run of up to twelve digits proposes nobody that way, as too many carriers count that far.
+AliExpress follows some parcels under the delivery carrier's own number and
 names no partner for them. The partner is then the carrier that delivers in the destination
 country Cainiao reports: the one whose high-confidence rule claims the number, unless it is an
 S10 number, else the one carrier at home there whose rule fits the number beside AliExpress's.

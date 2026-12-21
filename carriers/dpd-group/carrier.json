@@ -3,7 +3,16 @@
   "displayName": "DPD",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "CZ",
+      "EE",
+      "HR",
+      "LT",
+      "LU",
+      "LV",
+      "SI",
+      "SK"
+    ]
   },
   "brand": {
     "color": "#dc0032"

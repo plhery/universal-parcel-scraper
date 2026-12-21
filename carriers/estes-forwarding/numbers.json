@@ -62,6 +62,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "imile",
           "correos-chile",
           "delhivery",
           "yunda",
@@ -69,7 +70,6 @@
           "direct-freight-express",
           "econt",
           "fan-courier",
-          "imile",
           "ozon-logistics",
           "paquetexpress"
         ]
