@@ -37,6 +37,7 @@
   "portal": {
     "url": "https://mylerz.net/track/{trackingNumber}",
     "searchUrl": "https://mylerz.net/track",
+    "helpUrl": "https://www.mylerz.com/contact",
     "canaryUrl": "https://mylerz.net/track",
     "shows": [
       "status",

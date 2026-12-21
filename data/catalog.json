@@ -74205,6 +74205,7 @@
     },
     "trackingUrlTemplate": "http://www.jch-exp.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.jch-exp.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.jch-exp.com/contact.html",
     "linkRules": [
       {
         "domains": [
@@ -97546,6 +97547,7 @@
     "canaryUrl": "https://mylerz.net/track",
     "trackingUrlTemplate": "https://mylerz.net/track/{trackingNumber}",
     "trackingSearchUrl": "https://mylerz.net/track",
+    "helpUrl": "https://www.mylerz.com/contact",
     "linkRules": [
       {
         "domains": [

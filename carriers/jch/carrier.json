@@ -42,6 +42,7 @@
   "portal": {
     "url": "http://www.jch-exp.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.jch-exp.com:8082/trackIndex.htm",
+    "helpUrl": "http://www.jch-exp.com/contact.html",
     "shows": [
       "status",
       "history",
