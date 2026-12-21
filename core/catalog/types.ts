@@ -94,7 +94,8 @@ export interface CarrierInfo {
   trackingSiteName?: string;
   /** Accent used for the carrier chip in the UI. */
   color: string;
-  trackingUrl?: (trackingNumber: string) => string;
+  /** The carrier's page for the number; with a delivery postcode, the page that has it filled in, where the carrier has one. */
+  trackingUrl?: (trackingNumber: string, postcode?: string) => string;
   /** The carrier's public page for typing a tracking number in, linked when the number is hidden. */
   trackingSearchUrl?: string;
   /** The carrier's official help and contact page for someone receiving a parcel, linked when it stops moving. */
@@ -234,6 +235,8 @@ export interface CarrierDefinition {
     browser?: boolean;
   };
   trackingUrlTemplate?: string;
+  /** `trackingUrlTemplate` with the delivery postcode filled in as well, at `{postcode}`. */
+  postcodeTrackingUrlTemplate?: string;
   trackingSearchUrl?: string;
   helpUrl?: string;
   /** Regular expression matched against the normalized number. */

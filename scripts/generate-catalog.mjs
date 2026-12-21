@@ -111,8 +111,8 @@ function validateCarrierSemantics(carrier, adapterFolders) {
   // every page the catalog gives as a button, so it gives none.
   if (portal.noOfficialPage !== undefined) {
     if (tracking.mode !== 'automatic' || Object.hasOwn(plainHttpFrontDoors, carrier.id)
-      || ['url', 'searchUrl', 'helpUrl', 'canaryUrl'].some(field => portal[field] !== undefined)) {
-      throw new Error(`${where} marks portal.noOfficialPage, so it must be automatic, stay out of scripts/plain-http-front-doors.mjs and define no portal.url, searchUrl, helpUrl or canaryUrl`);
+      || ['url', 'postcodeUrl', 'searchUrl', 'helpUrl', 'canaryUrl'].some(field => portal[field] !== undefined)) {
+      throw new Error(`${where} marks portal.noOfficialPage, so it must be automatic, stay out of scripts/plain-http-front-doors.mjs and define no portal.url, postcodeUrl, searchUrl, helpUrl or canaryUrl`);
     }
   } else if (Object.hasOwn(plainHttpFrontDoors, carrier.id)) {
     if (tracking.mode !== 'automatic' || portal.canaryUrl !== undefined) {
@@ -137,17 +137,25 @@ function validateCarrierSemantics(carrier, adapterFolders) {
   }
   // The apps open portal links over HTTPS; plain HTTP stays with the carriers whose site has none.
   const linkProtocols = Object.hasOwn(plainHttpFrontDoors, carrier.id) ? ['https:', 'http:'] : ['https:'];
-  for (const field of ['url', 'searchUrl', 'helpUrl']) {
+  for (const field of ['url', 'postcodeUrl', 'searchUrl', 'helpUrl']) {
     if (portal[field] === undefined) continue;
     let link;
     try {
-      link = new URL(portal[field].replaceAll('{trackingNumber}', 'number'));
+      link = new URL(portal[field].replaceAll('{trackingNumber}', 'number').replaceAll('{postcode}', 'postcode'));
     } catch {
       throw new Error(`${where} must define a valid portal.${field}`);
     }
     if (link.username || link.password) throw new Error(`${where} must define a credential-free portal.${field}`);
     if (!linkProtocols.includes(link.protocol)) {
       throw new Error(`${where} must define an HTTPS portal.${field}, unless scripts/plain-http-front-doors.mjs lists its carrier`);
+    }
+  }
+  // The postcode's page is the tracking page with one more value, for the parcels whose owner gave the carrier one.
+  if (portal.postcodeUrl !== undefined) {
+    const host = template => new URL(template.replaceAll('{trackingNumber}', 'number').replaceAll('{postcode}', 'postcode')).host;
+    if (portal.url === undefined || host(portal.url) !== host(portal.postcodeUrl)
+      || !(tracking.requirements ?? []).some(requirement => requirement.field === 'postcode')) {
+      throw new Error(`${where} defines portal.postcodeUrl, so it must define portal.url on the same host and take a postcode input`);
     }
   }
   // One requirement per field, or several that each name the numbers they apply to.
@@ -277,7 +285,7 @@ function contractTracking(tracking) {
 
 /** The keys of an x-carriers entry, in the order `contractEntry` writes them. */
 const ENTRY_KEYS = ['displayName', 'displayNames', 'color', 'aliases', 'countries', 'selectable', 'timezone', 'tracking', 'canaryUrl',
-  'noOfficialPage', 'trackingUrlTemplate', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
+  'noOfficialPage', 'trackingUrlTemplate', 'postcodeTrackingUrlTemplate', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
   'namedOnlyRules'];
 
 /** Projects one carrier.json onto the published x-carriers entry shape. */
@@ -295,6 +303,7 @@ function contractEntry(carrier) {
   // Consumers tell a carrier with no live official page apart, and the canary skips it.
   if (carrier.portal.noOfficialPage !== undefined) entry.noOfficialPage = carrier.portal.noOfficialPage;
   if (carrier.portal.url !== undefined) entry.trackingUrlTemplate = carrier.portal.url;
+  if (carrier.portal.postcodeUrl !== undefined) entry.postcodeTrackingUrlTemplate = carrier.portal.postcodeUrl;
   if (carrier.portal.searchUrl !== undefined) entry.trackingSearchUrl = carrier.portal.searchUrl;
   if (carrier.portal.siteName !== undefined) entry.trackingSiteName = carrier.portal.siteName;
   if (carrier.portal.helpUrl !== undefined) entry.helpUrl = carrier.portal.helpUrl;

@@ -1599,6 +1599,7 @@
     },
     "canaryUrl": "https://www.mondialrelay.fr/suivi-de-colis/",
     "trackingUrlTemplate": "https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition={trackingNumber}",
+    "postcodeTrackingUrlTemplate": "https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition={trackingNumber}&codePostal={postcode}",
     "trackingSearchUrl": "https://www.mondialrelay.fr/suivi-de-colis/",
     "helpUrl": "https://www.mondialrelay.fr/nous-contacter/",
     "linkRules": [

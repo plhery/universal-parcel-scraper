@@ -250,6 +250,11 @@
           "description": "Public tracking URL template containing {trackingNumber}. HTTPS, or plain HTTP for a carrier listed in scripts/plain-http-front-doors.mjs.",
           "type": "string"
         },
+        "postcodeUrl": {
+          "description": "The same page with the delivery postcode filled in: a template containing {trackingNumber} and {postcode}, linked instead of url when the parcel has a postcode the carrier did not refuse. Set it only when the page reads the postcode from the link.",
+          "type": "string",
+          "pattern": "\\{trackingNumber\\}[^\\s]*\\{postcode\\}|\\{postcode\\}[^\\s]*\\{trackingNumber\\}"
+        },
         "searchUrl": {
           "description": "Public page, with no number in it, where a visitor on a phone types a tracking number. Linked when the number is hidden. Left out when the carrier has no such page. HTTPS, or plain HTTP for a carrier listed in scripts/plain-http-front-doors.mjs.",
           "type": "string",

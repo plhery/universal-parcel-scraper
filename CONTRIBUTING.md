@@ -75,8 +75,10 @@ apps paint the carrier's parcels with it, and the grey is kept for the unknown c
    tracking number. Open it at phone size before you set it: some trackers only show their
    field on a desktop, and a field that shows only after a tap needs its controls in
    `searchFieldReveals` ([trackingSearchPages.ts](testing/trackingSearchPages.ts)) for the
-   weekly check. `portal.helpUrl` is the carrier's own help or contact page for someone
-   receiving a parcel, which the parcel's page links once it stops moving: leave it out
+   weekly check. `portal.postcodeUrl` is `portal.url` with the delivery postcode at
+   `{postcode}`, for a carrier that takes one and whose page fills it in from the link: the
+   apps link it when the parcel has a postcode the carrier did not refuse. `portal.helpUrl`
+   is the carrier's own help or contact page for someone receiving a parcel, which the parcel's page links once it stops moving: leave it out
    rather than link a shipper's contact form, a tracking page or another site. Like the
    tracking links, it may use plain HTTP only for a carrier that
    [plain-http-front-doors.mjs](scripts/plain-http-front-doors.mjs) lists.

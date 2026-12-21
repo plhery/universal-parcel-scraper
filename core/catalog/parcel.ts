@@ -45,6 +45,17 @@ export interface TrackedParcel {
   originalTrackingUrl?: string;
   /** Where the parcel is delivered; for an Amazon number that names no country, it chooses the store. */
   destinationCountry?: string;
+  /** The delivery postcode the owner gave the parcel's carrier, which its page fills in where it can (`postcodeUrl`). */
+  dpdPostcode?: string;
+  /** False when the carrier rejected `dpdPostcode` and tracked without it. */
+  dpdPostcodeVerified?: boolean;
+  /** The parcel's carrier found no parcel with `dpdPostcode` on its last answer. */
+  postcodeRefused?: boolean;
+}
+
+/** The postcode a link to the parcel's carrier fills in: none once the carrier refused it. */
+function linkPostcode(parcel: Pick<TrackedParcel, 'dpdPostcode' | 'dpdPostcodeVerified' | 'postcodeRefused'>): string | undefined {
+  return parcel.dpdPostcodeVerified === false || parcel.postcodeRefused ? undefined : parcel.dpdPostcode?.trim() || undefined;
 }
 
 export function carrierTrackingHintKey(carrierId: CarrierId) {
@@ -154,14 +165,18 @@ function carrierTrackingLinks(
     | 'originalCarrier'
     | 'originalTrackingNumber'
     | 'originalTrackingUrl'
+    | 'dpdPostcode'
+    | 'dpdPostcodeVerified'
+    | 'postcodeRefused'
   >,
   locale?: string,
 ): ParcelTrackingLink[] {
   if (parcel.originalCarrier && parcel.originalTrackingNumber) {
+    const own = activeTrackingCarrierId(parcel) === parcel.carrier
+      && (!parcel.activeTrackingNumber || parcel.activeTrackingNumber === parcel.trackingNumber);
     const active = parcelTrackingLinks({
       carrier: activeTrackingCarrierId(parcel), trackingNumber: parcel.activeTrackingNumber ?? parcel.trackingNumber,
-      trackingUrl: activeTrackingCarrierId(parcel) === parcel.carrier
-        && (!parcel.activeTrackingNumber || parcel.activeTrackingNumber === parcel.trackingNumber) ? parcel.trackingUrl : undefined,
+      trackingUrl: own ? parcel.trackingUrl : undefined, dpdPostcode: own ? linkPostcode(parcel) : undefined,
     }, locale);
     const original = parcelTrackingLinks({
       carrier: parcel.originalCarrier, trackingNumber: parcel.originalTrackingNumber,
@@ -179,7 +194,9 @@ function carrierTrackingLinks(
       const saved = parsedUrl(savedUrl);
       if (saved?.hostname === 'postnl.post' && saved.pathname.startsWith('/details/')) savedUrl = undefined;
     }
-    const url = (savedUrl ? savedCarrierUrl(carrier, number, savedUrl) : undefined) ?? carrier.trackingUrl?.(number);
+    // The postcode is the parcel's carrier's, for the parcel's own number.
+    const postcode = carrier.id === parcel.carrier && number === parcel.trackingNumber ? linkPostcode(parcel) : undefined;
+    const url = (savedUrl ? savedCarrierUrl(carrier, number, savedUrl) : undefined) ?? carrier.trackingUrl?.(number, postcode);
     return url ? [{
       carrier,
       name: carrier.trackingSiteName ?? carrier.name,

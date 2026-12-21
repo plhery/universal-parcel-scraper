@@ -20,6 +20,7 @@ import {
   trackingNumberForLink,
 } from './index.js';
 import type { CarrierId } from '../../generated/catalog.js';
+import { CARRIER_DEFINITIONS } from './definitions.js';
 import { parcelTrackingLinks } from './parcel.js';
 
 /**
@@ -45,7 +46,7 @@ describe('the derived CARRIERS record', () => {
   it('links every carrier over HTTPS, unless its site serves none', () => {
     for (const carrier of Object.values(CARRIERS)) {
       const scheme = Object.hasOwn(plainHttpFrontDoors, carrier.id) ? 'https?' : 'https';
-      for (const url of [carrier.trackingUrl?.('AB 12/3'), carrier.trackingSearchUrl, carrier.helpUrl]) {
+      for (const url of [carrier.trackingUrl?.('AB 12/3'), carrier.trackingUrl?.('AB 12/3', '1234 AB'), carrier.trackingSearchUrl, carrier.helpUrl]) {
         if (url) expect(url, carrier.id).toMatch(new RegExp(`^${scheme}://[^/]+/`));
       }
     }
@@ -314,6 +315,36 @@ describe('tracking links', () => {
       ready: true,
       role: 'active',
     }]);
+  });
+
+  it('fills in the parcel\'s delivery postcode where the carrier\'s page reads it', () => {
+    // Synthetic number and postcodes.
+    const parcel = { carrier: 'mondial-relay' as const, trackingNumber: '12345678' };
+    const link = (fields: Partial<Parameters<typeof parcelTrackingLinks>[0]>) => parcelTrackingLinks({ ...parcel, ...fields })[0]?.url;
+    const plain = 'https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=12345678';
+    expect(link({ dpdPostcode: ' 75001 ' })).toBe(`${plain}&codePostal=75001`);
+    expect(link({ dpdPostcode: '1234 AB' })).toBe(`${plain}&codePostal=1234%20AB`);
+    expect(link({})).toBe(plain);
+    expect(link({ dpdPostcode: '  ' })).toBe(plain);
+    // Not a postcode the carrier refused.
+    expect(link({ dpdPostcode: '75001', postcodeRefused: true })).toBe(plain);
+    expect(link({ dpdPostcode: '75001', dpdPostcodeVerified: false })).toBe(plain);
+    // Not on another carrier's page or under another number.
+    expect(link({ dpdPostcode: '75001', trackingSource: 'la-poste' })).not.toContain('75001');
+    expect(link({ dpdPostcode: '75001', activeTrackingNumber: '87654321' })).toBe(plain.replace('12345678', '87654321'));
+    // A page that reads no postcode gets none.
+    expect(parcelTrackingLinks({ carrier: 'swiss-post', trackingNumber: 'RA999999987CH', dpdPostcode: '8000' })[0]?.url)
+      .toBe('https://www.post.ch/swisspost-tracking?formattedParcelCodes=RA999999987CH');
+  });
+
+  it('gives a postcode page only beside the carrier\'s own, on its host', () => {
+    for (const [id, definition] of Object.entries(CARRIER_DEFINITIONS)) {
+      const template = definition.postcodeTrackingUrlTemplate;
+      if (!template) continue;
+      expect(definition.trackingUrlTemplate, id).toBeDefined();
+      expect(new URL(template).host, id).toBe(new URL(definition.trackingUrlTemplate!).host);
+      expect(template, id).toMatch(/\{trackingNumber\}.*\{postcode\}|\{postcode\}.*\{trackingNumber\}/);
+    }
   });
 });
 

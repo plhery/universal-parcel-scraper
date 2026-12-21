@@ -127,19 +127,26 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   return raw;
 }
 
-/** Build a carrier's portal link factory from its catalog template. */
-export function trackingLink(carrierId: CarrierId, template: string | undefined) {
+/**
+ * Build a carrier's portal link factory from its catalog templates. Given the delivery postcode, it links the page
+ * that has the postcode filled in, where the carrier has one (`postcodeTemplate`).
+ */
+export function trackingLink(carrierId: CarrierId, template: string | undefined, postcodeTemplate?: string) {
   if (carrierId === 'amazon-logistics') return amazonOrdersUrl;
   if (carrierId === 'amazon-shipping') return amazonShippingUrl;
   if (carrierId === 'ninja-van') return ninjaVanTrackingUrl;
   if (!template) return undefined;
   // FedEx Poland's link names the number twice: as the shipment listed and as the one looked up.
-  const link = (trackingNumber: string) =>
-    template.replaceAll(
+  const link = (trackingNumber: string, postcode?: string) => {
+    const code = postcode?.trim();
+    return (postcodeTemplate && code ? postcodeTemplate.replaceAll('{postcode}', encodeURIComponent(code)) : template).replaceAll(
       '{trackingNumber}',
       encodeURIComponent(trackingNumberForLink(carrierId, trackingNumber)),
     );
-  if (carrierId === 'inpost') return (trackingNumber: string) => inpostUkTrackingUrl(trackingNumber) ?? link(trackingNumber);
+  };
+  if (carrierId === 'inpost') {
+    return (trackingNumber: string, postcode?: string) => inpostUkTrackingUrl(trackingNumber) ?? link(trackingNumber, postcode);
+  }
   return link;
 }
 
@@ -157,7 +164,7 @@ function builtCarrierInfo(id: CarrierId, carrier: CarrierDefinition): CarrierInf
     countries: carrier.countries ?? [],
     trackingSiteName: carrier.trackingSiteName,
     color: carrier.color,
-    trackingUrl: trackingLink(id, carrier.trackingUrlTemplate),
+    trackingUrl: trackingLink(id, carrier.trackingUrlTemplate, carrier.postcodeTrackingUrlTemplate),
     trackingSearchUrl: carrier.trackingSearchUrl,
     helpUrl: carrier.helpUrl,
     hidesDestinationLeg: hiddenLeg(carrier.hidesDestinationLeg),
