@@ -3,7 +3,8 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { usStateTimeZone } from '../../core/time/index.js';
 import { countryZones, otherRegionZones } from '../../places/zones.js';
-import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
+import { hualeiGofoClock } from '../gzyl/gofo-rows.js';
+import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { bytPlace, OFFSET_PLACE } from './place.js';
 import { bytStage } from './status.js';
 
@@ -97,9 +98,12 @@ function usLegClocks(rows: readonly HualeiRow[]): ReadonlyMap<HualeiRow, HualeiO
   return clocks;
 }
 
-/** A row's clock: on the US leg as `usLegClocks` reads it, else on BYT's Beijing clock. */
-function bytClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | HualeiOffsetClock {
-  return usLegClocks(rows).get(row) ?? 'platform';
+/**
+ * A row's clock: on USPS's leg as `usLegClocks` reads it, GOFO's scans and label on GOFO's clocks, whose own reply gives
+ * them at the same digits, else on BYT's Beijing clock.
+ */
+function bytClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | HualeiOffsetClock | HualeiZoneClock {
+  return usLegClocks(rows).get(row) ?? hualeiGofoClock({ ...row, content: splitBytRow(row.content, row.location).content }) ?? 'platform';
 }
 
 /**

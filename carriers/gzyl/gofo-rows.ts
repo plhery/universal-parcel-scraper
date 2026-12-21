@@ -3,6 +3,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { gofoScanZone } from '../gofo/clock.js';
+import type { HualeiRow, HualeiZoneClock } from './hualei.js';
 
 // A US partner's scan a tracker copies under the town and its state's code, as GOFO's hub scans ("EXAMPLE TOWN,IL").
 const US_TOWN_STATE = /^([^,]+),\s*([A-Z]{2})$/;
@@ -16,6 +17,21 @@ export function hualeiUsTown(place: string): string | null {
 const GOFO_LABEL = /^shipping label created$/i;
 /** Whether a row is one a US partner wrote that a tracker copies, on the partner's wall clock: under a US town and state, or GOFO's label. */
 export const isHualeiUsPartnerRow = (wording: string, place: string): boolean => GOFO_LABEL.test(wording.trim()) || hualeiUsTown(place) !== null;
+
+// GOFO's own words for its scans in the United States, as a tracker copies them.
+const GOFO_WORDING = /\bGOFO\b|^(?:loaded on vehicle|in transit to next facility|out for delivery|delivered\b)/i;
+
+/**
+ * GOFO's clock for a row a tracker copies from it beside its own rows in the same words, null for another row: a
+ * scan in GOFO's words at a station GOFO names or at a town and its state's code, on that station's zone or else the
+ * state's, and GOFO's label, without a place, on Pacific time.
+ */
+export function hualeiGofoClock({ content, location }: HualeiRow): HualeiZoneClock | null {
+  const [words, place] = [content.trim(), location.trim()];
+  if (place ? !GOFO_WORDING.test(words) : !GOFO_LABEL.test(words)) return null;
+  const zone = gofoScanZone(hualeiUsTown(place) ?? place, words) ?? usStateTimeZone(US_TOWN_STATE.exec(place)?.[2]);
+  return zone ? { zone, basis: 'carrier' } : null;
+}
 
 // The platform's stamps, on Beijing's clock, and a row's clock, as the track interface writes them.
 const HUALEI_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
@@ -44,7 +60,7 @@ const UPS_ROWS = new Set(['发件人已创建标签，但是 UPS 尚未收到包
 export const isHualeiUpsRow = (wording: string): boolean => UPS_ROWS.has(normalizeStatusWording(wording));
 
 /** The result with the wall clocks `zoneOf` places dated in that zone, and the newest scan's instant as the last update. */
-export function dateWallClocks(result: CarrierResult, zoneOf: (event: CarrierEvent) => { zone: string; basis: 'carrier' | 'place' } | null): CarrierResult {
+export function dateWallClocks(result: CarrierResult, zoneOf: (event: CarrierEvent) => { zone: string; basis: 'carrier' | 'place' | 'destination' } | null): CarrierResult {
   const placed = (event: CarrierEvent) => (!event.time && event.local_time ? zoneOf(event) : null);
   if (!result.events?.some(placed)) return result;
   const events = result.events.map((event): CarrierEvent => {

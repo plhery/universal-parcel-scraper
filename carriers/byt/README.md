@@ -48,6 +48,9 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   its own, or for BYT's row at a USPS row's second, even under the platform's "+08:00", that row's
   on its state's zone. If one row there has neither, the record stays on Beijing's clock, as China's
   rows under "-05:00" before it do, so that no row sorts half a day out of place.
+- GOFO's scans, in GOFO's words at a station GOFO names or at a town and its state's code
+  ("EXAMPLE TOWN,IL"), and its label without a place, come at the digits GOFO's own reply gives: they
+  are read on the station's zone or the state's, and the label on Pacific time ([GOFO](../gofo/README.md)).
 
 ## Limitations
 

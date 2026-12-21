@@ -127,6 +127,22 @@ describe('BYT tracking adapter', () => {
     expect(policy.matches!({ ...scan, description: '启运', location: 'PVG' }, { ...scan, description: '启运', location: '航班起飞,启运,PVG' })).toBe(true);
   });
 
+  it('reads GOFO’s scans and label on GOFO’s clocks, and its own rows beside them on Beijing’s', () => {
+    // Live shape: GOFO's own reply gives the hub scan and the label at the same digits, 14 and 16 hours after them on Beijing's clock.
+    const result = parseBytTrack(track((record) => {
+      const base = record.trackDetails[0]!;
+      const row = (date: string, content: string, place: string) => ({ ...base, track_date: date, track_content: content, track_location: place,
+        track_createdate: '2026-03-09 21:00:00' });
+      record.trackDetails.unshift(row('2026-03-09 04:12:40', 'Loaded on Vehicle', 'Example Town,GA'),
+        row('2026-03-09 02:02:14', 'Arrived at GOFO Regional Hub', 'Melrose Park'), row('2026-03-05 00:56:11', 'Shipping Label Created', ''));
+    }), NUMBER, READ_AT)!;
+    const event = (description: string) => result.events!.find((row) => row.description === description);
+    expect(event('Loaded on Vehicle')).toMatchObject({ time: '2026-03-09T04:12:40-04:00', time_zone: 'America/New_York' });
+    expect(event('Arrived at GOFO Regional Hub')).toMatchObject({ time: '2026-03-09T02:02:14-05:00', time_zone: 'America/Chicago' });
+    expect(event('Shipping Label Created')).toMatchObject({ time: '2026-03-05T00:56:11-08:00', time_zone: 'America/Los_Angeles' });
+    expect(event('The flight has landed')).toMatchObject({ time: '2026-03-08T19:21:00+08:00' });
+  });
+
   it('hands the parcel to GOFO under the number the warehouse gives, and only to a carrier claiming it whole', () => {
     expect(parseBytTrack(track(), NUMBER, READ_AT)).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: GOFO });
     // A number no partner claims is still the delivery carrier's number, its carrier unnamed.

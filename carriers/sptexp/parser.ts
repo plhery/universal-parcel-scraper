@@ -1,12 +1,10 @@
 import type { CarrierResult } from '../../core/result/index.js';
+import { hualeiGofoClock } from '../gzyl/gofo-rows.js';
 import { normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
-import { gofoScanZone } from '../gofo/clock.js';
 import { sptexpStage } from './status.js';
 
 export const PROVIDER = 'SPT Express';
 export const SPTEXP_ORIGIN = 'http://106.52.159.115:8082';
-// GOFO's own words for its scans, which SPT copies as GOFO writes them.
-const GOFO_WORDING = /\bGOFO\b|^(?:loaded on vehicle|in transit to next facility|out for delivery|delivered\b)/i;
 
 /**
  * SPT's own rows are on the platform's Beijing clock, those at the destination's airport and customs included: one
@@ -15,10 +13,7 @@ const GOFO_WORDING = /\bGOFO\b|^(?:loaded on vehicle|in transit to next facility
  * are read on the station's zone: read on Beijing time, the arrival at GOFO's regional hub came fourteen hours before
  * GOFO's own row of it.
  */
-export function sptexpClock({ content, location }: HualeiRow): 'platform' | HualeiZoneClock {
-  const zone = location.trim() && GOFO_WORDING.test(content.trim()) ? gofoScanZone(location, content) : null;
-  return zone ? { zone, basis: 'carrier' } : 'platform';
-}
+export const sptexpClock = (row: HualeiRow): 'platform' | HualeiZoneClock => hualeiGofoClock(row) ?? 'platform';
 
 // Its line to the US gives GOFO's waybill as the invoice number, without a channel.
 export const SPTEXP: HualeiTenant = {
