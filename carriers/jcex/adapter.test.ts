@@ -620,6 +620,24 @@ describe('JCEX HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ time: '2026-04-08T12:01:25+08:00', provider_code: 'InfoReceived' });
   });
 
+  it("reads a delivering partner's row without a code or a country on the destination's clock, when it states its offset", () => {
+    const dated = (timeZone: string, location: string | null, destination = 'CZ') => {
+      const result = parseJcex(changed('delivered', (content) => {
+        content.recipientCountryCode = destination;
+        content.trackDetails.push({ eventTime: '2026-04-19 01:42:01', timeZone, location, countryCode: null, platformEventCode: null,
+          eventDetailEn: 'The consignment was sent to the destination country.', eventDetailCn: null });
+      }), NUMBER, READ);
+      const { time, local_time } = result.events!.find((event) => event.description!.startsWith('The consignment was sent'))!;
+      return time ?? local_time;
+    };
+    expect(dated('+02:00', null)).toBe('2026-04-19T01:42:01+02:00');
+    expect(dated('+02:00', 'mezinárodní přeprava')).toBe('2026-04-19T01:42:01+02:00');
+    // JCEX's own rows without a code are on Beijing's clock, and so are those under an offset the destination does not keep then.
+    expect(dated('+08:00', null)).toBe('2026-04-19T01:42:01+08:00');
+    expect(dated('+01:00', null)).toBe('2026-04-19T01:42:01+08:00');
+    expect(dated('-05:00', null, 'US')).toBe('2026-04-19T01:42:01+08:00');
+  });
+
   it('holds back rows written ahead of their time', () => {
     const result = parseJcex(fixture('delivered'), NUMBER, Date.parse('2026-04-19T00:00:00Z'));
     expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-04-18T13:07:00-05:00' });

@@ -53,7 +53,8 @@ Tracked through the lookup its tracking page makes.
   place. A scan relayed on Beijing's clock comes twice too, once in JCEX's own words under the
   bare place `CN`, sometimes under another code; that row is dropped and the source's words
   stay. The order data, filed under neither a country nor a place, is on Beijing's clock
-  whatever offset it carries; its notice, listed twice at one second in two wordings, is kept
+  whatever offset it carries, but a row that has no code either and states the offset the
+  destination keeps then is the delivering post's, as Česká pošta's and Colis Privé's, on that clock; its notice, listed twice at one second in two wordings, is kept
   once, in the first. A delivering partner's scan can also come in its short words and
   again with its sentence after " -> ", at one clock and place, each under the code JCEX gives
   its words: the fuller row stays.
