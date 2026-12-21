@@ -118,11 +118,13 @@ function appointmentWindow(start: string, end: string): WindowEstimate | null {
 
 /**
  * A relay or locker, given as `name - street - postcode - city - country`: its name, then its
- * street and town on their own lines when the address has that layout.
+ * street and town on their own lines when the address has that layout. A post office can come as
+ * its name alone, which a point's own reference ("99999Y") is not.
  */
 function relayPoint(point: string): string {
   const parts = point.split(' - ').map(part => clean(part, 200));
   const name = parts[0]!;
+  if (parts.length === 1) return /^\p{L}{2}[\p{L}\p{M}\p{N} .,'’&()/-]*$/u.test(name) && !/\d{4}/.test(name) ? name : '';
   if (parts.length < 3 || !/\p{L}/u.test(name) || !/^[\p{L}\p{M}\p{N} .,'’&()/-]+$/u.test(name)) return '';
   const street = parts.slice(1, -3).join(' - ');
   const [postcode, city] = parts.slice(-3, -1);
@@ -223,7 +225,8 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       if (name === 'Date de relivraison') redelivery = redeliveryDay(value);
       if (name === 'Début créneau RDV') start = value;
       if (name === 'Fin créneau RDV') end = value;
-      if (name === 'Type de retrait') collection = value;
+      // How the parcel is collected, or the reference of the relay the scan was made at.
+      if (name === 'Type de retrait' || name === 'Point de proximité') collection ||= value;
       if (name === 'Point de retrait') relay = value;
       if (name === 'Numéro partenaire') {
         const match = /^(?:GEO\/)?([A-Z0-9]{4,40})$/.exec(value.toUpperCase());
@@ -252,7 +255,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       appointment: start === undefined && end === undefined ? undefined : appointmentWindow(start ?? '', end ?? ''),
       dropOff: isPickupDropOff(code, description), returnStart: isReturnToSender(code, description),
       otherPoint: isOtherPickupPoint(code, description),
-      // A delivery point is a relay only when the scan names how it is collected.
+      // A delivery point is a relay only when the scan names how it is collected or the relay's reference.
       pickup: relay ? relayPoint(relay) : collection && point ? relayPoint(point) : '' };
   });
   // A row dated after the read, such as the sender's announcement dated at the drop-off it plans, is no scan: it is
@@ -302,9 +305,11 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       : returning && scan.mapped.stage === 'delivered' ? { ...scan.mapped, stage: 'returned' as const }
         : again ? { ...scan.mapped, stage: 'in_transit' as const } : scan.mapped;
     if (!kept && mapped.source !== 'none') {
+      // The point's receipt of the parcel can come under two codes, one of which names no point.
+      const waiting = stage === 'ready_for_pickup' && !scan.otherPoint ? pickupPoint : '';
       stage = mapped.stage;
       stageSource = mapped.source;
-      pickupPoint = stage === 'ready_for_pickup' ? scan.pickup : '';
+      pickupPoint = stage === 'ready_for_pickup' ? scan.pickup || waiting : '';
       if (stage === 'delivered') deliveredAt = scan.event.time;
       if (stage === 'failed_attempt') attemptAt = at;
     }

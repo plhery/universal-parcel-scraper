@@ -695,6 +695,7 @@
       "language": "fr",
       "template": "collected_by_recipient"
     },
-    {"code": "BL", "wording": "Destinataire fermé, livraison programmée au prochain jour d'ouverture", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The round found the recipient closed; the delivery is planned again for its next opening day."}
+    {"code": "BL", "wording": "Destinataire fermé, livraison programmée au prochain jour d'ouverture", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The round found the recipient closed; the delivery is planned again for its next opening day."},
+    {"code": "NA", "wording": "Echec de livraison, en attente d'instructions pour nouvelle livraison", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same failed delivery as RC's and PA's, under another code."}
   ]
 }

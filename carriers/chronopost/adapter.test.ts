@@ -286,6 +286,7 @@ describe('Chronopost direct tracking', () => {
     ['RI', 'Colis remis au destinataire au point de retrait', 'delivered'],
     ['P', "Echec de livraison suite à l'absence du destinataire.", 'failed_attempt'],
     ['RC', "Echec de livraison, en attente d'instructions pour nouvelle livraison", 'failed_attempt'],
+    ['NA', "Echec de livraison, en attente d'instructions pour nouvelle livraison", 'failed_attempt'],
     ['SK', "Colis en attente d'informations complémentaires de votre part", 'exception'],
     ['S', 'Colis bloqué : colis endommagé ou emballage insuffisant', 'exception'],
     ['S', 'Colis bloqué : documents manquants (facture ou documents douaniers)', 'exception'],
@@ -505,6 +506,22 @@ describe('Chronopost direct tracking', () => {
     expect(named('EXAMPLE KIOSK - EXAMPLESTR. 1  - 00000 - EXAMPLE CITY - DE')).toBe('EXAMPLE KIOSK\nEXAMPLESTR. 1\n00000 EXAMPLE CITY');
     expect(named('EXAMPLE RELAY - EXAMPLE STREET - EXAMPLE CITY - FR')).toBe('EXAMPLE RELAY');
     expect(named('EXAMPLE RELAY - 1 EXAMPLE STREET - 00000 - FR')).toBe('EXAMPLE RELAY');
+    // The relay's own reference beside the delivery point says it is one.
+    const referenced = { 'Point de proximité': 'FR-00000-000', 'Point de livraison': relay['Point de livraison'] };
+    expect(parseChronopostTrackingXml(history(prepared, scan('AB', '2026-06-27T11:07:04+02:00',
+      'Colis mis à disposition au point de retrait', referenced)), number).pickup_point).toBe('EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY');
+    // A post office comes as its name alone; a point's reference is no name. Of the two scans of
+    // one arrival, the one that names no point does not take it away.
+    expect(named('EXAMPLE CENTRE BP')).toBe('EXAMPLE CENTRE BP');
+    expect(named('99999Y')).toBeUndefined();
+    const receipt = scan('AB', '2026-06-27T11:07:04+02:00', 'Colis réceptionné par le point de retrait.',
+      { 'Point de proximité': '000000', 'Point de livraison': 'EXAMPLE CENTRE BP' });
+    const twin = scan('MD', '2026-06-27T11:07:40+02:00', 'Colis mis à disposition au point de retrait');
+    expect(parseChronopostTrackingXml(history(outForDelivery, receipt, twin), number)).toMatchObject({
+      current_stage: 'ready_for_pickup', pickup_point: 'EXAMPLE CENTRE BP' });
+    // Another point than the one planned that goes unnamed is not the first one.
+    expect(parseChronopostTrackingXml(history(outForDelivery, receipt, scan('AB', '2026-06-27T12:07:40+02:00',
+      'Colis mis à disposition dans un point de retrait différent de celui prévu')), number).pickup_point).toBeUndefined();
     // A home address or an unexpected layout never becomes a pickup point.
     const unnamed: Record<string, string>[] = [{ 'Point de livraison': relay['Point de livraison'] },
       { ...relay, 'Point de livraison': 'EXAMPLE RELAY - FR' }];

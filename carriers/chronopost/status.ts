@@ -98,8 +98,9 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['P', "Echec de livraison suite à l'absence du destinataire.", 'failed_attempt'],
   // A failed delivery whose next attempt waits for the recipient's instructions.
   ['RC', "Echec de livraison, en attente d'instructions pour nouvelle livraison", 'failed_attempt'],
-  // The same failed delivery, filed under PA.
+  // The same failed delivery, filed under PA or NA.
   ['PA', "Echec de livraison, en attente d'instructions pour nouvelle livraison", 'failed_attempt'],
+  ['NA', "Echec de livraison, en attente d'instructions pour nouvelle livraison", 'failed_attempt'],
   ['SK', "Colis en attente d'informations complémentaires de votre part", 'exception'],
   // A damaged parcel or one packed too poorly to travel is held until Chronopost deals with it.
   ['S', 'Colis bloqué : colis endommagé ou emballage insuffisant', 'exception'],
