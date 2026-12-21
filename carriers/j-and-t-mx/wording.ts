@@ -5,7 +5,7 @@
  * words and the hubs it names in brackets. The other sentences name the courier, with a phone, and
  * who took the parcel; they are kept as they come.
  */
-import { clean, textFromHtml } from '../../core/transport/index.js';
+import { clean, textFromHtml } from '../../core/transport/text.js';
 
 /** A hub in 【】 or square brackets. */
 const HUB = String.raw`\s*(?:【([^【】]{1,100})】|\[([^[\]]{1,100})\])\s*`;
