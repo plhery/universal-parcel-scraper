@@ -394,6 +394,24 @@ describe('DPD Germany in the reader’s language', () => {
     expect(dpdDeWorded(scans, 'en')).toBe(scans);
   });
 
+  it('keeps the stage the English gives a scan the map leaves to its wording', () => {
+    const scans: CarrierResult = {
+      status: 'in_transit', tracking_number: NUMBER, carrier: 'dpd-de', current_stage: 'in_transit',
+      events: [
+        { time: '2026-09-18T13:26:00+02:00', description: 'Your parcel is on its way', location: 'Musterstadt, DE', provider_code: 'SPL' },
+        { time: '2026-09-18T12:00:00+02:00', description: 'We are exchanging data internally', location: '', provider_code: 'ENA', stage: 'in_transit', stage_source: 'none' },
+        { time: '2026-09-18T10:36:00+02:00', description: 'Your parcel is on its way', location: 'Musterstadt, DE', provider_code: 'SPL' },
+        { time: '2026-09-18T01:07:00+02:00', description: 'Your parcel arrived at our depot', location: 'Musterstadt, DE', provider_code: 'ORI' },
+      ],
+    };
+    expect(dpdDeWorded(scans, 'de').events?.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Ihr Paket wird für die Lieferung vorbereitet', undefined, undefined],
+      ['Wir haben Ihre Daten integriert', 'in_transit', 'none'],
+      ['Ihr Paket wird für die Lieferung vorbereitet', 'in_transit', 'wording:language'],
+      ['Ihr Paket ist in unserem Netzwerk angekommen', 'in_transit', 'wording:language'],
+    ]);
+  });
+
   it('words a scan only under its own code, and the same sentence under another code by that code', () => {
     expect(dpdDeSentence('IN_TRANSIT', 'Your parcel is on its way', 'de')).toBe('Your parcel is on its way');
     expect(dpdDeSentence('SPL', 'Your parcel is on its way', 'de')).toBe('Ihr Paket wird für die Lieferung vorbereitet');

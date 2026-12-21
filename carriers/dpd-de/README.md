@@ -107,7 +107,7 @@ country.
   scans in English. A sentence whose translation names instructions, a day, a reason or a
   readiness the English does not stays in English, and so do the units' scans abroad. The
   status map and the identity policy read a worded scan as its English, so a scan read in
-  two languages keeps one row.
+  two languages keeps one row and one stage.
 - The Swiss page fallback is not used for German lookups.
 
 ## App service
@@ -216,7 +216,7 @@ with [DPD Switzerland](../dpd/README.md), whose Pickup shops
   sets it, and no estimate is kept. A newest row that moves nothing, such as
   the recipient's change to the delivery, keeps the stage of the scan before
   it rather than the rail's. DPD
-  words a driver's collection from a shop, and the shop's note that no
+  words a driver's collection from a shop or a locker, and the shop's note that no
   recipient collected the parcel, the same for a parcel the sender dropped
   there as for one its recipient left: after the parcel waited at the shop for
   its recipient they start the return, otherwise the driver takes the parcel on

@@ -71,7 +71,7 @@ export function dpdDeAppScanStage(key: string, waited: boolean, previous: Stage 
 }
 
 const NOT_COLLECTED = 'The consignee did not collect the parcel.';
-const DRIVER_PICKUP = 'Pick-up from the Pickup parcelshop by DPD driver';
+const DRIVER_PICKUPS = ['Pick-up from the Pickup parcelshop by DPD driver', 'Pick-up from the DPD Pickup station by DPD driver'];
 const SHOP_COLLECTION_NOTE = 'Its stage depends on the scans before it. DPD writes it both when a driver collects a parcel the sender dropped at a Pickup shop and when the recipient left one there uncollected: after the parcel waited at the shop for its recipient it starts the way back.';
 // The recipient changed the delivery by phone or online ("Die Daten Ihrer Wunschzustellung wurden übermittelt").
 const DELIVERY_CHANGE = 'The data of your delivery specifications has been transmitted';
@@ -85,14 +85,14 @@ const DATA_EXCHANGE = 'We are exchanging data internally';
 const DATA_EXCHANGE_NOTE = "DPD's ENA without its code: a data exchange inside DPD's systems before the parcel reaches the origin depot, not a scan. The parcel keeps the stage it had.";
 
 /**
- * A Pickup shop's scans as DPD collects a parcel from it. After the parcel waited
+ * A Pickup shop's or locker's scans as DPD collects a parcel from it. After the parcel waited
  * at the shop for its recipient they start its way back, under way as the return's
  * own scans are. Otherwise the driver takes on the parcel the sender dropped there,
  * and the shop's note that no recipient collected it moves nothing.
  */
 export function dpdDeShopCollectionStage(wording: string, waited: boolean, previous: Stage | undefined): Stage | undefined {
   if (wording === NOT_COLLECTED) return waited ? 'exception' : undefined;
-  if (wording === DRIVER_PICKUP) return waited ? 'exception' : previous && previous !== 'registered' ? 'in_transit' : 'accepted';
+  if (DRIVER_PICKUPS.includes(wording)) return waited ? 'exception' : previous && previous !== 'registered' ? 'in_transit' : 'accepted';
   return undefined;
 }
 
@@ -154,7 +154,7 @@ export const statusMap: CarrierStatusMap = {
     ...GUEST_LABEL_GAPS.filter(gap => gap.wording !== normalizeStatusWording(HANDED_TO_DPD)),
     ...AUSTRIAN_GAPS,
     ...CHRONOPOST_GAPS,
-    ...[NOT_COLLECTED, DRIVER_PICKUP].map(wording => ({ wording: normalizeStatusWording(wording), note: SHOP_COLLECTION_NOTE })),
+    ...[NOT_COLLECTED, ...DRIVER_PICKUPS].map(wording => ({ wording: normalizeStatusWording(wording), note: SHOP_COLLECTION_NOTE })),
     { wording: normalizeStatusWording(DELIVERY_CHANGE), note: DELIVERY_CHANGE_NOTE },
     { wording: normalizeStatusWording(DATA_EXCHANGE), note: DATA_EXCHANGE_NOTE },
     ...PORTUGUESE_NOTICES,

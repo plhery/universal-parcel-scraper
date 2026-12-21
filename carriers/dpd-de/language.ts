@@ -1,4 +1,5 @@
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { classifyWording } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 
 /**
@@ -143,15 +144,21 @@ export function dpdDeEnglish(code: string | null | undefined, wording: string): 
   return undefined;
 }
 
-/** A result with its scans worded for a reader of `language`; the latest status follows its latest scan. */
+/**
+ * A result with its scans worded for a reader of `language`; the latest status follows its latest scan. A scan the map
+ * leaves to its wording keeps the stage its English gives, since DPD's German or French can say less: "Your parcel is on
+ * its way" is "Ihr Paket wird für die Lieferung vorbereitet". The latest scan stays the parcel's current stage.
+ */
 export function dpdDeWorded(result: CarrierResult, language: Language): CarrierResult {
   if (language === 'en' || !result.events) return result;
+  const latest = result.events[0];
   const word = (event: CarrierEvent): CarrierEvent => {
     const description = event.description ? dpdDeSentence(event.provider_code, event.description, language) : event.description;
-    return description === event.description ? event : { ...event, description };
+    if (!event.description || description === event.description) return event;
+    const read = event.stage || (event === latest && result.current_stage) ? null : classifyWording(event.description);
+    return { ...event, description, ...(read && read.source !== 'none' ? { stage: read.stage, stage_source: read.source } : {}) };
   };
   const events = result.events.map(word);
-  const latest = result.events[0];
   return {
     ...result,
     events,

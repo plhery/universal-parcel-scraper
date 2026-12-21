@@ -530,6 +530,16 @@ describe('DPD Germany app projection', () => {
     }
   });
 
+  it("reads a driver's collection from a locker as one from a shop", async () => {
+    const wording = 'Pick-up from the DPD Pickup station by DPD driver';
+    const collected: Row = ['06.01.2026', '10:39', wording, 'Musterstadt (DE)'];
+    const dropped = await track('ON_THE_ROAD', [['05.01.2026', '12:31', 'Parcel handed to DPD Pickup station by consignor.', 'Musterstadt (DE)'], collected,
+      ['06.01.2026', '10:40', 'Parcel handed to DPD', 'Musterstadt (DE)']]);
+    expect(stages(dropped)?.slice(0, 2)).toEqual([['Parcel handed to DPD', 'in_transit'], [wording, 'in_transit']]);
+    expect(stages(await track('ON_THE_ROAD', [...atShop, collected]))?.[0]).toEqual([wording, 'exception']);
+    expect(statusMapAnswer({ carrier: 'dpd-de', description: wording })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it('reads a shop\'s collection by the scans before it', async () => {
     const collection: Row[] = [
       ['06.01.2026', '07:18', 'The consignee did not collect the parcel.', 'Musterstadt (DE)'],

@@ -166,6 +166,13 @@
       "note": "A driver collects the parcel from a Pickup shop: after the parcel waited there for its recipient it starts the way back, otherwise the driver takes on the parcel the sender dropped there."
     },
     {
+      "wording": "Pick-up from the DPD Pickup station by DPD driver",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "A driver collects the parcel from a Pickup locker, as from a shop: after the parcel waited there for its recipient it starts the way back, otherwise the driver takes on the parcel the sender dropped there."
+    },
+    {
       "wording": "The data of your delivery specifications has been transmitted",
       "language": "en",
       "confirmedBy": "live",
