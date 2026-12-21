@@ -41,6 +41,9 @@ tracking page makes, on the same J&T platform as `j-and-t-au`, whose
 ## Limitations
 
 - No place, ETA or weight.
+- No pickup point. The scan that leaves a parcel at one carries `stationFlag`, and the page then names
+  the point, with its address and opening hours, only to a reader who enters the recipient's
+  postcode (`verifyStationPostCode`, which locks after wrong ones, then `stationDetail`).
 - A history longer than 100 scans keeps the newest 100.
 
 ## Numbers
