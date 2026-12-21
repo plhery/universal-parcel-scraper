@@ -44,11 +44,11 @@ Portugal and Finland. Tracked through the service its tracking page's search box
 - A scan's location is the town of a sorting centre ("At sorting center in {town}, {country}").
   "In transit to" names where the parcel is going and is not a location. Some towns come with a
   space before the comma, which the location leaves out; a scan stored with it keeps its row.
-- The pickup point is the locker or parcel shop a parcel waits at, or was collected from: the
-  point the scan before its ready-to-collect scan sends it to, when no redirection comes between
-  and both name the same kind of point. Neighbourhood points are not named; they can be someone's
-  home. The point's address and id on some scans, the pickup deadline, the banner and the
-  questions in the reply are not read.
+- The pickup point is the locker, parcel shop or neighbourhood point a parcel waits at, or was
+  collected from: the address its ready-to-collect scan gives, after the name of the point the
+  scan before it sends the parcel to, when no redirection comes between and both name the same
+  kind of point. The point's id and its address on other scans, the pickup deadline, the banner
+  and the questions in the reply are not read.
 - The page shows a "New tracking code" with a link to another network on a redirected or
   left-our-network scan. The adapter reads that code as the delivery tracking number, and the
   network from the link when the catalog knows its host. No reply showed one.

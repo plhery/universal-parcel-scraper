@@ -28,10 +28,10 @@ const CODE = /^(?!VGS?\d+$)(?=\d*[A-Z])[A-Z\d]{16}$/;
 // as the parcel's own. "In transit to" names where it is going. Some towns come
 // with a space before the comma.
 const SORTING_CENTER = /^(?:Return: )?At sorting center in ([^,]{2,80}?) ?, ([A-Z]{2})$/;
-// The point a parcel is on its way to. Only lockers and parcel shops are named:
-// a neighbourhood point can be someone's home.
-const ON_ITS_WAY = /^The parcel is on its way to the (locker|parcel shop) \((.{1,120})\)$/;
-const READY_AT = /^Ready to collect at the (locker|parcel shop)$/;
+// The point a parcel is on its way to and waits at: a locker, a parcel shop or
+// a neighbourhood point.
+const ON_ITS_WAY = /^The parcel is on its way to the ([a-z ]{3,40}) \((.{1,120})\)$/;
+const READY_AT = /^Ready to collect at the ([a-z ]{3,40})$/;
 // The milestones whose scan can carry a new tracking code on another network.
 const HANDOVER = new Set(['redirected', 'left_our_network']);
 const MAX_ROWS = 500;
@@ -92,9 +92,20 @@ function projectScan(row: unknown, index: number): { id: string; scan: Scan } {
   return { id: text(row, 'id', 64), scan: { event, at: time.timestamp, index, group, state, metadata } };
 }
 
+/** The name of the point the scan before a ready-to-collect scan sent the parcel on to, when no redirection came between. */
+function pointName(before: readonly Scan[], kind: string): string {
+  for (const scan of before) {
+    if (scan.group === 'redirected') return '';
+    if (scan.group !== 'in_transit') continue;
+    const match = ON_ITS_WAY.exec(scan.event.description);
+    if (match) return match[1] === kind ? match[2]! : '';
+  }
+  return '';
+}
+
 /**
- * The locker or parcel shop a parcel waits at: the point the scan before its
- * newest ready-to-collect scan sent it on to, when no redirection came between.
+ * The point a parcel waits at: its name, from the scan that sent the parcel
+ * there, and the address its newest ready-to-collect scan gives.
  * On a delivered parcel, the point it was collected from.
  */
 function pickupPoint(scans: readonly Scan[], stage: Stage | undefined): string {
@@ -108,13 +119,7 @@ function pickupPoint(scans: readonly Scan[], stage: Stage | undefined): string {
   }
   const kind = READY_AT.exec(scans[ready]!.event.description)?.[1];
   if (!kind) return '';
-  for (const scan of scans.slice(ready + 1)) {
-    if (scan.group === 'redirected') return '';
-    if (scan.group !== 'in_transit') continue;
-    const match = ON_ITS_WAY.exec(scan.event.description);
-    if (match) return match[1] === kind ? match[2]! : '';
-  }
-  return '';
+  return [pointName(scans.slice(ready + 1), kind), text(scans[ready]!.metadata, 'address', 200)].filter(Boolean).join('\n');
 }
 
 /** The newest new tracking code the parcel was handed over under, with its network when its link names one. */
@@ -142,8 +147,8 @@ function collectedAgain(scan: Scan, older: Scan | undefined): boolean {
 /**
  * The reply of `GET /public/v3/tracking_events/{number}`. It does not echo the
  * number: the scans belong to the one in the request's path. The pickup
- * point's address, its id, the pickup deadline, banners and questions in the
- * same reply are never read. The reply is read in English; the scans are then
+ * point's id, the pickup deadline, banners and questions in the same reply
+ * are never read. The reply is read in English; the scans are then
  * worded as the service words them in `language`. A scan without a stage keeps
  * its English, which the shared wording rules read.
  */

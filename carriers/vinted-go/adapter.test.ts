@@ -67,11 +67,11 @@ describe('Vinted Go HTTP adapter', () => {
     expect(String(fetcher.mock.calls[0]![0])).toBe('https://carrier.vintedgo.com/public/v3/tracking_events/123456789011');
   });
 
-  it('reads a collected parcel newest first, with its locker but without its address, deadline or questions', () => {
+  it('reads a collected parcel newest first, with its locker but without its deadline or questions', () => {
     const result = parseVintedGo(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Parcel was collected by the recipient', last_update: '2026-09-24T15:02:10.100Z',
-      delivered_at: '2026-09-24T15:02:10.100Z', expected_delivery: null, pickup_point: 'Example Market' });
+      delivered_at: '2026-09-24T15:02:10.100Z', expected_delivery: null, pickup_point: 'Example Market\n1 Example Street, Sampletown, FR' });
     // The bare "Delivered" written within a second of the collection is the same collection.
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-09-24T15:02:10.100Z', 'delivery/delivered', 'delivered', null],
@@ -85,7 +85,7 @@ describe('Vinted Go HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
     const kept = JSON.stringify(result);
-    for (const dropped of ['Example Street', '900001', '2026-09-30', 'Example question', 'Example answer']) expect(kept).not.toContain(dropped);
+    for (const dropped of ['900001', '2026-09-30', 'Example question', 'Example answer']) expect(kept).not.toContain(dropped);
   });
 
   it('holds back a scan dated after the lookup until it is due', () => {
@@ -98,16 +98,25 @@ describe('Vinted Go HTTP adapter', () => {
     }
   });
 
-  it('names the point a parcel waits at only when its scans send it there', () => {
+  it('names the point a parcel waits at only when its scans send it there, and gives its address', () => {
     expect(parseVintedGo(fixture('ready'), READY)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
-      last_status_text: 'Ready to collect at the parcel shop', pickup_point: 'Sample Bakery' });
+      last_status_text: 'Ready to collect at the parcel shop', pickup_point: 'Sample Bakery\n2 Sample Road, Exampleville, PT' });
     const redirected = fixture('ready');
     rows(redirected).splice(1, 0, { id: 9000000029, message: 'Parcel redirected to the locker', timestamp: '2026-09-25T09:00:00.000Z',
       metadata: { point_id: 900009 }, banner_message: null, group_header: null, group: 'redirected', state: 'delivery' });
-    expect(parseVintedGo(redirected, READY).pickup_point).toBeUndefined();
+    // The address is the ready scan's own; the name before the redirection was another point's.
+    expect(parseVintedGo(redirected, READY).pickup_point).toBe('2 Sample Road, Exampleville, PT');
+    const unaddressed = fixture('ready');
+    rows(unaddressed)[0]!.metadata = {};
+    expect(parseVintedGo(unaddressed, READY).pickup_point).toBe('Sample Bakery');
+    // A neighbourhood point is where the recipient goes too.
+    const neighbour = fixture('ready');
+    rows(neighbour)[0]!.message = 'Ready to collect at the neighbourhood point';
+    rows(neighbour)[1]!.message = 'The parcel is on its way to the neighbourhood point (Sample Neighbour)';
+    expect(parseVintedGo(neighbour, READY)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Sample Neighbour\n2 Sample Road, Exampleville, PT' });
     const mismatched = fixture('ready');
     rows(mismatched)[1]!.message = 'The parcel is on its way to the locker (Sample Bakery)';
-    expect(parseVintedGo(mismatched, READY).pickup_point).toBeUndefined();
+    expect(parseVintedGo(mismatched, READY).pickup_point).toBe('2 Sample Road, Exampleville, PT');
     const moving = fixture('ready');
     rows(moving).shift();
     expect(parseVintedGo(moving, READY)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
@@ -349,7 +358,7 @@ describe('Vinted Go in the reader\'s language', () => {
       events: english.events!.map((event, index) => ({ ...event, description: french.events![index]!.description })) });
     // Most languages leave the point out of the scan that sends the parcel there; the point is read from English.
     expect(parseVintedGo(fixture('ready'), READY, Date.now(), 'es')).toMatchObject({ current_stage: 'ready_for_pickup',
-      last_status_text: 'Listo para recogida en la tienda de paquetería', pickup_point: 'Sample Bakery' });
+      last_status_text: 'Listo para recogida en la tienda de paquetería', pickup_point: 'Sample Bakery\n2 Sample Road, Exampleville, PT' });
     expect(parseVintedGo(fixture('ready'), READY, Date.now(), 'pt').events![1]!.description)
       .toBe('A encomenda está a caminho de loja de encomendas (Sample Bakery)');
     expect(parseVintedGo(fixture('handover'), HANDOVER, Date.now(), 'nl'))
@@ -372,7 +381,7 @@ describe('Vinted Go in the reader\'s language', () => {
       ['NL', 'Pakket is klaar om afgehaald te worden: pakketwinkel'], ['de-DE', 'Ready to collect at the parcel shop'],
       ['en-GB', 'Ready to collect at the parcel shop'], [undefined, 'Ready to collect at the parcel shop'],
       ['french', 'Ready to collect at the parcel shop']] as const) {
-      await expect(tracker.track({ number: READY, language })).resolves.toMatchObject({ last_status_text: wording, pickup_point: 'Sample Bakery' });
+      await expect(tracker.track({ number: READY, language })).resolves.toMatchObject({ last_status_text: wording, pickup_point: 'Sample Bakery\n2 Sample Road, Exampleville, PT' });
     }
     expect(fetcher.mock.calls.every(([, init]) => (init?.headers as Record<string, string>)['Accept-Language'] === 'en')).toBe(true);
   });
