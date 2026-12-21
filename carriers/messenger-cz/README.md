@@ -35,7 +35,8 @@ abroad. Tracked through the lookup its tracking page makes.
   stages a consignment without scans, which is then summary only.
 - The delivery window is the expected delivery while the parcel is on its way. The pickup point
   or AlzaBox, its street and town, is kept while the parcel waits there or after it was
-  collected from it. The product name is the service.
+  collected from it. The last day to collect it is given while it waits. The product name is the
+  service.
 - Sender and recipient names and addresses, postcodes, cash on delivery, the phone digits for
   changing a delivery, coordinates and the courier's live position are not kept.
 - No detection rule claims Messenger's numbers: eight characters are shared by many carriers.

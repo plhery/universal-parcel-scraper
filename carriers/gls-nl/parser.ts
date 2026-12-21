@@ -1,7 +1,9 @@
+import { DateTime } from 'luxon';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectBy } from '../../core/result/pickup.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -113,6 +115,20 @@ function estimate(payload: JsonObject): Pick<CarrierResult, 'expected_delivery' 
   return { expected_delivery: at ? windowEstimate(at, null).expected_delivery : null };
 }
 
+const TIME_LEFT = /^(?:(\d{1,3})\.)?(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?$/;
+
+/**
+ * The last day to collect at a ParcelShop. GLS gives the time left from the moment of its reply, all zeros when no
+ * parcel waits, so the lookup's clock places it; the day alone stays the same between two lookups.
+ */
+function lastDay(payload: JsonObject, readAt: number): string | null {
+  const left = TIME_LEFT.exec(text(payload.timeRemainingToCollectParcel, 40));
+  if (!left) return null;
+  const [days, hours, minutes, seconds] = left.slice(1).map((part) => Number(part ?? 0)) as [number, number, number, number];
+  const ms = (((days * 24 + hours) * 60 + minutes) * 60 + seconds) * 1000;
+  return ms > 0 ? DateTime.fromMillis(readAt + ms, { zone: GLS_NL_ZONE }).toISODate() : null;
+}
+
 function weight(payload: JsonObject): number | null {
   const value = payload.weighedWeight;
   return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 10_000 ? value : null;
@@ -123,7 +139,7 @@ function weight(payload: JsonObject): number | null {
  * its parcel number, GLS number and track ID, with its scans oldest first on
  * GLS's clocks, which carry no offset and are read in the Netherlands.
  */
-export function parseGlsNl(payload: unknown, rawNumber: string): CarrierResult {
+export function parseGlsNl(payload: unknown, rawNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeGlsNlNumber(rawNumber);
   if (!isRecord(payload) || !Array.isArray(payload.scans)) throw new SchemaError(PROVIDER, 'GLS Netherlands returned an unexpected reply');
   if (!identifiers(payload).includes(number)) throw new IndeterminateError(PROVIDER, 'GLS Netherlands answered for another parcel');
@@ -159,6 +175,7 @@ export function parseGlsNl(payload: unknown, rawNumber: string): CarrierResult {
     ...(ended || stage === 'ready_for_pickup' ? { expected_delivery: null } : estimate(payload)),
     ...(stage === 'delivered' ? { delivered_at: staged!.time } : {}),
     ...(point && (stage === 'ready_for_pickup' || stage === 'delivered') ? { pickup_point: point } : {}),
+    ...collectBy(stage, lastDay(payload, readAt)),
     ...(kilos !== null ? { weight_kg: kilos } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     timezone: GLS_NL_ZONE,

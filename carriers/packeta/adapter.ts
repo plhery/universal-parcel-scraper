@@ -6,7 +6,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -187,6 +187,7 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
     timezone: 'Europe/Prague',
     ...(sender ? { sender_name: sender } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...collectByDay(current.stage, item.storedUntil),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...partner,
     events,

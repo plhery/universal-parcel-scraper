@@ -41,6 +41,9 @@ The English feed gives some acceptance attributes, the simplified pre-filled and
 in Russian. Their entries in `statuses.json` give the English the adapter shows instead, and a row
 stored with the Russian label is taken over by the English one at the same instant and place.
 
+While an item waits at a post office, `lastDayInOps` is its pickup deadline: the last day itself.
+`endStorageDate` beside it is the midnight that ends that day.
+
 ## Network access
 
 The website and tracking API require Russian egress. Consumers supply an appropriately routed

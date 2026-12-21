@@ -1,7 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -152,6 +152,8 @@ export function parseFivePost(details: unknown, statuses: unknown, rawOrderId: s
     expected_delivery: null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(point ? { pickup_point: point } : {}),
+    // The end of the last day, on Moscow's clock.
+    ...collectByDay(stage, details.expiredDate),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

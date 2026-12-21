@@ -32,7 +32,8 @@
     "location",
     "provider_code",
     "delivered_at",
-    "pickup_point"
+    "pickup_point",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://fivepost.ru/tracking?id={trackingNumber}",
@@ -56,10 +57,10 @@
       "history",
       "location",
       "pickup_point",
+      "pickup_deadline",
       "delivered_at"
     ],
     "discarded": [
-      "pickup_deadline",
       "sender_name",
       "payment_details",
       "office_opening_hours",

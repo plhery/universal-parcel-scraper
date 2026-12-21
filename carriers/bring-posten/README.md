@@ -63,7 +63,8 @@ reply gives the point's name, unit id and map link but not its address. The map
 page the link opens loads each unit's visiting address under the same id, but
 only as one large list of every unit in the country
 (`/kort/_/service/no.posten.map/enonicUnits?country=…`), with no lookup by id,
-so the adapter does not read it.
+so the adapter does not read it. The day the parcel goes back to its sender is the
+pickup deadline while it waits.
 
 Status wording comes from public event and cause codes. Free-text descriptions,
 addresses, pickup codes and proof images are excluded. Weight and dimensions have

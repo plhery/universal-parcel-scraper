@@ -78,7 +78,8 @@ describe('Matkahuolto tracking adapter', () => {
     const result = parseMatkahuolto(fixture('waiting'), WAITING);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', service_name: 'XXS Parcel',
       last_status_text: expect.stringMatching(/^Your parcel is available for pick up at the pick up point/),
-      last_update_local: '2026-03-10T07:40:00', pickup_point: 'Malliala pakettiautomaatti Esimerkkikeskus\nMallitie 2' });
+      last_update_local: '2026-03-10T07:40:00', pickup_point: 'Malliala pakettiautomaatti Esimerkkikeskus\nMallitie 2',
+      pickup_deadline: '2026-03-12' });
     expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual([
       ['ready_for_pickup', 'none'], ['ready_for_pickup', 'carrier_map'], ['out_for_delivery', 'none'],
       ['out_for_delivery', 'carrier_map'], ['in_transit', 'carrier_map'], ['registered', 'carrier_map'],

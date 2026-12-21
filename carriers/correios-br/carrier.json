@@ -35,7 +35,8 @@
     "history",
     "location",
     "eta",
-    "service_name"
+    "service_name",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://rastreamento.correios.com.br/app/index.php?objetos={trackingNumber}",
@@ -47,14 +48,16 @@
       "history",
       "location",
       "estimated_delivery",
-      "service_name"
+      "service_name",
+      "pickup_deadline"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "estimated_delivery",
-      "service_name"
+      "service_name",
+      "pickup_deadline"
     ],
     "discarded": [],
     "unavailable": []

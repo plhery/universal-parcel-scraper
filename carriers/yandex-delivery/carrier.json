@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://dostavka.yandex.ru/ndd/tracking/?order_tracking_id={trackingNumber}",
@@ -45,10 +46,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "pickup_deadline"
     ],
     "discarded": [
-      "pickup_deadline",
       "event_details"
     ],
     "unavailable": [

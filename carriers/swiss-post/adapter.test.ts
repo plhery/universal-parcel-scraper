@@ -291,6 +291,20 @@ describe('Swiss Post event codes', () => {
     }
   });
 
+  it('reads until when a shipment waits, from its pickup notice or the collection period of its summary', () => {
+    const notice = (information: string) => scan('2100', '2026-09-02T10:00:00+02:00', { title: 'Ready for pickup', additionalInformation: { code: 'MEZ1', information } });
+    const pickupPeriod = { to: '2026-09-10T23:59:59.999+02:00' };
+    for (const sentence of ['Deadline to 09.09.2026', 'Frist bis 09.09.2026']) {
+      expect(parseSwissPostShipment(item(), [notice(sentence)])).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2026-09-09' });
+    }
+    const terminal = [scan('2102', '2026-09-02T10:00:00+02:00')];
+    expect(parseSwissPostShipment(item({ status: { status: 'WAITING_FOR_PICKUP', pickupPeriod } }), terminal).pickup_deadline).toBe('2026-09-10');
+    // Under any other status that period ends on another day, such as the delivery's.
+    expect(parseSwissPostShipment(item({ status: { status: 'DELIVERED', pickupPeriod } }), terminal)).not.toHaveProperty('pickup_deadline');
+    expect(parseSwissPostShipment(item({ status: { status: 'DELIVERED', pickupPeriod } }), [notice('Deadline to 09.09.2026'), scan('4000', '2026-09-04T10:00:00+02:00')]))
+      .not.toHaveProperty('pickup_deadline');
+  });
+
   it('reads an item that came back to its sender as returned, not delivered', () => {
     const history = [scan('923', '2026-05-04T11:51:00+02:00'), scan('4000', '2026-05-23T07:59:55+02:00')];
     const enquiry = scan('9112', '2026-06-08T16:06:14+02:00');
@@ -503,7 +517,7 @@ describe('Swiss Post projection', () => {
   });
 
   it('covers every capability declared in carrier.json', () => {
-    expect(capabilities).toEqual(['history', 'location', 'eta', 'provider_code', 'weight', 'dimensions', 'delivered_at']);
+    expect(capabilities).toEqual(['history', 'location', 'eta', 'provider_code', 'weight', 'dimensions', 'delivered_at', 'pickup_deadline']);
     const { detail, events } = outForDelivery();
     const result = parseSwissPostShipment(detail, events);
     expect(result).toMatchObject({ weight_kg: 0.72, dimensions_text: '23 × 16 × 11.5 cm', destination_country: 'CH' });

@@ -62,7 +62,8 @@ with bpost's active step saying it was picked up there (`PICKED_UP_IN_…`, whic
 the tracker shows as "Collected"), `pickup_point` is the point's name, then its
 street and number, then postcode and town, in one language. It is the name
 alone when the street or town is missing. A parcel delivered to the door has
-none.
+none. The day the tracker words as "Available until" is the pickup deadline while the
+parcel waits.
 
 ## Limitations
 

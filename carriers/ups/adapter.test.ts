@@ -916,8 +916,8 @@ describe('UPS structured response', () => {
 
   it('produces every capability carrier.json declares', () => {
     const result = parseUPSTrackingResponse(fixture(), TRACKING_NUMBER, TODAY);
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'pickup_point', 'provider_code', 'service_name',
-      'delivery_partner', 'delivery_tracking_number']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'pickup_point', 'pickup_deadline', 'provider_code',
+      'service_name', 'delivery_partner', 'delivery_tracking_number']);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.events?.every((event) => event.provider_code)).toBe(true);

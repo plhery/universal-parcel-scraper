@@ -2,8 +2,10 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import { ChallengeError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectBy } from '../../core/result/pickup.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { yandexDeliveryRequestNumber } from './number.js';
 import { scanStage, statusMap } from './status.js';
@@ -19,6 +21,21 @@ const CLOCK = /^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})$/;
 // return date or the reason of a cancellation.
 const DETAIL_WORDING = /^(?:ждёт вручения|ждет вручения|изменён|изменен|отмен)/i;
 const DETAIL_LINE = /^(?:срок хранения|до \d|на \d|истек)/i;
+
+// "Срок хранения до 7 мая", or "До 14 мая" once the point keeps the parcel longer.
+const STORED_UNTIL = /^(?:срок хранения )?до (\d{1,2}) ([а-я]+)$/i;
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+/** The last day to collect that a scan's line names without its year: the first such day from the scan on. */
+function storedUntil(line: string, local: string | null): string | null {
+  const match = STORED_UNTIL.exec(line);
+  const month = match ? MONTHS.indexOf(match[2]!.toLowerCase()) + 1 : 0;
+  if (!match || !month || !local) return null;
+  const from = local.slice(0, 10);
+  const year = Number(from.slice(0, 4));
+  const day = calendarDay(year, month, Number(match[1]));
+  return day && day >= from ? day : calendarDay(year + 1, month, Number(match[1]));
+}
 
 /** A tracking or order number as the page's form takes it (`yandexDeliveryRequestNumber`). */
 export const normalizeYandexDeliveryNumber = yandexDeliveryRequestNumber;
@@ -71,6 +88,8 @@ export function parseYandexDeliveryPage(html: string, rawNumber: string): Carrie
   if (!rows.length || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Yandex Delivery returned an unreadable history');
 
   const events: CarrierEvent[] = [];
+  // Until when the point keeps the parcel, by its newest scan that says so; a return's point says it too.
+  let deadline: string | null = null;
   rows.each((_index, row) => {
     const content = $(row).children('.track-content');
     const clocks = content.children('.track-time');
@@ -87,6 +106,7 @@ export function parseYandexDeliveryPage(html: string, rawNumber: string): Carrie
     const line = clean(lines.text(), 200);
     const location = line && !DETAIL_WORDING.test(description) && !DETAIL_LINE.test(line) ? line : '';
     const stage = scanStage(description);
+    deadline = storedUntil(line, local) ?? deadline;
     // A scan the page shows without a clock keeps none, in its place among the others.
     events.push({ ...(local ? { local_time: local } : {}), description, ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
@@ -104,6 +124,7 @@ export function parseYandexDeliveryPage(html: string, rawNumber: string): Carrie
     last_update: null,
     ...(dated ? { last_update_local: dated.local_time! } : {}),
     expected_delivery: null,
+    ...collectBy(stage, deadline),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
   };

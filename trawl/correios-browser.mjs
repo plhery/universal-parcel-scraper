@@ -30,7 +30,7 @@ function trackingData(bytes) {
   try { payload = JSON.parse(bytes.toString('utf8')); } catch { return 'null'; }
   if (!isObject(payload)) return 'null';
   const scan = event => isObject(event) ? {
-    ...pick(event, ['codigo', 'tipo', 'descricao', 'primeiroNomeRecebedor']),
+    ...pick(event, ['codigo', 'tipo', 'descricao', 'primeiroNomeRecebedor', 'dataLimiteRetirada']),
     ...(Object.hasOwn(event, 'dtHrCriado')
       ? { dtHrCriado: isObject(event.dtHrCriado) ? pick(event.dtHrCriado, ['date', 'timezone_type', 'timezone']) : event.dtHrCriado } : {}),
     ...(isObject(event.unidade) && isObject(event.unidade.endereco)

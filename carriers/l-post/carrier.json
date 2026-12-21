@@ -34,6 +34,7 @@
     "provider_code",
     "eta",
     "pickup_point",
+    "pickup_deadline",
     "sender_name"
   ],
   "portal": {
@@ -62,11 +63,11 @@
       "eta",
       "eta_window",
       "pickup_point",
+      "pickup_deadline",
       "sender_name",
       "recipient_address"
     ],
     "discarded": [
-      "pickup_deadline",
       "payment_details",
       "office_contact_details",
       "delivery_method",

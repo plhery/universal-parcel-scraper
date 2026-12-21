@@ -11,7 +11,7 @@ const capture = { captureResponses: [endpoint] };
 const body = JSON.stringify({ codObjeto: number, situacao: 'T', dtPrevista: '02/01/2026', atrasado: false, arImagem: 'PRIVATE',
   tipoPostal: { categoria: 'SEDEX', descricao: 'PRIVATE' }, urlFaleComOsCorreios: 'PRIVATE',
   eventos: [{ codigo: 'BDE', tipo: '01', descricao: 'Objeto entregue ao destinatário', token: 'PRIVATE', tokenBase64: 'PRIVATE',
-    primeiroNomeRecebedor: 'SAMPLE', destinatario: { nome: 'PRIVATE' }, dtHrCriado: { date: '2026-01-01 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' },
+    primeiroNomeRecebedor: 'SAMPLE', dataLimiteRetirada: '2026-01-08', destinatario: { nome: 'PRIVATE' }, dtHrCriado: { date: '2026-01-01 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' },
     unidade: { nome: 'PRIVATE', endereco: { cidade: 'Sampletown', uf: 'SP', logradouro: 'PRIVATE' } } }] });
 const form = (objeto = number) => new URLSearchParams({ objeto, csrf_token: 'PRIVATE', website: '', 'cf-turnstile-response': 'PRIVATE', mqs: 'S' }).toString();
 const response = (status = 200, value = body, sent = form()) => ({ url: () => endpoint, status: () => status,
@@ -55,7 +55,7 @@ test('searches once the token is there, binds the request and keeps only the fie
   assert.equal(result.capturedResponses.length, 1);
   assert.equal(result.capturedResponses[0].trackingNumberSubmitted, number);
   assert.deepEqual(JSON.parse(result.capturedResponses[0].body), { codObjeto: number, situacao: 'T', atrasado: false, dtPrevista: '02/01/2026',
-    tipoPostal: { categoria: 'SEDEX' }, eventos: [{ codigo: 'BDE', tipo: '01', descricao: 'Objeto entregue ao destinatário', primeiroNomeRecebedor: 'SAMPLE',
+    tipoPostal: { categoria: 'SEDEX' }, eventos: [{ codigo: 'BDE', tipo: '01', descricao: 'Objeto entregue ao destinatário', primeiroNomeRecebedor: 'SAMPLE', dataLimiteRetirada: '2026-01-08',
       dtHrCriado: { date: '2026-01-01 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' },
       unidade: { endereco: { cidade: 'Sampletown', uf: 'SP' } } }] });
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);

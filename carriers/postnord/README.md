@@ -65,7 +65,8 @@ name, street, then postcode and town. Without it, the name the scan gives stands
 A parcel collected there keeps the point when the delivery, scanned at the same point,
 directly follows its arrival there. The reply no longer carries the record once the
 parcel is collected, and scans name the point without an id to look it up by, so a
-collected parcel keeps only the name.
+collected parcel keeps only the name. The return date is the pickup deadline while the
+parcel waits there; the reply still gives it after the collection.
 
 ## Testing
 

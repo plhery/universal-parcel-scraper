@@ -292,13 +292,17 @@ describe('Packeta response parsing', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'location', 'sender_name', 'pickup_point', 'delivered_at']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'sender_name', 'pickup_point', 'pickup_deadline', 'delivered_at']);
     const result = parsePacketaTrackingResponse({ item: packet() }, TRACKING_NUMBER);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.find((event) => event.location)).toMatchObject({ description: 'The parcel is ready for pickup.', location: 'Z-BOX Central 5' });
     expect(result.sender_name).toBe('Example Sender s.r.o.');
     expect(result.pickup_point).toBe('Example Pickup Point, Example Street 1');
     expect(result.delivered_at).toBe('2026-07-07T13:00:00+02:00');
+    // Packeta keeps the day after the collection.
+    const stored = (packetStatusId: string) => parsePacketaTrackingResponse({ item: packet({ packetStatusId, storedUntil: '2026-07-14' }) }, TRACKING_NUMBER);
+    expect(stored('3')).not.toHaveProperty('pickup_deadline');
+    expect(stored('2')).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2026-07-14' });
   });
 });
 

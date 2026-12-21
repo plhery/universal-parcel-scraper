@@ -36,7 +36,8 @@
     "sender_name",
     "delivered_at",
     "provider_code",
-    "service_name"
+    "service_name",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://www.evri.com/track/parcel/{trackingNumber}/details",
@@ -49,7 +50,8 @@
       "eta",
       "eta_window",
       "sender_name",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "pickup_deadline"
     ],
     "scraped": [
       "status",
@@ -59,7 +61,8 @@
       "sender_name",
       "delivered_at",
       "provider_code",
-      "service_name"
+      "service_name",
+      "pickup_deadline"
     ],
     "discarded": [
       "recipient_details",

@@ -83,6 +83,7 @@ function producedCapabilities(...results: CarrierResult[]): Set<string> {
     if (result.expected_delivery_from) produced.add('eta_window');
     if (result.sender_name) produced.add('sender_name');
     if (result.pickup_point) produced.add('pickup_point');
+    if (result.pickup_deadline) produced.add('pickup_deadline');
     if (result.weight_kg != null) produced.add('weight');
     if (result.dimensions_text) produced.add('dimensions');
     if (result.delivered_at) produced.add('delivered_at');
@@ -739,10 +740,13 @@ describe('Paack PaackGo Point', () => {
       last_status_text: 'Ready for pickup',
       last_update: '2024-07-29T09:12:00.000Z',
       pickup_point: 'Relais Exemple\n1 Rue Exemple, 75002, Paris, France',
+      pickup_deadline: '2024-08-05',
       pickup_code: '000000',
       receiver_name: 'Sample Recipient',
       receiver_address: PUDO_POSTCODE,
     });
+    // Newer orders give the day as a midnight in UTC.
+    expect(parsePaackTrackingResponse(pudoRoute({ pudo_expiration_date: '2024-08-05T00:00:00.000Z' }), PUDO_POSTCODE).pickup_deadline).toBe('2024-08-05');
     // The collection still to come carries no timestamp and is not history.
     expect(result.events?.map((event) => event.stage))
       .toEqual(['ready_for_pickup', 'accepted', 'in_transit', 'registered']);

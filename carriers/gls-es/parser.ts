@@ -3,6 +3,7 @@ import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/post
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -162,6 +163,7 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
     expected_delivery: stage && !['delivered', 'returned'].includes(stage) ? estimatedDay(state) : null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...collectByDay(stage, state.parcelShopExpirationDate),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 10_000 ? { weight_kg: weight } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(receivedBy ? { signed_by: receivedBy } : {}),

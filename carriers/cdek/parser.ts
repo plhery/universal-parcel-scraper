@@ -1,11 +1,13 @@
+import { DateTime } from 'luxon';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { isRecord } from '../../core/types.js';
+import { isRecord, type JsonObject } from '../../core/types.js';
 import { cdekStage } from './status.js';
 
 export const PROVIDER = 'CDEK';
@@ -70,6 +72,17 @@ function scanOf(code: string, wording: unknown, clock: unknown, place: string, i
  * reply gives one, are read. The sender's address, the offices, phones and the
  * milestones' comments are not.
  */
+/**
+ * The last day an office keeps the order: the reply gives the instant that day ends there, and the office's offset in
+ * minutes, or the day as a midnight.
+ */
+function storageEnd(data: JsonObject): string | null {
+  const end = explicitOffsetTime(data.storageDateEnd);
+  const offset = isRecord(data.receiverOffice) ? data.receiverOffice.timezone : null;
+  if (!end || end.timestamp % 86_400_000 === 0) return clean(data.storageDateEnd, 40);
+  return typeof offset === 'number' && Math.abs(offset) <= 14 * 60 ? DateTime.fromMillis(end.timestamp).toUTC(offset).toISODate() : null;
+}
+
 export function parseCdek(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCdekNumber(raw);
   if (!isRecord(payload) || typeof payload.type !== 'string') throw new SchemaError(PROVIDER, 'CDEK returned an unexpected reply');
@@ -137,6 +150,7 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
     ...(order !== number ? { canonical_tracking_number: order } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...collectByDay(stage, storageEnd(data)),
     ...(code ? { pickup_code: code } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

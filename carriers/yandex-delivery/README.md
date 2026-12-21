@@ -29,8 +29,8 @@ page, which is a challenge.
 The scans' clocks carry no zone, and the page shows them for places across Russia, so they are
 kept as wall clocks. A scan the page shows without a clock keeps none, in its place. The line
 under a scan is a place, except under the waiting, storage, return-date and cancellation scans,
-where it is a deadline or a reason and is left out, as is the card above the history with the
-pickup deadline.
+where it is a deadline or a reason and is no place. The newest storage deadline is kept while the
+parcel waits; its line names a day without a year.
 
 ## Stages
 

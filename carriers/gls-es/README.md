@@ -51,8 +51,8 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
   point is named only when the scan that left the parcel there names it too; otherwise the
   reply's point is the destination depot.
 - The destination's address, as far as the reply gives it, who received a delivered parcel
-  and the point's PIN are read. The sender, the receiver's identity document, the point's QR
-  code and deadline, the sender's reference and the scans' reasons are not.
+  and the point's PIN and last day to collect are read. The sender, the receiver's identity
+  document, the point's QR code, the sender's reference and the scans' reasons are not.
 
 ## Numbers
 

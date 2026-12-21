@@ -30,6 +30,7 @@
     "history",
     "location",
     "pickup_point",
+    "pickup_deadline",
     "service_name"
   ],
   "portal": {
@@ -52,11 +53,11 @@
       "history",
       "location",
       "pickup_point",
+      "pickup_deadline",
       "service_name"
     ],
     "discarded": [
       "additional_services",
-      "pickup_deadline",
       "postcodes"
     ],
     "unavailable": [

@@ -1,7 +1,7 @@
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
@@ -131,6 +131,7 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...collectByDay(returning ? undefined : stage, attributes.ulozeniDo),
     ...(weight ? { weight_kg: weight } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

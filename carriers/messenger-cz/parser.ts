@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -173,6 +173,7 @@ export function parseMessenger(payload: unknown, raw: string): CarrierResult {
     ...(settled ? { expected_delivery: null } : deliveryWindow(payload)),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...collectByDay(stage, payload.latestDayPersonalDelivery),
     ...(service ? { service_name: service } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,

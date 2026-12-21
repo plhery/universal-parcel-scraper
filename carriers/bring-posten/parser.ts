@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { calendarDay, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -173,7 +174,8 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
     last_status_text: bringWording(String(summary.status), currentCause), last_update: currentClock.time ?? null,
     last_update_local: currentClock.local_time ?? null, expected_delivery: active ? estimatedDay(parcel.domain) : null,
     ...(current?.status === 'delivered' && currentClock.time ? { delivered_at: currentClock.time } : {}),
-    ...(sender ? { sender_name: sender } : {}), ...(pickup ? { pickup_point: pickup } : {}), ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}), ...(pickup ? { pickup_point: pickup } : {}),
+    ...collectByDay(current?.stage, parcel.dateOfReturnIso), ...(service ? { service_name: service } : {}),
     ...(typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(normalizeTrackingNumber(rawNumber) !== number ? { canonical_tracking_number: number } : {}),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),

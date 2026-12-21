@@ -2,6 +2,7 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { countryTimeZone, explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -178,7 +179,9 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: (newest ? '' : header) || events[0]!.description, last_update: events[0]!.time ?? null,
     expected_delivery: null, ...(delivery?.time ? { delivered_at: delivery.time } : {}),
-    ...(sender ? { sender_name: sender } : {}), ...(pickup ? { pickup_point: pickup } : {}), ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}), ...(pickup ? { pickup_point: pickup } : {}),
+    // A day under a clock that says nothing, kept after the collection.
+    ...collectByDay(mapped?.stage, item.returnDate), ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(weight ? { weight_kg: (weight.value as number) / (weight.unit === 'g' ? 1000 : 1) } : {}),
     ...(dimensions.every(Boolean) ? { dimensions_text: `${dimensions.map((dimension) => dimension!.value).join(' × ')} cm` } : {}),

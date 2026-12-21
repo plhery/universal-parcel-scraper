@@ -183,6 +183,18 @@ describe('GLS Netherlands replies', () => {
     ]);
   });
 
+  it('counts the last day to collect from the time left at the lookup', () => {
+    const reply = fixture('parcelshop');
+    // Left on 18 September at 12:18, for five days.
+    const read = (at: string, left = reply.timeRemainingToCollectParcel) =>
+      parseGlsNl({ ...reply, timeRemainingToCollectParcel: left }, reply.parcelNo, Date.parse(at)).pickup_deadline;
+    expect(read('2025-09-18T17:02:14+02:00')).toBe('2025-09-23');
+    expect(read('2025-09-23T01:18:31+02:00', '11:00:00')).toBe('2025-09-23');
+    expect(read('2025-09-24T09:00:00+02:00', '00:00:00')).toBeUndefined();
+    const collected = fixture('delivered');
+    expect(parseGlsNl({ ...collected, timeRemainingToCollectParcel: '1.00:00:00' }, collected.parcelNo)).not.toHaveProperty('pickup_deadline');
+  });
+
   it('reads a parcel left at a ParcelShop as ready for pickup there, with the shop, after attempts and instructions', () => {
     const result = parsed('parcelshop');
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: null,

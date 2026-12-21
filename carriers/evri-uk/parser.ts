@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -189,6 +190,7 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
     // Only the window of the scan that sets the stage holds: a later scan replaces or withdraws it.
     ...(windows.get(current) ?? { expected_delivery: null }),
     ...(stage === 'delivered' && current.time ? { delivered_at: current.time } : {}),
+    ...(isRecord(parcel.collection) ? collectByDay(stage, parcel.collection.collectionExpiryDate) : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(service ? { service_name: service } : {}),
     events: events.slice(0, 100),

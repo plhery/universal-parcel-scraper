@@ -67,9 +67,10 @@ ParcelsApp relays CDEK's scans as labels naming the leg of the trip, such as "П
 отправителя" and "Вручено", without a code. A scan filed under CDEK's name takes its stage from
 these labels and keeps the relayed wording.
 
-The recipient's initials and address are read, and the pickup code when the reply gives one.
+The recipient's initials and address are read, the pickup code when the reply gives one, and the
+last day of storage while the order waits: the app's service gives the instant it ends at the office.
 The sender's address, the offices with their phones, hours and coordinates, the courier's agreed
-slot, the storage deadline and payments are not read. The site's reply gives no pickup code; its
+slot and payments are not read. The site's reply gives no pickup code; its
 offices, weight, notes and dates are not read either.
 
 ## Limitations

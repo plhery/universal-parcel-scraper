@@ -34,6 +34,7 @@
     "location",
     "provider_code",
     "pickup_point",
+    "pickup_deadline",
     "weight"
   ],
   "portal": {
@@ -47,6 +48,7 @@
       "location",
       "postcodes",
       "pickup_point",
+      "pickup_deadline",
       "weight",
       "service_name",
       "payment_details",
@@ -59,6 +61,7 @@
       "location",
       "provider_code",
       "pickup_point",
+      "pickup_deadline",
       "weight"
     ],
     "discarded": [

@@ -1,7 +1,7 @@
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, mislabeledLocalTime, mislabeledWallTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -184,6 +184,10 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
   // The state's branch is where the item waits; the page names it.
   const retainedAt = stateName === 'retained' && isRecord(state.on) && 'kind' in state.on ? branchName(state.on) : '';
 
+  // Its last day there, counted from 1970.
+  const until = stateName === 'retained' && Number.isInteger(state.till) ? new Date(Number(state.till) * 86_400_000) : null;
+  const deadline = until && !Number.isNaN(until.getTime()) ? until.toISOString().slice(0, 10) : null;
+
   if (!scans.length) {
     const messages = Array.isArray(parcel.messages) ? parcel.messages : [];
     if (!stateStage) {
@@ -198,7 +202,7 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
     return {
       status: languageStageStatus(stateStage), current_stage: stateStage, current_stage_source: 'carrier_map',
       provider_code: stateName, last_status_text: wording, last_update: null, expected_delivery: null,
-      ...(retainedAt ? { pickup_point: retainedAt } : {}), ...extras, summary_only: true, events: [],
+      ...(retainedAt ? { pickup_point: retainedAt } : {}), ...collectBy(stateStage, deadline), ...extras, summary_only: true, events: [],
     };
   }
 
@@ -249,6 +253,7 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
     ...(newest.time ? {} : { last_update_local: newest.local_time! }),
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(returning ? {} : collectBy(stage, deadline)),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...extras,
     events: events.slice(0, MAX_EVENTS),

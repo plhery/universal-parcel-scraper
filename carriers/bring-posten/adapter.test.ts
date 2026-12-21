@@ -54,6 +54,7 @@ describe('Bring consumer parcel projection', () => {
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.[0]?.location),
       delivered_at: Boolean(result.delivered_at), weight: Boolean(result.weight_kg), dimensions: Boolean(result.dimensions_text),
       sender_name: Boolean(result.sender_name), pickup_point: Boolean(waiting().pickup_point), eta: Boolean(travelling().expected_delivery),
+      pickup_deadline: Boolean(waiting({ dateOfReturnIso: '2026-01-15' }).pickup_deadline),
       service_name: Boolean(result.service_name) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
@@ -143,6 +144,11 @@ describe('Bring fields, pieces and causes', () => {
       expect(travelling(eta).expected_delivery).toBeNull();
     }
     expect(waiting().expected_delivery).toBeNull();
+  });
+
+  it('reads the last day to collect while the parcel waits', () => {
+    expect(waiting({ dateOfReturnIso: '2026-01-15' })).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2026-01-15' });
+    expect(waiting({ dateOfReturnIso: '' })).not.toHaveProperty('pickup_deadline');
   });
 
   it('names the pickup point while the parcel waits there and after it is collected there', () => {

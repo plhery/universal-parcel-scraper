@@ -137,7 +137,7 @@ them, so that shape only suggests Paack as well.
   postcode must also agree with the requested one, and is not the recipient's when it is the
   point's. Retailer, e-mail, phone and per-event
   `variables` (which interpolate them) are never read; a test asserts it. The point's QR link
-  and collection deadline are not read either. The delivery country, and in Spain the
+  is not read either; its last day to collect is, while the parcel waits. The delivery country, and in Spain the
   postcode's province, only pick the clock.
 
 ## Limitations

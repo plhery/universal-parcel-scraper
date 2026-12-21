@@ -40,6 +40,7 @@
     "eta",
     "delivered_at",
     "pickup_point",
+    "pickup_deadline",
     "destination_country"
   ],
   "portal": {
@@ -68,11 +69,11 @@
       "eta",
       "delivered_at",
       "pickup_point",
+      "pickup_deadline",
       "destination_country"
     ],
     "discarded": [
       "pickup_point_address",
-      "pickup_deadline",
       "coordinates",
       "sender_name",
       "payment_details",

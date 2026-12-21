@@ -134,7 +134,7 @@ describe('Slovenská pošta tracking adapter', () => {
   it('names the box an item waits in from its state, and a notice keeps the stage before it', () => {
     const result = parseSlovenskaPosta(JSON.parse(json('retained')), RETAINED);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
-      pickup_point: 'BalíkoBOX Vzorovo Námestie, Vzorovo', last_update: '2026-04-02T09:14:00+02:00' });
+      pickup_point: 'BalíkoBOX Vzorovo Námestie, Vzorovo', pickup_deadline: '2026-04-07', last_update: '2026-04-02T09:14:00+02:00' });
     expect(result.expected_delivery).toBeNull();
     expect(result.events![1]).toEqual({ time: '2026-04-01T18:00:00+02:00', description: 'Change of delivery day', provider_code: 'ZDD',
       stage: 'in_transit', stage_source: 'none' });
@@ -143,7 +143,7 @@ describe('Slovenská pošta tracking adapter', () => {
     const summary = parseSlovenskaPosta(edited('retained', parcel => { parcel.events = []; }), RETAINED);
     expect(summary).toEqual({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
       provider_code: 'retained', last_status_text: 'Deposited in ParcelBOX', last_update: null, expected_delivery: null,
-      pickup_point: 'BalíkoBOX Vzorovo Námestie, Vzorovo', weight_kg: 2.5, summary_only: true, events: [] });
+      pickup_point: 'BalíkoBOX Vzorovo Námestie, Vzorovo', pickup_deadline: '2026-04-07', weight_kg: 2.5, summary_only: true, events: [] });
     const customs = parseSlovenskaPosta(edited('retained', parcel => {
       delete parcel.events;
       parcel.state = { state: 'customs' };

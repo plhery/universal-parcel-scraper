@@ -46,7 +46,8 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
   for pickup, and after it is collected there (its last movement before the delivery made it
   ready for pickup): the point's name, then its street, then postcode and town, as the
   tracker lays them out. A private locker (`LOCKER_PRIVATE`) stands in the recipient's building, so it,
-  and a point of unknown type, keeps only its town after the name.
+  and a point of unknown type, keeps only its town after the name. Its
+  `lastCollectionDate` is the pickup deadline while the parcel waits.
 - `displayId` must match exactly. Duplicate matches and multi-parcel overviews are rejected.
 - Only an error-free `totalHits: 0` with empty `hits` is not-found; partial or malformed
   responses stay failures.

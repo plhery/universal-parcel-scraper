@@ -1,5 +1,6 @@
 import { ChallengeError, IndeterminateError, NotFoundError, NoHistoryError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, parseJsonBytes, type TrawlScrapeResponse } from '../../core/transport/index.js';
@@ -128,6 +129,7 @@ export function parseCdekSite(payload: unknown, order: string): CarrierResult {
     ...(stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
     ...(initials ? { receiver_name: initials } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...collectByDay(stage, data.storageDateEnd),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

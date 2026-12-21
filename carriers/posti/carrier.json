@@ -37,7 +37,8 @@
     "location",
     "weight",
     "dimensions",
-    "pickup_point"
+    "pickup_point",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://www.posti.fi/en/tracking/{trackingNumber}",
@@ -51,6 +52,7 @@
       "weight",
       "dimensions",
       "pickup_point",
+      "pickup_deadline",
       "pickup_code",
       "recipient_address"
     ],
@@ -61,6 +63,7 @@
       "weight",
       "dimensions",
       "pickup_point",
+      "pickup_deadline",
       "pickup_code",
       "recipient_address"
     ],

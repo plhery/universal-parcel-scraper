@@ -48,7 +48,8 @@
     "location",
     "weight",
     "eta",
-    "pickup_point"
+    "pickup_point",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://paack.co/shipments/tracking?tracking_number={trackingNumber}",
@@ -61,6 +62,7 @@
       "eta",
       "eta_window",
       "pickup_point",
+      "pickup_deadline",
       "pickup_code",
       "sender_name",
       "recipient_name",
@@ -72,6 +74,7 @@
       "eta",
       "eta_window",
       "pickup_point",
+      "pickup_deadline",
       "pickup_code",
       "recipient_name",
       "recipient_address"

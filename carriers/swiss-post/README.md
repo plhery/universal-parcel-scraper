@@ -103,7 +103,9 @@ is revoked.
   [points.json](points.json). A point missing from that list keeps the scan's
   place, its name and postcode. A pickup notice left on the round (`910`,
   `2100`) is placed at the delivery office, not at the office that holds the
-  parcel, so it names no point.
+  parcel, so it names no point. The day it words ("Deadline to …") is the
+  pickup deadline, else the end of the summary's collection period, which counts only while
+  that summary says the item waits: afterwards it ends on another day, such as the delivery's.
 - Weight (sent in grams), measurements (millimetres; most letters have two) and
   delivery time come from the item. The estimate is `status.expectedDelivery`
   read as the tracker's page shows it: its day with the time slot its bounds

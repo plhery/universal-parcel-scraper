@@ -34,8 +34,9 @@ service its tracking page calls.
   point named by the scan that made the parcel ready for pickup is the pickup point while it
   waits there and once it is collected there.
 - The product category is the service name, unless it says the parcel was paid in cash.
-- Sender and receiver references, the departure station, scan coordinates, extra services and
-  the last day for pickup are not read.
+- The last day for pickup is given while the parcel waits at its point.
+- Sender and receiver references, the departure station, scan coordinates and extra services are
+  not read.
 
 ## Numbers
 

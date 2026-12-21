@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -102,6 +102,7 @@ export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult 
     expected_delivery: expected,
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     ...(locker ? { pickup_point: locker } : {}),
+    ...collectBy(stage, parcel.lastPickUpTime),
     ...(country ? { destination_country: country } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),

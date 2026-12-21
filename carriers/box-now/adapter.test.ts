@@ -83,8 +83,9 @@ describe('BOX NOW HTTP adapter', () => {
     expect(moving.pickup_point).toBeUndefined();
     const waiting = parseBoxNow(fixture('ready'), READY);
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: null,
-      pickup_point: 'BOX NOW Example Pharmacy', last_status_text: 'Parcel has reached its final destination, waiting for pickup' });
-    expect(JSON.stringify(waiting)).not.toMatch(/Sample Logistics|"cod"|12\.00|2026-03-20/);
+      pickup_point: 'BOX NOW Example Pharmacy', last_status_text: 'Parcel has reached its final destination, waiting for pickup',
+      pickup_deadline: '2026-03-20T11:00:00.000Z' });
+    expect(JSON.stringify(waiting)).not.toMatch(/Sample Logistics|"cod"|12\.00/);
   });
 
   it('shows the newest scan while the state only says the parcel is on its way, and keeps unknown types visible', () => {

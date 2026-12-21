@@ -76,7 +76,7 @@ describe('L-POST HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
     expect(result).not.toHaveProperty('summary_only');
-    // The shop's order number, the point's phone, coordinates and metro, the storage deadline and the payment options stay out.
+    // The shop's order number, the point's phone, coordinates and metro and the payment options stay out, as does the storage deadline once collected.
     expect(JSON.stringify(result)).not.toMatch(/000000|8\(800\)|0\.0000|Образцовая|2026-05-15|IsCash/);
     // Normalization keeps the point the parcel was collected from.
     expect(normalizeCarrierResult(result).pickup_point).toBe(result.pickup_point);
@@ -108,10 +108,11 @@ describe('L-POST HTTP adapter', () => {
     const waiting = parse(order('order-courier-in-transit', (details) => {
       details.isCourier = '0';
       details.AdressDelivery = 'ул. Вымышленная, д. 0';
+      details.DateSave = '2026-06-09';
     }), history('history-in-transit'));
     // A pickup point delivery has no courier window.
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'ул. Вымышленная, д. 0',
-      expected_delivery: '2026-06-02' });
+      expected_delivery: '2026-06-02', pickup_deadline: '2026-06-09' });
     expect(waiting.events![0]).toMatchObject({ provider_code: '24', stage: 'ready_for_pickup' });
   });
 

@@ -110,6 +110,10 @@ describe('Correios parser', () => {
     expect(read({ nome: 'AC Exemplo', endereco })).toMatchObject({ current_stage: 'ready_for_pickup',
       pickup_point: 'AC Exemplo\nRua Exemplo, 100 - Loja 2, Centro Exemplo, Cidade Exemplo - SP' });
     expect(read({ nome: '', endereco: { ...endereco, numero: '', complemento: null, bairro: null } }).pickup_point).toBe('Rua Exemplo, Cidade Exemplo - SP');
+    // The collection limit under the scan, in either way the portal writes its days.
+    for (const dataLimiteRetirada of ['14/01/2026', '2026-01-14 23:59:59']) {
+      expect(parseCorreios({ ...fixture, eventos: [{ ...waiting({ endereco }), dataLimiteRetirada }, ...fixture.eventos] }, NUMBER).pickup_deadline).toBe('2026-01-14');
+    }
     // A unit of which only the town is known is the scan's place, not a pickup point.
     expect(read({ endereco: { cidade: 'Cidade Exemplo', uf: 'SP' } })).not.toHaveProperty('pickup_point');
     // The delivery after it is the collection there; after another round, it was brought to the door.

@@ -37,6 +37,7 @@
     "delivered_at",
     "provider_code",
     "pickup_point",
+    "pickup_deadline",
     "delivery_partner",
     "delivery_tracking_number"
   ],
@@ -66,13 +67,13 @@
       "provider_code",
       "offset_timestamps",
       "pickup_point",
+      "pickup_deadline",
       "delivery_partner",
       "delivery_tracking_number"
     ],
     "discarded": [
       "pickup_point_address",
       "office_opening_hours",
-      "pickup_deadline",
       "notices"
     ],
     "unavailable": [

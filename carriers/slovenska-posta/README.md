@@ -56,8 +56,9 @@ A Slovak event's place is the post office, BalíkoBOX or PoštaPOINT by the name
 with the town for the last two; older wordings carry a placeholder the page fills with it. An event
 abroad is placed in its country. The pickup point is the branch the item's state says it waits at,
 or the branch of the event that made it ready for collection, while it waits there or once it was
-collected there, unless the item was sent back. Branch addresses, postcodes, coordinates and phone
-numbers are not read, nor are the collection deadline, sender's country, item category, services,
+collected there, unless the item was sent back. While it waits, the state counts the last day to
+collect in days from 1970. Branch addresses, postcodes, coordinates and phone
+numbers are not read, nor are the sender's country, item category, services,
 cash on delivery, insurance, receipts or delivery changes. Without events, the item's state is read
 as a summary.
 

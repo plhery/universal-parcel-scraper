@@ -133,6 +133,20 @@ describe('CDEK tracking adapter', () => {
     expect(parseCdek(unclocked, PICKUP)).toMatchObject({ current_stage: 'ready_for_pickup' });
   });
 
+  it('reads the last day to collect on the office’s clock while the order waits', () => {
+    const waiting = (storageDateEnd: string, timezone?: number) => parseCdek(edited('pickup', payload => {
+      payload.data.trackingDetails.at(-1)!.timestamp = null;
+      Object.assign(payload.data, { storageDateEnd });
+      Object.assign(payload.data.receiverOffice as object, { timezone });
+    }), PICKUP).pickup_deadline;
+    // The end of 14 May in Moscow and in Samara.
+    expect(waiting('2026-05-14T20:59:59.000000Z', 180)).toBe('2026-05-14');
+    expect(waiting('2026-05-14T19:59:59.000000Z', 240)).toBe('2026-05-14');
+    expect(waiting('2026-05-14T00:00:00Z')).toBe('2026-05-14');
+    expect(waiting('2026-05-14T20:59:59Z')).toBeUndefined();
+    expect(parseCdek(fixture('pickup'), PICKUP)).not.toHaveProperty('pickup_deadline');
+  });
+
   it('keeps a code the map does not know visible without a stage', () => {
     const result = parseCdek(edited('pickup', payload => {
       Object.assign(payload.data.trackingDetails.at(-1)!, { code: 'SYNTHETIC_STATE', name: 'Синтетика' });
@@ -291,7 +305,8 @@ describe('CDEK site tracker through TRAWL', () => {
   it('reads an order’s milestones, the scans in each by city with their day, and the recipient, leaving unreached milestones out', () => {
     const result = parseCdekSite(site(), ORDER);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Поступил. Заберите заказ',
-      last_update: null, last_update_local: '2026-05-09', receiver_name: 'Иван П.', receiver_address: 'Образцово, ул. Вымышленная, 7' });
+      last_update: null, last_update_local: '2026-05-09', receiver_name: 'Иван П.', receiver_address: 'Образцово, ул. Вымышленная, 7',
+      pickup_deadline: '2026-05-17' });
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.location, event.stage])).toEqual([
       ['2026-05-09', 'READY_FOR_PICK_UP', 'Образцово', 'ready_for_pickup'],
       ['2026-05-08', 'SENT_TO_PICK_UP_POINT', 'Образцово', 'in_transit'],

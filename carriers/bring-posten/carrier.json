@@ -40,6 +40,7 @@
     "dimensions",
     "sender_name",
     "pickup_point",
+    "pickup_deadline",
     "eta",
     "service_name"
   ],
@@ -57,6 +58,7 @@
       "dimensions",
       "sender_name",
       "pickup_point",
+      "pickup_deadline",
       "destination_country",
       "service_name"
     ],
@@ -70,6 +72,7 @@
       "dimensions",
       "sender_name",
       "pickup_point",
+      "pickup_deadline",
       "destination_country",
       "service_name"
     ],

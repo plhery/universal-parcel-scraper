@@ -70,7 +70,7 @@ describe('Messenger tracking adapter', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
       last_status_text: 'připravena k výdeji', last_update: '2026-10-26T09:15:00+01:00',
       expected_delivery: '2026-10-26T18:00:00+01:00', expected_delivery_from: '2026-10-26T08:00:00+01:00',
-      pickup_point: 'AlzaBox Sample Point 001\nVzorová 10\nBratislava', service_name: 'Standard' });
+      pickup_point: 'AlzaBox Sample Point 001\nVzorová 10\nBratislava', pickup_deadline: '2026-10-29', service_name: 'Standard' });
     expect(result.events!.map((event) => [event.time, event.description, event.stage])).toEqual([
       ['2026-10-26T09:15:00+01:00', 'připravena k výdeji', 'ready_for_pickup'],
       // The hour the clocks repeat reads as its first occurrence.

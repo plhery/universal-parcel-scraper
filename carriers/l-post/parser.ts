@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -58,6 +59,8 @@ export interface LPostOrder {
   seller: string;
   /** The pickup point's address and directions; empty for a courier delivery, whose address is the recipient's. */
   point: string;
+  /** The last day to collect, as the reply writes it; empty for a courier delivery. */
+  storedUntil: string;
   /** The recipient's address, as a courier delivery gives it; empty for a pickup point delivery. */
   address: string;
 }
@@ -97,6 +100,7 @@ export function parseLPostOrder(payload: unknown, raw: string): LPostOrder {
     planned: planned && courier ? courierWindow(planned, order) : planned,
     seller: text(order, 'SellerName', 120),
     point,
+    storedUntil: text(order, 'DateSave', 32),
     address,
   };
 }
@@ -185,6 +189,7 @@ export function lPostResult(order: LPostOrder, historyPayload: unknown): Carrier
     expected_delivery: done ? null : order.planned,
     ...(order.seller ? { sender_name: order.seller } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...collectByDay(stage, order.storedUntil),
     ...(order.address ? { receiver_address: order.address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -36,7 +36,8 @@
     "provider_code",
     "weight",
     "dimensions",
-    "delivered_at"
+    "delivered_at",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://www.post.ch/swisspost-tracking?formattedParcelCodes={trackingNumber}",
@@ -56,7 +57,8 @@
       "recipient_name",
       "recipient_address",
       "signature",
-      "delivery_instructions"
+      "delivery_instructions",
+      "pickup_deadline"
     ],
     "scraped": [
       "status",
@@ -67,7 +69,8 @@
       "weight",
       "dimensions",
       "delivered_at",
-      "destination_country"
+      "destination_country",
+      "pickup_deadline"
     ],
     "discarded": [
       "recipient_name",

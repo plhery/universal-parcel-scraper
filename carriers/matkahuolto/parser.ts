@@ -4,7 +4,7 @@ import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
@@ -182,6 +182,7 @@ export function parseMatkahuolto(reply: unknown, raw: string): CarrierResult {
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
     ...(waiting?.point ? { pickup_point: waiting.point } : {}),
+    ...collectByDay(stage, reply.storedUntil),
     ...(service && !CASH.test(service) ? { service_name: service } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

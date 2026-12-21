@@ -420,6 +420,11 @@ describe('UPS API reply', () => {
       item.accessPointInformation = point;
       item.activity = codes.map((code) => activity(code, code));
     }), TRACKING_NUMBER).pickup_point;
+    const deadline = (code: string) => parseUPSApiResponse(apiFixture((item) => {
+      item.accessPointInformation = accessPointInformation;
+      item.activity = [activity(code, code)];
+    }), TRACKING_NUMBER).pickup_deadline;
+    expect([deadline('ZP'), deadline('OT')]).toEqual(['2026-08-11', undefined]);
     const kiosk = 'EXAMPLE KIOSK\n1 EXAMPLE STREET\n00000 EXAMPLE CITY';
     expect(read(['ZP', '2Q', 'OT'])).toBe(kiosk);
     expect(read(['5G', 'ZP', '2Q'])).toBe(kiosk);

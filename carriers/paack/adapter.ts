@@ -30,6 +30,7 @@ import { lookupBudget, type AdapterFactory, type TrackingContext } from '../../c
 import { carrierErrorKind, IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { collectBy } from '../../core/result/pickup.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs } from '../../core/runner/networkRetry.js';
@@ -368,6 +369,8 @@ export function parsePaackTrackingResponse(
   const waiting = current.stage === 'ready_for_pickup';
   const pickup = waiting ? pickupPoint(order) : '';
   const code = waiting ? cleanScalar(order.pudo_passcode, 32) : '';
+  // The point's last day, as a midnight in UTC or the last second of the day there.
+  const until = explicitOffsetTime(order.pudo_expiration_date);
   const recipient = clean(order.full_name, 200);
   const street = clean(order.address, 200);
   const deliveryPostcode = typeof address?.post_code === 'string' && !pointPostcode ? clean(address.post_code, 16) : '';
@@ -379,6 +382,7 @@ export function parsePaackTrackingResponse(
     last_update: newer?.event.time ?? activeTime?.iso ?? events[0]?.time ?? null,
     ...expected,
     ...(pickup ? { pickup_point: pickup } : {}),
+    ...collectBy(current.stage, until && DateTime.fromMillis(until.timestamp, { zone }).toISODate()),
     ...(code ? { pickup_code: code } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(recipientAddress ? { receiver_address: recipientAddress } : {}),

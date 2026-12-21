@@ -37,6 +37,7 @@
     "location",
     "sender_name",
     "pickup_point",
+    "pickup_deadline",
     "delivered_at"
   ],
   "portal": {
@@ -49,6 +50,7 @@
       "history",
       "sender_name",
       "pickup_point",
+      "pickup_deadline",
       "recipient_name",
       "recipient_address",
       "signature"
@@ -58,6 +60,7 @@
       "history",
       "sender_name",
       "pickup_point",
+      "pickup_deadline",
       "delivered_at"
     ],
     "discarded": [

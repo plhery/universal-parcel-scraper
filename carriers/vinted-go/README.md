@@ -47,8 +47,9 @@ Portugal and Finland. Tracked through the service its tracking page's search box
 - The pickup point is the locker, parcel shop or neighbourhood point a parcel waits at, or was
   collected from: the address its ready-to-collect scan gives, after the name of the point the
   scan before it sends the parcel to, when no redirection comes between and both name the same
-  kind of point. The point's id and its address on other scans, the pickup deadline, the banner
-  and the questions in the reply are not read.
+  kind of point. The pickup deadline is kept while the parcel waits; the reply still gives it
+  after the collection. The point's id and its address on other scans, the banner and the
+  questions in the reply are not read.
 - The page shows a "New tracking code" with a link to another network on a redirected or
   left-our-network scan. The adapter reads that code as the delivery tracking number, and the
   network from the link when the catalog knows its host. No reply showed one.

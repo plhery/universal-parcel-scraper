@@ -105,7 +105,7 @@ describe('Yandex Delivery page parser', () => {
         { local_time: '2026-04-28T15:36', description: 'Создан', ...staged('registered') },
       ],
     });
-    // The storage deadlines, the new return date and the reason of the cancellation are left out.
+    // The storage deadlines, past once the order went back, the new return date and the reason of the cancellation are left out.
     const text = JSON.stringify(parseYandexDeliveryPage(page('disposed'), NUMBER));
     for (const note of ['Срок хранения', 'До 14 мая', 'На 17 мая', 'Истек срок хранения', 'Можно забрать']) expect(text).not.toContain(note);
   });
@@ -124,8 +124,11 @@ describe('Yandex Delivery page parser', () => {
     const delivered = parseYandexDeliveryPage(edited(() => `<ul class="order-track">${scan('01.05.2026 10:00', 'Создан')}${scan('03.05.2026 12:30', 'Доставлено')}</ul>`), NUMBER);
     expect(delivered).toMatchObject({ status: languageStageStatus('delivered'), current_stage: 'delivered', last_update_local: '2026-05-03T12:30' });
     const waiting = parseYandexDeliveryPage(edited(() => `<ul class="order-track">${scan('01.05.2026 10:00', 'Создан')}${scan('03.05.2026 12:30', 'Ждёт вручения в пункте выдачи', 'Срок хранения до 10 мая')}</ul>`), NUMBER);
-    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', events: [{ description: 'Ждёт вручения в пункте выдачи' }, {}] });
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', events: [{ description: 'Ждёт вручения в пункте выдачи' }, {}], pickup_deadline: '2026-05-10' });
     expect(waiting.events![0]).not.toHaveProperty('location');
+    // A longer storage replaces the first day, and a day before its scan falls in the next year.
+    const longer = parseYandexDeliveryPage(edited(() => `<ul class="order-track">${scan('28.12.2026 12:30', 'Ждёт вручения в пункте выдачи', 'Срок хранения до 31 декабря')}${scan('30.12.2026 09:00', 'Изменён срок хранения в пункте выдачи', 'До 7 января')}</ul>`), NUMBER);
+    expect(longer).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2027-01-07' });
   });
 
   it('keeps a newer notice without a stage from undoing the stage under it', () => {

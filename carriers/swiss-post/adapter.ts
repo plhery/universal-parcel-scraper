@@ -3,7 +3,7 @@ import { lookupBudget, readerLanguage, type AdapterFactory, type LookupBudget, t
 import { IndeterminateError, MaintenanceError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import type { Stage } from '../../generated/catalog.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
@@ -263,6 +263,16 @@ const LEFT_THE_POINT = new Set<string>(['out_for_delivery', 'delivered', 'failed
  */
 const AT_POINT = new Set(['2101', '2102']);
 
+/**
+ * Until when a shipment waits: the day a pickup notice names under its wording ("Deadline to 24.11.2026", in the
+ * reader's language), else the end of the collection period the page shows while the shipment waits.
+ */
+function pickupDeadline(events: readonly CarrierEvent[], stage: Stage | undefined, summary: JsonObject): Pick<CarrierResult, 'pickup_deadline'> {
+  const notice = events.find((event) => PICKUP_READY.has(codeOf(event)))?.description ?? '';
+  const period = text(summary.status, 100) === 'WAITING_FOR_PICKUP' ? record(summary.pickupPeriod).to : null;
+  return collectByDay(stage, / — \D+ (\d{2}\.\d{2}\.\d{4})$/.exec(notice)?.[1] ?? period);
+}
+
 const codeOf = (event: CarrierEvent) => event.provider_code?.split('.').at(-1) ?? '';
 
 /**
@@ -433,6 +443,7 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
     ...(destination ? { destination_country: destination } : {}),
     ...(receiver ? { receiver_address: receiver } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...pickupDeadline(events, stage, summary),
     timezone: 'Europe/Zurich',
     global_status: globalStatus,
     canonical_tracking_number: comparableShipmentNumber(item.mailpieceId) || undefined,

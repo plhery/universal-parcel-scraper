@@ -8,6 +8,7 @@ import { carrierErrorKind, ChallengeError, IndeterminateError, InvalidInputError
 import { isUpsMailInnovationsBarcode, isValidUpsTrackingNumber } from '../../core/detection/ups.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { runSteps, singleFlight, takeTurn } from '../../core/runner/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -935,6 +936,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     expected_delivery: delivered ? null : apiEstimate(detail),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(isRecord(detail.accessPointInformation) ? collectByDay(stage, detail.accessPointInformation.pickupByDate) : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(shipTo ? { receiver_address: shipTo } : {}),

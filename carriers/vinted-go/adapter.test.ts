@@ -67,7 +67,7 @@ describe('Vinted Go HTTP adapter', () => {
     expect(String(fetcher.mock.calls[0]![0])).toBe('https://carrier.vintedgo.com/public/v3/tracking_events/123456789011');
   });
 
-  it('reads a collected parcel newest first, with its locker but without its deadline or questions', () => {
+  it('reads a collected parcel newest first, with its locker but without the deadline that is over or its questions', () => {
     const result = parseVintedGo(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Parcel was collected by the recipient', last_update: '2026-09-24T15:02:10.100Z',
@@ -100,7 +100,7 @@ describe('Vinted Go HTTP adapter', () => {
 
   it('names the point a parcel waits at only when its scans send it there, and gives its address', () => {
     expect(parseVintedGo(fixture('ready'), READY)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
-      last_status_text: 'Ready to collect at the parcel shop', pickup_point: 'Sample Bakery\n2 Sample Road, Exampleville, PT' });
+      last_status_text: 'Ready to collect at the parcel shop', pickup_point: 'Sample Bakery\n2 Sample Road, Exampleville, PT', pickup_deadline: '2026-10-02T11:00:00.000Z' });
     const redirected = fixture('ready');
     rows(redirected).splice(1, 0, { id: 9000000029, message: 'Parcel redirected to the locker', timestamp: '2026-09-25T09:00:00.000Z',
       metadata: { point_id: 900009 }, banner_message: null, group_header: null, group: 'redirected', state: 'delivery' });

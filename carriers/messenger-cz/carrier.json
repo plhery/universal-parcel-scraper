@@ -29,7 +29,8 @@
     "eta",
     "eta_window",
     "service_name",
-    "pickup_point"
+    "pickup_point",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://tracking.messenger.cz/{trackingNumber}",
@@ -66,12 +67,12 @@
       "delivered_at",
       "service_name",
       "pickup_point",
+      "pickup_deadline",
       "pickup_point_address"
     ],
     "discarded": [
       "progress_rail",
       "office_opening_hours",
-      "pickup_deadline",
       "sender_name",
       "sender_address",
       "recipient_name",

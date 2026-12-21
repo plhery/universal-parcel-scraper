@@ -129,6 +129,8 @@ first, over HTTP.
   can carry an access point the parcel never reached or has left. It is the business name, then the
   street and the town on their own lines when the reply gives both (`upsAccessPoint.location` on the
   page, `accessPointInformation` in the API), as the tracking page shows them. The attention name is never read: it can name a person.
+- `pickup_deadline` is the day the API gives with the access point (`pickupByDate`), while the parcel
+  waits there. The page's own field for it is not read.
 - `delivered_at` is the delivering scan's time; `destination_country` the ship-to or delivery
   country code.
 - `receiver_address` is the ship-to address, else the delivery address: the street lines, then

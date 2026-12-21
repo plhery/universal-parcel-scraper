@@ -49,6 +49,7 @@
     "dimensions",
     "sender_name",
     "pickup_point",
+    "pickup_deadline",
     "service_name"
   ],
   "portal": {
@@ -65,6 +66,7 @@
       "recipient",
       "sender_name",
       "pickup_point",
+      "pickup_deadline",
       "destination_country",
       "service_name"
     ],
@@ -77,6 +79,7 @@
       "dimensions",
       "sender_name",
       "pickup_point",
+      "pickup_deadline",
       "destination_country",
       "service_name"
     ],

@@ -107,6 +107,7 @@ caller's deadline and cancellation signal.
   collection, so it is ready for pickup until the `5_SHOP` collection, which
   is its delivery. Points on these rails do not refine them: a ParcelShop
   arrival there is the parcel reaching its recipient's shop, not a drop-off.
+  The collection's expiry day is the pickup deadline while the parcel waits.
 - On the delivery day a courier scan carries the window it announces. The
   window of the scan that sets the stage becomes the estimate on the British
   clock, a slot within one day or its days across several; a later scan

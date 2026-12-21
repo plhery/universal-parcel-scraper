@@ -56,8 +56,8 @@ pickup point is the post office or Balíkovna point named by the row that made t
 collection, while it waits there or once it was collected there, unless the item was sent back.
 
 Rows carry the office's postcode, and some carry coordinates and an attempt time that can place
-the recipient; none of them is read. Neither is the contact phone, cash on delivery or the
-collection deadline.
+the recipient; none of them is read. Neither is the contact phone or cash on delivery. The last
+day to collect (`ulozeniDo`) stays in the reply after the item left, so it counts only while it waits.
 
 ## Limitations
 

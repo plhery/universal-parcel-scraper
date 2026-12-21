@@ -33,6 +33,7 @@
     "location",
     "provider_code",
     "pickup_point",
+    "pickup_deadline",
     "weight",
     "delivered_at",
     "destination_country"
@@ -65,13 +66,13 @@
       "location",
       "provider_code",
       "pickup_point",
+      "pickup_deadline",
       "weight",
       "delivered_at",
       "destination_country"
     ],
     "discarded": [
       "pickup_point_address",
-      "pickup_deadline",
       "origin_country",
       "service_name",
       "additional_services",

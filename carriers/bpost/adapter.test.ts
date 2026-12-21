@@ -226,6 +226,11 @@ describe('bpost direct history', () => {
   it('keeps pickup availability, unrecognized scans and return delivery distinct', () => {
     const pickup = payload(); pickup.items[0].events.shift();
     expect(parseBpost(pickup, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: POINT });
+    // Until when it waits there, which a collected parcel no longer has.
+    pickup.items[0].latestAvailableTime = { day: '2026-01-16', time: '18:00' };
+    expect(parseBpost(pickup, NUMBER).pickup_deadline).toBe('2026-01-16');
+    const collected = payload(); collected.items[0].latestAvailableTime = pickup.items[0].latestAvailableTime;
+    expect(parseBpost(collected, NUMBER)).not.toHaveProperty('pickup_deadline');
     // The point's code and the receiver's fields are never read.
     expect(JSON.stringify(parseBpost(pickup, NUMBER))).not.toMatch(/PRIVATE/);
     const unknown = payload(); unknown.items[0].events[0].key.EN.description = 'Delivery expected';

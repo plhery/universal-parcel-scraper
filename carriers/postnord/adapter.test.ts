@@ -28,7 +28,8 @@ describe('PostNord direct tracking', () => {
     const waiting = payload(); waiting.items[0].events.splice(4, 1);
     waiting.items[0].status = { code: 'AVAILABLE_FOR_DELIVERY', header: 'The shipment item has been delivered to a service point' };
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(declared.capabilities).toEqual(['history', 'location', 'delivered_at', 'weight', 'dimensions', 'sender_name', 'pickup_point', 'service_name']);
+    expect(declared.capabilities).toEqual(['history', 'location', 'delivered_at', 'weight', 'dimensions', 'sender_name', 'pickup_point', 'pickup_deadline',
+      'service_name']);
     expect(parsePostnord(waiting, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: 'Example Service Point' });
     expect(parsePostnord(waiting, NUMBER)).not.toHaveProperty('delivered_at');
   });
@@ -37,7 +38,7 @@ describe('PostNord direct tracking', () => {
     const ready = () => JSON.parse(readFileSync(new URL('./fixtures/ready-for-pickup.json', import.meta.url), 'utf8'));
     const waiting = parsePostnord(ready(), NUMBER);
     expect(waiting).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup',
-      pickup_point: 'Example Service Point\nExample Square 1\n111 11 Example Town' });
+      pickup_point: 'Example Service Point\nExample Square 1\n111 11 Example Town', pickup_deadline: '2026-01-20' });
     expect(waiting.pickup_point).not.toMatch(/Private|99999/);
     // The scans themselves are unchanged by the record.
     expect(waiting.events?.[0]).toMatchObject({ location: 'Example Service Point', description: 'The shipment item has been delivered to a service point.' });

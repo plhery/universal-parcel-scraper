@@ -60,10 +60,10 @@ describe('GLS Spain direct tracking', () => {
     const waiting = parseGLSSpain(shipment((found) => {
       found.tracking.shift();
       found.state = { code: 'receivedOnParcel', description: 'Received in GLS Point', receiverName: 'NOT YET',
-        parcelShop: { codeQr: 'PRIVATEQR', pin: '4821' } };
+        parcelShop: { codeQr: 'PRIVATEQR', pin: '4821' }, parcelShopExpirationDate: '2026-01-15' };
     }), NUMBER);
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Received in Example Point Shop',
-      pickup_point: 'Example Point Shop', pickup_code: '4821' });
+      pickup_point: 'Example Point Shop', pickup_deadline: '2026-01-15', pickup_code: '4821' });
     expect(waiting).not.toHaveProperty('delivered_at');
     expect(waiting).not.toHaveProperty('signed_by');
     expect(JSON.stringify(waiting)).not.toMatch(/PRIVATEQR/);

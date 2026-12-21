@@ -24,7 +24,7 @@ describe('Posti projection', () => {
     // A collected parcel's pickup code no longer releases anything.
     expect(result).not.toHaveProperty('pickup_code');
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities;
-    expect(capabilities).toEqual(['history', 'location', 'weight', 'dimensions', 'pickup_point']);
+    expect(capabilities).toEqual(['history', 'location', 'weight', 'dimensions', 'pickup_point', 'pickup_deadline']);
     expect(result.events?.every((event) => event.description && event.time)).toBe(true);
   });
 
@@ -66,6 +66,9 @@ describe('Posti projection', () => {
     const result = parse(data, NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup',
       pickup_point: 'Example parcel locker\nExample street 1\n00000 EXAMPLE CITY', pickup_code: 'PRIVATE_CODE' });
+    expect(result).not.toHaveProperty('pickup_deadline');
+    hit(data).pickupPoint.lastCollectionDate = '2026-01-19';
+    expect(parse(data, NUMBER).pickup_deadline).toBe('2026-01-19');
     hit(data).pickupPoint.type = 'POSTI_SERVICE_POINT';
     delete hit(data).pickupPoint.address.postcode;
     expect(parse(data, NUMBER).pickup_point).toBe('Example parcel locker\nExample street 1\nEXAMPLE CITY');
@@ -266,7 +269,7 @@ describe('Posti anonymous transport', () => {
     const body = JSON.parse(String(request.body));
     expect(body.variables).toEqual({ searchTerms: [NUMBER], locale: 'en' });
     expect(body.query).toContain('type: PUBLIC_SHIPMENTS');
-    expect(body.query).toContain('pickupPoint { type address { publicName streetAddress postcode city } pickupDetails { pinCode } }');
+    expect(body.query).toContain('pickupPoint { type lastCollectionDate address { publicName streetAddress postcode city } pickupDetails { pinCode } }');
     expect(body.query).toContain('delivery { destination { name street postcode city } }');
     expect(body.query).not.toMatch(/payments|userRole/);
     expect(request.cache).toBe('no-store');

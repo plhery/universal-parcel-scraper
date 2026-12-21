@@ -56,6 +56,7 @@ after nine digits is CDL's order number.
   Such a parcel has no pickup point at any stage. Neither has a returned one: its branch is
   then a depot or the point it no longer waits at. A delivered parcel keeps the pickup point
   only when its last movement before the delivery made it ready for pickup there.
+- `storedUntil` stays in the reply after the collection, so it is the pickup deadline only while the parcel waits.
 - At most 20 events are returned, newest first.
 - The reception, the notice of a parcel ready for pickup and the micro-depot arrival end with
   their depot or point, and the depot arrival names its depot within. That place becomes the

@@ -52,6 +52,7 @@
     "delivered_at",
     "eta",
     "pickup_point",
+    "pickup_deadline",
     "weight",
     "provider_code",
     "canonical_tracking_number"
@@ -88,6 +89,7 @@
       "eta",
       "delivered_at",
       "pickup_point",
+      "pickup_deadline",
       "weight",
       "provider_code",
       "offset_timestamps",
@@ -97,7 +99,6 @@
     ],
     "discarded": [
       "pickup_point_address",
-      "pickup_deadline",
       "parcel_count",
       "progress_rail",
       "sender_name",

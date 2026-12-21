@@ -42,6 +42,8 @@ with the delivery postcode.
 - The ParcelShop or locker the parcel was left at is the pickup point. The reply also gives the
   sender, the recipient's name and address, the parcel's dimensions and the delivery's
   coordinates, which are not kept.
+- While a parcel waits at a ParcelShop the reply gives the time left to collect it, not a date. That
+  time is added to the clock of the lookup, and only the day is kept as the pickup deadline.
 
 ## Limitations
 

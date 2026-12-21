@@ -38,7 +38,7 @@ as Pyaterochka, and to parcel lockers. Tracked through the guest lookup of its a
   too. `UNDEFINED` ("В работе") and `COMPLETED_BY_PARTNER` say nothing of where the parcel is,
   so they have no stage.
 - The pickup point's name and address are kept while the parcel waits there and once it was
-  collected there. The storage deadline, the sender, sums, payment options, opening hours,
+  collected there, the storage deadline only while it waits. The sender, sums, payment options, opening hours,
   location ids and the customs broker's contacts are not kept. A guest gets no recipient
   details and no pickup codes.
 - Shops choose their own order numbers, so two shops' orders can share one. The app then lists

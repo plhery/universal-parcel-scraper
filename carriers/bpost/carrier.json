@@ -33,6 +33,7 @@
     "weight",
     "dimensions",
     "pickup_point",
+    "pickup_deadline",
     "delivered_at"
   ],
   "portal": {
@@ -47,6 +48,7 @@
       "weight",
       "dimensions",
       "pickup_point",
+      "pickup_deadline",
       "delivered_at"
     ],
     "scraped": [
@@ -56,6 +58,7 @@
       "weight",
       "dimensions",
       "pickup_point",
+      "pickup_deadline",
       "delivered_at"
     ],
     "discarded": [

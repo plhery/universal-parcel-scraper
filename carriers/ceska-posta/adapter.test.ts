@@ -71,7 +71,7 @@ describe('Česká pošta tracking adapter', () => {
 
   it('names the office an item waits at while it waits there', () => {
     const result = parseCeskaPosta(edited('collected', item => { item.states.state = item.states.state.filter(row => row.id !== '91'); }), COLLECTED);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Example Town',
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Example Town', pickup_deadline: '2026-03-19',
       last_status_text: 'The consignment was deposited - addressee not at home.', last_update_local: '2026-03-04' });
   });
 

@@ -148,9 +148,10 @@ describe('Russian Post anonymous tracking', () => {
     // After the item waits at the office, the permitted hand-over leaves it waiting there.
     body[0]!.trackingItem.trackingHistoryItemList = [row(8, 52, 'Вручение разрешено', '2026-03-10T09:42:00.000+03:00'),
       row(8, 2, 'Available for pickup at the Post Office', '2026-03-10T09:41:00.000+03:00')];
-    Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', isReturned: false });
+    Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', isReturned: false,
+      lastDayInOps: '09.04.2026', endStorageDate: '2026-04-09T21:00:00.000+00:00' });
     expect(parseRussianPost(body, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
-      last_status_text: 'Handover permitted' });
+      last_status_text: 'Handover permitted', pickup_deadline: '2026-04-09' });
     // So do the notice to the addressee sent and delivered (8.24, 8.25), minutes before the hand-over.
     body[0]!.trackingItem.trackingHistoryItemList = [row(8, 25, 'Delivery receipt is handed', '2026-03-10T09:44:00.000+03:00'),
       row(8, 24, 'Delivery receipt is sent', '2026-03-10T09:43:00.000+03:00'), row(8, 2, 'Available for pickup at the Post Office', '2026-03-10T09:41:00.000+03:00')];

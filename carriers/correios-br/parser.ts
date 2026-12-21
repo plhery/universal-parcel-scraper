@@ -2,7 +2,7 @@ import { DateTime, IANAZone } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -212,11 +212,14 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
   const status = latest.stage === 'registered' ? 'pending'
     : mapped?.status ?? (latest.stage ? languageStageStatus(latest.stage as Stage) : 'unknown');
   const pickup = lastMovement(events) === 'ready_for_pickup' ? pickupPoint(payload.eventos) : '';
+  // The portal shows a collection limit under the scan that gives one.
+  const limit = payload.eventos.map((row) => isRecord(row) ? clean(row.dataLimiteRetirada, 40) : '').find(Boolean);
   // The portal writes "Recebido por: <first name>" under the delivery scan.
   const signer = mapped?.status === 'delivered'
     ? payload.eventos.map((row) => isRecord(row) ? clean(row.primeiroNomeRecebedor, 100) : '').find(Boolean) : undefined;
   return { status, ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: expectedDay(payload, latest.stage), ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(signer ? { signed_by: signer } : {}), ...(pickup ? { pickup_point: pickup } : {}), ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
+    ...(signer ? { signed_by: signer } : {}), ...(pickup ? { pickup_point: pickup } : {}),
+    ...collectByDay(latest.stage, limit), ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
 }

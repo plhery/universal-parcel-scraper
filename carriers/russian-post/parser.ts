@@ -2,6 +2,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { CHECKSUMS } from '../../core/detection/checksums.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -99,5 +100,7 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     last_status_text: (strayAfter ? decider : newest).description!, last_update: newest.time, expected_delivery: null, events: kept.slice(0, 100),
     ...(kept.length > 100 || (Array.isArray(item.hiddenHistoryList) && item.hiddenHistoryList.length > 0) ? { history_truncated: true } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    // The last day itself; `endStorageDate` beside it is the midnight that ends it.
+    ...collectByDay(decider.stage, item.lastDayInOps),
     ...(decider.stage === 'delivered' ? { delivered_at: decider.time } : {}) };
 }

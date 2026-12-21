@@ -6,7 +6,7 @@ import { CarrierError, IndeterminateError, InvalidInputError, NotFoundError, Sch
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
@@ -29,7 +29,7 @@ const QUERY = `query SearchShipments($searchTerms: [String!]!, $locale: String) 
       displayId
       status { main subStatus }
       measurements { weight { unit value } height { unit value } width { unit value } length { unit value } }
-      pickupPoint { type address { publicName streetAddress postcode city } pickupDetails { pinCode } }
+      pickupPoint { type lastCollectionDate address { publicName streetAddress postcode city } pickupDetails { pinCode } }
       delivery { destination { name street postcode city } }
       events { city eventDescription reasonDescription timestamp }
       packages { trackingNumber }
@@ -214,6 +214,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     dimensions_text: dimensions.every((value) => value !== null) ? `${dimensions.join(' × ')} cm` : null,
     // Posti's tracker shows the point at any status, a planned one in transit included.
     pickup_point: atPickupPoint(current?.stage, events) ? pickupPoint(hit.pickupPoint) : null,
+    ...collectByDay(current?.stage, point.lastCollectionDate),
     ...(code ? { pickup_code: code } : {}),
     ...destinationAddress(hit.delivery),
     timezone: 'Europe/Helsinki',

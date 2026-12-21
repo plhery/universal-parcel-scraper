@@ -3,7 +3,7 @@ import { isValidGlsParcelNumber, normalizeTrackingNumber } from '../../core/dete
 import { hasLuhnCheckDigit } from '../../core/detection/numericChecksums.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -147,10 +147,10 @@ function collectedAgain(scan: Scan, older: Scan | undefined): boolean {
 /**
  * The reply of `GET /public/v3/tracking_events/{number}`. It does not echo the
  * number: the scans belong to the one in the request's path. The pickup
- * point's id, the pickup deadline, banners and questions in the same reply
- * are never read. The reply is read in English; the scans are then
- * worded as the service words them in `language`. A scan without a stage keeps
- * its English, which the shared wording rules read.
+ * point's id, banners and questions in the same reply are never read. The
+ * reply is read in English; the scans are then worded as the service words
+ * them in `language`. A scan without a stage keeps its English, which the
+ * shared wording rules read.
  */
 export function parseVintedGo(payload: unknown, raw: string, readAt = Date.now(), language: VintedGoLanguage | 'en' = 'en'): CarrierResult {
   const number = normalizeVintedGoNumber(raw);
@@ -191,6 +191,7 @@ export function parseVintedGo(payload: unknown, raw: string, readAt = Date.now()
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: newest.time } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...collectBy(stage, isRecord(payload.meta) ? payload.meta.expiration_time : null),
     ...handover(listed, number),
     events: listed.slice(0, MAX_EVENTS).map((scan) => worded(scan.event)),
     ...(listed.length > MAX_EVENTS ? { history_truncated: true } : {}),

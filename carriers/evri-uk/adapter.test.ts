@@ -53,6 +53,18 @@ describe('Evri UK anonymous history', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|FUTURE_STAGE|proof/);
   });
 
+  it('reads the last day to collect while the parcel waits at a ParcelShop', () => {
+    const read = (stageCode: string, collectionExpiryDate: unknown) => {
+      const payload = history();
+      payload.results[0].collection = { collectionExpiryDate };
+      payload.results[0].trackingEvents[0].trackingStage.trackingStageCode = stageCode;
+      return parseEvriUk(payload, NUMBER, URN);
+    };
+    expect(read('4_SHOP', '2026-01-13')).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2026-01-13' });
+    expect(read('4_SHOP', null)).not.toHaveProperty('pickup_deadline');
+    expect(read('5_SHOP', '2026-01-13')).not.toHaveProperty('pickup_deadline');
+  });
+
   it.each(['wrong barcode', 'contradictory barcode'])('rejects a %s without the URN it was asked under', (kind) => {
     const payload = history();
     if (kind === 'wrong barcode') payload.results[0].parcelIdentifiers[0].value = 'H000000000000002';

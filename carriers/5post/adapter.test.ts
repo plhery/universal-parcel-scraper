@@ -75,7 +75,7 @@ describe('5Post HTTP adapter', () => {
       ['2026-03-02T10:15:00.500+03:00', 'INFORMATION_RECEIVED', 'Ожидается передача заказа в 5post', null, 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
-    // The sender, the broker's contacts, sums, hours and the storage deadline are not kept.
+    // The sender, the broker's contacts, sums and hours are not kept, nor the storage deadline once it was collected.
     expect(JSON.stringify(result)).not.toMatch(/Пример Маркет|Брокер|broker|1234|22:00|2026-03-17/);
     expect(result).not.toHaveProperty('summary_only');
   });
@@ -98,9 +98,9 @@ describe('5Post HTTP adapter', () => {
 
   it('heads the order with its status, which can be newer than the history', () => {
     const arrived = changed('in-transit', ({ details }) => {
-      Object.assign(details, { orderStatus: 'DELIVERED', orderStatusAssignmentDate: '2026-04-11T09:30:00+03:00' });
+      Object.assign(details, { orderStatus: 'DELIVERED', orderStatusAssignmentDate: '2026-04-11T09:30:00+03:00', expiredDate: '2026-04-18T23:59:59+03:00' });
     });
-    expect(parse(arrived, IN_TRANSIT)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
+    expect(parse(arrived, IN_TRANSIT)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_deadline: '2026-04-18',
       last_status_text: 'Доставлен в пункт выдачи', last_update: '2026-04-11T09:30:00+03:00',
       pickup_point: 'Касса в магазине Пятёрочка\nТестово г, Примерная ул, 2' });
     const collected = changed('delivered', ({ details, history }) => {
