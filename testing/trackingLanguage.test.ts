@@ -139,6 +139,7 @@ describe('intuitive language contrasts', () => {
   it.each([
     ['Delivered to airline', 'in_transit'],
     ['Parcel delivered to courier', 'in_transit'],
+    ['Delivered to last mile supplier', 'in_transit'],
     ['Delivered to the carrier for transport', 'in_transit'],
     ['Delivered to sorting center', 'in_transit'],
     ['Delivered to hub', 'in_transit'],
