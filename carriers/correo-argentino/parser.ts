@@ -33,20 +33,30 @@ const SERVER_ERROR = /\b(?:Notice|Warning|Fatal error|Parse error)\s*:/;
 // A firewall or bot check's page in place of the reply, which can come with HTTP 200.
 const BLOCKED = /Incapsula incident ID|_Incapsula_Resource|<title>\s*(?:Request Rejected|Access Denied|Attention Required|Just a moment)|requested URL was rejected|_cf_chl_opt|cf-turnstile/i;
 
-/** Correo Argentino's tracker follows S10 item codes: its own, ending AR, and those other posts send to Argentina. */
+// The reference a shop gets for a parcel: the client's digits, a serial with a letter in it, then three digits.
+const SHOP_REFERENCE = /^(?=[0-9A-Z]{23}$)000\d{7,}[A-Z][0-9A-Z]*\d{3}$/;
+// An item numbered in Argentina, as a reply names it: "HC-000000025-AR".
+const DOMESTIC_ITEM = /AR$/;
+
+/**
+ * Correo Argentino's tracker follows S10 item codes, its own, ending AR, and
+ * those other posts send to Argentina, and the references shops give parcels.
+ */
 export function normalizeCorreoArgentinoNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (isValidS10TrackingNumber(number)) return number;
-  throw new InvalidInputError(PROVIDER, 'Correo Argentino tracks S10 item codes');
+  if (isValidS10TrackingNumber(number) || SHOP_REFERENCE.test(number)) return number;
+  throw new InvalidInputError(PROVIDER, 'Correo Argentino tracks S10 item codes and shops’ parcel references');
 }
 
 /**
- * The fields the tracking page posts for a number. An item numbered in
- * Argentina goes to the national form, as its service, nine digits and
- * country; an item from abroad, whole, to the international one.
+ * The fields the tracking page posts for a number. A shop's reference goes to
+ * the e-commerce form. An item numbered in Argentina goes to the national one,
+ * as its service, nine digits and country; an item from abroad, whole, to the
+ * international one.
  */
 export function correoArgentinoLookupFields(number: string): URLSearchParams {
-  if (number.endsWith('AR')) {
+  if (SHOP_REFERENCE.test(number)) return new URLSearchParams({ action: 'ecommerce', id: number });
+  if (DOMESTIC_ITEM.test(number)) {
     return new URLSearchParams({ action: 'ondnc', id: number.slice(2, 11), producto: number.slice(0, 2), pais: 'AR' });
   }
   return new URLSearchParams({ action: 'oidn', id: number });
@@ -98,7 +108,10 @@ function domesticScan(cells: readonly string[]): Scan | null {
   const [, day, month, year, hour, minute, second] = clock;
   const description = scanWording(clean(cells[2], 200), clean(cells[3], 200));
   if (!description) return null;
-  return { wall: wallClock(year!, month!, day!, hour!, minute!, second), domestic: true, location: clean(cells[1], 120), description };
+  // A shop's label is registered at no plant: the row names the post itself.
+  const plant = clean(cells[1], 120);
+  return { wall: wallClock(year!, month!, day!, hour!, minute!, second), domestic: true,
+    location: plant.toLowerCase() === PROVIDER.toLowerCase() ? '' : plant, description };
 }
 
 /** One history table's scans, oldest first, checked against the count the reply prints under it. */
@@ -130,7 +143,8 @@ function clockOf(scan: Scan): Pick<CarrierEvent, 'time'> & { local_time?: string
  * The HTML fragment the tracker answers a form with: the item's history, or a
  * notice. The international form's reply holds the IPS history and, once the
  * item reached Correo Argentino's network, its national history under the
- * number it was given there. Each history is followed by its row count.
+ * number it was given there. Each history is followed by its row count. The
+ * other forms' replies hold the national history alone.
  */
 export function parseCorreoArgentino(html: string, rawNumber: string): CarrierResult {
   const number = normalizeCorreoArgentinoNumber(rawNumber);
@@ -150,12 +164,15 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
 
   const piece = $('p').filter((_, node) => PIECE.test(clean($(node).text(), 200))).first().find('.badge');
   if (piece.length !== 1) throw new SchemaError(PROVIDER, 'Correo Argentino returned a history without its number');
-  if (normalizeTrackingNumber(clean(piece.text(), 64)) !== number) {
+  const named = normalizeTrackingNumber(clean(piece.text(), 64));
+  // The e-commerce form's reply names the item by the code on its label, not by the shop's reference.
+  const shop = SHOP_REFERENCE.test(number);
+  if (shop ? !(isValidS10TrackingNumber(named) && DOMESTIC_ITEM.test(named)) : named !== number) {
     throw new IndeterminateError(PROVIDER, 'Correo Argentino answered for another item');
   }
 
   const counts = $('p').map((_, node) => clean($(node).text(), 80)).get().filter(line => line.startsWith('Cantidad de movimientos'));
-  const domesticOnly = number.endsWith('AR');
+  const domesticOnly = shop || DOMESTIC_ITEM.test(number);
   let abroad = 0;
   let domestic = 0;
   const scans = tables.flatMap((table, index) => {

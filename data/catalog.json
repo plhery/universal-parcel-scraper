@@ -32908,9 +32908,23 @@
           "correoargentino.com.ar"
         ],
         "path": "^/seguimiento_envios/consultar/oidn/([^/?#]+)/?$"
+      },
+      {
+        "domains": [
+          "www.correoargentino.com.ar",
+          "correoargentino.com.ar"
+        ],
+        "pathPattern": "^/formularios/(?:e-commerce|ondnc|oidn)/?$",
+        "params": [
+          "id"
+        ]
       }
     ],
     "detectionRules": [
+      {
+        "pattern": "^(?=[0-9A-Z]{23}$)000\\d{7,}[A-Z][0-9A-Z]*\\d{3}$",
+        "confidence": "high"
+      },
       {
         "pattern": "^[CEHLMRS][A-Z]\\d{9}AR$",
         "confidence": "high",

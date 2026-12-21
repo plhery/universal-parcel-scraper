@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { detectCarrierMatch } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CorreoArgentinoTracker } from './adapter.js';
@@ -14,6 +14,7 @@ const TRANSIT = 'SP000000028AR';
 const INBOUND = 'RR000000031CN';
 const RETURNED = 'CE000000059US';
 const ABSENT = 'RR900000005AR';
+const SHOP = '00010000000AE0000ABC101';
 const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const html = (body: string, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/html; charset=UTF-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
@@ -31,7 +32,7 @@ type Answer = string | Response | (() => Response | Promise<Response>);
 /** The tracker's lookup: each form answers the numbers it knows and the notice for the rest. */
 function site(answers: Record<string, Answer> = {}) {
   const known: Record<string, Answer> = { [DELIVERED]: page('delivered'), [TRANSIT]: page('in-transit'), [INBOUND]: page('inbound'),
-    [RETURNED]: page('returned'), ...answers };
+    [RETURNED]: page('returned'), [SHOP]: page('shop'), ...answers };
   return vi.fn<typeof fetch>(async (_input, init) => {
     const fields = new URLSearchParams(String(init?.body ?? ''));
     const number = fields.get('action') === 'ondnc' ? `${fields.get('producto')}${fields.get('id')}${fields.get('pais')}` : fields.get('id')!;
@@ -99,6 +100,31 @@ describe('Correo Argentino tracking adapter', () => {
       ['local 2026-02-03T08:40:00', 'Receive item at office of exchange (Otb)', 'China', 'in_transit'],
       ['local 2026-02-02T10:15:00', 'Receive item from customer (Otb)', 'ORIGENTOWN, China', 'accepted'],
     ]);
+  });
+
+  it('posts a shop’s reference whole to the e-commerce form, whose reply names the item by its label’s code', async () => {
+    const fetcher = site();
+    const result = await carrier(fetcher).track({ number: SHOP.toLowerCase() });
+    expect(String(fetcher.mock.calls[0]![1]!.body)).toBe(`action=ecommerce&id=${SHOP}`);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-17T10:20:00-03:00' });
+    expect(rows(result)).toEqual([
+      ['2026-03-17T10:20:00-03:00', 'INTENTO DE ENTREGA: ENTREGADO', 'CDD VILLA EJEMPLO', 'delivered'],
+      ['2026-03-17T08:15:00-03:00', 'EN PODER DEL DISTRIBUIDOR', 'CDD VILLA EJEMPLO', 'out_for_delivery'],
+      ['2026-03-17T07:05:00-03:00', 'LLEGADA AL CENTRO DE PROCESAMIENTO', 'CDD VILLA EJEMPLO', 'in_transit'],
+      ['2026-03-16T16:40:00-03:00', 'EN PROCESO DE CLASIFICACIÓN', 'CTP CIUDAD UNO', 'in_transit'],
+      ['2026-03-16T12:10:00-03:00', 'INGRESO AL CORREO', 'UP SUCURSAL DEMO', 'accepted'],
+      ['2026-03-16T12:10:00-03:00', 'REPESAJE', 'UP SUCURSAL DEMO', 'accepted'],
+      // The label's row names the post, which is no place.
+      ['2026-03-13T21:35:00-03:00', 'PREIMPOSICION', undefined, 'registered'],
+    ]);
+    await expect(carrier(site()).recognize!(SHOP)).resolves.toMatchObject({ known: true });
+    await expect(carrier(site({ [SHOP]: page('not-found') })).recognize!(SHOP)).resolves.toEqual({ known: false });
+    for (const badge of ['HC-000000046-AR', 'RR-000000031-CN', '']) {
+      const other = page('shop').replace('HC-000000045-AR', badge);
+      await expect(carrier(site({ [SHOP]: other })).track({ number: SHOP }), badge).rejects.toMatchObject({ kind: 'indeterminate' });
+    }
+    // The international history never answers this form.
+    expect(failure(() => parseCorreoArgentino(page('inbound').replace('RR000000031CN', 'HC000000045AR'), SHOP))).toMatchObject({ kind: 'schema' });
   });
 
   it('reads the movements after an item was left unclaimed as its return', async () => {
@@ -190,9 +216,10 @@ describe('Correo Argentino tracking adapter', () => {
     expect(parseCorreoArgentino(page('inbound').replace('RR000000031CN', 'rr000000031cn'), INBOUND)).toMatchObject({ status: 'delivered' });
   });
 
-  it('refuses a number that is not an S10 item code without a request', async () => {
+  it('refuses a number of neither form without a request', async () => {
     const fetcher = site();
-    for (const number of ['CP000000015AR', 'CP00000001AR', '1234567890', 'CP000000014ARX']) {
+    for (const number of ['CP000000015AR', 'CP00000001AR', '1234567890', 'CP000000014ARX',
+      '00010000000000000000101', '00110000000AE0000ABC101', '00010000000AE0000ABC10', '00010000000AE0000ABCD01', `${SHOP}K`]) {
       await expect(carrier(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     expect(fetcher).not.toHaveBeenCalled();
@@ -229,6 +256,16 @@ describe('Correo Argentino tracking adapter', () => {
     expect(answer).toMatchObject({ carrier: 'correo-argentino', source: 'correo-argentino', result: { current_stage: 'delivered' } });
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'correo-argentino', confidence: 'high' });
     expect(detectCarrierMatch('UA000000014AR')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    expect(detectCarrierMatch(SHOP)).toMatchObject({ carrier: 'correo-argentino', confidence: 'high' });
+    expect(detectCarrierMatch('00010000000000000000101').candidates).not.toContain('correo-argentino');
+  });
+
+  it('reads the number a shop’s link fills into one of the forms', () => {
+    for (const [form, number] of [['e-commerce', SHOP], ['ondnc', DELIVERED], ['oidn', INBOUND]] as const) {
+      expect(parseTrackingInput(`https://www.correoargentino.com.ar/formularios/${form}?id=${number}`), form)
+        .toMatchObject({ trackingNumber: number, carrier: 'correo-argentino', confidence: 'high' });
+    }
+    expect(parseTrackingInput('https://www.correoargentino.com.ar/formularios/e-commerce').trackingNumber).toBe('');
   });
 });
 

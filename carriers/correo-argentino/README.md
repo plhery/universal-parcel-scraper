@@ -1,7 +1,7 @@
 # Correo Argentino
 
-Tracks Correo Argentino items, its own and those other posts send to Argentina, through the
-lookup behind Correo Argentino's tracking forms.
+Tracks Correo Argentino items, its own, those other posts send to Argentina and the parcels of
+Argentine shops, through the lookup behind Correo Argentino's tracking forms.
 
 ## How it works
 
@@ -11,29 +11,34 @@ inserts. One lookup is one form-encoded POST of the fields the page's script sen
 
 - an item numbered in Argentina goes to the national form, `action=ondnc`, as its service letters,
   nine digits and country in `producto`, `id` and `pais`;
-- an item from abroad goes whole to the international form, `action=oidn`, in `id`.
+- an item from abroad goes whole to the international form, `action=oidn`, in `id`;
+- a shop's reference goes whole to the e-commerce form, `action=ecommerce`, in `id`.
 
 No account, key, cookie, CAPTCHA token or browser is needed; the forms' CAPTCHA is switched off in
 the page's script. A lookup that fails to reach the site is tried once more within the budget.
 
-The reply must name the whole requested number, and each history needs its known columns and the
-movement count printed under it. "No se encontraron resultados", alone, is the only missing item.
+The reply must name the whole requested number, except the e-commerce form's, which names the item
+by the code on its label and must give a valid one ending `AR`. Each history needs its known columns
+and the movement count printed under it. "No se encontraron resultados", alone, is the only missing item.
 The form's other notice and the PHP warnings the lookup prints when its backend fails are
 inconclusive. The site's firewall page, even with HTTP 200, and HTTP 403 are challenges; other HTTP
 errors and malformed replies keep their own failure kinds. Recognition uses the same lookup.
 
 ## Numbers
 
-The tracker follows S10 item codes. The adapter takes them with a valid check digit from any
-country and refuses anything else without a request. A code ending `AR` is asked on the national
+The adapter takes S10 item codes with a valid check digit from any country and shops' references,
+and refuses anything else without a request. A code ending `AR` is asked on the national
 form; the international form does not find it, nor does the national form a foreign code. Detection
 names Correo Argentino for the series it issues and its tracker answers (`correo-argentino-own`: C,
 E, H, L, M, R or S first, `AR` last, a passing check digit). Generic postal detection keeps other
 S10 codes, and one ending `AR` only suggests Correo Argentino, which recognition asks first. Mail a
 provider reports as bound for Argentina is looked up here by its S10 code.
 
-The site also has forms for e-commerce parcels and Mercado Libre shipments, which take other
-layouts. No live number of those was found, so the adapter does not take them.
+A shop's reference has 23 characters: `000` and the client's digits, a serial with at least one
+letter, then three digits. It is the number shops send their customers, from the MiCorreo service.
+Detection names Correo Argentino for it (`correo-argentino-shop`). References of 23 digits without a
+letter are not taken, as the form did not know the one tried. The site also has a form for Mercado
+Libre shipments, for which no live number was found.
 
 ## Notes
 
@@ -51,10 +56,11 @@ The national history splits a delivery visit into "INTENTO DE ENTREGA" and a sta
 how it went. The adapter joins them, as in "INTENTO DE ENTREGA: ENTREGADO", because the event alone
 reads as a failed attempt. IPS events keep their English names and leg. The map reads both; wording
 it does not know goes to the shared rules. After "PLAZO VENCIDO NO RECLAMO", nobody collected the
-item in time and it goes back to its sender, so its later movements are its return.
+item in time and it goes back to its sender, so its later movements are its return. A shop's parcel
+starts with "PREIMPOSICION", its label, at a plant that is only the post's own name and is left out.
 
-The AFIP customs box, the payment line, the import footnote, the IPS reason and action columns and
-the domestic number of an item from abroad are not read.
+The AFIP customs box, the payment line, the import footnote, the IPS reason and action columns, the
+domestic number of an item from abroad and the label's code of a shop's parcel are not read.
 
 ## Limitations
 
@@ -64,13 +70,14 @@ network has only local times.
 
 ## Links
 
-The current forms post the number in the background, so no address opens one item. The former
-tracker took a whole inbound number in the path of
+Shops link to the forms with the number in `id`, as `/formularios/e-commerce?id=`, and it is read
+from there. The form then only fills it in: the reader still sends it, so no address opens one item.
+The former tracker took a whole inbound number in the path of
 `correoargentino.com.ar/seguimiento_envios/consultar/oidn/`; only that number is read from it.
 
 ## Live test
 
 Set `CORREO_ARGENTINO_TRACKING_NUMBER` to a number ending `AR` outside the repository and run
 `npm run test:carriers:live -- carriers/correo-argentino/adapter.live.test.ts`. Optionally set
-`CORREO_ARGENTINO_INBOUND_NUMBER` to an item from abroad and `CORREO_ARGENTINO_UNKNOWN_NUMBER` to
-check a number without history.
+`CORREO_ARGENTINO_INBOUND_NUMBER` to an item from abroad, `CORREO_ARGENTINO_SHOP_REFERENCE` to a
+shop's reference and `CORREO_ARGENTINO_UNKNOWN_NUMBER` to check a number without history.

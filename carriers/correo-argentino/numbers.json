@@ -275,6 +275,74 @@
         "confidence": "high"
       },
       "note": "A complaint about a delayed shipment gives it in its title. The tracker no longer finds it."
+    },
+    {
+      "number": "00010039085AE0005GCE801",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/ginerJuanUdesa/superfeed/blob/main/lib/correoArgentino.ts",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "shop's parcel",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correo-argentino",
+        "confidence": "high"
+      },
+      "note": "Named in a public client of the tracker as an e-commerce number; Correo Argentino's e-commerce form answers it with a delivered history."
+    },
+    {
+      "number": "00009171224A8LM3L3IC101",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/ginerJuanUdesa/superfeed/blob/main/lib/correoArgentino.ts",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "shop's parcel",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correo-argentino",
+        "confidence": "high"
+      },
+      "note": "Named in a public client of the tracker as an e-commerce number; Correo Argentino's e-commerce form answers it with a delivered history."
+    },
+    {
+      "number": "0001335246533A31LI2C401",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/ginerJuanUdesa/superfeed/blob/main/lib/correoArgentino.ts",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "shop's parcel",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correo-argentino",
+        "confidence": "high"
+      },
+      "note": "Named in a public client of the tracker as an e-commerce number; Correo Argentino's e-commerce form answers it with a delivered history."
+    },
+    {
+      "number": "000500076393019A3G0C701",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/zvMateo/YerbaXanaesMain/blob/main/MICORREO_API.md",
+        "access": "full_page"
+      },
+      "expect": {
+        "carrier": "correo-argentino",
+        "confidence": "high"
+      },
+      "note": "The example in Correo Argentino's MiCorreo API documentation, as a shop's integration notes copy it; the tracker does not know it."
     }
   ]
 }

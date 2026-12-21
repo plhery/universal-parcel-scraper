@@ -6,8 +6,8 @@ import { adapter } from './adapter.js';
 const direct = () => adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Correo Argentino live retrieval', () => {
-  // An item numbered in Argentina goes to the national form, one from abroad to the international form.
-  for (const name of ['CORREO_ARGENTINO_TRACKING_NUMBER', 'CORREO_ARGENTINO_INBOUND_NUMBER']) {
+  // An item numbered in Argentina goes to the national form, one from abroad to the international form, a shop's reference to its own.
+  for (const name of ['CORREO_ARGENTINO_TRACKING_NUMBER', 'CORREO_ARGENTINO_INBOUND_NUMBER', 'CORREO_ARGENTINO_SHOP_REFERENCE']) {
     it.skipIf(!process.env[name])(`retrieves the history of ${name} with providers disabled`, async () => {
       const number = process.env[name]!;
       const answer = await createTracker({ providers: [] }).track({ number, carrier: 'correo-argentino' });

@@ -8,6 +8,10 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
  * of these names as no milestone at all.
  */
 const SCANS: ReadonlyMap<string, Stage> = new Map([
+  // A shop printed the label; the post has nothing yet.
+  ['preimposicion', 'registered'],
+  // Weighed at the counter, at the minute the post took it in.
+  ['repesaje', 'accepted'],
   ['ingreso al correo', 'accepted'],
   ['en proceso de clasificación', 'in_transit'],
   ['llegada al centro de procesamiento', 'in_transit'],
@@ -19,6 +23,8 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   // Left Argentina; the post of the destination tracks it from there.
   ['salida del país', 'in_transit'],
   ['en poder del cartero', 'out_for_delivery'],
+  // A shop's parcel, with the driver who delivers it that morning.
+  ['en poder del distribuidor', 'out_for_delivery'],
   ['receive item from customer', 'accepted'],
   ['receive item at office of exchange', 'in_transit'],
   ['insert item into bag', 'in_transit'],

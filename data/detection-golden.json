@@ -446,6 +446,22 @@
     ]
   },
   {
+    "input": "00009171224A8LM3L3IC101",
+    "carrier": "correo-argentino",
+    "confidence": "high",
+    "candidates": [
+      "correo-argentino"
+    ]
+  },
+  {
+    "input": "00010039085AE0005GCE801",
+    "carrier": "correo-argentino",
+    "confidence": "high",
+    "candidates": [
+      "correo-argentino"
+    ]
+  },
+  {
     "input": "0001006070398164630998",
     "carrier": "unknown",
     "confidence": "low",
@@ -467,6 +483,14 @@
       "bpost",
       "ecoscooting",
       "gls-es"
+    ]
+  },
+  {
+    "input": "0001335246533A31LI2C401",
+    "carrier": "correo-argentino",
+    "confidence": "high",
+    "candidates": [
+      "correo-argentino"
     ]
   },
   {
@@ -844,6 +868,14 @@
     ],
     "asked": [
       "freightways-global"
+    ]
+  },
+  {
+    "input": "000500076393019A3G0C701",
+    "carrier": "correo-argentino",
+    "confidence": "high",
+    "candidates": [
+      "correo-argentino"
     ]
   },
   {
