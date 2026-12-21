@@ -89,9 +89,10 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['ZT', 'in_transit'], ['ZU', 'in_transit'], ['JY', 'in_transit'],
   // UPS Mail Innovations: the order shipped, the parcel on its way to the Mail Innovations facility and its arrival at
   // a UPS facility, in transit after the last one, the post office's receipt, its destination sort facility's
-  // acceptance and its arrival at a USPS facility, a hand-over on the way (DQ, ZZ), and its round.
+  // acceptance and its arrival at a USPS facility, a hand-over on the way (DQ, ZZ, XA), the departure for USPS (ZR), and
+  // its round.
   ['MQ', 'accepted'], ['MU', 'accepted'], ['ZV', 'in_transit'], ['MY', 'in_transit'], ['2O', 'in_transit'], ['DQ', 'in_transit'],
-  ['ZZ', 'in_transit'], ['1A', 'out_for_delivery'],
+  ['ZZ', 'in_transit'], ['XA', 'in_transit'], ['ZR', 'in_transit'], ['1A', 'out_for_delivery'],
   // A parcel UPS hands to an international carrier abroad: that carrier's record of the shipment's data (Q0), UPS's
   // receipt of the parcel for processing (ZS), its first scan after the label, and the international carrier's
   // arrival, processing and departure scans on the way (Q2, Q3 and Q4).
@@ -142,11 +143,12 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['3P', 'in_transit'], ['6B', 'in_transit'],
   // Prepared for clearance, duties or taxes due, the parcel held until the
   // receiver pays them, the importer's identification number awaited for clearance, a government agency's hold
-  // pending its release (ER, which unlike VK has not been seen releasing), and the sender's commodity classification
+  // pending its release (ER, and RP in other words), and the sender's commodity classification
   // awaited for the international documents (XV), a delay for a government agency's hold (E4), and the import licence
-  // awaited from the customer for clearance (BJ).
+  // awaited from the customer for clearance (BJ). Under any of them, the agency's release or the hold resolved
+  // moves the parcel on.
   ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'], ['XV', 'customs'], ['E4', 'customs'],
-  ['BJ', 'customs'],
+  ['BJ', 'customs'], ['RP', 'customs'],
   // The import charges collected from the receiver at the door instead, seconds after 7F: the parcel
   // goes on, and nothing is asked of the receiver before it moves. Those charges paid or billed: the parcel goes on.
   ['1C', 'in_transit'], ['1D', 'in_transit'],
@@ -195,9 +197,9 @@ const ACTION_CODES: ReadonlyMap<string, RecipientAction> = new Map<string, Recip
   ['7F', 'duties'], ['OQ', 'duties'], ['B5', 'tax_id'], ['BJ', 'documents'],
 ]);
 
-/** What a scan's `actCode` asks the receiver to do, whatever the wording beside it. */
-export function upsRecipientAction(code: string): RecipientAction | undefined {
-  return ACTION_CODES.get(code.trim().toUpperCase());
+/** What a scan's `actCode` asks the receiver to do, whatever the wording beside it, unless that says the hold is over. */
+export function upsRecipientAction(code: string, description = ''): RecipientAction | undefined {
+  return HOLD_OVER.test(description.trim()) ? undefined : ACTION_CODES.get(code.trim().toUpperCase());
 }
 
 // The receiver's delivery change that sends the parcel back, as UPS words it under ZC: a return set up, not yet made.
@@ -210,12 +212,12 @@ const SENDER_RETURN_REQUESTED = /\bwe(?:['’]|&#39;)?ve received a request from
 
 /**
  * Whether a scan starts the parcel's way back to the sender: the receiver's change under ZC, the sender's request under
- * 78, the final attempt under 49 or the return under JA.
+ * 78, which UPS first lists without a code, the final attempt under 49 or the return under JA.
  */
 export function isUpsReturnStart(code: string | undefined, description = ''): boolean {
   const normalized = (code ?? '').trim().toUpperCase();
   return (normalized === 'ZC' && RETURN_REQUESTED.test(description)) || ((normalized === '49' || normalized === 'JA') && RETURN_STARTED.test(description))
-    || (normalized === '78' && SENDER_RETURN_REQUESTED.test(description));
+    || ((normalized === '78' || !normalized) && SENDER_RETURN_REQUESTED.test(description));
 }
 
 // The parcel on its way to UPS, as UPS words it under DP before its "in transit to a UPS facility" (AG) and origin scans:
@@ -233,6 +235,13 @@ const CUSTOMS_CONTACT = /^the customer requested ups contact them before submitt
 // That hold resolved, hours later under X9: the customer was reached and the parcel goes on. C2 words the end of its
 // own hold so, a minute after it.
 const HOLD_RESOLVED = /^a hold on your package has been resolved\.?$/i;
+// A hold over, alone or added to the hold's own sentence ("… Awaiting information from the customer. / A hold on your
+// package has been resolved."), and a government agency's release, under a code that otherwise holds the parcel at customs.
+const HOLD_OVER = /(?:^|\/ )a hold on your package has been resolved\.?$/i;
+const AGENCY_RELEASED = /^your package has been released by (?:a|the) government agency\b/i;
+
+// A receiver's request done under VM: the parcel waits at a UPS facility, in S7's words.
+const HELD_FOR_PICKUP = /^the package is being held for pickup as the receiver requested\b/i;
 
 // The import facility's parcel whose shipment data did not come ahead of it (C2): held at import until UPS has it.
 const IMPORT_UNANNOUNCED = /^your package arrived at import without prior notification\b/i;
@@ -262,7 +271,9 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
     if (CUSTOMS_MOVED_ON.test(text) || (normalized === 'X9' && HOLD_RESOLVED.test(text))) return 'in_transit';
     return CUSTOMS_CONTACT.test(text) ? 'customs' : undefined;
   }
-  return ACTIVITY_STAGES.get(normalized);
+  if (normalized === 'VM' && HELD_FOR_PICKUP.test(description.trim())) return 'ready_for_pickup';
+  const stage = ACTIVITY_STAGES.get(normalized);
+  return stage === 'customs' && (HOLD_OVER.test(description.trim()) || AGENCY_RELEASED.test(description.trim())) ? 'in_transit' : stage;
 }
 
 /**
@@ -333,6 +344,7 @@ const UNCODED_SCAN_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
 
 /** The stage of a scan UPS sent without an activity code, or undefined for wording it does not name. */
 export function upsUncodedScanStage(text: string): Stage | undefined {
+  if (isUpsReturnStart('', text)) return 'exception';
   return UNCODED_SCAN_STAGES.get(normalizeStatusWording(text));
 }
 

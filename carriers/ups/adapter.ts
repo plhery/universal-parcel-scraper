@@ -626,7 +626,7 @@ export function parseUPSTrackingResponse(
       if (!description) continue;
       const code = cleanScalar(raw.actCode, 8).toUpperCase();
       const stage = code ? upsActivityStage(code, description) : upsUncodedScanStage(description);
-      const action = upsRecipientAction(code);
+      const action = upsRecipientAction(code, description);
       events.push({
         ...codedClock(activityClock(raw, text(raw.location)), code),
         location: pagePlace(text(raw.location)),
@@ -845,7 +845,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     if (!description) continue;
     const code = cleanScalar(scanStatus.code, 8).toUpperCase();
     const stage = code ? upsActivityStage(code, description) : upsUncodedScanStage(description);
-    const action = upsRecipientAction(code);
+    const action = upsRecipientAction(code, description);
     events.push({
       ...codedClock(apiActivityClock(raw), code),
       location: apiPlace(raw.location),

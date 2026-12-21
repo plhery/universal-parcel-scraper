@@ -135,6 +135,8 @@ first, over HTTP.
   "City, ST 12345" when a state or province is named and "12345 City" otherwise. Once the parcel
   is delivered, `receivedBy` is `signed_by`. The API also names the destination, which becomes
   `receiver_name`.
+- A government agency's release and "A hold on your package has been resolved." move the parcel on
+  under the codes that otherwise hold it at customs, and the latter ends what `B5` or `7F` asks.
 - `service_name` is the service `additionalInformation.serviceInformation` names, without
   the trademark signs UPS adds to it.
 - A parcel UPS hands to the U.S. Postal Service for the last leg (Ground Saver, for one) has

@@ -456,6 +456,12 @@ describe('UPS structured response', () => {
       ['X9', 'A hold on your package has been resolved.', 'in_transit'],
       // A parcel at import whose shipment data did not come ahead of it, held there until UPS has it.
       ['C2', 'Your package arrived at Import without prior notification. UPS is working to resolve the issue.', 'customs'],
+      // The agency's release and a hold resolved, under codes that otherwise hold the parcel at customs.
+      ['ER', 'Your package has been released by a government agency.', 'in_transit'],
+      ['Z1', 'A hold on your package has been resolved.', 'in_transit'],
+      ['RP', 'Your package is pending release from a Government Agency. Once they release it, your package will be on its way.', 'customs'],
+      // The receiver's request done: the parcel waits at a UPS location.
+      ['VM', 'The package is being held for pickup as the receiver requested. Pickup must be made within 5 business days.', 'ready_for_pickup'],
       // UPS's own P.O. box correction and its own processing delay: the parcel goes on.
       ['A6', 'UPS cannot deliver to P.O. boxes. We&#39;ll deliver the package to the updated address.', 'in_transit'],
       ['04', 'A UPS processing error has delayed delivery. We&#39;re adjusting plans as quickly as possible. / Your delivery will be rescheduled.', 'in_transit'],
@@ -650,6 +656,27 @@ describe('UPS structured response', () => {
     ]);
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'WH', description: 'warehouse scan' }))
       .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+  });
+
+  it('asks nothing more of the receiver once UPS adds the end of the hold to its own sentence', () => {
+    const request = "Importer's consumer or business Identification number is required for clearance. Awaiting information from the customer.";
+    const read = (description: string) => parseUPSTrackingResponse(withScans([
+      scan('B5', description, '20260807 13:02:12'), scan('IP', 'Import Scan', '20260807 10:30:00'),
+    ], { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY).events?.[0];
+    expect(read(request)).toMatchObject({ stage: 'customs', recipient_action: 'tax_id' });
+    const resolved = read(`${request} / A hold on your package has been resolved.`);
+    expect(resolved).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(resolved).not.toHaveProperty('recipient_action');
+  });
+
+  it("reads the sender's request to have the parcel back, which UPS first lists without a code, as its return", () => {
+    const result = parseUPSTrackingResponse(withScans([
+      scan('AR', 'Arrived at Facility', '20260808 10:00:00'),
+      scan('', "We've received a request from the sender to return the package.", '20260807 11:43:00', ''),
+      scan('OF', 'Out For Delivery', '20260807 07:28:59'),
+    ], { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY);
+    expect(result.events?.map((event) => [event.stage, event.provider_leg ?? null])).toEqual([
+      ['exception', 'return'], ['exception', null], ['out_for_delivery', null]]);
   });
 
   it('reads the clearing agency\'s scan, which UPS sends without a code, as customs by its whole wording', () => {
