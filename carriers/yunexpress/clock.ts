@@ -38,3 +38,20 @@ export function yunExpressOriginLeg(rows: readonly { location: string; wording: 
     return originZone(place);
   });
 }
+
+/**
+ * The clocks of the notices a last-mile carrier writes before it has the parcel, which the feed relays without a place
+ * among China's rows, at that carrier's own digits: DPD's data record ("Sender goods issue") on Germany's clock, Canada
+ * Post's on Ottawa's, as both state them, and CTT Express's on UTC, seconds past the full hour its own feed gives in UTC.
+ */
+const PARTNER_NOTICES = new Map([
+  ['sender goods issue', 'Europe/Berlin'], ['electronic information submitted by shipper', 'America/Toronto'], ['en transito internacional', 'UTC'],
+]);
+// CTT Express's status with its number after it at times, which other partners word their rows with too.
+const IN_TRANSIT = /^in transit(?: \([a-z0-9]+\))?$/;
+
+/** The clock of a row that is a last-mile carrier's notice, given whether CTT Express is that carrier; null for any other row. */
+export function yunExpressNoticeZone(wording: string, cttExpress: boolean): string | null {
+  const words = wording.replace(/\s+/g, ' ').trim().toLowerCase();
+  return PARTNER_NOTICES.get(words) ?? (cttExpress && IN_TRANSIT.test(words) ? 'UTC' : null);
+}

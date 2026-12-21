@@ -834,6 +834,27 @@ describe('YunExpress captured response projection', () => {
     expect(other[1]).not.toHaveProperty('time');
   });
 
+  it("dates the notices a last-mile carrier writes while the parcel is in China on that carrier's clock", () => {
+    const events = (country: string, delivery: string, scans: readonly (readonly [string, string])[]) => {
+      const reply = fixture();
+      const item = reply.ResultList[0];
+      item.TrackData.ProcessGroupList = [['2026-03-22T10:00:00', 'Shipment is in transit to carrier----'], ...scans, ['2026-03-18T10:00:00', 'Arrived at origin facility----Mainland China, CN']]
+        .map(([date, content]) => ({ ProcessDetailList: [{ ProcessDate: date, ProcessContent: content, IsSignature: false, Comments: [], marks: [] }] }));
+      Object.assign(item.TrackInfo, { DestinationCountryCode: country, TrackingNumber: delivery, TrackEventDetails: [] });
+      Object.assign(item.TrackInfo.LastTrackEvent, { ProcessDate: '2026-03-22T10:00:00', ProcessContent: 'Shipment is in transit to carrier', ProcessLocation: '', GmtProcessTimezone: 'GMT+08:00' });
+      return parse(reply, NUMBER).events!.slice(1, -1).map(({ time, time_zone, time_zone_basis }) => [time, time_zone, time_zone_basis]);
+    };
+    // DPD's data record, whose depot is no place, Canada Post's and CTT Express's in its own words.
+    expect(events('DE', '01000000000001', [['2026-03-19T18:30:00', 'Sender goods issue----Exampletown']])).toEqual([['2026-03-19T18:30:00+01:00', 'Europe/Berlin', 'carrier']]);
+    expect(events('CA', '1000000000000001', [['2026-03-19T18:30:00', 'ELECTRONIC INFORMATION SUBMITTED BY SHIPPER----']]))
+      .toEqual([['2026-03-19T18:30:00-04:00', 'America/Toronto', 'carrier']]);
+    const ctt = '0082800011298638008391';
+    const waiting = [['2026-03-19T17:00:21', 'En Transito Internacional----'], ['2026-03-19T15:00:33', 'In Transit----']] as const;
+    expect(events('ES', ctt, waiting)).toEqual([['2026-03-19T17:00:21Z', 'UTC', 'carrier'], ['2026-03-19T15:00:33Z', 'UTC', 'carrier']]);
+    // Another partner words its rows "In Transit" too, which say nothing about their clock.
+    expect(events('ES', '000000000001', waiting)[1]).toEqual([undefined, undefined, undefined]);
+  });
+
   it('files every recorded wording under its recorded stage', () => {
     for (const entry of statuses.entries) {
       if (!entry.wording) expect(yunExpressCodeStatus(Number(entry.code)), entry.code).toBeDefined();

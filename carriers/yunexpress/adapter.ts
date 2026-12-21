@@ -19,7 +19,7 @@ import { chinaPostAirline, chinaPostDestinationScan } from '../china-post/status
 import { emileStage } from '../emile/status.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
-import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, yunExpressOriginLeg } from './clock.js';
+import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, yunExpressNoticeZone, yunExpressOriginLeg } from './clock.js';
 import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, keepBrokerAfterClearance, readDhlRoundLoading, withoutMarkup, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const API = 'https://services.yuntrack.com/Track/Query';
@@ -90,6 +90,15 @@ function destinationPreAdvice(description: string, location: string, country: st
     const time = firstOccurrence(DateTime.fromISO(clock.local_time, { zone })).toISO({ suppressMilliseconds: true })!;
     return { ...clock, time, time_zone: zone, time_zone_basis: 'destination', location: '' };
   };
+}
+
+/** Dates the notices a last-mile carrier writes before it has the parcel on that carrier's clock (`yunExpressNoticeZone`). */
+function datePartnerNotices(events: CarrierEvent[], cttExpress: boolean): CarrierEvent[] {
+  return events.map((event) => {
+    const zone = event.time || !event.local_time || event.location ? null : yunExpressNoticeZone(event.description ?? '', cttExpress);
+    const time = zone && firstOccurrence(DateTime.fromISO(event.local_time!, { zone })).toISO({ suppressMilliseconds: true });
+    return zone && time ? { ...event, time, time_zone: zone, time_zone_basis: 'carrier' } : event;
+  });
 }
 
 /**
@@ -332,6 +341,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const declared = deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? deliveryNumber : '';
   const laPosteRelay = country === 'FR' && declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('la-poste');
   const emileRelay = country === 'CA' && declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('emile');
+  const cttExpressRelay = ['ES', 'PT'].includes(country) && declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('ctt-express');
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   const contents: string[] = [];
@@ -409,7 +419,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     throw new IndeterminateError('YunExpress', 'YunExpress returned incomplete parcel history');
   }
   const domestic = /^[A-Z]{2}$/.test(country) && clean(info.OriginCountryCode, 8).toUpperCase() === country;
-  const landed = dateArrivalAirport(events, info.DestAirport, country);
+  const landed = dateArrivalAirport(datePartnerNotices(events, cttExpressRelay), info.DestAirport, country);
   const dated = datePlacedLatest(dateEmileScans(unlabelJAndTAuScans(officesAsPlaces(dateDestinationLeg(dateChinaPostScans(dateOriginLeg(landed), country), lastOffset, domestic)), country), emileRelay), country);
   // Each step dates the scans in place, one for one.
   const decided = decider && dated[events.indexOf(decider)];
