@@ -4184,6 +4184,14 @@ describe('ParcelsApp result parsing', () => {
       ?.map((event) => event.time ?? event.local_time);
     expect(leg('GB')).toEqual(['2026-11-20T09:12:00.000Z', '2026-11-19T22:47:00.000Z', '2026-11-19T15:05:00.000Z', '2026-11-16T22:33:00.000Z']);
     expect(leg('AU', 'EXA')).toEqual(['2026-11-20T09:12:00.000', '2026-11-19T22:47:00.000', '2026-11-19T15:05:00.000', '2026-11-16T22:33:00.000Z']);
+    // So are the delivering carrier's rows it relays after the batch hand-over: read on China's clock, a French sort came
+    // seven hours before Yanwen's own instant of it, stated +01:00.
+    const lastMile = (destinationCode: string) => parseParcelsAppResponse({ carriers: ['Yanwen Logistics'], destinationCode,
+      states: [{ date: '2026-12-21T09:18:00Z', status: 'Your shipment is in process at sorting center', carrier: 0 },
+        { date: '2026-12-20T20:54:00Z', status: 'Batch delivery to carrier', carrier: 0 }] }, number, identity()).events
+      ?.map((event) => event.time ?? event.local_time);
+    expect(lastMile('FR')).toEqual(['2026-12-21T08:18:00.000Z', '2026-12-20T19:54:00.000Z']);
+    expect(lastMile('US')).toEqual(['2026-12-21T09:18:00.000', '2026-12-20T20:54:00.000']);
     // FAR's tracker states each scan's offset, China's or the last-mile carrier's abroad, and ParcelsApp
     // keeps the digits alone: read on FAR's Chinese clock, an Argentine scan came 11 hours early.
     const far = parseParcelsAppResponse({ carriers: ['FAR'], states: [scan('2026-11-06T06:39:05Z'), scan('2026-11-04T13:19:00Z', 'Example City')] },

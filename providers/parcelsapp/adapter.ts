@@ -737,6 +737,12 @@ function sunyouDestinationZone(location: string, destination: string | null): st
  */
 const YANWEN_DESTINATION_LEG = /^(?:arrived at destination airport|port of destination - arrival|pick up by local carrier at destination port|international shipment release - import|batch delivery to carrier)$/i;
 /**
+ * The delivering carrier's rows Yanwen relays after its batch hand-over, in its own English ("Your shipment is in process
+ * at sorting center"), are on the destination's clock too: ParcelsApp's copy of a French sort, read on Yanwen's Chinese
+ * clock, came seven hours before Yanwen's own instant of it.
+ */
+const YANWEN_LAST_MILE = /^your shipment (?:has been accepted by delivery carrier|has arrived at sorting center|is in process at sorting center|has been processed at sorting center and ready for shipping|is out for delivery|has been delivered successfully)$/i;
+/**
  * Speedaf's own feed dates each scan on its site's clock: China's up to the
  * departing flight ("Cargo flight departured"), then the destination's.
  * ParcelsApp keeps the digits under a UTC label, and its Cainiao copies of the
@@ -1977,7 +1983,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
     if (zone) return zone;
   }
   if (key === 'sunyousytrack' && SUNYOU_DESTINATION_LEG.test(status.trim())) return sunyouDestinationZone(scanLocation(name, state.location), destination);
-  if (carrier === 'yanwen' && YANWEN_DESTINATION_LEG.test(status.trim())) return countryTimeZone(destination);
+  if (carrier === 'yanwen' && (YANWEN_DESTINATION_LEG.test(status.trim()) || YANWEN_LAST_MILE.test(status.trim()))) return countryTimeZone(destination);
   if (carrier === 'imile') {
     const country = countryCode(destination);
     return IMILE_FORWARDER_COPY.test(status.trim()) ? 'Asia/Shanghai' : country ? imileCountryClock(country) : null;
@@ -2461,7 +2467,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // office or at a facility abroad whose office code names no single clock, Correos's and a relaying
   // post's copies of an origin post's scan from a country of several clocks, Juxi Express's copy of a
   // local carrier's scan there (`juxiExpressAbroadZone`) and HuaHan's (`huahanZone`), SFC's of a destination scan (`sfcAbroadZone`), Yanwen's
-  // destination leg bound for a country of several clocks (`YANWEN_DESTINATION_LEG`), a scan of a
+  // destination leg and last mile bound for a country of several clocks (`YANWEN_DESTINATION_LEG`), a scan of a
   // line on its place's clock that its place does not date (`PLACE_CLOCK_LINES`), and Pitney
   // Bowes's relay of a destination post's scan on a parcel bound for no single clock (`pitneyBowesClock`), and
   // a partner's scan APC relays or a FedEx International Connect scan without a place.

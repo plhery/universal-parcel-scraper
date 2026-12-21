@@ -475,6 +475,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // A Hong Kong forwarder's export release with its slash spaced and the city after it, as ParcelsApp relays a Shenshijie
   // parcel's "Export customs / released Hong Kong": the release, as the shared rules read "Export customs/release [City]".
   if (/^(?:import|export) customs \/ released?(?: [a-z][a-z .'-]{1,40})?$/i.test(description)) return 'in_transit';
+  // Israel Post's sort to the delivery point once customs released the parcel, as ParcelsApp relays it ("Sorted to delivery
+  // point (after Customs)"): the parcel moves on, as Israel Post's own map reads its release towards the delivery point.
+  if (/^sorted to delivery point \(after customs\)[.!]?$/i.test(description)) return 'in_transit';
   // Customs wording outranks a provider's own stage. The shared rules tell a
   // release or a completed clearance, and a refusal, from customs still at work.
   if (/customs|clearance/i.test(description)) {
@@ -808,6 +811,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^item posted[.!]?$|^objeto postado(?: apos o horario limite da unidade)?[.!]?$/i.test(value)) return 'accepted';
   if (/^item in transfer - please wait[.!]?$|^objeto em transferencia - por favor aguarde[.!]?$|^item received at the export unit in the country of origin[.!]?$|^item received by the brazilian post[.!]?$|^objeto recebido pelos correios do brasil[.!]?$/i.test(value)) return 'in_transit';
   if (/^need to inform (?:the )?recipient['’]?s cpf\/cnpj[.!]?$|^necessidade de informar (?:o )?cpf\/cnpj do destinatario[.!]?$/i.test(value)) return 'customs';
+  // Correios' selection of the item for inspection by the authority (PAR/08), which Ship24 relays without its code:
+  // customs, as Correios' own map reads the code.
+  if (/^objeto selecionado para fiscalizacao pela autoridade competente[.!]?$/i.test(value)) return 'customs';
   // An import clearance stopped by the declaration's invalid tariff code ("Invalid HSCode"), as ParcelsApp relays it after a
   // Cainiao parcel's "Import clearance start": held until the sender corrects it, as CACESA's map reads customs holding a
   // parcel over its documents, not customs at work.
@@ -1202,8 +1208,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // transport at the same second from DPD's data, while the parcel is still in Poland.
   if (/^sending a package abroad[.!]?$/i.test(value)) return 'accepted';
   // A cross-border line's pallet scanned at a warehouse on its way, and the parcel cleared at the second of its customs
-  // release, as Ship24 relays them.
-  if (/^pallet scan event at warehouse[.!]?$|^parcel has been cleared[.!]?$/i.test(value)) return 'in_transit';
+  // release, as Ship24 relays them. ParcelsApp words Israel Post's release "Parcel cleared", as JYTD's map reads it.
+  if (/^pallet scan event at warehouse[.!]?$|^parcel (?:has been )?cleared[.!]?$/i.test(value)) return 'in_transit';
+  // A customs broker handing the cleared parcel to the carrier that delivers it, as Ship24 relays Asendia's row: on the way.
+  if (/^handover by broker to delivery partner[.!]?$/i.test(value)) return 'in_transit';
   // Pro Carrier's hub putting the parcel on a pallet for the line haul, as ParcelsApp relays it with its sentence
   // ("Parcel added to pallet/group. Scanned to pallet/load"), in transit as Pro Carrier's own map reads it.
   if (/^parcel added to pallet\/group(?:\. scanned to pallet\/load)?[.!]?$/i.test(value)) return 'in_transit';

@@ -2143,8 +2143,12 @@ describe("universal providers' answers", () => {
       ['Przesyłka w transporcie', 'in_transit'], ['Wysłanie przesyłki z Polski', 'in_transit'], ['Przyjęta w kraju przeznaczenia', 'in_transit'],
       // DPD Poland's courier collecting a parcel bound abroad, in ParcelsApp's English.
       ['Sending a package abroad', 'accepted'],
-      // A cross-border line's pallet scan and customs release, as Ship24 relays them.
-      ['Pallet scan event at warehouse', 'in_transit'], ['Parcel has been cleared', 'in_transit'],
+      // A cross-border line's pallet scan and customs release, as Ship24 relays them, Israel Post's release and its sort
+      // afterwards in ParcelsApp's words, and a broker's hand-over to the delivering carrier.
+      ['Pallet scan event at warehouse', 'in_transit'], ['Parcel has been cleared', 'in_transit'], ['Parcel cleared', 'in_transit'],
+      ['Sorted to delivery point (after Customs)', 'in_transit'], ['Handover by Broker to Delivery Partner', 'in_transit'],
+      // Correios' selection for inspection (PAR/08), relayed without its code.
+      ['Objeto selecionado para fiscalização pela autoridade competente', 'customs'],
       ['Instruction data transmitted to DPD', 'registered'], ['Order confirmed.', 'registered'], ['Order received successfully', 'registered'],
       ['Package finished', 'registered'], ['Package is ready for shipping from the warehouse', 'registered'],
       ['Package ready for shipping from warehouse', 'registered'], ['Package shipped out from warehouse', 'in_transit'],
@@ -2382,7 +2386,7 @@ describe("universal providers' answers", () => {
       // A store receipt that is a drop-off or a collection, and a retailer's order sent to its store.
       'Received at Example Store', 'Your order has been shipped from Example center to the store',
       'The shipment was taken care of at the post office by the sender', 'The shipment is on delivery hold',
-      'Parcel has been cleared for return', 'Pallet scan event at warehouse for return', 'Wysłanie przesyłki z Polski wstrzymane',
+      'Parcel has been cleared for return', 'Parcel cleared for return', 'Pallet scan event at warehouse for return', 'Wysłanie przesyłki z Polski wstrzymane',
       'Przyjęta w kraju przeznaczenia do zwrotu', 'Not at sender', 'Carrier prealert. Received', 'Received at terminal for return',
       'The shipment has been taken over by Hermes in Musterstadt',
       'Shipment in warehouse - awaiting delivery appointment confirmation from the recipient']) {
