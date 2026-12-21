@@ -62,9 +62,9 @@ proxy it is the only read, and the solver passes there often enough to matter.
   not an attempt, and an arrangement with the recipient while the round is out moves nothing.
 - A row has a day and a second without a zone, on the clock of the station that scanned it,
   in Colombia so far; the rows keep them as wall clocks.
-- `tracking.refresh` asks a parcel at most hourly, and four hours after a check that failed: a
-  lookup that did not get past the checkbox spends a minute or two of browser reads, and asking
-  again within the hour mostly meets the same refusal.
+- `tracking.refresh` asks a parcel at most hourly, failed checks included: a check mostly fails
+  while Chrome rests after Google's block page or has used its hour's clips, and an hour later it
+  may ask again.
 - The tracker's only notice, `Guía no encontrada`, answers both a number it does not hold and a
   token it refuses. The helper sends the token seconds after the checkbox issues it, well within
   its two minutes, so the notice reads as not found.

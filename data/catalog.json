@@ -105132,7 +105132,7 @@
       "adapter": "pasarex",
       "refresh": {
         "minMinutes": 60,
-        "afterFailureMinutes": 240
+        "afterFailureMinutes": 60
       },
       "localClocks": true,
       "browser": true
