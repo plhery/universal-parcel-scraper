@@ -52,6 +52,9 @@ suggesting it: a parcel J&T Brazil does not know falls back to the other carrier
 A link to its tracker names J&T Brazil for those waybills only: a shop's eighteen-digit order number
 pasted into the link is refused by the form, so it is detected on its own.
 Other aliases and the CPF/CNPJ, account and proof-of-delivery branches are outside this adapter.
+The same host's captcha-free `logisticsTracking/v2/getDetailByWaybillNo` refuses a number without the
+recipient's CPF, and `trace/planTime`, the only place the site states a delivery estimate, asks for a
+signed-in account.
 
 Samples and provenance live in [`numbers.json`](numbers.json). The current portal's query
 only opens the form; the browser helper fills it instead of assuming the query submitted it.
