@@ -225,6 +225,15 @@
       "note": "The destination's customs holding the item after it was presented."
     },
     {
+      "code": "88500",
+      "wording": "Item held by export customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The origin's export customs holding the item after it was presented to them, the day before they released it."
+    },
+    {
       "code": "21600",
       "wording": "Arrival at outward office of exchange",
       "language": "en",

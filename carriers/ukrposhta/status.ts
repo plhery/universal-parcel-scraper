@@ -39,6 +39,8 @@ const CODES: Record<string, ClassifiedStatus> = {
   '82700': { status: 'in_transit', stage: 'customs' },
   '82800': { status: 'in_transit', stage: 'in_transit' },
   '87500': { status: 'in_transit', stage: 'customs' },
+  // The origin's export customs holding the item after it was presented to them, the day before they release it (89100).
+  '88500': { status: 'in_transit', stage: 'customs' },
   '89000': { status: 'in_transit', stage: 'customs' },
   '89100': { status: 'in_transit', stage: 'in_transit' },
   '97700': { status: 'in_transit', stage: 'in_transit' },
