@@ -59,7 +59,9 @@ shows it: for an object in transit that it does not mark as late. The service is
 product category the portal names, such as SEDEX. A unit's place is its town and state
 followed by `BR`, since a state code alone reads as a country (PR as Puerto Rico, ES as
 Spain). A receipt worded to end with its unit, "Objeto recebido em", reads "Objeto recebido"
-when the reply gives the unit no address. Addresses, recipients, proof images and tokens are excluded.
+when the reply gives the unit no address. Addresses, recipients, proof images and tokens are excluded. A scan
+that withdraws the one before it ("Favor desconsiderar a informação anterior") puts the item back
+at the stage it had before the withdrawn scan.
 
 Mail from abroad keeps the S10 number of the post that sent it. The portal lists that post's
 posting, office of exchange and dispatch (a transfer without a Brazilian unit, before the

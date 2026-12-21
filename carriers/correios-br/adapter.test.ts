@@ -67,9 +67,29 @@ describe('Correios parser', () => {
     expect(answer('BDE/01', 'Aguardando pagamento')).toEqual({ kind: 'mapped', stage: 'delivered' });
     // The delivery recorded by another unit after the delivering unit's own.
     expect(answer('BDR/01', 'Objeto entregue ao destinatário')).toEqual({ kind: 'mapped', stage: 'delivered' });
-    // Correios withdrawing the scan before it keeps that scan's stage until the next one.
+    // Correios withdrawing the scan before it: the history gives its stage, not the map.
     const withdrawn = answer('EST/11', 'Favor desconsiderar a informação anterior');
-    expect(withdrawn.kind === 'intentional_gap' && withdrawn.note).toContain('keeps the stage of the scan before it');
+    expect(withdrawn.kind === 'intentional_gap' && withdrawn.note).toContain('the stage the item had before the scan it withdraws');
+  });
+
+  it('puts an item back where it was before a scan Correios withdraws a second later', () => {
+    const clock = (time: string) => ({ date: `2026-01-07 ${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
+    const history = [
+      scan('EST', '11', 'Favor desconsiderar a informação anterior', clock('11:00:01')),
+      scan('BDE', '01', 'Objeto entregue ao destinatário', clock('11:00:00')),
+      scan('OEC', '01', 'Objeto saiu para entrega ao destinatário', clock('09:00:00')),
+      scan('RO', '01', 'Objeto em transferência - por favor aguarde', clock('08:00:00')),
+    ];
+    const withdrawn = parseCorreios({ codObjeto: NUMBER, situacao: 'T', eventos: history }, NUMBER);
+    expect(withdrawn).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    expect(withdrawn.delivered_at).toBeUndefined();
+    expect(withdrawn.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'delivered', 'out_for_delivery', 'in_transit']);
+    // The next scan says what happened.
+    const attempted = parseCorreios({ codObjeto: NUMBER, situacao: 'T', eventos: [
+      scan('BDR', '20', 'Objeto não entregue - carteiro não atendido', clock('11:20:00')), ...history] }, NUMBER);
+    expect(attempted).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    // With nothing before the withdrawn scan, no stage is made up.
+    expect(parseCorreios({ codObjeto: NUMBER, eventos: history.slice(0, 2) }, NUMBER).current_stage).toBeUndefined();
   });
 
   it('holds an import in customs while Correios waits for its taxes or fee, whatever code the scan carries', () => {

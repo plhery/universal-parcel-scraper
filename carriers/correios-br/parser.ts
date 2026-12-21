@@ -2,6 +2,7 @@ import { DateTime, IANAZone } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -110,6 +111,18 @@ function laterPostingsInTransit(events: CarrierEvent[], declaredAhead: ReadonlyS
   }
 }
 
+// "Favor desconsiderar a informação anterior": the scan before it, a second or so earlier, does not count.
+const WITHDRAWAL = 'EST/11';
+
+/** A withdrawal puts the item back where it was before the scan it withdraws. Events are newest first. */
+function withdrawnScansUndone(events: CarrierEvent[]): void {
+  for (let index = events.length - 1; index >= 0; index--) {
+    if (events[index]!.provider_code !== WITHDRAWAL) continue;
+    const stage = events.slice(index + 2).find((event) => event.stage)?.stage;
+    if (stage) events[index] = { ...events[index]!, stage };
+  }
+}
+
 export function parseCorreios(payload: unknown, number: string, requestBound = false): CarrierResult {
   const requested = normalizeCorreiosNumber(number);
   if (!isRecord(payload)) throw new SchemaError('Correios');
@@ -169,11 +182,13 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
   }
   if (!events.length) throw new IndeterminateError('Correios', 'Correios returned no tracking scans');
   laterPostingsInTransit(events, declaredAhead);
+  withdrawnScansUndone(events);
   // The single-object response is newest first. Keep unresolved clocks there.
   const latest = events[0]!;
   const mapped = classifyCorreiosScan(latest.provider_code ?? '', latest.description ?? '');
   const service = isRecord(payload.tipoPostal) ? clean(payload.tipoPostal.categoria, 80) : '';
-  const status = latest.stage === 'registered' ? 'pending' : mapped?.status ?? 'unknown';
+  const status = latest.stage === 'registered' ? 'pending'
+    : mapped?.status ?? (latest.stage ? languageStageStatus(latest.stage as Stage) : 'unknown');
   return { status, ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: expectedDay(payload, latest.stage), ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),

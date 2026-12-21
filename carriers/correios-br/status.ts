@@ -144,6 +144,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code && CORREIOS_CODE.test(code) ? classifyCorreiosScan(code, wording)?.stage : STAGE_BY_WORDING.get(wording)),
   gaps: [{
     code: 'EST/11',
-    note: 'Correios withdrawing the scan before it ("favor desconsiderar a informação anterior"), a second after a cancelled delivery run: no step of its own, so it keeps the stage of the scan before it until the next scan.',
+    note: 'Correios withdrawing the scan before it ("favor desconsiderar a informação anterior"), a second after a cancelled delivery run or an attempt: no step of its own. The adapter gives it the stage the item had before the scan it withdraws, until the next scan.',
   }],
 };
