@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { parseLexThaiSearch } from './parser.js';
@@ -36,12 +37,21 @@ describe('LEX Thailand guest tracking', () => {
     }
   });
 
+  it('is asked by recognition about its numbers, and knows one only when the search lists it', async () => {
+    expect(recognitionAskedCarriers(number)).toEqual(['lex-th']);
+    expect(recognitionAskedCarriers('LEXDO9900000007')).toEqual(['lex-th']);
+    const reply = (body: unknown) => adapter({ fetcher: vi.fn<typeof fetch>().mockImplementation(async () =>
+      new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })), recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(reply(found).recognize!(number)).resolves.toMatchObject({ known: true });
+    await expect(reply(unknown).recognize!(number)).resolves.toEqual({ known: false });
+  });
+
   it('tracks only through the Thai tenant and the supplied transport', async () => {
     const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(found)));
     const tracker = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null,
       browserExecutablePath: null, userAgent: 'Test/1.0' });
     await expect(tracker.track({ number: 'lexpu 0718466614' })).resolves.toMatchObject({ status: 'delivered' });
-    expect(tracker.recognize).toBeUndefined();
+    expect(tracker.recognize).toBeTypeOf('function');
     expect(fetcher).toHaveBeenCalledExactlyOnceWith('https://lex.th/api/search_packages', expect.objectContaining({
       method: 'POST', body: JSON.stringify({ trackingNumbers: [number] }), signal: expect.any(AbortSignal),
     }));

@@ -8,6 +8,7 @@ The public page posts one parcel number in `trackingNumbers` to `lex.th/api/sear
 The adapter shares the LEX Indonesia client and status map. It checks the whole number in the
 reply and requires at least one leg to name LEX TH. An empty package list means no record. The
 client retries once after a network failure within the same lookup budget.
+Recognition asks the same search.
 
 The guest endpoint gives the current status alone. The detailed history asks for the recipient's
 phone digits. Alibaba's bot check, which can refuse an address on every LEX site at once, is read as

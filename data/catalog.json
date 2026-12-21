@@ -85706,6 +85706,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "lex-th",
+      "recognitionRank": 114,
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 60,

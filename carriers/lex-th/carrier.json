@@ -23,6 +23,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 114
+    },
     "refresh": {
       "minMinutes": 60,
       "afterFailureMinutes": 60,
