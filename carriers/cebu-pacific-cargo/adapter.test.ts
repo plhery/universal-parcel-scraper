@@ -32,3 +32,15 @@ it('sends nothing for another airline’s prefix or a failed check digit', async
   }
   expect(fetcher).not.toHaveBeenCalled();
 });
+
+it('reads the dates of a public waybill month first, three days from booking to delivery', async () => {
+  const delivered = readFileSync(new URL('./fixtures/delivered.html', import.meta.url), 'utf8');
+  const result = await adapter(environment(vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(delivered)))).track({ number: '203-18259872' });
+  expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered at DVO', weight_kg: 18 });
+  expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
+    ['2015-04-10T16:19:00', 'DVO', 'Delivered', 'delivered'],
+    ['2015-04-08T18:15:00', 'MNL', 'Manifested', undefined],
+    ['2015-04-08T15:10:00', 'MNL', 'Accepted', 'accepted'],
+    ['2015-04-08T15:09:00', 'MNL', 'Booked', 'registered'],
+  ]);
+});

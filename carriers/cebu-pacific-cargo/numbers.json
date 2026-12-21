@@ -1,5 +1,39 @@
 {
   "carrier": "cebu-pacific-cargo",
-  "gap": "No public page shows a Cebu Pacific Cargo number.",
-  "records": []
+  "records": [
+    {
+      "number": "203-18259872",
+      "role": "shipment",
+      "evidence": "merchant_published_example",
+      "source": {
+        "url": "https://github.com/razizaheer/yamlogistics-website/blob/main/tracking/cebu-pacific-203-awb-tracking.html",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "A customs broker's page gives it as an example Cebu Pacific waybill",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "Cebu Pacific's tracker shows it delivered from Manila to Davao."
+    }
+  ]
 }

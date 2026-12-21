@@ -33797,6 +33797,33 @@
     ]
   },
   {
+    "input": "203-18259872",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "blue-dart",
+      "japan-post",
+      "aramex",
+      "coordinadora",
+      "fukuyama",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
     "input": "203000520027",
     "carrier": "unknown",
     "confidence": "low",

@@ -8318,6 +8318,12 @@
     "reason": "Air Canada Cargo's air waybills are its prefix 014 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
   },
   {
+    "carrier": "cebu-pacific-cargo",
+    "pattern": "^203\\d{8}$",
+    "kind": "by_design",
+    "reason": "Cebu Pacific Cargo's air waybills are its prefix 203 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
+  },
+  {
     "carrier": "air-china-cargo",
     "pattern": "^999\\d{8}$",
     "kind": "by_design",

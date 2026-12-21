@@ -151,7 +151,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'ec-courier-network': ['ECN0000000001'],
   'tap-cargo': ['04799999981'], rangel: ['TEST0000000001'], 'tarom-cargo': ['281-40404044'],
   'air-algerie-cargo': ['124-99999992'], 'air-astana-cargo': ['465-99999992'], 'pia-cargo': ['214-99999992'],
-  'cebu-pacific-cargo': ['203-99999992'], 'wideroe-cargo': ['701-99999992'], 'air-india-cargo': ['098-99999992'],
+  'wideroe-cargo': ['701-99999992'], 'air-india-cargo': ['098-99999992'],
   'nk-logistic': ['NKTEST0000000001'], crosswin: ['CWTEST0000000001'], paxy: ['TEST0000000001'], epaka: ['TEST0000000001'],
   citytrans: ['CT2026000001'], schoeni: ['TA20260001'], 'southwest-cargo': ['52612345675'],
   'aloha-air-cargo': ['687-00000000'], 'northern-air-cargo': ['345-00000000'], 'union-express': ['TEST0000000001'],

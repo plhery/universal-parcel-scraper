@@ -15,20 +15,21 @@ Cebu Pacific Cargo, sold as CEB Cargo, is the cargo service of Cebu Pacific (Ceb
 - Booking and acceptance rows have their own event clock. The flight milestones only give the flight
   clock, which for a departure or an arrival is the time of that movement. No clock has an offset, so
   all stay station wall clocks.
+- This tenant writes its dates month first, unlike the platform's other tenants on the shared helper: its
+  public sample is booked, flown and delivered on three consecutive days that way, and a month apart the
+  other way round.
 - The milestones are the platform's English words, staged as [Akasa's](../akasa-air-cargo/statuses.json);
   a manifest row keeps no stage, as the departure follows it.
 - Pieces, route, flights and containers are not kept.
 
 ## Limitations
 
-- No public Cebu Pacific air waybill has been found, so the found layout is read as the platform's other
-  tenants give it. The live check covers the link and the not-found answer.
 - Select Cebu Pacific Cargo and enter the full air waybill. Every airline uses the same waybill format, so
   detection does not offer it.
 
 ## Numbers
 
-Its air waybills are the prefix 203, which [IATA's accounting code list](https://www.iata.org/globalassets/iata/services/financial-services/sis/member-list/b16-ispa-attachment-f.pdf) gives Cebu Pacific Air, and an eight-digit serial whose last digit is the first seven modulo 7. No public page shows one, so there is no rule.
+Its air waybills are the prefix 203, which [IATA's accounting code list](https://www.iata.org/globalassets/iata/services/financial-services/sis/member-list/b16-ispa-attachment-f.pdf) gives Cebu Pacific Air, and an eight-digit serial whose last digit is the first seven modulo 7. Other airlines' waybills differ only by their prefix, so there is no rule.
 
 ## Testing
 

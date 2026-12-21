@@ -16,6 +16,8 @@ export interface SmartKargoPortal {
    * redirect to the same page; `form` (the default) posts the tracker's ASP.NET form.
    */
   route?: 'form' | 'link';
+  /** The tenant writes its dates month first, as MM/dd/yyyy. The others write the day first. */
+  monthFirst?: boolean;
 }
 
 export function normalizeSmartKargoNumber(raw: string, { provider, prefix }: SmartKargoPortal): string {
@@ -59,9 +61,10 @@ export function smartKargoFormFields(html: string, number: string, { provider, t
 }
 
 function readRows($: CheerioAPI, table: string, statusColumn: string, dateColumns: string[],
-  { provider, stageForWording }: SmartKargoPortal): CarrierEvent[] {
+  { provider, stageForWording, monthFirst }: SmartKargoPortal): CarrierEvent[] {
   const rows = control($, table).find('tr').toArray();
   if (!rows.length) return [];
+  const day = monthFirst ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
   const headings = $(rows[0]).children('th').toArray().map(cell => clean($(cell).text()));
   const station = headings.indexOf('Station');
   const status = headings.indexOf(statusColumn);
@@ -75,7 +78,7 @@ function readRows($: CheerioAPI, table: string, statusColumn: string, dateColumn
     if (cells.length !== headings.length || !description || !written) {
       throw new SchemaError(provider, 'The tracker returned an incomplete event');
     }
-    const time = DateTime.fromFormat(written, written.length === 16 ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy HH:mm:ss', { zone: 'UTC' });
+    const time = DateTime.fromFormat(written, written.length === 16 ? `${day} HH:mm` : `${day} HH:mm:ss`, { zone: 'UTC' });
     if (!time.isValid) throw new SchemaError(provider, 'The tracker returned an invalid event date');
     const stage = stageForWording(description);
     return {
