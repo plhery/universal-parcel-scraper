@@ -361,6 +361,22 @@
       "note": "The destination country's customs releasing the item, at the airport in 【】."
     },
     {
+      "wording": "目的国进口清关中（ Currently undergoing customs clearance in the destination country ）",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The destination country's import clearance under way, with its English after the Chinese in brackets."
+    },
+    {
+      "wording": "目的国清关完成 (Customs clearance in the destination country has been completed ）",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "That clearance completed the day after, in the same two languages: the parcel goes on."
+    },
+    {
       "wording": "Arrived processing center",
       "language": "en",
       "stage": "in_transit",

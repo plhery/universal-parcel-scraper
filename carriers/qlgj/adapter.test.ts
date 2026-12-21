@@ -183,7 +183,10 @@ describe('Qilin International tracking adapter', () => {
     for (const [description, stage] of [['邮件到达处理中心【示例市】', 'in_transit'], ['启运【HK】', 'in_transit'],
       ['邮件离开【示例营业部】，正在发往【样例中心】', 'in_transit'], ['目的国清关完成【ATH】', 'in_transit'],
       // A row the tracker echoes after it, "(中文:…)", by the row before the echo.
-      ['包裹已经起飞(中文:包裹已经起飞)', 'in_transit']] as const) {
+      ['包裹已经起飞(中文:包裹已经起飞)', 'in_transit'],
+      // The destination's import clearance under way, then completed, each with its English after it in brackets.
+      ['目的国进口清关中（ Currently undergoing customs clearance in the destination country ）', 'customs'],
+      ['目的国清关完成 (Customs clearance in the destination country has been completed ）', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
     for (const description of ['Estimated departure is March 5th', 'Estimated arrival date is March 22nd', 'Expected flight on Mar. 5th',
