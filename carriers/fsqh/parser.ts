@@ -1,5 +1,5 @@
 import { usStateTimeZone } from '../../core/time/index.js';
-import { isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
+import { isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import type { HualeiRow, HualeiTenant } from '../gzyl/hualei.js';
 import { repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
 import { fsqhEnglish, fsqhStage, isFsqhNotice } from './status.js';
@@ -52,25 +52,6 @@ function fromUsWarehouse(rows: readonly HualeiRow[]): boolean {
   const warehouse = rows.filter((row) => WAREHOUSE.has(row.code.trim()));
   return warehouse.length > 0 && !rows.some(inChina)
     && warehouse.every((row) => /^[A-Z]{2}$/.test(row.location.trim()) && usStateTimeZone(row.location) !== null);
-}
-
-// The platform's stamps, on Beijing's clock, and a row's clock, as the track interface writes them.
-const HUALEI_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
-const digits = (clock: string | undefined): number => {
-  const match = HUALEI_CLOCK.exec(clock?.trim() ?? '');
-  return match ? Date.parse(`${match[1]}T${match[2]}Z`) : Number.NaN;
-};
-// Every US clock is at least twelve hours behind Beijing's.
-const US_BEHIND_BEIJING_MS = 12 * 3_600_000;
-
-/**
- * Whether the platform wrote a row less than twelve hours after its clock's digits. Read on a US place's clock, the
- * scan would then come after the row was written, so the row is on the platform's clock: a copy of GOFO's hub scan
- * written eight hours after its digits, GOFO's own reply giving the same instant on Chicago's clock 14 hours earlier.
- */
-function writtenBeforeUsScan(clock: string, written: string | undefined): boolean {
-  const gap = digits(written) - digits(clock);
-  return Number.isFinite(gap) && gap < US_BEHIND_BEIJING_MS;
 }
 
 /**

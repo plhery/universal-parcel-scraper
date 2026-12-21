@@ -92,8 +92,10 @@ country's clock: Royal Mail's 01:48 UTC as "01:48 [GMT+01]", Helthjem's
 12:06+01:00 as "12:06 [GMT+02]", each an hour before the last mile's own row.
 A placed scan after the batch's hand-over to the local carrier (LH40), under an
 offset an hour ahead of the destination's, keeps its wall clock on the
-destination's own. A country with several zones names no clock, and France
-keeps the reading above.
+destination's own. In a country with several zones the scan's town names that
+clock: Canada Post's Kitchener scans come as "[GMT-04]" in December, an hour
+ahead of Ontario's. A town the places don't know keeps Yanwen's offset, and
+France keeps the reading above.
 
 The parcel summary provides the last-mile reference. The notes name its
 distributor and site; that carrier becomes `delivery_carrier` when the catalog

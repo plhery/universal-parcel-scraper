@@ -258,9 +258,20 @@ describe('Yanwen result projection', () => {
     // The United Kingdom is on +00:00 in December: its last mile's scans keep their wall clock; a scan before the hand-over stays.
     expect(times('GB')).toEqual(['2026-12-09T11:15:30+00:00', '2026-12-09T02:20:10+00:00', '2026-12-06T18:30:00Z', '2026-12-05T12:00:00+01:00', '2026-12-01T11:42:17+08:00']);
     expect(history(rows, undefined, 'GB')).toMatchObject({ status: 'delivered', delivered_at: '2026-12-09T11:15:30+00:00' });
-    // The same stamps are Germany's own offset, and a country with several zones names none.
+    // The same stamps are Germany's own offset, and a country with several zones names none for towns the places don't know.
     expect(times('DE')?.slice(0, 2)).toEqual(['2026-12-09T11:15:30+01:00', '2026-12-09T02:20:10+01:00']);
     expect(times('US')?.slice(0, 2)).toEqual(['2026-12-09T11:15:30+01:00', '2026-12-09T02:20:10+01:00']);
+    // There a scan's town gives the clock: Ontario is on -05:00 and Nova Scotia on -04:00 in December.
+    const canada = history([
+      ['2026-12-20', '15:05:00 [GMT-03]', 'HALIFAX', 'Item out for delivery'],
+      ['2026-12-20', '02:17:59 [GMT-04]', 'KITCHENER', 'Item processed'],
+      ['2026-12-16', '15:36:00 [GMT-05]', '', 'Batch delivery to carrier', 'LH40'],
+    ], undefined, 'CA').events;
+    expect(canada?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-12-20T15:05:00-04:00', 'America/Halifax', 'place'],
+      ['2026-12-20T02:17:59-05:00', 'America/Toronto', 'place'],
+      ['2026-12-16T15:36:00-05:00', undefined, undefined],
+    ]);
     // Norway under +02:00 in December, after a hand-over on its own offset.
     expect(times('NO', [
       ['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'],

@@ -28,9 +28,13 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   which the tracker shows by its place alone, a country's code.
 - Another line writes its rows in Chinese and English. Its domestic warehouse's receipt follows
   SHENGAO's own receipt and departure, so it is in transit, not a second acceptance.
-- Every row is read on the platform's Beijing clock, the partner's copied rows too: the platform
+- Rows are read on the platform's Beijing clock, the partner's copied rows too: the platform
   writes them hours after their clock, which on the destination's clock would still be ahead of
-  the writing.
+  the writing. GOFO's rows in the United States, placed by town and state, are the exception. The
+  platform writes them days later, and on Beijing's clock a round that left its station in the
+  afternoon would deliver in the middle of the night, so they keep GOFO's wall clock, dated on the
+  zone GOFO gives the station or by the place. One written less than twelve hours after its clock
+  stays on Beijing's.
 - The record's product name is the service name. Records name no channel or transfer number, so
   no delivering carrier is handed over. The tracker also finds a parcel by the shipper's
   reference, and then names the SHENGAO number.

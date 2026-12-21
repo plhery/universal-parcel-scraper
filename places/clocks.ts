@@ -40,9 +40,10 @@ const landed = (event: CarrierEvent): boolean => {
   const description = text(event.description);
   return LANDED.test(description) && !NOT_LANDED.test(description);
 };
-// An export's clearance done, after which a customs scan is the importing country's, as Evri's
-// "In customs" and "Customs cleared" after its "Export Customs Clearance Complete".
-const EXPORT_CLEARED = /\bexport\b.*\b(?:complete|completed|cleared)\b/i;
+// An export's clearance done, or the parcel sent off to the destination country, after which a customs
+// scan is the importing country's, as Evri's "In customs" and "Customs cleared" after its "Export Customs
+// Clearance Complete", or FedEx International Connect's "CUSTOMS CLEARED" after its "DEPARTED TO DESTINATION COUNTRY".
+const EXPORT_CLEARED = /\bexport\b.*\b(?:complete|completed|cleared)\b|\bdeparted to (?:the )?destination country\b/i;
 const CUSTOMS = /\bcustoms\b/i;
 /** Whether each scan, oldest first, says the parcel came off a crossing: a landing, or customs after the export's clearance. */
 function crossings(scans: readonly CarrierEvent[]): boolean[] {

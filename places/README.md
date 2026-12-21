@@ -277,7 +277,7 @@ the parcel, nor to paperwork such a scan separates from it, as the line's own la
 a country of one clock or an airport), or once a scan since says the parcel landed or reached its
 destination (a flight that took off and awaits its arrival has not; an arrival or a pickup at the port of
 destination has, and in Russian a scan of or in the destination country, but not one sent to it), or is a customs scan after the
-export's clearance, the next one after, so later scans do not move it, or with none, the destination's
+export's clearance or the parcel's departure to the destination country, the next one after, so later scans do not move it, or with none, the destination's
 clock, unless the last one is on a clock the destination keeps. A scan out for delivery takes the
 next one after when that one ends the round, delivered, tried or left at a pickup point: COPE's place-less "loaded
 for delivery" in Perth follows a pickup in Melbourne nine days before. With none before, it is the next

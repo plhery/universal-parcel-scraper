@@ -88,6 +88,31 @@ describe('FedEx International Connect HTTP adapter', () => {
     expect(parseFic(value('UNITED STATES'), DELIVERED).events!.every((event) => !('time' in event))).toBe(true);
   });
 
+  it('reads the rows after the customs clearance of a parcel sent to its destination country on that country\'s clock', () => {
+    const result = {
+      status: 'delivered' as const,
+      destination_country: 'AU',
+      events: [
+        { local_time: '2026-12-21T14:03:00', description: 'DELIVERED', stage: 'delivered' as const },
+        { local_time: '2026-12-21T00:21:00', description: 'OUT FOR DELIVERY', stage: 'out_for_delivery' as const },
+        { local_time: '2026-12-18T16:47:00', description: 'CUSTOMS CLEARED', stage: 'in_transit' as const },
+        { local_time: '2026-12-15T07:17:00', description: 'DEPARTED INTERNATIONAL FREIGHT DEPOT', stage: 'in_transit' as const },
+        { local_time: '2026-12-14T13:05:00', description: 'DEPARTED TO DESTINATION COUNTRY', stage: 'in_transit' as const },
+        { local_time: '2026-12-11T17:17:52', description: 'ACCEPTED AT FEDEX INTERNATIONAL CONNECT CENTRE', location: 'SADDLE BROOK, 07663, US', stage: 'accepted' as const },
+      ],
+    };
+    // On New York's clock the delivery would come five hours after the read.
+    expect(dateLocalClocks('fedex-international-connect', result, Date.parse('2026-12-21T18:40:00Z')).events!
+      .map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-12-21T14:03:00+11:00', 'Australia/Sydney', 'destination'],
+      ['2026-12-21T00:21:00+11:00', 'Australia/Sydney', 'destination'],
+      ['2026-12-18T16:47:00+11:00', 'Australia/Sydney', 'destination'],
+      ['2026-12-15T07:17:00-05:00', 'America/New_York', 'neighbour'],
+      ['2026-12-14T13:05:00-05:00', 'America/New_York', 'neighbour'],
+      ['2026-12-11T17:17:52-05:00', 'America/New_York', 'place'],
+    ]);
+  });
+
   it('reads the rows of Canada Post\'s customs facility in UTC, and the shared dating leaves them so', () => {
     const row = (clock: string, description: string, code: string) => `<tr  valign=top>\n\t<td>${clock}</td>\n`
       + `\t<td><span class='description'>${description}</span></td>\n\t<td>${code}</td>\n\t<td>CANADA POST CORPORATION FACILITY, TORONTO-A</td>\n</tr>\n`;

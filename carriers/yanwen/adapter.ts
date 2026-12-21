@@ -12,6 +12,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { classifyWording } from '../../core/status/index.js';
 import { countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { isYanwenPlaceholder } from './app.js';
 import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenStatus, yanwenWording } from './status.js';
 
@@ -116,20 +117,29 @@ function onFrenchUtcClock(event: CarrierEvent): CarrierEvent {
  * and Helthjem's 12:06+01:00 as "12:06 [GMT+02]", each an hour before the
  * last mile's own row of it. A placed scan after the batch's hand-over to the
  * local carrier (LH40), under an offset an hour ahead of the destination's,
- * keeps its wall clock on the destination's own. A country with several zones
- * and a history without the hand-over stay as they come.
+ * keeps its wall clock on the destination's own. In a country with several
+ * zones the scan's town gives that clock: Canada Post's Kitchener scans came as
+ * "[GMT-04]" in December, an hour ahead of Canada Post's own rows of them. A
+ * town the gazetteer does not place there and a history without the hand-over
+ * stay as they come.
  */
 function onDestinationClock(events: CarrierEvent[], country: string): CarrierEvent[] {
   const zone = countryTimeZone(country);
   const handOvers = events.flatMap((event) => event.provider_code === 'LH40' && !event.location && event.time ? [DateTime.fromISO(event.time).toMillis()] : []);
-  if (!zone || !handOvers.length) return events;
+  if (!handOvers.length || !/^[A-Z]{2}$/.test(country)) return events;
   const from = Math.min(...handOvers);
+  const townZone = (location: string): string | null => {
+    const place = locatePlace(location, { countries: [country] });
+    return place?.precision === 'city' && place.country === country ? placeTimeZone(place) : null;
+  };
   return events.map((event) => {
     if (!event.location || !event.time) return event;
-    const shown = DateTime.fromISO(event.time, { setZone: true });
-    const local = isoTime(shown.toISO({ includeOffset: false }), zone);
-    if (!local || shown.offset !== DateTime.fromISO(local.iso, { setZone: true }).offset + 60 || local.timestamp < from) return event;
-    return { ...event, time: local.iso };
+    const own = zone ?? townZone(event.location);
+    if (!own) return event;
+    const wall = DateTime.fromISO(event.time, { setZone: true });
+    const local = isoTime(wall.toISO({ includeOffset: false }), own);
+    if (!local || wall.offset !== DateTime.fromISO(local.iso, { setZone: true }).offset + 60 || local.timestamp < from) return event;
+    return { ...event, time: local.iso, ...(zone ? {} : { time_zone: own, time_zone_basis: 'place' }) };
   });
 }
 

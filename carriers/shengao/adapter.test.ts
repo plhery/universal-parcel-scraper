@@ -48,7 +48,7 @@ describe('SHENGAO tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'shengao', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('keeps every row on Beijing time, the partner’s it copies too, and shows the platform’s Chinese rows in English', () => {
+  it('keeps the rows on Beijing time, a partner’s it copies outside the United States too, and shows the platform’s Chinese rows in English', () => {
     const result = parseShengaoTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Shipment Data Processed',
@@ -197,6 +197,35 @@ describe('SHENGAO tracking adapter', () => {
     for (const description of ['Flight ETD Mar? 8.', 'Flight ETA Apr 23.']) {
       expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     }
+  });
+
+  it('keeps GOFO’s wall clock on its rows in the United States, which the platform writes days later, and its station’s zone', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    // [clock, written, wording, place]
+    const rows: Array<[string, string, string, string]> = [
+      ['2026-03-12 15:59:19', '2026-03-14 17:30:03', 'Delivered, Door/Yard.', 'Exampleville, TX'],
+      ['2026-03-12 06:14:49', '2026-03-14 17:30:03', 'Out for Delivery(中文:Out for Delivery)', 'Exampleville, TX'],
+      ['2026-03-11 23:59:47', '2026-03-14 17:30:03', 'Departed GOFO Regional Hub(中文:Departed GOFO Regional Hub)', 'Lewisville, TX'],
+      // Written less than twelve hours after its clock: on a US clock the scan would come after its writing.
+      ['2026-03-10 09:00:00', '2026-03-10 17:00:00', 'Arrived at GOFO Regional Hub(中文:Arrived at GOFO Regional Hub)', 'Carteret, NJ'],
+      ['2026-03-09 13:36:36', '2026-03-09 16:11:13', '包裹清关中', 'US'],
+      ['2026-03-03 10:00:00', '2026-03-03 10:00:00', '到达收货点', '深圳'],
+    ];
+    record.trackDetails = rows.map(([date, written, content, location], index) => ({ ...template, track_id: String(index + 1),
+      track_date: date, track_createdate: written, track_content: content, track_kind: '', track_location: location }));
+    Object.assign(record, { trackContent: rows[0]![2], trackDate: rows[0]![0], trackLocation: rows[0]![3], consigneeCountry: 'US' });
+    const result = parseShengaoTrack(payload, NUMBER, Date.parse('2026-03-15T00:00:00Z'))!;
+    expect(result.events!.slice(0, 5).map(({ local_time, time, time_zone, time_zone_basis, location }) =>
+      [local_time, time, time_zone, time_zone_basis, location])).toEqual([
+      // A town GOFO lists no station for keeps its wall clock, which the place dates.
+      ['2026-03-12T15:59:19', undefined, undefined, undefined, 'Exampleville, TX'],
+      ['2026-03-12T06:14:49', undefined, undefined, undefined, 'Exampleville, TX'],
+      ['2026-03-11T23:59:47', '2026-03-11T23:59:47-05:00', 'America/Chicago', 'place', 'Lewisville, TX'],
+      [undefined, '2026-03-10T09:00:00+08:00', undefined, undefined, 'Carteret, NJ'],
+      [undefined, '2026-03-09T13:36:36+08:00', undefined, undefined, 'US'],
+    ]);
   });
 
   it('reads China Post’s scans on the EMS line by China Post’s map, whatever office they name', () => {

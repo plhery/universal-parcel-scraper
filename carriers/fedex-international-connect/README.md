@@ -40,7 +40,10 @@ Recognition makes the same request.
   shared limit of five minutes, beyond which the zone is taken for a wrong one.
 - From `RECEIVED BY PARTNER CARRIER` on, the scans without a place are the partner's, on its clock.
   The British hub's London time put a Dutch post's scans for Hungary an hour late, so they are read
-  in the destination's zone when it keeps one clock, and otherwise stay local.
+  in the destination's zone when it keeps one clock, and otherwise stay local. Node lookups then read
+  `CUSTOMS CLEARED` after `DEPARTED TO DESTINATION COUNTRY` as the parcel's arrival, so the rows from
+  it on take the destination's main clock rather than the US hub's, which put a delivery in Australia
+  after the read.
 - The "View More Tracking" button opens the partner's tracker for the number the page gives as the
   parcel's tracking number. When the catalog lists that site as the partner's own, as Royal Mail's
   or USPS's, the two become `delivery_carrier` and `delivery_tracking_number`. A button to

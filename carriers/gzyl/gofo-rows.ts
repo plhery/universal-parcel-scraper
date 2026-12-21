@@ -17,6 +17,25 @@ const GOFO_LABEL = /^shipping label created$/i;
 /** Whether a row is one a US partner wrote that a tracker copies, on the partner's wall clock: under a US town and state, or GOFO's label. */
 export const isHualeiUsPartnerRow = (wording: string, place: string): boolean => GOFO_LABEL.test(wording.trim()) || hualeiUsTown(place) !== null;
 
+// The platform's stamps, on Beijing's clock, and a row's clock, as the track interface writes them.
+const HUALEI_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
+const digits = (clock: string | undefined): number => {
+  const match = HUALEI_CLOCK.exec(clock?.trim() ?? '');
+  return match ? Date.parse(`${match[1]}T${match[2]}Z`) : Number.NaN;
+};
+// Every US clock is at least twelve hours behind Beijing's.
+const US_BEHIND_BEIJING_MS = 12 * 3_600_000;
+
+/**
+ * Whether the platform wrote a row less than twelve hours after its clock's digits. Read on a US place's clock, the
+ * scan would then come after the row was written, so the row is on the platform's clock: FSQH's copy of GOFO's hub scan
+ * written eight hours after its digits, GOFO's own reply giving the same instant on Chicago's clock 14 hours earlier.
+ */
+export function writtenBeforeUsScan(clock: string, written: string | undefined): boolean {
+  const gap = digits(written) - digits(clock);
+  return Number.isFinite(gap) && gap < US_BEHIND_BEIJING_MS;
+}
+
 // UPS's rows, which a tracker copies in Chinese on UPS's wall clock on the lines UPS delivers: its label, its note
 // that the parcel goes to an access point, its scans and its delivery.
 const UPS_ROWS = new Set(['发件人已创建标签，但是 UPS 尚未收到包裹。', '等待递送至 UPS Access Point? 地点。', '抵达设施', '离开设施', '已提取',
