@@ -562,6 +562,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
       "note": "The destination's clearance under way, placed only in the destination country two days after the take-off, with the same Chinese echoed after it."
+    },
+    {
+      "wording": "包裹已交付邮局",
+      "language": "zh",
+      "english": "The parcel has been handed to the post office",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The parcel handed to the post office that delivers it in the United States, after the flight, with the same Chinese echoed after it: on its way, not delivered."
     }
   ]
 }

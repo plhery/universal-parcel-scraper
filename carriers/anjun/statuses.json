@@ -78,6 +78,7 @@
     {"code": "signed", "stage": "delivered", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
     {"code": "return_completed", "stage": "returned", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
     {"code": "problem", "stage": "exception", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
-    {"code": "security_anomaly", "wording": "Fiscalização Raio X", "language": "pt", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Brazil's X-ray screening at the courier's warehouse after the landing, before the bonded warehouse: a customs check filed under this code, not an anomaly found."}
+    {"code": "security_anomaly", "wording": "Fiscalização Raio X", "language": "pt", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Brazil's X-ray screening at the courier's warehouse after the landing, before the bonded warehouse: a customs check filed under this code, not an anomaly found."},
+    {"code": "returns_to_warehouse", "wording": "O pacote foi devolvido ao centro de trânsito", "language": "pt", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The tracker spells the code Returns_to_warehouse. Back at the transit centre after a delivery that failed because the parcel was intercepted, hours before the return to the sender's address: not on its way to the recipient."}
   ]
 }

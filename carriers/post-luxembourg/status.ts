@@ -9,6 +9,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  */
 const EVENTS: Readonly<Record<string, Stage>> = {
   EMA: 'accepted',
+  EMB: 'in_transit',
   EMC: 'in_transit',
   EMD: 'in_transit',
   EMF: 'in_transit',

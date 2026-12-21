@@ -116,6 +116,8 @@ const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wor
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
   ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move and keeps the stage of the scan before it."],
+  ['a preferred location was designated as a reception option for this shipment.',
+    "DHL's note that a place to leave the parcel was chosen as a way to receive it, relayed with the sender's data or after the import clearance: a wish, not a movement, so the parcel keeps the stage of the scan before it."],
 ]);
 // DPD Germany's delivery day relayed without a code, its estimate or the day it moved the delivery to.
 const DPD_DAY_NOTE = "DPD's delivery day relayed without a code, its estimate or the day it moved the delivery to: not a scan, so the parcel keeps the stage of the scan before it.";

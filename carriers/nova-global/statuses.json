@@ -69,6 +69,7 @@
     {"code": "76", "wording": "Партія вантажу прибула в аеропорт", "stage": "in_transit", "language": "uk", "confirmedBy": "live"},
     {"code": "78", "wording": "Вибуло з аеропорту", "stage": "in_transit", "language": "uk", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The departure from an airport, its code before the wording, before code 76 at the next one."},
     {"code": "247", "wording": "Shipment processed - ready for further shipment on the flight", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "247", "wording": "Відправлення оброблено - готово до подальшого відвантаження на рейс", "stage": "in_transit", "language": "uk", "confirmedBy": "live"}
+    {"code": "247", "wording": "Відправлення оброблено - готово до подальшого відвантаження на рейс", "stage": "in_transit", "language": "uk", "confirmedBy": "live"},
+    {"code": "602", "wording": "Оформлено переадресування", "stage": "in_transit", "language": "uk", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "A redirection arranged for the parcel at a sorting centre in Ukraine, the day after the recipient changed the delivery place and an hour before the parcel left that centre: on its way."}
   ]
 }

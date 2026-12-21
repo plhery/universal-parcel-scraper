@@ -38,6 +38,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['AMZ_DELIVERY_A3_G6', 'returned'],
   ['AMZ_DELIVERY_A3_G6_SUP', 'returned'],
   ['AMZ_DELIVERY_SH_DM', 'exception'], // Package is Damaged: found damaged after the round left, so it is not delivered.
+  ['AMZ_INBOUND_SH_DM', 'exception'], // The same damage recorded at the terminal the round came back to, before the return.
 ]);
 
 /** Received at Terminal, Precision's and Amazon's code: the parcel's first physical scan at a Precision terminal. */

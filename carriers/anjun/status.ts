@@ -34,6 +34,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['delivery_failed', 'failed_attempt'],
   // Back to a sorting centre after failed deliveries; the parcel can still go out again.
   ['returns_being_shipped_to_warehouse', 'exception'],
+  // Back at the transit centre after a delivery that failed, before the return to the sender's address ("O pacote foi
+  // devolvido ao centro de trânsito"): the parcel is not on its way to the recipient.
+  ['returns_to_warehouse', 'exception'],
   // On its way back to the sender's address ("O pacote está devolvendo ao endereço do remetente"), after the transit
   // centre took the return: the return under way, as the shared rules read one.
   ['reverse_delivery', 'exception'],

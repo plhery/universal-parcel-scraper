@@ -94,6 +94,14 @@
       "note": "A record's `trackstatus`, which the page labels Case close: it says the tracker stopped following the parcel, not where it is, so it names no stage."
     },
     {
+      "wording": "Order information received. We’re expecting your parcel to arrive with us.",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "The order's first row, its apostrophe curly, ahead of the shipper's warehouse row or Take Send's forecast: the order's data, before the parcel."
+    },
+    {
       "wording": "The Item is at the shippers warehouse",
       "stage": "registered",
       "language": "en",

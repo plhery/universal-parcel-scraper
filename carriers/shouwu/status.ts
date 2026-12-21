@@ -111,9 +111,11 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^[^,【】]{1,60},【[^【】]{1,60}】签收成功(?: ?货款支付方式<[^<>]{1,12}>)?。?$/, 'delivered'],
   // A last mile in France naming its town, the milestone and a sentence for it ("Mions, Sorting Center Inbound, Your
   // shipment has arrived at sorting center"); its delivery opens with Shouwu's 签收. The line into Mexico gives the
-  // town and the sentence alone ("Example,Your shipment has arrived at sorting center"). The delivery carrier
-  // accepting the parcel from the sorting center moves it on: in transit.
+  // town and the sentence alone ("Example,Your shipment has arrived at sorting center"). The sorting between the
+  // centre's inbound and outbound rows, and the delivery carrier accepting the parcel from the sorting center, move it
+  // on: in transit.
   [/^[^,]{1,60},(?: sorting center inbound,)? ?your shipment has arrived at sorting center$/, 'in_transit'],
+  [/^[^,]{1,60},(?: sorting center sorting,)? ?your shipment is in process at sorting center$/, 'in_transit'],
   [/^[^,]{1,60},(?: sorting center outbound,)? ?your shipment has been processed at sorting center\b.*$/, 'in_transit'],
   [/^[^,]{1,60},(?: delivery carrier accepted,)? ?your shipment has been accepted by delivery carrier$/, 'in_transit'],
   // Its last mile's station in the town or state it names taking the parcel in, before the round.

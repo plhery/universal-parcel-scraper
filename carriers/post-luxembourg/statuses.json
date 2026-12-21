@@ -2,6 +2,7 @@
   "carrier": "post-luxembourg",
   "entries": [
     { "code": "EMA", "wording": "Entry into the postal network", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The posting, at a post office or an Espace POST. The shared rules read nothing in the wording." },
+    { "code": "EMB", "wording": "Arrival at outward office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The outward office of exchange taking the item in, between the posting and the departure from Luxembourg." },
     { "code": "EMC", "wording": "Departure from outward office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Left Luxembourg for the destination country." },
     { "code": "EMD", "wording": "Arrival at inward office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Relayed from the destination post for an item sent abroad." },
     { "code": "EMF", "wording": "Departure from inward office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live" },

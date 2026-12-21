@@ -35,6 +35,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['76', 'in_transit'], // The consignment reached the airport.
   ['78', 'in_transit'], // Left the airport.
   ['247', 'in_transit'], // Processed and ready for the flight.
+  ['602', 'in_transit'], // A redirection arranged at a sorting centre on the way, before the parcel leaves it.
 ]);
 
 /** The stage Nova Global's codes give a scan code. */

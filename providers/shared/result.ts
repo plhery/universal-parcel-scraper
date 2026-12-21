@@ -986,9 +986,13 @@ function providerWordingStage(description: string): Stage | undefined {
   // The origin post's dispatch from its outward office of exchange (UPU's EMC), as ParcelsApp relays China Post's
   // after the export release and beside "Departed country of origin".
   if (/^dispatch from outward office of exchange[.!]?$/i.test(value)) return 'in_transit';
-  // The destination's inward office of exchange (OE) sending the item on into the domestic network, as ParcelsApp
-  // relays it for Swiss Post after the import clearance.
+  // The destination's inward office of exchange (OE) taking the item in before customs, then sending it on into the
+  // domestic network after the import clearance, as ParcelsApp relays them for Swiss Post.
+  if (/^item received at oe(?: \(oe\))?[.!]?$/i.test(value)) return 'in_transit';
   if (/^item has left oe for domestic \S+(?: \S+)? \(oe\)[.!]?$/i.test(value)) return 'in_transit';
+  // The UPU's posting (EMA) in a post's English, as ParcelsApp relays POST Luxembourg's: the item taken in, as that
+  // post's map reads the code.
+  if (/^entry into the postal network[.!]?$/i.test(value)) return 'accepted';
   // A post's notice of its mail to the office of exchange, before the flight, worded either way round, as ParcelsApp
   // relays it with no carrier: FSQH's, Shouwu's and JYTWL's maps read it as in transit.
   if (/^office of exchange pre-?alert\/posting[.!]?$|^pre-?alert\/posting at the office of exchange[.!]?$/i.test(value)) return 'in_transit';
@@ -1162,6 +1166,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // taking the parcel in ("已收寄"), the parcel leaving one ("离开处理中心") and an airline receiving it ("航空公司接收").
   const unplaced = value.replace(/ ?(?:\[[^[\]]{1,60}\]|【[^【】]{1,60}】)$/u, '');
   if (/^[a-z ]{1,40} processing cent(?:er|re) has received it[.!]?$/i.test(unplaced)) return 'accepted';
+  // China Post's receipt of the mail without its first character ("国邮政已收取邮件"), as ParcelsApp relays it for a
+  // Juxi Express parcel: read as the whole wording is.
+  if (/^国邮政已收取邮件$/u.test(value)) return 'accepted';
   if (/^(?:(?:the )?(?:parcel|package|shipment) )?leaves (?:the )?processing cent(?:er|re)[.!]?$|^airline received[.!]?$/i.test(unplaced)) return 'in_transit';
   // iMile's scans abroad as a Chinese forwarder copies them, the centre in brackets first: a centre taking
   // the parcel in ("【…】received") and sending it on to the next ("【…】parcel shipped to【…】").

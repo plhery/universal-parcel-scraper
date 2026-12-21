@@ -19,6 +19,7 @@
     {"code": "AMZ_DELIVERY_A3_NS_GEN", "wording": "Return to FC", "stage": "returned", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Amazon's A3 code, EDI's shipment returned to shipper, which the page's own table files under returns: the parcel goes back to Amazon's fulfillment center."},
     {"code": "SCANSORT_NA", "wording": "ScanSort - NA", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A sort scan naming no sort, written at the manifest scan's minute before any terminal scan: left without a stage, the parcel keeps the stage of the scan before it."},
     {"code": "AMZ_DELIVERY_SH_DM", "wording": "Package is Damaged", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "Amazon's code for a package found damaged, minutes after the round left the terminal: it is not delivered."},
+    {"code": "AMZ_INBOUND_SH_DM", "wording": "Package is damaged", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same damage recorded again at the terminal the round brought the parcel back to, a minute before its return to Amazon's fulfilment centre: not delivered."},
     {"code": "SCANSORT_EXCEPTION", "wording": "SCANSORT_EXCEPTION", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "A sort scan filing the exception recorded seconds before it, its code as its wording: left without a stage, the parcel keeps the stage of the scan before it."}
   ]
 }

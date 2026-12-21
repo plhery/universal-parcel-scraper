@@ -1562,6 +1562,8 @@ describe('status map answers', () => {
   });
 
   it('answers DHL eCommerce UK by its sentence without the number, with either apostrophe', () => {
+    // The sender's parcel waiting for DHL's collection, not a recipient's at a ServicePoint.
+    expect(answer('dhl-ecommerce-uk', null, 'Awaiting collection')).toEqual(mapped('registered'));
     expect(answer('dhl-ecommerce-uk', null, 'Your shipment has been collected')).toEqual(mapped('accepted'));
     expect(answer('dhl-ecommerce-uk', null, 'Your shipment is out for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('dhl-ecommerce-uk', null, 'Collected')).toEqual(mapped('delivered'));
@@ -2107,8 +2109,11 @@ describe("universal providers' answers", () => {
       ['The shipment has been held at the exit exchange point', 'in_transit'], ['Entered the exchange point of the destination country', 'in_transit'], ['Sent to the delivery point', 'in_transit'],
       // China Post's dispatch from its outward office of exchange, as ParcelsApp relays it.
       ['Dispatch from outward office of exchange', 'in_transit'],
-      // The inward office of exchange sending the item on into Swiss Post's network, as ParcelsApp relays it.
+      // The inward office of exchange taking the item in and sending it on into Swiss Post's network, as ParcelsApp relays them.
+      ['Item received at OE (OE)', 'in_transit'],
       ['Item has left OE for domestic Example (OE)', 'in_transit'], ['Item has left OE for domestic Example Office (OE)', 'in_transit'],
+      // The UPU's posting in POST Luxembourg's words, as ParcelsApp relays it.
+      ['Entry into the postal network', 'accepted'],
       // A post's notice of its mail to the office of exchange, either way round, a departure from a town, and YTO's security scan, as ParcelsApp relays them.
       ['Office of exchange pre-alert/posting', 'in_transit'], ['Pre-alert/posting at the office of exchange', 'in_transit'], ['Left the city', 'in_transit'],
       ['Example transfer center, security scanning, security check passed, security scanner (outbound Example security scanner)', 'in_transit'],
@@ -2121,6 +2126,8 @@ describe("universal providers' answers", () => {
       ['Received by logistics company', 'accepted'], ['Received by warehouse', 'in_transit'],
       ["We've got it", 'accepted'], ['Received at Evri', 'accepted'], ['Received by our network', 'accepted'], ['Checked in at origin hub', 'accepted'], ['Parcel received and processing', 'accepted'], ['Acceptance, Sent To Spain', 'accepted'],
       ['China Post has received the mail', 'accepted'], ['Envío recogido en origen', 'accepted'],
+      // China Post's receipt without its first character, as ParcelsApp relays it for a Juxi Express parcel.
+      ['国邮政已收取邮件', 'accepted'],
       ['First parcel scan along Poste Italiane’s logistic network', 'accepted'], ['RFID Confirmed Pickup', 'accepted'],
       ['示例处理中心已收寄【示例市】', 'accepted'],
       ['parcel handed', 'accepted'],
@@ -2853,8 +2860,9 @@ describe('declared status maps', () => {
     expect(answer('delnext', null, 'Ponto de recolha não disponível')).toEqual(mapped('exception'));
   });
 
-  it("answers 4PX's relayed delivery-date notice as a gap, and J&T Mexico's problem parcel, Correios's customs selection, Passport's first leg, JS Express's courier leg and YDH's iMile row by their own maps", () => {
+  it("answers 4PX's relayed delivery-date and preferred-place notices as gaps, and J&T Mexico's problem parcel, Correios's customs selection, Passport's first leg, JS Express's courier leg and YDH's iMile row by their own maps", () => {
     expect(answer('four-px', 'FPX_O_IR', 'Expected delivery date updated')).toEqual(gap);
+    expect(answer('four-px', 'FPX_O_IR', 'A preferred location was designated as a reception option for this shipment.')).toEqual(gap);
     expect(answer('four-px', null, 'Your parcel delivery date has changed, it will be delivered on: Friday, May 1, 2026'))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     expect(answer('j-and-t-mx', null, 'Paquete con problema')).toEqual(mapped('exception'));

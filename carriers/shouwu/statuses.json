@@ -1783,6 +1783,11 @@
     {"wording": "HUB scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The last mile's hub, after its pickup."},
     {"wording": "Inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The last mile's local facility receiving the parcel, hours after its hub and before the round."},
     {"wording": "Shipment Arrived at Origin Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The parcel at the port it leaves China from, before export customs."},
-    {"wording": "Customs Released from Origin Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "Export customs at that port releasing the parcel: it moves on."}
+    {"wording": "Customs Released from Origin Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "Export customs at that port releasing the parcel: it moves on."},
+    {"wording": "海关已经放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "Customs in the destination releasing the parcel, after \"快件正在清关\": it moves on."},
+    {"wording": "Sorting Center Sorting, Your shipment is in process at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The last mile in France sorting the parcel at its sorting center, between its inbound and outbound rows, without the town before it."},
+    {"wording": "Compans, Sorting Center Sorting, Your shipment is in process at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The same sorting with the town before it, in the same minute as its copy without the town."},
+    {"wording": "Delay in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The delivering partner in the United States delaying the parcel at a facility, or after a round that did not deliver it: still on its way."},
+    {"wording": "Arriving at the send processing center邮件到达处理中心", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "China Post's arrival at a processing centre, in English and Chinese run together."}
   ]
 }
