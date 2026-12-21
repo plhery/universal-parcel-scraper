@@ -1,8 +1,8 @@
 {
   "carrier": "postmedia-parcel-services",
   "entries": [
-    {"wording": "Shipment has left seller facility and is in transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "First event, from the seller's or marketplace's facility, before Postmedia's hub scan."},
-    {"wording": "L'envoi a quitté l'établissement du vendeur et est en transit", "stage": "in_transit", "language": "fr", "confirmedBy": "portal", "note": "French wording of the first event."},
+    {"wording": "Shipment has left seller facility and is in transit", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "First event, from the seller's or marketplace's facility, a day or more before Postmedia's hub scan: the parcel handed over, read as that scan is so the scan does not read as a step back."},
+    {"wording": "L'envoi a quitté l'établissement du vendeur et est en transit", "stage": "accepted", "language": "fr", "confirmedBy": "portal", "note": "French wording of the first event."},
     {"wording": "Arrival Scan/Received Hub", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "First scan at a Postmedia hub."},
     {"wording": "Scan d'arrivée/centre de réception", "stage": "accepted", "language": "fr", "confirmedBy": "portal"},
     {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},

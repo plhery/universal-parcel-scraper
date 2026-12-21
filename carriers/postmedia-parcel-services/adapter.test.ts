@@ -67,7 +67,7 @@ describe('Postmedia Parcel Services HTTP adapter', () => {
         { time: '2026-09-15T20:44:30Z', location: 'Testbury, Nova Scotia', description: 'Arrival Scan/Received Hub', stage: 'accepted', stage_source: 'carrier_map' },
         // The page writes the province's name for its code.
         { time: '2026-09-14T10:38:36Z', location: 'SAMPLETON, Ontario', description: 'Shipment has left seller facility and is in transit',
-          stage: 'in_transit', stage_source: 'carrier_map' },
+          stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
     // The order date and the record ids are not read.
@@ -82,7 +82,7 @@ describe('Postmedia Parcel Services HTTP adapter', () => {
     expect(result.events!.map((event) => [event.time, event.location, event.stage])).toEqual([
       ['2026-11-24T20:20:50Z', 'Fakeview, British Columbia', 'out_for_delivery'],
       ['2026-11-24T16:22:51Z', 'Fakeview, British Columbia', 'accepted'],
-      ['2026-11-23T22:22:34Z', 'Mockridge, British Columbia', 'in_transit'],
+      ['2026-11-23T22:22:34Z', 'Mockridge, British Columbia', 'accepted'],
     ]);
     // An estimate that names no day is left out.
     expect(parsePostmedia(changed('in-transit', (body) => { body.expected_delivery_date = '2026-13-01'; }), MOVING)).toMatchObject({ expected_delivery: null });
@@ -108,7 +108,7 @@ describe('Postmedia Parcel Services HTTP adapter', () => {
       body.statuses.push({ ...body.statuses[1] });
     }), DELIVERED);
     expect(result.events!.map((event) => [event.description, event.stage])).toEqual([
-      ['Livré', 'delivered'], ['Arrival Scan/Received Hub', 'accepted'], ['Shipment has left seller facility and is in transit', 'in_transit'],
+      ['Livré', 'delivered'], ['Arrival Scan/Received Hub', 'accepted'], ['Shipment has left seller facility and is in transit', 'accepted'],
     ]);
     // A wording the map does not know falls to the shared rules.
     expect(parsePostmedia(changed('in-transit', (body) => { body.statuses[2]!.parcel_status_message = 'Synthetic note'; }), MOVING).events![0])

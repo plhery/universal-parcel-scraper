@@ -7,9 +7,10 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
  * script singles out; other wording falls to the shared rules.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
-  // The seller's or marketplace's own scan, before the parcel reaches a Postmedia hub.
-  ['Shipment has left seller facility and is in transit', 'in_transit'],
-  ['L\'envoi a quitté l\'établissement du vendeur et est en transit', 'in_transit'],
+  // The seller's or marketplace's own scan, before the parcel reaches a Postmedia hub: the parcel handed over and on its
+  // way, read as the hub's first scan is, so that scan, a day later, does not read as a step back.
+  ['Shipment has left seller facility and is in transit', 'accepted'],
+  ['L\'envoi a quitté l\'établissement du vendeur et est en transit', 'accepted'],
   ['Arrival Scan/Received Hub', 'accepted'], // The first scan at a Postmedia hub.
   ['Scan d\'arrivée/centre de réception', 'accepted'],
   ['Out for delivery', 'out_for_delivery'],

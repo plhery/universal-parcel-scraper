@@ -32,6 +32,9 @@ recipient's postal code through the API its tracking page asks.
 - Each scan has a message in English and in French, a town and a province, given by code or
   by name. The English message is kept, the French one when the English is missing, and the
   province by name as the page shows it. A scan with neither message is left out.
+- The seller's own first row, "Shipment has left seller facility and is in transit", reads as
+  accepted, as the first scan at a Postmedia hub does a day or more later. Read as in transit,
+  it would make that hub scan look like a step back.
 - The expected delivery day is an estimate, dropped once the parcel is delivered.
 - A scan saying the parcel is available for pickup carries the pickup point's address and a
   description; neither is read, since no reply with one has been seen. The order date and the
