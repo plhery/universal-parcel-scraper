@@ -22,6 +22,7 @@ export type CarrierInputValidator =
   | 'steadfastCapabilityUrl'
   | 'freightwaysCapabilityUrl'
   | 'amazonShareUrl'
+  | 'temuShareUrl'
   | 'mendrixCapabilityUrl'
   | 'transOFlexCapabilityUrl'
   | 'swissPostcode'

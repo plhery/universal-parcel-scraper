@@ -3727,6 +3727,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"telai-freight":{"trackingSearchUrl":"https://sztelai.nextsls.com/tracking/app#/tracking"}',
   '"teleport":{"trackingSearchUrl":"https://www.teleport.asia/track","helpUrl":"https://help.teleport.it/"}',
   '"teleship":{"trackingSearchUrl":"https://teleship.com/tracking","helpUrl":"https://teleship.com/faqs"}',
+  '"temu-order":{"helpUrl":"https://www.temu.com/support-center.html"}',
   '"ten-mensajeria":{"trackingSearchUrl":"https://tenmensajeria.factapp.es/IRIS/Seguimiento"}',
   '"teng-hong":{"trackingSearchUrl":"https://thboss1668.ollogistic.com/tracking"}',
   '"tenghui":{"trackingSearchUrl":"https://thgjhd.nextsls.com/tracking/app#/tracking"}',

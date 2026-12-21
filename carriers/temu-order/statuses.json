@@ -1,0 +1,17 @@
+{
+  "carrier": "temu-order",
+  "entries": [
+    {"code": "Order Placed", "stage": "registered", "confirmedBy": "live", "note": "The shop's own steps, from the order to the packed parcel. The adapter lists none of them as an event."},
+    {"code": "Order Shipped", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel left Temu's warehouse. Its wording is the heading's."},
+    {"code": "In Transit", "stage": "in_transit", "confirmedBy": "live", "note": "Temu's steps to the destination country, then the delivery carrier's scans at its hubs."},
+    {"code": "In Delivery", "stage": "in_transit", "confirmedBy": "live", "note": "The delivery carrier's scans at its sites and on the way between them, before the round."},
+    {"code": "Out for Delivery", "stage": "out_for_delivery", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "Package arrived at airport, awaiting flight", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "Package arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "Picked up by customs clearance company", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The broker collects the parcel from the airport for its import clearance."},
+    {"code": "In Transit", "wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "Being handed over by customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Follows the completed clearance."},
+    {"code": "In Delivery", "wording": "Issue Parcel Reason【Recipient'S Phone Cannot Be Reached】", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The delivery carrier's problem scan, its reason in brackets; a reason that is not about reaching the recipient reads as an exception."}
+  ]
+}

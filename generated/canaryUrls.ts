@@ -3326,6 +3326,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"telai-freight":"https://sztelai.nextsls.com/tracking/app"',
   '"teleport":"https://www.teleport.asia/track"',
   '"teleship":"https://teleship.com/tracking"',
+  '"temu-order":"https://www.temu.com/bgst_share_express.html"',
   '"ten-mensajeria":"https://tenmensajeria.factapp.es/IRIS/Seguimiento"',
   '"teng-hong":"https://thboss1668.ollogistic.com/tracking"',
   '"tenghui":"https://thgjhd.nextsls.com/tracking/app"',

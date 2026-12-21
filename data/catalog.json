@@ -134283,6 +134283,44 @@
       }
     ]
   },
+  "temu-order": {
+    "displayName": "Temu order",
+    "displayNames": {
+      "en": "Temu",
+      "de": "Temu",
+      "fr": "Temu",
+      "it": "Temu",
+      "es": "Temu",
+      "pt": "Temu",
+      "pl": "Temu"
+    },
+    "color": "#fb7701",
+    "selectable": false,
+    "timezone": "UTC",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "temu-order",
+      "requirements": [
+        {
+          "field": "trackingUrl",
+          "validator": "temuShareUrl",
+          "label": "Temu tracking link",
+          "type": "url",
+          "placeholder": "https://share.temu.com/…",
+          "help": "In the Temu app, open the parcel’s tracking, tap Share and copy the link."
+        }
+      ],
+      "refresh": {
+        "minMinutes": 180,
+        "afterFailureMinutes": 60
+      },
+      "browser": true
+    },
+    "canaryUrl": "https://www.temu.com/bgst_share_express.html",
+    "helpUrl": "https://www.temu.com/support-center.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ten-mensajeria": {
     "displayName": "TEN Mensajería Integral",
     "color": "#000000",

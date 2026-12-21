@@ -132,6 +132,7 @@ const BROWSER_ONLY: Readonly<Record<string, readonly (keyof Browsers)[]>> = {
   maersk: ['service', 'chromium'],
   hmm: ['chromium'],
   veho: ['service'],
+  'temu-order': ['service'],
   mandae: ['service'],
   yunexpress: ['service', 'chromium'], 'Postal Ninja': ['service', 'chromium'],
 };
@@ -177,6 +178,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'trailer-bridge': ['TEST0000000001'], tracopa: ['990000000001'],
   'cot-uy': ['COT-990001'], 'cargo-partner': ['TEST0000000001'],
   mailex: ['20110000001'],
+  'temu-order': ['NG000000000017'],
   'transgo-mx': ['TG0000000001'],
   'dylo-express': ['DYL-00000001'],
   'enviopack-ar': ['TEST0000000001'],
@@ -1819,6 +1821,8 @@ function credential(validator: string, number: string, carrier: string): string 
     }
     case 'amazonShareUrl':
       return `https://www.amazon.co.uk/progress-tracker/package/share/?shareToken=${amazonShareToken(number)}`;
+    case 'temuShareUrl':
+      return 'https://share.temu.com/AAAAAAAAAAA';
     case 'mendrixCapabilityUrl': {
       const host = carrierLinkRules(carrier as CarrierId).find((rule) => rule.keepsCapabilityUrl)!.domains[0];
       return `https://${host}/TrackAndTrace/tnt?Tracecode=${number}&OrderId=1`;

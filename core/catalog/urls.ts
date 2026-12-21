@@ -423,6 +423,27 @@ export function validateAmazonShareUrl(rawUrl: string, trackingNumber: string): 
   return readAmazonShareUrl(rawUrl, trackingNumber).url;
 }
 
+const TEMU_SHARE_HOST = 'share.temu.com';
+const TEMU_SHARE_PATH = /^\/([A-Za-z0-9]{6,24})\/?$/;
+
+/**
+ * The short link Temu's Share tracking button gives, `https://share.temu.com/<code>`, without
+ * anything after its code. Neither the link nor its code names the parcel, so nothing here binds it
+ * to a number: the page it opens shows the parcel's own, with its middle starred, which the adapter
+ * compares.
+ */
+export function validateTemuShareUrl(rawUrl: string): string {
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { throw new TypeError('Paste the complete Temu tracking link'); }
+  if (rawUrl.length > 4096 || url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443')
+    || url.hostname.toLowerCase() !== TEMU_SHARE_HOST) {
+    throw new TypeError(`Temu tracking links must be on https://${TEMU_SHARE_HOST}`);
+  }
+  const code = TEMU_SHARE_PATH.exec(url.pathname)?.[1];
+  if (!code) throw new TypeError('Paste the link from Temu’s Share tracking button');
+  return `https://${TEMU_SHARE_HOST}/${code}`;
+}
+
 // The track and trace host of each carrier that runs the Mendrix transport system's tracking app.
 const MENDRIX_HOSTS: Readonly<Record<string, string>> = {
   'max-pakket': 'emens.mendrix.cloud',

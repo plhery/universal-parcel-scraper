@@ -94,6 +94,7 @@ import { statusMap as flechaAmarilla } from '../../carriers/flecha-amarilla/stat
 import { statusMap as forexCargoAu } from '../../carriers/forex-cargo-au/status.js';
 import { statusMap as yandexDelivery } from '../../carriers/yandex-delivery/status.js';
 import { statusMap as amazonOrder } from '../../carriers/amazon-order/status.js';
+import { statusMap as temuOrder } from '../../carriers/temu-order/status.js';
 import { statusMap as whatsShip } from '../../carriers/whatsship/status.js';
 import { statusMap as costaRica } from '../../carriers/correos-costa-rica/status.js';
 import { statusMap as pasarex } from '../../carriers/pasarex/status.js';
@@ -1933,6 +1934,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'forex-cargo-au': forexCargoAu,
   'yandex-delivery': yandexDelivery,
   'amazon-order': amazonOrder,
+  'temu-order': temuOrder,
   whatsship: whatsShip,
   'onlog-express': onlogExpress,
   sicepat,

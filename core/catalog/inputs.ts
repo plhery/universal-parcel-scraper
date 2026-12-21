@@ -11,7 +11,7 @@ import { SEVEN_HOURS_HOST, STEADFAST_HOST, validateSevenHoursTrackingUrl } from 
 import { validatePickupMtaaniTrackingUrl } from './urls.js';
 import { validateSteadfastTrackingUrl } from './urls.js';
 import { validateFreightwaysTrackingUrl } from './urls.js';
-import { validateAmazonShareUrl } from './urls.js';
+import { validateAmazonShareUrl, validateTemuShareUrl } from './urls.js';
 import { validateMendrixTrackingUrl } from './urls.js';
 import { validateTransOFlexTrackingUrl } from './urls.js';
 import { houseNumberText } from './houseNumber.js';
@@ -68,6 +68,7 @@ function capabilityUrl(validator: CarrierInputValidator, value: string, tracking
     case 'steadfastCapabilityUrl': return validateSteadfastTrackingUrl(value, trackingNumber);
     case 'freightwaysCapabilityUrl': return validateFreightwaysTrackingUrl(value, trackingNumber, carrierId);
     case 'amazonShareUrl': return validateAmazonShareUrl(value, trackingNumber);
+    case 'temuShareUrl': return validateTemuShareUrl(value);
     case 'mendrixCapabilityUrl': return validateMendrixTrackingUrl(value, trackingNumber, carrierId);
     case 'transOFlexCapabilityUrl': return validateTransOFlexTrackingUrl(value, trackingNumber);
     default: return undefined;
@@ -191,6 +192,7 @@ export function normalizeCarrierInputs(
       case 'steadfastCapabilityUrl':
       case 'freightwaysCapabilityUrl':
       case 'amazonShareUrl':
+      case 'temuShareUrl':
       case 'mendrixCapabilityUrl':
       case 'transOFlexCapabilityUrl':
         supplied[field] = capabilityUrl(requirement.validator, value, trackingNumber, carrierId)!;

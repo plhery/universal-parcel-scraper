@@ -2677,6 +2677,7 @@ import { adapter as tejCouriers } from '../carriers/tej-couriers/adapter.js';
 import { adapter as telaiFreight } from '../carriers/telai-freight/adapter.js';
 import { adapter as teleport } from '../carriers/teleport/adapter.js';
 import { adapter as teleship } from '../carriers/teleship/adapter.js';
+import { adapter as temuOrder } from '../carriers/temu-order/adapter.js';
 import { adapter as tenMensajeria } from '../carriers/ten-mensajeria/adapter.js';
 import { adapter as tengHong } from '../carriers/teng-hong/adapter.js';
 import { adapter as tenghui } from '../carriers/tenghui/adapter.js';
@@ -5989,6 +5990,7 @@ export const REGISTRY: RegistryDefinition = {
     "telai-freight": telaiFreight,
     "teleport": teleport,
     "teleship": teleship,
+    "temu-order": temuOrder,
     "ten-mensajeria": tenMensajeria,
     "teng-hong": tengHong,
     "tenghui": tenghui,
@@ -11107,6 +11109,7 @@ export const REGISTRY: RegistryDefinition = {
     "telai-freight": "telai-freight",
     "teleport": "teleport",
     "teleship": "teleship",
+    "temu-order": "temu-order",
     "ten-mensajeria": "ten-mensajeria",
     "teng-hong": "teng-hong",
     "tenghui": "tenghui",
