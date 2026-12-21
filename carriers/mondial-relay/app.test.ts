@@ -317,9 +317,10 @@ describe('Mondial Relay app step', () => {
     }
   });
 
-  it('adds the point the website names to a waiting parcel whose point the app leaves out, read once per arrival', async () => {
+  it.each([[true], [false]])('adds the point the website names (%s) to a waiting parcel whose point the app leaves out, read once per arrival', async (named) => {
     const website = JSON.parse(readFileSync(new URL('./fixtures/available-at-relay.json', import.meta.url), 'utf8')) as { Expedition: Record<string, unknown> };
     website.Expedition.Numero = SHIPMENT;
+    if (!named) for (const event of website.Expedition.Evenements as Record<string, unknown>[]) delete event.DetailPointRelais;
     const replies = [
       { tier: 3, statusCode: 200, url: 'https://www.mondialrelay.fr/suivi-de-colis/', html: '<div id="tracking" token="SYNTHETIC_PAGE_TOKEN_1234567890"></div>' },
       { tier: 3, statusCode: 200, url: `https://www.mondialrelay.fr/api/tracking?shipment=${SHIPMENT}&postcode=${POSTCODE}&brand=&codePays=fr`, html: `<pre>${JSON.stringify(website)}</pre>` },
@@ -331,8 +332,8 @@ describe('Mondial Relay app step', () => {
     for (let read = 0; read < 2; read += 1) {
       const result = await tracker.fetch(SHIPMENT, POSTCODE);
       // The app's answer stays, without the website's estimate: the parcel has arrived.
-      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', tracking_source: 'mobile-app-response', expected_delivery: null,
-        pickup_point: 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY' });
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', tracking_source: 'mobile-app-response', expected_delivery: null });
+      expect(result.pickup_point).toBe(named ? 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY' : undefined);
       expect(browser).toHaveBeenCalledTimes(2);
     }
     // Without the website the app's answer stands.

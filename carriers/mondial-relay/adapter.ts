@@ -467,7 +467,10 @@ export class MondialRelayTracker {
   readonly #serialize = singleFlight();
   /** The page's request token and when it was read, for the lookups after it. */
   #token: { value: string; at: number } | undefined;
-  /** The points the website named for parcels that wait at one, by shipment and the scan before their arrival. */
+  /**
+   * The points the website named for parcels that wait at one, by shipment and the scan before their arrival; empty when
+   * it shows the parcel waiting and names none.
+   */
   readonly #points = new Map<string, string>();
 
   constructor(options: MondialRelayTrackerOptions = {}) {
@@ -546,7 +549,7 @@ export class MondialRelayTracker {
           const waiting = result.current_stage === 'ready_for_pickup' && !result.pickup_point;
           const arrival = `${credential.canonicalShipment || credential.shipment} ${result.events?.find((event) => event.stage !== 'ready_for_pickup')?.time ?? ''}`;
           const point = waiting ? this.#points.get(arrival) : undefined;
-          if (point) return { ...result, pickup_point: point };
+          if (point !== undefined) return point ? { ...result, pickup_point: point } : result;
           if (!trawl || !(waiting || ON_THE_WAY.has(String(result.current_stage)))) return result;
           // The caller's estimate stands while its day is ahead and the app shows no newer scan.
           const kept = waiting ? null : keptEstimate(context.knownEstimate, result, this.#now());
@@ -562,10 +565,11 @@ export class MondialRelayTracker {
             return null;
           });
           if (waiting) {
-            if (!website?.pickup_point) return result;
+            if (website?.current_stage !== 'ready_for_pickup') return result;
+            const named = website.pickup_point ?? '';
             if (this.#points.size >= MAX_POINTS) this.#points.delete(this.#points.keys().next().value!);
-            this.#points.set(arrival, website.pickup_point);
-            return { ...result, pickup_point: website.pickup_point };
+            this.#points.set(arrival, named);
+            return named ? { ...result, pickup_point: named } : result;
           }
           const latestDay = expectedDelivery(result.last_update ?? result.last_update_local);
           const estimate = website?.expected_delivery;
