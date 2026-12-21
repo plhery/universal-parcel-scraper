@@ -1147,6 +1147,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // and its receipt at the destination post, after the despatch from the destination transit centre: Yanwen's copy names
   // it "Arrival at Destination Post".
   if (/^shipment (?:under processing at origin hub|despatched to (?:transshipment hub|overseas)|received at (?:transshipment hub|delivery branch|post office))[.!]?$/i.test(value)) return 'in_transit';
+  // Emirates Post's counter intake, its processing after it and its dispatch to the next office or abroad, which
+  // ParcelsApp relays without the scan codes Emirates Post's own map reads (P-58, CLC55 and P-61, P-1 and P-9).
+  if (/^received at counter[.!]?$/i.test(value)) return 'accepted';
+  if (/^(?:received - )?shipment under processing[.!]?$|^shipped to [a-z][a-z .'-]{1,40}$/i.test(value)) return 'in_transit';
   // Poste Italiane's intake and its international exchange centre, the end of its sentences as a provider relays them
   // in English ("Presa in carico" + "da un nostro operatore presso l'Ufficio Postale", "In transito" + "presso il
   // Centro Scambi Internazionale").

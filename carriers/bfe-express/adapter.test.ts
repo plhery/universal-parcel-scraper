@@ -88,6 +88,9 @@ describe('BFE Express tracking', () => {
     value[0].firstLegTrackingDetails = [{ carrierCode: 'BFEexpress', carrierCodeViewOrder: 1, trackingDetails: [
       { description: 'Example City, Arrived at Airport of destination', dateTimeString: '2026-01-05 08:03:00 (GMT-03:00)', viewOrder: 1 }] }];
     expect(parseBfe(value, NUMBER).events?.at(-1)).toMatchObject({ description: 'Arrived at Airport of destination', location: 'Example City' });
+    // Its US origin hub's intake names a city, a state and a ZIP code first.
+    value[0].firstLegTrackingDetails[0].trackingDetails[0].description = 'Example City,CA 00000, Arrived at Origin Hub';
+    expect(parseBfe(value, NUMBER).events?.at(-1)).toMatchObject({ description: 'Arrived at Origin Hub', location: 'Example City,CA 00000', stage: 'in_transit' });
   });
 
   it("takes BFE's delivered status over a last scan the map does not read, and the newest read scan otherwise", () => {

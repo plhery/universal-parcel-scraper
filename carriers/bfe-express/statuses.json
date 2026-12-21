@@ -1,6 +1,7 @@
 {
   "carrier": "bfe-express",
   "entries": [
+    {"wording": "…, Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "BFE's own row, the place first: its US origin hub taking the parcel in, days after the label was created. The adapter moves the place into the location."},
     {"wording": "…, Arrived at Airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "BFE's own row, the place first: the flight's arrival in the destination country, its first row on a parcel to Argentina. The adapter moves the place into the location."},
     {"wording": "…, Transport to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "BFE's own row, the place first: on the way within the destination country, before the clearance row."},
     {"wording": "…, Customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "BFE's own row, the place first, an hour after the transport to the next facility and an hour before the hand-over to the last mile, at the same place: the clearance done, the parcel not held."},

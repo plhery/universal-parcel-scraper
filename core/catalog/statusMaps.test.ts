@@ -2518,6 +2518,11 @@ describe('declared status maps', () => {
       ['unknown', '[Picking up the goods]拆板提货中', 'in_transit'],
       // Japan Post's delivery office keeping the item before its round, as Track123 relays it.
       ['unknown', 'Retention', 'in_transit'],
+      // Emirates Post's counter intake, its processing and its dispatch, as ParcelsApp relays them without their codes.
+      ['unknown', 'Received at counter', 'accepted'], ['unknown', 'Shipment under Processing', 'in_transit'],
+      ['unknown', 'Received - shipment under processing', 'in_transit'], ['unknown', 'Shipped to EXAMPLE CITY', 'in_transit'],
+      // BFE's US origin hub taking a parcel in, the place first.
+      ['bfe-express', 'Example City,CA 00000, Arrived at Origin Hub', 'in_transit'],
     ] as const) expect(answer(carrier, null, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
     for (const [carrier, code, wording, stage] of [
       ['17feia', '运输途中', 'on the way, departed from facility', 'in_transit'],
