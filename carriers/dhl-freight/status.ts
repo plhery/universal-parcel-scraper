@@ -16,7 +16,8 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   // Handed in by the sender, at a DHL Service Point for a Swedish domestic parcel.
   ['shipment handover by sender', 'accepted'],
   ['received at terminal', 'in_transit'],
-  // Told of the coming delivery, or that a Service Point parcel can be collected; the row says not which.
+  // Told of the coming delivery, or that a Service Point parcel can be collected; the row says not which. The parser
+  // reads it on a Service Point product, where it is the second, as ready for pickup.
   ['receiver notified', 'in_transit'],
   ['shipped from terminal', 'in_transit'],
   ['arrival at destination', 'in_transit'],

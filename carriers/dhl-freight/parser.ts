@@ -101,8 +101,17 @@ function locationOf(text: string): string | undefined {
   return text || undefined;
 }
 
-/** The consignment's history, oldest first as the page lists it. */
-function rowsOf($: CheerioAPI): CarrierEvent[] {
+// A parcel for a DHL Service Point ("DHL Servicepoint Domestic"), which its receiver collects there.
+const SERVICE_POINT = /\bservice ?point\b/i;
+const RECEIVER_NOTIFIED = /^receiver notified\.?$/i;
+
+/**
+ * The consignment's history, oldest first as the page lists it. On a Service Point product, "Receiver notified" is the
+ * notice that the parcel waits at the Service Point the row names, which the receiver's pickup there follows; on another
+ * product it can be a notice of the coming delivery.
+ */
+function rowsOf($: CheerioAPI, service: string | undefined): CarrierEvent[] {
+  const servicePoint = SERVICE_POINT.test(service ?? '');
   const rows = $('#sendungsHistorieOne tr').filter((_, row) => $(row).children('td').length > 0);
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DHL Freight returned too many scans');
   return rows.toArray().map((row) => {
@@ -111,7 +120,8 @@ function rowsOf($: CheerioAPI): CarrierEvent[] {
     const description = clean(cells.eq(1).text(), 300);
     if (!description) throw new SchemaError(PROVIDER, 'DHL Freight returned a scan without its status');
     const location = locationOf(clean(cells.eq(2).text(), 120));
-    const staged = dhlFreightStage(description);
+    const staged = servicePoint && RECEIVER_NOTIFIED.test(description)
+      ? { stage: 'ready_for_pickup' as const, source: 'carrier_map' } : dhlFreightStage(description);
     return { local_time: clockOf(clean(cells.eq(3).text(), 40)), description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
@@ -167,7 +177,8 @@ export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierRe
   const fields = details($);
   if (!identifiers($, fields).has(query.number)) throw new IndeterminateError(PROVIDER, 'DHL Freight answered for another consignment');
 
-  const rows = rowsOf($);
+  const service = fields.get('product');
+  const rows = rowsOf($, service);
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   // The page lists the oldest row first; a day-only row sits among the timed rows of its day.
   const oldestFirst = (rows[0]!.local_time as string).slice(0, 10) <= (rows.at(-1)!.local_time as string).slice(0, 10);
@@ -182,7 +193,6 @@ export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierRe
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const service = fields.get('product');
   const weight = weightOf(fields);
   const destination = destinationOf(fields);
   const town = consigneeTown(fields);

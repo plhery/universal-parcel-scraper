@@ -125,6 +125,18 @@ describe('DHL Freight HTTP adapter', () => {
     expect(() => parse(withRows(''), DELIVERED)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
   });
 
+  it('reads the receiver notified at a Service Point as ready for pickup, on that product only', () => {
+    const scans = withRows(row('Received at terminal', 'SE-PROVSTAD', '18.12.2026 16:06')
+      + row('Receiver notified', 'SE-EXEMPELBUTIKEN', '21.12.2026 10:28'));
+    const servicePoint = parse(scans.replace('DHL Road Freight Standard', 'DHL Servicepoint Domestic'), DELIVERED);
+    expect(servicePoint).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
+      service_name: 'DHL Servicepoint Domestic' });
+    expect(servicePoint.events!.map((event) => [event.description, event.location, event.stage])).toEqual([
+      ['Receiver notified', 'EXEMPELBUTIKEN, SE', 'ready_for_pickup'], ['Received at terminal', 'PROVSTAD, SE', 'in_transit']]);
+    // On a freight product the notice can announce the delivery instead.
+    expect(parse(scans, DELIVERED)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('reads the search page’s notice for the number it repeats as not found', () => {
     expect(() => parse(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     const packageSearch = fixture('not-found').replace(`value="${UNKNOWN}" id="quicksearch_01"`, 'value="" id="quicksearch_01"')

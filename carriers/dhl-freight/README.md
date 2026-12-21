@@ -31,6 +31,9 @@ Tracked through ActiveTracing's own search.
   out-for-delivery and delivery rows name no terminal.
 - The page shows no status codes, so the sentence stages a row. `Out for Collection` means a
   driver is on the way to the shipper and stays registered.
+- `Receiver notified` can announce a delivery or say a parcel waits to be collected. On a Service
+  Point product it names the Service Point, and the receiver's pickup there follows, so the
+  adapter reads it as ready for pickup; on other products it stays in transit.
 - The consignee's postcode and an image security code unlock the proof of delivery and more
   details. The history does not need them, and the adapter does not ask for them.
 - The weight, the product, the consignee's country and the consignee's town, as the recipient's
