@@ -175,6 +175,7 @@ describe('Evri UK anonymous history', () => {
     ['6_INFO', 'RECOLLECT_WORKDAY', 'registered', 'pending'],
     ['6_INFO', 'NOT_DELIVERED_BUSINESS_CLOSED', 'failed_attempt', 'exception'],
     ['6_INFO', 'REDELIVER_WORKDAY_COURIER', 'failed_attempt', 'exception'],
+    ['6_INFO', 'RETURN_SENDER_REQUESTED', 'returned', 'exception'],
   ])('files rail %s point %s as %s', (stageCode, code, stage, status) => {
     const payload = history();
     payload.results[0].trackingEvents = [scan(stageCode, code, '2026-07-03T11:00:00Z')];

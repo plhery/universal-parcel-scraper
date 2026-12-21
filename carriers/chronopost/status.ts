@@ -33,6 +33,8 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['TS', "Colis en cours d'acheminement", 'in_transit'],
   ['O', "Colis en cours d'acheminement", 'in_transit'],
   ['TP', "Colis en cours d'acheminement", 'in_transit'],
+  // The same, under SV, once a customs hold for missing documents was lifted.
+  ['SV', "Colis en cours d'acheminement", 'in_transit'],
   ['T', "Entrée dans l'agence", 'in_transit'],
   // The pickup point hands the courier the parcel the sender dropped there; the courier's take-over follows.
   ['TT', 'Colis remis par le relais Pickup au chauffeur', 'accepted'],

@@ -46,6 +46,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   // The round ended without the delivery: the parcel waits for a later one.
   ['delivery delay', 'in_transit'],
   ['delivered', 'delivered'],
+  // Parcel Right's delivery in Australia.
+  ['delivered! your parcel has arrived. enjoy!', 'delivered'],
   // On its way to Passport's processing centre, between the label and the centre's departure scan, with no place.
   ['on the way to processing center', 'in_transit'],
   // A line's rows as "<milestone>. <step>": the origin warehouse's receipt, an acceptance as at Passport's origin

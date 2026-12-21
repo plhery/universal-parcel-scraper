@@ -27,6 +27,7 @@
     { "code": "POTENTIAL_FRAUD", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-11-12", "note": "\"Potential Fraud Event\" on rail 6_INFO, an hour after the delivery: a flag on the record that moves nothing, so the scan before it keeps the parcel's stage." },
     { "code": "PROCESSING_RETURN", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Rail 2 point: a customer return or a parcel sent back." },
     { "code": "PARCEL_WAY_BACK_TO_RETAILER", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Rail 4." },
+    { "code": "RETURN_SENDER_REQUESTED", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "On rail 6_INFO, after the courier took the parcel out: \"We've been asked to return this parcel back to the sender\", so it goes back." },
     { "code": "ONEHOURDELIVERY_1000_1100", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Every DELIVERY, ONEHOURDELIVERY, REDELIVERY and ONEHOURREDELIVERY window code is out for delivery; the scan carries the window." },
     { "code": "REDELIVERY_1300_1500", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "A rescheduled window on the same day." },
     { "code": "ONEHOURREDELIVERY_1300_1400", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-08" },

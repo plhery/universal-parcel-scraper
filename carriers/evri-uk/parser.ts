@@ -43,6 +43,8 @@ const INFO_POINTS = new Map<string, Stage>([
   ['REDELIVER_WORKDAY_COURIER', 'failed_attempt'],
   ['RECOLLECT_WORKDAY', 'registered'],
   ['POTENTIAL_FRAUD', 'pending'],
+  // The sender asked for the parcel back, after the courier took it out: it goes back, as rail 4's points.
+  ['RETURN_SENDER_REQUESTED', 'returned'],
 ]);
 
 function stageOf(stageCode: string, pointCode: string): Stage | undefined {

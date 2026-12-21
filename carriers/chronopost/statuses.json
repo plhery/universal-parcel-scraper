@@ -199,6 +199,15 @@
       "template": "on_the_way"
     },
     {
+      "code": "SV",
+      "wording": "Colis en cours d'acheminement",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The parcel moving on after a customs hold for missing documents was lifted."
+    },
+    {
       "code": "O",
       "stage": "in_transit",
       "confirmedBy": "live",
