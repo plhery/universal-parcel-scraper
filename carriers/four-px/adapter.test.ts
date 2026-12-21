@@ -477,6 +477,12 @@ describe('4PX result projection', () => {
     // A partner's pre-advice, before the parcel reaches it; a code or other words leave it to the shared rules.
     expect(statusMap.stage(null, normalizeStatusWording('Shipment received in Example systems (not arrive in Sampleland)'))).toBe('registered');
     expect(statusMap.stage('FPX_NEW', normalizeStatusWording('Shipment received in Example systems (not arrive in Sampleland)'))).toBeUndefined();
+    // Under FPX_D_TDS it is the same pre-advice, and that code's other words are not read as one.
+    expect(statusMap.stage('FPX_D_TDS', normalizeStatusWording('Shipment received in Example systems (not arrive in Sampleland)'))).toBe('registered');
+    expect(fourPxStatus('FPX_D_TDS', 'Shipment received in Example systems (not arrive in Sampleland)')).toMatchObject({ stage: 'registered', source: 'carrier_map' });
+    expect(statusMap.stage('FPX_D_TDS', 'synthetic wording')).toBeUndefined();
+    // The airport's customs house releasing the cargo to the clearance agent: the clearance goes on.
+    expect(fourPxStatus('FPX_I_PTCW', 'Released by custom house')).toMatchObject({ stage: 'customs', source: 'carrier_map' });
     expect(statusMap.stage(null, normalizeStatusWording('Shipment received in Example warehouse'))).toBeUndefined();
     expect(statusMap.stage('FPX_NEW', 'manifest created')).toBeUndefined();
   });

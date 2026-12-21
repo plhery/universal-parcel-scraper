@@ -39,6 +39,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_M_ATA', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_M_CRSD', { status: 'in_transit', stage: 'customs' }],
   ['FPX_I_CP', { status: 'in_transit', stage: 'customs' }],
+  // The airport's customs house releasing the cargo to the clearance agent, an hour before the agent takes the parcel
+  // in (FPX_M_CRSD) and a day before the import clearance succeeds (FPX_I_RCUK): still in customs.
+  ['FPX_I_PTCW', { status: 'in_transit', stage: 'customs' }],
   // The import clearance waits on the recipient's details, a minute after it started: still with customs.
   ['FPX_I_CC', { status: 'in_transit', stage: 'customs' }],
   ['FPX_I_RCUK', { status: 'in_transit', stage: 'in_transit' }],
@@ -201,13 +204,15 @@ const PRE_ADVICE = /^shipment received in \S+ systems \(not arrive in [^)]+\)$/;
 const FAILED_ATTEMPT = /^your shipment delivery attempt failed \[[^\]]+\]$/;
 const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording)
   ?? (PRE_ADVICE.test(wording) ? 'registered' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : undefined);
+// The same pre-advice also comes under FPX_D_TDS, before the pickup and again after the hand-over to the airline.
+const codedPreAdvice = (code: string, wording: string): Stage | undefined => (code === 'FPX_D_TDS' && PRE_ADVICE.test(wording) ? 'registered' : undefined);
 
 export interface FourPxStatus extends ClassifiedStatus {
   source: string;
 }
 
 export function fourPxStatus(code: string, description = ''): FourPxStatus | undefined {
-  const restaged = RESTAGED.get(`${code}\u0000${normalizeStatusWording(description)}`);
+  const restaged = RESTAGED.get(`${code}\u0000${normalizeStatusWording(description)}`) ?? codedPreAdvice(code, normalizeStatusWording(description));
   if (restaged) return { status: languageStageStatus(restaged), stage: restaged, source: 'carrier_map' };
   const mapped = CODES.get(code);
   if (mapped) return { ...mapped, source: 'carrier_map' };
@@ -232,7 +237,7 @@ function wordedStage(wording: string): Stage | undefined {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     if (!code) return uncodedStage(wording);
-    return RESTAGED.get(`${code}\u0000${wording}`) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
+    return RESTAGED.get(`${code}\u0000${wording}`) ?? codedPreAdvice(code, wording) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
   },
   gaps: NOTICES,
   gapNote: (code, wording) => {
