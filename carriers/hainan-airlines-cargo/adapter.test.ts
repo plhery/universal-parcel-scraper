@@ -86,8 +86,27 @@ describe('Hainan Airlines Cargo tracking page', () => {
     expect(statusMap.stage('RCS(已接收货物)', 'RCS(已接收货物)')).toBe('accepted');
   });
 
+  it('delivers the air waybill once every piece is collected at its destination', () => {
+    const row = (station: string, clock: string, wording: string, pieces: number) =>
+      `<tr><td>${station}</td><td>${clock}</td><td>${wording}</td><td>--</td><td>${pieces}</td><td>20</td></tr>`;
+    const read = (rows: string[], html = page('found.html')) => parseHainanCargo(html.replace(' </table></div>', ` ${rows.join('')}</table></div>`), NUMBER);
+    const moves = [row('HAK(海口美兰)', '2026-05-12 09:45', 'FOH(已接收货物)', 6), row('HAK(海口美兰)', '2026-05-12 11:00', 'MAN(已配载)', 6),
+      row('PEK(北京首都)', '2026-05-12 16:00', 'ARR(货物到达)', 6)];
+    expect(read(moves).events!.map((event) => event.stage)).toEqual(['in_transit', undefined, 'accepted', 'registered']);
+    // Two parts of one collection, written with one clock.
+    const parts = [row('PEK(北京首都)', '2026-05-12 18:00', 'DLV(已提货)', 4), row('PEK(北京首都)', '2026-05-12 18:00', 'DLV(已提货)', 2)];
+    expect(read([...moves, ...parts])).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    expect(read([...moves, parts[0]!])).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(read([row('CAN(广州)', '2026-05-12 18:00', 'DLV(已提货)', 6)])).toMatchObject({ current_stage: 'in_transit' });
+    // Some answers have no goods table: the scans' own pieces are counted.
+    const bare = page('found.html').replace(/<table class="result-list flight-list">[\s\S]*?<\/table>/, '');
+    expect(read(parts, bare)).toMatchObject({ current_stage: 'delivered' });
+    expect(read([parts[0]!], bare)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('tells an unknown air waybill, a refused code, another air waybill and a changed page apart', () => {
     expect(() => parseHainanCargo(page('not-found.html'), NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseHainanCargo(page('no-data.html'), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', message: expect.stringContaining('unknown or failed') }));
     expect(() => parseHainanCargo(page('refused.html'), NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseHainanCargo(page('found.html').replace('880-12345675</li>', '880-23456781</li>'), NUMBER))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));

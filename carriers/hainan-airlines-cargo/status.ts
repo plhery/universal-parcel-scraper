@@ -2,7 +2,7 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-interface Entry { readonly code?: string; readonly stage?: string }
+interface Entry { readonly code?: string; readonly stage?: string | null; readonly note?: string }
 const ENTRIES: readonly Entry[] = statuses.entries;
 
 /** The stages of the operations Hainan Airlines Cargo's tracker lists, as recorded in `statuses.json`. */
@@ -23,5 +23,5 @@ export function hainanCargoStage(wording: string): ClassifiedWording | null {
 
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? hainanCargoMappedStage(code) : undefined),
-  gaps: [],
+  gaps: ENTRIES.filter((entry) => entry.stage === null).map((entry) => ({ code: entry.code!, note: entry.note! })),
 };

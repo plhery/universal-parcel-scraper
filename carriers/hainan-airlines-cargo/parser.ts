@@ -5,7 +5,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { textFromHtml } from '../../core/transport/index.js';
-import { hainanCargoStage } from './status.js';
+import { hainanCargoMappedStage, hainanCargoStage } from './status.js';
 
 export const PROVIDER = 'Hainan Airlines Cargo';
 // A page with a long history is a few tens of kilobytes.
@@ -55,6 +55,16 @@ function rows(table: string): string[][] {
     .map((row) => [...row[1]!.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((cell) => text(cell[1]!)));
 }
 
+/** The destination and the pieces the goods table states, when the page has the table. */
+function goods(content: string): { destination?: string; pieces?: number } {
+  const table = /<table\b[^>]*class=["'][^"']*\bflight-list\b[^"']*["'][^>]*>([\s\S]*?)<\/table>/i.exec(content);
+  const cells = table ? rows(`${table[1]}</table>`).flat() : [];
+  const after = (label: string) => cells[cells.indexOf(label) + 1] ?? '';
+  const destination = cells.includes('航程') ? /→\s*([A-Z]{3})[^→]*$/.exec(after('航程'))?.[1] : undefined;
+  const pieces = cells.includes('件数') ? Number(after('件数')) : NaN;
+  return { ...(destination ? { destination } : {}), ...(Number.isInteger(pieces) && pieces > 0 ? { pieces } : {}) };
+}
+
 function wallClock(value: string): string {
   const match = CLOCK.exec(value);
   if (!match) throw new SchemaError(PROVIDER, 'Hainan Airlines Cargo returned an invalid scan time');
@@ -71,7 +81,8 @@ function wallClock(value: string): string {
  * The page `/Portal2/AwbSearch.aspx` returns for one air waybill. A found air waybill has a tab
  * named after it, a table of its route, goods and weights, then a table of its scans: station,
  * local time, operation, flight, pieces and weight. An unknown one leaves the tab empty and shows
- * only the contact line. A refused verify code shows an error notice instead.
+ * only the contact line, or names it over a notice that its data could not be got. A refused verify
+ * code shows an error notice instead.
  */
 export function parseHainanCargo(html: string, raw: string): CarrierResult {
   const number = normalizeHainanCargoNumber(raw);
@@ -89,11 +100,26 @@ export function parseHainanCargo(html: string, raw: string): CarrierResult {
   const named = [...tab.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((item) => normalizeTrackingNumber(text(item[1]!)));
   if (named.length !== 1 || named[0] !== number) throw new IndeterminateError(PROVIDER, 'Hainan Airlines Cargo answered for another air waybill');
 
+  // The tab names the air waybill over a notice that the system could not get its data. The page gives it
+  // for air waybills it does not know, in words that cover a failure too.
+  if (/系统无法获取到运单数据/.test(content) && !/<table\b/i.test(content)) {
+    throw new IndeterminateError(PROVIDER, 'Hainan Airlines Cargo could not get the air waybill, unknown or failed');
+  }
   const table = /<table\b[^>]*class=["'][^"']*\bstatus-list\b[^"']*["'][^>]*>([\s\S]*?)<\/table>/i.exec(content);
   if (!table) throw new SchemaError(PROVIDER, 'Hainan Airlines Cargo returned a result without its scans');
   const [head, ...body] = rows(`${table[1]}</table>`);
   if (!head || head[0] !== '站点' || head[2] !== '操作') throw new SchemaError(PROVIDER, 'Hainan Airlines Cargo changed its scan table');
   if (body.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Hainan Airlines Cargo returned an oversized history');
+
+  // A station can hand the cargo over in parts, one row for each. The air waybill is delivered once
+  // every stated piece is collected at its destination.
+  const { destination, pieces } = goods(content);
+  const stationOf = (cell = '') => STATION.exec(cell)?.[1] ?? cell;
+  const count = (cells: string[]) => Number(cells[4]) || 0;
+  const stated = pieces ?? Math.max(0, ...body.map(count));
+  const atDestination = (station: string) => !destination || station === destination;
+  const collected = body.filter((cells) => hainanCargoMappedStage(cells[2] ?? '') === 'delivered' && atDestination(stationOf(cells[0])))
+    .reduce((sum, cells) => sum + count(cells), 0);
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
@@ -102,11 +128,13 @@ export function parseHainanCargo(html: string, raw: string): CarrierResult {
     const [stationCell = '', clock = '', wording = ''] = cells;
     if (!wording) throw new SchemaError(PROVIDER, 'Hainan Airlines Cargo returned a scan without its operation');
     const local = wallClock(clock);
-    const station = STATION.exec(stationCell)?.[1] ?? stationCell;
+    const station = stationOf(stationCell);
     const key = JSON.stringify([local, station, wording]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const staged = hainanCargoStage(wording);
+    const mapped = hainanCargoStage(wording);
+    const staged = mapped?.stage === 'delivered' && (collected < stated || !atDestination(station))
+      ? { ...mapped, stage: 'in_transit' as const } : mapped;
     events.push({
       local_time: local,
       ...(station ? { location: station } : {}),

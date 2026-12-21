@@ -17,6 +17,9 @@ The tracking box on `www.hnacargo.com` posts the air waybill and a four-letter v
   weights and of its scans. The adapter requires the tab to name the air waybill asked.
 - An unknown air waybill leaves the tab empty and shows only the contact line, which reads as not
   found.
+- Other unknown air waybills get their tab over the notice `抱歉！系统无法获取到运单数据，请稍后！`
+  ("the system cannot get the waybill's data, try later"). Its words cover a failure too, so that
+  answer is inconclusive, not not found.
 - The page is read in Chinese (`Language=zh-CN`), the language its operations are recorded in.
 
 ## Notes
@@ -30,6 +33,8 @@ The tracking box on `www.hnacargo.com` posts the air waybill and a four-letter v
 - The location is the station's IATA code. The operation (`已制单`, or a Cargo-IMP code with its
   label, as `RCS(已接收货物)`) stages a scan and is its provider code; an operation without a record
   falls to the shared wording rules.
+- A station can hand the cargo over in parts, one `DLV` row for each. The air waybill reads as delivered
+  once every piece is collected at its destination; a collection before that stays in transit.
 - The route, goods, weights, pieces and flights are not kept.
 
 ## Limitations

@@ -43,6 +43,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
       "note": "Received from a flight (RCF in IATA's Cargo-IMP status codes): the arriving station took the cargo off the aircraft; the parcel is not with the consignee yet. The tracker writes 已接收货物 \"goods received\" here as for RCS."
+    },
+    {
+      "code": "FOH(已接收货物)",
+      "wording": "FOH(已接收货物)",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Freight on hand (FOH in IATA's Cargo-IMP status codes): the origin station holds the cargo before it is ready for carriage."
+    },
+    {
+      "code": "MAN(已配载)",
+      "wording": "MAN(已配载)",
+      "language": "zh",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Manifested (MAN in IATA's Cargo-IMP status codes, 已配载 \"loading assigned\"): the cargo is assigned to a flight before its departure, so it keeps the stage before it."
+    },
+    {
+      "code": "ARR(货物到达)",
+      "wording": "ARR(货物到达)",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Arrived (ARR in IATA's Cargo-IMP status codes, 货物到达 \"cargo arrived\"): the flight landed with the cargo, before the station takes it in."
+    },
+    {
+      "code": "DLV(已提货)",
+      "wording": "DLV(已提货)",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Delivered (DLV in IATA's Cargo-IMP status codes, 已提货 \"goods collected\"): handed to the consignee or its agent at the cargo terminal. Away from the air waybill's destination, or until all its pieces are collected, the parser files it in transit."
     }
   ]
 }
