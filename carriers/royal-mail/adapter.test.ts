@@ -17,6 +17,7 @@ import { fetchRoyalMailInBrowser } from './browser.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { royalMailScanStage, royalMailStage, royalMailStatus, statusMap } from './status.js';
+import { classifyEvent } from '../../providers/shared/result.js';
 
 vi.mock(import('./browser.js'), async (importOriginal) => {
   const actual = await importOriginal();
@@ -344,12 +345,16 @@ describe('Royal Mail structured response', () => {
     // A redelivery to a neighbour booked during the round is a notice too.
     expect(royalMailScanStage('ANRXS', 'Item due for Redelivery to neighbour')).toBeUndefined();
     expect(royalMailScanStage('EVCNA', "The parcel wasn't available when we called.")).toBeUndefined();
+    // The booking changed after that call: still a registration, as the booking itself.
+    expect(royalMailScanStage('ECCRA', 'Collection request for item amended')).toBe('registered');
     // An item handed in at a Customer Service Point after a booked collection is not delivered.
     expect(royalMailScanStage('EVNLC', 'Delivered to Your Customer Service Point by Example')).toBeUndefined();
     expect(statusMap.stage('EVNCE', 'collected from your customer service point')).toBeUndefined();
     // The same words under EVNAE, minutes after the round, without a scan of the attempt.
     expect(royalMailScanStage('EVNAE', 'Available for Redelivery or Collection')).toBe('ready_for_pickup');
     expect(statusMap.stage('EVNAE', 'available for redelivery or collection')).toBe('ready_for_pickup');
+    // A provider's copy without the code reads the same through the shared rules.
+    expect(classifyEvent('Available for Redelivery or Collection')).toEqual({ stage: 'ready_for_pickup', stage_source: 'wording:provider' });
     // The item readied for its next round: on its way again, not back before its sender's handover.
     expect(royalMailScanStage('EVNSR', 'Item Prepared for Redelivery')).toBe('in_transit');
     // A round that could not deliver to the address it was given, before the item waits for collection.

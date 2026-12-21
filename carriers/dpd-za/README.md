@@ -36,6 +36,10 @@ share, and it does not know their fourteen-digit parcel numbers.
   out. The reply's other notes, such as linehaul manifests, trips and parcel sizes, are not kept.
 - The `trackingEventTypeId` stages each scan and is its provider code. A delivery day booked
   with the recipient moves nothing. The map is in [status.ts](status.ts).
+- A row without an event id (`trackingEventId` 0) is the waybill's state, which the tracker
+  writes as a scan clocked a minute before each lookup; a delivered waybill can keep it alone.
+  It takes the summary's date of that state, the `deliveryDate` of a delivered waybill, so
+  every lookup gives the same row, and a scan the tracker keeps of that stage replaces it.
 - The summary's `opsStatusId` drives the app's progress rail. Its delivered and exception
   values decide the parcel's stage, because manifest and proof-of-delivery scans can come after
   a delivery. Otherwise the newest staged scan does, as it is more precise than the rail. The
@@ -44,8 +48,8 @@ share, and it does not know their fourteen-digit parcel numbers.
 - The depot's copy of a scan names its branch, and the reply can repeat it without one at the
   same second; the copy without a branch is dropped. Scans the app hides, marked not to be shown
   or without wording, are left out.
-- The recipient's name, the sender's and recipient's towns, the delivery time, the target
-  delivery date the app does not show and the related waybills are not kept.
+- The recipient's name, the sender's and recipient's towns, the delivery time the wording
+  gives, the target delivery date the app does not show and the related waybills are not kept.
 
 ## Limitations
 

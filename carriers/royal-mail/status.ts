@@ -95,6 +95,8 @@ const EVENT_STAGES = new Map<string, Stage>([
   ['EVAIP', 'registered'],
   ['EVAIE', 'registered'],
   ['ECCSB', 'registered'],
+  // The same booking changed, as after a collection the courier could not make (EVCNA): still not with Royal Mail.
+  ['ECCRA', 'registered'],
 ]);
 
 export function royalMailEventStage(code: string): Stage | null {

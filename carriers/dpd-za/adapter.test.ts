@@ -115,6 +115,30 @@ describe('DPD South Africa HTTP adapter', () => {
     expect(notice).not.toHaveProperty('current_stage');
   });
 
+  it('reads the state row the tracker writes at each lookup, without an event id, at the summary\'s date', () => {
+    // A delivered waybill can keep only that row, clocked a minute before each lookup.
+    const composed = (clock: string) => (body: Reply) => {
+      body.trackingEvents = [{ $id: '2', trackingEventId: 0, branch: '', waybillNo: DELIVERED, dateAndTime: clock, trackingEventTypeId: 4,
+        shortDescription: 'This shipment has been delivered', longDescription: 'This shipment has been delivered', webVisible: true }];
+    };
+    const first = parseDpdZa(changed('delivered', composed('2026-03-18T19:44:57')), DELIVERED);
+    const later = parseDpdZa(changed('delivered', composed('2026-03-19T08:12:03')), DELIVERED);
+    expect(first.events).toEqual([{ local_time: '2026-03-11T10:29:12', description: 'This shipment has been delivered', provider_code: '4',
+      stage: 'delivered', stage_source: 'carrier_map' }]);
+    expect(later.events).toEqual(first.events);
+    expect(first).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-03-11T10:29:12' });
+    // Beside the tracker's own delivery scan it adds nothing.
+    const kept = parseDpdZa(changed('delivered', (body) => { body.trackingEvents.push({ ...body.trackingEvents[0]!, trackingEventId: 0,
+      trackingEventTypeId: 4, dateAndTime: '2026-03-18T19:44:57', longDescription: 'This shipment has been delivered' }); }), DELIVERED);
+    expect(kept.events).toEqual(parseDpdZa(raw('delivered'), DELIVERED).events);
+    // Before a delivery the state's own date clocks it; without one the row is left out.
+    const onDelivery = parseDpdZa(changed('in-transit', (body) => { body.trackingEvents = [{ ...body.trackingEvents[4]!, trackingEventId: 0,
+      dateAndTime: '2026-05-20T09:00:00' }]; }), IN_TRANSIT);
+    expect(onDelivery.events?.map((event) => event.local_time)).toEqual(['2026-05-13T08:00:25']);
+    expect(() => parseDpdZa(changed('delivered', (body) => { composed('2026-03-18T19:44:57')(body); body.deliveryDate = null;
+      body.opsStatusDate = '0001-01-01T00:00:00'; }), DELIVERED)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+  });
+
   it('takes the recipient, the delivery time, the branch and contacts out of the wording', () => {
     expect(dpdZaWording('Your parcel has been delivered to SAMPLE PERSON <br>Date: Mar 11 2026   Time: 10:29:12  SAMPLE TOWN ZA',
       'SAMPLE TOWN ZA')).toBe('Your parcel has been delivered');

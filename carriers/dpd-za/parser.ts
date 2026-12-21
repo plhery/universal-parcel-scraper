@@ -64,6 +64,11 @@ function scanClock(value: unknown): string {
   return `${day}T${match[4]}:${match[5]}:${match[6]}`;
 }
 
+/** A summary date, read as a scan's clock is; null when absent, invalid or the .NET minimum. */
+function summaryClock(value: unknown): string | null {
+  try { return value === null || value === undefined ? null : scanClock(value); } catch { return null; }
+}
+
 /** The waybill a row names, in capitals as the tracker matches it. */
 function waybillOf(row: Record<string, unknown>): string {
   if (typeof row.waybillNo !== 'string') throw new SchemaError(PROVIDER, 'DPD South Africa returned a record without its waybill');
@@ -121,7 +126,13 @@ export function parseDpdZa(body: string, raw: string): CarrierResult {
   const rows = payload.trackingEvents ?? [];
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'DPD South Africa returned invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DPD South Africa returned an oversized history');
+  const ops = payload.opsStatusId ?? null;
+  if (ops !== null && (typeof ops !== 'number' || !Number.isSafeInteger(ops))) {
+    throw new SchemaError(PROVIDER, 'DPD South Africa returned an invalid opsStatusId');
+  }
+  const rail = ops === null ? undefined : dpdZaRailStage(ops);
   const scans: Scan[] = [];
+  const composed: Scan[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'DPD South Africa returned an invalid scan');
     // Json.NET writes an object it has already written as a reference to it.
@@ -132,7 +143,18 @@ export function parseDpdZa(body: string, raw: string): CarrierResult {
       throw new IndeterminateError(PROVIDER, 'DPD South Africa answered with another shipment’s scans');
     }
     const scan = projectScan(row);
-    if (scan) scans.push(scan);
+    // A row without an event id (0) is no stored scan: the tracker writes the waybill's state as one, clocked a minute
+    // before each lookup, the only row a delivered waybill can keep. It takes the summary's date of that state, the
+    // delivery's for a delivered waybill, so each lookup gives the same row.
+    if (scan && row.trackingEventId === 0) composed.push(scan);
+    else if (scan) scans.push(scan);
+  }
+  const stateClock = (rail === 'delivered' ? summaryClock(payload.deliveryDate) : null) ?? summaryClock(payload.opsStatusDate);
+  for (const scan of composed) {
+    const stage = dpdZaStage(scan.code, scan.description)?.stage;
+    // A scan the tracker keeps of that state already tells it.
+    if (!stateClock || (stage && scans.some((kept) => dpdZaStage(kept.code, kept.description)?.stage === stage))) continue;
+    scans.push({ ...scan, local: stateClock });
   }
   // The depot's copy of a scan names the branch; a copy without it, at the same moment, is dropped.
   const located = new Set(scans.filter((scan) => scan.location).map((scan) => JSON.stringify([scan.local, scan.code, scan.description])));
@@ -156,11 +178,6 @@ export function parseDpdZa(body: string, raw: string): CarrierResult {
   if (listsNewestFirst(events) === false) events.reverse();
   events.sort((a, b) => (a.local_time! < b.local_time! ? 1 : a.local_time! > b.local_time! ? -1 : 0));
 
-  const ops = payload.opsStatusId ?? null;
-  if (ops !== null && (typeof ops !== 'number' || !Number.isSafeInteger(ops))) {
-    throw new SchemaError(PROVIDER, 'DPD South Africa returned an invalid opsStatusId');
-  }
-  const rail = ops === null ? undefined : dpdZaRailStage(ops);
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   // The rail settles a delivery, which later manifest and image scans do not

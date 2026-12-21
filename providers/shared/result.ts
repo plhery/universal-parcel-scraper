@@ -447,7 +447,7 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // An order ready for the courier to collect from its sender is a registration, and a parcel
   // ready for the customs agent is at customs, as the shared rules read them, whatever transit
   // code a provider files them under.
-  if (/ready for (?:pickup|collection)|available for (?:pickup|collection)/i.test(description)) {
+  if (/ready for (?:pickup|collection)|available for (?:redelivery or )?(?:pickup|collection)/i.test(description)) {
     const read = trackingLanguageStage(description);
     return read === 'registered' || read === 'customs' ? read : 'ready_for_pickup';
   }
