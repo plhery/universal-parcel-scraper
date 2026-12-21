@@ -200,6 +200,19 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('suggests China Post beside La Poste for XA numbers with eleven digits that pass the S10 serial check', () => {
+    // China Post's app asks for a contact phone's digits about such a number, the request it makes only about items it holds.
+    for (const number of ['XA00000000500', 'xa 0000 0000 500']) {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['la-poste', 'china-post'] });
+      expect(recognitionAskedCarriers(number)).toEqual(['china-post', 'la-poste']);
+    }
+    expect(detectCarrierMatch('XA00000000001').candidates).toEqual(['la-poste']);
+    expect(checksumRejections('XA00000000001')).toContainEqual({ carrier: 'china-post', rule: 'china-post-xa', checksum: 's10-serial' });
+    for (const number of ['XA0000000050', 'XA000000005000', 'XA00000000500CN', 'XB00000000500']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('china-post');
+    }
+  });
+
   it('suggests China Post for domestic parcel waybills of thirteen digits starting 98', () => {
     // Thirteen digits are shared with several carriers, so China Post is only a candidate that recognition asks.
     const match = detectCarrierMatch('9899999999980');

@@ -10996,7 +10996,7 @@
       "la-poste",
       "china-post"
     ],
-    "reason": "La Poste's broad rule takes any two letters and eleven digits, and China Post's PH numbers are that shape with an S10 serial in their first nine digits; both stay low-confidence suggestions and recognition asks."
+    "reason": "La Poste's broad rule takes any two letters and eleven digits, and China Post's PH and XA numbers are that shape with an S10 serial in their first nine digits; both stay low-confidence suggestions and recognition asks."
   },
   {
     "shape": "ZZ9{11}",

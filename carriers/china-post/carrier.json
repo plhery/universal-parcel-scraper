@@ -122,6 +122,12 @@
       "checksum": "s10-serial"
     },
     {
+      "id": "china-post-xa",
+      "pattern": "^XA\\d{11}$",
+      "confidence": "low",
+      "checksum": "s10-serial"
+    },
+    {
       "id": "china-post-domestic",
       "pattern": "^98\\d{11}$",
       "confidence": "low",
