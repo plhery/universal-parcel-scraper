@@ -45,6 +45,14 @@ at most three seconds and half of the time left; any failure leaves the point's
 name alone. The page is large and a point's address does not change, so a
 tracker remembers the addresses it has read and asks once per point.
 
+For an import whose duties are still to pay, the same step asks the keyless call behind
+La Poste's payment page, `https://www.laposte.fr/d21/api/v1/customs/{number}`, under the
+same limits. The feed gives those charges as one amount (`customTax`) with La Poste's own fee
+inside; that page splits them into duty and VAT, the fee at the door and what paying online
+takes off it, and they become `import_charges` when they add up to its total. The recipient's
+name and address it shows beside them are read too. It refuses a parcel whose duties are paid
+(`customPaid`): those are only marked paid.
+
 The feed answers with an array; only the entry whose `shipment.idShip` equals
 the requested number is read. `returnCode` 104 is the only positive not-found;
 any other non-zero code is inconclusive, so the router can fall back to a
@@ -177,6 +185,8 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
 
 - `location` is the event's country; the feed has no city, and its Chronopost
   items carry no country either.
+- `estimHourMin` and `estimHourMax` give some parcels a slot. Their time of day is La Poste's, their
+  date is not the delivery's: its page shows the hours beside `estimDate`, and so does the adapter.
 - The delivery estimate is dropped once the shipment is final or delivered: a
   delivered item can stay non-final with its delivery time as the estimate.
   La Poste stops dating a parcel it still has once that day no longer holds, as
@@ -184,7 +194,7 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   undelivered answer without `estimDate` withdraws the earlier day
   (`expected_delivery_withdrawn`). An item another carrier delivers does not:
   that carrier's tracking dates it.
-- Recipient blocks and addresses on the shipment and its events are never read;
+- Recipient blocks and addresses in the feed, on the shipment and its events, are never read;
   events are built from an allowlist of wording, time, country and codes.
 
 ## Testing

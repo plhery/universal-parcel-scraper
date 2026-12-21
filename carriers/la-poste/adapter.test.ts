@@ -261,6 +261,76 @@ describe('La Poste pickup point address', () => {
   });
 });
 
+describe('La Poste import charges', () => {
+  const amount = (value: number) => ({ label: `${value.toFixed(2).replace('.', ',')} €`, value });
+  const duties = (changes: Record<string, unknown> = {}) => ({
+    trackingNumber: TRACKING_NUMBER, customsPaymentEligibility: 'PAYMENT_ALLOWED', packageType: 'PPI_OS',
+    deliveryAddress: { name: 'Camille Exemple', line1: 'Camille Exemple', line2: 'Bâtiment B', line3: '', line4: '1 rue des Essais',
+      postalCode: '00000', city: 'EXEMPLEVILLE', countryCode: 'FR' },
+    totalFees: amount(19.4), managementFees: amount(8), onlinePayment: amount(-6), customsValue: amount(80),
+    customsFees: [
+      { type: 'CUSTOMS_DUTY', amount: amount(3), taxes: [{ type: 'DD2', amount: amount(3) }] },
+      { type: 'IMPORTATION_VAT', amount: amount(14.4), taxes: [] },
+      { type: 'CLEARANCE_FEES', amount: amount(2), taxes: [] },
+      { type: 'CLEARANCE_FEES_VAT', amount: amount(0.33), taxes: [] },
+    ],
+    ...changes,
+  });
+  const lookup = (context: Record<string, unknown>, page: () => Response = () => Response.json(duties()), delivered = false) => {
+    const data = deliveredFixture();
+    Object.assign(data[0]!.shipment, { isFinal: delivered, contextData: { checkCustoms: true, customTax: 25.4, customPaid: false, ...context } });
+    if (!delivered) {
+      data[0]!.shipment.event[1] = { ...data[0]!.shipment.event[1]!, group: 'AARTAXDOU', code: 'DO2',
+        label: 'Les formalités d’importation de votre colis sont terminées et il sera livré contre paiement de droits et taxes de douane.' };
+    }
+    const fetcher = vi.fn<typeof fetch>(async (url) => (String(url).includes('/d21/') ? page() : Response.json(data)));
+    return { fetcher, result: new LaPosteTracker({ fetcher }).fetch(TRACKING_NUMBER) };
+  };
+
+  it('lists what the recipient still owes, with La Poste\'s fee at the door and online', async () => {
+    const owed = lookup({});
+    const result = await owed.result;
+    expect(result.import_charges).toEqual({ currency: 'EUR', customs: 17.4, carrier_fee: 8, carrier_fee_online: 2, paid: false });
+    expect(result).toMatchObject({ receiver_name: 'Camille Exemple', receiver_address: 'Bâtiment B, 1 rue des Essais\n00000 EXEMPLEVILLE' });
+    expect(String(owed.fetcher.mock.calls[1]![0])).toBe(`https://www.laposte.fr/d21/api/v1/customs/${TRACKING_NUMBER}?trackingNumber=${TRACKING_NUMBER}`);
+    // Once the page no longer takes the payment, the fee at the door is the one left.
+    const atTheDoor = lookup({}, () => Response.json(duties({ customsPaymentEligibility: 'PAYMENT_NOT_ALLOWED', onlinePayment: null, totalFees: amount(25.4) })));
+    expect((await atTheDoor.result).import_charges).toEqual({ currency: 'EUR', customs: 17.4, carrier_fee: 8, paid: false });
+  });
+
+  it('says the charges are paid, without asking what they were made of', async () => {
+    const paid = lookup({ customPaid: true });
+    expect((await paid.result).import_charges).toEqual({ currency: 'EUR', paid: true });
+    expect(paid.fetcher).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['a parcel without charges', { customTax: 0 }],
+    ['a parcel La Poste gives no charges for', { customTax: undefined, customPaid: false }],
+  ])('asks nothing for %s', async (_, context) => {
+    const free = lookup(context);
+    expect((await free.result).import_charges).toBeUndefined();
+    expect(free.fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('asks nothing for a delivered parcel', async () => {
+    const delivered = lookup({}, undefined, true);
+    expect((await delivered.result).import_charges).toBeUndefined();
+    expect(delivered.fetcher).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['another parcel', () => Response.json(duties({ trackingNumber: '6A12345678901' }))],
+    ['amounts that do not add up', () => Response.json(duties({ totalFees: amount(30), deliveryAddress: null }))],
+    ['a refusal', () => Response.json({ errors: [{ message: 'x', code: 115, origin: 'x' }] }, { status: 400 })],
+    ['a page', () => new Response('<html></html>')],
+  ])('keeps the parcel without charges after %s', async (_, page) => {
+    const result = await lookup({}, page).result;
+    expect(result).toMatchObject({ current_stage: 'in_transit' });
+    for (const field of ['import_charges', 'receiver_name', 'receiver_address']) expect(result).not.toHaveProperty(field);
+  });
+});
+
 describe('La Poste transient 403 recovery', () => {
   const rejection = () => new Response('<title>Temporary access refusal</title>', {
     status: 403, headers: { 'Content-Type': 'text/html' },
@@ -494,7 +564,7 @@ describe('La Poste response normalization', () => {
     const fixture = deliveredFixture();
     Object.assign(fixture[0]!.shipment, { isFinal: false, contextData: {
       merchantName: 'Example Shop', removalPoint: { type: 'LP', isPickUp: false, name: 'BUREAU EXEMPLE' },
-      partner: { name: 'Posti', reference: 'LOCAL12345' },
+      partner: { name: 'Posti', reference: 'LOCAL12345' }, customTax: 15, customPaid: true,
     } });
     fixture[0]!.shipment.event[1] = { ...fixture[0]!.shipment.event[1]!, group: 'DISINS', code: 'AG1', label: 'Votre colis est disponible dans votre point de retrait.' };
     const result = parseLaPosteTrackingResponse(fixture, TRACKING_NUMBER);
@@ -502,8 +572,9 @@ describe('La Poste response normalization', () => {
 
     expect(CAPABILITIES).toEqual([
       'history', 'location', 'eta', 'sender_name', 'pickup_point', 'delivered_at', 'provider_code',
-      'delivery_partner', 'delivery_tracking_number',
+      'delivery_partner', 'delivery_tracking_number', 'import_charges',
     ]);
+    expect(result.import_charges).toEqual({ currency: 'EUR', paid: true });
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
@@ -946,6 +1017,23 @@ describe('La Poste response normalization', () => {
     Object.assign(delivered[0]!.shipment, { isFinal: false, estimDate: '' });
     expect(parseLaPosteTrackingResponse(delivered, TRACKING_NUMBER)).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
     expect(parseLaPosteTrackingResponse(delivered, TRACKING_NUMBER).expected_delivery_withdrawn).toBeUndefined();
+  });
+
+  it('reads the slot La Poste gives beside its day, whose hours come under another date', () => {
+    const waiting = deliveredFixture();
+    const shipment = waiting[0]!.shipment;
+    Object.assign(shipment, { isFinal: false, timeline: [], estimDate: '2026-01-12T01:00:00+01:00',
+      estimHourMin: '2026-01-09T07:00:00+01:00', estimHourMax: '2026-01-09T11:00:00+01:00' });
+    shipment.event[1] = { ...shipment.event[1]!, group: 'DISARR', code: 'EP1', label: 'Votre colis est en cours de traitement sur le site de tri local.' };
+    expect(parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER))
+      .toMatchObject({ expected_delivery_from: '2026-01-12T07:00:00+01:00', expected_delivery: '2026-01-12T11:00:00+01:00' });
+    // Hours that name no slot leave the day.
+    for (const hours of [{ estimHourMin: '2026-01-09T11:00:00+01:00' }, { estimHourMin: null }, { estimHourMin: '07:00' }]) {
+      Object.assign(shipment, hours);
+      const result = parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER);
+      expect(result.expected_delivery).toBe('2026-01-12');
+      expect(result.expected_delivery_from).toBeUndefined();
+    }
   });
 
   it('rejects null provider codes and impossible calendar dates', () => {

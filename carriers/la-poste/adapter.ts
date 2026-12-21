@@ -4,7 +4,7 @@ import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, typ
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { CarrierError, InvalidInputError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
@@ -46,15 +46,21 @@ import { eventStage, eventStatus, GROUP_STATUSES } from './status.js';
 //   `localiser.laposte.fr/{idPoint}`, which redirects to the point's page. That
 //   page carries the point's record, address included, as JSON in
 //   `Yext["profile"]`; `meta.id` repeats the point's id.
+// - The feed gives an import's duties as one amount, La Poste's own fee included
+//   (`customTax`), and says whether they are paid (`customPaid`). What they are
+//   made of comes from the keyless call behind the page where they are paid,
+//   `frais-droits-douane`, which answers while they are owed.
 const TRACKING_API = 'https://www.laposte.fr/ssu/sun/back/suivi-unifie';
 const TRACKING_PAGE = 'https://www.laposte.fr/outils/suivre-vos-envois';
 const LOCATOR = 'https://localiser.laposte.fr';
+const DUTIES_API = 'https://www.laposte.fr/d21/api/v1/customs';
+const DUTIES_PAGE = 'https://www.laposte.fr/frais-droits-douane';
 const TIMEZONE = 'Europe/Paris';
 const DEFAULT_TIMEOUT_MS = 15_000;
 /** How long a request may stay open before the network retry: one still open after this has hung. */
 const HUNG_AFTER_MS = 4_000;
-/** The locator answers from a cache within a fraction of a second. */
-const ADDRESS_TIMEOUT_MS = 3_000;
+/** What the locator and the duties add to an answer: both reply within a fraction of a second. */
+const EXTRA_TIMEOUT_MS = 3_000;
 /** Points whose address a tracker remembers: a waiting parcel is looked up again and again. */
 const MAX_REMEMBERED_POINTS = 500;
 const MAX_RESPONSE_BYTES = 2_000_000;
@@ -138,6 +144,55 @@ function takenInCharge(timeline: unknown, announced: CarrierEvent, platform: Car
 function expectedDate(value: unknown): string | null {
   const text = safeDate(value);
   return /^\d{4}-\d{2}-\d{2}/.exec(text)?.[0] ?? null;
+}
+
+/**
+ * The day La Poste expects to deliver, with its slot when it gives one: `estimHourMin` and `estimHourMax` carry the times
+ * of day under another date, and its page shows them beside the day.
+ */
+function expectedDelivery(shipment: JsonObject): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
+  const day = expectedDate(shipment.estimDate);
+  if (!day) return { expected_delivery: null };
+  const [from, to] = [shipment.estimHourMin, shipment.estimHourMax].map((value) => {
+    const time = safeDate(value);
+    return explicitOffsetTime(time)
+      ? isoTime(`${day}T${DateTime.fromISO(time, { setZone: true }).setZone(TIMEZONE).toFormat('HH:mm:ss')}`, TIMEZONE)?.iso : undefined;
+  });
+  return from && to && Date.parse(from) < Date.parse(to) ? { expected_delivery_from: from, expected_delivery: to } : { expected_delivery: day };
+}
+
+/** The customs side of an import's charges: duty, import VAT and the overseas departments' dock dues. */
+const CUSTOMS_FEES = new Set(['CUSTOMS_DUTY', 'IMPORTATION_VAT', 'OVERSEAS_DUTY']);
+const euros = (value: unknown): number | undefined => (isRecord(value) && typeof value.value === 'number' && Number.isFinite(value.value)
+  ? value.value : undefined);
+const cents = (value: number): number => Math.round(value * 100) / 100;
+
+type OwedDuties = Pick<CarrierResult, 'import_charges' | 'receiver_name' | 'receiver_address'>;
+
+/** The parcel's recipient and address, as La Poste's payment page shows them beside the charges. */
+function dutiesRecipient(payload: JsonObject): OwedDuties {
+  const address = isRecord(payload.deliveryAddress) ? payload.deliveryAddress : {};
+  const name = clean(address.name, 120);
+  const street = [address.line1, address.line2, address.line3, address.line4].map((line) => clean(line, 120))
+    .filter((line) => line && line !== name).join(', ');
+  const town = [clean(address.postalCode, 16), clean(address.city, 80)].filter(Boolean).join(' ');
+  const receiver = [street, town].filter(Boolean).join('\n');
+  return { ...(name ? { receiver_name: name } : {}), ...(receiver ? { receiver_address: receiver } : {}) };
+}
+
+/**
+ * The charges still owed, as La Poste's payment page lists them: `managementFees` is its fee at the door and `onlinePayment`
+ * what paying online takes off it. Nothing when they do not add up to its total.
+ */
+function owedCharges(payload: JsonObject): ImportCharges | undefined {
+  const customs = records(payload.customsFees).filter((fee) => CUSTOMS_FEES.has(clean(fee.type, 40)))
+    .reduce((sum, fee) => sum + (euros(fee.amount) ?? Number.NaN), 0);
+  const fee = euros(payload.managementFees);
+  const total = euros(payload.totalFees);
+  const online = euros(payload.onlinePayment) ?? 0;
+  if (fee === undefined || total === undefined || !(Math.abs(customs + fee + online - total) < 0.01)) return undefined;
+  return { currency: 'EUR', customs: cents(customs), carrier_fee: cents(fee),
+    ...(online < 0 && payload.customsPaymentEligibility === 'PAYMENT_ALLOWED' ? { carrier_fee_online: cents(fee + online) } : {}), paid: false };
 }
 
 /**
@@ -246,8 +301,8 @@ export function parseLaPosteTrackingResponse(
   return parseShipment(payload, trackingNumber).result;
 }
 
-/** `point` is the locator id of the pickup point the result names, else empty. */
-function parseShipment(payload: unknown, trackingNumber: string): { result: CarrierResult; point: string } {
+/** `point` is the locator id of the pickup point the result names, else empty; `owed` says the import's duties are still to pay. */
+function parseShipment(payload: unknown, trackingNumber: string): { result: CarrierResult; point: string; owed: boolean } {
   const requested = normalizeLaPosteTrackingNumber(trackingNumber);
   if (!Array.isArray(payload) || payload.length === 0) {
     throw new SchemaError('La Poste', 'La Poste returned an invalid tracking response');
@@ -373,6 +428,8 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   // another carrier delivers keeps that carrier's day.
   const withdrawn = undelivered && events.length > 0 && !deliveryCarrier
     && (shipment.estimDate === undefined || shipment.estimDate === null || shipment.estimDate === '');
+  // The feed gives an import's charges as one amount, La Poste's fee included, so only their payment is read here.
+  const charged = (number(context.customTax) ?? 0) > 0;
   const result: CarrierResult = {
     status: eventStatus(latestGroup, latestCode, latestLabel, events.length > 0),
     // The status vocabulary has no pickup or customs value; without the stage
@@ -382,11 +439,12 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     last_update: events[0]?.time || (events[0]?.local_time ? null : safeDate(timeline[0]?.date) || null),
     ...(!events[0]?.time && events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     // A delivered item can stay non-final with its delivery time as the estimate.
-    expected_delivery: undelivered ? expectedDate(shipment.estimDate) : null,
+    ...(undelivered ? expectedDelivery(shipment) : { expected_delivery: null }),
     ...(withdrawn ? { expected_delivery_withdrawn: true as const } : {}),
     ...(latest?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(charged && context.customPaid === true ? { import_charges: { currency: 'EUR', paid: true } } : {}),
     ...(shipped !== requested ? { canonical_tracking_number: shipped } : {}),
     timezone: TIMEZONE,
     ...(destination ? { destination_country: destination } : {}),
@@ -396,7 +454,10 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     } : {}),
     events,
   };
-  return { result, point: pickupPoint && /^[A-Za-z0-9]{1,20}$/.test(point) ? point : '' };
+  return {
+    result, point: pickupPoint && /^[A-Za-z0-9]{1,20}$/.test(point) ? point : '',
+    owed: charged && context.customPaid === false && undelivered,
+  };
 }
 
 export interface LaPosteTrackerOptions {
@@ -451,13 +512,16 @@ export class LaPosteTracker {
         if (refusal) throw new InvalidInputError('La Poste', refusal, { reason: 'wrong_number' });
         throw new UpstreamHttpError('La Poste tracking', 400);
       }
-      const { result, point } = parseShipment(parseJsonBytes(bytes, 'La Poste'), normalized);
-      // The feed names the point holding the parcel without its address, which the locator adds.
-      if (point) {
-        const address = await this.pointAddress(point, signal, deadline - performance.now());
-        if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
-      }
-      return result;
+      const { result, point, owed } = parseShipment(parseJsonBytes(bytes, 'La Poste'), normalized);
+      // The feed names the point holding the parcel without its address, which the locator adds, and an import's duties
+      // without what they are made of, which the page where they are paid lists.
+      const left = deadline - performance.now();
+      const [address, duties] = await Promise.all([
+        point ? this.pointAddress(point, signal, left) : '',
+        owed ? this.owedDuties(normalized, signal, left) : undefined,
+      ]);
+      if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
+      return { ...result, ...duties };
     };
     // La Poste's edge answers single lookups with an HTTP 403 "Site indisponible
     // - Incident en cours" page while another parcel, or the same one a moment
@@ -500,7 +564,7 @@ export class LaPosteTracker {
   private async pointAddress(id: string, signal: AbortSignal, remainingMs: number): Promise<string> {
     const known = this.addresses.get(id);
     if (known) return known;
-    const timeoutMs = Math.floor(Math.min(ADDRESS_TIMEOUT_MS, remainingMs / 2));
+    const timeoutMs = Math.floor(Math.min(EXTRA_TIMEOUT_MS, remainingMs / 2));
     if (timeoutMs < 1) return '';
     try {
       const { bytes } = await fetchBounded(`${LOCATOR}/${encodeURIComponent(id)}`, {
@@ -523,6 +587,25 @@ export class LaPosteTracker {
     } catch {
       signal.throwIfAborted();
       return '';
+    }
+  }
+
+  /** The import charges the recipient still owes and who they are, or nothing: the parcel is found without them. */
+  private async owedDuties(trackingNumber: string, signal: AbortSignal, remainingMs: number): Promise<OwedDuties | undefined> {
+    const timeoutMs = Math.floor(Math.min(EXTRA_TIMEOUT_MS, remainingMs / 2));
+    if (timeoutMs < 1) return undefined;
+    try {
+      const { bytes } = await fetchBounded(`${DUTIES_API}/${encodeURIComponent(trackingNumber)}?trackingNumber=${encodeURIComponent(trackingNumber)}`, {
+        signal,
+        headers: { Accept: 'application/json', 'Accept-Language': 'fr-FR,fr;q=0.9', Referer: DUTIES_PAGE, 'User-Agent': this.userAgent },
+      }, { provider: 'La Poste duties', timeoutMs, maxBytes: MAX_RESPONSE_BYTES, fetcher: this.fetcher });
+      const payload = parseJsonBytes(bytes, 'La Poste duties');
+      if (!isRecord(payload) || !sameShipment(clean(payload.trackingNumber, 64).toUpperCase(), trackingNumber)) return undefined;
+      const charges = owedCharges(payload);
+      return { ...dutiesRecipient(payload), ...(charges ? { import_charges: charges } : {}) };
+    } catch {
+      signal.throwIfAborted();
+      return undefined;
     }
   }
 }

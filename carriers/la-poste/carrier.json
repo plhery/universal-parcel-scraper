@@ -36,7 +36,10 @@
     "delivered_at",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "import_charges",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.laposte.fr/outils/suivre-vos-envois?code={trackingNumber}",
@@ -50,6 +53,7 @@
       "eta",
       "sender_name",
       "pickup_point",
+      "import_charges",
       "recipient_name",
       "recipient_address"
     ],
@@ -60,12 +64,12 @@
       "eta",
       "sender_name",
       "pickup_point",
+      "import_charges",
+      "recipient_name",
+      "recipient_address",
       "delivered_at"
     ],
-    "discarded": [
-      "recipient_name",
-      "recipient_address"
-    ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [
