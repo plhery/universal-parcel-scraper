@@ -277,6 +277,17 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // The ParcelShop's own scan of that drop, minutes later: after GLS's scans, never a sender's drop-off.
   ['The parcel has reached the ParcelShop.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['The parcel could not be delivered as the consignee was absent.', FAILED_ATTEMPT],
+  // DPD's terminal in the destination country taking the parcel from the line, minutes before YunExpress records its
+  // hand-over, the second row with its first letters cut off: the parcel is on its way since China.
+  ['Parcel was picked up in DPD terminal.', { status: 'in_transit', stage: 'in_transit' }],
+  ['cel was accepted in terminal.', { status: 'in_transit', stage: 'in_transit' }],
+  // Aramex's in Australia, after the import clearance and YunExpress's hand-over: its courier's collection from the
+  // line, and the clearance done.
+  ['Picked up from sender, Our courier has picked up your parcel from the sender. You will receive updates as your parcel moves through the delivery network.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Processed by customs, We have received your parcel and it has been processed successfully by customs.', { status: 'in_transit', stage: 'in_transit' }],
+  // A British courier's rows in the night before each of its rounds, again after a round that did not deliver.
+  ['Order received from the sender', { status: 'in_transit', stage: 'in_transit' }],
+  ['Scheduled for delivery', { status: 'in_transit', stage: 'in_transit' }],
   // DPD's rows after the hand-over, in its English: the courier taking the parcel out of the terminal, then a parcel
   // locker or a Parcel shop taking it in and the courier's drop at that pickup point, where it waits for the recipient,
   // who collects it there later ("Parcel was picked up by consignee from Pickup point.", a delivery).
