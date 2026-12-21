@@ -77,7 +77,7 @@ function scansOf(rows: readonly unknown[]): Scan[] {
     if (!wording) throw new SchemaError(PROVIDER, 'ACS Courier returned a scan without wording');
     const location = description ? point : '';
     const milestone = !description && Number.isInteger(row.controlPid) ? row.controlPid as number : undefined;
-    const stage = milestone === undefined ? acsScanStage(wording) : acsMilestoneStage(milestone);
+    const stage = (milestone === undefined ? undefined : acsMilestoneStage(milestone)) ?? acsScanStage(wording);
     const reason = stage === 'failed_attempt' && description ? failureReason(row.info) : '';
     const event: CarrierEvent = { local_time: local, description: reason ? `${wording} (${reason})` : wording, ...(location ? { location } : {}),
       ...(milestone === undefined ? {} : { provider_code: String(milestone) }), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };

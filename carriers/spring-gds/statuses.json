@@ -682,6 +682,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "A label of PostNL's domestic tracker, in the second of a sorting, after which the parcel goes on under its original number: a new label for data PostNL found wrong, not a scan, so it keeps the stage of the scan before it."
+    },
+    {
+      "code": "A65",
+      "wording": "Shipment rescheduled",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "PostNL moving the delivery to another day."
     }
   ]
 }

@@ -594,7 +594,8 @@ describe('status map answers', () => {
   it("answers Austrian Post's arrival in the destination country by its code, with or without wording", () => {
     expect(answer('austrian-post', 'IMP', 'Tracking update')).toEqual(mapped('in_transit'));
     expect(answer('austrian-post', 'IMP', 'Sendung im Zielland angekommen')).toEqual(mapped('in_transit'));
-    expect(answer('austrian-post', 'EXP', 'Tracking update')).toEqual(unknown);
+    expect(answer('austrian-post', 'EXP', 'Tracking update')).toEqual(mapped('in_transit'));
+    expect(answer('austrian-post', 'ANI', 'Tracking update')).toEqual(unknown);
   });
 
   it("answers Royal Mail's event codes, else its wording", () => {
@@ -1100,6 +1101,25 @@ describe('status map answers', () => {
     expect(answer('mrw', null, 'Envio entregue')).toEqual(mapped('delivered'));
     expect(answer('mrw', null, 'Actualización de seguimiento')).toEqual(gap);
     expect(answer('mrw', null, 'Envío retenido')).toEqual(unknown);
+  });
+
+  it('answers the steps lines relay from the carriers they hand parcels to, by their wording', () => {
+    for (const [carrier, code, wording, stage] of [
+      ['ups', null, "We've received a request from the sender to return the package.", 'exception'],
+      ['wanbexpress', null, '【Musterstadt】Die Sendung ist bei【Musterhub】 angekommen.', 'in_transit'],
+      ['wanbexpress', null, '【Musterstadt】Die Sendung hat【Musterhub】 verlassen. Weiterversand nach【Beispielhub】', 'in_transit'],
+      ['shouwu', null, 'Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery'],
+      ['17feia', 'IN_TRANSIT', 'Delivered', 'delivered'],
+      ['landmark-global', null, 'Parcel delivered', 'delivered'],
+      ['yanwen', null, 'Scanned in at Buffalo china warehouse: [ABC]', 'in_transit'],
+      ['aliexpress', 'GTMS_DELIVERING', 'Out for delivery', 'out_for_delivery'],
+      ['stone3pl', null, 'Linehaul Agent Parcel departure in Transit Facility, Parcel Departure', 'in_transit'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier} ${wording}`).toEqual(mapped(stage));
+    // A flight to come and a last-mile number booked move nothing.
+    expect(answer('shouwu', null, 'Scheduled departure time of the flight: December 12st')).toEqual(gap);
+    expect(answer('yanwen', null, '已预报. Tracking number：AB123456789，Carrier：SAMPLE')).toEqual(gap);
+    // A code Shouwu's map doesn't list leaves the wording to be read.
+    expect(answer('shouwu', 'NOTLISTED', 'Shipment onforwarded by delivery facility')).toEqual(mapped('in_transit'));
   });
 
   it('answers FedEx by its scan code, and by its wording a scan whose code it does not know or that has none', () => {
@@ -2377,7 +2397,7 @@ describe("universal providers' answers", () => {
       'Package shipped out from warehouse to the store',
       'Package signed by warehouse staff for return', 'Payment success, pending refund', 'Delivery scheduled',
       'Package received at processing center', 'Processing center has received it', 'The shipment leaves the return processing center [Example]', '未出库', '已出库待取件', '未排航班', 'Pendiente de recoger en Example', 'Dirección entrega incompleta y teléfono', 'Leave the return processing center', 'Cause of problem',
-      'Rescheduled delivery', 'Parcel handed to the recipient', 'Parcel handed over to the recipient', 'Handed over to your neighbour', 'Pickup completed', 'Pickup scheduled',
+      'Rescheduled delivery', 'Parcel handed to the recipient', 'Parcel handed over to the recipient', 'Handed over to your neighbour', 'Pickup completed',
       'Order registered by the recipient', 'We will come back with details about the delivery', 'The package is in the local warehouse for collection',
       'Courier collection complete', 'Collection complete from sender',
       'Export scan pending', 'Awaiting export scan', 'Received in warehouse Example', 'Item deposited',

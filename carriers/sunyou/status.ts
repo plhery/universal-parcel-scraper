@@ -43,6 +43,8 @@ const EVENT_CODE = new Map<string, ClassifiedStatus>([
   ['ClearanceSuccessed', MOVING],
   ['HandoverLastMile', MOVING],
   ['LastmileCenterArrival', MOVING],
+  ['LastmileCenterDepart', MOVING],
+  ['RegionalSortingDepart', MOVING],
   ['DeliveryStationArrival', MOVING],
   ['DeliveryStationDepart', MOVING],
   ['OutForDelivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],

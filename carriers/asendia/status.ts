@@ -188,6 +188,11 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   // DAI Post, which delivers cross-border parcels in Australia, New Zealand and Singapore.
   'your parcel is ready for pick up': READY_FOR_PICKUP,
   'it s happening your parcel will be delivered today get ready': OUT_FOR_DELIVERY,
+  // USPS's regional facility, then the destination's province and the carrier that delivers there, before its round.
+  'arrived at usps regional facility': IN_TRANSIT,
+  'processed through usps regional facility': IN_TRANSIT,
+  'received in destination province': IN_TRANSIT,
+  'item received by carrier': IN_TRANSIT,
 };
 
 /**

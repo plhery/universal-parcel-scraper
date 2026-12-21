@@ -53,6 +53,8 @@
     {"code": "运输途中", "wording": "In transit.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Relayed from DPD in Germany, its first row after the clearance at the destination: the journey going on, read by the map rather than the language rule."},
     {"code": "成功签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The last box of the tracking page's progress rail."},
     {"code": "国内退回", "wording": "包裹已做国内退回处理", "stage": "returned", "language": "zh", "confirmedBy": "live", "note": "A domestic return: after the warehouse confirmed the order, the parcel goes back to the sender in China instead of leaving the country."},
-    {"code": "查验已放行", "wording": "Inspection completed and released.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs inspection done and the shipment released, before the export release and the truck leaving the country."}
+    {"code": "查验已放行", "wording": "Inspection completed and released.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs inspection done and the shipment released, before the export release and the truck leaving the country."},
+    {"code": "IN_TRANSIT", "wording": "Delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivery, filed under a code for transit."},
+    {"code": "IN_TRANSIT", "wording": "Delivered. ID check.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same delivery, with the recipient's identity checked."}
   ]
 }

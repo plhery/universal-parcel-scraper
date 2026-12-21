@@ -34,6 +34,7 @@ const SUMMARY_STATUS: Record<string, ClassifiedStatus> = {
   'Destination station has delivered your parcel. Thank you!': { status: 'delivered', stage: 'delivered' },
   // The return scan of an item sent back, under the process "Return completed".
   'We have returned the parcel to the sender Thank you!': { status: 'exception', stage: 'returned' },
+  'Sorting in progress': { status: 'in_transit', stage: 'in_transit' },
 };
 
 /** Only explicit summaries establish a stage. */

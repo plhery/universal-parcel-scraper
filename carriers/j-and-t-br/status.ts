@@ -7,6 +7,8 @@ const STAGES: Readonly<Record<string, Stage>> = {
   // the same, is J&T's pre-clearance scan (清关前) of a parcel from abroad: its line tells which step (CUSTOMS_LINES).
   '10': 'accepted', '50': 'in_transit', '90': 'in_transit', '92': 'in_transit', '110': 'exception', '172': 'in_transit', '210': 'registered',
   '608': 'customs',
+  // "Em transferencia": the parcel transferred between centres.
+  '630': 'in_transit', '680': 'in_transit',
   '94': 'out_for_delivery', '100': 'delivered',
 };
 export const jAndTBrStage = (code: string): Stage | undefined => STAGES[code];

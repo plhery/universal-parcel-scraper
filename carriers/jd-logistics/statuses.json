@@ -403,6 +403,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
       "note": "Landed: arrived at 【…】 off the flight, to be sent on to 【…】 by road (飞行任务达成，准备陆地冲刺)."
+    },
+    {
+      "code": "FMRS",
+      "wording": "First mile - received at domestic sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "JD's sorting centre in China."
     }
   ]
 }

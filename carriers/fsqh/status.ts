@@ -33,13 +33,15 @@ const GOFO_DELIVERY = /^(delivered by [a-z][a-z ]{1,40}, pin: ).+$/;
 // "已到港，安排航司提货中，预计配载航班：12-2；Arrived HK，flight schedule:12-2".
 const PLAN_DAY = /(?<![\d-])(?:\d{4}-)?\d{1,2}-\d{1,2}(?![\d-])/g;
 
+// A US partner's order opens with its town in brackets: "[…] Shipping Order Created.".
+const TOWN = /^\[[^\]]{1,60}\](?= shipping order created\.$)/;
 const listed = (key: string): boolean => WORDINGS.stage(key) !== undefined || WORDINGS.unstaged(key);
 
 /** The wording a row is listed under: the place or the day a row names stands as "…". */
 export const fsqhKey = (wording: string): string => {
   const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2')
     .replace(FLIGHT, (_row, flight: string, halfWidth?: string) => (halfWidth ? `${flight}(…)` : `${flight}（…）`)).replace(FLIGHT_DAY, '$1 …')
-    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(PLANNED, '预计安排… 航班').replace(FACILITY, '$1 …').replace(USPS_SENTENCE, '$1')
+    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(PLANNED, '预计安排… 航班').replace(FACILITY, '$1 …').replace(TOWN, '[…]').replace(USPS_SENTENCE, '$1')
     .replace(GOFO_DELIVERY, '$1…');
   if (listed(key)) return key;
   const planned = key.replace(PLAN_DAY, '…');

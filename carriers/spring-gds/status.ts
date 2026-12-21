@@ -161,6 +161,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment held by planning desk', 'in_transit'],
   // A new delivery day, the morning after PostNL received the parcel and before any round: a delay, not an attempt.
   ["sorry, delivery time has been updated. we're unable to deliver your parcel today", 'in_transit'],
+  // Observation code A65: the delivery moved to another day, before its round.
+  ['shipment rescheduled', 'in_transit'],
   // A busy-period notice, observation code G03: the parcel still moves, a little slower.
   ["it's very busy. please allow for slightly slower delivery times. we'll deliver your parcel as soon as we can", 'in_transit'],
 ]);

@@ -33,6 +33,9 @@
     {"code": "373", "wording": "Customs inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Chinese customs picked the parcel for inspection."},
     {"code": "375", "wording": "clearance completed, customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "The destination's import clearance, finished, as the last-mile carrier abroad reports it."},
     {"code": "415", "wording": "Express shipment / transshipment", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "After the warehouse's receipt and when the last-mile carrier abroad passes the parcel on."},
-    {"code": "-581", "wording": "Parcel with exceptions", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "A problem the row does not name, after the last mile's delivery round."}
+    {"code": "-581", "wording": "Parcel with exceptions", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "A problem the row does not name, after the last mile's delivery round."},
+    {"code": "153", "wording": "Overseas warehouse order information reception", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The overseas warehouse matching the order after it received the parcel (150)."},
+    {"code": "154", "wording": "Overseas warehouse packing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its packing."},
+    {"code": "201", "wording": "Overseas packages have been collected", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel collected from that warehouse for the line haul."}
   ]
 }

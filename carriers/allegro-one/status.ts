@@ -34,6 +34,7 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'Parcel has been redirected to a parcel locker': 'in_transit',
   "Parcel has been redirected to the recipient's address": 'in_transit',
   'Alternative point has been indicated': 'in_transit',
+  "Parcel's delivery address has been changed as requested by the customer": 'in_transit',
   // Notices while the parcel is on its way; neither stops it.
   'Parcel may be delivered with delay': 'in_transit',
   'Parcel delivery time has been arranged with the recipient': 'in_transit',
@@ -53,6 +54,9 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'Recipient has refused to accept': 'failed_attempt',
   // "Awizo": nobody took the parcel at the door and a notice was left.
   Notice: 'failed_attempt',
+  // The second notice, and the attempt in plain words.
+  'Repeated notice': 'failed_attempt',
+  'Failed delivery attempt': 'failed_attempt',
   // Back at the delivery center undelivered. After a spell waiting at a point, the parser reads it as the uncollected
   // parcel taken back, as a courier's collection there.
   'Parcel has not been delivered and has returned to the delivery center': 'failed_attempt',

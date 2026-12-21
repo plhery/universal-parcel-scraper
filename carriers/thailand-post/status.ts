@@ -26,6 +26,9 @@ const CODES: Readonly<Record<string, Stage>> = {
   '39': 'in_transit',
   '40': 'in_transit',
   '41': 'in_transit',
+  // Its flight at an airport on its way, then leaving a transit airport.
+  '49': 'in_transit',
+  '53': 'in_transit',
 };
 
 /**

@@ -14,7 +14,7 @@
 import { CHRONOPOST_NOTIFICATION } from '../carriers/chronopost/status.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../core/status/statusMap.js';
 import { endCodeOnJourney, failureCodeBeforeLastMile, returnLeg, roundCodeOnLineHaul, seaForecastOnRoundCode, subStatusStage } from './seventeentrack/status.js';
-import { classifyEvent, eventStage, LOCAL_POST_NUMBER, relayedRowLeftOut } from './shared/result.js';
+import { classifyEvent, eventStage, foreignEvent, isMessageRow, LAST_MILE_NUMBER, LOCAL_POST_NUMBER, relayedRowLeftOut, withoutEcho } from './shared/result.js';
 
 /** Relayed wording that names no step of its own, and why: the app's review closes it as left out. */
 const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
@@ -135,10 +135,47 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['te hemos enviado un sms al número de teléfono registrado en el pedido',
     "Zeleris's text message to the recipient after a round, as Postal Ninja relays it without its full stop and as Zeleris's own map reads it: not a scan."],
   ['udostępnienie epo', "Poczta Polska making its electronic proof of delivery available, beside the delivery scan: not a scan of its own."],
+  // Holds, forecasts and bookings, as providers relay them between scans.
+  ['hold at location', "FedEx International Connect's parcel held at Canada's customs, in the minute it is presented and before its release: the hold moves nothing."],
+  ['item being held by carrier', "The same hold at Canada's customs in Ship24's words: it moves nothing."],
+  ['your parcel will be delivered to your chosen inpost locker. we will send you a collection code when your parcel can be collected',
+    "InPost's notice of the locker the recipient chose, before the parcel's first scan: a delivery to come, not a scan."],
+  ['estimated delivery date', "A delivery estimate without its date, as ParcelsApp relays it between a DPD parcel's warehouse and its hub: not a scan."],
+  ['estimated pickup', 'A forecast of the collection, relayed without its date: not a scan.'],
+  ['delivery expected today', "A delivery forecast for the day, before the round: not a scan."],
+  ['delivery postponed, delivery date changed', "DHL's note that the delivery day moved, as Track123 relays it in the minute the hub plans the delivery: not a scan."],
+  ['pickup exception: the delivery time has been changed with customer approval.',
+    "SF Express's note that its collection from the sender moved to another time, as ParcelsApp relays it for an Alibaba.com parcel: a new time, not a scan."],
+  ['airline handover exception', "A forwarder's hand-over to the airline that did not go through, between its warehouse and the sorting facility that handled the parcel the next day: no step was taken."],
+  ['routing change made', "A change to the parcel's route, recorded in the minute of its order data: not a scan."],
+  ['not started', 'A heading for a step that has not begun.'],
+  // Scans whose wording does not say which side, which leg or whose step it is.
+  ['collection', "A bare collection: a carrier's from the sender, as SkyNet's and Morning Global's, or a local carrier's at the destination port, as Yanwen's."],
+  ['pickup scheduled', "A pickup booked: a carrier's from the sender, as DTDC's, or the recipient's collection after a missed delivery: the wording does not say which."],
+  ['carrier received', "A bare receipt by a carrier, as Thailand Post's of an airline: the wording names neither the carrier nor the leg."],
+  ['recepción de envio', "A bare receipt in Spanish, as Correo Uruguayo's at each office after its acceptance: the wording does not say which leg."],
+  ['item received at', 'A receipt whose place is cut: the wording does not say at the origin or the destination.'],
+  ['scanned to vehicle', "A parcel scanned onto a vehicle, Asendia's line haul to the airport or a courier's van: the wording does not say which."],
+  ['ready to ship', "A parcel ready to go, by a shop before any carrier has it or by a carrier such as Rincos at the airport: the wording does not say whose."],
+  ['the package was sent', 'A dispatch that does not say whether the seller or a carrier sent the parcel on.'],
+  ['reweighing', "A weighing in the minute of the post's acceptance, as Postal Ninja relays it: the wording does not say whether the post has taken the item in."],
+  ['item at hermes shop', "Hermes's shop scan as relayed for an Austrian Post parcel: the sender's drop-off or a parcel waiting for its recipient, the wording does not say which."],
+  ['package not received', "A parcel missing from a hand-over, as SkyPostal's own map reads it by its code: the wording alone does not say who expected it, the carrier from the shop or the next office."],
+  ['custom return', "Customs giving an item back to China Post, on its way out in the same minute, or sending it back to its sender: the wording does not say which."],
+  ['принято почтовое отправление', "A post's receipt in Russian, as Ship24 relays Kazpost's at the destination's customs office and other posts' at acceptance: the wording does not say which."],
+  ['in data', "Poste Italiane's \"in data\", the end of a movement's sentence, as Ship24 relays it without the movement: it names no step."],
+  ['new york city', "A place relayed without its scan: it names no step."],
 ];
 
 // A carrier's receipt without a code (NO_STEP), which the providers read by the scans before it.
 const RECEIVED_BY_CARRIER = /^received by carrier[.!]?$/;
+
+// The US post's scan abroad, "Acceptance, POLAND": the providers know the country by its capitals (`foreignEvent`), which a
+// review's lower-case wording has lost.
+const abroadStage = (wording: string) => {
+  const foreign = foreignEvent(wording.replace(/, [^,]+$/, (country) => country.toUpperCase()));
+  return foreign && eventStage(foreign.wording);
+};
 
 /** Why a leg of a return is a gap (`returnLegsInTransit`). */
 const RETURN_LEG = "A leg of a return 17TRACK files under the return's code, such as DHL's arrival at a parcel centre on the way back: in transit once a scan of the answer told the return, else the return itself, so its stage depends on the rest of the answer.";
@@ -146,12 +183,14 @@ const RETURN_LEG = "A leg of a return 17TRACK files under the return's code, suc
 const SEA_FORECAST = "JS Express's forecast of a sailing or an arrival at the port, filed by 17TRACK under the round's code: it moves nothing, so the parcel keeps the stage it already had.";
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => {
+  stage: (code, relayed) => {
+    // The providers read a label that carries a copy of itself in brackets once.
+    const wording = withoutEcho(relayed);
     if (!code && RECEIVED_BY_CARRIER.test(wording)) return undefined;
     // A leg between offices 17TRACK files under the delivery round's code, as its own reading of the history does.
     if (code && (roundCodeOnLineHaul(code, wording) || endCodeOnJourney(code, wording))) return 'in_transit';
     if (code && failureCodeBeforeLastMile(code, wording)) return 'exception';
-    const worded = eventStage(wording);
+    const worded = eventStage(wording) ?? abroadStage(wording);
     if (code && returnLeg(code, worded)) return undefined;
     return (code ? subStatusStage(code, classifyEvent(wording).stage, wording) : undefined) ?? worded;
   },
@@ -260,6 +299,23 @@ export const statusMap: CarrierStatusMap = {
     // A tracking feed's system note that it resumed the parcel's events after too many came in, with their count.
     if (/^turning event back on; connect issue \(too many \d{1,5} events\) has been resolved\.?$/.test(wording)) {
       return "A tracking feed's system note that it resumed the parcel's events after an overload: not a scan, so it keeps the stage the parcel already had.";
+    }
+    // A carrier's message to the recipient, or a change to the order.
+    if (isMessageRow(wording)) return 'A message or a change to the order, not a scan, so it keeps the stage the parcel already had.';
+    if (LAST_MILE_NUMBER.test(wording)) {
+      return "A line's record of the last-mile carrier's number for the parcel: not a scan, so it keeps the stage the parcel already had.";
+    }
+    // SFC's note of the last-mile carrier, its number for the parcel and its hotline, as ParcelsApp relays it.
+    if (/^delivery notice ?\(last mile courier=.{1,300}\)$/.test(wording)) {
+      return "A line's note of the last-mile carrier with its number and hotline, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.";
+    }
+    // Juxi Express's estimated departure in Spanish, as ParcelsApp relays it.
+    if (/^hora estimada de salida \d{1,2}\/\d{1,2} \d{1,2}:\d{2}$/.test(wording)) {
+      return "A flight's estimated departure, in Spanish: a forecast, not a scan, so it keeps the stage the parcel already had.";
+    }
+    // USPS's delay notice for the weather, with the town after it, as USPS's own map reads it.
+    if (/^delivery delay, local weather issue(?:, .{1,60})?$/.test(wording)) {
+      return "USPS's notice that local weather delays the delivery: not a scan, so it keeps the stage the parcel already had.";
     }
     if (LOCAL_POST_NUMBER.test(wording)) {
       return "ParcelsApp's note of the local post's number for the parcel: not a scan, so it keeps the stage the parcel already had.";

@@ -47,6 +47,8 @@ export const DPD_PL_SCANS: Readonly<Record<string, Stage>> = {
   'Return of an export shipment': 'returned',
   'Parcel return': 'returned',
   'Parcel delivered': 'delivered',
+  // The pickup point was closed when the courier came.
+  'Not delivered to pickup point - closed': 'failed_attempt',
 };
 
 // A courier's collection accepts the parcel from its sender. After an earlier
@@ -129,6 +131,19 @@ export function isDpdPlReturnStart(wording: string): boolean {
 
 export function isDpdPlNotice(wording: string): boolean {
   return NOTICE_KEYS.has(english(wording));
+}
+
+// Sentences no other carrier writes: the parcel announced, and a depot taking it in.
+const OWN_WORDS = new Set(['Registered parcel data, parcel not dispatched yet', 'Parcel received by DPD depot'].map(normalizeStatusWording));
+
+/** Whether a forwarder's history relays DPD Poland's scans: one of them is in DPD Poland's own words. */
+export function relaysDpdPl(wordings: readonly string[]): boolean {
+  return wordings.some((wording) => OWN_WORDS.has(english(wording)));
+}
+
+/** Whether a wording is one DPD Poland gives its scans, a movement, a collection or a notice. */
+export function isDpdPlWording(wording: string): boolean {
+  return dpdPlScanStage(wording) !== undefined || isDpdPlCollection(wording) || isDpdPlNotice(wording);
 }
 
 /**

@@ -26,6 +26,8 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['Return Approval awaited', { status: 'exception', stage: 'exception' }],
   ['Return Initiated', { status: 'exception', stage: 'exception' }],
   ['Return - Initiated', { status: 'exception', stage: 'exception' }],
+  // The collection from the sender put off: DTDC does not have the parcel yet.
+  ['Pick Up is Re-Scheduled', { status: 'pending', stage: 'registered' }],
 ]);
 
 const STAGE_BY_WORDING = new Map<string, Stage>([...STATUS].map(([label, status]) => [normalizeStatusWording(label), status.stage]));

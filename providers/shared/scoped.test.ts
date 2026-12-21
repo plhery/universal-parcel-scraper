@@ -226,12 +226,12 @@ describe('carrier-scoped wording', () => {
       tracking_provider: 'ParcelsApp', status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'wording:provider',
       discovered_carrier: 'speedx', reported_carriers: ['SpeedX'],
       events: [
-        { time: '2026-12-09T18:02:00.000Z', description: 'Waiting for collection from Parcelshop', ...classifyEvent('Waiting for collection from Parcelshop') },
+        { time: '2026-12-09T18:02:00.000Z', description: 'Parcel expired in Parcelshop', ...classifyEvent('Parcel expired in Parcelshop') },
         { time: '2026-12-09T13:10:00.000Z', description: 'Out for Delivery', stage: 'out_for_delivery', stage_source: 'wording:provider' },
       ],
     }, 'ParcelsApp');
-    expect(read.events?.[0]).toMatchObject({ stage: 'ready_for_pickup' });
-    expect(read).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(read.events?.[0]).toMatchObject({ stage: 'exception' });
+    expect(read).toMatchObject({ current_stage: 'exception' });
   });
 
   it("reads Correios's route correction, relayed without its code under Ship24's name for Correios, as Correios's map reads it", () => {

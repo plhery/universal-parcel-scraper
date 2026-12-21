@@ -79,6 +79,11 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^goods are undergoing warehousing registration\.?$/, 'in_transit'],
   [/^warehousing registration completed\.?$/, 'in_transit'],
   [/^in long-distance transportation\.?$/, 'in_transit'],
+  // The import clearance held for documents.
+  [/^customs clearance (?:failed: incomplete documentation provided|delayed: incomplete shipping documents)\.?$/, 'customs'],
+  // The destination's processing facility, by its town: the parcel's arrival and the facility's record of it.
+  [/^shipment arrived at the \S.{0,60} destination processing facility\.?$/, 'in_transit'],
+  [/^shipment information has been received for destination processing\.(?: \S.{0,60})?$/, 'in_transit'],
 ];
 
 /** The stage JETSPEED's map gives a row, by its `normalizeStatusWording` wording. */

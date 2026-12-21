@@ -39,6 +39,7 @@
     {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The delivering courier's regional hub sending the parcel on, minutes after loading it."},
     {"wording": "Processing at ICN Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Incheon airport handling the parcel after the pickup, as at Gimpo."},
     {"wording": "Ready to Ship", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Days after the airport processing, with the remark that the parcel was received and processed: ready for the flight, not a label waiting for the parcel."},
-    {"wording": "Shipped", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel sent on hours after that readiness."}
+    {"wording": "Shipped", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel sent on hours after that readiness."},
+    {"wording": "In transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "USPS's row between facilities."}
   ]
 }

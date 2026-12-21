@@ -32,6 +32,12 @@ const AT_AIRPORT = /^(快件抵达机场，预计)\d{1,2}(号航班飞（the par
 const ESTIMATED_FLIGHTS = /^(estimated )\d{1,2}-\d{1,2}( flights?)$/;
 // A partner's sort facility in China, named after its scan: "Arrived at Sort Facility SHENZHEN", "Departed Facility in SHENZHEN".
 const FACILITY = /^(arrived at sort facility |departed facility in )[^,;:…]{1,60}$/;
+// The flight the parcel is loaded for, with the day it is expected to leave on: "已配载航班预计16号起飞".
+const LOADED_FLIGHT = /^(已配载航班预计)\d{1,2}(号起飞)$/;
+// The line's warehouse in the United States, by its state and city: "Your item arrived at US XX Example warehouse".
+const US_WAREHOUSE = /^(your item arrived at us )[a-z]{2} [^,;:…]{1,80}( warehouse)$/;
+// GOFO's delivery with where it left the parcel and its support number, which the line cuts short and repeats after 中文.
+const GOFO_DELIVERED = /^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b.*$/;
 // The clearance agent's receipt after the destination airport's code: "XXX, Customs clearance agent received the shipment …".
 const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
 
@@ -51,6 +57,9 @@ const scanKey = (wording: string): string => wording
   .replace(AT_AIRPORT, '$1…$2…$3')
   .replace(ESTIMATED_FLIGHTS, '$1…$2')
   .replace(FACILITY, '$1…')
+  .replace(LOADED_FLIGHT, '$1…$2')
+  .replace(US_WAREHOUSE, '$1…$2')
+  .replace(GOFO_DELIVERED, 'delivered, …. for delivery issues & tracking support, contact gofo at …')
   .replace(AGENT_AIRPORT, '…$1')
   .replace(DATA_RECEIVED, '$1…$2');
 

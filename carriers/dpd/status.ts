@@ -134,6 +134,9 @@ const SCAN_STAGES: Readonly<Record<string, Stage>> = {
   HUI: 'in_transit', // "Your parcel arrived at our hub"
   HUO: 'in_transit', // "Your parcel left our hub"
   HUS: 'in_transit', // "Your parcel is ready to be transported to our next premises"
+  HUL: 'in_transit', // "Your parcel is ready to leave our hub"
+  ORL: 'in_transit', // "Your parcel is ready to be transported to our next premises", at the origin depot
+  PKYD: 'in_transit', // "Your parcel has been collected from the retrieval point", in the minutes of DODEH
   LHI: 'in_transit', // "Your parcel is on its way", between the hub and the delivery depot
   DLI: 'in_transit', // "Destination depot - Inbound", twin AT_DELIVERY_CENTER
   DLS: 'in_transit', // "Your parcel has been sorted and is ready for delivery"

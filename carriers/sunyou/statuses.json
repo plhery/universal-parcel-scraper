@@ -196,6 +196,24 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-10"
+    },
+    {
+      "code": "LastmileCenterDepart",
+      "wording": "Departed from the processing center of the last mile provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The last mile's centre sending the parcel on."
+    },
+    {
+      "code": "RegionalSortingDepart",
+      "wording": "Departed from the regional sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A regional centre's departure."
     }
   ]
 }

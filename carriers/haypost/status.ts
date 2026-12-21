@@ -31,6 +31,12 @@ export const HAYPOST_EVENTS: Readonly<Record<string, Stage>> = {
   'The notification was sent to the customer': 'failed_attempt',
   'Receive item at collection point for pick-up': 'ready_for_pickup',
   'Deliver item': 'delivered',
+  // An express item's own events, without a leg: "Retured" is Haypost's spelling.
+  'Receive Express item from customer': 'accepted',
+  'Received Express item at Office of Exchange': 'in_transit',
+  'Send Express item to customs': 'customs',
+  'Retured Express item from customs': 'in_transit',
+  'Send Express item abroad': 'in_transit',
 };
 
 const EVENTS = new Map(Object.entries(HAYPOST_EVENTS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));

@@ -2462,6 +2462,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
       "note": "The partner's parcel on its way to Cainiao Express in France."
+    },
+    {
+      "code": "GTMS_DELIVERING",
+      "wording": "Out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The round."
     }
   ]
 }

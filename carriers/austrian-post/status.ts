@@ -133,10 +133,13 @@ export function austrianPostEventStatus(code: string, reason: string, text: stri
 /**
  * A transit scan: the export hub gathers the item into an outgoing dispatch, the
  * logistics partner abroad processes it and breaks that dispatch up again, or the
- * item is in transit.
+ * item is in transit. The export code's "Tracking update" comes between the export
+ * scan and the arrival in the destination country.
  */
 function transitScan(code: string, text: string): boolean {
-  return code === 'TRA' && /^(?:konsolidierung für (?:den )?export|sendung ist bei logistikpartner(?:[∗*:_/]?in)? in bearbeitung|auflösung einer konsolidierten sendung|transit)$/i.test(text.trim().split(/\s+/).join(' '));
+  const wording = text.trim().split(/\s+/).join(' ');
+  if (code === 'EXP') return /^tracking update$/i.test(wording);
+  return code === 'TRA' && /^(?:konsolidierung für (?:den )?export|sendung ist bei logistikpartner(?:[∗*:_/]?in)? in bearbeitung|auflösung einer konsolidierten sendung|transit)$/i.test(wording);
 }
 
 // The read's placeholder for a scan it has no wording for, under any code, as ANI after the round.

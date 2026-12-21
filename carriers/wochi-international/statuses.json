@@ -16,6 +16,8 @@
     {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's scan in the United States, relayed after the hand-over: the parcel at the station that delivers it."},
     {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's move between its sites, relayed."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's delivery round, relayed."},
-    {"wording": "Delivered, Door/Yard.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's delivery, relayed with the support line GOFO appends, which the map reads without."}
+    {"wording": "Delivered, Door/Yard.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "GOFO's delivery, relayed with the support line GOFO appends, which the map reads without."},
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's hub."},
+    {"wording": "Delivered, Door/Yard", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's delivery, which says where the parcel was left."}
   ]
 }

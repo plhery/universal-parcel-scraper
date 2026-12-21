@@ -23,6 +23,7 @@ import { comparablePlace } from '../../core/result/repeats.js';
 import { isPostiAbroadLabel } from '../../carriers/posti/identity.js';
 import { withoutSiteNumber as withoutCttSiteNumber } from '../../carriers/ctt/place.js';
 import { anPostWordingStage } from '../../carriers/an-post/status.js';
+import { relayedWordingStage } from './relayedWordings.js';
 import { CHRONOPOST_NOTIFICATION } from '../../carriers/chronopost/status.js';
 import { chinaPostDestinationStage, chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { phlpostRelayedStage } from '../../carriers/phlpost/status.js';
@@ -577,6 +578,8 @@ function providerWordingStage(description: string): Stage | undefined {
   // after the sentence: "Order confirmed., OTHER", "Warehouse receipt., 仓库收货".
   const value = description.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '')
     .replace(/\.,\s*(?:other|\p{Script=Han}[\p{Script=Han}\s]*)$/iu, '.');
+  const relayed = relayedWordingStage(value);
+  if (relayed) return relayed;
   // BRT's English status for a parcel on its delivery round reads "FOR DELIVERY" alone.
   if (/^for delivery[.!]?$|^delivery in progress, (?:first|second|third|\d+(?:st|nd|rd|th)) attempt\b|scanned for delivery[;,] ?the courier is\b|^delivery branch\. in the hands of the mailman[.!]?$|^przesyłka wydana do doreczenia kurierowi \w{2,20}[.!]?$|派送员派送途中/i.test(value)) return 'out_for_delivery';
   // A warehouse order's creation, "Created" alone, as Ship24 relays it before the order's packing and invoice.
@@ -1330,8 +1333,8 @@ const ADDRESSEE_ALERT = /^(?:sms|e-?mail) alert for the addressee\b/i;
 // attempt's outcome, such as the item left at the post office, has its own row.
 const ATTEMPT_POSITION = /^geographical data from the delivery attempt[.!]?$/i;
 // China Post's notice that weather or another cause may stretch the item's delivery time ("受台风天气影响，邮件时限可能有所
-// 延长…"): a message dated when it was sent, not a scan, which 17TRACK files under generic transit.
-const DELAY_MESSAGE = /^受[^，,。]{1,30}影响[，,]\s*邮件(?:投递)?时限可能(?:有所)?延长/;
+// 延长…", "受异常天气影响，快件时限…"): a message dated when it was sent, not a scan, which 17TRACK files under generic transit.
+const DELAY_MESSAGE = /^受[^，,。]{1,30}影响[，,]\s*(?:邮件(?:投递)?|快件)时限可能(?:有所)?延长/;
 
 // DPD Poland's notices to the recipient, in English and Polish, which 17TRACK files under the codes of the scans
 // beside them: messages, not movements, as DPD Poland's own map reads them.
@@ -1340,8 +1343,8 @@ const DPD_PL_NOTICE = /^(?:(?:mail|sms) notification|sent notification|powiadomi
 // Sameday's notice that the recipient's redirection will be carried out once its courier has the parcel, as Postal
 // Ninja and its own tracker word it: "The shipment was redirected. It will be processed according to the request as soon
 // as it is handed over to the courier". Sameday's map keeps the stage before it; the shared rules read the courier's
-// handover or the processing in it as a movement.
-const REDIRECT_NOTICE = /^the (?:shipment|parcel|package) (?:was|has been) redirected\b.*\bwill be processed (?:according to (?:the |your )?request|as requested)\b/i;
+// handover or the processing in it as a movement. ParcelsApp relays it in Bulgarian too.
+const REDIRECT_NOTICE = /^пратката беше пренасочена\. тя ще бъде обработена според заявката|^the (?:shipment|parcel|package) (?:was|has been) redirected\b.*\bwill be processed (?:according to (?:the |your )?request|as requested)\b/i;
 
 // Shadowfax's note that the order's destination pin code was changed, with the new one, as Ship24 relays it ("Pin code of
 // the destination updated to 100000"): a change to the order, not a movement.
@@ -1698,8 +1701,8 @@ function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
 // neither a scan nor a forecast of one: it keeps the stage of the scan before it, as Cainiao's own map reads it.
 const LAST_MILE_NOTICE = /^(?:last-mile delivery forecast|forecast of last-mile delivery by carrier)[.!]?$/i;
 // LM Parcel's record of the last-mile carrier's number, in Ship24's words, which keeps the stage before it as LM
-// Parcel's own map reads it (carriers/lm-parcel).
-const LAST_MILE_NUMBER = /^last mile,\s*tracking number\s+[A-Z0-9]{5,40}$/i;
+// Parcel's own map reads it (carriers/lm-parcel), and the same record in ParcelsApp's words on a BenBen parcel.
+export const LAST_MILE_NUMBER = /^last mile(?:,\s*tracking number|\s+tracking number:)\s+[A-Z0-9]{5,40}$/i;
 /** ParcelsApp's note of the destination post's number for the parcel, which it gives beside the line's scans. */
 export const LOCAL_POST_NUMBER = /^the local post tracking number for this parcel is [A-Z0-9]{5,40}\. you can use this to track your parcel through the tracking page of the local postal service\.?$/i;
 // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.

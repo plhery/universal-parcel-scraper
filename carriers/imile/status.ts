@@ -69,6 +69,10 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['clearance start', 'customs'],
   ['clearance processing', 'customs'],
   ['airplane clearance finish,ready to ship to', 'in_transit'],
+  // The clearance done and the parcel on a truck to iMile's warehouse.
+  ['clearance finished, shipment already uploaded to the truck, will be send to warehouse as soon', 'in_transit'],
+  // The round put off, with no attempt reported.
+  ['unforeseen circumstances', 'in_transit'],
   // The driver is named before the parcel leaves the centre; the misspelling is iMile's, the German centres spell it right.
   ['your order has assigned delivery drvier', 'in_transit'],
   ['your order has assigned delivery driver', 'in_transit'],
@@ -83,6 +87,7 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // The number the recipient left reaches no one, after the round out for delivery.
   ['wrong phone number', 'failed_attempt'],
   // The driver could not reach the recipient, after the round out for delivery.
+  ['failed attempt to contact', 'failed_attempt'],
   ['client cannot be contacted', 'failed_attempt'],
   ['customer wants to change location', 'failed_attempt'],
   ['route not completed', 'failed_attempt'],

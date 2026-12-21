@@ -9,6 +9,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-16",
       "note": ""
+    },
+    {
+      "code": "HUL",
+      "wording": "Your parcel is ready to leave our hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The parcel sorted at DPD's hub, waiting for its line haul."
+    },
+    {
+      "code": "ORL",
+      "wording": "Your parcel is ready to be transported to our next premises",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The origin depot's parcel, waiting for its line haul."
     }
   ]
 }

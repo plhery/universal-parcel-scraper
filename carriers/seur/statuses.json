@@ -507,6 +507,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
       "note": "Under the EN TRÁNSITO group, hours after the delivering facility took the parcel in: still on its way after a delay. Unlike the EN DEMORA notices, it says where the parcel is."
+    },
+    {
+      "code": "LJ524",
+      "wording": "LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS: CAMBIO DE DOMICILIO.",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The recipient's new address, after an attempt at the old one (LI524): the parcel goes on."
+    },
+    {
+      "code": "LX524",
+      "wording": "LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS: CAMBIO DE DIRECCIÓN.",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The same change under another code."
+    },
+    {
+      "code": "LI549",
+      "wording": "EL ENVÍO SERÁ ENTREGADO EN LA FECHA CONCERTADA CON EL CENTRO COMERCIAL O GRAN SUPERFICIE.",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A delivery day agreed with the shopping centre, as LJ100."
     }
   ]
 }

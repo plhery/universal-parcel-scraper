@@ -6,6 +6,8 @@
     { "wording": "Entrée dans l'agence d'arrivée", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "note": "The parcel reached the agency that delivers it." },
     { "wording": "Sorti du centre import", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "note": "The parcel left the import centre for its delivery agency." },
     { "wording": "Arrivé au centre Import", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "note": "A parcel from abroad reached Chronopost Maroc's import centre." },
-    { "wording": "Envoi sorti de l'agence import", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "note": "The parcel left the import agency; its reason said customs had cleared it." }
+    { "wording": "Envoi sorti de l'agence import", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "note": "The parcel left the import agency; its reason said customs had cleared it." },
+    {"wording": "Disjoint import (envoi retenu en douane)", "language": "fr", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel held by customs."},
+    {"wording": "Envoi mis à disposition (envois mis à disposition, prévoir règlement taxes douanières)", "language": "fr", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel waiting for its duties to be paid."}
   ]
 }

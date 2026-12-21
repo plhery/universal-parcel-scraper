@@ -34,6 +34,7 @@
     {"wording": "Departed from the airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight leaving the origin airport."},
     {"wording": "Arrived at the airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight's arrival at the destination airport."},
     {"wording": "Notified customs broker for pickup.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The customs broker at the destination told to collect the shipment for import clearance (已通知清关行提货), hours after the flight's arrival."},
-    {"wording": "Import customs clearance has been completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The destination's import clearance done, the day after the broker's notice: the parcel moves on."}
+    {"wording": "Import customs clearance has been completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The destination's import clearance done, the day after the broker's notice: the parcel moves on."},
+    {"wording": "Votre colis est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "La Poste's platforms."}
   ]
 }

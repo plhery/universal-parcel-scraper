@@ -129,6 +129,7 @@
     {"code": "SRT_CUSTOM_UNDO", "wording": "отмена передачи на ТК", "unmapped": true, "language": "ru", "confirmedBy": "live", "note": "A correction that cancels the earlier scan of its code. The adapter drops both."},
     {"code": "Send_act", "unmapped": true, "language": "ru", "confirmedBy": "live", "note": "Dispatch act paperwork, absent from the dictionary, which the page does not show. The adapter drops it."},
     {"code": "New_act_B", "unmapped": true, "language": "ru", "confirmedBy": "live", "note": "Dispatch act paperwork, absent from the dictionary, which the page does not show. The adapter drops it."},
-    {"code": "New_act_G", "unmapped": true, "language": "ru", "confirmedBy": "live", "note": "Dispatch act paperwork, absent from the dictionary, which the page does not show. The adapter drops it."}
+    {"code": "New_act_G", "unmapped": true, "language": "ru", "confirmedBy": "live", "note": "Dispatch act paperwork, absent from the dictionary, which the page does not show. The adapter drops it."},
+    {"code": "PaymentRequired", "wording": "PaymentRequired", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The customs payment asked of the recipient."}
   ]
 }

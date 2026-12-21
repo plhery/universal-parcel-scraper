@@ -13,6 +13,9 @@ const CATEGORIES: Readonly<Record<string, Stage>> = {
   '6': 'exception',
   // At the postmen's department the row names, in its town, passing the parcel on to the addressee.
   '8': 'in_transit',
+  // The business line's couriers, their centre before the step: the pickup (איסוף), then the sorting (מיון).
+  '14': 'accepted',
+  '15': 'in_transit',
   '23': 'accepted',
   // "Arrived in the destination country" (הגיע לארץ היעד): the delivering courier's sorting, customs and round.
   '33': 'in_transit',
@@ -39,7 +42,8 @@ const WORDINGS: Readonly<Record<string, Readonly<Record<string, Stage>>>> = {
     'הפריט נמצא במרכז מיון. בחול': 'in_transit',
   },
   // "No information" (אין מידע): at a sorting centre; sent on.
-  '31': { 'הפריט נמצא במרכז מיון': 'in_transit' },
+  // Sent to a sorting centre; starting its export clearance, before it leaves the country.
+  '31': { 'הפריט נמצא במרכז מיון': 'in_transit', 'הפריט הועבר למרכז מיון': 'in_transit', 'הפריט נכנס לתהליך יצוא מכס': 'in_transit' },
   '32': { 'הפריט נשלח': 'in_transit' },
   '33': {
     // Received at a sorting centre; entered sorting; leaving the Modi'in sorting centre on its way.

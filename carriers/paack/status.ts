@@ -239,6 +239,10 @@ export const statusMap: CarrierStatusMap = {
     note: 'A history step the page gives no label or status and keeps off its timeline, after a new attempt was put on a round. '
       + 'It states no movement, so it keeps the stage of the scan before it.',
   }, {
+    code: 'sa015',
+    note: 'A history step the page gives no label or status and keeps off its timeline, between a round and the new attempt set for it. '
+      + 'It states no movement, so it keeps the stage of the scan before it.',
+  }, {
     code: 'sp016',
     note: 'A history step the page gives no label or status and keeps off its timeline, after a PaackGo Point was assigned. '
       + 'It states no movement, so it keeps the stage of the scan before it.',

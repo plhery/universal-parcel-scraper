@@ -1,4 +1,21 @@
 {
   "carrier": "fanzhirun",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Shipping Label Created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The label."
+    },
+    {
+      "wording": "Shipment Arrived at Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A facility on the way."
+    }
+  ]
 }

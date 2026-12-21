@@ -92,6 +92,9 @@
     {"code": "2084", "wording": "We failed to deliver your order.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The third failed attempt, at the minute the return starts."},
     {"code": "2084", "wording": "Start returning，reason:[Three delivery attempts failed]", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The return starting, with its reason in brackets: under way until Returned to Client (2065). The receipts (2004) and departures (1002) after it are the way back."},
     {"code": "2065", "wording": "【Maglod RDC】Return signature", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "Returned to Client."},
-    {"code": "2065", "wording": "【Milan Transit Center】Shipment returned to origin.", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "Returned to Client."}
+    {"code": "2065", "wording": "【Milan Transit Center】Shipment returned to origin.", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "Returned to Client."},
+    {"wording": "Clearance finished, shipment already uploaded to the truck, will be send to warehouse as soon.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The clearance done and the parcel on a truck to iMile's warehouse."},
+    {"code": "1003", "wording": "Failed attempt to contact", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The recipient could not be reached on the round."},
+    {"code": "1003", "wording": "Unforeseen circumstances", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The round put off, no attempt reported."}
   ]
 }

@@ -109,6 +109,9 @@ export const STATUSES: Record<string, Milestone> = {
   RETOURE_ANNOUNCED: milestone('registered', 'pending', 'Return announced to Hermes'),
   RETOURE_DROP_OFF: milestone('accepted', 'in_transit', 'Return dropped off at a ParcelShop'),
   RETOURE_IN_DELIVERY: milestone('out_for_delivery', 'out_for_delivery', 'Return out for delivery to the sender'),
+  // A Hermes Box holding the parcel for its recipient, up to 72 hours, and the recipient taking it out.
+  HBX_DEPOSITED_BY_DRIVER: milestone('ready_for_pickup', 'out_for_delivery', 'Ready for collection from a Hermes Box'),
+  HBX_COLLECTED_BY_CUSTOMER: milestone('delivered', 'delivered', 'Collected from a Hermes Box'),
 };
 
 // Delivery preference bookings (a safe place, a ParcelShop, a delivery day, another address) record the

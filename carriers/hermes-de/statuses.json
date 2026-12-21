@@ -554,6 +554,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-02",
       "note": "The recipient booked another delivery address, like EDL_BOOKED_DROPOFF; deliberately not mapped and dropped from the history, so it cannot move the parcel backwards."
+    },
+    {
+      "code": "HBX_DEPOSITED_BY_DRIVER",
+      "wording": "Die Sendung liegt in der Hermes Box max. 72 Stunden zur Abholung bereit.",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The driver left the parcel in a Hermes Box for its recipient."
+    },
+    {
+      "code": "HBX_COLLECTED_BY_CUSTOMER",
+      "wording": "Die Sendung wurde vom Empfänger aus der Hermes Box abgeholt.",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The recipient took it out."
     }
   ]
 }

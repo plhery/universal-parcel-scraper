@@ -109,6 +109,8 @@ const SCAN_STAGES: readonly [RegExp, Stage][] = [
   // The DHL BOX locker or DHL POP point holding the parcel for its recipient, with its address and hours.
   [/^(?:Shipment is waiting in|Przesyłka oczekuje na odbiór w) .{1,300}$/i, 'ready_for_pickup'],
   [WAITING, 'ready_for_pickup'],
+  // The sender's hand-in at a locker, before the courier's collection.
+  [/^Shipment sent in DHL ParcelStation is waiting for courier pick-up\.?$/i, 'accepted'],
   // Its recipient collected the parcel from that locker or point.
   [/^(?:Shipment collected from DHL (?:Parcelstation|POP|Point|BOX)\b|Przesyłka została odebrana z (?:Punktu|Automatu) DHL (?:POP|BOX)\b).{0,120}$/i, 'delivered'],
 ];

@@ -272,6 +272,24 @@
       "language": "en",
       "confirmedBy": "bundle",
       "note": "A charge to the shipper, not a movement: it has no stage and the parcel keeps the one it had."
+    },
+    {
+      "code": "10",
+      "wording": "Waybill Generated for …",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The waybill, with the parcel's number."
+    },
+    {
+      "code": "69",
+      "wording": "DELIVERY MAY BE DELAYED DUE",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A delay on the way, its reason cut."
     }
   ]
 }

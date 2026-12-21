@@ -25,11 +25,13 @@ const FACILITY_CODE = /^(parcel received by )[a-z]{2,6}\d{1,3}\.$/;
 const SENT_TO = /^(pre-shipment info|acceptance,?) +sent to (?:…|\p{L}[\p{L} .'-]{1,40})$/u;
 // The same line's row naming the delivering carrier's reference: "Carrier Tracking Number: …".
 const CARRIER_REFERENCE = /^carrier tracking number: ?(?:…|[^\s,;]{6,40})$/;
+// GOFO's delivery in France, with where it left the parcel, its PIN and the door: "Delivered by Mailbox, PIN: No, Door NO: -. …".
+const GOFO_FR_DELIVERED = /^delivered by [^,;]{1,60}, pin: ?[^,;]{1,20}, door no: ?[^;]{1,40}\. (if you have any questions, please contact gofo fr)\b.*$/;
 
 /**
  * The key a row's `normalizeStatusWording` wording is mapped under: the flight's landing or booked day becomes an ellipsis,
  * J&T Express Mexico's towns, sites, courier and phone too, the Greek courier's station, a US partner's facility
- * code, a line's destination country and its carrier's reference too, and an accented Latin letter the "?" the page
+ * code, a line's destination country, its carrier's reference and where GOFO left the parcel too, and an accented Latin letter the "?" the page
  * can write in its place, an accented Greek one the space, so either spelling finds the row.
  */
 export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).replace(LANDING_DAY, '$1…$2')
@@ -37,6 +39,7 @@ export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).re
   .replace(FACILITY_CODE, '$1….')
   .replace(SENT_TO, (_row, kind: string) => `${kind === 'pre-shipment info' ? kind : 'acceptance,'} sent to …`)
   .replace(CARRIER_REFERENCE, 'carrier tracking number: …')
+  .replace(GOFO_FR_DELIVERED, 'delivered by …, pin: …, door no: …. $1（www.gofo.com/fr）')
   .replace(GREEK_STATION, '… station ').replace(ACCENTED, '?').replace(GREEK_ACCENTED, ' ');
 
 const WORDINGS = new Map<string, Stage>(ENTRIES.flatMap((entry) => (entry.stage

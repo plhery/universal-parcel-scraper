@@ -139,6 +139,8 @@ export const KAZPOST_CODES: Readonly<Record<string, Entry>> = {
   TRNRPO: ['Прибытие', 'in_transit'],
   AVIASND: ['Отправка на рейс', 'in_transit'],
   TRNPST: ['Прибытие в постамат', 'ready_for_pickup'],
+  // Not in the page's dictionary: the payment customs asks of the recipient, before the import clearance goes on.
+  PaymentRequired: ['PaymentRequired', 'customs'],
 };
 
 /**

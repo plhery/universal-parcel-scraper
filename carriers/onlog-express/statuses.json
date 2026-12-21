@@ -29,6 +29,7 @@
     { "wording": "ENTREGUE", "stage": "delivered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
     { "wording": "OBJETO NÃO ENTREGUE - CLIENTE DESCONHECIDO NO LOCAL", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Correios's wording after a round out for delivery: nobody at the address knew the recipient, as Correios's own map reads it." },
     { "wording": "OBJETO POSTADO APÓS O HORÁRIO LIMITE DA UNIDADE", "stage": "accepted", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Correios's posting after the unit's cut-off time (its PO/09), hours after the distribution centre's entry and before the transfer: the posting, read as \"OBJETO POSTADO\" is." },
-    { "wording": "OBJETO EM CORREÇÃO DE ROTA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Correios's route correction for a missorted item it forwards again (its FC/03), after a transfer: still on its way." }
+    { "wording": "OBJETO EM CORREÇÃO DE ROTA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Correios's route correction for a missorted item it forwards again (its FC/03), after a transfer: still on its way." },
+    {"wording": "Objeto recebido na unidade de distribuição", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The distribution unit's receipt, before the round."}
   ]
 }

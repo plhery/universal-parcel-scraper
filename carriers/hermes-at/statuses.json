@@ -26,6 +26,7 @@
     {"wording": "Transport zum Logistikzentrum", "stage": "in_transit", "language": "de", "confirmedBy": "portal", "note": "A step of the tracker's progress bar, not a scan."},
     {"wording": "Transport zum Verteilzentrum", "stage": "in_transit", "language": "de", "confirmedBy": "portal", "note": "A step of the tracker's progress bar, not a scan."},
     {"wording": "In Zustellung", "stage": "out_for_delivery", "language": "de", "confirmedBy": "portal", "note": "A step of the tracker's progress bar, not a scan."},
-    {"wording": "Zugestellt", "stage": "delivered", "language": "de", "confirmedBy": "portal", "note": "A step of the tracker's progress bar, not a scan."}
+    {"wording": "Zugestellt", "stage": "delivered", "language": "de", "confirmedBy": "portal", "note": "A step of the tracker's progress bar, not a scan."},
+    {"wording": "Sendung an Ersatzabgabestelle zugestellt", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Delivered to a substitute drop-off place, such as a neighbour."}
   ]
 }

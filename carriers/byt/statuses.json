@@ -98,6 +98,11 @@
     {"wording": "Weighing & sorting completed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21"},
     {"wording": "In transit to airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21"},
     {"wording": "Arrived at airpost security.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airport's security check before the flight, airport misspelt."},
-    {"wording": "Awaiting flight assignment.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "After the hand-over to the airline, before a flight is booked."}
+    {"wording": "Awaiting flight assignment.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "After the hand-over to the airline, before a flight is booked."},
+    {"wording": "Pre-Shipment Info Sent To …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The next carrier's data, written once the warehouse has the parcel: its pattern covers any country."},
+    {"wording": "Acceptance, Sent To …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The next carrier taking the parcel over from the warehouse, on its way: its pattern covers any country."},
+    {"wording": "Departed Sunyou Facility, Carrier Tracking Number: …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Sunyou's facility in China sending the parcel on under the last mile's number: its pattern covers any number."},
+    {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO loading the parcel at its regional hub in the United States: before the delivery station, not the round."},
+    {"wording": "The flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight leaving."}
   ]
 }

@@ -154,6 +154,12 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // in the second of its pending receipt, then its transit branch, the journey going on.
   ['recepción provisional', 'in_transit'],
   ['delegación de tránsito,te entregaremos tu envío lo antes posible.', 'in_transit'],
+  // DPD Poland's record of the parcel's data, then Evri's pre-advice, before either has the parcel.
+  ['registered parcel data, parcel not dispatched yet', 'registered'],
+  ['we’re expecting a parcel for you. you’ll be notified when we have delivery information.', 'registered'],
+  // Evri's receipt after the flight and another partner's courier collecting the parcel after the import clearance.
+  ['we have now received your parcel.', 'in_transit'],
+  ['parcel collected by courier', 'in_transit'],
 ]);
 
 // Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording
@@ -169,6 +175,10 @@ const CODED: ReadonlyMap<string, Stage> = new Map(([
   ['LastMileDeliveryReady', 'scheduled for delivery', 'in_transit'],
 ] as const).map(([code, wording, stage]) => [JSON.stringify([code, wording]), stage]));
 
+// A German last mile's hubs, in 【】 after its town: "【…】Die Sendung ist bei【…】 angekommen." and "【…】Die Sendung hat【…】
+// verlassen. Weiterversand nach【…】".
+const GERMAN_HUB = /^(?:【[^【】]{1,60}】 ?)?die sendung (?:ist bei ?【[^【】]{1,60}】 ?angekommen\.?|hat ?【[^【】]{1,60}】 ?verlassen\. weiterversand nach ?【[^【】]{1,60}】\.?)$/;
+
 /**
  * A scan's stage by its code, else by the partners' sentences: the tracker relays the last-mile
  * partner's scans in the partner's words, iMile's on a parcel to Germany, most without a code.
@@ -180,6 +190,7 @@ export function wanbStage(code: string | null, wording: string): Stage | null | 
   if (coded) return coded;
   if (code && Object.hasOwn(STAGES, code)) return STAGES[code];
   if (!code && UNCODED.has(normalized)) return UNCODED.get(normalized);
+  if (!code && GERMAN_HUB.test(normalized)) return 'in_transit';
   return (code ? undefined : SHARED_WORDINGS.get(normalized)) ?? imileMappedStage('', wording);
 }
 

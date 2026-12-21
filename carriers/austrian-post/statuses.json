@@ -472,6 +472,15 @@
       "confirmedBy": "portal",
       "firstSeen": "2026-12-14",
       "note": "post.at's own label for ANI with reason PSP: a parcel station abroad taking the parcel in. Seen after the round and a delivery put off to an appointment, filed under acceptance: it does not say whether the parcel waits there or goes on, so the parcel keeps the stage the scans before it give."
+    },
+    {
+      "code": "EXP",
+      "wording": "Tracking update",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A handling scan whose wording the read did not have."
     }
   ]
 }

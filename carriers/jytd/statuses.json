@@ -40,6 +40,7 @@
     {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO France, the last mile, taking the parcel in at its sorting centre, two days after the hand-over to it."},
     {"wording": "The package left sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21"},
     {"wording": "Arrived at GOFO Regional Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's regional facility near the recipient, minutes before the round."},
-    {"wording": "The driver is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's driver on the round."}
+    {"wording": "The driver is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's driver on the round."},
+    {"wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The round."}
   ]
 }

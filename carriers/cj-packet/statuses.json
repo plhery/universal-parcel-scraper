@@ -106,6 +106,11 @@
     {"wording": "Depart from the original airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "Arrive at the destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "The customs clearance agent has collected the parcel.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Days after the arrival at the destination airport and before the destination post's first scan: the clearance agent taking the parcel for its import clearance, as JS Express's \"The customs clearance agent has picked up the goods\" reads."},
-    {"wording": "Votre envoi vient d'arriver en France.", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "La Poste's arrival in France (ACHFR), relayed after the destination's customs agent collected the parcel, as La Poste's map reads it: on the way."}
+    {"wording": "Votre envoi vient d'arriver en France.", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "La Poste's arrival in France (ACHFR), relayed after the destination's customs agent collected the parcel, as La Poste's map reads it: on the way."},
+    {"wording": "Picked up from shipper", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "CJ's courier in China taking the parcel from the sender."},
+    {"wording": "Arrived at SHA Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its depot in Shanghai taking the parcel in."},
+    {"wording": "Departed from Original Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The first depot sending the parcel on."},
+    {"wording": "Arrived at Equick operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The partner's operation centre in China taking the parcel in."},
+    {"wording": "Departed from Equick operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The partner's operation centre in China sending the parcel on."}
   ]
 }

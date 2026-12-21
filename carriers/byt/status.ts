@@ -18,6 +18,10 @@ const USPS_SENTENCE = /^([^>]{1,80}?) -> your item\b/;
 // China Post's scans as BYT relays them in English, an office or a town in square brackets where China Post's Chinese
 // has 【】: "The email has left the […] and is currently being sent to […]". The map lists them with ellipses within.
 const BRACKETED = /\[[^[\]]*\]/g;
+// The next carrier's data and its acceptance, naming the country it takes the parcel to, and Sunyou's departure, naming
+// the last mile's number: "Acceptance, Sent To …", "Departed Sunyou Facility, Carrier Tracking Number: …".
+const SENT_TO = /^(pre-shipment info|acceptance,) sent to \p{L}[\p{L} .'-]{1,40}$/u;
+const SUNYOU_DEPARTURE = /^(departed sunyou facility, carrier tracking number: ?)[^\s,;]{6,40}$/;
 const ORIGIN_POST_NOTE = GAPS.find(({ wording }) => wording === 'origin post is preparing shipment')?.note;
 const REPEATED = /^(.+?)\s*\(\1\)$/;
 // A row that is a waybill alone, the last-mile carrier's (GOFO's "GFUS…", or another's under up to six letters or
@@ -38,7 +42,7 @@ export function bytStage(_code: string | null, given: string): Stage | undefined
   const wording = REPEATED.exec(given)?.[1] ?? given;
   const status = USPS_SENTENCE.exec(wording)?.[1];
   return WORDINGS.get(wording) ?? (status === undefined ? undefined : WORDINGS.get(status))
-    ?? WORDINGS.get(wording.replace(BRACKETED, '[…]')) ?? (NEW_VENDOR.test(wording) ? 'in_transit'
+    ?? WORDINGS.get(wording.replace(BRACKETED, '[…]').replace(SENT_TO, '$1 sent to …').replace(SUNYOU_DEPARTURE, '$1…')) ?? (NEW_VENDOR.test(wording) ? 'in_transit'
     : (wording.includes('【') ? WORDINGS.get(normalizeStatusWording(chinaPostLabel(wording))) : undefined) ?? chinaPostRelayedStage(wording));
 }
 

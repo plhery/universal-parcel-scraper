@@ -44,6 +44,7 @@
     { "code": "LEFT_PORCH", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-08" },
     { "code": "LEFT_SHED", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-08" },
     { "code": "SIGNED_ADDRESS", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-08" },
-    { "code": "SIGNED_NEIGHBOUR", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The wording names the neighbour; it becomes \"Delivered\"." }
+    { "code": "SIGNED_NEIGHBOUR", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The wording names the neighbour; it becomes \"Delivered\"." },
+    {"code": "6_INFO/DELAY_EVENT", "wording": "We're sorry, your parcel has been delayed. We'll update tracking as soon as your parcel is out for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A delay on the way."}
   ]
 }

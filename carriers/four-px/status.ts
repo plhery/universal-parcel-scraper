@@ -32,6 +32,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   // "No channel available": the origin facility, having measured the parcel, has no line to send it on yet; it measures
   // it again and sends it on hours later. The parcel waits at the facility, on its way.
   ['FPX_C_HHSB', { status: 'in_transit', stage: 'in_transit' }],
+  // The same wait under another code, and the origin warehouse's check of a parcel with a battery.
+  ['FPX_C_NC', { status: 'in_transit', stage: 'in_transit' }],
+  ['FPX_C_NZDC', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_F_ST', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_M_PT', { status: 'in_transit', stage: 'in_transit' }], // Left the origin facility, awaiting the line haul.
   ['FPX_M_HA', { status: 'in_transit', stage: 'in_transit' }],
@@ -195,6 +198,8 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   ['your shipment has been processed at sorting center and ready for shipping', 'in_transit'],
   ['your shipment has been accepted by delivery carrier', 'in_transit'],
   ['your shipment is out for delivery', 'out_for_delivery'],
+  // USPS's departure, relayed without a code.
+  ['departed usps facility', 'in_transit'],
 ]);
 
 // A partner's systems holding the shipment's data before the parcel reaches it, relayed without a code:

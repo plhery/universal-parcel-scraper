@@ -26,6 +26,9 @@ export interface StatusWordings {
   readonly unstaged: (wording: string) => boolean;
 }
 
+// One full stop at the end, not the last of an ellipsis.
+const CLOSING_STOP = /(?<!\.)\.$/;
+
 export function statusWordings(entries: readonly WordedStatus[]): StatusWordings {
   const stages = new Map<string, Stage | null>();
   const english = new Map<string, string>();
@@ -35,8 +38,15 @@ export function statusWordings(entries: readonly WordedStatus[]): StatusWordings
     english.set(normalizeStatusWording(entry.wording), entry.english);
     stages.set(normalizeStatusWording(entry.english), entry.stage as Stage | null);
   }
-  return { stage: (wording) => stages.get(wording) ?? undefined, english: (wording) => english.get(wording),
-    unstaged: (wording) => stages.get(wording) === null };
+  // A tracker can write the same sentence with its closing full stop or without it, one row after the other: an entry
+  // for either reads both. The English shown keeps to the wording as it was listed.
+  const listed = (wording: string): Stage | null | undefined => {
+    const own = stages.get(wording);
+    if (own !== undefined) return own;
+    return CLOSING_STOP.test(wording) ? stages.get(wording.replace(CLOSING_STOP, '')) : stages.get(`${wording}.`);
+  };
+  return { stage: (wording) => listed(wording) ?? undefined, english: (wording) => english.get(wording),
+    unstaged: (wording) => listed(wording) === null };
 }
 
 /**

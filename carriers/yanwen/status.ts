@@ -394,6 +394,62 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['清关中', { status: 'in_transit', stage: 'customs' }],
   ['清关完成', { status: 'in_transit', stage: 'in_transit' }],
   ['派送到中心仓', { status: 'in_transit', stage: 'in_transit' }],
+  // Yanwen's collection of a batch in China and the hub it passes through.
+  ['Collection', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrive Hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Depart Hub', { status: 'in_transit', stage: 'in_transit' }],
+  // A forwarder's line to India: its scans in China, the flight, the customs release, then Blue Dart's pickup, a
+  // hand-over on the way, which the shared rules read as an acceptance.
+  ['收货扫描', { status: 'in_transit', stage: 'in_transit' }],
+  ['已称重', { status: 'in_transit', stage: 'in_transit' }],
+  ['已打包', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed From Origin', { status: 'in_transit', stage: 'in_transit' }],
+  ['Flight Arrived', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment Received at Customs Facility', { status: 'in_transit', stage: 'customs' }],
+  ['Shipment Released by Customs', { status: 'in_transit', stage: 'in_transit' }],
+  ['Picked Up', { status: 'in_transit', stage: 'in_transit' }],
+  // BUFFALO's line to South Africa. Its map starts and clears the parcel; here its warehouse takes it over from Yanwen,
+  // on the way, and "Clearance finished" ends the clearance. The local courier's rows name its site, which `bare` drops.
+  ['Outbound from Buffalo china warehouse', { status: 'in_transit', stage: 'in_transit' }],
+  ['Awaiting departure confirmation', { status: 'in_transit', stage: 'in_transit' }],
+  ['International Shipping', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrival at South Africa customs', { status: 'in_transit', stage: 'customs' }],
+  ['Clearance finished', { status: 'in_transit', stage: 'in_transit' }],
+  ['Buffalo airport warehouse received', { status: 'in_transit', stage: 'in_transit' }],
+  ['Outbound and start the next transfer phase', { status: 'in_transit', stage: 'in_transit' }],
+  ['The parcel has been picked up from Buffalo.', { status: 'in_transit', stage: 'in_transit' }],
+  ['The parcel has been scanned inbound.', { status: 'in_transit', stage: 'in_transit' }],
+  ['The parcel out bound for delivery.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // Other lines' data and facilities on the way, and the destination's customs.
+  ['Customs Data received – shipment on route to destination country', { status: 'in_transit', stage: 'in_transit' }],
+  ['Customs Data processed– shipment on route to destination country', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment Delayed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed warehouse', { status: 'in_transit', stage: 'in_transit' }],
+  ['Received at warehouse', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment arrived to destination country', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment released from the customs and is on the way', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment has left the transit hub and is moving forward', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at transit station', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment is under customs review', { status: 'in_transit', stage: 'customs' }],
+  // The destination's posts and couriers receiving the parcel after the flight, a hand-over on the way that the shared
+  // rules read as an acceptance: USPS, PostNL's batch and centre, and Early Bird in English and Swedish.
+  ['Accepted at USPS Destination Sort Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['The shipment is handed over in bulk, final acceptance of the item to be confirmed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Consignment received at the PostNL Acceptance Centre', { status: 'in_transit', stage: 'in_transit' }],
+  ['Early Bird has received your package.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Early Bird har tagit emot ditt paket.', { status: 'in_transit', stage: 'in_transit' }],
+  // Their steps before the round.
+  ['The item is processed at the PostNL sorting center', { status: 'in_transit', stage: 'in_transit' }],
+  ['Enviado;Te entregaremos tu envío lo antes posible.', { status: 'in_transit', stage: 'in_transit' }],
+  ['The freight handler received the notification of arrival of the shipment', { status: 'in_transit', stage: 'in_transit' }],
+  ['The freight handler collected the shipment at the airport', { status: 'in_transit', stage: 'in_transit' }],
+  ['In transit along Poste Italiane’s logistic network', { status: 'in_transit', stage: 'in_transit' }],
+  ['Packet has arrived at the final destination.', { status: 'in_transit', stage: 'in_transit' }],
+  ['A notification of shipment arrival has been sent', { status: 'in_transit', stage: 'in_transit' }],
+  ['Scheduled for delivery', { status: 'in_transit', stage: 'in_transit' }],
+  // Canada Post putting a missorted item back on its way, as its own map reads it, and another courier's round.
+  ['Item re-routed due to processing error; possible delay', { status: 'exception', stage: 'exception' }],
+  ['Out for delivery with our courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:
@@ -481,8 +537,21 @@ const CZECH_DEPOT_RELAYED: readonly RegExp[] = [
   /^packet has been prepared to be dispatched from depo, .{1,100} to z-box .{1,100}$/u,
   /^your parcel has arrived at the depot [^.]{1,80}\. we[’']re now preparing it for delivery\.?$/u,
 ];
+// The same last mile's hand-over to a locker that will hold the parcel, named with its street, its dispatch done.
+const CZECH_LOCKER = /^packet has been dispatched to branch z-box .{1,100}$/u;
 const czechDepotRelayedStage = (normalized: string): Stage | undefined =>
-  (CZECH_DEPOT_RELAYED.some((pattern) => pattern.test(normalized)) ? 'in_transit' : undefined);
+  (CZECH_LOCKER.test(normalized) || CZECH_DEPOT_RELAYED.some((pattern) => pattern.test(normalized)) ? 'in_transit' : undefined);
+
+// Rows on Yanwen's lines that name a place or a warehouse: BUFFALO's warehouse in China taking the parcel over ("Scanned
+// in at Buffalo china warehouse: […]") and its distribution centre by its city's code ("JHB DC received the parcel"), and
+// Early Bird's terminal in Sweden ("Your package has arrived at the terminal in Early Bird …").
+const PLACED_ON_THE_WAY: readonly RegExp[] = [
+  /^scanned in at buffalo china warehouse: ?\[[^\]]{1,40}\]$/u,
+  /^[a-z]{2,10} dc received the parcel$/u,
+  /^your package has arrived at the terminal in .{1,80}\.$/u,
+];
+const placedRelayedStage = (normalized: string): Stage | undefined =>
+  (PLACED_ON_THE_WAY.some((pattern) => pattern.test(normalized)) ? 'in_transit' : undefined);
 
 // GAASH's arrival at the pickup point in Israel, relayed with the point's name, address and opening hours after an
 // arrow: "Arrived at pickup location->Name:…,CityName:…,StreetName:…,HouseNumber:…,ZipCode:…,OpeningHours:…". GAASH's own
@@ -505,7 +574,8 @@ const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
 // Australia's, then YWE's, then iMile's in Germany, which open with iMile's centre in 【】 as iMile writes them.
 const relayedStage = (normalized: string): Stage | undefined => chinaPostRelayedStage(normalized) ?? jAndTAuRelayedStage(normalized)
   ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized)
-  ?? forwarderRelayedStage(normalized) ?? czechDepotRelayedStage(normalized) ?? pickupPointRelayedStage(normalized);
+  ?? forwarderRelayedStage(normalized) ?? czechDepotRelayedStage(normalized) ?? pickupPointRelayedStage(normalized)
+  ?? placedRelayedStage(normalized);
 
 function relayedStatus(description: string): ClassifiedStatus | undefined {
   const stage = relayedStage(normalizeStatusWording(description));
@@ -554,6 +624,9 @@ const NOTICES = new Map([
   ['Initial item information received', "A delivering post's record of the item's data reaching it, relayed between Yanwen's export scans with \"In Transit\" as its place: not a scan, so it keeps the stage the parcel already had."],
   ['EXPECTED DELIVERY DATE UPDATED', "A delivering post's new delivery estimate, relayed with its hub as the place while Yanwen still has the parcel in China: not a scan, so it keeps the stage the parcel already had."],
   ['We are aware of your parcel and are waiting for the sender to hand it over to us.', "A last mile's record of the parcel's data, relayed in the minute of Yanwen's data entry after its pickup: not a scan, so it keeps the stage the parcel already had."],
+  ['Order Confirmed', "BUFFALO's record of the order, relayed after Yanwen's pickup: not a scan, so it keeps the stage the parcel already had."],
+  ['Your delivery is booked with Early Bird.', "Early Bird's booking, relayed while Yanwen still has the parcel: not a scan, so it keeps the stage the parcel already had."],
+  ['Your shipment address has been updated successfully , we wil arrange delivery according to new address', "The recipient's new address on file, relayed between the last mile's scans: it moves nothing, so it keeps the stage the parcel already had."],
   ['Order information received', "A partner's record of the order's data, without the sentence that can follow it, relayed hours after Yanwen's pickup scan or in its minute: not a scan, so it keeps the stage the parcel already had."],
   ['DELIVERY MAY BE DELAYED', "A delivering partner's warning that the delivery may be late, relayed between its scans: it moves nothing, so it keeps the stage the parcel already had."],
   ['DELIVERY MAY BE DELAYED DUE TO TRANSPORTATION DELAY', "Canada Post's warning that a transportation delay may make the delivery late, relayed with its new delivery estimate days after its last scan: it moves nothing, so it keeps the stage the parcel already had."],
@@ -575,10 +648,15 @@ const ESTIMATED_NOTE = "A line's estimated departure or arrival, a forecast rath
 const PRE_ADVICE = /^于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} 收到预录单电子信息。?$/;
 const PRE_ADVICE_NOTE = "A partner's record of the parcel's electronic pre-advice reaching it, before Yanwen's pickup: it moves nothing, so it keeps the stage the parcel already had.";
 
+// A forwarder's record, in Chinese, of the last-mile carrier and number booked for the parcel: "已预报. Tracking number：…，Carrier：…".
+const LAST_MILE_BOOKED = /^已预报\. ?tracking number[：:] ?(?:…|[a-z0-9]{6,40})[，,] ?carrier[：:] ?(?:…|[a-z][a-z .-]{1,30})$/;
+const LAST_MILE_NOTE = "A forwarder's record of the last-mile carrier and number booked for the parcel: data, so it keeps the stage the parcel already had.";
+
 /** Whether a scan is a notice: it keeps the stage of the scan before it and names no place. */
 export const yanwenNotice = (description: string): boolean => {
   const normalized = normalizeStatusWording(withoutPrefix(description));
-  return NOTICES.has(normalized) || SCHEDULED_DAY.test(normalized) || ESTIMATED_TIME.test(normalized) || PRE_ADVICE.test(normalized);
+  return NOTICES.has(normalized) || SCHEDULED_DAY.test(normalized) || ESTIMATED_TIME.test(normalized) || PRE_ADVICE.test(normalized)
+    || LAST_MILE_BOOKED.test(normalized);
 };
 
 /** What the map says about one scan by its milestone icon, the only code it keeps, else its wording. */
@@ -592,7 +670,7 @@ export const statusMap: CarrierStatusMap = {
   gapNote: (_code, wording) => {
     const normalized = normalizeStatusWording(withoutPrefix(wording));
     return SCHEDULED_DAY.test(normalized) ? SCHEDULED_NOTE : ESTIMATED_TIME.test(normalized) ? ESTIMATED_NOTE
-      : PRE_ADVICE.test(normalized) ? PRE_ADVICE_NOTE : undefined;
+      : PRE_ADVICE.test(normalized) ? PRE_ADVICE_NOTE : LAST_MILE_BOOKED.test(normalized) ? LAST_MILE_NOTE : undefined;
   },
 };
 

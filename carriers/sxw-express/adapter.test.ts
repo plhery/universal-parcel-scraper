@@ -384,6 +384,30 @@ describe('SXW Express tracking adapter', () => {
     expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-05T00:00:00Z'))!.events?.[0]?.local_time).toBe('2026-11-04T15:20:10');
   });
 
+  it("keeps DPD Poland's rows on Beijing's clock, as SXW writes them", () => {
+    // A synthetic record shaped like a parcel to Poland: DPD Poland's scan at 13:33:01 UTC comes at 21:33:01, Beijing's clock.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, written: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: written, track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'PL', trackDetails: [
+      row('2026-12-18 14:23:35', '2026-12-18 14:40:00', 'Parcel dispatched to be delivered', 'WAW'),
+      row('2026-12-18 11:53:12', '2026-12-18 12:10:00', 'Parcel received by DPD depot', 'WAW'),
+      row('2026-12-17 21:39:40', '2026-12-17 22:00:00', 'Parcel collected by courier', ''),
+      row('2026-12-17 21:33:01', '2026-12-17 22:00:00', 'Parcel received by DPD depot', 'KRK'),
+      row('2026-12-11 03:53:00', '2026-12-11 04:10:00', 'Parcel arrives at Airport, Parcel Arrival', ''),
+      row('2026-12-02 21:37:58', '2026-12-02 21:37:58', 'Registered parcel data, parcel not dispatched yet', ''),
+    ] });
+    const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T00:00:00Z'))!;
+    expect(result.events?.map((event) => [event.time, event.local_time, event.stage])).toEqual([
+      ['2026-12-18T14:23:35+08:00', undefined, 'out_for_delivery'], ['2026-12-18T11:53:12+08:00', undefined, 'in_transit'],
+      ['2026-12-17T21:39:40+08:00', undefined, 'in_transit'], ['2026-12-17T21:33:01+08:00', undefined, 'in_transit'],
+      ['2026-12-11T03:53:00+08:00', undefined, 'in_transit'], ['2026-12-02T21:37:58+08:00', undefined, 'registered'],
+    ]);
+    // Without DPD Poland's own words, a round's sentence another carrier could write keeps its wall clock.
+    payload[0].data[0].trackDetails.splice(1, 5, row('2026-12-18 09:00:00', '2026-12-18 09:10:00', 'Arrived at the sorting center', 'WAW'));
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T00:00:00Z'))!.events?.[0]?.local_time).toBe('2026-12-18T14:23:35');
+  });
+
   it("dates GOFO's rows on GOFO's clock, which SXW takes for Eastern time", () => {
     // A synthetic record shaped like a parcel GOFO delivers: SXW's copy of each GOFO scan is three hours before GOFO's own.
     const payload = JSON.parse(own('track.json'));

@@ -48,5 +48,5 @@ export function globalpostStage(wording: string): ClassifiedWording | null {
 /** The tracker shows wordings only; the map leaves none out on purpose. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => globalpostMappedStage(wording),
-  gaps: [],
+  gaps: [{ wording: 'suppress', note: "GlobalPost's internal flag on a row, not a scan: the parcel keeps the stage it had." }],
 };

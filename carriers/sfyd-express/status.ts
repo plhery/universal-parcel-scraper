@@ -16,9 +16,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
   .map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
 // The flight's next stop, by the destination's airport and its place: "The next stop is … Airport in …".
 const NEXT_STOP = /^the next stop is [^,]{1,60} airport in [^,]{1,40}(?:, [^,]{1,40})?$/;
+// The bag that holds the parcel, scanned on the line, its number in brackets: "Grouped when client bag scanned (…)".
+const BAGGED = /^grouped when client bag scanned \([^()]{1,60}\)$/;
 const wordingStage = (wording: string): Stage | undefined => {
   const key = normalizeStatusWording(wording);
-  return WORDINGS.get(key) ?? (NEXT_STOP.test(key) ? 'in_transit' : undefined);
+  return WORDINGS.get(key) ?? (NEXT_STOP.test(key) || BAGGED.test(key) ? 'in_transit' : undefined);
 };
 
 /** A scan's stage: its code, else its wording in the map, else the shared wording rules, else nothing. */

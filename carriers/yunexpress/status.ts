@@ -443,6 +443,32 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Package has been picked up by the service provider.', { status: 'in_transit', stage: 'accepted' }],
   ['Package is in transit and has been received at a carrier location.', { status: 'in_transit', stage: 'in_transit' }],
   ['Package has departed from a particular location in carrier network.', { status: 'in_transit', stage: 'in_transit' }],
+  // Customs: the export inspection, a parcel released to go back, whose return starts, and Aramex's row for a clearance done.
+  ['Customs inspection - Export', { status: 'in_transit', stage: 'customs' }],
+  ['Release to be returned', { status: 'exception', stage: 'exception' }],
+  ['Processed by customs, We have received your parcel and it has been processed successfully by customs.', { status: 'in_transit', stage: 'in_transit' }],
+  // The last mile taking the parcel over from the line haul, a hand-over on the way that the shared rules read as an
+  // acceptance: DPD's terminal, whose acceptance comes with its first letters cut, and a courier's receipt.
+  ['Parcel was picked up in DPD terminal.', { status: 'in_transit', stage: 'in_transit' }],
+  ['cel was accepted in terminal.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Order received from the sender', { status: 'in_transit', stage: 'in_transit' }],
+  // Its facilities before the round, PostNord's as its own map reads them, and a round planned or put off for want of couriers.
+  ['Arrived at Carrier Regional Hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrivé au hub régional du transporteur', { status: 'in_transit', stage: 'in_transit' }],
+  ['The shipment item is under transportation.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Your item is being processed at our sorting center.', { status: 'in_transit', stage: 'in_transit' }],
+  ['ARRIVE TRANSITHUB', { status: 'in_transit', stage: 'in_transit' }],
+  ['ORDER SORTED', { status: 'in_transit', stage: 'in_transit' }],
+  ['Your parcel is in our care, Your parcel has arrived at our Aramex depot.', { status: 'in_transit', stage: 'in_transit' }],
+  ['In transit, Your parcel has left our facility and is on its way to the next destination.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Scheduled for delivery', { status: 'in_transit', stage: 'in_transit' }],
+  ['<DA Lack of capacity>', { status: 'in_transit', stage: 'in_transit' }],
+  // Aramex's pickup from the sender, the round in three partners' words, and a delivery that hit a problem it does not name.
+  ['Picked up from sender, Our courier has picked up your parcel from the sender. You will receive updates as your parcel moves through the delivery network.', { status: 'in_transit', stage: 'accepted' }],
+  ['Due to be delivered today', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Out for delivery with our courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Onboard for delivery, Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['DELIVERY EXCEPTION', { status: 'exception', stage: 'exception' }],
 ];
 
 /**

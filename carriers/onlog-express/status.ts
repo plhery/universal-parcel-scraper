@@ -40,6 +40,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['RETORNADO SEM TENTATIVA', 'in_transit'],
   ['AGUARDANDO REENVIO', 'in_transit'],
   ['ENTREGUE', 'delivered'],
+  ['Objeto recebido na unidade de distribuição', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 // The parcel's data sent to the logistics operator at the hand-over, in the same minute: it moves nothing.

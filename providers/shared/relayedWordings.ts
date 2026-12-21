@@ -1,0 +1,62 @@
+import type { Stage } from '#catalog';
+
+/**
+ * Whole sentences universal providers relay for a parcel whose carrier's map does not stand behind them, read as the
+ * carriers' own maps read them or as the scans around them settle. Matched without diacritics, whatever their capitals
+ * and their closing full stop.
+ */
+const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
+  // The order or its label, before anyone has the parcel. "Order pre-alerted" is Asendia Hong Kong's, "Parcel added" DHL
+  // Parcel Netherlands', "Information about the item received" CTT's, "It's booked" Evri's return and "Shipment created
+  // (…)" PostNet's; Deutsche Post adds the day the customer announced the item, and Envia names the company it books for.
+  ['registered', /^(?:order pre-alerted|awaiting item from sender|parcel added|information about the item received|shipment info confirmed|it['’]s booked|the parcel label for the pickup has been produced|we will collect your package from the sender shortly|order created - we have been notified of your order|shipment created \(shipment created at [^()]{1,60}\)|dati spedizione trasmessi a liccardi|documentacion en linea por envia\b.{0,60}|online documentation by envia\b.{0,60})$/],
+  ['registered', /^we['’]re expecting a parcel for you\. you['’]ll be notified when we have delivery information$/],
+  ['registered', /^the posting of the item was announced to deutsche post by the customer on \d{1,2}\.\d{1,2}\.\d{4}$/],
+  // Hermes before it has the parcel, as it says itself.
+  ['registered', /^the shipment will be forwarded to hermes\. more information will follow as soon as we receive the shipment$/],
+  // JD's order placed, with the station that will serve it in 【】.
+  ['registered', /^您已下单成功[，,]\s*由【[^【】]{1,40}】为您服务$/u],
+  // Joom Logistics' warehouse in China checking an order in, then receiving it, as Joom's own map reads both.
+  ['accepted', /^order\(s\) \S{1,60} updated to status ['‘](?:checkin|received)['’]$/],
+  // A courier's collection from the sender, whoever the courier, with the hotline JD's partner adds; Israel Post's and
+  // Correo Uruguayo's intake; China Post's receipt with its name cut; and a post's collection in UPU's French.
+  ['accepted', /^揽收员\S{1,20}?已取件(?:[(（].*[)）])?$/u],
+  ['accepted', /^国邮政已收取邮件$/u],
+  ['accepted', /^(?:the item was received for shipping|ingreso a correo uruguayo|recevoir les envois du client \(otb\))$/],
+  // The post's offices at work on an item, in UPU's French, in PTT's Turkish translated, and Israel Post's dispatch with the
+  // bag's office before it.
+  ['in_transit', /^(?:inserer envoi dans (?:le sac \(otb\)|un sac domestique)|recevoir envoi au bureau echange \(inb\)|outbound item des?patched|sent from the outward office of exchange|added to the bag|the bag was closed|the recipient opened the center bag|[a-z ]{2,30} bag - item shipped|bundling scan|bag received(?: for forwarding)?|item received at destination|acceptance at destination(?:, [a-z .'-]{1,40}, [a-z]{2})?)$/],
+  ['in_transit', /^(?:the shipment was sent abroad \(outgoing\) the item was forwarded to the destination country \(outgoing\)|the bag was closed, and it left the ptt workplace and was sent to the ptt workplace|entered ptt workplace overseas reception shipment registration was completed)$/],
+  // POS Indonesia's step with the scan after it: the parcel leaving, reaching or handled at a hub or a branch.
+  ['in_transit', /^on shipping \| paket (?:keluar dari|tiba di|diproses di) \S.{0,60}$/],
+  // The line haul, the release at the border and the carrier that takes over: FedEx International Connect's hand-over in
+  // the destination country and its hub, 17FEIA's truck in the EU, FedEx's release with the place after a dash, and a
+  // sender's dispatch from the United States that Meest relays.
+  ['in_transit', /^(?:airline handover in destination country|international hub|entered the eu|import released|shipped from [a-z][a-z .'-]{1,30}, usa|international shipment release - (?:import|export) [-–—] \S.{0,60})$/],
+  // The delivering carrier's depots: Canadian last-mile rows ("Task assigned", between the hub and the sorting), BUFFALO's,
+  // SFC's local courier, InPost's hub in the UK, Ciblex's check, an Italian line's weighing and departure.
+  ['in_transit', /^(?:task assigned|[a-z]{2,5}dc received|local courier warehouse, received and ready for processing|the courier has received this parcel|your parcel is at our national hub|we have your item and will process it for delivery|your shipment is at the distribution center\. we are preparing it for delivery|the package has been received at the branch|colis controle(?: - \S.{0,60})?|pesato|spedizione partita|center[ _]check[ _]weight)$/],
+  // Sameday's warehouses in Bulgarian, the local or the central one, and the way to them.
+  ['in_transit', /^пратката е (?:в (?:местния|централния) склад и (?:ще бъде обработена|скоро ще бъде доставена) скоро|на път към (?:местния|централния) склад)$/u],
+  // Customs abroad: the item at the place customs names, its import approved but still to be cleared at another office, and
+  // Cainiao's supervised warehouse in Brazil, before the release.
+  ['customs', /^(?:到达海关指定机构|境外海关批准进口[，,]但需转关清关|regulatory warehouse inbound)$/u],
+  // The round: InPost's driver in the UK, the parcel entered into the courier's scanner, DPD Portugal's "Em distribuição"
+  // and Sameday's courier in Bulgarian.
+  ['out_for_delivery', /^(?:your parcel is with one of our drivers for delivery|entered into handheld device of the courier|in distribution|куриерът ще достави пратката скоро(?:\. .*)?)$/u],
+  ['failed_attempt', /^delivery not attempted$/],
+  // A pickup point: SpeedX's parcel shop, and a French relay's countdown.
+  ['ready_for_pickup', /^(?:waiting for collection from parcelshop|\d{1,2} days? left to pick up the parcel from the pudo)$/],
+  // JD's delivery with the place cut, and Sameday's.
+  ['delivered', /^(?:您的快件已送达至|пратката е доставена успешно)$/u],
+  // Held at an Italian depot for the sender's instructions, Ciblex's wait for the rest of the address, and Veho's delivery
+  // issue before its adapter worded it.
+  ['exception', /^(?:in giacenza|complement adresse|packagehaddeliveryissue)$/],
+];
+
+/** The stage of a sentence providers relay, or undefined when this list doesn't know it. */
+export function relayedWordingStage(description: string): Stage | undefined {
+  const wording = description.normalize('NFD').replace(/\p{Diacritic}/gu, '').normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase()
+    .replace(/[.!。]$/u, '');
+  return RELAYED.find(([, pattern]) => pattern.test(wording))?.[0];
+}

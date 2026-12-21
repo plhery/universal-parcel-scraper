@@ -221,6 +221,14 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrived at gofo regional hub', 'in_transit'],
   ['loaded on vehicle', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],
+  // A service point sending the parcel on, then DHL Paket's region, delivery base and round, as its own map reads them.
+  ['in transit, departure from service point', 'in_transit'],
+  ['the shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', 'in_transit'],
+  ['the shipment has been processed in the delivery base.', 'in_transit'],
+  ['the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.', 'out_for_delivery'],
+  // Evri's hub and its courier before the round, relayed with the apostrophes lost.
+  ['were processing your parcel at our hub', 'in_transit'],
+  ['your item is now with your courier and will be out for delivery soon. well let you know once its on the way.', 'in_transit'],
 ]);
 
 // USPS's scan as HuaHan relays it: the event first and the facility after a comma, or the facility first in USPS's
@@ -272,6 +280,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   // without a code.
   [/^your order has been received at 【[^【】]{1,80}】\.?$/, 'in_transit'],
   [/^your order has been shipped from 【[^【】]{1,80}】\.?$/, 'in_transit'],
+  // DHL's facilities in Mexico, the town before the country: "Processed at … - Mexico".
+  [/^(?:shipment has departed from a dhl facility|processed at|arrived at dhl (?:sort|delivery) facility) \S.{0,60} - mexico$/, 'in_transit'],
 ];
 
 const GAPS = [{

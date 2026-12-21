@@ -59,6 +59,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "Scan code: the parcel leaving a hub, after HUI's arrival there."
+    },
+    {
+      "code": "HUL",
+      "wording": "Your parcel is ready to leave our hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The parcel sorted at DPD's hub, waiting for its line haul."
     }
   ]
 }

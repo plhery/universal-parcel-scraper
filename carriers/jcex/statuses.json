@@ -92,6 +92,9 @@
     {"wording": "The courier has received this parcel", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The destination's courier taking the parcel the day after its arrival in the city, before the delivery; JCEX files it under InTransit_Other and can relay it without a code."},
     {"wording": "Parcel currently being arrived", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "Between the courier's receipt and the delivery the next day; JCEX files it under InTransit_Other and can relay it without a code."},
     {"wording": "In transit - departure", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "A departure in the United States without a code, among GOFO's scans JCEX relays for the last leg."},
-    {"wording": "拆板作业中，等待取货通知【Under destuffing, waiting for pickup instructions.】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight's pallets broken down at the destination, before the pickup notice and the import clearance; the English repeats the Chinese in 【】."}
+    {"wording": "拆板作业中，等待取货通知【Under destuffing, waiting for pickup instructions.】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight's pallets broken down at the destination, before the pickup notice and the import clearance; the English repeats the Chinese in 【】."},
+    {"wording": "Container received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The container at the port, before the clearance."},
+    {"wording": "service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The hand-over to the delivering partner, named without a verb."},
+    {"wording": "Estimated … flights", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight planned for the cargo: it waits for it, on its way."}
   ]
 }

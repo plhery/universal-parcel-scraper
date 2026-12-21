@@ -54,6 +54,10 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   read on the destination's clock, they came three hours before J&T's own scans. A row in J&T
   Australia's words, in a history with one of them that no other carrier writes, stays on Beijing's
   clock.
+- DPD Poland's rows come in DPD Poland's English on Beijing's clock too, some at a depot's airport
+  code. Read on the destination's clock from the first of those on, they came seven hours after
+  DPD Poland's own scans, the round after the delivery. In a history with words only DPD Poland
+  writes, its rows stay on Beijing's clock.
 - GOFO's rows, from the first that names GOFO on, are on GOFO's clock. SXW takes GOFO's Pacific
   clocks for Eastern ones before writing them on Beijing's, so read on Beijing's clock its copies
   came three hours before GOFO's own scans. The row's clock is put back on Eastern time and read

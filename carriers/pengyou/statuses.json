@@ -7,6 +7,8 @@
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The last-mile delivery, with the town after it, unbracketed, and its two-letter state or province when it gives one."},
     {"wording": "Express delivery arrives at the processing center", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The first row of the Hong Kong script, with the city after it in brackets: the processing centre receiving the parcel, as the Shenzhen script's first row reads."},
     {"wording": "The shipment leaves the processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The Hong Kong script's second row, with the city after it in brackets."},
-    {"wording": "Handed over to the carrier for transportation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The Hong Kong script's third row, with the city after it in full-width brackets: the hand-over to the line that flies the parcel."}
+    {"wording": "Handed over to the carrier for transportation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The Hong Kong script's third row, with the city after it in full-width brackets: the hand-over to the line that flies the parcel."},
+    {"wording": "Parcel leaves processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The processing centre's departure."},
+    {"wording": "Export customs/release", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export clearance, done before the flight."}
   ]
 }

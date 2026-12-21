@@ -39,7 +39,7 @@ const POINTS = new Map<string, Stage>([
 // points there stay unstaged.
 const INFO_POINTS = new Map<string, Stage>([
   ['DELAY_ASAP', 'in_transit'], ['DELAY_ONEDAY', 'in_transit'], ['DELAY_ONEDAY_B', 'in_transit'], ['DELAY_FIX_NWD', 'in_transit'],
-  ['DELAY_WORKING_ON_IT', 'in_transit'],
+  ['DELAY_WORKING_ON_IT', 'in_transit'], ['DELAY_EVENT', 'in_transit'],
   ['RE_ATTEMPT_NOT_WITHIN_GEOFENCE', 'in_transit'],
   ['REDELIVER_WORKDAY_COURIER', 'failed_attempt'],
   ['RECOLLECT_WORKDAY', 'registered'],

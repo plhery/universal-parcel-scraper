@@ -7,7 +7,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
-import { keepsLandmarkStage, landmarkStatus } from './status.js';
+import { keepsLandmarkStage, landmarkStatus, PARTNER_DELIVERY } from './status.js';
 
 const ABSENT = "We couldn't find a match for this value. Please try a different value.";
 
@@ -95,7 +95,7 @@ export function parseLandmark(html: string, rawNumber: string): CarrierResult {
     if (!wording) throw new SchemaError('Landmark Global', 'Landmark returned an empty scan');
     const mapped = landmarkStatus(wording);
     const event: CarrierEvent = { ...clock(clean(cells.eq(1).attr('data-time') ?? cells.eq(1).text(), 64), clean(cells.eq(1).text(), 64), !UNLABELLED_CLOCKS.has(wording)),
-      description: mapped?.stage === 'delivered' ? 'Delivered' : wording, location: clean(cells.eq(2).text(), 200),
+      description: mapped?.stage === 'delivered' && wording !== PARTNER_DELIVERY ? 'Delivered' : wording, location: clean(cells.eq(2).text(), 200),
       ...(mapped ? { stage: mapped.stage } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }

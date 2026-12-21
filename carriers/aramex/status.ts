@@ -38,6 +38,8 @@ const wording: Record<string, ClassifiedStatus> = {
   'The delivery has to be rescheduled for the following business day': { status: 'in_transit', stage: 'in_transit' },
   // The address request is answered, so an earlier exception no longer holds.
   'The delivery address has been updated': { status: 'in_transit', stage: 'in_transit' },
+  // A local partner's round.
+  'Shipment update: Out for delivery from local warehouse': { status: 'out_for_delivery', stage: 'out_for_delivery' },
 };
 
 // Notes beside the parcel's movement: contact with the customer, payments,

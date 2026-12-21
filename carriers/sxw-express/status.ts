@@ -29,6 +29,14 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
     'your parcel is with one of our drivers for delivery (due between … - …)'],
   [/^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b/,
     'delivered, …. for delivery issues & tracking support, contact gofo at …'],
+  // Aramex New Zealand's delivery with the courier's depot, USPS's round with the hour it is expected to end by, and a
+  // last mile's delivery with where it left the parcel.
+  [/^your parcel has been delivered by your local courier driver based at [a-z][a-z .'-]{0,40} depot\. any questions\? please contact us\.?$/,
+    'your parcel has been delivered by your local courier driver based at … depot. any questions? please contact us'],
+  [/^out for delivery, expected delivery by \d{1,2}:\d{2} ?[ap]m$/, 'out for delivery, expected delivery by …'],
+  // DPD Poland's delivery with the recipient's name masked.
+  [/^parcel delivered, recipient: \S.{0,60}$/, 'parcel delivered, recipient: …'],
+  [/^delivered\. position: \S.{0,60}$/, 'delivered. position: …'],
   [/^packet has been prepared to be dispatched from .{1,160} to .{1,160}\.$/, 'packet has been prepared to be dispatched from … to ….'],
   [/^packet has been dispatched to branch .{1,160}\.$/, 'packet has been dispatched to branch ….'],
   [/^your parcel has arrived at the depot .{1,160}\. we[’']re now preparing it for delivery\.?$/,

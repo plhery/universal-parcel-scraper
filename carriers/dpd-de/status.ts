@@ -46,6 +46,7 @@ export const DPD_DE_APP_SCANS: Readonly<Record<string, Stage>> = {
   // The return's own scans: under way it stays nonterminal, then it reaches the sender.
   'In transit. (Return to sender)': 'exception',
   'At parcel delivery centre. (Return to sender)': 'exception',
+  'Out for delivery. (Return to sender)': 'exception',
   'Delivered. (Return to sender)': 'returned',
 };
 

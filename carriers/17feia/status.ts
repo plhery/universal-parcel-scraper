@@ -72,6 +72,9 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
 
 /** The label on rows relayed from the delivering partner: their wording is the partner's. */
 export const RELAYED_LABEL = '运输途中';
+/** The same label left untranslated, on some deliveries the partner relays. */
+const UNTRANSLATED_RELAYED_LABEL = 'IN_TRANSIT';
+const isRelayed = (label: string | null): boolean => label === RELAYED_LABEL || label === UNTRANSLATED_RELAYED_LABEL;
 /** An estimate 17FEIA writes before the flight: no scan, so the adapter drops the row. */
 export const ESTIMATE_LABEL = '预计起飞日期';
 /** The same estimate for a ship, written with the export declaration before it sails. */
@@ -95,7 +98,7 @@ export function seventeenFeiaLabelStage(label: string, wording: string): Stage |
 
 /** The partners' wordings the map records under the relayed label, such as UPS's milestone before its scan. */
 const RELAYED: ReadonlyMap<string, Stage> = new Map(statuses.entries
-  .filter((entry) => entry.code === RELAYED_LABEL && entry.wording && entry.stage)
+  .filter((entry) => isRelayed(entry.code ?? null) && entry.wording && entry.stage)
   .map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
 
 /**
@@ -120,14 +123,14 @@ export function seventeenFeiaStage(label: string, wording: string): ClassifiedWo
   if (label === DELAY_LABEL) return null;
   const mapped = seventeenFeiaLabelStage(label, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (label === RELAYED_LABEL) return relayedStage(wording);
+  if (isRelayed(label)) return relayedStage(wording);
   const worded = classifyWording(wording, 'pending');
   return worded.source === 'none' ? null : worded;
 }
 
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => seventeenFeiaLabelStage(code ?? '', wording)
-    ?? (code === RELAYED_LABEL ? relayedStage(wording).stage : undefined),
+    ?? (isRelayed(code) ? relayedStage(wording).stage : undefined),
   gaps: [
     { code: ESTIMATE_LABEL, note: 'An estimated departure date written before the flight: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: SAILING_ESTIMATE_LABEL, note: 'An estimated sailing date written with the export declaration, before the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },

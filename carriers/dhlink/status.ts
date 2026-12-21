@@ -204,6 +204,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // that step holds the parcel in customs, while the pallets' breakdown itself is handling before clearance.
   ['customs deconsolidation delay', 'customs'],
   ['pallet deconsolidation in progress', 'in_transit'],
+  // An operation centre's arrival and departure scans in Chinese.
+  ['快件到达作业中心', 'in_transit'],
+  ['快件离开作业中心', 'in_transit'],
 ]);
 
 /** DHLink's and China Post's scans in Chinese, and a relayed USPS notice. */

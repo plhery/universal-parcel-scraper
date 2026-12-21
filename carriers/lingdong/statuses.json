@@ -138,6 +138,14 @@
     {"wording": "Import Clearance Success（进口清关通过）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Released by the destination's customs, as ComOne's map reads the same row."},
     {"wording": "Shipment Inbound Scanned（入境扫描）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The destination's inbound scan, hours after the release, a short code after the comma."},
     {"wording": "SHIPMENT RECEIVED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivering partner in the United Kingdom taking the parcel in, seconds after its depot's SHIPMENT RECEIVED IN DEPOT."},
-    {"wording": "Terminal Notification of Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The cargo terminal at the destination airport noting the flight's arrival, hours after the landing and before the import clearance."}
+    {"wording": "Terminal Notification of Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The cargo terminal at the destination airport noting the flight's arrival, hours after the landing and before the import clearance."},
+    {"wording": "PRE-ADVICE", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The British last mile's announcement, before the line has the parcel."},
+    {"wording": "Enviado, Tu envío está en camino", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from Correos in Spain: on the way, before its round."},
+    {"wording": "THE PARCEL HAS ARRIVED AT TRANSIT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The Spanish last mile's facility on the way."},
+    {"wording": "THE PARCEL HAS ARRIVED AT THE DESTINATION HUB FOR FINAL DELIVERY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The Spanish last mile's hub near the recipient, before its round."},
+    {"wording": "En reparto, Tu envío se entregará hoy", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from Correos in Spain: the round."},
+    {"wording": "Entregado, El envío fue entregado correctamente", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from Correos in Spain: the delivery."},
+    {"wording": "IN TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The Spanish last mile's row for the parcel on its way."},
+    {"wording": "由于澳邮系统问题 扫描延迟，已经催促处理", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's note that Australia Post's scans are late after the hand-over to it: the parcel is on its way."}
   ]
 }

@@ -101,7 +101,7 @@ export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).repl
 
 // USPS's status followed by its sentence, which names the time, day and town: "Departed Shipping Partner Facility -> Your
 // item departed a shipping partner facility at … in …". The status before the arrow takes its own entry, keyed as it is alone.
-const USPS_SENTENCE = /^([^>]{1,80}?) -> your item\b/;
+const USPS_SENTENCE = /^([^>]{1,80}?) -> your (?:item|package)\b/;
 const uspsSentenceStage = (key: string): Stage | undefined => {
   const status = USPS_SENTENCE.exec(key)?.[1];
   return status ? WORDINGS.stage(jrtScanKey(status)) : undefined;

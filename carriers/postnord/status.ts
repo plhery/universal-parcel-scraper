@@ -40,6 +40,8 @@ const milestones = byWording({
   'The shipment item has been picked-up for transportation.': accepted,
   'Customs VAT has been paid.': customs,
   'Import Charge sent to recipient.': customs,
+  // The driver could not reach the recipient about the delivery.
+  "Driver's notification unsuccessful.": { status: 'exception', stage: 'failed_attempt' },
 });
 
 /** STOPPED wordings for a parcel held on purpose rather than in trouble. */

@@ -100,6 +100,17 @@
     {"wording": "Released From Import Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The destination's customs released the parcel, after its pickup at the airport: it is not held."},
     {"wording": "Shipment Received in Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivering partner's depot taking the parcel in after the clearance and the warehouse."},
     {"wording": "Shipment Data Processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same depot processing the parcel, at the minute of its receipt: the parcel is held, not only its data."},
-    {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line handing the parcel to the courier that delivers it in the United States, hours after GOFO's regional hub sent it on."}
+    {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line handing the parcel to the courier that delivers it in the United States, hours after GOFO's regional hub sent it on."},
+    {"wording": "Item inbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China taking the parcel in."},
+    {"wording": "Item outbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China sending the parcel on."},
+    {"wording": "Item departed from origin.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's transit centre in China sending the parcel to the airport."},
+    {"wording": "Arrive at international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "At the airport its flight leaves from."},
+    {"wording": "Released From Export Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "China's customs releasing the parcel, before the flight."},
+    {"wording": "Item Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight leaving."},
+    {"wording": "Item Flight landing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight landing in the destination country."},
+    {"wording": "NOA-Notification of arrival from GHA", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airport handler's notice that the flight's cargo has arrived, before the broker collects it."},
+    {"wording": "In transit，Cargo is loaded and shipped to the carrier.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Loaded and sent to the delivering carrier after the customs release."},
+    {"wording": "处理报关中；Processing customs clearance", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export declaration before the sailing: the parcel is on its way out."},
+    {"wording": "[…] Shipping Order Created.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A US partner's order, its town in brackets."}
   ]
 }

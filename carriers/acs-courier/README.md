@@ -40,7 +40,7 @@ ten-digit one.
 The adapter sends the Cypriot site's `X-Country: CY`, which brings every scan with its branch.
 The Greek site's `GR` brings a shortened history of five milestones instead, some dated by day
 only. `Accept-Language: en-US` gives English wording and Latin place names. The parser also
-reads the shortened history, staging its milestones by their ids.
+reads the shortened history, staging its milestones by their ids, and the round by its wording.
 
 The parcel's summary status settles a delivery, a return or a delivery problem. While it says
 the parcel is on its way or awaiting resolution, the newest scan gives the stage, such as out for

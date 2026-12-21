@@ -36,6 +36,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Sendung an Angestellten/Kollegen des Empfängers übergeben', 'delivered'],
   ['Sendung im Rückversand', 'returned'],
   ['Rücksendung - Sendung beschädigt', 'exception'],
+  // Handed to a substitute drop-off place, such as a neighbour.
+  ['Sendung an Ersatzabgabestelle zugestellt', 'delivered'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /** The stage the map gives a scan's wording, if it knows it. */

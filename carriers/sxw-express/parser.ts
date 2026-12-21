@@ -4,6 +4,7 @@ import { countryZones, mainZone } from '../../places/zones.js';
 import { gofoScanZone } from '../gofo/clock.js';
 import { GOFO_CLOCK_ZONE } from '../gofo/parser.js';
 import { DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
+import { isDpdPlWording, relaysDpdPl } from '../dpd-pl/status.js';
 import { HUALEI_ZONE, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -98,13 +99,17 @@ const canadianClock = (zone: string): HualeiZoneClock => ({
 // row is in J&T Australia's own words (`relaysJAndTAu`), not only in a sentence other carriers write too.
 const jAndTAuRow = (row: HualeiRow): boolean => !row.location.trim() && jAndTAuRelayedStage(row.content) !== undefined;
 
+// DPD Poland's rows, which SXW copies in DPD Poland's English on Beijing's clock, some at its depot's airport code: read on
+// the destination's clock from the first of those on, its copies came seven hours after DPD Poland's own scans, and the round
+// after the delivery. A history relays them when one row is in words only DPD Poland writes (`relaysDpdPl`).
+
 // DHL Paket's rows, which SXW copies in DHL's English for a parcel to Germany, are on DHL's wall clock, Germany's: read
 // so, its parcel centres', delivery base's, round's and delivery's rows fall on DHL's own scans of the same steps, which
 // Beijing's clock put seven hours earlier. From DHL's first scan in a parcel centre on, every row is DHL's.
 const DHL_PAKET_CLOCK: HualeiZoneClock = { zone: DHL_PAKET_ZONE, basis: 'carrier' };
 const DHL_PAKET_SCAN = /^The shipment (?:has been processed in the parcel center of origin|arrived in the region of recipient)\b/;
 
-const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null; dhl: string | null; jAndTAu: boolean }>();
+const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null; dhl: string | null; jAndTAu: boolean; dpdPl: boolean }>();
 const earliest = (rows: readonly HualeiRow[], test: (row: HualeiRow) => boolean) => rows.filter(test).map((row) => row.clock).sort()[0] ?? null;
 
 /** The zone of the earliest row from GOFO's first on that a Canadian station places, if any. */
@@ -122,20 +127,22 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * Post's rows are on Australia's east coast clock, whatever their place. GOFO's
  * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
  * on the station's. DHL Paket's rows, from its first parcel centre's on, are on
- * Germany's. J&T Express Australia's rows stay on Beijing's.
+ * Germany's. J&T Express Australia's and DPD Poland's rows stay on Beijing's.
  */
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   if (!arrivals.has(rows)) {
     const gofo = earliest(rows, (other) => GOFO_ROW.test(other.content));
     arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location) && !orderRow(other)), gofo, canada: canadianStation(rows, gofo),
-      dhl: earliest(rows, (other) => DHL_PAKET_SCAN.test(other.content.trim())), jAndTAu: relaysJAndTAu(rows.map((other) => other.content)) });
+      dhl: earliest(rows, (other) => DHL_PAKET_SCAN.test(other.content.trim())), jAndTAu: relaysJAndTAu(rows.map((other) => other.content)),
+      dpdPl: relaysDpdPl(rows.map((other) => other.content)) });
   }
   const arrival = arrivals.get(rows)!;
   if (arrival.gofo && row.clock >= arrival.gofo) {
     return arrival.canada ? canadianClock(canadianZone(row.location) ?? arrival.canada) : gofoClock(row);
   }
   if (arrival.dhl && row.clock >= arrival.dhl) return DHL_PAKET_CLOCK;
-  if (!arrival.abroad || row.clock < arrival.abroad || (arrival.jAndTAu && jAndTAuRow(row))) return 'platform';
+  if (!arrival.abroad || row.clock < arrival.abroad || (arrival.jAndTAu && jAndTAuRow(row))
+    || (arrival.dpdPl && isDpdPlWording(row.content))) return 'platform';
   return australiaPost(row.location.trim()) ? AUSTRALIA_POST_CLOCK : 'wall';
 }
 

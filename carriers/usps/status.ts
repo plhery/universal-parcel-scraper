@@ -125,11 +125,16 @@ export const isUspsRedeliveryReminder = (wording: string): boolean =>
 
 const REMINDER_NOTE = "USPS's reminder to book a redelivery, sent days after its notice of a missed delivery: a notice, not a scan, so it keeps the stage of the scan before it.";
 
+// The request to look for an item, with its number: a request, not a scan.
+const MISSING_MAIL = /^missing mail search request initiated, missing mail search request id\b/;
+
 /** What the map says about one scan: USPS's scans carry no code, and their wording alone stages them. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => uspsStage(wording) ?? undefined,
   gaps: [{ wording: 'reminder to schedule redelivery of your item', note: REMINDER_NOTE },
     { wording: 'delivery delay, local weather issue', note: "A notice that local weather delays the delivery, after the round began: not a scan, so the item keeps the stage of the scan before it." }],
+  gapNote: (_code, wording) => (MISSING_MAIL.test(wording)
+    ? 'A request to look for the item, not a scan, so the item keeps the stage of the scan before it.' : undefined),
   returnTrip: "After Return to Sender Processed, Refused, Forward Expired or Moved, Left no Address, USPS's facility, out-for-delivery, missed-delivery and delivery scans are "
     + 'the item on its way back to the sender, as the adapter reads them.',
 };

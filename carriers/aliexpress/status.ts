@@ -154,6 +154,8 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['LM_DELIVERY_OUTBOUND', 'in_transit'],
   ['GTMS_DO_DEPART', 'out_for_delivery'],
   ['LM_DELIVERY_DEPART', 'out_for_delivery'],
+  // "Out for delivery": the last mile's round, minutes after its sorting centre, which can take the parcel back.
+  ['GTMS_DELIVERING', 'out_for_delivery'],
   // "Delivery Started": the courier starting the round, minutes after its "Out for Delivery".
   ['LM_DELIVERY_START', 'out_for_delivery'],
   ['GSTA_INBOUND', 'out_for_delivery'],

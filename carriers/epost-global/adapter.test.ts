@@ -87,7 +87,7 @@ describe('ePost Global HTTP adapter', () => {
       ['2026-03-09T00:51:00', '301', 'in_transit', 'carrier_map', 'NL'],
       // PostNL's acceptance after ePost Global shipped the parcel.
       ['2026-03-07T08:59:00', '173', 'in_transit', 'carrier_map', 'NL'],
-      ['2026-03-05T19:02:00', '6010', 'customs', 'wording:language', 'NL'],
+      ['2026-03-05T19:02:00', '6010', 'customs', 'carrier_map', 'NL'],
       // PostNL's pre-advice, which ePost Global places in the shipper's country, on PostNL's clock.
       ['2026-03-05T17:47:00+01:00', '1233', 'registered', 'wording:language', 'US'],
       ['2026-03-04T23:41:44', '41', 'in_transit', 'carrier_map', null],

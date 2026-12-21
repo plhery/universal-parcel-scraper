@@ -91,6 +91,7 @@ const FAMILIES = ['READY_FOR_COLLECTION_INCIDENT', 'READY_FOR_COLLECTION', 'IN_T
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['recibido en origen', 'accepted'], // SEUR's origin depot received the parcel.
   ['tu envío está pendiente de llegar a destino', 'in_transit'], // SEUR: not yet at the destination depot.
+  ['shipper created a label, ups has not received the package yet.', 'registered'], // UPS: the label only.
 ]);
 
 function family(code: string): string | undefined {

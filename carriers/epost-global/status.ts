@@ -133,6 +133,19 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['shipment has been assigned to an upcoming transit route', 'in_transit'],
   ['shipment has been received at the destination airport facility', 'in_transit'],
   ['shipment is available for pickup at the local facility', 'in_transit'],
+  // GLS's network, its scan codes 02 to 20: the first depot, the line haul, the hub and the destination depot, where a
+  // parcel can wait for the next day's round, then the round, and the parcel back at the depot, not yet with its sender.
+  ['inbound / first scan when the parcel arrives at sending/first depot.', 'in_transit'],
+  ['parcel loaded for transport between depots.', 'in_transit'],
+  ['parcel is sorted and consolidated at a hub, between sending and destination depot.', 'in_transit'],
+  ['inbound parcel / first scan at destination depot.', 'in_transit'],
+  ['parcels not dispatched for delivery on the day they arrive at the destination depot are stored and scheduled for delivery the next day.', 'in_transit'],
+  ['driver’s departure from the destination depot for the delivery of the parcel.', 'out_for_delivery'],
+  ['parcel returned due to an exception (e.g. an invalid address).', 'exception'],
+  // PostNL's sorting, then its item's data with customs and the release.
+  ['parcel is processed in sorting center', 'in_transit'],
+  ['information sent to customs', 'customs'],
+  ['item is cleared by customs', 'in_transit'],
 ]);
 
 // The handover a minute after shipping: "In transit to {service} tracking #: {number}".

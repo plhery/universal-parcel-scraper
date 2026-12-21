@@ -8,6 +8,12 @@ const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normali
 // Canada Post". The map lists such a row with the city as "…".
 const CITY = /^[a-z][a-z .'-]{0,40},(?=\S)/;
 
+// A US partner's facility named by its code, "Parcel received by ABC01.", and iMile's centre in Germany in 【】, "Delivery,
+// Your order has arrived at 【…】". The map lists each name as "…".
+const FACILITY_CODE = /^(parcel received by )[a-z]{2,6}\d{1,3}\.$/;
+const CENTRE = /【[^【】]{1,60}】/g;
+const placeless = (wording: string): string => wording.replace(FACILITY_CODE, '$1….').replace(CENTRE, '【…】');
+
 /**
  * The stage YSD Post's map gives a row, by its `normalizeStatusWording` wording. The line writes
  * English for its own steps and the destination's, with kind codes that follow no one scheme, so a
@@ -15,7 +21,7 @@ const CITY = /^[a-z][a-z .'-]{0,40},(?=\S)/;
  * in brackets included: the line's map reads the few it stages otherwise, Straightship's the rest.
  */
 export function ysdPostStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(CITY, '…,')) ?? WORDINGS.get(withoutStraightshipPlace(wording))
+  return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(CITY, '…,')) ?? WORDINGS.get(placeless(wording)) ?? WORDINGS.get(withoutStraightshipPlace(wording))
     ?? straightshipMappedStage(wording);
 }
 

@@ -25,6 +25,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // Released by customs: the parcel moves on.
   ['CLA', 'in_transit'],
   ['DLV', 'delivered'],
+  // The parcel waiting at a base, prepared there, then ready to leave.
+  ['PPG', 'in_transit'],
+  ['PIP', 'in_transit'],
+  ['PIF', 'in_transit'],
 ]);
 
 export function memphisStage(code: string): Stage | undefined {

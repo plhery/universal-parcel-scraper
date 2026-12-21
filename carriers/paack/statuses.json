@@ -617,6 +617,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "Paack's French text for appointmentBroughtForward, a delivery day brought forward: a registration as the direct lookup reads it, so the repeated registration is a notice."
+    },
+    {
+      "code": "sa015",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A history step the page gives no label or status: it keeps the stage of the scan before it."
     }
   ]
 }

@@ -50,6 +50,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['63', 'exception'],
   // Missed its line-haul or round ("nie wyjechała"): a delay, still in the network.
   ['62', 'in_transit'],
+  // A partner abroad carrying the shipment.
+  ['25', 'in_transit'],
   ['64', 'exception'],
   ['65', 'failed_attempt'],
   ['68', 'failed_attempt'],

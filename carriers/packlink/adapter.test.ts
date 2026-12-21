@@ -246,7 +246,8 @@ describe('Packlink status vocabulary', () => {
       // The map answers what it stages itself; the shared wording rules answer the rest.
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), `${entry.code} ${entry.wording}`)
         .toBe(staged?.source === 'carrier_map' ? entry.stage : undefined);
-      if (entry.language === 'en') expect(packlinkWording(entry.code), entry.code).toBe(entry.wording);
+      // UPS's sentence comes under Packlink's own code.
+      if (entry.language === 'en' && !entry.wording.includes('UPS')) expect(packlinkWording(entry.code), entry.code).toBe(entry.wording);
     }
     expect(statusMapAnswer({ carrier: 'packlink', providerCode: 'OUT_FOR_DELIVERY_INCIDENT', description: 'TU ENVÍO ESTÁ PENDIENTE DE LLEGAR A DESTINO' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

@@ -26,6 +26,7 @@
     { "code": "DELIVERED", "wording": "The shipment item has been delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live" },
     { "code": "DELIVERED", "wording": "The shipment item has been delivered to the recipient's mailbox.", "language": "en", "stage": "delivered", "confirmedBy": "live" },
     { "code": "DELIVERED", "wording": "The shipment item has been delivered at the recipient's door.", "language": "en", "stage": "delivered", "confirmedBy": "live" },
-    { "code": "OTHER", "wording": "Recipient identified via eID.", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The recipient's identity checked with an electronic ID, a minute before the collection from the service point is recorded: a check, not a movement, so it keeps the stage of the scan before it." }
+    { "code": "OTHER", "wording": "Recipient identified via eID.", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The recipient's identity checked with an electronic ID, a minute before the collection from the service point is recorded: a check, not a movement, so it keeps the stage of the scan before it." },
+    {"code": "OTHER", "wording": "Driver's notification unsuccessful.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The driver could not reach the recipient before a delivery."}
   ]
 }

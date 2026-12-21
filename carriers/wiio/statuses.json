@@ -4,6 +4,12 @@
     {"wording": "Goods information has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The platform's own row when the order's details arrive, written beside the line's \"Shipment information received\"."},
     {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The courier's pickup from the sender, after the order's electronic notice and before the first sorting centre, as J&T's line words it for js-express too."},
     {"wording": "Entered the Evri network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Evri takes the parcel in the United Kingdom after customs, for its delivery."},
-    {"wording": "Flight delay", "language": "en", "confirmedBy": "live", "unmapped": true, "firstSeen": "2026-10-31", "note": "Between the information rows and the flight out: not a movement, so the row keeps the stage of the one before it."}
+    {"wording": "Flight delay", "language": "en", "confirmedBy": "live", "unmapped": true, "firstSeen": "2026-10-31", "note": "Between the information rows and the flight out: not a movement, so the row keeps the stage of the one before it."},
+    {"wording": "Inbound at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China taking the parcel in."},
+    {"wording": "Ready for shipped out", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China, after it sorted the parcel for its departure."},
+    {"wording": "Outbound from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China sending the parcel to the airport."},
+    {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "At the airport its flight leaves from."},
+    {"wording": "Released from export customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "China's customs releasing the parcel, before the flight."},
+    {"wording": "Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight leaving."}
   ]
 }

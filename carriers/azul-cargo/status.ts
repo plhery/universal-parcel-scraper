@@ -4,8 +4,8 @@ import evidence from './statuses.json' with { type: 'json' };
 
 const WORDINGS = new Map(evidence.entries.map(entry => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 // The tracker can follow a scan's wording with a unit's code in capitals where other scans name their terminal:
-// "Encomenda enviada, ABCDE". The wording decides; the code is no place to read.
-const UNIT_CODE = /\s*,\s*[a-z]{3,6}$/;
+// "Encomenda enviada, ABCDE", some with digits, "ABC01". The wording decides; the code is no place to read.
+const UNIT_CODE = /\s*,\s*[a-z][a-z0-9]{2,5}$/;
 // The tracker numbers its delivery attempts, "Tentativa de Entrega 3", and the adapter gives an attempt's reason after
 // it, "Tentativa de Entrega 3: Local de entrega fechado": the map holds the wording without the count or the reason.
 const ATTEMPT_COUNT = /^(tentativa de entrega) \d{1,2}(?:: .*)?$/;

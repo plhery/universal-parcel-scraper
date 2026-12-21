@@ -148,8 +148,9 @@ describe('Asendia A1 reply projection', () => {
     // Broadreach's hand-over to the delivering partner under a new number, whatever the number.
     expect(classifyAsendiaA1Event('Broadreach', 'B39', 'A new tracking number, TEST00000000000001, has been assigned as the package has been '
       + 'transferred to a partner carrier for continued delivery to the destination with an updated address.')).toMatchObject({ stage: 'in_transit' });
+    expect(result.events?.find((event) => event.description === 'Item received by carrier')?.stage).toBe('in_transit');
     // Partner scans without an exact mapping keep no stage for the shared rules.
-    expect(result.events?.find((event) => event.description === 'Item received by carrier')?.stage).toBeUndefined();
+    expect(classifyAsendiaA1Event('Broadreach', 'B10', 'Synthetic partner scan')).toBeNull();
   });
 
   it('keeps address lines, postal codes and the order reference out of the result', () => {
@@ -258,8 +259,8 @@ describe('Asendia A1 reply projection', () => {
     const stageOf = (code: string) => result.events?.find((event) => event.provider_code === code)?.stage;
     expect(stageOf('I0')).toBe('delivered');
     expect(stageOf('DG')).toBe('out_for_delivery');
-    // USPS "10" and "B1" are not Asendia's codes 1 or Broadreach's B-series.
-    expect(stageOf('10')).toBeUndefined();
+    // USPS "10" and "B1" are not Asendia's codes 1 or Broadreach's B-series: their wording alone stages them.
+    expect(stageOf('10')).toBe('in_transit');
     expect(stageOf('B1')).toBeUndefined();
     expect(stageOf('2')).toBe('accepted');
     expect(result.events?.at(-1)).toMatchObject({ provider_code: 'MA', time: '2026-03-27T00:00:00Z' });
@@ -348,7 +349,7 @@ describe('Asendia A1 status vocabulary', () => {
   });
 
   it('reads codes only for their own source and leaves the rest unmapped', () => {
-    expect(classifyAsendiaA1Event('USPS TrackV2 API', '1', 'Arrived at USPS Regional Facility')).toBeNull();
+    expect(classifyAsendiaA1Event('USPS TrackV2 API', '1', 'Synthetic USPS scan')).toBeNull();
     expect(classifyAsendiaA1Event('A1 Imported Data', 'DELIVERY', 'Delivered')).toBeNull();
     expect(classifyAsendiaA1Event('FullTrack API', 'RETCENTERIN', 'Checked in return centre')).toBeNull();
     expect(classifyAsendiaA1Event('A1 Imported Data', '9', 'Something new')).toBeNull();

@@ -304,6 +304,10 @@ describe('ACS Courier status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: null, description: 'Pick-up' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: null, description: 'SENT NOTIFICATION' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '400', description: 'Out for delivery' })).toMatchObject({ kind: 'intentional_gap' });
+    // The shortened history gives its round, its second hub and its messages an id too.
+    expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '400', description: 'With the courier' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '201', description: 'Synthetic hub' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '401', description: 'An update was sent via Viber' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '8', description: 'In Transit' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: null, description: 'Synthetic scan' })).toEqual({ kind: 'unknown' });
   });

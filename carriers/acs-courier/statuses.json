@@ -29,6 +29,10 @@
     {"code": "6", "wording": "Return in transit to sender", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "A parcel summary status: the parcel is going back to the sender."},
     {"code": "7", "wording": "Returned to sender", "language": "en", "stage": "returned", "confirmedBy": "portal", "note": "A parcel summary status."},
     {"code": "8", "wording": "In Transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A parcel summary status; the newest scan gives the stage, such as out for delivery or waiting at a SmartPoint."},
-    {"code": "9", "wording": "Pending", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "A parcel summary status: awaiting resolution. The newest scan gives the stage, such as a failed delivery to a wrong address."}
+    {"code": "9", "wording": "Pending", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "A parcel summary status: awaiting resolution. The newest scan gives the stage, such as a failed delivery to a wrong address."},
+    {"code": "201", "wording": "At the Thessaloniki sorting hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "ACS's hub."},
+    {"code": "401", "wording": "An update was sent via Viber", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A message to the recipient, not a movement: the parcel keeps the stage it had."},
+    {"code": "500", "wording": "New delivery instructions received", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The recipient's instructions, not a movement: the parcel keeps the stage it had."},
+    {"code": "400", "wording": "With the courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The fourth milestone as the courier's round, on its morning."}
   ]
 }

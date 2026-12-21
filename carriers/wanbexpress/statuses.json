@@ -822,6 +822,54 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "DHL's note, relayed without a code between the flight's departure and arrival, that the recipient chose a preferred place for the parcel: an instruction, not a scan, so the parcel keeps the stage it had."
+    },
+    {
+      "wording": "We’re expecting a parcel for you. You’ll be notified when we have delivery information.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Evri's pre-advice, before it has the parcel."
+    },
+    {
+      "wording": "We have now received your parcel.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Evri's receipt after the flight."
+    },
+    {
+      "wording": "Parcel collected by courier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A partner's courier collecting the parcel after the import clearance."
+    },
+    {
+      "wording": "【…】Die Sendung ist bei【…】 angekommen.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A German hub's arrival, the line's town and the hub in 【】."
+    },
+    {
+      "wording": "【…】Die Sendung hat【…】verlassen. Weiterversand nach【…】",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The parcel leaving a hub for the next one."
+    },
+    {
+      "wording": "Registered parcel data, parcel not dispatched yet",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "DPD Poland's record of the parcel's data."
     }
   ]
 }

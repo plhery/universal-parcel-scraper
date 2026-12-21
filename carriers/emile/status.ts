@@ -9,7 +9,7 @@ const STAGES = new Map<string, Stage>(statuses.entries.map(entry =>
 
 export function emileStage(label: string): Stage | undefined {
   const wording = normalizeStatusWording(label);
-  if (/^waybill generated for [a-z0-9]+$/.test(wording)) return 'registered';
+  if (/^waybill generated for (?:…|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(wording)) return 'registered';
   return STAGES.get(wording);
 }
 

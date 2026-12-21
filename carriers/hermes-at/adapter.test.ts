@@ -245,7 +245,7 @@ describe('Hermes Austria status vocabulary', () => {
   it('records every scan wording the map knows with the stage it gives', () => {
     // The progress rail's steps are recorded too, but are no scans.
     const scans = (statuses.entries as { wording: string; stage: string; note?: string }[]).filter((entry) => !/progress bar/.test(entry.note ?? ''));
-    expect(scans).toHaveLength(21);
+    expect(scans).toHaveLength(22);
     for (const entry of scans) {
       expect(statusMap.stage(null, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
       expect(hermesAtStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });

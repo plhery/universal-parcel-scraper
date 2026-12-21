@@ -92,6 +92,42 @@
       "language": "en",
       "confirmedBy": "bundle",
       "note": "The tracking page marks the shipment route's row with this code complete whenever it appears."
+    },
+    {
+      "code": "315",
+      "wording": "Shipping information received. Your parcel is on its way to NB for delivery to you",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The hand-over to Neighbour Express under way."
+    },
+    {
+      "code": "500",
+      "wording": "Parcel received by NB",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Neighbour Express receiving the parcel."
+    },
+    {
+      "code": "501",
+      "wording": "Your parcel has been assigned to a delivery driver",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A driver assigned, before the round."
+    },
+    {
+      "code": "505",
+      "wording": "Delivery may be delayed due, Parcel Delayed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A delay on the way."
     }
   ]
 }

@@ -189,6 +189,13 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // post office after a hand-off.
   ['9E', 'delivered'], ['FS', 'delivered'], ['KB', 'delivered'], ['KD', 'delivered'], ['KE', 'delivered'],
   ['KM', 'delivered'], ['2W', 'delivered'], ['YC', 'delivered'], ['8Q', 'delivered'], ['F4', 'delivered'],
+  // UPS sending the parcel to USPS, which delivers it, and USPS's facility receiving it.
+  ['ZR', 'in_transit'],
+  ['XA', 'in_transit'],
+  // The receiver's customs broker assigned, with the release that lets the parcel go on.
+  ['Z3', 'in_transit'],
+  // The receiver's request for another address, while the parcel is on its way.
+  ['UD', 'in_transit'],
 ]);
 
 /**
@@ -294,7 +301,7 @@ const NOTICE_CODES = new Set(['L0', 'L8', 'WH', '9C']);
  * changes of address, access point or delivery, and an upgrade or a Saturday delivery asked for. Before UPS has the
  * parcel they move nothing.
  */
-const REQUEST_CODES = new Set(['AL', 'A8', 'H6', 'TB', 'VM', '7L', 'ZA', 'ZB', 'ZC', 'RF']);
+const REQUEST_CODES = new Set(['AL', 'A8', 'H6', 'TB', 'VM', '7L', 'ZA', 'ZB', 'ZC', 'RF', 'UD']);
 
 /** Whether a scan's `actCode` is a request rather than a movement. */
 export function isUpsRequest(code: string | undefined): boolean {
@@ -342,6 +349,8 @@ export function upsBannerStage(text: string): Stage | undefined {
  */
 const UNCODED_SCAN_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['the package is at the clearing agency awaiting final release.', 'customs'],
+  // The sender's return request, sent without the code 78 it usually has: the way back starts.
+  ["we've received a request from the sender to return the package.", 'exception'],
 ]);
 
 /** The stage of a scan UPS sent without an activity code, or undefined for wording it does not name. */
@@ -361,7 +370,7 @@ export const statusMap: CarrierStatusMap = {
     ...['L0', 'L8'].map((code) => ({ code, note: "The receiver's delivery instructions, a notice and no scan: it keeps the stage of the scan before it, and the newest other scan decides the parcel's." })),
     { code: 'WH', note: "A warehouse scan, minutes after a customs hold: the held parcel goes into UPS's warehouse and moves nothing, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
     { code: '9C', note: "The record of a UPS Mobile shipment linked to the tracking number, in the second after the drop-off: data, not a scan, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
-    ...['VK', '1U'].map((code) => ({ code, note: "A government agency holding the parcel, or releasing it: the code says neither, so the shared rules read the wording, a hold as customs and a release as in transit." })),
+    ...['VK', '1U', 'RP'].map((code) => ({ code, note: "A government agency holding the parcel, or releasing it: the code says neither, so the shared rules read the wording, a hold as customs and a release as in transit." })),
     { code: 'DB', note: "UPS preparing the parcel for clearance, or a hold resolved: the code says neither, so the shared rules read the wording, the preparation as customs and the resolved hold as in transit." },
     { code: 'EU', note: "Customs waiting for the customer's documents, or a hold resolved: the code says neither, so the shared rules read the wording, the wait as customs and the resolved hold as in transit." },
   ],

@@ -31,6 +31,8 @@
     {"wording": "Parcel departed from Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19"},
     {"wording": "Parcel received by Destination Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The partner's delivery station, before its round."},
     {"wording": "Parcel is out for delivery.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The partner's round."},
-    {"wording": "Parcel has been delivered.(Personally accepted)", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The partner's delivery, taken by the recipient in person."}
+    {"wording": "Parcel has been delivered.(Personally accepted)", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The partner's delivery, taken by the recipient in person."},
+    {"wording": "The parcel will be delivered to Colis Privé", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The hand-over to Colis Privé, to come."},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel's data."}
   ]
 }

@@ -73,6 +73,7 @@
     {"code": "EXCEPTION_09", "wording": "Expired, there is no tracking information for the last 30 days", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "Packlink stopped following the carrier after a month without news; it says nothing about the parcel."},
     {"code": "EXCEPTION_10", "wording": "Pending, there is no information available on the carrier’s page or the tracking number has not yet been activated", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "Packlink found nothing on the carrier’s page yet; it says nothing about the parcel."},
     {"code": "EXCEPTION_11", "wording": "Problems with multiple packages when only one or more packages are delivered", "language": "en", "stage": "exception", "confirmedBy": "bundle"},
-    {"code": "UNKNOWN", "wording": "Current status could not be found", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "Packlink could not read the carrier’s status."}
+    {"code": "UNKNOWN", "wording": "Current status could not be found", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "Packlink could not read the carrier’s status."},
+    {"code": "READY_FOR_COLLECTION", "wording": "Shipper created a label, UPS has not received the package yet.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "UPS's label, before it has the parcel."}
   ]
 }

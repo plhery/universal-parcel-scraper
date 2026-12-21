@@ -9,10 +9,15 @@ const PALLET = 'Grouped when pallet scanned to crossing (… #…)';
 const PALLET_NUMBER = /^(grouped when pallet scanned to crossing \()(?:[a-z]{3}(?: interpost)?|[a-z]{3,12} (?:dd[pu]|[a-z]\d|post))( #)\d{1,10}(\))$/i;
 const palletKey = (wording: string): string => wording.replace(PALLET_NUMBER, '$1…$2…$3');
 
+/** A partner's own delivery scan, kept in its words. */
+export const PARTNER_DELIVERY = 'Parcel delivered';
+
 const WORDINGS = new Map<string, ClassifiedStatus>([
   ['Delivered', { status: 'delivered', stage: 'delivered' }],
   ['Delivered - Delivery / deposit with non-recurring authority', { status: 'delivered', stage: 'delivered' }],
   ['Delivered to your community mailbox, parcel locker or apt./condo mailbox', { status: 'delivered', stage: 'delivered' }],
+  // The delivery in a partner's words, which the history keeps.
+  [PARTNER_DELIVERY, { status: 'delivered', stage: 'delivered' }],
   // The delivery round, in Landmark's words and its partners' ("Out for delivery" beside Landmark's "Out for Delivery"),
   // and the partner's first round, which the shared rules read as a failed attempt for its "Delivery Attempt": the
   // failure, when there is one, is a later row. The partner's courier also writes its round as "In course of delivery
@@ -77,6 +82,8 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // minute: a hand-over on the way, which the shared rules read as an acceptance.
     'Package has been picked up by the service provider.',
     'Package is in transit and has been received at a carrier location.',
+    // That partner's departure, and its depot before the round.
+    'Package has departed from a particular location in carrier network.', 'Parcel received at the depot',
     // The hand-over to the international gateway that carries the parcel abroad.
     'Tendered to International Gateway.'].map(wording => [wording, { status: 'in_transit', stage: 'in_transit' }] as [string, ClassifiedStatus]),
 ]);

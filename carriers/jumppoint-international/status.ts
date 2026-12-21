@@ -16,6 +16,7 @@ export const JUMPPOINT_INTERNATIONAL_STAGES: Readonly<Record<string, Stage>> = {
   'Arrival at Origin Warehouse': 'accepted',
   'Order Created': 'registered',
   'Order Confirmed': 'registered',
+  'Last Mile In Transit': 'in_transit',
 };
 const stages = new Map(Object.entries(JUMPPOINT_INTERNATIONAL_STAGES).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 export function jumppointInternationalStage(wording: string): ClassifiedWording {

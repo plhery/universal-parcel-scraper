@@ -25,8 +25,12 @@ const CODES = new Map<string, Stage>([
   ['100', 'out_for_delivery'],
   // The overseas warehouse received the parcel: the first scan of an import.
   ['150', 'accepted'],
+  // The overseas warehouse matching the order to the parcel it received, packing it, and the parcel collected for the line haul.
+  ['153', 'in_transit'],
+  ['154', 'in_transit'],
   ['180', 'in_transit'],
   ['190', 'in_transit'],
+  ['201', 'in_transit'],
   ['213', 'customs'],
   ['220', 'in_transit'],
   ['221', 'in_transit'],

@@ -51,6 +51,7 @@
     {"wording": "Przesyłka doręczona", "stage": "delivered", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Parcel delivered\".", "template": "delivered"},
     {"wording": "Powiadomienie mail", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Mail notification\"; a message to the recipient, with no stage of its own."},
     {"wording": "Powiadomienie SMS", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"SMS notification\"; a message to the recipient, with no stage of its own."},
-    {"wording": "Wysłano powiadomienie", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Sent notification\"; a message to the recipient, with no stage of its own."}
+    {"wording": "Wysłano powiadomienie", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Sent notification\"; a message to the recipient, with no stage of its own."},
+    {"wording": "Not delivered to pickup point - closed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The pickup point was closed on the round."}
   ]
 }

@@ -449,6 +449,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "The delivering partner's email to the recipient, hours before its courier takes the parcel at the branch. A notice, not a movement: it keeps the stage of the scan before it."
+    },
+    {
+      "wording": "Package has departed from a particular location in carrier network.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The delivering partner's departure."
+    },
+    {
+      "wording": "Parcel received at the depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The partner's depot, before its round."
+    },
+    {
+      "wording": "Parcel delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The delivery, in the partner's words."
     }
   ]
 }

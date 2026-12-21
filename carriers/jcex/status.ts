@@ -11,6 +11,9 @@ const HUB_RECEIPT = /^(深圳集散中心 已收货) *, *[^,]+, *cn$/;
 // process, expected to take {days} days", "Cargo handling in progress with the airline,estimated {days} days".
 const AIRLINE_HANDLING = /^(?:airline dismantling process, expected to take|cargo handling in progress with the airline, ?estimated) \d+ ?[-–] ?\d+ days?$/;
 
+// The flight planned for the cargo, by its month and day: "Estimated 12-8 flights". The cargo waits for it, on its way.
+const PLANNED_FLIGHT = /^(estimated )\d{1,2}-\d{1,2}( flights?)$/;
+
 const key = (code: string | null, wording: string) => JSON.stringify([code, wording]);
 // The rows seen, by their code and `normalizeStatusWording` wording.
 const ROWS = new Map<string, Stage>(statuses.entries.filter((entry) => entry.stage)
@@ -32,7 +35,7 @@ const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording:
  * ("邮件到达处理中心【…】").
  */
 export function jcexStage(code: string | null, wording: string): Stage | undefined {
-  const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1')))
+  const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1').replace(PLANNED_FLIGHT, '$1…$2')))
     ?? (code ? undefined : ROWS.get(key(null, normalizeStatusWording(chinaPostLabel(wording)))));
   if (seen || !code) return seen ?? (!code && AIRLINE_HANDLING.test(wording) ? 'in_transit' : undefined);
   const mapped = Object.hasOwn(SUB_STAGES, code) ? SUB_STAGES[code] : undefined;

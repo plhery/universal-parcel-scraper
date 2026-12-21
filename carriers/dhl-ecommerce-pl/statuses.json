@@ -54,6 +54,7 @@
     {"wording": "Przesyłka w trakcie zwrotu do Nadawcy", "language": "pl", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The page's Polish for the return on its way."},
     {"wording": "The shipment was returned to the Sender.", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The return's end, which the API words \"The parcel has returned to Sender\"."},
     {"wording": "Przesyłka została zwrócona do nadawcy.", "language": "pl", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The page's Polish for the return's end."},
-    {"wording": "DHL Courier did not reach the Recipient at the indicated delivery address. Next delivery attempt will take place in the next working day.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The courier found nobody at the address and tries again the next working day."}
+    {"wording": "DHL Courier did not reach the Recipient at the indicated delivery address. Next delivery attempt will take place in the next working day.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The courier found nobody at the address and tries again the next working day."},
+    {"wording": "Shipment sent in DHL ParcelStation is waiting for courier pick-up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The sender's hand-in at a locker."}
   ]
 }

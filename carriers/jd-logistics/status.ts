@@ -81,6 +81,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['200003', MOVING],
   ['11000', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['10034', { status: 'delivered', stage: 'delivered' }],
+  // "First mile - received at domestic sorting center", in China.
+  ['FMRS', MOVING],
 ]);
 
 // A last-mile partner's step, read by its wording ahead of the code JD relays it under: GOFO's

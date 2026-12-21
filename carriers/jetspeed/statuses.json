@@ -415,6 +415,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
       "note": "The destination's customs holding the parcel until documents are supplied, as the import clearance failed for insufficient documentation."
+    },
+    {
+      "wording": "Customs clearance failed: incomplete documentation provided.",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The import clearance waiting for documents."
+    },
+    {
+      "wording": "Customs clearance delayed: incomplete shipping documents.",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The same wait."
+    },
+    {
+      "wording": "Shipment arrived at the … destination processing facility.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The destination's processing facility, named by its town."
+    },
+    {
+      "wording": "Shipment information has been received for destination processing. ….",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The same facility's record on the way, the town after it."
     }
   ]
 }

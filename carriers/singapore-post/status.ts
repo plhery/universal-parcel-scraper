@@ -24,6 +24,10 @@ const CODES = new Map<string, ClassifiedStatus>([
   // "Attempted/Failed Delivery": the destination post's round did not deliver.
   ['DF', { status: 'exception', stage: 'failed_attempt' }],
   ['FD', { status: 'delivered', stage: 'delivered' }],
+  // The destination post's sorting centre, in and out, and its round.
+  ['LS', { status: 'in_transit', stage: 'in_transit' }],
+  ['DS', { status: 'in_transit', stage: 'in_transit' }],
+  ['OD', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
 ]);
 
 export function singaporePostStatus(code: string): ClassifiedStatus | undefined {

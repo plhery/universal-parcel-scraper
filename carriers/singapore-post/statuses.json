@@ -172,6 +172,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "The destination post's delivery that did not succeed; SingPost adds the destination country after the wording."
+    },
+    {
+      "code": "LS",
+      "wording": "Receive item at sorting centre (Country: TH)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The destination post's sorting centre."
+    },
+    {
+      "code": "DS",
+      "wording": "Send item out of sorting centre (Country: TH)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Its departure."
+    },
+    {
+      "code": "OD",
+      "wording": "Send item out for physical delivery (Country: TH)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The destination post's round."
     }
   ]
 }

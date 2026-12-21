@@ -32,6 +32,7 @@
     {"code": "262", "wording": "HUB DEPARTURE", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "265", "wording": "DEPOT SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "432", "wording": "RECEIVED INTO CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "portal"},
-    {"code": "433", "wording": "CUSTOMS CLEARED", "language": "en", "stage": "in_transit", "confirmedBy": "portal"}
+    {"code": "433", "wording": "CUSTOMS CLEARED", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "246", "wording": "International Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "FedEx's international hub."}
   ]
 }

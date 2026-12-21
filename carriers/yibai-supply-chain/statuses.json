@@ -1,6 +1,15 @@
 {
   "carrier": "yibai-supply-chain",
   "entries": [
-    {"wording": "Acceptance, Sent To Sampleland", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The line that takes the parcel abroad, naming the country it sends it to, a day after the firm's sorting centre sent it on: a hand-over on the way. Read with any country named."}
+    {"wording": "Acceptance, Sent To Sampleland", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The line that takes the parcel abroad, naming the country it sends it to, a day after the firm's sorting centre sent it on: a hand-over on the way. Read with any country named."},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The order's data, before the sorting centre has the parcel."},
+    {"wording": "Shipment inbound in sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The sorting centre receiving it."},
+    {"wording": "Departed from sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its departure."},
+    {"wording": "Departed zhongxincang Facility, Carrier Tracking Number: …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The central warehouse's departure, with the last-mile carrier's number."},
+    {"wording": "Export Customs Clearance Completed Successfully", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export clearance, done before the flight."},
+    {"wording": "Arrived At The Port Of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The departure airport."},
+    {"wording": "Departed From Port Of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight."},
+    {"wording": "Arrived At Destination Country Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its arrival."},
+    {"wording": "Customs Clearance In Process", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The import clearance."}
   ]
 }

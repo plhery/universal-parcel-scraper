@@ -80,6 +80,14 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Last Mile In Transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The last mile carrying the parcel."
     }
   ]
 }

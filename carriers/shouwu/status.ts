@@ -36,11 +36,11 @@ const FLIGHT_BOOKED = /^estimated time of take-off$|^scheduled flights$|^(?:二�
 export const isShouwuFlightBooked = (wording: string): boolean => FLIGHT_BOOKED.test(normalizeStatusWording(wording));
 
 /**
- * The flight's planned landing, written after its departure and naming the day with the ordinal Shouwu gives every
- * day: "Estimated time of arrival of the flight December 14st". A forecast, not a movement, so it keeps the stage of
+ * The flight's planned departure or landing, naming the day with the ordinal Shouwu gives every day: "Scheduled
+ * departure time of the flight: December 12st", "Estimated time of arrival of the flight December 14st". A forecast, not a movement, so it keeps the stage of
  * the scan before it.
  */
-const ARRIVAL_FORECAST = /^estimated time of arrival of the flight (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/;
+const ARRIVAL_FORECAST = /^(?:estimated time of arrival|scheduled departure time) of the flight:? (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/;
 
 /**
  * The ship a sea line books for the parcel, with its planned departure and arrival, written before the export clearance:
@@ -76,13 +76,14 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^shipment arrived at a carrier facility \| (?:the parcel is on the exchange office intake line|the initial sorting scan at the exchange office is complete)\.?$/, 'in_transit'],
   [/^(?:the shipment has been loaded onto the delivery vehicle|shipment is out for delivery) \| (?:delivery to the recipient address is in progress|the courier has the shipment for delivery|the courier is heading to the delivery address|the delivery round is still open|the out-for-delivery scan is on record|the parcel is still out with the courier|the shipment has not been signed for|the shipment is on the delivery route)\.?$/, 'out_for_delivery'],
   // USPS's status title can be followed by its free-text description with the time and place.
-  [/^delivered, front door\/porch -> your item was delivered at the front door or porch\b/, 'delivered'],
+  [/^(?:[a-z][a-z .'-]{1,40}, [a-z]{2} \d{5}, )?delivered, front door\/porch -> your item was delivered at the front door or porch\b/, 'delivered'],
   [/^delivered, in\/at mailbox -> your item was delivered in or at the mailbox\b/, 'delivered'],
   [/^on the way,? in transit, arriving on time -> your package is moving within the usps network\b/, 'in_transit'],
   [/^on the way, departed usps facility -> your item departed our usps facility\b/, 'in_transit'],
   [/^on the way, arrived at usps facility -> your item arrived at our usps facility\b/, 'in_transit'],
-  // USPS's round with the window it expects to deliver in: "Out for Delivery, Expected Delivery Between 9:00am and 1:00pm".
-  [/^out for delivery, expected delivery between \d{1,2}:\d{2} ?[ap]m and \d{1,2}:\d{2} ?[ap]m$/, 'out_for_delivery'],
+  // USPS's round with the hour or the window it expects to deliver in: "Out for Delivery, Expected Delivery by 9:00pm",
+  // "Out for Delivery, Expected Delivery Between 9:00am and 1:00pm".
+  [/^out for delivery, expected delivery (?:by \d{1,2}:\d{2} ?[ap]m|between \d{1,2}:\d{2} ?[ap]m and \d{1,2}:\d{2} ?[ap]m)$/, 'out_for_delivery'],
   // The partner's sort and departure in China after its collection, naming the facility's town.
   [/^arrived at sort facility [a-z][a-z .-]{1,60}$/, 'in_transit'],
   [/^departed facility in [a-z][a-z .-]{1,60}$/, 'in_transit'],
@@ -92,6 +93,8 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // The flight's actual departure and its arrival, naming the day with the ordinal Shouwu gives every day ("Actual
   // departure date of the flight December 13st", "Flight arrival December 14st").
   [/^actual departure date of the flight (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/, 'in_transit'],
+  // The onward leg from a facility abroad, with its Chinese label after it, which arrives garbled.
+  [/^shipment onforwarded by delivery facility/, 'in_transit'],
   [/^flight arrival (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/, 'in_transit'],
   // The parcel at the airport a line names before its flight ("Arrived at … Airport").
   [/^arrived at [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
@@ -228,7 +231,7 @@ export function shouwuStage(wording: string): ClassifiedWording | null {
 
 /** What the map says about a parcel's status, by its code, or about a scan, by its wording. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? CODES.get(code) : isShouwuFlightForecast(wording) ? undefined : mappedStage(wording)),
+  stage: (code, wording) => (code && CODES.has(code) ? CODES.get(code) : isShouwuFlightForecast(wording) ? undefined : mappedStage(wording)),
   // The last mile's rows after its failed delivery, minutes apart, while its station keeps the parcel, in English or Spanish.
   gaps: [...['stationed shipment', 'stationed located', 'envío estacionado', 'estacionado ubicado'].map((wording) => ({ wording,
     note: "The last mile's station keeping the parcel after a failed delivery: it says neither that the parcel waits for the recipient to collect nor that another round follows, so it names no stage." })),

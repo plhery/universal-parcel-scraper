@@ -25,6 +25,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // The delivery round's outcome when it fails: the shared rules would read a closed building as transit.
   ["The building was closed when we arrived. We'll try again.", 'failed_attempt'],
   ["We couldn't deliver - the address details appear to be incorrect. Please update your delivery address.", 'failed_attempt'],
+  ["We couldn't deliver safely at this address. We'll try again or contact you.", 'failed_attempt'],
 ] as const).map(([wording, stage]) => [key(wording), stage]));
 
 /** The stage the map gives a scan's wording. */

@@ -46,6 +46,7 @@
     {"code": "300", "wording": "pseudo skan - usunięcie wszystkich wcześniejszych skanów 100, 400, 500", "language": "pl", "confirmedBy": "portal"},
     {"code": "400", "wording": "dyspozycja zwrotu", "language": "pl", "stage": "exception", "confirmedBy": "portal"},
     {"code": "450", "wording": "oczekiwanie - zmiana terminu dostawy", "language": "pl", "stage": "in_transit", "confirmedBy": "portal"},
-    {"code": "500", "wording": "przyjęta reklamacja", "language": "pl", "confirmedBy": "portal"}
+    {"code": "500", "wording": "przyjęta reklamacja", "language": "pl", "confirmedBy": "portal"},
+    {"code": "25", "wording": "In transit in international partner network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A partner abroad carrying the shipment."}
   ]
 }

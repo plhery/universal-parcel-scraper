@@ -534,8 +534,13 @@ describe('GlobalPost numbers', () => {
 
 describe('GlobalPost status vocabulary', () => {
   it('records every wording the map knows with the stage it gives', () => {
-    expect(statuses.entries).toHaveLength(17);
+    expect(statuses.entries).toHaveLength(18);
     for (const entry of statuses.entries) {
+      if (!('stage' in entry)) {
+        expect(globalpostStage(entry.wording), entry.wording).toBeNull();
+        expect(statusMapAnswer({ carrier: 'globalpost', description: entry.wording }), entry.wording).toMatchObject({ kind: 'intentional_gap' });
+        continue;
+      }
       expect(statusMap.stage(null, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
       expect(globalpostStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'globalpost', description: entry.wording }), entry.wording).toEqual({ kind: 'mapped', stage: entry.stage });

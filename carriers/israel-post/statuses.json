@@ -259,6 +259,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
       "note": "Category \"released from customs supervision\" (המשלוח שוחרר מפיקוח המכס), passed on."
+    },
+    {
+      "code": "14",
+      "wording": "קו עסקים …, איסוף",
+      "language": "he",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The business line's pickup, its couriers' centre after its name."
+    },
+    {
+      "code": "15",
+      "wording": "קו עסקים …, מיון",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Its sorting."
+    },
+    {
+      "code": "31",
+      "wording": "הפריט הועבר למרכז מיון",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The item sent to a sorting centre."
+    },
+    {
+      "code": "31",
+      "wording": "הפריט נכנס לתהליך יצוא מכס",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The item starting its export clearance, before it leaves Israel."
     }
   ]
 }

@@ -197,6 +197,24 @@
       "stage": "delivered",
       "language": "pt",
       "confirmedBy": "portal"
+    },
+    {
+      "code": "680",
+      "wording": "Em transferencia",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "A transfer between centres."
+    },
+    {
+      "code": "630",
+      "wording": "Em transferencia",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The same transfer under another code."
     }
   ]
 }

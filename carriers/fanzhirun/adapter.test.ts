@@ -6,7 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, FANZHIRUN_API, FANZHIRUN_CALLBACK, FanzhirunTracker, fanzhirunLookupUrl } from './adapter.js';
 import { normalizeFanzhirunNumber, parseFanzhirun } from './parser.js';
-import { FANZHIRUN_MAP, fanzhirunStage } from './status.js';
+import { fanzhirunStage, statusMap } from './status.js';
 
 // Made-up numbers: the synthetic record's waybill, its delivering network's number, and one the tracker answers as unknown.
 const NUMBER = 'FZR9900000017';
@@ -146,9 +146,10 @@ describe('Fanzhirun International tracking lookup', () => {
     await expect(adapter({ fetcher: unknown, recorder: NOOP_RECORDER } as never).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
-  it('holds no wording of its own', () => {
-    expect(FANZHIRUN_MAP.stage(null, 'delivered')).toBeUndefined();
-    expect(FANZHIRUN_MAP.gaps).toEqual([]);
+  it('maps the rows seen and leaves the rest to the shared wording rules', () => {
+    expect(statusMap.stage(null, 'delivered')).toBeUndefined();
+    expect(fanzhirunStage('Shipping Label Created')).toEqual({ stage: 'registered', source: 'carrier_map' });
+    expect(fanzhirunStage('Shipment Arrived at Facility')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(fanzhirunStage('Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(fanzhirunStage('货物离开操作中心')).toBeNull();
   });
