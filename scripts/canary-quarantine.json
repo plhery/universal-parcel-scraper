@@ -39,6 +39,7 @@
     "Inbox Logistic live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "JDG Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "La Fuente Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Magnum Transportation live retrieval > reads an unknown number as not found": "Magnum's quick track answers every bill with HTTP 502 and the code INVALID_UPSTREAM_RESPONSE, which its own page shows as tracking information unavailable.",
     "Master Delivery live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Mia Tuya live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Mondo Logistics live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
@@ -47,6 +48,7 @@
     "OPS Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Qinge Logistics live retrieval > reads an unknown waybill as not found": "Qinge Logistics' server shows only its default web server page: the query page and every other path answer HTTP 404.",
     "Qinge Logistics live retrieval > retrieves the waybill history with providers disabled": "Qinge Logistics' server shows only its default web server page: the query page and every other path answer HTTP 404.",
+    "Quanmin Jiyun live retrieval > reads an unknown number as not found": "Quanmin Jiyun's tracking page, www.hkallup.com/postdh.php, sends every visitor to its sign-in page, the form's lookup included.",
     "QuickTrack Global live retrieval > reads an unknown number as not found": "QuickTrack Global's tracking API answers HTTP 500 because the carrier's own backend refuses its connections.",
     "Quizhpi Express live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Serven Logística live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
@@ -73,6 +75,7 @@
     "UI tracking links (rendered public pages) > wynn-express opens a tracking page": "Wynn Express's tenant pages on its tracking host answer HTTP 404 while its lookup interface still answers."
   },
   "search-pages": {
+    "carrier search pages (rendered at phone size) > aliexpress shows a field for the number": "Cainiao's tracking page sends data centres in the United States, the canary's runner among them, to Alibaba's error page, while a home network in Europe gets its number field.",
     "carrier search pages (rendered at phone size) > alljoy shows a field for the number": "AllJoy's tracking host serves an expired TLS certificate, so browsers refuse the page.",
     "carrier search pages (rendered at phone size) > american-expediting shows a field for the number": "American Expediting's tracker host, amexpediting.dsapp.io, is gone from DNS.",
     "carrier search pages (rendered at phone size) > bmxps shows a field for the number": "BMXPS's site serves an expired TLS certificate, so browsers refuse the page.",
@@ -87,6 +90,7 @@
     "carrier search pages (rendered at phone size) > pickupp-tw shows a field for the number": "Pickupp Taiwan's tracking backend answers HTTP 503, so the tracker its page frames renders blank.",
     "carrier search pages (rendered at phone size) > pullman-cargo shows a field for the number": "Pullman Cargo's tracking host name no longer resolves, so the page never opens.",
     "carrier search pages (rendered at phone size) > qantas-cargo shows a field for the number": "Qantas Freight's page times out or renders without its field in scripted browsers, as its bot protection does.",
+    "carrier search pages (rendered at phone size) > quanmin-jiyun shows a field for the number": "Quanmin Jiyun's tracking page, www.hkallup.com/postdh.php, sends every visitor to its sign-in page, on the desktop and the phone site alike.",
     "carrier search pages (rendered at phone size) > safexpress shows a field for the number": "Safexpress's home page, an Angular app that draws its tracking field from scripts, renders without the field on GitHub's runners while it shows it from European networks.",
     "carrier search pages (rendered at phone size) > shiva-innovatrix shows a field for the number": "SHIVA's tracking host points at a load balancer that no longer has an address, so the page does not load.",
     "carrier search pages (rendered at phone size) > uparcel shows a field for the number": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200."

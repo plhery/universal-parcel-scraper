@@ -31,6 +31,8 @@ and the page is read by the reader shared with it (`carriers/zsda56/postdh.ts`).
 
 ## Limitations
 
+- The tracking page sends every visitor to the site's sign-in page, and its form's lookup is redirected there too,
+  so a lookup fails as an unavailable service. Tracking a parcel there needs the customer's own account.
 - No location, delivery estimate, weight, sender or recipient, and no pickup point.
 - The form's tab for inbound numbers, `prid=1`, is not asked.
 
