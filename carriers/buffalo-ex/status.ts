@@ -14,6 +14,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^enter warehouse$/u, 'accepted'],
   [new RegExp(`^scanned in at buffalo china warehouse(?:: ?${NAMED})?$`, 'u'), 'accepted'],
   [/^(?:outbound from buffalo china warehouse|out of warehouse)$/u, 'in_transit'],
+  // Waiting for the airline to confirm the flight's departure, the day after it left the warehouse.
+  [/^awaiting departure confirmation$/u, 'in_transit'],
   [/^(?:international|air) shipping$/u, 'in_transit'],
   [/^(?:arrival at south africa customs|at destination|clearance|clearance finished|tax paid)$/u, 'customs'],
   [/^customs vat and duty can be paid now, please pay in time$/u, 'customs'],
@@ -31,7 +33,14 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^driver pick the order$/u, 'out_for_delivery'],
   // The hand-over to a local courier, whose own scans follow.
   [/^(?:transit to thirdparty express|waybill imported|scanned into depot at(?: .{1,60})?)$/u, 'in_transit'],
+  // A depot leaving the parcel for the courier's hand-over: "Outbound and start the next transfer phase".
+  [/^outbound and start the next transfer phase$/u, 'in_transit'],
+  // The local courier's rows, its depot named after "Site:": its collection from BUFFALO, its depot's scan, its round
+  // and a delivery that failed, with the courier's reason after it.
   [/^the parcel has been picked up from buffalo\. site: .{1,80}$/u, 'in_transit'],
+  [/^the parcel has been scanned into depot\. site: .{1,80}$/u, 'in_transit'],
+  [/^the parcel out ?bound for delivery\. site: .{1,80}$/u, 'out_for_delivery'],
+  [/^delivery failed\. site: .{1,80}, failure reason ?[:：] ?.{1,80}$/u, 'failed_attempt'],
   [/^(?:scan vehicle departure|in trip)$/u, 'out_for_delivery'],
   // The courier's parcel back at the depot undelivered after a round; it leaves again on the next.
   [/^returns$/u, 'failed_attempt'],

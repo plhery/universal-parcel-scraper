@@ -94,6 +94,12 @@ describe('BUFFALO tracker page', () => {
 
   it("stages every wording statuses.json records, and an unknown one by the shared rules", () => {
     for (const { wording, stage } of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    // The local courier's rows, its depot after "Site:" and its reason after a full-width colon.
+    for (const [wording, stage] of [['The parcel has been scanned into depot. Site: ABC', 'in_transit'],
+      ['The parcel out bound for delivery. Site: ABC', 'out_for_delivery'],
+      ['Delivery failed. Site: ABC, failure reason：COMPANY CLOSED', 'failed_attempt']] as const) {
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    }
     const result = parseBuffaloPage(wrap(row('2024-05-21 08:20(GMT+2) Tuesday', 'Delivered')), DRIVER_NUMBER);
     expect(result.events?.[0]?.stage_source).toMatch(/^wording:/);
   });
