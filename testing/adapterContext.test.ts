@@ -1025,7 +1025,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'ural-airlines-cargo': ['262-00000000'],
   'greenway-vn': ['G0000000000000001'],
   'the-human-express': ['THE0000000000000001'],
-  'ubx-uk': ['UBX0000000001'],
   'world-package': ['WPL0000000001'],
   'hart2hart-express': ['800000001'],
   'flight-logistics': ['FLG0000000001'],
