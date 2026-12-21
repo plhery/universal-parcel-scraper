@@ -8,7 +8,9 @@ import { classifyCttExpressStatus } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 
 const NUMBER = '0000000000000000000001';
 const OTHER = '0000000000000000000002';
@@ -28,7 +30,7 @@ describe('CTT Express direct tracking', () => {
     expect(result.international_tracking_number).toBeUndefined();
     expect(result.events?.every((event) => !event.location)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
-    for (const row of statuses.entries) expect(classifyCttExpressStatus(row.code)?.stage).toBe(row.stage);
+    for (const row of statuses.entries) expect(classifyCttExpressStatus(row.code, '', row.wording)?.stage, row.wording).toBe(row.stage);
     expect(classifyCttExpressStatus('constructor')).toBeUndefined();
   });
 
@@ -383,6 +385,49 @@ describe('CTT Express direct tracking', () => {
     expect(parseCttExpress(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
     payload.data.shipping_history.events = [caseRow] as never;
     expect(() => parseCttExpress(payload, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('gives a delivery incident the reason the reply carries, and the stage that reason says', () => {
+    const payload = clone();
+    const [first] = payload.data.shipping_history.events;
+    const read = (detail: Record<string, unknown>) => {
+      payload.data.shipping_history.events = [{ ...first!, code: '1500', description: 'En reparto', event_date: '2026-01-03T08:00:00Z', detail: {} },
+        { ...first!, code: '1600', description: 'Incidencia en el reparto', event_date: '2026-01-03T12:00:00Z', detail }] as never;
+      return normalizeCarrierResult(parseCttExpress(payload, NUMBER));
+    };
+    const incident = (type: string, text: string) => ({ incident_type_code: type, incident_type_name: text, incident_type_desc: text });
+    for (const [type, text, status, stage] of [
+      ['2_INCT', 'No pudimos contactar contigo', 'exception', 'failed_attempt'],
+      ['101_INCT', 'Envío programado para nuevo reparto', 'in_transit', 'in_transit'],
+      ['1_INCT', 'Dirección incorrecta', 'exception', 'exception'],
+      ['4_INCT', 'Has rechazado el envío', 'exception', 'exception'],
+      ['21_INCT', 'Documentación Incompleta', 'exception', 'exception'],
+      ['102_INCT', 'Avería vehículo de distribución', 'exception', 'exception'],
+    ] as const) {
+      const description = `Incidencia en el reparto: ${text}`;
+      const result = read(incident(type, text));
+      expect(result, text).toMatchObject({ status, current_stage: stage, last_status_text: description, expected_delivery: null });
+      expect(result.events?.[0], text).toMatchObject({ provider_code: '1600', description, stage });
+      expect(statusMapAnswer({ carrier: 'ctt-express', providerCode: '1600', description }), text).toEqual({ kind: 'mapped', stage });
+    }
+    // The type decides without its text, and its short name stands in for the text.
+    expect(read({ incident_type_code: '2_INCT' }).events?.[0]).toMatchObject({ description: 'Incidencia en el reparto', stage: 'failed_attempt' });
+    expect(read({ incident_type_code: '1_INCT', incident_type_name: 'Dirección incorrecta' }).last_status_text).toBe('Incidencia en el reparto: Dirección incorrecta');
+    // No reason, a text without its type, or one the carrier leaves unfinished.
+    for (const detail of [{}, { incident_type_desc: 'Texto sin tipo' }, incident('31_INCT', 'Envío demorado por…')]) {
+      expect(read(detail).events?.[0]).toMatchObject({ description: 'Incidencia en el reparto', stage: 'exception' });
+    }
+  });
+
+  it('lets an incident with its reason take over the row stored without it', () => {
+    const policy = sameInstantIdentityPolicy('ctt-express', { supportsScanMatching: true });
+    const stored = { stage: 'exception', description: 'Incidencia en el reparto', location: '', providerCode: '1600' };
+    const reasoned = { ...stored, stage: 'failed_attempt', description: 'Incidencia en el reparto: No pudimos contactar contigo' };
+    expect(policy).toMatchObject({ storedSources: ['ctt-express'], matchEachScan: true });
+    expect(policy?.matches?.(reasoned, stored)).toBe(true);
+    expect(policy?.matches?.({ ...reasoned, description: 'Incidencia en el reparto: Dirección incorrecta' }, reasoned)).toBe(true);
+    expect(policy?.matches?.(reasoned, { ...stored, description: 'En reparto', providerCode: '1500' })).toBe(false);
+    expect(policy?.matches?.(reasoned, { ...stored, providerCode: '1700' })).toBe(false);
   });
 
   it('retains valid current calendar estimates without inventing an instant or retaining stale promises', () => {

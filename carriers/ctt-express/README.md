@@ -55,6 +55,9 @@ own rows of the same scans are an hour later to the second. Those steps are read
 clock. CTT Express writes them at CTT Portugal's whole second, at most a few milliseconds past
 it, and dates its own scans to the millisecond, which tells them apart. Its own scans, before the
 hand-over or on a parcel from Portugal it delivers in Spain, keep the instant it gives.
+A delivery incident (1600) shows the reason the official app gives for it, the text of the
+incident type in the reply. No contact with the recipient is a failed attempt, a delivery put off to
+a new round is in transit like 2400, and any other reason, or none, is an exception.
 A new round planned (2400, "Nuevo reparto"), which the official widget groups with the round,
 reads as in transit: the round itself (1500) follows an hour or more later.
 Customer service cases are skipped: they are not scans and carry the

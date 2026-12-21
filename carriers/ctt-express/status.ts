@@ -1,5 +1,5 @@
 import type { ClassifiedStatus } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /** The steps CTT Portugal takes on a parcel bound for Portugal: its rounds, a failed attempt, a pickup point's availability and the delivery. */
 export const PORTUGAL_LEG: ReadonlySet<string> = new Set(['1500', '1600', '2100', '2310', '2900']);
@@ -30,12 +30,29 @@ const codes: Record<string, ClassifiedStatus> = {
   '2110': { status: 'delivered', stage: 'delivered' },
 };
 
-export function classifyCttExpressStatus(code: string): ClassifiedStatus | undefined {
+/**
+ * The reasons of a delivery incident (1600) that say more than the code, by the incident type the
+ * reply gives and the text the official app shows for it. The other reasons (a wrong address, a
+ * refusal, missing papers, a vehicle breakdown, a wrong route) are the exception the code is.
+ */
+const incidents: readonly { type: string; reason: string; status: ClassifiedStatus }[] = [
+  { type: '2_INCT', reason: 'no pudimos contactar contigo', status: { status: 'exception', stage: 'failed_attempt' } },
+  // The delivery is put off to a new round, as 2400 says it.
+  { type: '101_INCT', reason: 'envío programado para nuevo reparto', status: { status: 'in_transit', stage: 'in_transit' } },
+];
+
+/** A scan's status by its code and, for a delivery incident, its type or the reason in its wording. */
+export function classifyCttExpressStatus(code: string, incidentType = '', wording = ''): ClassifiedStatus | undefined {
+  if (code === '1600') {
+    const words = normalizeStatusWording(wording);
+    const incident = incidents.find(({ type, reason }) => type === incidentType || words.endsWith(`: ${reason}`));
+    if (incident) return incident.status;
+  }
   return Object.hasOwn(codes, code) ? codes[code] : undefined;
 }
 
 /**
- * What the map says about one scan: its code, as the adapter reads it. After the turn back to
+ * What the map says about one scan: its code, and a delivery incident's reason, as the adapter reads them. After the turn back to
  * the sender (2500) the adapter reads a delivery as the return, which the code alone does not show.
  */
-export const statusMap: CarrierStatusMap = { stage: (code) => (code ? classifyCttExpressStatus(code)?.stage : undefined), gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code ? classifyCttExpressStatus(code, '', wording)?.stage : undefined), gaps: [] };

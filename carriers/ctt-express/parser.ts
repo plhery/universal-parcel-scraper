@@ -4,6 +4,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import type { ClassifiedStatus } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -57,6 +58,23 @@ function lisbonClock(clock: ScanClock): ScanClock {
   return local && time ? { local_time: local, time: time.iso, time_zone: 'Europe/Lisbon', time_zone_basis: 'carrier' } : clock;
 }
 
+/**
+ * The reason of a delivery incident, as the official app shows it: the text CTT Express has for the
+ * incident's type. One it leaves unfinished ("…") is left out.
+ */
+function incidentReason(detail: unknown): string {
+  if (!isRecord(detail) || !/^[A-Z]?\d{1,4}_INCT$/.test(clean(detail.incident_type_code, 16))) return '';
+  const reason = clean(detail.incident_type_desc, 200) || clean(detail.incident_type_name, 200);
+  return reason.length > 120 || /…|\.{2,}$/.test(reason) ? '' : reason.replace(/\.$/, '');
+}
+
+const INCIDENT = 'Incidencia en el reparto';
+
+/** A scan's wording without the reason a delivery incident gives, as earlier releases stored it. */
+export function cttExpressUnreasoned(description: string): string {
+  return description.startsWith(`${INCIDENT}: `) ? INCIDENT : description;
+}
+
 export function parseCttExpress(payload: unknown, number: string): CarrierResult {
   const requested = normalizeCttExpressNumber(number);
   if (!isRecord(payload)) throw new SchemaError('CTT Express');
@@ -96,6 +114,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   const postal = isValidS10TrackingNumber(prime);
   const portugal = postal && prime.endsWith('PT');
   const events: CarrierEvent[] = [];
+  const statuses = new Map<CarrierEvent, ClassifiedStatus>();
   const rows: unknown[] = history.events;
   // Preserve duplicates until their chronological leg is known so an earlier
   // return start is not lost.
@@ -111,8 +130,11 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     if (!/^\d{4}$/.test(code) || !description) throw new SchemaError('CTT Express', 'CTT Express returned an incomplete scan');
     const given = scanClock(row.event_date);
     const clock = portugal && PORTUGAL_LEG.has(code) && relayedFromCttPortugal(given) ? lisbonClock(given) : given;
-    const mapped = classifyCttExpressStatus(code);
-    events.push({ provider_code: code, description, ...clock, ...(mapped ? { stage: mapped.stage } : {}) });
+    const reason = code === '1600' && description === INCIDENT ? incidentReason(row.detail) : '';
+    const mapped = classifyCttExpressStatus(code, isRecord(row.detail) ? clean(row.detail.incident_type_code, 16) : '');
+    const event: CarrierEvent = { provider_code: code, description: reason ? `${description}: ${reason}` : description, ...clock, ...(mapped ? { stage: mapped.stage } : {}) };
+    if (mapped) statuses.set(event, mapped);
+    events.push(event);
   }
   if (!events.length) throw new IndeterminateError('CTT Express', 'CTT Express returned no tracking scans');
   // The feed lists scans oldest first unless its clocks say otherwise; newest provider positions win equal-clock ties.
@@ -137,7 +159,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     return true;
   });
   const latest = unique[0]!;
-  const mapped = classifyCttExpressStatus(latest.provider_code ?? '');
+  const mapped = statuses.get(latest);
   const returned = latest.stage === 'returned';
   // A rescheduled delivery day replaces the committed one.
   const rescheduled = clean(data.new_delivery_date, 32);
@@ -147,7 +169,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   const latestDay = latest.time ? DateTime.fromISO(latest.time, { setZone: true }).toISODate()
     : typeof latest.local_time === 'string' ? latest.local_time.slice(0, 10) : null;
   const heldForDocuments = history.events.some((row) => isRecord(row) && isRecord(row.detail) && row.detail.incident_type_code === '21_INCT');
-  const active = mapped && ['pending', 'in_transit', 'out_for_delivery'].includes(mapped.status) && mapped.stage !== 'ready_for_pickup';
+  const active = mapped && latest.provider_code !== '1600' && ['pending', 'in_transit', 'out_for_delivery'].includes(mapped.status) && mapped.stage !== 'ready_for_pickup';
   // The widget uses the committed date as a calendar estimate. Old estimates
   // persist after incidents/returns; do not present those as a current promise.
   const expected = active && latest.provider_leg !== 'return' && !heldForDocuments && validEta && latestDay && validEta >= latestDay ? validEta : null;
