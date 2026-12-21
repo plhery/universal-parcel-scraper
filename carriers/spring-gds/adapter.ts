@@ -205,24 +205,42 @@ function writtenWall(raw: string): string | null {
 type ObservationClock = { time: ParsedTime | null } & Pick<CarrierEvent, 'local_time' | 'time_zone' | 'time_zone_basis'>;
 
 /**
+ * A stamp's instant on the destination's wall clock, whose digits it is written in whatever offset PostNL labels it
+ * with: on the country's zone when it keeps one (`postnlDestinationZone`), else the wall clock alone. Null for the
+ * Netherlands, and for Spain, whose mainland keeps Amsterdam's clock: there the label stands.
+ */
+function destinationClock(stamp: string, destination: string): ObservationClock | null {
+  const wall = destination === 'NL' || destination === 'ES' ? null : writtenWall(stamp);
+  if (!wall) return null;
+  const local_time = wall.replace(/\.000$/, '');
+  const zone = postnlDestinationZone(destination);
+  if (!zone) return { time: null, local_time };
+  const time = wallInZone(wall, zone);
+  return time ? { time, local_time, time_zone: zone, time_zone_basis: 'destination' } : { time: null, local_time };
+}
+
+/**
  * A domestic observation's instant. Two kinds carry another clock than the +01:00 or +02:00 PostNL labels them with. Its
  * export record (X01) is written in UTC digits: the destination posts state the export at those digits in UTC, an hour
- * after the label. The arrival in the destination country, its customs and the release there (X02 to X04), and the round
- * there and its new delivery time (Y05, Y07) are written on the destination's wall clock, read on that country's zone when
- * it keeps one (`postnlDestinationZone`). Another destination keeps the label.
+ * after the label. The destination's own scans, from the arrival there to the delivery, are written on its wall clock
+ * (`destinationClock`): PostNL's international tracker dates the delivery at the same digits on the destination's zone.
  */
 function observationClock(observation: JsonObject, destination: string): ObservationClock {
   const stated = explicitOffsetTime(observation.observationDate);
   const code = text(observation.observationCode).trim().toUpperCase();
-  const wall = stated && (code === 'X01' || DESTINATION_CLOCK_CODES.has(code)) ? writtenWall(text(observation.observationDate).trim()) : null;
-  if (!wall) return { time: stated };
-  const zone = code === 'X01' ? 'UTC' : postnlDestinationZone(destination);
-  const time = zone ? wallInZone(wall, zone) : null;
-  return time ? { time, local_time: wall.replace(/\.000$/, ''), time_zone: zone!, time_zone_basis: code === 'X01' ? 'carrier' : 'destination' }
-    : { time: stated };
+  const stamp = text(observation.observationDate).trim();
+  if (stated && DESTINATION_CLOCK_CODE.test(code)) return destinationClock(stamp, destination) ?? { time: stated };
+  const wall = stated && code === 'X01' ? writtenWall(stamp) : null;
+  const time = wall ? wallInZone(wall, 'UTC') : null;
+  return time ? { time, local_time: wall!.replace(/\.000$/, ''), time_zone: 'UTC', time_zone_basis: 'carrier' } : { time: stated };
 }
 
-const DESTINATION_CLOCK_CODES = new Set(['X02', 'X03', 'X04', 'Y05', 'Y07']);
+/**
+ * The codes of the destination's scans: its arrival, customs, release and pickup point (X02 to X05), its sorting centres
+ * and delivery office (X07, X08, X52), its rounds (Y) and its deliveries (Z). The crossing of the border (X19) and the
+ * announcement (X09) are PostNL's own and keep the label.
+ */
+const DESTINATION_CLOCK_CODE = /^(?:X0[234578]|X52|[YZ]\d{2})$/;
 
 /** Projects one `tracking-items` payload. Pure: the offline tests target this. */
 export function parsePostNLTrackingResponse(value: unknown, trackingNumber: string, readAt = new Date()): CarrierResult {
@@ -402,30 +420,39 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     const classified: ClassifiedWording | null = mapped ? { stage: mapped, source: 'carrier_map' }
       : description ? classifyWording(description, 'in_transit') : null;
     const { time, ...zoned } = observationClock(observation, destination);
-    return { observation, description, time, zoned, classified: classified?.source === 'none' ? null : classified };
+    // A scan with a wall clock alone is ordered, and matched with the delivery, by the instant of its label.
+    const labelled = explicitOffsetTime(observation.observationDate)?.timestamp;
+    return { observation, description, time, zoned, labelled, at: time?.timestamp ?? labelled, classified: classified?.source === 'none' ? null : classified };
   });
   // PostNL can receive the parcel again a day later, after its first receipt or a self-service drop-off and a notice
   // that reads in transit: a later receipt is a movement in its network, not a step back.
   for (const scan of scans) {
-    const at = scan.time?.timestamp;
+    const { at } = scan;
     if (scan.classified?.stage !== 'accepted' || at === undefined) continue;
-    if (scans.some((other) => other.classified?.stage === 'accepted' && other.time !== null && other.time.timestamp < at)) {
+    if (scans.some((other) => other.classified?.stage === 'accepted' && other.at !== undefined && other.at < at)) {
       scan.classified = { stage: 'in_transit', source: 'carrier_map' };
     }
   }
   const delivered = collo.isDelivered === true;
-  const deliveredAt = delivered ? explicitOffsetTime(collo.deliveryDate) : null;
+  const deliveryDate = delivered ? explicitOffsetTime(collo.deliveryDate) : null;
+  let deliveredAt = deliveryDate;
   const { estimate, unread } = domesticEstimate(collo);
   // The delivery, when dated, ends the observations: the one at its instant that reads as a delivery, or the only one
-  // there, reports it; otherwise it is added.
-  if (deliveredAt) {
-    const atDelivery = scans.filter((scan) => scan.time?.timestamp === deliveredAt.timestamp);
-    const reported = atDelivery.find((scan) => scan.classified?.stage === 'delivered') ?? (atDelivery.length === 1 ? atDelivery[0] : undefined);
+  // there, reports it, on its own clock; otherwise it is added, on the clock of a delivery there.
+  if (deliveryDate) {
+    const atDelivery = scans.filter((scan) => scan.labelled === deliveryDate.timestamp);
+    let reported = atDelivery.find((scan) => scan.classified?.stage === 'delivered') ?? (atDelivery.length === 1 ? atDelivery[0] : undefined);
     if (reported) reported.classified = { stage: 'delivered', source: 'carrier_map' };
-    else scans.unshift({ observation: {}, description: phaseMessage || 'Delivered', time: deliveredAt, zoned: {}, classified: { stage: 'delivered', source: 'carrier_map' } });
+    else {
+      const { time, ...zoned } = destinationClock(text(collo.deliveryDate).trim(), destination) ?? { time: deliveryDate };
+      reported = { observation: {}, description: phaseMessage || 'Delivered', time, zoned, labelled: deliveryDate.timestamp,
+        at: time?.timestamp ?? deliveryDate.timestamp, classified: { stage: 'delivered', source: 'carrier_map' } };
+      scans.unshift(reported);
+    }
+    deliveredAt = reported.time;
   }
   const newest = (list: typeof scans) => list.reduce<(typeof scans)[number] | undefined>((held, scan) => (
-    !held || (scan.time && (!held.time || scan.time.timestamp > held.time.timestamp)) ? scan : held), undefined);
+    !held || (scan.at !== undefined && (held.at === undefined || scan.at > held.at)) ? scan : held), undefined);
   const latest = newest(scans);
   if (!latest) {
     // An announced parcel PostNL has not received yet has no observations.
@@ -439,7 +466,7 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     const raw = text(observation.observationDate).trim().slice(0, 64);
     const code = text(observation.observationCode).trim();
     return {
-      ...(time ? { time: time.iso, ...zoned } : raw ? { provider_time_text: raw } : {}),
+      ...(time ? { time: time.iso, ...zoned } : zoned.local_time ? { local_time: zoned.local_time } : raw ? { provider_time_text: raw } : {}),
       description,
       ...(/^[A-Z0-9]{1,8}$/i.test(code) ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}),
@@ -456,22 +483,25 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: (delivered && phaseMessage) || latest.description || null,
     last_update: latest.time?.iso ?? null,
+    ...(!latest.time && latest.zoned.local_time ? { last_update_local: latest.zoned.local_time } : {}),
+    // The tracker answers only for the country the parcel goes to.
+    ...(/^[A-Z]{2}$/.test(destination) && destination !== 'NL' ? { destination_country: destination } : {}),
     ...(settled ? { expected_delivery: null } : { ...estimate, ...unread }),
     ...(deliveredAt ? { delivered_at: deliveredAt.iso } : {}),
     events,
   };
 }
 
-/** A scan's instant, for ordering: unknown without a stated or settled offset. */
+/** A scan's instant, for ordering: its wall clock's digits as UTC when no offset is stated or settled, unknown without either. */
 function scannedAt(event: CarrierEvent): number | undefined {
-  const at = event.time ? Date.parse(event.time) : Number.NaN;
+  const at = event.time ? Date.parse(event.time) : event.local_time ? Date.parse(`${event.local_time}Z`) : Number.NaN;
   return Number.isFinite(at) ? at : undefined;
 }
 
 /**
  * The domestic tracker's answer with the international tracker's scans beside it, newest first. An item PostNL issued
- * the S10 number of is on both: the international tracker has its way to PostNL and abroad, the domestic one its
- * handling in PostNL's network with the delivery and its estimate. Each scan is kept as its tracker gives it, except a
+ * the S10 number of, or a 3S parcel bound abroad, is on both: the international tracker has its way to PostNL and
+ * abroad, the domestic one its handling in PostNL's network with the delivery and its estimate. Each scan is kept as its tracker gives it, except a
  * domestic receipt after an international scan that moved the item: PostNL taking in an item flown in, not a step back.
  * The summary is the domestic one's unless the international tracker has the newer scan; the estimate stays the
  * domestic tracker's, which alone has one, while the item is not delivered.
@@ -817,8 +847,10 @@ export class PostNLTracker {
     const address = supplied ? domesticAddress(supplied, country?.trim().toUpperCase() ?? '') : null;
     const comparable = comparableIdentifier(trackingNumber);
     const domestic = domesticNumber(comparable) && address !== null;
-    // An S10 number PostNL issued is on both trackers; another post's is on the domestic one alone.
-    const both = isValidS10TrackingNumber(comparable) && comparable.endsWith('NL');
+    // An S10 number PostNL issued is on both trackers; another post's is on the domestic one alone. So is a 3S parcel sent
+    // within the Netherlands, while one bound abroad is on the international tracker too when it reads the barcode.
+    const both = (isValidS10TrackingNumber(comparable) && comparable.endsWith('NL'))
+      || (READABLE_3S.test(comparable) && address !== null && !address.startsWith('NL-'));
     return runSteps({ carrier: 'spring-gds', budgetMs: budget, signal: context.signal, recorder: this.recorder }, [
       {
         id: 'domestic',

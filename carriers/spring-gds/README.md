@@ -57,8 +57,9 @@ it; everything user-facing says PostNL.
      asked too, for 8 s at most, and its scans are added, so its history and later scans
      are not lost; if it does not answer, the domestic answer stands alone. A domestic
      receipt after an international scan that moved the item reads in transit, and the
-     summary follows the tracker with the newer scan. Another post's S10 number is asked
-     of the domestic tracker alone.
+     summary follows the tracker with the newer scan. A 3S parcel bound abroad, in the
+     format the international tracker reads, is asked of both for the same reason. Another
+     post's S10 number is asked of the domestic tracker alone.
 2. `direct`: two POSTs on the same host.
    - `postnl.post/api/v1/auth/token` returns a visitor token that lasts a day
      (`expires_in`). An empty or implausibly long token is refused.
@@ -120,15 +121,13 @@ it; everything user-facing says PostNL.
 - The domestic tracker labels its observations with Amsterdam's offset, which two kinds do not
   keep. The export record (X01) is written in UTC digits: the destination posts state the
   export at those digits in UTC, an hour after the label, as Postal Ninja gives it. The
-  arrival in the destination country, its customs and the release there (X02 to X04) are
-  written on the destination's wall clock: under the label, parcels to Russia had these
-  records listed before the instant the label gives them. So are the round there and its new
-  delivery time (Y05, Y07), which under the label fall hours after the missed delivery they
-  share a minute with. They are read on the destination's
-  zone when the country keeps one, and Russia's on Moscow's: mail from the Netherlands
-  enters Russia through the Moscow exchange offices, and those parcels' records then fall
-  before the reply. Another destination with several zones, Spain and Portugal included,
-  keeps the label.
+  destination's own scans, from the arrival there to the delivery, are written on its wall
+  clock: the international tracker dates the same delivery at the same digits on the
+  destination's zone. They are read on that zone when the country keeps one, and Russia's on
+  Moscow's: mail from the Netherlands enters Russia through the Moscow exchange offices, and
+  those parcels' records then fall before the reply. A destination with several zones,
+  Portugal included, gives the wall clock alone, and Spain keeps the label, which is its
+  mainland's clock. The crossing of the border is PostNL's scan and keeps the label.
 - Stamps with seven fraction digits (customs, bagging) carry a real `Z`: read as local
   times, they would break the list's order.
 - The domestic tracker's labels carry no category. The shared wording rules stage them,

@@ -1034,6 +1034,40 @@ describe('PostNL domestic tracker', () => {
     expect(times('NL')?.[1]).toEqual(['Y05', '2026-11-30T12:30:00+01:00', undefined]);
   });
 
+  it("reads the destination's sorting, delivery office and pickup point on that country's clock, and its delivery", () => {
+    const abroad = [
+      { observationDate: '2026-11-30T14:20:00+01:00', observationCode: 'Z01', description: 'Shipment has been delivered' },
+      { observationDate: '2026-11-30T09:00:00+01:00', observationCode: 'Y01', description: 'Shipment is on its way to the recipient' },
+      { observationDate: '2026-11-29T20:15:00+01:00', observationCode: 'X08', description: 'Shipment has arrived at the delivery office' },
+      { observationDate: '2026-11-29T08:30:00+01:00', observationCode: 'X07', description: 'Shipment has been sorted' },
+      { observationDate: '2026-11-28T23:00:00+01:00', observationCode: 'X19', description: 'Shipment has crossed the border' },
+    ];
+    const read = (destination: string, observations: unknown[] = abroad) => parsePostNLDomesticResponse(reply(collo({ isDelivered: true,
+      deliveryDate: '2026-11-30T14:20:00+01:00', statusPhase: { index: 4, message: 'Shipment has been delivered' }, observations })), barcode, destination);
+    const bulgaria = read('BG');
+    expect(bulgaria.events?.map((event) => [event.provider_code, event.time, event.stage === 'delivered'])).toEqual([
+      ['Z01', '2026-11-30T14:20:00+02:00', true], ['Y01', '2026-11-30T09:00:00+02:00', false], ['X08', '2026-11-29T20:15:00+02:00', false],
+      ['X07', '2026-11-29T08:30:00+02:00', false], ['X19', '2026-11-28T23:00:00+01:00', false],
+    ]);
+    // The delivery is the scan's, not a second one at the label's instant.
+    expect(bulgaria).toMatchObject({ status: 'delivered', delivered_at: '2026-11-30T14:20:00+02:00', last_update: '2026-11-30T14:20:00+02:00',
+      destination_country: 'BG' });
+    // Without a delivery scan the dated delivery is added, on the same clock.
+    expect(read('SG', abroad.slice(1)).events?.[0]).toEqual({ time: '2026-11-30T14:20:00+08:00', local_time: '2026-11-30T14:20:00', time_zone: 'Asia/Singapore',
+      time_zone_basis: 'destination', description: 'Shipment has been delivered', stage: 'delivered', stage_source: 'carrier_map' });
+    // The United States keep several clocks: the wall clock is given alone, and the delivery still leads.
+    const states = read('US');
+    expect(states.events?.map((event) => [event.provider_code, event.time, event.local_time])).toEqual([
+      ['Z01', undefined, '2026-11-30T14:20:00'], ['Y01', undefined, '2026-11-30T09:00:00'], ['X08', undefined, '2026-11-29T20:15:00'],
+      ['X07', undefined, '2026-11-29T08:30:00'], ['X19', '2026-11-28T23:00:00+01:00', undefined],
+    ]);
+    expect(states).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-11-30T14:20:00' });
+    expect(states.delivered_at).toBeUndefined();
+    // Within the Netherlands the label stands.
+    expect(read('NL')).toMatchObject({ delivered_at: '2026-11-30T14:20:00+01:00' });
+    expect(read('NL').destination_country).toBeUndefined();
+  });
+
   it('reads the observations the reply keeps only for its analytics, without the notes on changing the delivery', () => {
     // A parcel bound abroad: the reply's own list stops at the transport, the analytics list, oldest first, goes on to the border.
     const all = [
@@ -1167,13 +1201,32 @@ describe('PostNL domestic tracker', () => {
   });
 
   it("asks the domestic tracker with another country's postcode given with that country, as PostNL's page does", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse(reply(collo())));
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (domesticUrl(url) ? jsonResponse(reply(collo()))
+      : String(url).endsWith('/token') ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(notFound)));
     const tracker = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
     for (const [postcode, postcodeCountry, key] of [['28001', 'es', 'ES-28001'], ['00-950', 'PL', 'PL-00950'], ['1234 ab', 'NL', 'NL-1234AB']]) {
+      fetcher.mockClear();
       await expect(tracker.track({ number: barcode, postcode, postcodeCountry }, {})).resolves.toMatchObject({ status: 'out_for_delivery' });
-      expect(String(fetcher.mock.lastCall![0])).toBe(`https://jouw.postnl.nl/track-and-trace/api/trackAndTrace/${barcode}-${key}?language=en`);
+      expect(String(fetcher.mock.calls[0]![0])).toBe(`https://jouw.postnl.nl/track-and-trace/api/trackAndTrace/${barcode}-${key}?language=en`);
+      // Bound abroad, the parcel is asked of the international tracker too; within the Netherlands it is on the domestic one alone.
+      expect(fetcher.mock.calls.some(([url]) => String(url).startsWith('https://postnl.post/'))).toBe(postcodeCountry !== 'NL');
     }
-    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it("adds the international tracker's scans to the domestic answer for a 3S parcel bound abroad", async () => {
+    const received = { observationDate: '2026-12-01T18:00:00+01:00', observationCode: 'B01', description: 'Shipment received by PostNL' };
+    const home = reply(collo({ statusPhase: { index: 2, message: 'Synthetic phase' }, observations: [received] }));
+    const events = [
+      { category: 'Processing', country_code: 'BE', status: 31, datetime_local: '2026-12-03T06:10:00Z', status_description: 'The item is at the sorting centre' },
+      { category: 'Pre-advised', country_code: null, status: 1233, datetime_local: '2026-11-30T17:45:00Z', status_description: 'The item is pre-advised to PostNL' },
+    ];
+    const international = vi.fn<typeof fetch>().mockImplementation(async (url) => (domesticUrl(url) ? jsonResponse(home)
+      : String(url).endsWith('/token') ? jsonResponse({ access_token: 'visitor-token' })
+        : jsonResponse({ data: { items: [{ item: barcode, destination_code: 'BE', events }] } })));
+    const now = () => new Date('2026-12-04T12:00:00Z');
+    const merged = await new PostNLTracker({ fetcher: international, now }).fetch(barcode, {}, '1000', 'BE');
+    expect(merged.events?.map((event) => event.provider_code)).toEqual(['31/processing', 'B01', '1233/pre-advised']);
+    expect(merged).toMatchObject({ last_status_text: 'The item is at the sorting centre', destination_country: 'BE' });
   });
 
   it('asks the international tracker when the domestic one finds nothing, and keeps the postcode out of errors', async () => {
