@@ -8,7 +8,7 @@ const api = 'https://www.ems.com.cn/ems-web/mailTrack/queryTrack';
 const url = `https://www.ems.com.cn/queryList?mailNo=${number}`, capture = { captureResponses: [flag, api] };
 const found = { success: true, token: 'PRIVATE', value: { domesticMailResultDtoList: [{ resCode: 'true', traceNo: '',
   receiverAddress: 'PRIVATE', resObj: [{ traceNo: number, bubbleTime: '2030-01-02 12:30', opStateCode: 'O_051',
-    opName: '到达境外目的地', opDesc: 'PRIVATE', senderPhone: 'PRIVATE', gis: 'PRIVATE' }] }] } };
+    opName: '到达境外目的地', opDesc: 'Example Town DO，邮件到达【GB Example County 】', opOrgCity: 'Example Town DO', receiverCity: '英国', senderPhone: 'PRIVATE', gis: 'PRIVATE' }] }] } };
 const response = (payload = found, overrides = {}) => ({ url: () => api, status: () => 200,
   request: () => ({ url: () => api, method: () => 'POST', postDataJSON: () => ({ list: [number], value: [{ orderNum: [number] }] }) }),
   headers: () => ({ 'content-type': 'application/json', 'set-cookie': 'PRIVATE' }),
@@ -173,9 +173,11 @@ test('scopes the helper to the exact China Post page, number and endpoints', () 
   assert.equal(chinaPostBrowserNumber(url.replace(number, '9899999999980'), capture), '9899999999980');
   assert.equal(chinaPostBrowserNumber(url.replace(number, '9799999999980'), capture), null);
 });
-test('projects only matching scan identity, clocks and state labels', () => {
+test('projects matching scans with their clocks, labels, words and places', () => {
   const value = projectChinaPostWebReply(found, number);
-  assert.equal(value.match, true); assert.equal(value.scans[0].state, '到达境外目的地');
+  assert.equal(value.match, true);
+  assert.deepEqual(value.scans, [{ number, time: '2030-01-02 12:30', code: 'O_051', state: '到达境外目的地',
+    text: 'Example Town DO，邮件到达【GB Example County 】', city: 'Example Town DO', receiver: '英国' }]);
   assert.equal(JSON.stringify(value).includes('PRIVATE'), false);
   assert.equal(projectChinaPostWebReply(found, other).match, false);
   assert.equal(projectChinaPostWebReply({ success: false, message: '验证失败 PRIVATE' }, number).reason, 'verification');

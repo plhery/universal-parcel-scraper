@@ -46,8 +46,8 @@ When the app is gated or unreachable, TRAWL submits one number through the blank
 form and solves its ordered-character challenge offline. It types the number:
 the form drops a pasted value, and Camoufox fills a field by pasting. The helper
 binds both the check and tracking requests to the whole number, then checks every returned
-scan's number. It retains only state labels, scan codes and local clocks. The
-web preview always sets `history_truncated`; phone and account dialogs are not
+scan's number. It retains each scan's state label, code, local clock, text and
+place, and the recipient's country. The web preview always sets `history_truncated`; phone and account dialogs are not
 completed. A form that fails to initialise ends the lookup; reloading the page
 rarely brought it back. The tracker's scripts and styles, which a fresh context
 reads from China before the form appears, are kept between lookups as a browser
@@ -176,17 +176,22 @@ the preview showed it. Because one history mixes these clocks, the catalog
 timezone stays UTC with local clocks, and `last_update` is set only when the
 newest scan is on China's clock.
 
-## Privacy
+## Delivery details
 
-The reply also carries the collector, deliverer and operator names and phones,
-masked sender and receiver cities, the receiver's arrival city, notes, map
-traces and courier photo links. None of these is read; of the collector
-record, only its time and office are, for the acceptance event. Domestic EMS
-scan texts embed courier names, mobile numbers and branch phones, so each text
-is cut at its first clause. A text that still names a person, a phone, a signer or
-an unrecognised bracketed value is replaced by its state label: a return to
-sender (711) reads "已退回", shown as "Returned". A delivery logged after that return, as at an office
-in China for an item bound abroad, is the return delivered to its sender and reads returned.
+A scan's status is the first clause of its text, or its state label when that clause names a
+courier, a signer or an unrecognised bracketed value: a return to sender (711) reads "已退回",
+shown as "Returned". A text naming a courier, a signer or a hotline is kept whole as the event's
+`original_description`. The preview gives every scan's text, kept the same way.
+[details.ts](details.ts) reads the rest from the texts:
+
+- who took a delivered parcel (`signed_by`: "已代收【…】", "签收人：…");
+- the shop, station or locker a parcel waits at (`pickup_point`: "已派送至【…】");
+- each preview scan's place. Lines word it their own way: a town or an office ("Example Town DO"),
+  one in brackets after the event ("Delivered【Example Town】"), or the postcode of the delivery
+  ("SW1A 1AA DELIVERED"). A place that only repeats the event leaves the country the text names.
+
+A delivery logged after a return to sender, as at an office in China for an item bound abroad, is
+the return delivered to its sender and reads returned.
 
 ## Limitations
 

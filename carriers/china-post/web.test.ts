@@ -31,6 +31,45 @@ describe('China Post public web preview', () => {
       .toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery failed' });
   });
 
+  // The shapes the preview gives a line's scans abroad, on public places and postcodes.
+  it.each([
+    ['O_016', '已签收', 'SW1A 1AA DELIVERED', 'SW1A 1AA DELIVERED，已妥投【GB ENG SW1A 1AA DELIVERED】', 'SW1A 1AA, GB'],
+    ['O_016', '已签收', '70119 DELIVERED', '70119 DELIVERED，已妥投【US Louisiana 70119 DELIVERED】', '70119, US'],
+    ['O_016', '已签收', 'MCALLEN, TX 78501', 'MCALLEN, TX 78501，已妥投【US TX MCALLEN， TX 78501】', 'MCALLEN, TX 78501'],
+    ['O_016', '已签收', 'Newcastle-2', 'Newcastle-2，已妥投【AU New South Wales Newcastle-2】', 'Newcastle-2, AU'],
+    ['O_016', '已签收', 'IZT-Example.DS', 'IZT-Example.DS，已妥投【MX Ciudad de México IZT-Example.DS】', 'IZT-Example.DS, Ciudad de México, MX'],
+    ['O_016', '已签收', 'Delivered【Swindon】', 'Delivered【Swindon】，已妥投【GB Delivered【Swindon】', 'Swindon, GB'],
+    ['O_014', '派送中', 'Dispatching【Snodland Me6 5aa】', 'Dispatching【Snodland Me6 5aa】，出门投递【GB Dispatching【Snodla】', 'Snodland ME6 5AA, GB'],
+    ['O_014', '派送中', 'Out For Delivery', 'Out For Delivery，出门投递【GB ENG Out For Delivery】', 'United Kingdom'],
+    ['O_008', '到达境外目的地', 'North West Midlands MC', 'North West Midlands MC，邮件到达处理中心【GB Stoke-on-Trent 】', 'North West Midlands MC'],
+    ['O_008', '到达境外目的地', 'SHEFFIELD MC', 'SHEFFIELD MC，邮件到达处理中心【GB England SHEFFIELD MC】', 'SHEFFIELD MC, GB'],
+    ['O_046', '清关中', 'SHENZHEN', 'SHENZHEN，出口清关完成【SHENZHEN】', 'SHENZHEN'],
+    ['O_046', '清关中', 'Export Customs Clearance Completed', 'Export Customs Clearance Completed，出口清关完成【Export Customs Clearance Completed】', undefined],
+    ['O_035', '运送中', 'Departure from Airport', 'Departure from Airport，启运【日本】', 'Japan'],
+    ['305', '运送中', '深圳市', '深圳市，邮件离开【示例营业部】，正在发往【示例中心】', '深圳市'],
+  ] as const)('places scan %s, %s at %s', (code, state, city, text, location) => {
+    const result = parseChinaPostWebPreview(page(entry({ success: true, match: true,
+      scans: [{ ...scan, code, state, city, text, receiver: '英国 Example County' }] })), number);
+    expect(result.events![0]!.location).toBe(location);
+    expect(result.events![0]!.original_description).toBe(text);
+    expect(result.destination_country).toBe('GB');
+  });
+
+  it('names who took the parcel and where it waits', () => {
+    const domestic = (code: string, state: string, text: string) => parseChinaPostWebPreview(page(entry({ success: true, match: true,
+      scans: [{ ...scan, code, state, city: '武汉市', text, receiver: '武汉市' }] })), number);
+    const contact = '如有疑问请电联快递员【示例，电话:10000000000】';
+    expect(domestic('704', '已签收', `武汉市，您的快件已代收【示例站签收】，${contact}`)).toMatchObject({ signed_by: '示例站',
+      last_status_text: 'Delivered', events: [{ description: 'Delivered', location: '武汉市', original_description: expect.stringContaining(contact) }] });
+    expect(domestic('704', '已签收', '武汉市，您的快件已签收【本人签收】')).toMatchObject({ signed_by: '本人' });
+    expect(domestic('747', '待取件', `武汉市，您的快件已派送至【示例超市(东门)】，自提点电话:10000000000，请您凭取件码领取快件，${contact}`))
+      .toMatchObject({ pickup_point: '示例超市(东门)', current_stage: 'ready_for_pickup' });
+    const round = domestic('702', '派送中', `武汉市，快件正在派送中，${contact}`);
+    expect(round).not.toHaveProperty('signed_by');
+    expect(round).not.toHaveProperty('pickup_point');
+    expect(round).not.toHaveProperty('destination_country');
+  });
+
   it('binds the request, every scan and the final response', () => {
     for (const row of [entry(undefined, { trackingNumberSubmitted: 'ZS00000000002' }), entry({ success: true, match: false }),
       entry({ success: true, match: true, scans: [{ ...scan, number: 'ZS00000000002' }] })]) {

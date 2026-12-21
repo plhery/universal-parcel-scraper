@@ -3,6 +3,7 @@ import { ChallengeError, IndeterminateError, InputRequiredError, NoHistoryError,
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { TrawlScrapeResponse } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { chinaPostPickupPoint, chinaPostPreviewDestination, chinaPostPreviewPlace, chinaPostSigner } from './details.js';
 import { chinaClock, chinaPostDescription, PROVIDER } from './parser.js';
 import { chinaPostEnglish, chinaPostStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
@@ -11,7 +12,7 @@ export const CHINA_POST_WEB = 'https://www.ems.com.cn/queryList';
 export const CHINA_POST_WEB_FLAG = 'https://www.ems.com.cn/ems-web/trackTestQuery/getLogisticsTestFlag';
 export const CHINA_POST_WEB_TRACE = 'https://www.ems.com.cn/ems-web/mailTrack/queryTrack';
 
-/** Read only the helper's identity-bound, privacy-filtered guest preview. */
+/** Read the helper's identity-bound guest preview. */
 export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: string): CarrierResult {
   const entries = page.capturedResponses.filter(row => [CHINA_POST_WEB_FLAG, CHINA_POST_WEB_TRACE].includes(row.url));
   const entry = entries.at(-1);
@@ -46,6 +47,7 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
   const events: CarrierEvent[] = [];
   // Each scan's state label, which stages it; the event shows its English.
   const labels: string[] = [];
+  let destination: string | undefined, signer: string | undefined, pickup: string | undefined;
   for (const scan of [...scans].reverse()) {
     if (!isRecord(scan) || scan.number !== number || typeof scan.time !== 'string'
       || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?$/.test(scan.time)
@@ -57,13 +59,20 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
     if (!date.isValid || !description) throw new SchemaError(PROVIDER, 'China Post returned an unreadable guest scan');
     const stage = chinaPostStatus(scan.code, description)?.stage;
     labels.push(description);
+    const [text, city, receiver] = [scan.text, scan.city, scan.receiver].map(value => typeof value === 'string' ? value.trim() : '') as [string, string, string];
+    const location = chinaPostPreviewPlace(city, text, stage === 'delivered' || stage === 'out_for_delivery');
+    destination ??= chinaPostPreviewDestination(receiver);
+    if (stage === 'delivered') signer ??= chinaPostSigner(text);
+    if (stage === 'ready_for_pickup') pickup ??= chinaPostPickupPoint(text);
     // The preview dates the destination post's scans on China's clock too: on its own,
     // a delivery or a round out for delivery would fall after the preview showed it.
     events.push({ ...chinaClock(date.toFormat("yyyy-MM-dd'T'HH:mm:ss")), description: chinaPostEnglish(description) ?? description,
+      ...(text ? { original_description: text } : {}), ...(location ? { location } : {}),
       ...(scan.code ? { provider_code: scan.code } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }
   const current = chinaPostStatus(events[0]!.provider_code ?? '', labels[0]!);
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: events[0]!.description, last_update: events[0]!.time ?? null, last_update_local: events[0]!.local_time,
+    ...(destination ? { destination_country: destination } : {}), ...(signer ? { signed_by: signer } : {}), ...(pickup ? { pickup_point: pickup } : {}),
     history_truncated: true, events };
 }

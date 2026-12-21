@@ -406,12 +406,18 @@ who signed for or took the parcel, and the code that releases it at a locker or 
 read them as the carrier gives them, masked or not. Adapters and universal providers keep a
 scan's wording and place as the carrier gives them too. `hasPrivateDeliveryDetails` tells whether
 they name a code, a door number or a signature, for a host that shows the history to people other
-than the parcel's owner: it shows such a scan only to the owner.
+than the parcel's owner: it shows such a scan only to the owner. `withoutChineseMobiles` takes a
+courier's phone out of the words those people read.
+An adapter drops none of these because they are personal: the person who reads them is the one
+waiting for the parcel, and who took it, where it was left, the courier's name and phone, a
+delivery note or the delivery's postcode answer "where is it?" when a parcel says Delivered and
+is not there. A scan that names one keeps it in its words when the carrier writes it there. When an
+adapter shows a scan under a short label or in English, the carrier's whole text goes in the event's
+`original_description`. The sender's contact details and the staff numbers of a carrier's system answer
+nothing and stay out, and a result has no field for a photo or a signature image.
 Result normalization drops an e-mail address from scan words, places and `last_status_text`,
 with the "to" or brackets around it: it says nothing about the parcel, and a scan's words go
-wherever the history is shown. A universal provider's result drops a mainland Chinese mobile
-number from scan words too, with the label or brackets that introduce it: Chinese couriers'
-own results leave out the courier's phone, and a relayed copy shows no more than they do.
+wherever the history is shown.
 
 A result's `pickup_point` is the point the parcel waits at for collection: its name, then its
 address on the following lines. On a delivered parcel it is the point the recipient collected

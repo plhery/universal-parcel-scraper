@@ -17,7 +17,6 @@ import { deliveryForecastRemainder, nonterminalEnglishReturn } from '../../core/
 import { STAGES as CATALOG_STAGES, type Stage } from '#catalog';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import { withoutChineseMobiles } from '../../core/result/phone.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
 import { PROGRESS } from '../../core/result/partial.js';
 import { comparablePlace } from '../../core/result/repeats.js';
@@ -116,19 +115,21 @@ const POSTCODE_AFTER_COUNTRY = /^(.+,\s*([A-Z]{2}))\s*,\s*\d{4,6}(?:-\d{4})?$/;
 // Poste Italiane delivers "dalla sede operativa di" the depot's town, which providers also translate.
 const DEPOT_PREFIX = /^(?:dalla sede operativa di|from the operational headquarters in)\s+/i;
 // Royal Mail appends a Post Office branch's postcode in brackets ("Example Post Office [ZZ9 9ZZ]"), which providers copy.
-const BRACKETED_POSTCODE = /\s*\[\s*[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\s*\]$/i;
+const BRACKETED_POSTCODE = /\s*\[\s*([A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2})\s*\]$/i;
 // China Post follows a town with its office's eight-digit code ("示例市 99999999"), which providers copy.
 const OFFICE_CODE = /(?<=\p{Script=Han})\s+\d{8}$/u;
 // Correios Brazil labels a unit abroad with "País", which providers translate: "Country, CHILE".
 const COUNTRY_LABEL = /^(?:country|pa[ií]s)\s*[,:-]\s*/i;
 // China Post's feed, which providers relay, can give a scan's status where its place belongs,
-// at times with the place after it in 【】: "Departure from【Example】", "Out For Delivery",
-// "99999 DELIVERED". The feed cuts long values, and an unclosed 【 holds a cut name.
+// at times with the place after it in 【】, or the delivery's postcode before it: "Departure from【Example】",
+// "Out For Delivery", "99999 DELIVERED", "ZZ9 9ZZ DELIVERED". The feed cuts long values, and an unclosed 【 holds a cut name.
 const STATUS_PLACE = /^(?:arri[vy]al at|departure from|dispatching|received by carrier|in transit|out for delivery|(?:(?:export|import) )?customs clearance completed|(?:\d[\d ]*(?:[A-Z]{2} )?)?delivered)(?: (?:destination )?airport| processing cent(?:er|re))?\s*(?:【(?:([^【】]*)】.*|[^【】]*))?$/i;
 // The same feed's arrival given with its country's airport, "Arrival at Example Airport".
 const AIRPORT_PLACE = /^(?:arri[vy]al at|departure from) (\p{L}[\p{L} .'-]{1,60}?) airport$/iu;
-// A full Canadian or British postcode after a town, which can narrow down a recipient's area.
-const FULL_POSTCODE = /\s+(?:[A-Z]\d[A-Z] ?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2})$/i;
+// The same feed's delivery at a British postcode, "ZZ9 9ZZ DELIVERED".
+const POSTCODE_DELIVERED = /^([A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}) delivered$/i;
+// A full Canadian or British postcode after a town, "Example Town Zz9 9zz".
+const FULL_POSTCODE = /\s+([A-Z]\d[A-Z] ?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2})$/i;
 // A post's posting office given by its postcode alone, after its country's code or not ("PL99999", "99999"),
 // as providers relay UPU scans: a sender's area, which names the country at most.
 const POSTCODE_ONLY = /^(?:([A-Z]{2})[- ]?)?\d{4,6}$/;
@@ -208,9 +209,11 @@ function usFacilityPlace(location: string): string | undefined {
 
 /** The place a status given as a location names in 【】 or before its airport, '' when it names none, or undefined for any other location. */
 function statusPlace(location: string): string | undefined {
+  const postcode = POSTCODE_DELIVERED.exec(location)?.[1];
+  if (postcode) return postcode.toUpperCase();
   const status = STATUS_PLACE.exec(location);
   if (!status) return AIRPORT_PLACE.exec(location)?.[1];
-  const named = (status[1] ?? '').replace(FULL_POSTCODE, '').trim();
+  const named = (status[1] ?? '').trim().replace(FULL_POSTCODE, (_, code: string) => `, ${code.toUpperCase()}`);
   return /\p{L}/u.test(named) ? named : '';
 }
 
@@ -229,8 +232,7 @@ function offsetPlace(location: string): string | undefined {
 
 /**
  * The place a provider reports for a scan, without the words before a depot's
- * town, the number and kind CTT writes before a site's name, a branch's postcode, which can narrow down a sender's or recipient's
- * area, a "Country" label or a status given before the place, unless it is a
+ * town, the number and kind CTT writes before a site's name, a "Country" label or a status given before the place, unless it is a
  * label or placeholder ("--") that names no place, a status title ending with
  * the country it concerns (`COUNTRY_TITLE`) or Posti's "abroad" label. A
  * postcode given alone is the country its code names, if any, and one given
@@ -241,7 +243,7 @@ function offsetPlace(location: string): string | undefined {
  * and a country a feed added goes (`withoutAddedCountry`).
  */
 export function place(value: unknown): string {
-  const read = withoutRepeatedParts(withoutCttSiteNumber(text(value).slice(0, 200)).replace(DEPOT_PREFIX, '').replace(BRACKETED_POSTCODE, '').replace(OFFICE_CODE, '').replace(COUNTRY_LABEL, ''));
+  const read = withoutRepeatedParts(withoutCttSiteNumber(text(value).slice(0, 200)).replace(DEPOT_PREFIX, '').replace(BRACKETED_POSTCODE, ', $1').replace(OFFICE_CODE, '').replace(COUNTRY_LABEL, ''));
   const location = statusPlace(read) ?? offsetPlace(read) ?? usFacilityPlace(read) ?? postcodeCountry(read)
     ?? withoutAddedCountry(withoutPostcodeAfterCountry(read));
   return /[\p{L}\p{N}]/u.test(location) && !NOT_PLACES.test(location) && !COUNTRY_TITLE.test(location) && !isPostiAbroadLabel(location)
@@ -1804,25 +1806,13 @@ function mergedCopy(earlier: CarrierEvent, later: CarrierEvent): CarrierEvent {
   return scan;
 }
 
-/**
- * A relayed scan without the mainland Chinese mobile numbers its words give (`withoutChineseMobiles`), as the
- * couriers' own results leave them out; none when its words were only that.
- */
-function withoutMobiles(value: CarrierEvent): CarrierEvent | null {
-  const description = value.description ? withoutChineseMobiles(value.description) : value.description;
-  if (description === value.description) return value;
-  return description ? { ...value, description } : null;
-}
-
 export function result(events: CarrierEvent[], source: UniversalSource, preserveOrder = false): CarrierResult {
   // Wall times sort alongside UTC instants only approximately; providers that
   // omit offsets everywhere pass preserveOrder instead.
   const scans: CarrierEvent[] = [];
   const copies = new Map<string, number[]>();
   const now = Date.now();
-  for (const relayed of events) {
-    const entry = withoutMobiles(relayed);
-    if (!entry) continue;
+  for (const entry of events) {
     const event = withoutWordingAsPlace(withoutOfficeAhead(aheadStep(entry, now)));
     if (lookupNotice(event, now)) continue;
     const key = `${moment(event)}|${copyWording(event)}`;

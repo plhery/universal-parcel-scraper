@@ -146,12 +146,12 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
 - Carriers word one delivery each their own way, so two deliveries at one instant are copies
   of one scan in any words. The scan keeps the copy that says more than a bare "Delivered",
   else the one with a place, and a place only the other gives.
-- Privacy: a scan keeps the carrier's wording and place, also when they name a PIN, an
-  access or pickup code, a door number or a signatory. A host shows such a scan only to the
-  parcel's owner (`hasPrivateDeliveryDetails`). Recipient
-  fields are never read. A place leaves out a branch's postcode, and a postcode given
-  alone as a place, as UPU posting scans relay it, becomes the country its code names
-  or no place. A place loses a country given twice, the destination's country a line
+- A scan keeps the carrier's wording and place, also when they name a PIN, an access or
+  pickup code, a door number, a signatory or a courier and their phone. A host shows such a scan
+  only to the parcel's owner (`hasPrivateDeliveryDetails`, `withoutChineseMobiles`). A postcode after
+  a town or a branch is a part of the place ("Example Post Office, ZZ9 9ZZ"), and a delivery at a
+  British postcode alone is there. A number alone, as UPU posting scans relay the sender's
+  postcode, becomes the country its code names or no place. A place loses a country given twice, the destination's country a line
   appends to its warehouse in China ("Shanghai, United States"), and the town and ZIP code
   China Post's feed adds after a US facility's town and state.
 - One wording-to-stage vocabulary serves all providers. Unmatched wording stays

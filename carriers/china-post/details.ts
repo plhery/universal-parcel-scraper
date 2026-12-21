@@ -1,0 +1,67 @@
+import { locatePlace } from '../../places/index.js';
+import { chinaPostCountry, chinaPostPlace } from './status.js';
+
+// What a delivery's text gives between 【】 or after the label: "您的快件已代收【示例站签收】", "已签收【本人】",
+// "已妥投，签收人：示例".
+const SIGNER = /(?:已(?:代)?签收|已代收)【([^【】]{1,60})】|签收人\s*[:：]\s*([^，,。；;、【】]{1,40})/u;
+
+/** Who took the parcel, as a delivery's text names them ("本人" is the recipient), or undefined. */
+export function chinaPostSigner(text: string): string | undefined {
+  const match = SIGNER.exec(text);
+  const signer = (match?.[1] ?? match?.[2] ?? '').replace(/^签收人\s*[:：]\s*/u, '').replace(/(?<=.)签收$/u, '').trim();
+  return signer || undefined;
+}
+
+/** The locker, shop or station a parcel waits at: "您的快件已派送至【示例超市(东门)】，自提点电话:…，请您凭取件码领取快件". */
+export function chinaPostPickupPoint(text: string): string | undefined {
+  return /已(?:派送|投递|送达?)至【([^【】]{1,100})】(?=.*(?:自提|取件|领取))/u.exec(text)?.[1]?.trim() || undefined;
+}
+
+// The guest preview gives a line's own words where a scan's place belongs, at times with the place in 【】 or before
+// "DELIVERED": "Out For Delivery", "Departure from Airport", "Delivered【Example Town】", "SW1A 1AA DELIVERED".
+const EVENT_WORDS = String.raw`(?:arriv(?:al|ed)|depart(?:ure|ed)|dispatch(?:ing|ed)|delivered|out for delivery|in transit|received|(?:export |import )?customs clearance|shipment|picked up|handed over|flight|held|processed)`;
+const EVENT_PLACE = new RegExp(String.raw`^${EVENT_WORDS}\b[^【】]*(?:【([^【】]*)】?)?$`, 'iu');
+const BEFORE_DELIVERED = /^(.+?)\s+DELIVERED$/;
+const REGION_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
+const GB_POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i;
+/** The 【】 after the label: the destination's code, its region and the place again, at times cut, or a place alone. */
+const CLOSING = /【(?:([A-Z]{2})(?=[\s】]))?\s*(.*?)】?$/u;
+
+/**
+ * The place of one guest preview scan, from its place and its text ("Example Town DO，已妥投【GB Example County 】"):
+ * the town or office, or the postcode of a delivery that gives it alone, then the country. The text's region is the
+ * recipient's: a round's or delivery's depot no gazetteer knows ("IZT-Example.DS") or a postcode takes it too.
+ */
+export function chinaPostPreviewPlace(city: string, text: string, delivering: boolean): string | undefined {
+  const closing = CLOSING.exec(text.startsWith(city) ? text.slice(city.length) : text);
+  const country = closing?.[1];
+  const words = EVENT_PLACE.exec(city);
+  let place = (words ? words[1] ?? '' : BEFORE_DELIVERED.exec(city)?.[1] ?? city).trim();
+  // "启运【香港】": the place is after the label alone.
+  if (!place && !country) place = closing?.[2]?.trim() ?? '';
+  if (EVENT_PLACE.test(place)) place = '';
+  if (country === 'GB') place = place.replace(GB_POSTCODE, (postcode) => postcode.toUpperCase());
+  if (!place) return country && REGION_NAMES.of(country);
+  if (!country) return chinaPostPlace(place);
+  // "EXAMPLE TOWN, TX 99999" is whole.
+  if (/, [A-Z]{2} \d{5}(?:-\d{4})?$/.test(place)) return place;
+  const known = [`${place}, ${country}`, place].find((written) => {
+    const found = locatePlace(written, { countries: [country], carriers: ['china-post'] });
+    return found?.precision === 'city' && found.country === country;
+  });
+  const region = !known && delivering ? regionOf(closing?.[2] ?? '', city) : '';
+  return known ?? [place, region, country].filter(Boolean).join(', ');
+}
+
+/** The region the closing 【】 gives before it repeats the scan's place, when it is one: "ENG" is a code. */
+function regionOf(closing: string, city: string): string {
+  const repeated = city.replaceAll(',', '，');
+  const at = closing.indexOf(repeated);
+  const region = (at < 0 ? closing.replace(/【.*$/u, '') : closing.slice(0, at)).trim();
+  return /^[\p{L}][\p{L} .'’-]{3,}$/u.test(region) && !EVENT_PLACE.test(region) ? region : '';
+}
+
+/** The country of the preview's recipient, "英国 Example County" or "美国". */
+export function chinaPostPreviewDestination(receiver: string): string | undefined {
+  return chinaPostCountry(receiver.split(/[\s，,]/u, 1)[0]!);
+}

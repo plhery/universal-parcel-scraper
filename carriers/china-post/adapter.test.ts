@@ -68,10 +68,11 @@ describe('China Post adapter', () => {
     expect(signatures.size).toBe(2);
   });
 
-  it('returns no courier, signer, recipient or map data', async () => {
+  it('returns the scans in China Post\'s words, and no map or staff data', async () => {
     const result = await instance(transport(open, () => json(text('returned')))).track({ number: NUMBER });
     expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Returned' });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|10000000000|11183|0\.00000|example\.invalid|签收|快递员|电话/);
+    expect(result.events?.[0]).toMatchObject({ description: 'Returned', original_description: expect.stringContaining('快递员') });
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE_(?!SIGNER|COURIER)|0\.00000|example\.invalid/);
   });
 
   it('rejects numbers outside its scope before any request', async () => {

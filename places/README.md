@@ -217,6 +217,10 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   "60600,60600", on a parcel that may be in the US). Its first three digits name
   an area, placed from `zipcodes.json` in the town that holds most of the area's codes. An
   area many towns share places nothing.
+- A place given only by a British postcode, alone, before its country or after words that name no
+  town ("SW1A 1AA", "Example Post Office, SW1A 1AA"), is at the postcode's district, the part before the
+  space, from `gb-postcodes.json`, under the name of the district's town. A US ZIP Code before its
+  country ("60600, US") is read like USPS's.
 - Text that names only a country gets that country, marked `country`, so the map shades
   the country instead of pinning a town. A DHL operation followed only by a country name
   also places that country; the carrier's name alone supplies no country. A country name
@@ -420,6 +424,8 @@ town are left out.
 codes of two letters, from Unicode CLDR's subdivision validity data, former codes included.
 `node scripts/generate-zipcodes.mjs` builds `zipcodes.json` from the GeoNames US postal
 codes: a ZIP Code prefix goes to the town that holds most of its codes, three or more.
+`node scripts/generate-gb-postcodes.mjs` builds `gb-postcodes.json` from the GeoNames GB postal
+codes: each district's middle, and the largest town near it, a tenfold population counting for 5 km.
 Then run `node scripts/generate-region-towns.mjs`: the carrier catalog keeps
 the towns of a few US states and Canadian provinces from it. `npm run test:generated`
 checks this projection.

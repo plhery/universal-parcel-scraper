@@ -24,7 +24,7 @@ export function chinaPostBrowserNumber(raw, capture = {}) {
     && capture.captureResponses?.length === 2 && capture.captureResponses[0] === FLAG && capture.captureResponses[1] === API ? number : null;
 }
 
-/** The guest preview's state labels and clocks, excluding contacts, addresses and CAPTCHA material. */
+/** The guest preview's scans in the carrier's words, with their places and the countries it names, without CAPTCHA material. */
 export function projectChinaPostWebReply(payload, number) {
   if (!payload || typeof payload.success !== 'boolean') return { invalid: true };
   if (!payload.success) {
@@ -40,10 +40,12 @@ export function projectChinaPostWebReply(payload, number) {
   if (record?.resCode !== 'true' || !Array.isArray(scans) || scans.length > 100) return { invalid: true };
   if ((record.traceNo && record.traceNo !== number) || scans.some(scan => scan?.traceNo !== number)) return { success: true, match: false };
   const label = value => typeof value === 'string' && /^[\u3400-\u9fff]{1,16}$/.test(value) ? value : '';
+  const words = (value, length) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, length) : '';
   return { success: true, match: true, scans: scans.map(scan => ({ number,
     time: typeof scan.bubbleTime === 'string' && scan.bubbleTime.length <= 32 ? scan.bubbleTime : '',
     code: typeof scan.opStateCode === 'string' && /^[A-Z0-9_]{1,20}$/.test(scan.opStateCode) ? scan.opStateCode : '',
     state: label(scan.opName) || label(scan.opStateName),
+    text: words(scan.opDesc, 1000), city: words(scan.opOrgCity, 200), receiver: words(scan.receiverCity, 100),
   })) };
 }
 

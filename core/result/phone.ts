@@ -15,9 +15,8 @@ const HAN = /\p{Script=Han}/u;
 
 /**
  * Words without the mainland Chinese mobile numbers they give, with the label or brackets that
- * introduce one: a courier's or station keeper's own phone, as Chinese couriers' own results leave
- * them out. Scan words reach whoever a parcel's history is shown to. Words naming none are returned
- * unchanged.
+ * introduce one: a courier's or station keeper's own phone. Results keep it, for the parcel's owner to call;
+ * a host leaves it out where it shows the history to other people. Words naming none are returned unchanged.
  */
 export function withoutChineseMobiles(text: string): string {
   if (!/1[3-9]\d{9}/.test(text)) return text;

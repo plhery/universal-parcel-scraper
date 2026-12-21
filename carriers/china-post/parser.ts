@@ -6,6 +6,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
+import { chinaPostPickupPoint, chinaPostSigner } from './details.js';
 import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostPlace, chinaPostStateStatus, chinaPostStatus } from './status.js';
 
 export const PROVIDER = 'China Post';
@@ -78,26 +79,27 @@ export function checkChinaPostGate(payload: unknown): void {
   if (reply.info === 3) throw new NoHistoryError(PROVIDER, 'China Post has no tracking information for this number yet');
 }
 
-// Contact and signature prose: courier names and phones, signers, hotlines.
-const PERSONAL = /电话|手机|致电|联系|快递员|投递员|揽投员|揽收员|派送员|派件员|收派员|配送员|司机|签收|签字|收件人|寄件人|收货人|本人|代收|姓名|热线|\d{5,}|\d{3,4}-\d{3,}/;
+// Contact and signature prose, which is no status: courier names and phones, signers, hotlines.
+const CONTACT = /电话|手机|致电|联系|快递员|投递员|揽投员|揽收员|派送员|派件员|收派员|配送员|司机|签收|签字|收件人|寄件人|收货人|本人|代收|姓名|热线|\d{5,}|\d{3,4}-\d{3,}/;
 // Bracketed offices, workshops, exchanges, airports and the cities and
 // counties of flight legs end with one of these. 区 is left out: it also ends
 // residential compounds (小区). A bare 州 or 省 can end a given name, so only
 // an autonomous prefecture's full name counts.
 const OFFICE = /(?:局|部|中心|站|所|处|公司|仓|港|场|口岸|海关|网点|营业厅|厅|机场|航空|车间|市|县|自治州)$/;
 
-function safeText(value: string): boolean {
-  if (!value || PERSONAL.test(value) || /[【】]/.test(value.replace(/【[^【】]*】/g, ''))) return false;
+function statusText(value: string): boolean {
+  if (!value || CONTACT.test(value) || /[【】]/.test(value.replace(/【[^【】]*】/g, ''))) return false;
   return [...value.matchAll(/【([^【】]*)】/g)].every(([, inner]) => OFFICE.test(inner!) || chinaPostCountry(inner!) !== undefined);
 }
 
 /**
- * The first clause of a scan's text when it names only offices or countries;
- * otherwise the scan's state label. Later clauses carry courier contacts.
+ * The status a scan's text opens with, its first clause when it names only offices or
+ * countries; otherwise the scan's state label. A text that names a courier, a signer or a
+ * hotline is kept whole beside it, as the event's `original_description`.
  */
 export function chinaPostDescription(operation: unknown, state: unknown): string {
   const first = clean(operation, 500).split(/[，,。;；！!？?:：]/, 1)[0]!.trim().slice(0, 120);
-  if (safeText(first)) return first;
+  if (statusText(first)) return first;
   // State labels are short enumerated words ("已签收"), never contact prose.
   const label = clean(state, 40);
   return /^[\u4e00-\u9fff]{1,16}$/.test(label) && !/电话|手机|联系|姓名|员/.test(label) ? label : '';
@@ -153,10 +155,8 @@ function scanTime(value: unknown): string {
 }
 
 function scanLocation(value: unknown): string | undefined {
-  const location = clean(value, 100);
-  return location && !PERSONAL.test(location) ? location : undefined;
+  return clean(value, 100) || undefined;
 }
-
 
 /**
  * Whether one of the destination's own offices made the scan: its code is the
@@ -227,10 +227,10 @@ function acceptanceScan(collector: unknown, oldest: CarrierEvent): CarrierEvent 
 }
 
 /**
- * Project the trace answer. Only scan time, code, text, state label, office
- * and office code are read, plus the collector's time and office, the scan
- * count and the destination country label; contact, address, courier,
- * signature and map fields are never touched.
+ * Project the trace answer: each scan's time, code, text, state label, office
+ * and office code, the collector's time and office, the scan count, the
+ * destination country label, and who took the parcel or where it waits as the
+ * scans' texts name them.
  */
 export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResult {
   const number = normalizeChinaPostNumber(raw);
@@ -255,6 +255,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
   const destination = country ? chinaPostCountry(country) : undefined;
   const kept: Scan[] = [];
   const seen = new Set<string>();
+  let signer: string | undefined, pickup: string | undefined;
   const arrivals = new Set(scans.flatMap((scan) => (isRecord(scan) && cleanScalar(scan.operationCode, 16) === DESTINATION_ARRIVAL
     && atDestination(scan, destination) ? [scanOffice(scan)] : [])));
   const returnedAt = scans.findIndex((scan) => isRecord(scan) && cleanScalar(scan.operationCode, 16) === RETURNED_TO_SENDER);
@@ -278,7 +279,10 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     const copied = DESTINATION_CLOCK.has(code) || (code === ARRIVED_ABROAD && arrivals.has(scanOffice(scan)));
     const clock = local && copied ? { local_time: time } : chinaClock(time);
     // The label shows in English where one is known; the code and state label stage it.
-    const event: CarrierEvent = { ...clock, description: chinaPostEnglish(description) ?? description, ...(location ? { location } : {}),
+    const text = clean(scan.operation, 1000);
+    if (status?.stage === 'delivered') signer ??= chinaPostSigner(text);
+    if (status?.stage === 'ready_for_pickup') pickup ??= chinaPostPickupPoint(text);
+    const event: CarrierEvent = { ...clock, description: chinaPostEnglish(description) ?? description, ...(CONTACT.test(text) ? { original_description: text } : {}), ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}), ...(status ? { stage: status.stage, stage_source: 'carrier_map' } : {}) };
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
@@ -304,6 +308,8 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     last_update: latest.time ?? null,
     last_update_local: latest.local_time,
     ...(destination ? { destination_country: destination } : country ? { destination_country_name: country } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(pickup ? { pickup_point: pickup } : {}),
     ...(truncated ? { history_truncated: true } : {}),
     events: acceptance ? [...newest, acceptance] : newest,
   };

@@ -354,11 +354,12 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...stored, location: '' }, { ...stored, location: 'Example System Park, US' })).toBe(false);
   });
 
-  it("lets a universal copy that lost a Post Office branch's postcode take over its stored row", () => {
+  it("lets a universal copy with a Post Office branch's postcode as a part of the place take over its stored row", () => {
     const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
     const stored = { stage: 'accepted', description: 'Accepted at Parcelshop', location: 'Example Post Office [ZZ9 9ZZ]', providerCode: '' };
-    expect(policy?.matches?.({ ...stored, location: 'Example Post Office' }, stored)).toBe(true);
-    expect(policy?.matches?.({ ...stored, location: 'Other Post Office' }, stored)).toBe(false);
+    const incoming = { ...stored, location: 'Example Post Office, ZZ9 9ZZ' };
+    expect(policy?.matches?.(incoming, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'Other Post Office, ZZ9 9ZZ' }, stored)).toBe(false);
   });
 
   it("lets a universal copy of a CTT scan without the site's number and kind take over its stored row", () => {
@@ -383,16 +384,16 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.(incoming, { ...stored, description: '您的快件在【示例市】已揽收' })).toBe(false);
   });
 
-  it("lets a universal copy without a courier's mobile number take over the row stored with it", () => {
+  it("lets a universal copy with a courier's mobile number take over the row stored without it", () => {
     const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
     const mobile = ['139', '0000', '0000'].join('');
-    const stored = { stage: 'accepted', description: `【示例网点】的示例（${mobile}）已取件`, location: '示例市', providerCode: 'InTransit_PickedUp' };
-    const incoming = { ...stored, description: '【示例网点】的示例已取件' };
+    const stored = { stage: 'accepted', description: '【示例网点】的示例已取件', location: '示例市', providerCode: 'InTransit_PickedUp' };
+    const incoming = { ...stored, description: `【示例网点】的示例（${mobile}）已取件` };
     expect(policy?.matches?.(incoming, stored)).toBe(true);
     // A copy that also adds the place it once lacked.
     expect(policy?.matches?.(incoming, { ...stored, location: '' })).toBe(true);
     for (const different of [
-      { ...stored, description: `【其他网点】的示例（${mobile}）已取件` },
+      { ...stored, description: '【其他网点】的示例已取件' },
       { ...stored, location: '其他市' },
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
   });
@@ -579,7 +580,7 @@ describe('same-instant identity policies', () => {
     // A partner's scan abroad, its place cut off in the label and read from the location.
     const stored = { stage: 'out_for_delivery', description: '出门投递【ZZ Dispatching【Example Ci】', location: 'Dispatching【Example City X9X9X9】',
       providerCode: 'OutForDelivery_Other' };
-    const incoming = { ...stored, description: 'Out for delivery', location: 'Example City' };
+    const incoming = { ...stored, description: 'Out for delivery', location: 'Example City, X9X9X9' };
     expect(policy?.matches?.(incoming, stored)).toBe(true);
     expect(policy?.matches?.({ ...incoming, location: 'Example City' }, { ...stored, location: 'Example City' })).toBe(true);
     const label = { stage: 'in_transit', description: '飞机进港', location: '', providerCode: 'InTransit_Other' };

@@ -127,23 +127,23 @@ const matchesCopy = (incoming: SameInstantScan, stored: SameInstantScan): boolea
   || matchesEcho(incoming, stored);
 
 /**
- * A scan stored with a courier's mobile number, before the providers' copies left it out
- * (`withoutChineseMobiles`): the stored scan without it, read again as any other copy is.
+ * A scan stored without the courier's mobile number its words give, which the providers' copies once left out
+ * (`withoutChineseMobiles`): the incoming scan without it, read as any other copy is.
  */
 function matchesWithoutMobiles(incoming: SameInstantScan, stored: SameInstantScan): boolean {
-  const description = withoutChineseMobiles(stored.description);
-  if (description === stored.description) return false;
-  const read = { ...stored, description };
-  return (normalized(description) === normalized(incoming.description) && normalized(incoming.location) === normalized(stored.location)
+  const description = withoutChineseMobiles(incoming.description);
+  if (description === incoming.description) return false;
+  const read = { ...incoming, description };
+  return (normalized(description) === normalized(stored.description) && normalized(incoming.location) === normalized(stored.location)
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode))
-    || matchesCopy(incoming, read);
+    || matchesCopy(read, stored);
 }
 
 // A copy may add a place, or drop a label it was once stored with that names
 // no place (Posti's "abroad", a feed's system user) or the words before a
 // depot's town, show a China Post label in English, take the place from after
-// its wording or drop the location it repeated there, or leave out a YTO
-// courier's contact, a courier's mobile number, a Cainiao carrier's note or
+// its wording or drop the location it repeated there, give the courier's mobile
+// number a row was stored without, or leave out a YTO courier's contact, a Cainiao carrier's note or
 // the office ahead of an Israel Post line, or read once a row stored with
 // itself in brackets after it.
 // A delivery stored as a bare "Delivered" takes the carrier's own words.

@@ -38,8 +38,8 @@ The text CAPTCHA model is from sml2h3/ddddocr and retains its MIT
 license in core/transport/text-captcha-model/LICENSE and the corresponding dist
 folder. See that folder's README for provenance.
 
-The places gazetteer and the US ZIP Code areas (places/zipcodes.json) include
-GeoNames data (https://www.geonames.org),
+The places gazetteer, the US ZIP Code areas (places/zipcodes.json) and the British
+postcode districts (places/gb-postcodes.json) include GeoNames data (https://www.geonames.org),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Facility coordinates include OpenStreetMap data (https://www.openstreetmap.org/copyright),
 licensed under the Open Database License. Natural Earth country label points

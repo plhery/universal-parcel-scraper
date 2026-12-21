@@ -61,21 +61,32 @@ describe('China Post trace projection', () => {
     expect(result.events?.[2]).toMatchObject({ description: 'Arrival', location: '示例市国际互换局' });
   });
 
-  it('drops courier contacts and signers from scan text', () => {
+  it('reads the status before courier contacts and signers, and keeps the whole text beside it', () => {
     const result = parseChinaPostTraces(fixture('returned'), NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned', destination_country: 'IN' });
     expect(result.events?.map((event) => event.description)).toEqual(['Returned', 'Out for delivery', 'Arrival', 'Accepted']);
     expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'out_for_delivery', 'in_transit', 'accepted']);
+    expect(result.events?.[0]?.original_description).toBe(scan(fixture('returned').info.mail, 2).operation);
+    // The sender's own signature on a return is no delivery's.
+    expect(result).not.toHaveProperty('signed_by');
   });
 
-  it('never projects personal, courier, address or map fields', () => {
+  it('names who took a delivered parcel and where one waits', () => {
+    const newest = (code: string, stateDesc: string, operation: string) => parseChinaPostTraces(edit('delivered', (mail) => {
+      Object.assign(scan(mail, 2), { operationCode: code, stateDesc, operation });
+    }), NUMBER);
+    expect(newest('704', '已签收', '您的邮件已签收，签收人：示例，投递员：示例，电话：10000000000')).toMatchObject({ signed_by: '示例', last_status_text: 'Delivered' });
+    expect(newest('747', '待取件', '您的邮件已投递至【示例超市】，请凭取件码领取')).toMatchObject({ pickup_point: '示例超市' });
+  });
+
+  it('reads no map, photo or staff field', () => {
     for (const name of ['delivered', 'returned', 'customs']) {
       const result = parseChinaPostTraces(fixture(name), NUMBER);
-      const text = JSON.stringify(result);
+      const text = JSON.stringify({ ...result, events: result.events?.map((event) => ({ ...event, original_description: '' })) });
       expect(text).not.toMatch(/PRIVATE|10000000000|11183|0\.00000|example\.invalid|电话|快递员|签收【/);
       expect(Object.keys(result).sort()).toEqual(expect.arrayContaining(['events', 'last_status_text', 'status']));
       for (const event of result.events ?? []) {
-        expect(Object.keys(event).every((key) => ['local_time', 'time', 'time_zone', 'time_zone_basis', 'description', 'location', 'provider_code', 'stage', 'stage_source'].includes(key))).toBe(true);
+        expect(Object.keys(event).every((key) => ['local_time', 'time', 'time_zone', 'time_zone_basis', 'description', 'location', 'provider_code', 'stage', 'stage_source', 'original_description'].includes(key))).toBe(true);
       }
     }
   });
@@ -159,7 +170,7 @@ describe('China Post trace projection', () => {
     expect(accepted(() => undefined)).toEqual([
       { ...china('2026-08-14T16:13:38'), description: 'Accepted', location: '示例市揽投部', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    expect(accepted((collector) => { collector.orgName = '示例市揽投部电话10000000000'; })).toEqual([
+    expect(accepted((collector) => { collector.orgName = ''; })).toEqual([
       { ...china('2026-08-14T16:13:38'), description: 'Accepted', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
     for (const change of [

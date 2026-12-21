@@ -505,7 +505,10 @@ describe('17TRACK result parsing', () => {
     expect(located('Received by Carrier 【深圳】')).toBe('深圳');
     expect(located('In Transit【深圳】, 快件在该国内转运中')).toBe('深圳');
     expect(located('Arriyal at Processing Center【Example City 99999】')).toBe('Example City 99999');
-    expect(located('Dispatching【Example City X9X9X9】')).toBe('Example City');
+    expect(located('Dispatching【Example City X9X9X9】')).toBe('Example City, X9X9X9');
+    expect(located('Delivered【Example Town Zz9 9zz】')).toBe('Example Town, ZZ9 9ZZ');
+    // A delivery at a British postcode alone is there.
+    expect(located('ZZ9 9ZZ DELIVERED')).toBe('ZZ9 9ZZ');
     expect(located('Arrival at【US】')).toBe('US');
     expect(located('Arrival at Example Land Airport')).toBe('Example Land');
     // "Destination country", given an arrival in place of a country's code, names no place.
@@ -523,7 +526,7 @@ describe('17TRACK result parsing', () => {
     const shown = (code: string, description: string, location: string | null = null) => parse17TrackResponse(
       postalHistory([{ ...postalScan(code, description), location }]), number).events?.[0];
     expect(shown('OutForDelivery_Other', '出门投递【ZZ Dispatching【Example Ci】', 'Dispatching【Example City X9X9X9】'))
-      .toMatchObject({ description: 'Out for delivery', location: 'Example City', stage: 'out_for_delivery' });
+      .toMatchObject({ description: 'Out for delivery', location: 'Example City, X9X9X9', stage: 'out_for_delivery' });
     expect(shown('InTransit_Other', '邮件到达处理中心【ZZ Arriyal at Processin】', 'Arriyal at Processing Center【Example City】'))
       .toMatchObject({ description: 'Arrival at processing center', location: 'Example City', stage: 'in_transit' });
     expect(shown('InTransit_Other', '邮件离开【示例市国际营业部】，正在发往【示例中心】', '示例市 00000000'))

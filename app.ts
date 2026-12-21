@@ -1,7 +1,8 @@
 /**
  * Helpers shaped for the parcel app this package was extracted from: its
  * parcel view, carrier-name hints for provider results, the clock helpers
- * its sync uses, carrier scan-identity policies, what a carrier's status map
+ * its sync uses, carrier scan-identity policies, a scan's words without a
+ * courier's phone, for the people a parcel is shared with, what a carrier's status map
  * and the wording rules scoped to one carrier say about a scan the app
  * reviews, the template that tells a common scan in every reader's language, Swiss Post's status codes that a
  * status-only answer carries as its text, and the country a scan's location
@@ -19,6 +20,7 @@ export { normalizeStatusWording } from './core/status/statusMap.js';
 export { scanTemplate, type ScanTemplate, type TemplatedScan } from './core/status/templates.js';
 export { scopedWordingStage, type WordingScope } from './core/status/scoped.js';
 export { withoutMinuteCopies } from './core/result/repeats.js';
+export { withoutChineseMobiles } from './core/result/phone.js';
 export { SWISS_POST_GLOBAL_STATUSES } from './carriers/swiss-post/status.js';
 export {
   countryFlag, countryName, trackingLocationCountries, trackingLocationCountry, trackingPlace,

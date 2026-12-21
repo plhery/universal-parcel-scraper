@@ -767,6 +767,22 @@ describe('locatePlace', () => {
     for (const location of ['ZIP Code 90200', 'ZIP Code 09000', 'ZIP Code 1234']) expect(place(location), location).toBeNull();
   });
 
+  it('places a delivery given by its postcode alone, with its country or not', () => {
+    expect(place('60600, US')).toMatchObject({ precision: 'city', country: 'US', name: 'Chicago' });
+    expect(place('60600, Illinois, US')).toMatchObject({ precision: 'city', country: 'US', name: 'Chicago' });
+    for (const location of ['M1 1AE', 'm1 1ae', 'M1 1AE, GB', 'Example Post Office, M1 1AE']) {
+      expect(place(location), location).toMatchObject({ precision: 'city', country: 'GB' });
+    }
+    expectPlace('M1 1AE', { country: 'GB', name: 'Manchester', latitude: 53.48, longitude: -2.23 });
+    expectPlace('SW1A 1AA', { country: 'GB', name: 'London', latitude: 51.5, longitude: -0.13 });
+    expect(place('JE1 1AA')).toMatchObject({ country: 'JE' });
+    expect(place('GY1 1AA')).toMatchObject({ country: 'GG' });
+    // A town named with it is read by its own name.
+    expect(place('Leeds, M1 1AE')).toMatchObject({ country: 'GB', name: 'Leeds' });
+    // No such district, a part of a code, or a parcel's place in another country.
+    for (const location of ['ZZ9 9ZZ', 'M1', 'M1 1AE, France']) expect(place(location)?.precision, location).not.toBe('city');
+  });
+
   it('finds small Swiss towns and postcodes when the parcel is in Switzerland', () => {
     expectPlace('Härkingen 4622', { country: 'CH', name: 'Härkingen', latitude: 47.3, longitude: 7.82 }, ['CH', 'LI']);
     expectPlace('Dintikon', { country: 'CH', name: 'Dintikon', latitude: 47.36, longitude: 8.22 }, ['CH']);

@@ -128,8 +128,8 @@ it('keeps scan locations from the API while excluding a delivery-service label a
   }, number, identity()).events?.[0];
   expect(parse('  Example   Sorting Centre, France  ')?.location).toBe('Example Sorting Centre, France');
   expect(parse('France')?.location).toBe('France');
-  // A Post Office branch's postcode, which Royal Mail appends in brackets, is left out; other brackets stay.
-  expect(parse('Example Post Office [ZZ9 9ZZ]')?.location).toBe('Example Post Office');
+  // A Post Office branch's postcode, which Royal Mail appends in brackets, is a part of its place; other brackets stay.
+  expect(parse('Example Post Office [ZZ9 9ZZ]')?.location).toBe('Example Post Office, ZZ9 9ZZ');
   expect(parse('Example DO [Main]')?.location).toBe('Example DO [Main]');
   // A posting office's postcode given alone names its country at most.
   expect(parse('PL99999')?.location).toBe('Poland');

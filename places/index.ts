@@ -74,6 +74,7 @@ interface Gazetteer {
 const DATA = new URL('./places.tsv.br', import.meta.url);
 const PINCODES = new URL('./pincodes.json', import.meta.url);
 const ZIPCODES = new URL('./zipcodes.json', import.meta.url);
+const GB_POSTCODES = new URL('./gb-postcodes.json', import.meta.url);
 // Words for facilities and services rather than places ("Agence DPD de La Crau", "PAKETZENTRUM", "ISC NEW YORK NY(USPS)").
 const FACILITY_WORDS = new Set(`
   agence agency air airport area branch bureau cedex cidex center centre centro centrum clasificacion colis
@@ -219,6 +220,8 @@ interface Pincodes { towns: [string, number, number][]; ranges: [number, number,
 let pincodes: Pincodes | null = null;
 /** US ZIP Code prefixes by the town most of their codes are in: `[town, state, latitude, longitude]`. */
 let zipPrefixes: Record<string, [string, string, number, number]> | null = null;
+/** British postcode districts, "SW1A": the town each is in and where the district is, `[town, latitude, longitude]`. */
+let postcodeDistricts: Record<string, [string, number, number]> | null = null;
 
 function gazetteer(): Gazetteer {
   if (loaded) return loaded;
@@ -1195,6 +1198,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // abbreviation, and its six digits may be a Swiss Post site ("Daillens … 131070").
   const pin = !namesTown && (country === 'IN' || (!country && hinted.includes('IN'))) ? pinPlace(data, rest) : null;
   if (pin) return { place: pin, text: true };
+  // A place given by its postcode alone, or after words that name no town: "Example Post Office, SW1A 1AA".
+  const postcoded = !namesTown && (!country || ['GB', 'IM', 'JE', 'GG'].includes(country)) ? britishPostcodePlace(rest) : null;
+  if (postcoded) return { place: postcoded, text: true };
   // A region alone places its country: "Guangdong Province", or "Santa Catarina"
   // on a Brazilian parcel, though Cape Verde has one too.
   // A code nothing backs is a guess: it tells the scans around it nothing.
@@ -1594,11 +1600,13 @@ function officePlace(data: Gazetteer, text: string, context: readonly string[], 
  */
 /**
  * USPS places some scans only at a ZIP Code ("ZIP Code 60600", or "60600,60600" on a parcel
- * that may be in the US): the town its first three digits are named for, when most of their
- * codes are that town's.
+ * that may be in the US), and other carriers write the state or the country after it ("60600,
+ * Illinois, US"): the town its first three digits are named for, when most of their codes are
+ * that town's.
  */
 function zipCodePlace(text: string, countries: readonly string[]): EventPlace | null {
   const prefix = /^ZIP Code (\d{3})\d{2}(?:-\d{4})?$/i.exec(text)?.[1]
+    ?? /^(\d{3})\d{2}(?:-\d{4})?(?:,\s*[\p{L} .]+)?,\s*(?:US|USA|United States)$/u.exec(text)?.[1]
     ?? (countries.includes('US') ? /^(\d{3})(\d{2}),\s*\1\2$/.exec(text)?.[1] : undefined);
   if (!prefix) return null;
   zipPrefixes ??= (JSON.parse(readFileSync(ZIPCODES, 'utf8')) as { prefixes: Record<string, [string, string, number, number]> }).prefixes;
@@ -1630,6 +1638,19 @@ function pinPlace(data: Gazetteer, text: string): EventPlace | null {
     }
   }
   return null;
+}
+
+/**
+ * The town of the British postcode a place ends with, where its district is: "SW1A 1AA" is in London, at Westminster.
+ * No other country's postcodes are written so, but only a text that names no town is read by it.
+ */
+function britishPostcodePlace(text: string): EventPlace | null {
+  const district = /(?:^|[\s,([])([A-Z]{1,2}\d[A-Z\d]?) ?\d[A-Z]{2}[\])]?$/i.exec(text)?.[1]?.toUpperCase();
+  if (!district) return null;
+  postcodeDistricts ??= (JSON.parse(readFileSync(GB_POSTCODES, 'utf8')) as { districts: Record<string, [string, number, number]> }).districts;
+  const found = postcodeDistricts[district];
+  const country = { IM: 'IM', JE: 'JE', GY: 'GG' }[/^[A-Z]+/.exec(district)![0]] ?? 'GB';
+  return found ? { latitude: found[1], longitude: found[2], precision: 'city', country, name: found[0] } : null;
 }
 
 /** A sorting centre the table knows, by its number and the town its name starts with. */
