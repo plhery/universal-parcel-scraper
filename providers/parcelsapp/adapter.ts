@@ -691,6 +691,9 @@ const HOME_CLOCKS: Readonly<Record<string, string>> = {
 const CORREIOS_BRAZIL_CLOCK = 'America/Sao_Paulo';
 // A Correios unit as UPU's feed and the posts that relay it name one: BR, the state's two letters, the unit's number.
 const CORREIOS_UNIT = /^BR(?:A[CLMP]|BA|CE|DF|ES|GO|M[AGST]|P[ABEIR]|R[JNORS]|S[CEP]|TO)\d{3}$/;
+// Swiss Post's inward office of exchange in its own words, "(OE)" standing for the place: its tracker gives these rows
+// on its own clock.
+const SWISS_POST_OE = /^item (?:received at oe|has left oe for domestic \S+(?: \S+)?)(?: \(oe\))?[.!]?$/i;
 /**
  * Shopee Express Brazil's dates are on Shopee's UTC+8 clock under a UTC label,
  * wherever in Brazil the scan was: SPX's own tracker dates the same scans, to
@@ -1902,6 +1905,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // and arrival in Hong Kong came nine hours after the feed's, read on Seoul's clock, to the minute.
   if (airlineFeedRow(payload, state, status)) return null;
   if (carrier === 'tnt' && /^\d{9}$/.test(number)) return null;
+  // Swiss Post's office of exchange rows, which ParcelsApp relays under no carrier on a Cainiao parcel to Switzerland, are
+  // on Swiss Post's clock: Cainiao's own rows of the same receipt and sorting, stated +01:00, have their digits. Read as
+  // UTC, they came an hour after Cainiao's.
+  if (!carrier && SWISS_POST_OE.test(status.trim()) && ['CH', 'LI', ''].includes(countryCode(destination) ?? '')) return carrierTimezone('swiss-post');
   // Chronopost gives a partner depot's scan at the depot's wall clock, as its own tracker does (carriers/chronopost).
   const depot = carrier === 'chronopost' ? chronopostDepotZone(scanLocation(name, state.location)) : undefined;
   if (depot) return depot;

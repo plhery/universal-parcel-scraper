@@ -473,6 +473,26 @@ describe('ParcelsApp YTO scans', () => {
     ]);
   });
 
+  it("reads Swiss Post's office of exchange rows it relays under no carrier on Swiss Post's clock", () => {
+    const instant = (time: unknown) => (typeof time === 'string' ? new Date(time).toISOString() : time);
+    // Shape of ParcelsApp's copy of a Cainiao parcel to Switzerland: Swiss Post's rows at its office of exchange come
+    // without a carrier, at the digits of Cainiao's own rows of the same receipt and sorting, which Cainiao states +01:00.
+    const states = [
+      { date: '2026-12-20T14:08:00Z', status: 'Item has left OE for domestic channels (OE)' },
+      { date: '2026-12-20T13:38:00Z', status: 'Item received at OE (OE)' },
+    ];
+    const toSwitzerland = parseParcelsAppResponse({ carriers: ['Cainiao'], destination: 'Switzerland', states }, number, identity());
+    expect(toSwitzerland.events?.map((event) => [event.description, instant(event.time)])).toEqual([
+      ['Item has left OE for domestic channels (OE)', '2026-12-20T13:08:00.000Z'],
+      ['Item received at OE (OE)', '2026-12-20T12:38:00.000Z'],
+    ]);
+    // Bound elsewhere, the same words name no Swiss office, and the rows keep their wall clocks.
+    const elsewhere = parseParcelsAppResponse({ carriers: ['Cainiao'], destination: 'Germany', states }, number, identity());
+    expect(elsewhere.events?.map((event) => [event.time ?? null, event.local_time])).toEqual([
+      [null, '2026-12-20T14:08:00.000'], [null, '2026-12-20T13:38:00.000'],
+    ]);
+  });
+
   it("dates Cainiao's linehaul steps on the partner line's clock when the line gives the same scan at its instant", () => {
     // Shape of ParcelsApp's copy of a parcel GFS Express flies to Saudi Arabia: Cainiao's tracker states its arrival at the
     // departure hub and its flight out on GMT+3, and GFS's own scans of them come at those digits on Riyadh's clock.

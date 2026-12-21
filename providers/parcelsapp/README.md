@@ -691,7 +691,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   catalog's UTC and Brazil's several zones left out. Its copies of the sending post's scans
   are that post's (below). A scan at a Correios unit (BR, the state's letters, the unit's
   number) is on that clock under any carrier's name: UPU's copies and India Post's have
-  Correios' digits. "Shopee
+  Correios' digits. Swiss Post's office of exchange rows in its own words ("Item received at
+  OE (OE)") are on Swiss Post's clock when they come under no carrier on a parcel bound for
+  Switzerland: Cainiao's rows of the same receipt, stated +01:00, have their digits. "Shopee
   Express Brazil" has Shopee's UTC+8 digits wherever in Brazil the scan was: SPX's own
   tracker dates the same scans, to the second, eight hours earlier. SEKO's rows of an
   OmniParcel GX parcel have the digits of OmniParcel's tracker on its default clock, a fixed
