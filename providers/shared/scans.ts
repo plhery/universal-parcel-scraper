@@ -25,6 +25,7 @@ import { gfsEstimate, gfsRelayedScan } from '../../carriers/gfs-express/status.j
 import { hrvatskaPostaScan } from '../../carriers/hrvatska-posta/status.js';
 import { jsExpressRelayedScan } from '../../carriers/js-express/status.js';
 import { paackScan } from '../../carriers/paack/status.js';
+import { postaNorthMacedoniaScan } from '../../carriers/posta-north-macedonia/status.js';
 import { sendingScan } from '../../carriers/sending/status.js';
 import { xsExpressRelayedScan } from '../../carriers/xs-express/status.js';
 import { ytoScan } from '../../carriers/yto/status.js';
@@ -59,6 +60,7 @@ const VOCABULARIES: Readonly<Record<string, (label: string) => CarrierScan | und
   'hrvatska-posta': hrvatskaPostaScan,
   'js-express': jsExpressRelayedScan,
   paack: paackScan,
+  'posta-north-macedonia': postaNorthMacedoniaScan,
   sending: sendingScan,
   'xs-express': xsExpressRelayedScan,
   yto: ytoScan,

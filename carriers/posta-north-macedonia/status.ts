@@ -41,6 +41,15 @@ export function postaNorthMacedoniaMappedStage(wording: string): Stage | undefin
   return WORDINGS.get(wordingKey(wording));
 }
 
+/**
+ * A note an aggregator relays from the service under its name, staged by the map, as ParcelsApp relays the notes of an
+ * item coming in from abroad. Its acceptance is also a post further on taking in an item that already moved on.
+ */
+export function postaNorthMacedoniaScan(label: string): { stage: Stage; wording: string; receipt?: true } | undefined {
+  const stage = postaNorthMacedoniaMappedStage(label);
+  return stage && { stage, wording: label.trim(), ...(stage === 'accepted' ? { receipt: true as const } : {}) };
+}
+
 /** A note's stage from the map, else the shared wording rules, else nothing, which keeps it visible for review. */
 export function postaNorthMacedoniaStage(wording: string): ClassifiedWording | null {
   const mapped = postaNorthMacedoniaMappedStage(wording);
