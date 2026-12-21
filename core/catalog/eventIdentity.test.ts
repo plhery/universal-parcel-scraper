@@ -305,6 +305,10 @@ describe('same-instant identity policies', () => {
       expect(policy?.matches?.(different, stored)).toBe(false);
     }
     expect(policy?.matches?.({ ...stored, description: '配達完了' }, { ...stored, description: '配達完了(Delivered)' })).toBe(false);
+    // A label with brackets of its own, as 17TRACK relays a Juxi Express hub's departure; synthetic number.
+    const own = 'Package left operation hub (lastmile tracking number EXAMPLE1 )';
+    expect(policy?.matches?.({ ...stored, description: own }, { ...stored, description: `${own}(${own})` })).toBe(true);
+    expect(policy?.matches?.({ ...stored, description: 'Package left operation hub' }, { ...stored, description: `${own}(${own})` })).toBe(false);
   });
 
   it('lets a PostNet event read once take over its row stored with its name repeated in brackets', () => {

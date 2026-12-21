@@ -5,7 +5,7 @@ import { ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { withoutCarrierNote } from '../../carriers/aliexpress/status.js';
 import { withoutChineseMobiles } from '../../core/result/phone.js';
 import { chronopostOfficeLabel } from '../seventeentrack/chronopost.js';
-import { officeAhead, place, trailingPlace, withoutOwnPlace } from './result.js';
+import { officeAhead, place, trailingPlace, withoutEcho, withoutOwnPlace } from './result.js';
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
 
@@ -109,12 +109,13 @@ function matchesBareDelivery(incoming: SameInstantScan, stored: SameInstantScan)
 
 /**
  * A row stored with itself in brackets after it, whatever the echo's capitals ("飞机进港(飞机进港)",
- * "Released by Customs(Released by customs)"), before ParcelsApp's copies read it once: the first copy,
- * at the location stored, with provider codes that agree.
+ * "Released by Customs(Released by customs)"), before the providers' copies read it once (`withoutEcho`):
+ * the first copy, at the location stored, with provider codes that agree.
  */
 function matchesEcho(incoming: SameInstantScan, stored: SameInstantScan): boolean {
-  const [, first, again] = /^(.+?) ?[(（](.+)[)）]$/su.exec(stored.description.trim()) ?? [];
-  return first !== undefined && first.toLowerCase() === again!.toLowerCase() && normalized(first) === normalized(incoming.description)
+  const description = stored.description.trim();
+  const first = withoutEcho(description);
+  return first !== description && normalized(first) === normalized(incoming.description)
     && normalized(incoming.location) === normalized(stored.location)
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }

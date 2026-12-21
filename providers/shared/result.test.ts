@@ -17,6 +17,20 @@ describe('shared provider result', () => {
     expect(answer.last_status_text).toBe('您的快件已到达【示例站】');
   });
 
+  it('reads a relayed row followed by itself in brackets once, as 17TRACK relays some Juxi Express rows', () => {
+    // Synthetic rows in the shape stored from 17TRACK; the phone number and tracking number are placeholders.
+    const own = 'Package left operation hub (lastmile tracking number EXAMPLE1 )';
+    const delivered = 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 (000) 000-0000';
+    const read = (label: string) => event('2026-01-02T10:00:00Z', label)?.description;
+    expect(read('Out for Delivery(Out for Delivery)')).toBe('Out for Delivery');
+    expect(read('Arrived at sort facility (ARRIVED AT SORT FACILITY)')).toBe('Arrived at sort facility');
+    expect(read(`${own}(${own})`)).toBe(own);
+    expect(read(`${delivered}(${delivered})`)).toBe(delivered);
+    // A label with other words in its brackets keeps them.
+    expect(read('Arrived at airport(LIM)')).toBe('Arrived at airport(LIM)');
+    expect(read('配達完了(Delivered)')).toBe('配達完了(Delivered)');
+  });
+
   it('keeps customs refusing a parcel an exception, not customs at work', () => {
     for (const wording of ['Customs clearance: Refusal to release', 'Return: Refusal by customs', 'Failed to clear at import customs',
       'Customs clearance: Return allowed']) expect(classifyEvent(wording), wording).toEqual({ stage: 'exception', stage_source: 'wording:provider' });

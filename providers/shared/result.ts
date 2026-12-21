@@ -1378,6 +1378,16 @@ const CLEARANCE_STATUS = /^B2C Clearance ?(?:Status ?)?\d{1,3}\. +(?=\S)/i;
 // place, and left in front it hides the wording from the rules that read it whole.
 const UNFILLED_PLACE = /^LOCATION *, *(?=\S)/;
 
+// A label followed by itself in brackets, whatever the copy's capitals: 17TRACK relays some Juxi Express rows so
+// ("Out for Delivery(Out for Delivery)"), and ParcelsApp some Chinese rows as a translation it lacks ("飞机进港(飞机进港)").
+// The copy is matched whole, so a label with brackets of its own ("… (lastmile tracking number …)(… (…))") is read once too.
+const ECHOED = /^(.+?) ?[(（]\1[)）]$/isu;
+
+/** A label without the copy of itself it carries in brackets (`ECHOED`); any other label as it is. */
+export function withoutEcho(label: string): string {
+  return ECHOED.exec(label)?.[1] ?? label;
+}
+
 const EXPLICIT_OFFSET = /(?:Z|[+-]\d{2}:\d{2})$/;
 const LOCAL_WALL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 
@@ -1412,7 +1422,7 @@ const leftOut = (label: string): boolean => isNotice(label) || flightToCome(labe
   || EMPTY_LABEL.test(label) || WORDLESS.test(label);
 
 /** A relayed row's wording before the providers' own changes to it: SunYou's departure without the last-mile number, as SunYou's own result has it. */
-const relayedText = (description: unknown): string => sunYouWording(relayedNotice(text(description).replace(UNFILLED_PLACE, '')).replace(CLEARANCE_STATUS, ''));
+const relayedText = (description: unknown): string => sunYouWording(relayedNotice(withoutEcho(text(description)).replace(UNFILLED_PLACE, '')).replace(CLEARANCE_STATUS, ''));
 
 /** A relayed row's wording as shown: a Cainiao step without the carrier's note, as Cainiao's tracker shows it. */
 const relayedLabel = (description: unknown): string => withoutCarrierNote(relayedText(description));
