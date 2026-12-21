@@ -888,6 +888,13 @@ function indiaPostInbound(events: unknown[], destination: string | null): Map<nu
 const DPD_CHINA = 101032;
 
 /**
+ * 17TRACK's carrier 11011, Kaz Post, shows Kazpost's wall clocks and labels them with +06:00, the offset Almaty
+ * kept until Kazakhstan moved to +05:00 in March 2024: an import customs release came an hour before Kazpost's own
+ * row of it, at the same digits. Its rows are dated as Kazpost's adapter dates its own scans (`legClocks`).
+ */
+const KAZPOST = 11011;
+
+/**
  * A leg's rows dated as `carrier`'s adapter's answer is, by `dateLocalClocks` from their wall clocks, words and places.
  * Returns the zone each takes, or null for a wall time, by the row's index in the leg.
  */
@@ -1093,6 +1100,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       : nz ? nzPostAbroad(provider.events, number, nzPostDestination(shipment, tracking.providers))
         : india ? indiaPostInbound(provider.events, recipientCountry(shipment))
           : reported.key === DPD_CHINA ? legClocks('dpd-cn', provider.events, recipientCountry(shipment), now.toMillis())
+            : reported.key === KAZPOST ? legClocks('kazpost', provider.events, recipientCountry(shipment), now.toMillis())
             : reported.key === SUHU ? suhuClocks(provider.events, recipientCountry(shipment), now.toMillis())
               : reported.key === SEVENTEEN_FEIA ? seventeenFeiaClocks(provider.events, recipientCountry(shipment), now.toMillis()) : new Map<number, Placed | null>();
     const relay = ORIGIN_RELAYS.get(reported.key);

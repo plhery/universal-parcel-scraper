@@ -781,6 +781,23 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, rows), number).events?.[0]?.time).toBe('2026-11-20T00:07:30.000Z');
   });
 
+  it('dates Kaz Post\'s rows on Kazakhstan\'s +05:00, as Kazpost\'s adapter does, not under the +06:00 17TRACK adds', () => {
+    const row = (day: string, time: string, description: string, location: string) => ({
+      time_iso: `2026-12-${day}T${time}+06:00`, time_utc: null, time_raw: { date: `2026-12-${day}`, time, timezone: null },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const reply = (key: number, events: unknown[]) => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'KZ' } },
+        tracking: { providers: [{ provider: { key, name: 'Kaz Post', country: 'KZ' }, events }] } } }] });
+    const rows = [row('12', '15:50:49', 'Сұрыптау орталығына келді', 'Восточно-Казахстанская Область, Город областного значения Усть-Каменогорск'),
+      row('07', '18:41:42', 'Кедендік ресімдеуден өтті', 'Алматинская Область, Илийский Район')];
+    const parsed = parse17TrackResponse(reply(11011, rows), number);
+    // Kazpost's own tracker gives the customs release at 18:41:42 Almaty time, UTC+05:00.
+    expect(parsed.events?.map((event) => [event.time, event.time_zone])).toEqual([
+      ['2026-12-12T10:50:49.000Z', 'Asia/Almaty'], ['2026-12-07T13:41:42.000Z', 'Asia/Almaty']]);
+    // Another feed keeps 17TRACK's reading.
+    expect(parse17TrackResponse(reply(100999, rows), number).events?.[1]?.time).toBe('2026-12-07T12:41:42.000Z');
+  });
+
   it('reads 17FEIA\'s truck rows on the clocks its adapter gives them, not on the +08:00 label 17TRACK marks its own', () => {
     const row = (day: string, time: string, description: string, timezone: string | null = '+08:00', location: string | null = null) => ({
       time_iso: `2026-12-${day}T${time}+08:00`, time_utc: null, time_raw: { date: `2026-12-${day}`, time, timezone },

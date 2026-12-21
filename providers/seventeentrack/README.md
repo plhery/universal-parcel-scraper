@@ -200,6 +200,10 @@ carrier.
   facility's, and 17TRACK labels them all with China's offset: its scans at the destination came
   hours early. Its rows are dated by their place as [DPD China's adapter](../../carriers/dpd-cn/README.md)
   dates its own scans; one its place does not date keeps its wall clock in `local_time`.
+- Kaz Post's leg (carrier key 11011) shows Kazpost's wall clocks and labels them `+06:00`, the
+  offset Almaty kept until Kazakhstan moved to `+05:00` in March 2024, so its rows came an hour
+  before Kazpost's own. They are dated as [Kazpost's adapter](../../carriers/kazpost/README.md)
+  dates its scans.
 - 17FEIA's leg (carrier key 190164) shows 17FEIA's wall clocks under the line's `timeZone`
   label, which 17TRACK marks the carrier's own: China's `+08:00` on the truck's arrivals in
   Kazakhstan, Russia and Belarus. That label is no offset of the scan, as
