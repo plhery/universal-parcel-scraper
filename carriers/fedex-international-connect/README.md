@@ -33,6 +33,8 @@ Recognition makes the same request.
   it is FedEx collecting the parcel.
 - Scans give a wall clock and no zone. FIC's own scans are on the clock of the hub that made them.
   They stay in `local_time`, and Node lookups date them on the zone of their place or leg.
+  The rows from Canada Post's customs facility ("CANADA POST CORPORATION FACILITY, TORONTO-A") are in UTC:
+  providers listed them before Toronto's clock reached them, and Canada Post's own scans agree with them only in UTC.
   `ARRIVAL AT DESTINATION HUB` is posted ahead of the flight, eighteen minutes before Montreal's clock
   on one parcel, so it keeps its place's clock up to half an hour after the read. Other rows keep the
   shared limit of five minutes, beyond which the zone is taken for a wrong one.

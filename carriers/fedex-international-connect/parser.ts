@@ -25,6 +25,10 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 // "22nd Nov 2025 15:10:00", on the clock of the place that scanned it.
 const CLOCK = /^(\d{1,2})(?:st|nd|rd|th) ([A-Za-z]{3}) (\d{4}) ([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
 const HANDOVER = /^RECEIVED BY PARTNER CARRIER$/i;
+// Canada Post's customs facility, where FIC presents the parcel to Canadian customs: "CANADA POST CORPORATION
+// FACILITY, TORONTO-A". Its rows come in UTC. Providers listed them before Toronto's clock reached them, and they
+// match Canada Post's own scans of the parcel only in UTC.
+const CANADIAN_CUSTOMS = /^CANADA POST CORPORATION FACILITY\b/i;
 
 /** An FIC tracking number, the one recognition asks about. */
 export function normalizeFicNumber(raw: string): string {
@@ -62,7 +66,8 @@ function wallClock(value: string): string {
  */
 function partnerClocks(events: CarrierEvent[], destination: string | null): CarrierEvent[] {
   const zone = countryTimeZone(destination);
-  const handover = events.filter((event) => HANDOVER.test(event.description!)).map((event) => event.local_time!).sort()[0];
+  const handover = events.filter((event) => HANDOVER.test(event.description!))
+    .map((event) => event.local_time ?? event.time!.slice(0, 19)).sort()[0];
   if (!zone || !handover) return events;
   return events.map((event) => {
     if (event.location || event.local_time! < handover) return event;
@@ -149,7 +154,8 @@ export function parseFic(html: string, raw: string): CarrierResult {
     if (seen.has(key)) return;
     seen.add(key);
     const stage = ficStage(code || null, description);
-    parsed.push({ local_time: local, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
+    const clock = CANADIAN_CUSTOMS.test(location) ? { time: `${local}Z`, time_zone: 'UTC', time_zone_basis: 'carrier' } : { local_time: local };
+    parsed.push({ ...clock, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   });
   if (!parsed.length) throw new NoHistoryError(PROVIDER);
@@ -164,7 +170,7 @@ export function parseFic(html: string, raw: string): CarrierResult {
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.stage_source } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
-    last_update_local: newest.local_time!,
+    ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(weight && Number(weight) > 0 ? { weight_kg: Number(weight) } : {}),
