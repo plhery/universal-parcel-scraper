@@ -880,6 +880,18 @@ describe('Shouwu International status vocabulary', () => {
     expect(isShouwuFlightBooked('Scheduled flights')).toBe(true);
   });
 
+  it("reads a sea line's rows in China, with the ship booked as a forecast, and a Romanian last mile's record", () => {
+    for (const wording of ['Arrival at sorting center.', 'Departed from sorting center.', 'Export clearance completed', 'Departure from port of origin']) {
+      expect(shouwuStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
+    expect(shouwuStage('Vessel and Voyage：EXAMPLE SHIP 001E ETD:2026/03/09 ETA:2026/03/20')).toBeNull();
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: 'Vessel and Voyage：EXAMPLE SHIP 001E ETD:2026/03/09 ETA:2026/03/20' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    // Its town and country before it, as other lines write theirs.
+    expect(shouwuStage('Bucuresti, Romania, Expedierea a fost înregistrată,Expeditorul nu ne-a predat coletul.'))
+      .toEqual({ stage: 'registered', source: 'carrier_map' });
+  });
+
   it("reads the last mile's first facility after the destination's customs as transit", () => {
     expect(shouwuStage('Processing at Origin Facility')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // The delivering partner's first hub after the clearance at destination is the way on, not an acceptance.

@@ -42,10 +42,16 @@ export const isShouwuFlightBooked = (wording: string): boolean => FLIGHT_BOOKED.
  */
 const ARRIVAL_FORECAST = /^estimated time of arrival of the flight (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/;
 
-/** Whether a scan is a forecast for the parcel's flight, booked or landing, a notice on the stage of the scan before it. */
+/**
+ * The ship a sea line books for the parcel, with its planned departure and arrival, written before the export clearance:
+ * "Vessel and Voyage：EXAMPLE 001E ETD:2026/12/09 ETA:2026/12/20". A forecast, not a movement, so it keeps the stage of
+ * the scan before it.
+ */
+const VESSEL_BOOKED = /^vessel and voyage[:：] ?(?:[a-z0-9][a-z0-9 .-]{0,40}|…) etd: ?(?:\d{4}\/\d{1,2}\/\d{1,2}|…) eta: ?(?:\d{4}\/\d{1,2}\/\d{1,2}|…)$/;
+/** Whether a scan is a forecast for the parcel's flight or ship, booked or landing, a notice on the stage of the scan before it. */
 export const isShouwuFlightForecast = (wording: string): boolean => {
   const normalized = normalizeStatusWording(wording);
-  return FLIGHT_BOOKED.test(normalized) || ARRIVAL_FORECAST.test(normalized);
+  return FLIGHT_BOOKED.test(normalized) || ARRIVAL_FORECAST.test(normalized) || VESSEL_BOOKED.test(normalized);
 };
 
 // DHL's note that the recipient booked a delivery day, naming the day: "The preferred day delivery on 01.02.2026 was
@@ -222,7 +228,7 @@ export function shouwuStage(wording: string): ClassifiedWording | null {
 
 /** What the map says about a parcel's status, by its code, or about a scan, by its wording. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? CODES.get(code) : FLIGHT_BOOKED.test(wording) || ARRIVAL_FORECAST.test(wording) ? undefined : mappedStage(wording)),
+  stage: (code, wording) => (code ? CODES.get(code) : isShouwuFlightForecast(wording) ? undefined : mappedStage(wording)),
   // The last mile's rows after its failed delivery, minutes apart, while its station keeps the parcel, in English or Spanish.
   gaps: [...['stationed shipment', 'stationed located', 'envío estacionado', 'estacionado ubicado'].map((wording) => ({ wording,
     note: "The last mile's station keeping the parcel after a failed delivery: it says neither that the parcel waits for the recipient to collect nor that another round follows, so it names no stage." })),
@@ -242,7 +248,9 @@ export const statusMap: CarrierStatusMap = {
     ? 'The flight booked for the parcel, before it flies: a forecast, so the parcel keeps the stage of the scan before it.'
     : ARRIVAL_FORECAST.test(wording)
       ? "The flight's planned landing, after it left: a forecast, so the parcel keeps the stage of the scan before it."
-      : PREFERRED_DAY.test(wording)
-        ? "DHL's note that the recipient booked a delivery day: a wish, not a movement, so the parcel keeps the stage of the scan before it."
-        : undefined),
+      : VESSEL_BOOKED.test(wording)
+        ? 'The ship booked for the parcel, with its planned departure and arrival: a forecast, so the parcel keeps the stage of the scan before it.'
+        : PREFERRED_DAY.test(wording)
+          ? "DHL's note that the recipient booked a delivery day: a wish, not a movement, so the parcel keeps the stage of the scan before it."
+          : undefined),
 };
