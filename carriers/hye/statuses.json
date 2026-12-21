@@ -1,4 +1,14 @@
 {
   "carrier": "hye",
-  "entries": []
+  "entries": [
+    {"wording": "【…】已收到快件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "HYE's station, named in 【】, receiving the parcel (PU), as the guest page words the scan: its first physical scan."},
+    {"wording": "操作中心处理中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "HYE's operations centre processing the parcel, the day after the station received it."},
+    {"wording": "Order Confirmed", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "BUFFALO's order for the parcel, the line HYE hands it to for South Africa, a minute after the operations centre processed it: a late registration, read as transit, as BUFFALO's own map reads its order."},
+    {"wording": "操作中心出库", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The operations centre sending the parcel out."},
+    {"wording": "到达国内航站楼", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel at the domestic terminal, in the minute of its hand-over to the line and minutes before BUFFALO's warehouse in China took it in."},
+    {"wording": "批量交付给运营商", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel handed to the line in a batch, in the same minute."},
+    {"wording": "由当地港口的本地运营商接送", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's collection of the parcel at the port, in the same minute: on the way."},
+    {"wording": "Scanned in at Buffalo China warehouse: […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "BUFFALO's warehouse in China, named in the brackets, taking the parcel in from HYE two days after HYE's station received it: the hand-over, not the parcel's acceptance, which BUFFALO's own map reads it as."},
+    {"wording": "Outbound from BUFFALO China warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel leaving BUFFALO's warehouse in China, hours after its intake, before the flight."}
+  ]
 }

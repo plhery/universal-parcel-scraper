@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HYE } from './adapter.js';
@@ -50,6 +51,41 @@ describe('HYE International Logistics on the 跨境V5 TMS', () => {
     ]);
     for (const event of result.events!) expect(event).not.toHaveProperty('time');
     expect(JSON.stringify(result)).not.toMatch(/REF12345|2026-11-16/u);
+  });
+
+  it('reads its own rows and the line it hands parcels for South Africa to by its map, and places no status row at the destination it carries', () => {
+    const status = (scanTime: string, scanCode: string, remark: string) => scan(scanTime, { scanCode, scanStation: 'South Africa', remark,
+      scanStatus: '交货其他状态' });
+    const scans = [
+      status('2026/11/24 16:20', 'O1', 'Outbound from BUFFALO China warehouse'),
+      status('2026/11/24 08:40', 'O1', 'Scanned in at Buffalo China warehouse: [example]'),
+      status('2026/11/24 08:10', 'AADTS', '到达国内航站楼'),
+      status('2026/11/24 08:10', 'BDTC', '批量交付给运营商'),
+      status('2026/11/24 08:10', 'PDB', '由当地港口的本地运营商接送'),
+      status('2026/11/23 18:00', 'OCO', '操作中心出库'),
+      status('2026/11/23 07:01', 'O1', 'Order Confirmed'),
+      status('2026/11/23 07:00', 'PAOC', '操作中心处理中'),
+      scan('2026/11/22 11:00', { scanCode: 'PU', scanStation: 'EXAMPLE', remark: '已收货', scanStatus: '收货' }),
+    ];
+    const body = answer([waybill(scans, { destName: '南非' })]);
+    const result = parseOuttrackReply(body, UNKNOWN, HYE);
+    expect(result.events!.map((event) => [event.description, event.location, event.stage, event.stage_source])).toEqual([
+      ['Outbound from BUFFALO China warehouse', undefined, 'in_transit', 'carrier_map'],
+      ['Scanned in at Buffalo China warehouse: [example]', undefined, 'in_transit', 'carrier_map'],
+      ['到达国内航站楼', undefined, 'in_transit', 'carrier_map'],
+      ['批量交付给运营商', undefined, 'in_transit', 'carrier_map'],
+      ['由当地港口的本地运营商接送', undefined, 'in_transit', 'carrier_map'],
+      ['操作中心出库', undefined, 'in_transit', 'carrier_map'],
+      ['Order Confirmed', undefined, 'registered', 'carrier_map'],
+      ['操作中心处理中', undefined, 'in_transit', 'carrier_map'],
+      ['【EXAMPLE】已收到快件', 'EXAMPLE', 'accepted', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'hye', providerCode: null, description: 'Order Confirmed' })).toEqual({ kind: 'mapped', stage: 'registered' });
+    // Another firm on the system keeps a status row's station, and takes the shared wording rules alone.
+    const other = parseOuttrackReply(body, UNKNOWN, { ...HYE, statusMap: undefined, destinationStations: undefined });
+    expect(other.events!.find((event) => event.description === '操作中心出库')).toMatchObject({ location: 'South Africa' });
+    expect(other.events!.find((event) => event.description === '操作中心出库')).not.toHaveProperty('stage');
   });
 
   it('words each code as the page does, leaving out the parts a scan leaves empty', () => {

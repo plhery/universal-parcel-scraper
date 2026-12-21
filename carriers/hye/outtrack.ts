@@ -13,8 +13,9 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 
@@ -33,6 +34,13 @@ export interface OuttrackTenant {
   readonly companyNo?: string;
   /** The kind of number the page asks for: `1` waybill numbers, `99` any of the waybill's numbers. */
   readonly queryType: '1' | '99';
+  /** The firm's own wordings, read before the shared wording rules. */
+  readonly statusMap?: CarrierStatusMap;
+  /**
+   * Whether the firm's status rows carry the waybill's destination country as their station wherever they are made,
+   * so a station that names only a country places none of them.
+   */
+  readonly destinationStations?: boolean;
 }
 
 // A waybill's reply is a few kilobytes.
@@ -46,8 +54,10 @@ const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{5,40}$/;
 // "2026-11-30 14:05:00", or with slashes; seconds optional.
 const CLOCK = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,3})?$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent/i;
-// No firm's own wordings have been seen: rows take the shared wording rules alone.
+// A firm without its own map: rows take the shared wording rules alone.
 const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
+// The codes whose wording the page writes with the scan's station: their station is where the scan was made.
+const STATION_CODES = new Set(['DF', 'AF', 'DA', 'PK', 'PU', 'BC']);
 // The scan codes whose wording is the scan's status text, as the page shows them.
 const STATUS_CODES = new Set(['ST', 'SJ', 'JS', 'JSC', 'RR', 'RS', 'RTR', 'RTC']);
 
@@ -113,8 +123,8 @@ export function outtrackScanText(scan: Record<string, unknown>): string {
 /**
  * The reply for one number. A `result_code` other than 0 is the system's own failure; an empty `body` is a number
  * the firm does not hold. The waybill whose `jobno`, `refno` or `referenceno` is the number asked is read, as the
- * page picks it; its scans are kept newest first on their wall clocks and staged by the shared wording rules. The
- * destination, order date and child waybills are not read.
+ * page picks it; its scans are kept newest first on their wall clocks and staged by the firm's map, then by the shared
+ * wording rules. The destination, order date and child waybills are not read.
  */
 export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTenant): CarrierResult {
   const { provider } = tenant;
@@ -137,18 +147,23 @@ export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTe
   const scans: unknown = waybill.podInfoDTOList ?? [];
   if (!Array.isArray(scans) || scans.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an invalid history`);
 
+  const map = tenant.statusMap ?? STATUS_MAP;
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const scan of scans as unknown[]) {
     if (!isRecord(scan)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
     const local = wallClock(scan.scanTime, provider);
     const description = clean(outtrackScanText(scan), 500);
-    const location = text(scan.scanStation, 120);
+    const station = text(scan.scanStation, 120);
+    // A status row's station that names only a country is, for some firms, the waybill's destination, written on rows
+    // made in China too: it places nothing, and the row takes the firm's clock.
+    const location = tenant.destinationStations && !STATION_CODES.has(text(scan.scanCode, 10)) && countryCode(station) ? '' : station;
     if (!description) continue;
     const key = JSON.stringify([local, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const worded = classifyWording(description, 'in_transit');
+    const mapped = map.stage(null, normalizeStatusWording(description));
+    const worded = mapped ? { stage: mapped, source: 'carrier_map' } : classifyWording(description, 'in_transit');
     events.push({ local_time: local, description, ...(location ? { location } : {}),
       ...(worded.source === 'none' ? {} : { stage: worded.stage, stage_source: worded.source }) });
   }
@@ -156,7 +171,7 @@ export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTe
   // The page takes the first scan as the latest; a list that comes oldest first is turned around.
   if (events.length > 1 && events[0]!.local_time! < events.at(-1)!.local_time!) events.reverse();
   const latest = events[0]!;
-  const lead = leadingScan(events, STATUS_MAP);
+  const lead = leadingScan(events, map);
   const stage = lead?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

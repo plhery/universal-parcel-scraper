@@ -18,13 +18,20 @@ The request, the reply's checks and the reading of its scans are in [`outtrack.t
 - A number the firm does not hold leaves the reply's `body` empty: only that is not found. A `result_code` other
   than 0 is inconclusive, and a reply whose waybills do not carry the number asked is refused.
 - Scans give no zone and are made at stations in several countries: each keeps its wall clock in `local_time`.
+- Status rows carry the waybill's destination as their station wherever they are made: on a parcel for South Africa,
+  HYE's operations centre and the line's warehouse in Guangzhou wrote "South Africa". A status row's station that
+  names only a country places nothing, so the row takes HYE's clock. A station the page writes into the wording, such
+  as the receiving station's, stays.
+- HYE hands parcels for South Africa to BUFFALO, whose rows it relays in BUFFALO's words. BUFFALO's order and its
+  China warehouse's intake come days after HYE's receipt: the order is a late registration and the intake the
+  hand-over, not the acceptance BUFFALO's own map reads it as. [status.ts](status.ts) reads these rows and HYE's
+  own; other wordings take the shared rules.
 - A scan's wording is written from its code as the page writes it; the destination, order date and child waybills
   are not read.
 
 ## Limitations
 
-- No parcel of this firm has been seen found: the found reply is read as the guest page reads it, and scans are
-  staged by the shared wording rules. The live check covers the route and its not-found answer.
+- Its rows have been seen on one route, to South Africa. The live check covers the route and its not-found answer.
 - No delivery estimate, weight or delivery carrier.
 
 ## Numbers
