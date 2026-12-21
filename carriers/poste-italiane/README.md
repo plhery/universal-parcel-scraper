@@ -132,9 +132,9 @@ it is its receipt from that post and reads as transit.
   is no S10 check digit. The shape only suggests Poste Italiane (`poste-italiane-deliverybox`) and
   leaves out the X prefixes Chronopost uses.
 - Posta1 letters carry `2IVC` and ten characters.
-- PROMOPACCO PLUS parcels carry `F`, three digits, `D` and eight digits. Poste's tracker
-  follows them and no other carrier prints the shape, so detection names Poste Italiane
-  (`poste-italiane-promopacco`).
+- PROMOPACCO PLUS parcels carry `F`, three digits, `C` or `D` and eight digits. Poste's tracker
+  follows both under that product and no other carrier prints the shape, so detection names
+  Poste Italiane (`poste-italiane-promopacco`).
 - Codes of `D`, five digits, a letter and six digits are Poste's too: its tracker follows
   them, for ROAD EUROPE shipments for instance. No public sample is known, so the shape only
   suggests Poste Italiane (`poste-italiane-d`) and recognition asks it.
