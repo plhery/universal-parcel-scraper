@@ -33,6 +33,10 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   [/^a notification of additional payment for customs declaration has been sent$/, 'duties'],
   [/^reminder of additional payment for a customs declaration$/, 'duties'],
   [/^shipment customs payment req reminder$/, 'duties'],
+  // China Post's import customs abroad approving the item with its taxes or duties to pay, in Chinese and in
+  // the English it is shown in.
+  [/^境外进口海关批准，需支付税款和\/或关税$/u, 'duties'],
+  [/^approved by import customs abroad, taxes or duties to pay$/, 'duties'],
   // SMSA Express, Saudi Post and BUFFALO.
   [/^shipment on hold at customs - waiting to complete payment to customs$/, 'duties'],
   [/^waiting for customs payment$/, 'duties'],

@@ -171,6 +171,8 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['出口海关/留存待验', 'Held by export customs for inspection'],
   ['送交境外进口海关', 'Presented to import customs abroad'],
   ['境外进口海关留存待验', 'Held by import customs abroad for inspection'],
+  // Import customs abroad approved the item, its taxes or duties still to pay.
+  ['境外进口海关批准，需支付税款和/或关税', 'Approved by import customs abroad, taxes or duties to pay'],
   ['境外进口互换局留存', 'Held at the import office of exchange abroad'],
   ['寄达地海关允许进口', 'Import allowed by destination customs'],
   ['到达寄达地处理中心', 'Arrival at processing center in the destination country'],
@@ -282,6 +284,8 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^出口海关\/放行$/u, 'in_transit'],
   [/^送交境外进口海关$/u, 'customs'],
   [/^境外进口海关留存待验(?:[(（][^()（）]*[)）])?$/u, 'customs'],
+  // Approved by import customs abroad, held until its taxes or duties are paid.
+  [/^境外进口海关批准，需支付税款和\/或关税$/u, 'customs'],
   [/^寄达地海关允许进口$/u, 'in_transit'],
 ];
 

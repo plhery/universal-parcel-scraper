@@ -187,6 +187,12 @@ describe('Track123 public courier history', () => {
       ['Departed for the next stop', '示例市', 'in_transit'],
       ['China Post has received the mail', '示例市', 'accepted'],
     ]);
+    // Import customs abroad approving the item with its taxes or duties to pay holds it in customs.
+    const approved = { code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: 'china-post', localProviderEnName: 'China Post',
+      querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [{ trackingNo: NUMBER, eventTime: '2026-01-07 09:00:00', timezone: '+08:00',
+        eventDetail: '境外进口海关批准，需支付税款和/或关税', address: '' }] }] } };
+    expect(parseTrack123Response(approved, NUMBER, 'china-post', Date.parse('2026-02-01T00:00:00Z')).events).toMatchObject([
+      { description: 'Approved by import customs abroad, taxes or duties to pay', stage: 'customs' }]);
     // Another courier's rows in the same words keep them.
     expect(read('fedex').map(([description]) => description)).toEqual(
       ['货物电子信息已经收到', '启运【香港】', '送交出口海关', '邮件离开【示例中心】，正在发往下一站', '中国邮政已收取邮件']);
