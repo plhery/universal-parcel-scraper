@@ -47,6 +47,10 @@ pre-advice at the second of the sorting centre's processing. So is a row WanbExp
 sentence names Hermes, such as its takeover at a depot. The partners' scans carry seconds;
 the rows WanbExpress's agents enter, in Australia, are stamped to the whole minute, even the
 handover in J&T's pickup sentence, which J&T's reply does not list, and keep their instant.
+On a parcel CTT Express takes to Portugal, CTT Portugal's steps (a round, a failed attempt, a pickup
+point's availability and the delivery) come with the offset [CTT Express](../ctt-express/README.md)
+gives them, an hour early, and are read on Lisbon's clock as its own adapter reads them; they take
+over the rows stored an hour earlier ([identity.ts](identity.ts)).
 A scan's place is left out when it names the linehaul agent, a role, the system that wrote the
 courier's label ("SYSTEM"), or only a country on order
 data written before the parcel is handed over, such as a partner's note that the sender is still

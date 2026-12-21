@@ -1,4 +1,6 @@
+import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../app.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -121,6 +123,29 @@ describe('WanbExpress', () => {
       '2031-04-16T03:56:00Z', '2031-04-15T00:00:00Z', '2031-04-13T12:38:00Z', '2031-04-13T02:57:00Z']);
     expect(times('XY987654321098765')).toEqual(['2031-04-18T18:12:28Z', '2031-04-17T18:39:32Z', '2031-04-16T23:59:52Z',
       '2031-04-16T03:56:00Z', '2031-04-15T00:00:00Z', '2031-04-13T12:38:00Z', '2031-04-13T02:57:00Z']);
+  });
+
+  it('reads CTT Portugal\'s steps on a parcel CTT Express takes there on Lisbon\'s clock, an hour after the instant CTT Express states', () => {
+    const point = (Time: string, Content: string, Status: string | null) => ({ Time, TimeZone: 1, Source: 'Supplier', Content, Status, Location: '' });
+    const rows = [
+      point('2031-04-14T16:09:23Z', 'Delegación de tránsito,Te entregaremos tu envío lo antes posible.', 'SupplierAndLastMileReceive'),
+      point('2031-04-15T08:07:08Z', 'Delegación destino', 'LastMileWarehouseProcess'),
+      point('2031-04-15T09:50:38Z', 'En reparto,Tu envío está en reparto, se entregará en el día de hoy.', 'LastMileOutForDelivery'),
+      point('2031-04-15T14:36:18Z', 'Entregado,Ya hemos entregado tu envío.', 'LastMileDelivered'),
+    ];
+    const times = (DestinationCountryCode: string, TrackingNumber = '0082800082801234567890') => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId',
+      Status: 'Delivered', Metadata: { OriginCountryCode: 'CN', DestinationCountryCode, TrackingNumber }, TrackPoints: rows } }, number).events!.map(e => e.time);
+    // CTT Express's own scans keep their instant, which its reply gives too.
+    expect(times('PT')).toEqual(['2031-04-15T16:36:18+01:00', '2031-04-15T11:50:38+01:00', '2031-04-15T08:07:08Z', '2031-04-14T16:09:23Z']);
+    expect(times('ES')).toEqual(rows.map((row) => row.Time).reverse());
+    expect(times('PT', 'XY987654321098765')).toEqual(rows.map((row) => row.Time).reverse());
+    // A step takes over the row stored from it on Madrid's clock.
+    const policy = sameInstantIdentityPolicy('wanbexpress', { supportsScanMatching: true })!;
+    expect(policy).toMatchObject({ storedSources: ['wanbexpress'], requireProviderCode: false, matchEachScan: true, relabelledFrom: 'Europe/Madrid' });
+    expect(DateTime.fromISO('2031-04-15T14:36:18Z', { zone: policy.relabelledFrom! }).toFormat("yyyy-MM-dd'T'HH:mm:ss")).toBe(times('PT')[0]!.slice(0, 19));
+    const scan = { stage: 'delivered', description: 'Entregado,Ya hemos entregado tu envío.', location: '', providerCode: 'LastMileDelivered' };
+    expect(policy.matches!(scan, { ...scan })).toBe(true);
+    for (const other of [{ ...scan, location: 'Lisboa' }, { ...scan, providerCode: 'LastMileReturn' }, { ...scan, description: 'Entregado' }]) expect(policy.matches!(scan, other)).toBe(false);
   });
 
   it('reads Hermes Germany\'s copies back on the UTC clock Hermes hands WanbExpress, and keeps every other row\'s instant', () => {
@@ -255,6 +280,9 @@ describe('WanbExpress', () => {
     expect(wanbStage(null, 'Parcel handed to DPD')).toBe('in_transit');
     // A round filed as waiting for collection is the round; the code still reads other words.
     expect(wanbStage('LastMileWaitForCollection', 'Out of delivery')).toBe('out_for_delivery');
+    // The way back to the sender, which the words alone read as transit.
+    expect(wanbStage('LastMileReturn', 'Back to sender in transit')).toBe('returned');
+    expect(wanbStage('LastMileReturn', 'Back to Sender: delivered to sender')).toBe('returned');
     expect(wanbStage('LastMileWaitForCollection', 'Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.')).toBe('in_transit');
     expect(wanbStage('LastMileInTransit', 'Out for Delivery, Parcel is at courier, delivery expected soon.')).toBe('out_for_delivery');
     expect(wanbStage('LastMileInTransit', 'In transit along Poste Italiane’s logistic network')).toBe('in_transit');

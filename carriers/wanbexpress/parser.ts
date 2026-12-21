@@ -5,7 +5,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -46,6 +46,10 @@ export function normalizeWanbLookup(raw: string): string {
 // A sentence of Hermes's own, which names it: its pre-advice, its forwarding note and its takeover at a depot.
 const HERMES_SENTENCE = /\bHermes\b/;
 
+// The steps CTT Portugal takes on a parcel CTT Express hands it: a round, a failed attempt, a pickup point's
+// availability and the delivery.
+const PORTUGAL_LEG: ReadonlySet<string> = new Set(['LastMileOutForDelivery', 'LastMileDeliveryTried', 'LastMileWaitForCollection', 'LastMileDelivered']);
+
 /**
  * A scan's instant. Two couriers pass WanbExpress their scans on another clock than the row's,
  * and WanbExpress dates them as if that wall clock were the row's own zone, its `TimeZone`:
@@ -59,9 +63,14 @@ const HERMES_SENTENCE = /\bHermes\b/;
  * seconds; the rows WanbExpress's agents enter, the flight, customs and handover rows in
  * Australia, are stamped to the whole minute, even the handover in J&T's pickup sentence, which
  * J&T's own reply does not list. Those, and every other row, keep the instant WanbExpress states.
+ * On a parcel CTT Express takes to Portugal (`portugal`), CTT Portugal's steps keep the offset CTT Express gives them,
+ * Madrid's on Lisbon's wall clock (`lisbonClock` in its parser): an hour early, and read back on Lisbon's.
  */
-function scanTime(row: Record<string, unknown>, content: string, courier: string | undefined): string | undefined {
+function scanTime(row: Record<string, unknown>, content: string, courier: string | undefined, portugal: boolean): string | undefined {
   const time = explicitOffsetTime(row.Time)?.iso;
+  if (time && portugal && row.Source === 'Supplier' && PORTUGAL_LEG.has(String(row.Status))) {
+    return isoTime(DateTime.fromISO(time).setZone('Europe/Madrid').toISO({ includeOffset: false, suppressMilliseconds: true }) ?? '', 'Europe/Lisbon')?.iso ?? time;
+  }
   const zone = row.TimeZone;
   const clock = courier === 'j-and-t-au' ? (jAndTAuMappedStage(content.replace(/[\s,.]+$/u, '')) ? 8 : null)
     : courier === 'hermes-de' && (!row.Status || HERMES_SENTENCE.test(content)) ? 0 : null;
@@ -103,7 +112,9 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
   if (data.Match === 'Unknown' && !data.TrackPoints.length && data.Metadata === null && data.Status === null) throw new NotFoundError(PROVIDER);
   const metadata = isRecord(data.Metadata) ? data.Metadata : {};
   const courier = deliveryNumber(metadata, number);
-  const courierCarrier = courier === undefined ? undefined : detectCarrierMatch(courier).carrier ?? undefined;
+  const detected = courier === undefined ? undefined : detectCarrierMatch(courier);
+  const courierCarrier = detected?.carrier ?? undefined;
+  const portugal = metadata.DestinationCountryCode === 'PT' && (detected?.candidates as string[] | undefined)?.includes('ctt-express') === true;
   // A courier number binds only as the parcel's own courier number, whole; a reference stays inconclusive.
   // The tracker matches some parcels' WNB identifier as their reference id: matched whole, it is still WanbExpress's.
   const bound = PARCEL_ID.test(number) ? data.Match === 'ParcelId' || data.Match === 'ParcelReferenceId'
@@ -119,7 +130,7 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
     const code = typeof row.Status === 'string' ? row.Status : '';
     // A partner's text can arrive with its UTF-8 read as Latin-1, as DHL's German places do ("KÃ¶ln").
     const content = repairMisreadUtf8(row.Content);
-    const time = scanTime(row, content, courierCarrier);
+    const time = scanTime(row, content, courierCarrier, portugal);
     if (!time) throw new SchemaError(PROVIDER, 'WanbExpress returned an invalid scan clock');
     const mapped = wanbStage(code || null, content);
     const wording = mapped === undefined ? classifyWording(content) : null;
@@ -131,7 +142,7 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
   });
   // Scans come oldest first; reversed, those at one instant keep their order newest first.
   if (listsNewestFirst(events) === false) events.reverse();
-  events.sort((a, b) => (b.time ?? '').localeCompare(a.time ?? ''));
+  events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   if (!events.length) throw new IndeterminateError(PROVIDER, 'WanbExpress returned no scans');
   readImileStationReturns(events);
   if (data.Status != null && typeof data.Status !== 'string') throw new SchemaError(PROVIDER, 'WanbExpress returned an invalid status');

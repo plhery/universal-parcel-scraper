@@ -17,6 +17,9 @@ const STAGES: Readonly<Record<string, Stage>> = {
   LastMileWarehouseReceive: 'in_transit', LastMileInTransit: 'in_transit', LastMileOutForDelivery: 'out_for_delivery', LastMileDeliveryReady: 'out_for_delivery',
   LastMileDeliveryFailed: 'failed_attempt', LastMileDeliveryTried: 'failed_attempt', LastMileWaitForCollection: 'ready_for_pickup',
   LastMileDelivered: 'delivered',
+  // The parcel on its way back to its sender and handed to them ("Back to sender in transit", "Back to Sender: delivered
+  // to sender"), at the minute of Poste Italiane's own return and of its delivery to the sender.
+  LastMileReturn: 'returned',
 };
 
 // The last-mile partners' scans relayed without a code, by `normalizeStatusWording` wording: a US
