@@ -309,6 +309,20 @@
       "note": "Official parcel-barcode example of bpost's 27-character licence plate; the documented prefix and length select bpost without asserting shipment existence."
     },
     {
+      "number": "010541288500452621221234567890",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.bpost.be/en/faq/what-does-barcode-look-and-where-can-i-find-it",
+        "access": "full_page"
+      },
+      "expect": {
+        "carrier": "bpost",
+        "confidence": "high"
+      },
+      "note": "Official example of bpost's thirty-digit national registered mail barcode: 01, the registered-mail GTIN, 21 and a twelve-digit serial. The GTIN selects bpost without asserting shipment existence."
+    },
+    {
       "number": "CE642607416BE",
       "role": "shipment",
       "evidence": "public_shipment_report",

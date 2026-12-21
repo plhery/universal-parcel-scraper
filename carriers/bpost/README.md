@@ -33,6 +33,9 @@ tracking lookups archived by the Wayback Machine, was answered by bpost's
 tracker, and no other carrier is known to issue the prefix. The longer plate
 bpost's barcode page lists among its common parcel barcodes, the letter and
 twenty-two digits, selects bpost too.
+A national registered letter carries thirty digits, a GS1 string: `01`, the
+registered-mail GTIN of the example on that page, `21` and a twelve-digit
+serial. That GTIN selects bpost, whose tracker answers the whole string.
 
 Scans on the way to a locker and at it name the locker `{{bboxRebrand}}`.
 bpost's tracker puts there the name of the item's `bboxRebrandCategory` from

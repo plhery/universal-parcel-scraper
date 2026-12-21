@@ -22,7 +22,7 @@
     ],
     "recognition": {
       "rank": 810,
-      "pattern": "^(?:3232\\d{14}|(?:3232|3299)\\d{20}|(?!U)[A-Z]{2}\\d{9}BE|JJBE[A-Z]\\d{18}(?:\\d{4})?)$"
+      "pattern": "^(?:3232\\d{14}|(?:3232|3299)\\d{20}|(?!U)[A-Z]{2}\\d{9}BE|JJBE[A-Z]\\d{18}(?:\\d{4})?|010541288500452621\\d{12})$"
     },
     "localClocks": true
   },
@@ -115,6 +115,11 @@
     {
       "id": "bpost-jjbe",
       "pattern": "^JJBE[A-Z]\\d{18}(?:\\d{4})?$",
+      "confidence": "high"
+    },
+    {
+      "id": "bpost-registered",
+      "pattern": "^010541288500452621\\d{12}$",
       "confidence": "high"
     }
   ]
