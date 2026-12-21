@@ -118,6 +118,29 @@ test('asks for a look at a check failing two days running, and at a carrier down
   assert.ok(body.indexOf('#### Rendered UI tracking links') > 0);
 });
 
+test('asks about a help page that fails two weekly runs in a row, dead or sent to another site', () => {
+  const help = carriers => `carrier help pages (a plain request, then a browser) > ${carriers} links a help page that answers`;
+  const moved = 'AssertionError: The help link leads to another site (plain request: HTTP 200 at https://www.example.net/contact; browser: HTTP 200 at https://www.example.net/contact): expected \'moved\' to be \'answers\'';
+  const refused = 'AssertionError: No answer from the help page (plain request: TypeError: fetch failed (ECONNREFUSED); browser: Error: page.goto: net::ERR_CONNECTION_REFUSED at https://example.org/help): expected \'down\' to be \'answers\'';
+  const helpFailing = (...failures) => needsWith({ 'help-pages': { result: 'failure', outputs: { failures: lines(failures) } } });
+  const monday = nextState(empty, helpFailing([help('roadrunner'), moved], [help('anteraja'), refused]), '2026-12-21');
+  assert.equal(monday.checks['help-pages'][help('anteraja')].down, true);
+  // The job runs on Mondays only: on the other days it says nothing, and the record stays.
+  const tuesday = nextState(monday, needsWith({ 'help-pages': { result: 'skipped' } }), '2026-12-22');
+  assert.deepEqual(tuesday.checks['help-pages'], monday.checks['help-pages']);
+  const waiting = sections(tuesday, '2026-12-22');
+  assert.deepEqual([waiting.once, waiting.down].map(items => items.map(item => item.check)), [[help('roadrunner')], [help('anteraja')]]);
+  const next = nextState(tuesday, helpFailing([help('roadrunner'), moved], [help('anteraja'), refused]), '2026-12-28');
+  const groups = sections(next, '2026-12-28');
+  assert.deepEqual([groups.look, groups.longDown, groups.down].map(items => items.map(item => item.check)),
+    [[help('roadrunner')], [help('anteraja')], []]);
+  assert.deepEqual(redChecks(next, '2026-12-28').map(item => item.check), [help('roadrunner'), help('anteraja')]);
+  // A tracking link down for a week is still only down.
+  const links = { notified: [], checks: { 'tracking-links': { [link('jcex')]: { reason: timeout, down: true, since: '2026-12-21', last: '2026-12-28', days: 8 } } } };
+  assert.deepEqual(sections(links, '2026-12-28').down.map(item => item.check), [link('jcex')]);
+  assert.match(renderBody(next, '2026-12-28', runUrl), /#### Carrier help pages\n\n- `carrier help pages[^`]*roadrunner links a help page that answers`/);
+});
+
 test('keeps the record in the body, whatever the reasons hold', () => {
   const state = { notified: ['tracking-links\nx'], checks: { adapters: { 'A > b': { reason: 'expected a --> b <!-- c', down: false, since: '2026-11-01', last: '2026-11-02', days: 2 } } } };
   const body = renderBody(state, '2026-11-02', runUrl);

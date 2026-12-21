@@ -24,15 +24,18 @@ export const JOBS = {
   adapters: 'Carrier adapters with synthetic numbers',
   'tracking-links': 'Rendered UI tracking links',
   'search-pages': 'Carrier search pages at phone size',
+  'help-pages': 'Carrier help pages',
 };
 export const TITLE = 'Daily carrier canary failures';
 /** A carrier down this many days is asked about: keep checking it or not. */
 export const LONG_DOWN_DAYS = 14;
+// A help page is checked once a week, so two runs in a row without an answer ask too.
+const LONG_DOWN = { 'help-pages': 7 };
 // More failures than this in one job is the runner's network, not the carriers.
-// Nearly 2,000 tracking links and search pages always count more broken pages
-// than the adapters count failing lookups. Quarantined checks fail every day,
-// so they do not count.
-const MASS_FAILURE = { default: 80, 'tracking-links': 250, 'search-pages': 250 };
+// Thousands of tracking links, search pages and help pages always count more
+// broken pages than the adapters count failing lookups. Quarantined checks fail
+// every day, so they do not count.
+const MASS_FAILURE = { default: 80, 'tracking-links': 250, 'search-pages': 250, 'help-pages': 250 };
 // GitHub refuses an issue body over 65,536 characters.
 const BODY_LIMIT = 65_000;
 const STATE = /<!-- canary-state\n([\s\S]*?)\n-->/;
@@ -137,7 +140,7 @@ export function sections(state, today, quarantine = {}, region = {}) {
       const why = quarantine[job]?.[check];
       if (why) groups.quarantined.push({ ...item, quarantine: why });
       else if (entry.down && region[job]?.[check]) groups.region.push({ ...item, regionOnly: region[job][check] });
-      else if (entry.down) groups[entry.days >= 2 && daysBetween(entry.since, today) >= LONG_DOWN_DAYS ? 'longDown' : 'down'].push(item);
+      else if (entry.down) groups[entry.days >= 2 && daysBetween(entry.since, today) >= (LONG_DOWN[job] ?? LONG_DOWN_DAYS) ? 'longDown' : 'down'].push(item);
       else groups[entry.days >= 2 ? 'look' : 'once'].push(item);
     }
   }
@@ -147,7 +150,7 @@ export function sections(state, today, quarantine = {}, region = {}) {
 
 const HEADINGS = {
   look: ['Needs a look', 'Failed in two runs in a row, on different days, on a page or service that answers: the carrier changed something, or the code did.'],
-  longDown: ['Carrier down for two weeks', `No answer, or server errors, for ${LONG_DOWN_DAYS} days or more: decide whether to keep checking it.`],
+  longDown: ['Carrier down for two weeks', `No answer, or server errors, for ${LONG_DOWN_DAYS} days or more, or in two weekly runs in a row for a help page: decide whether to keep checking it, or linking it.`],
   down: ['Carrier down', 'No answer, or server errors, for less than two weeks so far.'],
   once: ['Failed once', 'Failed on one day only so far.'],
   region: ['No answer from the runner only', 'No answer from GitHub\'s runners, while the page answers elsewhere, as scripts/canary-region.json lists: still checked, they need no look.'],

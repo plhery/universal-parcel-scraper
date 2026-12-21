@@ -48,6 +48,10 @@ or inconclusive response into a passing test.
 A scheduled canary run looks up wrong numbers through every public adapter and provider. Its
 issue is open while a check fails two days running on a page that answers, or a carrier has
 not answered for two weeks, and its body lists every failing check with the day it started.
+On Mondays the run also opens the search pages at phone size and requests every help page.
+A help link counts as broken when a plain request and a browser both find it dead or sent to
+another site; a bot wall leaves it unverified, and the issue asks about it once two Mondays in
+a row have failed.
 That issue is a good place to find work. The run fails while one of its own checks needs that look,
 or one of its jobs broke. A check that fails on the carrier's side for a known reason, such as a
 CAPTCHA before every lookup, goes in [canary-quarantine.json](scripts/canary-quarantine.json) with
@@ -76,6 +80,7 @@ apps paint the carrier's parcels with it, and the grey is kept for the unknown c
    rather than link a shipper's contact form, a tracking page or another site. Like the
    tracking links, it may use plain HTTP only for a carrier that
    [plain-http-front-doors.mjs](scripts/plain-http-front-doors.mjs) lists.
+   `npm run test:help-pages -- -t <id>` checks it as the weekly run does.
 2. Add public or synthetic sample numbers to `numbers.json`.
 3. Implement retrieval and a pure parser. The existing carrier folders show the adapter
    contract.
