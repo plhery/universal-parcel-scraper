@@ -3210,6 +3210,10 @@ describe('ParcelsApp result parsing', () => {
       scan('2026-12-12T09:50:43Z', 'Leaving customs'),
       scan('2026-12-11T12:30:20Z', 'Import clearance start'),
     ])).toEqual(['2026-12-12T08:50:43.000Z', '2026-12-11T11:30:20.000Z']);
+    // On one to Australia or New Zealand they start on China's clock and end on the destination's.
+    const pacific = [scan('2026-12-15T17:09:20Z', 'Import customs clearance complete'), scan('2026-12-15T03:50:15Z', 'Import clearance start')];
+    expect(times('NZ', pacific)).toEqual(['2026-12-15T04:09:20.000Z', '2026-12-14T19:50:15.000Z']);
+    expect(times('AU', pacific)?.[1]).toBe('2026-12-14T19:50:15.000Z');
     // The local carrier's first scans, in Cainiao's words.
     expect(times('IT', [
       scan('2026-07-10T17:00:00Z', 'Package arrived at facility of the local delivery company'),
@@ -3340,6 +3344,30 @@ describe('ParcelsApp result parsing', () => {
     ];
     expect(parseParcelsAppResponse({ carriers: ['MailAmericas', 'Cainiao'], originCode: 'CN', destinationCode: 'CO', states: unplaced }, number,
       identity()).events?.map((scan) => scan.time)).toEqual(['2026-07-10T10:55:00.000Z', '2026-07-10T07:02:00.000Z']);
+  });
+
+  it("reads MailAmericas's parcels under Emirates Post's numbers on China's clock, and their change in Dubai on that one's", () => {
+    const states = [
+      { date: '2026-07-12T21:00:00Z', status: 'In transit to destination country. Flight', carrier: 1 },
+      { date: '2026-07-12T21:00:00Z', status: 'Flight', carrier: 2 },
+      { date: '2026-07-11T11:26:49Z', status: 'Arrived At Hub', carrier: 0, location: 'Dubai Hub' },
+      { date: '2026-07-08T18:30:00Z', status: 'In transit to destination country. Transshipment - Transfer', carrier: 1 },
+      { date: '2026-07-08T18:30:00Z', status: 'Transshipment - Transfer', carrier: 2 },
+      { date: '2026-07-07T11:00:00Z', status: 'Flight', carrier: 2 },
+      { date: '2026-07-06T12:12:02Z', status: 'In transit to the airport', carrier: 2 },
+      { date: '2026-07-06T12:12:00Z', status: 'In transit to destination country. In transit to the airport', carrier: 1, location: 'HKM' },
+      { date: '2026-07-04T17:05:09Z', status: 'Received at Origin Warehouse', carrier: 2 },
+      { date: '2026-07-04T17:05:00Z', status: 'Origin warehouse. Received at Origin Warehouse', carrier: 1, location: 'HKM' },
+      { date: '2026-07-02T17:06:00Z', status: 'Order created. Label generated', carrier: 1 },
+    ];
+    const own = 'LA123456785AE';
+    expect(parseParcelsAppResponse({ carriers: ['Emirates Post', 'MailAmericas', 'Cainiao'], originCode: 'AE', destinationCode: 'DZ',
+      states }, own,
+      identity(own)).events?.map((scan) => scan.time)).toEqual([
+      '2026-07-12T13:00:00.000Z', '2026-07-12T13:00:00.000Z', '2026-07-11T07:26:49.000Z', '2026-07-08T14:30:00.000Z',
+      '2026-07-08T14:30:00.000Z', '2026-07-07T03:00:00.000Z', '2026-07-06T04:12:02.000Z', '2026-07-06T04:12:00.000Z',
+      '2026-07-04T09:05:09.000Z', '2026-07-04T09:05:00.000Z', '2026-07-02T09:06:00.000Z',
+    ]);
   });
 
   it('stages MailAmericas\' Spanish hand-overs as transit and its finished process as the delivery', () => {

@@ -8,7 +8,7 @@
  * missing here has no known clock: its scans borrow a zone in the adapter, as
  * a guess, or keep their wall time.
  */
-import { CAINIAO_CHINA_ZONE, cainiaoInChina } from '../../carriers/aliexpress/clock.js';
+import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_ZONE, cainiaoInChina } from '../../carriers/aliexpress/clock.js';
 import { royalMailLabelsPartners, royalMailPartnerWall } from '../../carriers/royal-mail/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
@@ -384,13 +384,17 @@ export interface Zoned { zone: string; basis: ZoneBasis }
 /**
  * Whether a scan is on its origin's clock, apart from its service's others: a
  * UTC post's copy of the origin post's, on the origin office's clock, or
- * Cainiao's step in China. It borrows a zone only from such scans and lends
- * none to the rest.
+ * Cainiao's step in China or its start of customs for some destinations. It
+ * borrows a zone only from such scans and lends none to the rest.
  */
-export function originLeg({ service, description }: Pick<Scan, 'service' | 'description'>): boolean {
+export function originLeg({ service, description }: Pick<Scan, 'service' | 'description'>, destination: string | null): boolean {
   if (carrierIdFromName(service) === 'russian-post') return RUSSIAN_POST_ORIGIN.test(description.trim());
-  return UTC_POSTS.has(service) ? OUTBOUND.test(description) : service === CAINIAO && cainiaoInChina(description);
+  if (UTC_POSTS.has(service)) return OUTBOUND.test(description);
+  return service === CAINIAO && (cainiaoInChina(description)
+    || (CAINIAO_CUSTOMS_START.test(description.trim()) && CAINIAO_CHINA_CUSTOMS_START.has(destination ?? '')));
 }
+/** Cainiao's start of import customs, on China's clock for the destinations of `CAINIAO_CHINA_CUSTOMS_START`. */
+const CAINIAO_CUSTOMS_START = /^import customs clearance started(?:\.\s.*)?$/is;
 
 /**
  * Cainiao's steps in the destination, in Postal Ninja's translation: its import
@@ -453,7 +457,7 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
   // item to Russia, its receipt came at the minute of Russian Post's acceptance, read on the Moscow clock routing passes.
   if (service === POSTNL && (locationCountry(locationParts(location)) ?? 'NL') === 'NL') return at(AMSTERDAM, 'carrier');
   if (UTC_POSTS.has(service)) {
-    if (!originLeg(scan)) return at('UTC', 'carrier');
+    if (!originLeg(scan, journey.destination)) return at('UTC', 'carrier');
     return isValidS10TrackingNumber(journey.number) ? at(countryTimeZone(journey.number.slice(-2)), 'carrier') : null;
   }
   const beside = BEIJING_BESIDE.get(service);
@@ -462,7 +466,7 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
     ?? at(journey.destination ? NETWORK_CLOCKS.get(service)?.get(journey.destination) : undefined, 'destination');
   if (fixed) return fixed;
   if (MIDNIGHT.test(wall) || (TWELVE_HOUR_CLOCKS.has(service) && wall.slice(11, 13) === '12' && !delivered)) return false;
-  if (service === CAINIAO && originLeg(scan)) return at(CAINIAO_CHINA_ZONE, 'carrier');
+  if (service === CAINIAO && originLeg(scan, journey.destination)) return at(CAINIAO_CHINA_ZONE, 'carrier');
   if (anjunLastMile(scan)) return at(ANJUN_BRAZIL_ZONE, 'destination');
   const arrived = destinationLeg(scan) && journey.destination ? at(countryTimeZone(journey.destination), 'destination') : null;
   if (arrived) return arrived;

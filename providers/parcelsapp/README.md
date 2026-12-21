@@ -456,7 +456,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   China time as well: read as labeled, it comes after ParcelsApp first returns it. It
   dates import customs ("Import clearance start" to "Leaving customs") and the last mile
   ("Received by local delivery company", "Out for delivery", "Delivered", and bpost's and
-  CTT's wording) on the destination's clock, except the UK's last mile, on GMT in July,
+  CTT's wording) on the destination's clock, except the customs' start on parcels to Australia
+  and New Zealand, which its feed states +08:00, and the UK's last mile, on GMT in July,
   also on a parcel whose own carrier keeps another clock: on Spring GDS's Dutch clock the
   UK's receipt came an hour before Royal Mail's own row of it.
   In a country of several clocks its import customs is on the main one, Brasília's for
@@ -492,7 +493,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   were dated up to six hours after ParcelsApp first returned them, and come before that
   moment only on China's clock; the scans in Colombia matched Cainiao's import customs to
   the minute, and "Container reception" AliExpress's own receipt by the local delivery
-  company, which states its offset. EMS dates its scans at the destination's office of exchange ("Arrived at
+  company, which states its offset. Its parcels from China on Emirates Post's numbers have
+  the United Arab Emirates as the reply's origin, where they only change flights: their
+  warehouse, airport and flights are on China's clock and the arrival at the hub on Dubai's,
+  as AliExpress states Cainiao's copies of those rows. EMS dates its scans at the destination's office of exchange ("Arrived at
   destination import office" to "Departed from destination import office", its holds and
   import customs between) on the destination's clock, as it dates its origin leg on the
   origin's: on a parcel from the UK to South Africa they have the digits of the South

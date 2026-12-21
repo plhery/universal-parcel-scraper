@@ -437,6 +437,11 @@ describe('Postal Ninja result parsing', () => {
     expect(parsed.events?.map((scan) => [scan.time_zone, scan.time_zone_basis])).toEqual([
       ...Array.from({ length: 7 }, () => ['Europe/London', 'destination']), ['Europe/Amsterdam', 'carrier'],
     ]);
+    // Cainiao's feed states the start of customs in Australia and New Zealand +08:00, a clock the end of them does not borrow.
+    const pacific = [{ ds: 'Cainiao', dt: '2026-12-15T03:50:15', dsc: 'Import customs clearance started' },
+      { ds: 'Cainiao', dt: '2026-12-15T17:09:20', dsc: 'Import customs clearance complete' }];
+    expect(times(parsePostalNinjaResponse(postal(item, 'NZ', pacific), item, 'Pacific/Auckland', 'aliexpress')))
+      .toEqual(['2026-12-15T04:09:20.000Z', '2026-12-14T19:50:15.000Z']);
     // A destination of several clocks names none, and the step borrows routing's zone as before.
     expect(parsePostalNinjaResponse(postal(item, 'US', reply.track.events.slice(-1)), item, 'America/New_York', 'spring-gds').events?.[0])
       .toMatchObject({ time: '2026-11-24T10:38:00.000Z', time_zone: 'America/New_York', time_zone_basis: 'carrier' });

@@ -82,6 +82,43 @@ describe('Track123 public courier history', () => {
     expect(parseTrack123Response(partner, NUMBER, 'dpd-uk', Date.parse('2026-01-08T08:20:00Z')).events)
       .toMatchObject([{ time: '2026-01-08T08:22:00.000Z' }]);
   });
+  it("keeps the wall clock alone on Cainiao's steps from the line-haul office on, which Track123 labels with China's offset", () => {
+    const row = (eventTime: string, eventTimeUtc: string, eventDetail: string, address = '') =>
+      ({ trackingNo: NUMBER, eventTime, timezone: '+08:00', eventTimeUtc, eventDetail, address });
+    const cainiao = { code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: 'cainiao',
+      localProviderEnName: 'Cainiao', querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [
+        row('2026-01-08 20:57:28', '2026-01-08 12:57:28', 'Received by local delivery company,【Example City】'),
+        row('2026-01-08 17:09:20', '2026-01-08 09:09:20', 'Import customs clearance complete,Import customs clearance complete'),
+        row('2026-01-06 15:48:00', '2026-01-06 07:48:00', 'Arrived at linehaul office,Arrived at linehual office'),
+        row('2026-01-06 00:28:00', '2026-01-05 16:28:00', 'Departed from departure country/region,Left from departure country/region'),
+        row('2026-01-05 02:26:22', '2026-01-04 18:26:22', 'Departed from sorting center', 'Example Subdistrict')] }] } };
+    const events = parseTrack123Response(cainiao, NUMBER, 'cainiao', Date.parse('2026-01-09T00:00:00Z')).events!;
+    for (const event of events.slice(0, 3)) {
+      expect(event, event.description).not.toHaveProperty('time');
+      expect(event.local_time, event.description).toMatch(/^2026-01-0[68]T/);
+    }
+    // Its leg in China, up to the departing flight, keeps the offset Track123 gives.
+    expect(events.slice(3)).toMatchObject([{ time: '2026-01-05T16:28:00.000Z' }, { time: '2026-01-04T18:26:22.000Z' }]);
+  });
+  it("keeps the wall clock alone where Track123 labels UPS's, Purolator's and DHL's scans with another clock than their town's", () => {
+    const read = (code: string, rows: readonly (readonly [eventTime: string, timezone: string, address: string])[]) =>
+      parseTrack123Response({ code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: code, querying: false,
+        nodeStatus: 'NORMAL_QUERY', localDetails: rows.map(([eventTime, timezone, address]) => ({ trackingNo: NUMBER, eventTime, timezone,
+          eventDetail: 'Processed', address })) }] } }, NUMBER, code, Date.parse('2026-01-20T00:00:00Z')).events!
+        .map(({ time, local_time }) => time ?? local_time);
+    // One offset for the whole history, Central Time's: a town on another clock shows it is not the scans'.
+    expect(read('ups', [['2026-01-08 10:00:00', '-06:00', 'Boise, ID, US'], ['2026-01-06 17:08:00', '-06:00', 'US']]))
+      .toEqual(['2026-01-08T10:00:00', '2026-01-06T17:08:00']);
+    expect(read('ups', [['2026-01-08 10:00:00', '-06:00', 'Chicago, IL, US'], ['2026-01-06 17:08:00', '-06:00', 'US']]))
+      .toEqual(['2026-01-08T16:00:00.000Z', '2026-01-06T23:08:00.000Z']);
+    expect(read('purolator', [['2026-01-08 15:39:37', '-05:00', 'CALGARY, AB'], ['2026-01-08 11:05:29', '-05:00', 'PUROLATOR']]))
+      .toEqual(['2026-01-08T15:39:37', '2026-01-08T11:05:29']);
+    expect(read('purolator', [['2026-01-08 11:05:29', '-05:00', 'PUROLATOR']])).toEqual(['2026-01-08T16:05:29.000Z']);
+    // DHL's own label is Germany's, in summer time too; under any other a scan keeps its wall clock.
+    expect(read('dhl-germany', [['2026-01-08 12:31:08', '+08:00', 'Valladolid'], ['2026-01-07 01:54:25', '+00:00', 'Frankfurt'],
+      ['2026-01-06 06:46:00', '+01:00', 'MARSEILLE - FRANCE'], ['2025-07-06 06:46:00', '+02:00', '']]))
+      .toEqual(['2026-01-08T12:31:08', '2026-01-07T01:54:25', '2026-01-06T05:46:00.000Z', '2025-07-06T04:46:00.000Z']);
+  });
   it("dates Japan Post's scans at a place with a Japanese postcode on Tokyo time, whatever offset Track123 gives", () => {
     const japan = (address: string) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: 'japan-post',
       localProviderEnName: 'Japan Post', querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [{ trackingNo: NUMBER,

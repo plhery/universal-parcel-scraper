@@ -10,6 +10,7 @@ import { CORREOS_HOME_ZONE, correosOriginZone } from '../../carriers/correos-spa
 import { japanPostRegionZone } from '../../carriers/japan-post/clock.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { localEvent, numberOf, place, result, text } from '../shared/result.js';
 import { track123Carrier, track123CourierCode } from './couriers.js';
 
@@ -32,12 +33,56 @@ const HOME_CLOCKS: Readonly<Record<string, { place: RegExp; zone: string }>> = {
 };
 
 /**
+ * Cainiao's steps from the line-haul office on, at a transit hub or in the destination, whose clock varies by parcel
+ * (carriers/aliexpress/clock.ts). Track123 labels them +08:00, as it does Cainiao's leg in China, and names no
+ * destination, so they keep their wall clock alone: on a parcel to New Zealand, the line-haul office, the customs
+ * release and the local carrier's receipt came five hours after AliExpress's own rows, which state New Zealand's offset.
+ * Track123 joins two wordings of a step, or a place and the step, with a comma ("Arrived at linehaul office,Arrived at
+ * linehual office"): any part names the step.
+ */
+const CAINIAO_ABROAD = new RegExp(`^(?:${[
+  'arrived at linehau?l office', 'import (?:customs )?clearance (?:start(?:ed)?|complete)', 'arrived at customs', '(?:leaving|departed from) customs',
+  'received by local\\s+delivery company', '(?:arrived at |at |left )?destination country(?:/region)?(?: sorting center)?',
+  'arrive at transit country or facility', 'parcel outbound from transit facility', 'depart from transit country or district',
+  'arrived at local delivery center',
+].join('|')})$`, 'i');
+
+function cainiaoAbroad(wording: string): boolean {
+  return wording.split(',').some((part) => CAINIAO_ABROAD.test(part.trim()));
+}
+
+/**
+ * Couriers whose tracker writes each scan on the clock of its place, and whose whole history Track123 labels with one
+ * offset: Central Time's for UPS's scans in Washington, Utah and Idaho, Eastern Time's for Purolator's in Alberta, an
+ * hour before Purolator's own rows. Once a scan's town is on another clock than that label, the label is not the
+ * scans', and they keep their wall clock alone, those that name no town included.
+ */
+const ONE_LABEL: ReadonlySet<string> = new Set(['ups', 'purolator']);
+
+function mislabelled(code: string, details: readonly unknown[]): boolean {
+  return ONE_LABEL.has(code) && details.some((raw) => {
+    const town = isRecord(raw) ? locatePlace(text(raw.address)) : null;
+    const zone = town?.precision === 'city' ? placeTimeZone(town) : null;
+    return zone !== null && isRecord(raw) && !labelledAs(raw, zone);
+  });
+}
+
+/** Whether Track123's label is the offset `zone` keeps at the row's wall clock. */
+function labelledAs(raw: Readonly<Record<string, unknown>>, zone: string): boolean {
+  return firstOccurrence(DateTime.fromISO(text(raw.eventTime).replace(' ', 'T'), { zone })).toFormat('ZZ') === raw.timezone;
+}
+
+/**
  * The clock of a courier's scan where Track123's label is not the courier's: a zone, or null to keep the wall clock
  * alone; undefined keeps the label. Track123 labels Correos Spain's scans +08:00 too, with no place, where 17TRACK and
  * ParcelsApp show the same wall clocks on Madrid's: they are read as Correos's adapter reads them
  * (carriers/correos-spain/clock.ts), the origin post's on an item from abroad on that post's clock.
  */
 function homeZone(code: string, number: string, raw: Readonly<Record<string, unknown>>): string | null | undefined {
+  if (code === 'cainiao') return cainiaoAbroad(text(raw.eventDetail) || text(raw.desc)) ? null : undefined;
+  // DHL's scans mostly come under Germany's offset. Another label is not their clock: +08:00 on scans in Spain, whose
+  // delivery at noon it puts before dawn, or +00:00 on one in Frankfurt, an hour after DHL's own row of it.
+  if (code === 'dhl-germany') return labelledAs(raw, 'Europe/Berlin') ? undefined : null;
   if (code === 'correos-spain') {
     const origin = correosOriginZone(number, { wording: text(raw.eventDetail) || text(raw.desc) });
     return origin === undefined ? CORREOS_HOME_ZONE : origin;
@@ -126,6 +171,7 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
     }
     throw new NoHistoryError(SOURCE, 'No available tracking history');
   }
+  const wallClocks = mislabelled(code, shipment.localDetails);
   const abroad = code === 'china-post' ? chinaPostAbroad(shipment.localDetails) : new Map<number, Abroad>();
   const events: CarrierEvent[] = [];
   for (const [index, raw] of shipment.localDetails.entries()) {
@@ -140,7 +186,7 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
       if (!utc.isValid || utc.toMillis() !== clock.toMillis()) throw new SchemaError(SOURCE, 'Conflicting event clocks');
     }
     const placed = abroad.get(index);
-    const home = homeZone(code, number, raw);
+    const home = wallClocks ? null : homeZone(code, number, raw);
     const zone = home === undefined ? placed?.zone : home;
     const chosen = zone ? firstOccurrence(DateTime.fromISO(wall, { zone })).toFormat('ZZ') : home === null || placed === null ? null : given;
     const offset = chosen && DateTime.fromISO(wall + chosen, { setZone: true }).toMillis() > readAt + CLOCK_SKEW_MS ? null : chosen;

@@ -41,3 +41,10 @@ const CHINA_LEG = new RegExp(`^(?:\\[[^[\\]]{1,60}\\]\\s*)?(?:${CAINIAO_CHINA_LE
 export function cainiaoInChina(wording: string): boolean {
   return CHINA_LEG.test(wording.trim());
 }
+
+/**
+ * The destinations whose import customs Cainiao opens on China's clock: its own feed states "Import customs clearance
+ * started" +08:00 on every parcel to them, and the clearance's end and the rest of the way on theirs. Elsewhere the
+ * start is on the destination's clock, as the end is.
+ */
+export const CAINIAO_CHINA_CUSTOMS_START: ReadonlySet<string> = new Set(['AU', 'NZ']);

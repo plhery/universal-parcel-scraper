@@ -36,7 +36,7 @@ import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from
 import { countryName, militaryPostOffice } from '../../places/trackingLocation.js';
 import { countryZones, hasSeveralClocks, keepsZone, mainZone, otherRegionZones } from '../../places/zones.js';
 import { captureFailure, capturedBodies, loadCapture, type CaptureSpec } from '../shared/capture.js';
-import { CAINIAO_CHINA_LEG, CAINIAO_CHINA_ZONE } from '../../carriers/aliexpress/clock.js';
+import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_LEG, CAINIAO_CHINA_ZONE } from '../../carriers/aliexpress/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
 import { morningGlobalOffset, morningGlobalPlace } from '../../carriers/morning-global/clock.js';
 import { OMNIPARCEL_DEFAULT_CLOCK, OMNIPARCEL_NUMBER } from '../../carriers/seko/clock.js';
@@ -485,6 +485,11 @@ const HUB_CUSTOMS: ReadonlySet<string> = new Set(['LV', 'LT']);
 // Cainiao's import customs, in ParcelsApp's words.
 const CAINIAO_IMPORT_CUSTOMS = wordings(['import clearance start', 'import customs clearance complete', 'arrived at customs', 'leaving customs',
   'we\'re inspecting your order']);
+// MailAmericas's origin leg in its older and newer words, and its change of flights.
+const MAILAMERICAS_ORIGIN_LEG = /^(?:order created|tax id|origin warehouse)\.|^(?:in )?transit to destination country\. (?:on the way to the airport|in transit to the airport|origin customs|flight)$/i;
+const MAILAMERICAS_TRANSSHIPMENT = /^in transit to destination country\. transshipment - transfer$/i;
+// Where MailAmericas's parcels under Emirates Post's numbers change flights.
+const EMIRATES_HUB_ZONE = 'Asia/Dubai';
 /**
  * The clocks of some wall-clock scans whatever their neighbours', from each
  * carrier's own offsets. GOFO's feed dates its labels on Pacific time
@@ -501,8 +506,9 @@ const CAINIAO_IMPORT_CUSTOMS = wordings(['import clearance start', 'import custo
  * and Hong Kong. "Carrier update" is not listed: besides its own notices, on
  * China time, Cainiao words its transit sorting centers' scans that way. The seller's step before the warehouse is on China time as well:
  * read as labeled, it comes after ParcelsApp first returns it. It dates
- * import customs on the destination's clock, and the last mile as well,
- * except the UK's, on GMT in July. In a country of several clocks its import
+ * import customs on the destination's clock, except its start on parcels to
+ * Australia and New Zealand, on China time (`CAINIAO_CHINA_CUSTOMS_START`), and the
+ * last mile as well, except the UK's, on GMT in July. In a country of several clocks its import
  * customs is on the main one, Brasília's for Brazil and Mexico City's for
  * Mexico, but not in the US, where it is on the port of entry's: AliExpress's
  * feed stated a start -05:00 that ParcelsApp's UTC label put five hours early.
@@ -546,6 +552,13 @@ const CAINIAO_IMPORT_CUSTOMS = wordings(['import clearance start', 'import custo
  * and its "Container reception" AliExpress's own receipt by the local
  * delivery company, which states its offset.
  *
+ * MailAmericas also sends parcels from China on Emirates Post's numbers,
+ * whose "AE" is the hub's country and not the origin (`from`). AliExpress
+ * states Cainiao's copies of their warehouse, airport and flights +08:00, the
+ * flight from Dubai included, and the arrival there +04:00; MailAmericas's own
+ * rows have the same digits. Read on Dubai's clock or as UTC, its origin leg
+ * came four or eight hours late.
+ *
  * EMS's scans at the destination's office of exchange, from its arrival to its
  * departure, are on the destination's clock, as its origin leg is on the
  * origin's (`POSTAL_ORIGIN_LEG`): on a parcel from the UK to South Africa they
@@ -580,7 +593,7 @@ const CAINIAO_IMPORT_CUSTOMS = wordings(['import clearance start', 'import custo
  */
 const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
   wording: RegExp; zone: string; except?: string; otherwise?: string; via?: Readonly<Record<string, string>>; to?: string;
-  among?: ReadonlySet<string>; main?: boolean;
+  among?: ReadonlySet<string>; main?: boolean; from?: string;
 }[]> = new Map([
   ['gofoexpress', [
     { wording: /^shipping label created$/i, zone: 'America/Toronto', to: 'CA' },
@@ -590,6 +603,10 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
     { wording: wordings(CAINIAO_CHINA_LEG), zone: CAINIAO_CHINA_ZONE },
     // The consolidation warehouse's arrival and receipt in ParcelsApp's words, which Cainiao states +08:00.
     { wording: wordings(['arrived at warehouse', 'received by warehouse']), zone: CAINIAO_CHINA_ZONE },
+    // Its copies of MailAmericas's feed: the warehouse, the airport and each flight, the hub's included.
+    { wording: wordings(['received at origin warehouse', 'in transit to the airport', 'flight']), zone: CAINIAO_CHINA_ZONE },
+    { wording: wordings(['transshipment - transfer']), zone: EMIRATES_HUB_ZONE, from: 'AE' },
+    { wording: wordings(['import clearance start']), zone: CAINIAO_CHINA_ZONE, among: CAINIAO_CHINA_CUSTOMS_START },
     { wording: CAINIAO_IMPORT_CUSTOMS, zone: 'Europe/Paris', among: HUB_CUSTOMS },
     { wording: CAINIAO_IMPORT_CUSTOMS, zone: DESTINATION, via: { PT: 'ES' }, main: true },
     { wording: wordings(['arrived at linehaul office']), zone: 'Europe/Paris', among: EUROPE },
@@ -603,7 +620,9 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
       zone: 'Europe/Paris', among: EUROPE },
   ]],
   ['mailamericas', [
-    { wording: /^(?:order created|tax id|origin warehouse)\.|^transit to destination country\. (?:on the way to the airport|origin customs|flight)$/i,
+    { wording: MAILAMERICAS_TRANSSHIPMENT, zone: EMIRATES_HUB_ZONE, from: 'AE' },
+    { wording: MAILAMERICAS_ORIGIN_LEG, zone: CAINIAO_CHINA_ZONE, from: 'AE' },
+    { wording: MAILAMERICAS_ORIGIN_LEG,
       zone: ORIGIN },
     { wording: /^(?:arrived at destination country|destination customs|wi\s*[–-]\s*intermediate warehouse|receiving destination mail|received in destination office|delivery (?:branch|office)|finished)\.|^delivered\b|^container reception$/i,
       zone: DESTINATION },
@@ -646,8 +665,8 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
  * row names.
  */
 function knownClock(name: unknown, status: string, destination: string | null, origin: string | null = null): { zone: string | null; country?: string; port?: boolean } | null {
-  const known = KNOWN_CLOCKS.get(nameKey(name))?.find(({ wording, to, among }) => wording.test(status.trim())
-    && (!to || to === destination) && (!among || among.has(destination ?? '')));
+  const known = KNOWN_CLOCKS.get(nameKey(name))?.find(({ wording, to, among, from }) => wording.test(status.trim())
+    && (!to || to === destination) && (!from || from === origin) && (!among || among.has(destination ?? '')));
   if (known?.zone === ORIGIN) return origin ? { zone: countryTimeZone(origin) } : null;
   if (!known || known.zone !== DESTINATION) return known ? { zone: known.zone } : null;
   if (!destination) return known.otherwise ? { zone: known.otherwise } : null;

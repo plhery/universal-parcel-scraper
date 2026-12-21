@@ -17,7 +17,9 @@ describe('Freightways Global inbound history', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', last_update: null, last_update_local: '2026-07-04T10:54:00', weight_kg: 1.25, destination_country: 'NZ' });
     expect(result.events).toHaveLength(7);
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', undefined, undefined, 'registered']);
-    expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
+    // Only the label's allocation, which the page writes on its own clock wherever the sender is, has an instant.
+    expect(result.events!.map(event => event.time)).toEqual([...Array<undefined>(6).fill(undefined), '2026-07-03T05:20:00+12:00']);
+    expect(result.events!.every(event => event.local_time)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('PRIVATE'); expect(JSON.stringify(result)).not.toContain(NUMBER + '01');
     expect(result).not.toHaveProperty('delivery_tracking_number'); expect(result).not.toHaveProperty('delivery_carrier');
     expect(deliveryHandoff('freightways-global', NUMBER, result)).toBeNull();
@@ -57,8 +59,8 @@ describe('Freightways Global inbound history', () => {
     const LABEL = 'PHC999000107', html = readFileSync(new URL('./fixtures/post-haste.html', import.meta.url), 'utf8');
     const result = parseFreightwaysGlobal(html, LABEL);
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Tracking number allocated & order ready',
-      last_update_local: '2026-12-09T00:20:00', service_name: '2 Day Inter Island', weight_kg: 2.4, destination_country: 'NZ' });
-    expect(result.events).toEqual([{ local_time: '2026-12-09T00:20:00', description: 'Tracking number allocated & order ready', location: 'SHAANXI', stage: 'registered', stage_source: 'carrier_map' }]);
+      last_update: '2026-12-09T00:20:00+13:00', last_update_local: '2026-12-09T00:20:00', service_name: '2 Day Inter Island', weight_kg: 2.4, destination_country: 'NZ' });
+    expect(result.events).toEqual([{ time: '2026-12-09T00:20:00+13:00', time_zone: 'Pacific/Auckland', time_zone_basis: 'carrier', local_time: '2026-12-09T00:20:00', description: 'Tracking number allocated & order ready', location: 'SHAANXI', stage: 'registered', stage_source: 'carrier_map' }]);
     for (const alias of ['GSS99900010700001', '0004321PHC999000107']) expect(parseFreightwaysGlobal(html, alias)).toMatchObject({ canonical_tracking_number: LABEL, events: result.events });
     expect(freightwaysGlobalUrl('0004321PHC999000107')).toContain('id=0004321-PHC999000107');
     const photo = '<div class="event-attachments"><div class="thumbnail"><a href="https://example.invalid/photo"><span class="thumbnail-view-icon">+</span></a><img src="https://example.invalid/photo" alt="Photo"></div></div>';

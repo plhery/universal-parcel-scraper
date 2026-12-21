@@ -151,7 +151,7 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
       const { stage } = classified;
       // A scan's location (loc) is read only for its clock.
       const scan = { service, description, wall, location: text(raw.loc), delivered: stage === 'delivered', ...(stage ? { stage } : {}) };
-      const leg: Leg = originLeg(scan) ? 'origin' : destinationLeg(scan) ? 'destination' : 'other';
+      const leg: Leg = originLeg(scan, destination) ? 'origin' : destinationLeg(scan) ? 'destination' : 'other';
       // A step its carrier dates by the day alone keeps the day, which no zone places.
       const day = dayAlone(service, wall);
       scans.push({ wall: day ?? wall, service, leg, location: scan.location, zone: partner || day ? false : serviceZone(scan, journey),
