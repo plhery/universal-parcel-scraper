@@ -104,6 +104,10 @@ const INSTRUCTION_NOTE = 'An instruction given for the item, such as a new holdi
 // the office ("PTT İşyerinde Bekliyor"). The item stays at the office.
 const OUT_OF_STORE = /^depodan gonderi cikartildi$/;
 const OUT_OF_STORE_NOTE = 'The office taking the item out of its store, beside its wait at the office: it keeps the stage of the scan before it.';
+// "Teslim Edilen Gönderi Ücreti Yatırıldı": the amount collected on delivery paid in to the sender, two days after the
+// delivery. Money, not a movement.
+const COLLECTED_PAID = /^teslim edilen gonderi ucreti yatirildi\.?$/;
+const COLLECTED_PAID_NOTE = 'The amount collected on delivery paid in to the sender, after the delivery: not a movement, so the item keeps the stage of the scan before it.';
 
 /** The scans carry wording only. */
 export const statusMap: CarrierStatusMap = {
@@ -112,6 +116,7 @@ export const statusMap: CarrierStatusMap = {
   gapNote: (code, wording) => {
     if (code) return undefined;
     const key = foldPttWording(wording);
-    return INSTRUCTION.test(key) ? INSTRUCTION_NOTE : OUT_OF_STORE.test(key) ? OUT_OF_STORE_NOTE : undefined;
+    return INSTRUCTION.test(key) ? INSTRUCTION_NOTE : OUT_OF_STORE.test(key) ? OUT_OF_STORE_NOTE
+      : COLLECTED_PAID.test(key) ? COLLECTED_PAID_NOTE : undefined;
   },
 };

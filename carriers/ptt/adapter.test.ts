@@ -115,6 +115,15 @@ describe('PTT tracking adapter', () => {
     }
   });
 
+  it('keeps a delivery when the amount collected on it is paid in to the sender afterwards', () => {
+    const paid = { IMERK: 'ÖRNEKKÖY ŞUBE ÖRNEKİL-MERKEZ', ISAAT: '06:04:00', ISLEM: 'Teslim Edilen Gönderi Ücreti Yatırıldı.', ITARIH: '14/03/2026', siraNo: 6 };
+    const result = parsePtt(edited('collected', payload => { payload.dongu!.unshift(paid); }), COLLECTED);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Teslim Edilen Gönderi Ücreti Yatırıldı.' });
+    expect(result.events![0]!.stage).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'ptt', description: 'Teslim Edilen Gönderi Ücreti Yatırıldı.' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+  });
+
   it('reads a return and the office holding it as such, not as a delivery or a pickup', () => {
     const result = parsePtt(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception',
