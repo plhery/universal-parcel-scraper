@@ -158,11 +158,12 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // again at the second attempt, a final one the next business day (KX).
   ['48', 'failed_attempt'], ['49', 'failed_attempt'], ['G3', 'failed_attempt'], ['51', 'failed_attempt'], ['5R', 'failed_attempt'],
   ['7A', 'failed_attempt'], ['KX', 'failed_attempt'],
-  // The receiver's or company's name is wrong, the address is incomplete (H5), the receiver has moved, the driver needs
-  // directions to the address (A9) or security access to it (95), which holds the delivery until UPS has the right name,
-  // the full address, the new address, the directions or the access (A7's later wording, once it has the address, is in
-  // transit).
-  ['AD', 'exception'], ['H5', 'exception'], ['A7', 'exception'], ['A9', 'exception'], ['95', 'exception'],
+  // The receiver's or company's name is wrong, the address is incomplete (H5) or its street number wrong (AE), the
+  // receiver has moved, the driver needs directions to the address (A9) or security access to it (95), which holds the
+  // delivery until UPS has the right name, the full or corrected address, the new address, the directions or the access
+  // (A7's later wording, once it has the address, is in transit).
+  ['AD', 'exception'], ['H5', 'exception'], ['AE', 'exception'], ['A7', 'exception'], ['A9', 'exception'],
+  ['95', 'exception'],
   // The receiver refused the parcel, which goes back to the sender: at the door (KR), or saying it was not ordered (KS),
   // whose return UPS then words under KS too.
   ['KR', 'exception'], ['KS', 'exception'],
@@ -229,7 +230,8 @@ const NEW_ADDRESS = /\bwe will deliver (?:the |this |your )?package to the recei
 const CUSTOMS_MOVED_ON = /^your package (?:has been released by a government agency\.?|was cleared after the scheduled transport departure\b.*)$/i;
 // The customer asked UPS to contact them before UPS submits the parcel to customs: held until they are reached.
 const CUSTOMS_CONTACT = /^the customer requested ups contact them before submitting to customs\b/i;
-// That hold resolved, hours later under X9: the customer was reached and the parcel goes on.
+// That hold resolved, hours later under X9: the customer was reached and the parcel goes on. C2 words the end of its
+// own hold so, a minute after it.
 const HOLD_RESOLVED = /^a hold on your package has been resolved\.?$/i;
 
 // The import facility's parcel whose shipment data did not come ahead of it (C2): held at import until UPS has it.
@@ -241,7 +243,11 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
   const normalized = code.trim().toUpperCase();
   if (normalized === 'DP' && TO_UPS.test(description.trim())) return 'accepted';
   if (normalized === 'A7' && NEW_ADDRESS.test(description)) return 'in_transit';
-  if (normalized === 'C2' && IMPORT_UNANNOUNCED.test(description.trim())) return 'customs';
+  if (normalized === 'C2') {
+    const text = description.trim();
+    if (IMPORT_UNANNOUNCED.test(text)) return 'customs';
+    if (HOLD_RESOLVED.test(text)) return 'in_transit';
+  }
   if (normalized === 'XZ' || normalized === 'X9') {
     const text = description.trim();
     if (CUSTOMS_MOVED_ON.test(text) || (normalized === 'X9' && HOLD_RESOLVED.test(text))) return 'in_transit';
