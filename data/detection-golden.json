@@ -135692,6 +135692,17 @@
     ]
   },
   {
+    "input": "XS999999999996",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chronopost"
+    ],
+    "asked": [
+      "chronopost"
+    ]
+  },
+  {
     "input": "XSECN2201403703YQ",
     "carrier": "xs-express",
     "confidence": "high",
@@ -135838,6 +135849,17 @@
     "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
+      "chronopost"
+    ]
+  },
+  {
+    "input": "XW999999999996",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chronopost"
+    ],
+    "asked": [
       "chronopost"
     ]
   },

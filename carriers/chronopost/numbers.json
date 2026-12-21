@@ -693,6 +693,36 @@
       "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans: XW, twelve digits and an ISO 7064 Mod 37,36 check character, here a digit. Its serial sits far beyond the range in use."
     },
     {
+      "number": "XW999999999996",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-21",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chronopost"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans: XW and twelve digits, without the check character. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "XS999999999996",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-21",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chronopost"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scan: XS and twelve digits, without a check character. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "XU999999999999P",
       "role": "shipment",
       "evidence": "synthetic",

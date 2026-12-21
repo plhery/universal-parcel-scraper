@@ -121,6 +121,11 @@
       "confidence": "low"
     },
     {
+      "id": "chronopost-xs",
+      "pattern": "^(?:XS\\d{12}[0-9A-Z]?|XW\\d{12})$",
+      "confidence": "low"
+    },
+    {
       "id": "chronopost-gc",
       "pattern": "^GC\\d{9}FR$",
       "confidence": "low"
