@@ -228,6 +228,12 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + 'courier took the packages: nothing moved yet.',
   },
   {
+    carrier: 'alibaba-com-logistics', wording: 'pickup exception: the delivery time has been changed with customer approval.',
+    stage: 'registered',
+    note: "The same collection moved to another time, in Alibaba.com's English as ParcelsApp relays it beside the Chinese: "
+      + 'nothing moved yet.',
+  },
+  {
     carrier: 'alibaba-com-logistics', wording: '顺丰速运 已收取快件，您的期待，我们定竭诚守护，不负所托。', stage: 'accepted',
     note: "SF Express collecting the packages from the supplier for the first leg, in the half hour after HEAD_PICKUP: the "
       + "first movement, on its way to the line's warehouse.",
