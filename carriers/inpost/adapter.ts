@@ -30,6 +30,8 @@ import { fetchInpostUk, INPOST_UK_BROWSER_MS, type InpostUkParcel } from './uk.j
 // - The public cross-border status vocabulary lives in status.ts.
 const TRACKING_ENDPOINT = 'https://inposteasy.com/api/tracking';
 const PICKUP_ENDPOINT = 'https://api-shipx-pl.easypack24.net/v1/tracking';
+// InPost Italy's own ShipX, which its page reads: the Polish one does not know a parcel for Italy.
+const ITALIAN_PICKUP_ENDPOINT = 'https://api-shipx-it.easypack24.net/v1/tracking';
 const DEFAULT_TIMEOUT_MS = 15_000;
 /** The pause `fetchBounded` takes before its one retry of a failed request. */
 const TRANSIENT_RETRY_DELAY_MS = 1_000;
@@ -360,7 +362,8 @@ export class InpostTracker {
     const allowance = Math.min(2_000, budget.deadline - performance.now() - 100);
     if (enrich && /^\d{24}$/.test(trackingNumber) && needsInpostPickup(result) && allowance >= 500) {
       try {
-        const { bytes: pointBytes } = await fetchBounded(`${PICKUP_ENDPOINT}/${trackingNumber}`, {
+        const endpoint = result.destination_country === 'IT' ? ITALIAN_PICKUP_ENDPOINT : PICKUP_ENDPOINT;
+        const { bytes: pointBytes } = await fetchBounded(`${endpoint}/${trackingNumber}`, {
           signal: budget.signal, headers: { Accept: 'application/json', 'User-Agent': this.userAgent },
         }, { provider: 'InPost pickup', timeoutMs: Math.floor(allowance), maxBytes: MAX_RESPONSE_BYTES, fetcher: this.fetcher });
         const point = parseInpostPickup(parseJsonBytes(pointBytes, 'InPost pickup'), trackingNumber, result);

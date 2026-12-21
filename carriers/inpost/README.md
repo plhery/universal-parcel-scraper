@@ -106,7 +106,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   includes locker names and addresses in `custom_attributes.target_machine_detail`.
   `expected_flow` contains forecast stages, not completed scans or a delivery estimate.
   Its point is added only for the same whole identifier, with matching collection
-  progress and a scan clock no older than the hub's. It must identify a locker or
+  progress and a scan clock no older than the hub's, to the second: ShipX leaves out the
+  milliseconds. It must identify a locker or
   public pickup service. Delivered parcels require actual collection evidence;
   planned destinations, door deliveries and returns have no point. ShipX history
   never replaces hub history: its wording, places and clocks can differ and create
@@ -128,9 +129,10 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 - InPost UK's app API (`api-inmobile-uk.easypack24.net`) refuses every request without a signed-in
   token, and the Italian and Polish sites' tracking proxies take digits only.
 - InPost Italy's page reads its own keyless ShipX, `GET https://api-shipx-it.easypack24.net/v1/tracking/{number}`,
-  through its `/shipx-proxy/`. For an Italian parcel it can hold a newer scan than the hub. Its scans have no place
-  and whole seconds, while the hub's carry milliseconds, so the app would store such a scan twice once the hub
-  copies it. The adapter does not read it.
+  through its `/shipx-proxy/`. The Polish one does not know a parcel for Italy, so the pickup point of such a
+  parcel comes from this one, under the same conditions. It can hold a newer scan than the hub. Its scans have no
+  place and whole seconds, while the hub's carry milliseconds, so the app would store such a scan twice once the
+  hub copies it: the adapter does not read them.
 
 ## Limitations
 

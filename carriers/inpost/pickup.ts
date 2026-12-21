@@ -31,8 +31,9 @@ export function parseInpostPickup(payload: unknown, number: string, history: Car
   const newest = scans[0];
   const sourceClock = inpostClock(newest?.datetime);
   const hubClock = inpostClock(history.last_update);
-  // A point from an older or differently progressed source may precede a redirect.
-  if (!newest || !sourceClock || !hubClock || sourceClock.timestamp < hubClock.timestamp || newest.status !== payload.status) return undefined;
+  // A point from an older or differently progressed source may precede a redirect. ShipX writes whole seconds, the hub the
+  // same scan's milliseconds.
+  if (!newest || !sourceClock || !hubClock || sourceClock.timestamp < Math.floor(hubClock.timestamp / 1000) * 1000 || newest.status !== payload.status) return undefined;
   if (history.current_stage === 'ready_for_pickup') {
     if (typeof payload.status !== 'string' || !READY.has(payload.status)) return undefined;
   } else {

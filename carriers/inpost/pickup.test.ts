@@ -24,6 +24,21 @@ describe('InPost ShipX pickup enrichment', () => {
     expect(history.expected_delivery).toBeNull();
   });
 
+  it('takes the whole second ShipX writes for the scan the hub times to the millisecond', () => {
+    const history = parseInpostTrackingResponse(hub(), NUMBER);
+    const at = (last_update: string) => parseInpostPickup(shipx(), NUMBER, { ...history, last_update });
+    expect(at('2026-05-04T10:00:00.884+02:00')).toBe(POINT);
+    // A second later it is another scan, which ShipX does not have yet.
+    expect(at('2026-05-04T10:00:01.000+02:00')).toBeUndefined();
+  });
+
+  it("asks InPost Italy's ShipX about a parcel for Italy", async () => {
+    const italian = hub(); italian.destination = { countryCode: 'IT' };
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => Response.json(String(input) === HUB_URL ? italian : shipx()));
+    await expect(new InpostTracker({ fetcher }).fetch(NUMBER)).resolves.toMatchObject({ destination_country: 'IT', pickup_point: POINT });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([HUB_URL, `https://api-shipx-it.easypack24.net/v1/tracking/${NUMBER}`]);
+  });
+
   it('rejects the whole wrong identity and suppresses stale or differently progressed points', () => {
     const history = parseInpostTrackingResponse(hub(), NUMBER);
     for (const returned of [undefined, {}, `${NUMBER}OTHER`, `${NUMBER}${' '.repeat(100)}OTHER`]) {
