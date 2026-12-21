@@ -296,6 +296,28 @@ describe('same-instant identity policies', () => {
     }
   });
 
+  it('lets a universal copy read once take over its row stored with itself in brackets after it', () => {
+    const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', description: 'Released by Customs(Released by customs)', location: '', providerCode: '' };
+    expect(policy?.matches?.({ ...stored, description: 'Released by Customs' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, description: '飞机进港' }, { ...stored, description: '飞机进港（飞机进港）' })).toBe(true);
+    for (const different of [{ ...stored, description: 'Released by Customs', location: 'Example Hub' }, { ...stored, description: 'Customs' }]) {
+      expect(policy?.matches?.(different, stored)).toBe(false);
+    }
+    expect(policy?.matches?.({ ...stored, description: '配達完了' }, { ...stored, description: '配達完了(Delivered)' })).toBe(false);
+  });
+
+  it('lets a PostNet event read once take over its row stored with its name repeated in brackets', () => {
+    const policy = sameInstantIdentityPolicy('postnet-za', { supportsScanMatching: true });
+    const stored = { stage: 'out_for_delivery', description: 'Out For Delivery (Out For Delivery)', location: 'Example Town', providerCode: '' };
+    expect(policy?.matches?.({ ...stored, description: 'Out For Delivery' }, stored)).toBe(true);
+    for (const different of [{ ...stored, description: 'Out For Delivery', location: 'Other Town' }, { ...stored, description: 'Delivered' }]) {
+      expect(policy?.matches?.(different, stored)).toBe(false);
+    }
+    const created = { ...stored, description: 'Shipment Created (Shipment Created at PostNet - Example)' };
+    expect(policy?.matches?.({ ...created, description: 'Shipment Created' }, created)).toBe(false);
+  });
+
   it('lets a universal copy that lost Posti\'s "abroad" label take over its stored row', () => {
     const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
     const stored = { stage: 'in_transit', description: 'Item is in transport in destination country.', location: 'ULKOMAILLA', providerCode: '' };

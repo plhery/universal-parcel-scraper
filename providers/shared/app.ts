@@ -107,10 +107,23 @@ function matchesBareDelivery(incoming: SameInstantScan, stored: SameInstantScan)
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 
+/**
+ * A row stored with itself in brackets after it, whatever the echo's capitals ("飞机进港(飞机进港)",
+ * "Released by Customs(Released by customs)"), before ParcelsApp's copies read it once: the first copy,
+ * at the location stored, with provider codes that agree.
+ */
+function matchesEcho(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const [, first, again] = /^(.+?) ?[(（](.+)[)）]$/su.exec(stored.description.trim()) ?? [];
+  return first !== undefined && first.toLowerCase() === again!.toLowerCase() && normalized(first) === normalized(incoming.description)
+    && normalized(incoming.location) === normalized(stored.location)
+    && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
+}
+
 const matchesCopy = (incoming: SameInstantScan, stored: SameInstantScan): boolean => matchesLocationEnrichment(incoming, stored)
   || matchesRereadLocation(incoming, stored, place) || matchesChinaPostEnglish(incoming, stored)
   || matchesTrailingPlace(incoming, stored) || matchesOwnPlace(incoming, stored) || matchesYtoContacts(incoming, stored) || matchesCarrierNote(incoming, stored)
-  || matchesBareDelivery(incoming, stored) || matchesChronopostOffice(incoming, stored) || matchesOfficeAhead(incoming, stored);
+  || matchesBareDelivery(incoming, stored) || matchesChronopostOffice(incoming, stored) || matchesOfficeAhead(incoming, stored)
+  || matchesEcho(incoming, stored);
 
 /**
  * A scan stored with a courier's mobile number, before the providers' copies left it out
@@ -130,7 +143,8 @@ function matchesWithoutMobiles(incoming: SameInstantScan, stored: SameInstantSca
 // depot's town, show a China Post label in English, take the place from after
 // its wording or drop the location it repeated there, or leave out a YTO
 // courier's contact, a courier's mobile number, a Cainiao carrier's note or
-// the office ahead of an Israel Post line.
+// the office ahead of an Israel Post line, or read once a row stored with
+// itself in brackets after it.
 // A delivery stored as a bare "Delivered" takes the carrier's own words.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'unknown', storedSources: ['unknown'], requireProviderCode: false,
