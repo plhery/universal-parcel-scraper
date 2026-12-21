@@ -120,6 +120,10 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['hand over to airline', 'in_transit'],
   ['next stop, airport of destination', 'in_transit'],
   ['arrived at destination airport', 'in_transit'],
+  // A sorting centre's feed in China, as Lianyu's: the centre sending the parcel on, then the export declaration done
+  // before any flight, as "export customs declaration completed" above.
+  ['parcel departure in sorting centre.', 'in_transit'],
+  ['customs declaration completed', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The place a row of the feed numbered G26 and 950 names in brackets before its wording.

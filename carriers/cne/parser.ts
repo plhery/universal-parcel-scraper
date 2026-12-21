@@ -38,6 +38,7 @@ const WORDING: Readonly<Record<string, Stage>> = {
   // DHL's sort in Germany as CNE relays it after the hand-over, under its shipping code, and its letter centre
   // ("Briefzentrum") processing a small parcel after the import release.
   'The shipment has been processed in the parcel center of origin.': 'in_transit',
+  'The shipment has been processed in the parcel center.': 'in_transit',
   'The shipment has been processed in the mail center.': 'in_transit',
   // DHL's round in Germany as CNE relays it, coded 2 (Shipping): the parcel loaded onto the delivery vehicle.
   'The shipment has been loaded onto the delivery vehicle.': 'out_for_delivery',

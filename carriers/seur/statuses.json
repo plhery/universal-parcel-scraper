@@ -205,6 +205,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "LJ101",
+      "wording": "EL ENVÍO SERÁ ENTREGADO EN LA FECHA CONCERTADA. ACTUALIZAREMOS LA SITUACIÓN.",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "LJ100's delivery on the date agreed, under its neighbouring code: the parcel stays on its way."
+    },
+    {
       "code": "LJ105",
       "wording": "LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS Y SE ENTREGARÁ EN UN PUNTO SEUR PICKUP.",
       "language": "es",

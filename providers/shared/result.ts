@@ -68,8 +68,9 @@ export function text(value: unknown): string {
 }
 
 // ParcelsApp's check of the number against the length of a carrier it guessed: "You made a typo when entering the number.
-// One more digit is needed, there must be 10 digits." It says nothing of the parcel.
-const NUMBER_TYPO = /^you made a typo when entering the (?:tracking )?number\b|^(?:one|two|three|\d{1,2}) more digits? (?:is|are) needed\b|\bthere must be \d{1,2} digits\b/i;
+// One more digit is needed, there must be 10 digits.", or "There is a mistake in the tracking number. One more digit is
+// needed, Colissimo tracking ID must have 13 characters, you have entered only 12." It says nothing of the parcel.
+const NUMBER_TYPO = /^(?:you made a typo when entering|there is a mistake in) the (?:tracking )?number\b|^(?:one|two|three|\d{1,2}) more digits? (?:is|are) needed\b|\bthere must be \d{1,2} digits\b|\btracking id must have \d{1,2} characters\b/i;
 
 // Universal sites mix carrier events with UI notices and data updates. Notices must not
 // manufacture a shipment timestamp or make an electronic announcement look like movement.

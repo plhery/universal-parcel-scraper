@@ -5782,7 +5782,8 @@ describe('ParcelsApp direct lookup', () => {
       .rejects.toMatchObject({ kind: 'indeterminate', message: 'No usable tracking events' });
     expect(fetcher).toHaveBeenCalledOnce();
     // Filed under a carrier it guessed, or worded otherwise, it is left out too, and the scans beside it stay.
-    for (const status of [typo.status, 'You made a typo when entering the number.', 'Two more digits are needed, there must be 12 digits.']) {
+    for (const status of [typo.status, 'You made a typo when entering the number.', 'Two more digits are needed, there must be 12 digits.',
+      'There is a mistake in the tracking number. One more digit is needed, Colissimo tracking ID must have 13 characters, you have entered only 12.']) {
       const parsed = parseParcelsAppResponse({ carriers: ['Sample Post'], states: [{ ...typo, status, carrier: 0 },
         { date: '2026-11-08T10:00:00+00:00', status: 'Shipment information received', carrier: 0 }] }, number, identity());
       expect(parsed.events?.map((event) => event.description), status).toEqual(['Shipment information received']);

@@ -1221,6 +1221,7 @@ describe('classifyWording', () => {
       ['Received at delivery terminal', 'in_transit'],
       // A bag scan at a delivery centre, before the parcel's own.
       ['Bag containing your shipment is received at Mumbai DC', 'in_transit'],
+      ['Bag containing your shipment is received at Example EXM_Hub', 'in_transit'],
       // The sender's deposit with a postal partner, an airline taking the
       // parcel, and the recipient collecting it.
       ['Your shipment has been deposited by the sender with postal partner in their country of origin', 'accepted'],

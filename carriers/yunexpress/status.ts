@@ -288,6 +288,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // GOFO's line haul between its facilities, relayed without the next one.
   ['In Transit', { status: 'in_transit', stage: 'in_transit' }],
   ["Arrived at Carrier's Delivery Station", { status: 'in_transit', stage: 'in_transit' }],
+  // A last-mile partner's receipt and its delivery station's scans, before its rounds.
+  ['Received by Last Mile Delivery', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delivery station scan', { status: 'in_transit', stage: 'in_transit' }],
   // GOFO's round that found the business closed, with its request to contact the sender: a missed delivery, as GOFO's
   // map reads its code 206, another round after it.
   ['Delivery Exception, Business Closed. Please contact the sender.', FAILED_ATTEMPT],

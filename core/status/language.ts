@@ -691,9 +691,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Received at the terminal or depot that delivers it, as a last mile words its first scan: the parcel has come that
   // far, no carrier is accepting it.
   if (/\breceived at (?:the |our )?delivery (?:terminal|depot|hub|station|cent(?:er|re))s?\b/.test(text)) return 'in_transit';
-  // Shadowfax's bag scan at a delivery centre (DC), before the parcel's own scan there, as Ship24 relays it without
-  // Shadowfax's "In Transit:" milestone, which its own map reads.
-  if (/^bag containing (?:your|the) (?:shipment|parcel|package) is received at [a-z][a-z .'-]{0,40} dc$/.test(text)) return 'in_transit';
+  // Shadowfax's bag scan at a delivery centre ("Mumbai DC") or another of its facilities, named by town and code,
+  // before the parcel's own scan there, as Ship24 relays it without Shadowfax's "In Transit:" milestone, which its own
+  // map reads.
+  if (/^bag containing (?:your|the) (?:shipment|parcel|package) is received at [a-z][\w .'()-]{0,60}$/.test(text)) return 'in_transit';
   // A hand-over to a warehouse on the way, as JCEX words its partner's depot: "Delivered to warehouse, waiting to be
   // scanned". A warehouse of the recipient's is a delivery.
   if (/delivered to (?:the |a |an |our )?(?:(?:origin|overseas|transit|destination|local|sorting) )?warehouse\b(?! of\b)/.test(text)) return 'in_transit';
