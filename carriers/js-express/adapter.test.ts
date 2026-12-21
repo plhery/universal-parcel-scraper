@@ -1090,6 +1090,55 @@ describe('JS Express tracking adapter', () => {
     expect(local.events?.[0]?.time).toBe('2026-12-05T16:45:00+01:00');
   });
 
+  it("dates a row without a place on its own country's one clock when the offset it states is that clock's", () => {
+    const at = (date: string, status: string, timeZone: string, country: string, address = '') => ({ ...row(date, address, status), timeZone, country, code: 'OIT' });
+    const result = parseJsExpress(waybill([
+      at('2026-12-10 10:09:00', 'Item Flight landing', '+01:00', 'NL', 'AMS'),
+      // A flight filed in China keeps its wall clock, as it does at a place there.
+      at('2026-12-06 23:10:00', 'Item Flight departure', '+08:00', 'CN'),
+      at('2026-12-06 03:14:00', 'Item departed from origin.', '+08:00', 'CN'),
+      // Another country's offset settles nothing.
+      at('2026-12-06 02:14:00', 'Item outbound in sorting center.', '-05:00', 'CN'),
+      { ...at('2026-12-05 21:02:44', 'Item inbound in sorting center.', '+08:00', 'CN'), province: 'Zhejiang', city: 'Sample City' },
+    ], { country: 'Netherlands' }), DELIVERED);
+    expect(result.events?.map((event) => [event.time ?? event.local_time, event.location])).toEqual([
+      ['2026-12-10T10:09:00', 'AMS'], ['2026-12-06T23:10:00', undefined], ['2026-12-06T03:14:00+08:00', undefined],
+      ['2026-12-06T02:14:00', undefined], ['2026-12-05T21:02:44+08:00', undefined]]);
+  });
+
+  it("dates a private US courier's rows at the offset they state, and not USPS's or an airport's", () => {
+    const at = (date: string, address: string, status: string, timeZone: string, fields: Record<string, unknown> = {}) =>
+      ({ ...row(date, address, status), timeZone, code: 'OIT', ...fields });
+    const rows = [
+      at('2026-12-12 14:20:31', 'Delivery Location', 'Arrived at the delivery station', '-08:00', { country: 'US', province: 'CA' }),
+      at('2026-12-12 05:12:09', 'Sample Town', 'Parcel received by the station', '-06:00'),
+      at('2026-12-11 22:40:18', '', 'Parcel departed from Facility.', '-05:00'),
+      // No state's clock in the contiguous US shows this offset.
+      at('2026-12-11 20:40:18', '', 'Parcel departed from Facility.', '+08:00'),
+      // JS Express's own rows at an airport name the state in full and state another city's offset.
+      at('2026-12-10 16:10:00', 'ORD', 'NOA-Notification of arrival from GHA', '-05:00', { country: 'US', province: 'Illinois' }),
+      at('2026-12-10 11:10:00', 'JFK', 'Item Flight landing', '-05:00'),
+    ];
+    const clocks = (tracking: unknown, trackNo: string) => parseJsExpress(waybill(tracking, { country: 'United States', trackNo }), DELIVERED)
+      .events?.map((event) => event.time ?? event.local_time);
+    expect(clocks(rows, 'SAMPLEUS000000000018')).toEqual(['2026-12-12T14:20:31-08:00', '2026-12-12T05:12:09-06:00', '2026-12-11T22:40:18-05:00',
+      '2026-12-11T20:40:18', '2026-12-10T16:10:00', '2026-12-10T11:10:00']);
+    // Without a courier's number, or in a history that names USPS, the rows keep their wall clocks.
+    const wall = ['2026-12-12T14:20:31', '2026-12-12T05:12:09', '2026-12-11T22:40:18', '2026-12-11T20:40:18', '2026-12-10T16:10:00', '2026-12-10T11:10:00'];
+    expect(clocks(rows, '')).toEqual(wall);
+    expect(clocks([...rows, at('2026-12-09 11:10:00', 'Sample Town, WA', 'Arrived at USPS Facility', '-08:00')], 'SAMPLEUS000000000018')?.slice(0, 6)).toEqual(wall);
+  });
+
+  it("lists a flight once when the reply repeats it at the airport and at the country's name", () => {
+    const result = parseJsExpress(waybill([
+      row('2026-12-06 23:10:00', 'HKG', 'Item Flight departure'),
+      row('2026-12-06 23:10:00', 'China', 'Item Flight departure'),
+      row('2026-12-05 21:02:44', 'China', 'Item inbound in sorting center.'),
+    ]), DELIVERED);
+    expect(result.events?.map((event) => [event.location, event.description])).toEqual([
+      ['HKG', 'Item Flight departure'], ['China', 'Item inbound in sorting center.']]);
+  });
+
   it("keeps a Colissimo leg's announced return open until the parcel is back with its sender", () => {
     const announced = parseJsExpress(withList([
       row('2026-05-03 14:00:00', 'Sample Center', "Votre Colissimo n'a pas pu vous être livré en raison d'un problème d'adresse. Il va être retourné à l'expéditeur.")]), DELIVERED);

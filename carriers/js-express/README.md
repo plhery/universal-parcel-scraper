@@ -104,7 +104,17 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   gives, while the town's clock would put it hours later. The third, also to the second, writes
   its towns "Town,ST", without a space or postal code: its scans, labels included, are on their
   place's clock, as USPS's own tracker gives the same acceptance, arrival and label to the minute.
-- Each row also carries an offset, often another place's: Straightship's rows carry China's,
+- A row can come without an address but with its country, its province and an offset, as JS
+  Express's collection and outbound sorting do. When that country keeps one clock and the offset is
+  that clock's, the row is dated at it: it would otherwise take the clock of a scan beside it, at
+  the airport abroad.
+- On a parcel a private courier delivers in the US, that courier's rows are dated at the offset they
+  state: GOFO's, SpeedX's and YWE's own trackers give the same scans at the same instants, at a bare town
+  or no place at all. SwiftX's rows name a state, whose clock the offset must be. JS Express's own
+  rows at US airports state other cities' offsets, and so do USPS's, so neither is read this way.
+- A flight listed twice at the same second, at the airport's code and at the country's name alone,
+  is kept at the airport.
+- Other rows' offsets are often another place's: Straightship's rows carry China's,
   Amsterdam's carry its winter offset in summer, and Gatwick's and Singapore's others. A row
   without a place, or placed at the destination's country code alone, is read on the destination's
   clock when the destination keeps one clock and the row's offset is that clock's at its wall clock,
