@@ -685,6 +685,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "The truck held up by traffic between two of its long-distance runs (310), still on its route: on the way."
+    },
+    {
+      "code": "72",
+      "wording": "Affected by airline allocation resource, the transit time will be increased . Please wait patiently,thank you for your understanding!",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-27",
+      "note": "Official routes opCode 72 with this remark, after the flight landed in Belgium and before the partner there took the parcel in: it waits for the airline's allocation of space, on its way. Also worded \"the reference transit time\". Other remarks of the code stay unclassified."
     }
   ]
 }

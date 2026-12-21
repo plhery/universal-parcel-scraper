@@ -151,6 +151,12 @@ describe('SF Express public route parsing', () => {
     for (const remark of ['', 'The shipment is being returned to the hub for sorting', 'Status updated']) expect(sfExpressEventStatus('99', '', remark)).toBeUndefined();
     // So is code 77: a parcel queuing for space on a flight.
     expect(sfExpressEventStatus('77', '', 'The shipment is queuing up for flight resources，please wait patiently')).toEqual({ stage: 'in_transit', status: 'in_transit' });
+    // And code 72: the airline's allocation of space slows the parcel down, after its flight landed.
+    for (const remark of ['Affected by airline allocation resource, the transit time will be increased . Please wait patiently,thank you for your understanding!',
+      'Affected by airline allocation resource, the reference transit time will be increased . Please wait patiently,thank you for your understanding!']) {
+      expect(sfExpressEventStatus('72', '', remark), remark).toEqual({ stage: 'in_transit', status: 'in_transit' });
+    }
+    expect(sfExpressEventStatus('72', '', 'Status updated')).toBeUndefined();
     // The return the customer asked for, accepted: on its way back, whichever apostrophe the remark has.
     for (const remark of ['At the customer’s request, the shipment return application has been submitted and is currently under processing.',
       "At the customer's request, the shipment return application has been submitted"]) {

@@ -71,11 +71,13 @@ const NOTICES: readonly (readonly [RegExp, ClassifiedStatus])[] = [
   [/^The shipment is being forwarded\.?$/i, TRANSIT],
 ];
 
-// Code 77 is read by its remark: a parcel queuing for space on a flight, or slowed by public holidays between two
-// centres, is on its way. Code 33 can carry the same queue for a flight, an hour after the collection.
+// Codes 77 and 72 are read by their remark: a parcel queuing for space on a flight, slowed by public holidays between two
+// centres, or held up by the airline's allocation of space after its flight landed, is on its way. Code 33 can carry the
+// same queue for a flight, an hour after the collection.
 const FLIGHT_QUEUE = /^The shipment is queuing up for flight resources\b/i;
 const FLIGHT_WAITS: readonly RegExp[] = [FLIGHT_QUEUE,
-  /^Due to the public holidays, reference transit time of your parcel is expected to be increased\b/i];
+  /^Due to the public holidays, reference transit time of your parcel is expected to be increased\b/i,
+  /^Affected by airline allocation resource, the (?:reference )?transit time will be increased\b/i];
 
 // Code 517 is read by its remark: the return the customer asked for, accepted, which SF arranges at its
 // current or next hub. Scans may still follow before the parcel turns back. The recipient's request to send
@@ -105,7 +107,7 @@ const CLAIMED_REMARK = /^The shipment has been claimed successfully\.?$/i;
 const UNDELIVERED_HELD = /^The shipment has been returned to SF warehouse due to unsuccessful delivery\b|^The receiver could not be reached\. We're trying to contact the receiver for delivery again\.?$/i;
 const ABANDONED = /^The shipment has been abandoned\.?$/i;
 
-/** Codes 8000 and 70 are ambiguous without their reason, 33, 70, 77, 99, 517, 657 and 658 without their remark; do not default them to signed. */
+/** Codes 8000 and 70 are ambiguous without their reason, 33, 70, 72, 77, 99, 517, 657 and 658 without their remark; do not default them to signed. */
 export function sfExpressEventStatus(code: string, reason: string, remark = ''): ClassifiedStatus | undefined {
   if (code === '8000') {
     return REASONS.get(reason);
@@ -115,7 +117,7 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
     return UNDELIVERED.get(reason) ?? UNDELIVERED_REMARKS.find(([wording]) => wording.test(remark.trim()))?.[1];
   }
   if (code === '99') return NOTICES.find(([wording]) => wording.test(remark.trim()))?.[1];
-  if (code === '77') return FLIGHT_WAITS.some((wording) => wording.test(remark.trim())) ? TRANSIT : undefined;
+  if (code === '77' || code === '72') return FLIGHT_WAITS.some((wording) => wording.test(remark.trim())) ? TRANSIT : undefined;
   if (code === '517') return REQUESTS.find(([wording]) => wording.test(remark.trim()))?.[1];
   if (code === '125' && LOCKER_REMARK.test(remark.trim())) return LOCKER;
   if (code === '657') return CVS_REMARK.test(remark.trim()) ? LOCKER : undefined;
@@ -129,7 +131,7 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
 }
 
 /**
- * What the map says about one scan by its operation code, and codes 33, 77, 99, 125, 517, 657 and 658
+ * What the map says about one scan by its operation code, and codes 33, 72, 77, 99, 125, 517, 657 and 658
  * by their remark, which is the scan's wording. Codes 8000 and 70 are read by a reason
  * the provider code does not carry, so the code alone gives them no stage.
  */
