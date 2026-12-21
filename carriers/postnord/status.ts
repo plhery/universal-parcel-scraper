@@ -62,6 +62,11 @@ const ADMINISTRATIVE = [
   'The shipment item will be delivered according to arrangement with the recipient.',
 ];
 
+/** OTHER wordings for a check at the hand-over, kept on the history without a stage of their own. */
+const CHECKS = new Map([
+  ['Recipient identified via eID.', "The recipient's identity checked with an electronic ID, a minute before the collection from the service point is recorded: a check, not a movement, so it keeps the stage of the scan before it."],
+]);
+
 export function isPostnordAdministrativeEvent(code: string, description: string): boolean {
   return code === 'OTHER' && ADMINISTRATIVE.includes(description);
 }
@@ -80,6 +85,7 @@ export function classifyPostnordStatus(code: string, description = ''): Classifi
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? classifyPostnordStatus(code, wording) : milestones.get(wording) ?? holds.get(wording))?.stage,
-  gaps: ADMINISTRATIVE.map((wording) => ({ code: 'OTHER', wording: normalizeStatusWording(wording),
+  gaps: [...ADMINISTRATIVE.map((wording) => ({ code: 'OTHER', wording: normalizeStatusWording(wording),
     note: 'A notice to the recipient or the driver, not a scan: the parser drops it, and a stored copy keeps the stage of the scan before it.' })),
+  ...[...CHECKS].map(([wording, note]) => ({ code: 'OTHER', wording: normalizeStatusWording(wording), note }))],
 };

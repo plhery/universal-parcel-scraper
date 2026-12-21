@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, PostnordTracker } from './adapter.js';
 import { normalizePostnordNumber, parsePostnord } from './parser.js';
 import { classifyPostnordStatus } from './status.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
 const NUMBER = '00573099999999999981';
@@ -277,6 +278,8 @@ describe('PostNord direct tracking', () => {
     ['OTHER', 'Information to the driver added by the recipient.'],
     ['OTHER', 'Delivery option made by receiver.'],
     ['OTHER', 'The shipment item will be delivered according to arrangement with the recipient.'],
+    // The recipient's identity checked at the hand-over: a check, not a movement.
+    ['OTHER', 'Recipient identified via eID.'],
     ['DELIVERY_TODAY', 'delivery today'],
     ['ESTIMATED_DELIVERY_DAYS', 'Estimated delivery'],
     ['NEW_CODE', 'Delivered'],
@@ -288,6 +291,13 @@ describe('PostNord direct tracking', () => {
     expect(result).not.toHaveProperty('current_stage');
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.last_status_text).toBe(description);
+  });
+
+  it('keeps the eID check at the hand-over on the history, as a reviewed gap', () => {
+    const value = payload(); value.items[0].status = { code: 'OTHER', header: 'Recipient identified via eID.' };
+    expect(parsePostnord(value, NUMBER).last_status_text).toBe('Recipient identified via eID.');
+    expect(statusMapAnswer({ carrier: 'postnord', providerCode: 'OTHER', description: 'Recipient identified via eID.' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
   });
 
   it('excludes private fields, bounds history and keeps only unambiguous supported measurements', () => {
