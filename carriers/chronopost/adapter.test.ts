@@ -803,6 +803,10 @@ describe('Chronopost direct tracking', () => {
     expect(recognitionAskedCarriers('GC999999998FR')[0]).toBe('chronopost');
     expect(normalizeChronopostNumber('gc 999 999 998 fr')).toBe('GC999999998FR');
     for (const other of ['GC99999998FR', 'GC9999999998FR', 'GD999999998FR', 'GC999999998FX']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
+    // EL keeps its check digit and is Chronopost's alone: La Poste's feed does not know these parcels.
+    expect(detectCarrierMatch('EL999999987FR')).toMatchObject({ carrier: 'chronopost', confidence: 'high', candidates: ['chronopost'] });
+    expect(detectCarrierMatch('EL999999988FR').candidates ?? []).not.toContain('la-poste');
+    expect(detectCarrierMatch('EW123456785FR')).toMatchObject({ carrier: 'la-poste' });
     // GL too: Chronopost's own scans answered such a parcel.
     expect(detectCarrierMatch('GL999999998FR')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('GL999999998FR')[0]).toBe('chronopost');

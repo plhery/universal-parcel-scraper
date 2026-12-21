@@ -87,6 +87,12 @@
       "confidence": "high"
     },
     {
+      "id": "chronopost-el",
+      "pattern": "^EL\\d{9}FR$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "chronopost-2",
       "pattern": "^\\d{14}[0-9A-Z]$",
       "confidence": "low",

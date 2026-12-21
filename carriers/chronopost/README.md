@@ -78,6 +78,8 @@ though the rule does not enforce it. The adapter also takes ZM with twelve digit
 character, which the tracker answers too; detection leaves that prefix unclaimed, since no
 public source shows it. So do GC, GL, MK or NT, nine digits and FR
 without an S10 check digit: Chronopost's own scans answer them, so the failed digit is no typo.
+EL, nine digits and FR with the check digit select Chronopost, not La Poste as other French
+postal numbers do: Chronopost's tracker answers them and La Poste's feed does not know them.
 
 Chronopost also answers for other posts' letter and parcel items that pass
 through one of its hubs, often with that single scan. La Poste delivers those

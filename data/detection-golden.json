@@ -105179,6 +105179,14 @@
     ]
   },
   {
+    "input": "EL999999987FR",
+    "carrier": "chronopost",
+    "confidence": "high",
+    "candidates": [
+      "chronopost"
+    ]
+  },
+  {
     "input": "EM.1KPYHJWWLY-20221013-1-8GTRHY",
     "carrier": "paxel",
     "confidence": "high",

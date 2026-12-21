@@ -115,7 +115,7 @@
     },
     {
       "id": "la-poste-3",
-      "pattern": "^(?!(?:PZ|XR|XT|XU|XW|XY))[A-Z]{2}\\d{9}FR$",
+      "pattern": "^(?!(?:EL|PZ|XR|XT|XU|XW|XY))[A-Z]{2}\\d{9}FR$",
       "confidence": "high",
       "checksum": "s10"
     }
