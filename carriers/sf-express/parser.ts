@@ -86,6 +86,10 @@ const CHINESE_REMARKS: readonly (readonly [RegExp, (...parts: string[]) => strin
     (from, to) => `The shipment has departed from 【${from}】 and is on its way to ${to}`],
 ];
 
+// A delivery SF words with two parts in brackets, the first left empty and the second naming who signed:
+// "Delivered (，<name>)". The scan reads "Delivered", and the name is who signed for the parcel.
+const DELIVERED_TO = /^Delivered\s*\(\s*[，,]\s*([^()（）【】，,]{1,80}?)\s*\)$/u;
+
 /** A remark SF words in Chinese only, in English; any other remark as it is. */
 function englishRemark(text: string): string {
   for (const [template, english] of CHINESE_REMARKS) {
@@ -167,7 +171,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   if (!Array.isArray(shipment.routes) || !shipment.routes.length || shipment.routes.length > 500) {
     throw new SchemaError(PROVIDER, 'SF Express returned incomplete tracking history');
   }
-  const scans: { local: string; time: string; status: ClassifiedStatus | undefined; event: CarrierEvent }[] = [];
+  const scans: { local: string; time: string; status: ClassifiedStatus | undefined; event: CarrierEvent; signer?: string }[] = [];
   const seen = new Set<string>();
   for (const raw of shipment.routes) {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'SF Express returned an invalid scan');
@@ -183,7 +187,9 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const status = sfExpressEventStatus(code, reason, text);
     // The remark keeps SF's wording, with the English name of a site it also names in Chinese or of an airport city
     // abroad, and the English of a remark SF words in Chinese only.
-    const description = englishRemark(englishFlightPlaces(englishSites(text)));
+    const remark = englishRemark(englishFlightPlaces(englishSites(text)));
+    const signer = status?.status === 'delivered' ? DELIVERED_TO.exec(remark)?.[1] : undefined;
+    const description = signer ? 'Delivered' : remark;
     const site = status?.status === 'delivered' ? undefined : scanSite(withoutContact(englishFlightPlaces(englishSites(withoutAddresses(text)))), code);
     const event: CarrierEvent = { time, provider_code: code, description,
       ...(site ? { location: site } : {}),
@@ -191,7 +197,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       ...(code === TIMED_POSITION_CODE ? { timed_position: true as const } : {}),
     };
     const key = JSON.stringify([local, event.description, code, reason]);
-    if (!seen.has(key)) { scans.push({ local, time, status, event }); seen.add(key); }
+    if (!seen.has(key)) { scans.push({ local, time, status, event, ...(signer ? { signer } : {}) }); seen.add(key); }
   }
   if (!scans.length) throw new SchemaError(PROVIDER, 'SF Express returned no historical scans');
   // The official frontend orders by these same wall clocks, which share one zone.
@@ -216,7 +222,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const delivery = status?.status === 'delivered' ? scans.find((scan) => scan.status?.status === 'delivered') : undefined;
   return { status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
     last_status_text: status?.status === 'delivered' ? delivery?.event.description ?? 'Delivered' : summaryText ?? latest.event.description,
-    last_update: latest.time, ...(delivery ? { delivered_at: delivery.time } : {}), expected_delivery: null,
+    last_update: latest.time, ...(delivery ? { delivered_at: delivery.time } : {}), ...(delivery?.signer ? { signed_by: delivery.signer } : {}),
+    expected_delivery: null,
     events: scans.slice(0, MAX_EVENTS).map((scan) => scan.event),
     ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

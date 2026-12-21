@@ -50,6 +50,18 @@ describe('SF Express public route parsing', () => {
     expect(parse(value, NUMBER).events!.map((event) => event.provider_code)).toEqual(['80', '204', '14', '106', '30', '950']);
   });
 
+  it('reads a delivery with an empty first part in brackets as delivered, signed by the name after it', () => {
+    const value = copy(); const delivered = value.result[0]!.routes.find((route) => route.opCode === '80')!;
+    delivered.remark = 'Delivered (，Example Person)';
+    const result = parse(value, NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', signed_by: 'Example Person' });
+    expect(result.events?.[0]).toMatchObject({ description: 'Delivered', stage: 'delivered' });
+    // Brackets that name something else stay in the wording, and name nobody.
+    delivered.remark = 'Delivered(collected from Hive Box). Thank you for using SF Express.';
+    expect(parse(value, NUMBER)).not.toHaveProperty('signed_by');
+    expect(parse(value, NUMBER).events?.[0]?.description).toBe(delivered.remark);
+  });
+
   it('dates no delivery before the parcel is delivered', () => {
     const value = copy(); value.result[0]!.signed = false; value.result[0]!.routes.pop();
     expect(parse(value, NUMBER)).toMatchObject({ status: 'out_for_delivery', last_update: '2026-01-08T07:50:00+08:00' });
