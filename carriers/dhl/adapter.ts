@@ -45,7 +45,10 @@ import {
 } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { withoutPartnerLink } from './identity.js';
-import { announcesRound, BOOKED_OPTION, bookedDay, keepsStage, missedRound, movedParcel, preAdvice, RECIPIENT_ORDER, returnTrip, stageForText, statusForStage } from './status.js';
+import {
+  agreedSlot, announcesRound, BOOKED_OPTION, bookedDay, keepsStage, letterRoundDay, movedParcel, preAdvice, putOffToNextDay, RECIPIENT_ORDER,
+  returnTrip, stageForText, statusForStage, storageEnded,
+} from './status.js';
 
 const PROVIDER = 'DHL';
 const TIMEZONE = 'Europe/Berlin';
@@ -122,6 +125,21 @@ function deliveryWindow(delivery: Record<string, unknown>): Pick<CarrierResult, 
   const last = to.slice(0, 10);
   if (first && last && first < last) return { expected_delivery_from: first, expected_delivery: last };
   return first ? { expected_delivery: first } : {};
+}
+
+/**
+ * The delivery DHL names in its newest scan that does, where its window is empty: the slot agreed for a parcel two people
+ * carry, or the day a letter centre sends a letter out on.
+ */
+function scannedDelivery(events: readonly CarrierEvent[]): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
+  for (const { description = '' } of events) {
+    const slot = agreedSlot(description);
+    const [from, to] = slot ? [isoTime(slot.from, TIMEZONE)?.iso, isoTime(slot.to, TIMEZONE)?.iso] : [];
+    if (from && to) return { expected_delivery_from: from, expected_delivery: to };
+    const day = letterRoundDay(description);
+    if (day) return { expected_delivery: day };
+  }
+  return {};
 }
 
 /**
@@ -372,10 +390,6 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const sentBack = details.ruecksendung === true;
   const returnEnd = details.istZugestellt === true && sentBack ? events.findIndex((event) => event.stage === 'delivered') : -1;
   if (returnEnd >= 0) events[returnEnd]!.stage = 'returned';
-  // The moves after DHL's latest return start carry the parcel back to the sender, up to that delivery when there is one,
-  // and so does the round after it while DHL flags the shipment as sent back.
-  const older = events.slice(returnEnd + 1);
-  for (const event of older.slice(0, returnTrip(older.map((event) => event.stage), sentBack))) event.stage = 'returned';
   // A second acceptance after the parcel moved on, as the courier's pickup ("Die Sendung wurde abgeholt.") minutes after
   // DHL took the parcel out of the Packstation the sender posted it in, is that move, not a step back.
   let accepted = false;
@@ -385,6 +399,12 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     accepted ||= event.stage === 'accepted';
     moved ||= accepted && event.stage === 'in_transit';
   }
+  // The moves after DHL's latest return start carry the parcel back to the sender, up to that delivery when there is one,
+  // and so does the round after it while DHL flags the shipment as sent back. DHL flags one left uncollected past its
+  // storage period so too: its return starts there, without a scan that says so.
+  const older = events.slice(returnEnd + 1);
+  const legs = older.map((event) => (sentBack && storageEnded(event.description ?? '') ? 'returned' : event.stage));
+  for (const event of older.slice(0, returnTrip(legs, sentBack))) event.stage = 'returned';
   const summary = withoutPartnerLink(clean(timeline.status));
   if (!events.length && !summary && details.istZugestellt !== true) {
     if (Object.values(missing).some((flag) => flag === true)) return noData();
@@ -411,13 +431,16 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     || (reported === 'accepted' && latest === 'in_transit' && moved) ? latest : reported;
   const delivery = isRecord(details.zustellung) ? details.zustellung : {};
   const finished = ['delivered', 'returned'].includes(stage);
-  const window = finished ? {} : deliveryWindow(delivery);
-  const stated = date(timeline.datumAktuellerStatus);
+  const windowed = finished ? {} : deliveryWindow(delivery);
+  const window = finished || windowed.expected_delivery || booked ? windowed : scannedDelivery(events);
+  // DHL can leave its status, and the day it dates it, behind the scans it goes on listing, as on a return.
+  const dated = date(timeline.datumAktuellerStatus);
+  const stated = kept[0]?.time && millis(kept[0].time) > millis(dated) ? '' : dated;
   const newest = events[0];
-  // A round DHL missed for its own reasons as the newest scan puts the delivery off to the next working day: the day
-  // DHL planned no longer stands, though its reply can still carry that day's window, unless DHL or the recipient
-  // names a later one.
-  const missedAt = !finished && newest && missedRound(newest.description ?? '') ? millis(kept[0]?.time) : 0;
+  // A round DHL missed for its own reasons, or a parcel it left for the next one, as the newest scan puts the delivery
+  // off to the next working day: the day DHL planned no longer stands, though its reply can still carry that day's
+  // window, unless DHL or the recipient names a later one.
+  const missedAt = !finished && newest && putOffToNextDay(newest.description ?? '') ? millis(kept[0]?.time) : 0;
   const missedOn = missedAt ? DateTime.fromMillis(missedAt, { zone: TIMEZONE }).toISODate() : null;
   const planned = window.expected_delivery ?? (finished ? null : booked);
   const putOff = missedOn && !(planned && planned.slice(0, 10) > missedOn) ? nextWorkingDay(missedOn) : null;

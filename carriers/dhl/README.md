@@ -167,6 +167,10 @@ how a consumer learns that DHL holds one behind a postcode.
   as the address ("auf dem Weg zur Packstation"): DHL writes it beside the loading onto the
   delivery vehicle, and also on a redirect to a Packstation, which
   [can take another day](https://www.paketda.de/status-dhl-sendung-unterwegs-packstation.html).
+  The parcel's new address ("Neue Zustellanschrift", "New delivery address stated"), the order for
+  DHL's collection of the parcel and its message to the recipient are notices as well: DHL logs the
+  first within minutes of the sender's announcement, before it has the parcel, and orders a
+  collection both from the sender and to take an uncollected parcel out of a Packstation.
   The recipient's order for the delivery ("Der Empfänger hat Änderungen in der Zustellung
   beauftragt") is a notice too. DHL logs it in Germany beside its announcement, under the
   address's country, so it keeps Germany's clock: read on that country's, it came an hour
@@ -182,7 +186,8 @@ how a consumer learns that DHL holds one behind a postcode.
 - A round that did not reach the parcel for DHL's own reasons ("wegen unerwarteter
   Umstände", "due to unexpected circumstances") is a delay in transit, not a failed
   attempt: nobody came to the door, and a new round follows the next working day.
-  While it is the newest scan, that day (Monday to Saturday, after the scan's German day;
+  A parcel the Packstation did not take, or one left for the next round ("zurückgestellt",
+  "postponed"), waits the same way. While it is the newest scan, that day (Monday to Saturday, after the scan's German day;
   public holidays are not known) is the expected delivery: the window DHL planned for the
   missed round, which its reply can still carry, no longer stands. A later day DHL or the
   recipient names stays. DHL's summary over it, "Zustellversuch am nächsten Werktag", announces that round and
@@ -193,7 +198,9 @@ how a consumer learns that DHL holds one behind a postcode.
   attempt or a delivery after the return ends it, as DHL can try the recipient again after
   announcing one. While DHL flags the shipment as sent back (`ruecksendung`), its round after
   the return start is the delivery to the sender and stays returned, as that delivery does,
-  and so do the moves between the return start and that delivery.
+  and so do the moves between the return start and that delivery. A parcel left uncollected past its
+  storage period ("Lagerfrist überschritten") goes back without a scan that says so, so under that
+  flag its return starts there.
 - `fortschritt` is only the fallback for unmapped wording (`<= 1` means the
   parcel is still announced); the wording explains progress better.
 - Timestamps carry an offset and are kept verbatim, except on scans DHL places
@@ -215,7 +222,12 @@ how a consumer learns that DHL holds one behind a postcode.
   names its own day, every row at midnight keeps its day alone (`local_time` without a
   time), so no midnight scan is shown.
   The delivery window (`zustellzeitfensterVon` to `…Bis`) keeps both clocks when
-  they fall on one day; otherwise it is that day, or the days it spans.
+  they fall on one day; otherwise it is that day, or the days it spans. DHL leaves the window empty
+  for letters and for parcels two people carry, and names their delivery in a scan: the day after
+  "geht am … in die Zustellung" ("is expected to be delivered on …"), or the agreed slot
+  ("für den Zeitraum … bis … avisiert"). The newest such scan is then the expected delivery.
+- DHL can leave its summary and that summary's date behind the scans it goes on listing, as on a
+  return, so the last update is the newest scan's when that is later.
 - A single unambiguous link to a known carrier portal in an arrival event (such
   as Swiss Post) becomes `delivery_carrier`; the host confirms the shipment
   through that carrier before switching. Lookalike hosts and userinfo URLs are
@@ -272,7 +284,8 @@ how a consumer learns that DHL holds one behind a postcode.
   and that helper takes Express numbers only, so the adapter does not ask it:
   such a parcel's history comes from universal providers, and the catalog
   offers the postcode for twelve-digit numbers only.
-- No weight, dimensions, sender or pickup-point data is read.
+- No weight, dimensions or sender is read. The reply names no pickup point: a ready parcel's
+  record says only that it waits at an outlet or a Packstation.
 - Recipient name, address (beyond its country), signature and service details
   are never read; a test asserts it.
 

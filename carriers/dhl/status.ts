@@ -28,18 +28,16 @@ export const BOOKED_OPTION = /\bals empfangsoption vorgemerkt\b|\bpreferred day 
 /** The day the English booked option names, as an ISO date: DHL keeps the parcel until then. */
 export function bookedDay(text: string): string | null {
   const match = /\bpreferred day delivery on (\d{2})\.(\d{2})\.(\d{4}) was ordered by\b/i.exec(text);
-  if (!match) return null;
-  const day = `${match[3]}-${match[2]}-${match[1]}`;
-  const parsed = Date.parse(`${day}T00:00:00Z`);
-  return Number.isFinite(parsed) && new Date(parsed).toISOString().startsWith(day) ? day : null;
+  return match ? namedDay(match[1], match[2], match[3]) : null;
 }
 
 /**
  * A redirect DHL refused ("Die Paketumleitung wurde aufgrund Produkt/Service-Kombination nicht
- * erlaubt storniert. Die Sendung wird an die Hausadresse zugestellt."): a notice, not a delivery
- * attempt, so the parcel keeps the stage it had.
+ * erlaubt storniert. Die Sendung wird an die Hausadresse zugestellt.", in English "The package
+ * rerouting was canceled due to …. The shipment will be delivered to the home address."): a notice,
+ * not a delivery attempt, so the parcel keeps the stage it had.
  */
-export const REFUSED_REDIRECT = /\bpaketumleitung wurde\b[^.]*\bstorniert\b/i;
+export const REFUSED_REDIRECT = /\bpaketumleitung wurde\b[^.]*\bstorniert\b|\bpackage rerouting was cancell?ed\b/i;
 
 /**
  * A Packstation as the parcel's address ("Sendung auf dem Weg zur Packstation."): DHL writes it
@@ -65,15 +63,46 @@ export const RECIPIENT_ORDER = /\bder empfänger hat änderungen in der zustellu
 export const RECIPIENT_REDIRECT = /\bthe recipient has selected an? [^.]{1,40} as the new delivery address\b/i;
 
 /**
+ * The parcel's new address on DHL's record ("Neue Zustellanschrift: Packstation", in English "New delivery address
+ * stated."), which DHL logs within minutes of the sender's announcement: a note on the record, not a movement. Read as
+ * transit, it put a parcel on its way that DHL did not have yet.
+ */
+export const NEW_ADDRESS = /^neue zustellanschrift\b|^new delivery address stated\b/i;
+
+/**
+ * DHL's collection of a parcel, booked or missed: "Der Abholauftrag wurde zur Durchführung am nächsten Werktag an den
+ * Zusteller übermittelt.", in English "Pick-up has been scheduled for the next working day …", and "Die Abholung war nicht
+ * erfolgreich, da der Kunde nicht angetroffen wurde.". It precedes "Pick-up was successful.", so it is no progress beyond
+ * it, nor a delivery attempt. DHL orders one too to take an uncollected parcel out of a Packstation, so it keeps the stage
+ * of the scan before it.
+ */
+export const COLLECTION_ORDER = /\babholauftrag wurde\b[^.]* übermittelt\b|^pick-up has been scheduled\b|\bdie abholung war nicht erfolgreich\b/i;
+
+/** DHL's word that it wrote to the recipient about the delivery ("The notification for delivery has been sent to the recipient"). */
+export const NOTIFIED = /^the notification for delivery has been sent to the recipient\b/i;
+
+/**
  * DHL Parcel Spain's warning, on a parcel it hands to DHL abroad, that the delivery may come a working day later ("The
  * expected delivery date might be postponed one working day"): a forecast, not a movement.
  */
 export const DELAY_WARNING = /\bthe expected delivery date might be postponed\b/i;
 
+/** The notices, each with what it is: none moves the parcel, so it keeps the stage of the scan before it. */
+const NOTICES: readonly (readonly [RegExp, string])[] = [
+  [REFUSED_REDIRECT, 'A redirect DHL refused, a notice and not a delivery attempt'],
+  [PACKSTATION_ADDRESS, 'A Packstation as the delivery address, a notice and not a movement'],
+  [RECIPIENT_ORDER, "The recipient's order for the delivery, a wish and not a movement"],
+  [RECIPIENT_REDIRECT, "The recipient's redirect to another delivery address, a wish and not a movement"],
+  [NEW_ADDRESS, "The parcel's new address, a note on the record and not a movement"],
+  [COLLECTION_ORDER, "The order for DHL's collection of the parcel, or a collection it missed, not a movement"],
+  [NOTIFIED, "DHL's message to the recipient about the delivery, not a movement"],
+  [DELAY_WARNING, 'A warning that the delivery may come a working day later, a forecast and not a movement'],
+];
+const notice = (text: string) => NOTICES.find(([pattern]) => pattern.test(text))?.[1];
+
 /** A notice that keeps the stage of the scan before it. */
 export function keepsStage(text: string): boolean {
-  return REFUSED_REDIRECT.test(text) || PACKSTATION_ADDRESS.test(text) || RECIPIENT_ORDER.test(text) || RECIPIENT_REDIRECT.test(text)
-    || DELAY_WARNING.test(text);
+  return notice(text) !== undefined;
 }
 
 /**
@@ -85,6 +114,50 @@ export function keepsStage(text: string): boolean {
  */
 export function missedRound(text: string): boolean {
   return /\bwegen unerwarteter umstände\b|\bdue to unexpected circumstances\b/i.test(text);
+}
+
+/**
+ * A delivery DHL puts off to the next working day: a round it missed for its own reasons, a parcel the Packstation did
+ * not take ("Einstellung in Packstation nicht möglich. Erneute Zustellung am nächsten Werktag."), or one left for the
+ * next round ("Die Sendung wurde zurückgestellt. Die Zustellung erfolgt vrs. am nächsten Werktag.", "The shipment has
+ * been postponed and will probably be delivered on the next working day").
+ */
+export function putOffToNextDay(text: string): boolean {
+  return missedRound(text)
+    || /\beinstellung in packstation nicht möglich\b.*\bam nächsten werktag\b|\bsendung wurde zurückgestellt\b.*\bam nächsten werktag\b|\bshipment has been postponed\b.*\bon the next working day\b/is.test(text);
+}
+
+/** A parcel left uncollected past its storage period ("Lagerfrist überschritten"): DHL takes it back to the sender next. */
+export function storageEnded(text: string): boolean {
+  return /^lagerfrist überschritten\b|\bnot (?:been )?picked up\b[^.]*\bstorage period\b|\blagerfrist nicht\b[^.]*\babgeholt\b/i.test(text.trim());
+}
+
+/** The day in "DD.MM.YYYY", as an ISO date; null when it is none. */
+function namedDay(day: string | undefined, month: string | undefined, year: string | undefined): string | null {
+  const iso = `${year}-${month}-${day}`;
+  const parsed = Date.parse(`${iso}T00:00:00Z`);
+  return Number.isFinite(parsed) && new Date(parsed).toISOString().startsWith(iso) ? iso : null;
+}
+
+/**
+ * The day a letter centre names for the delivery of a letter it processed: "Ihre Sendung wurde am <day> in unserem
+ * Logistikzentrum Hamm bearbeitet und geht am <day> in die Zustellung.", in English "The item was processed on <day> at
+ * our Logistics Center Halle and is expected to be delivered on <day>.".
+ */
+export function letterRoundDay(text: string): string | null {
+  const match = /\bbearbeitet und geht am (\d{2})\.(\d{2})\.(\d{4}) in die zustellung\b|\bis expected to be delivered on (\d{2})\.(\d{2})\.(\d{4})\b/i.exec(text);
+  return match ? namedDay(match[1] ?? match[4], match[2] ?? match[5], match[3] ?? match[6]) : null;
+}
+
+/**
+ * The slot DHL agreed for a parcel two people carry ("Die Zustellung/Abholung der Sendung wurde für den Zeitraum
+ * <day> 08:30 Uhr bis <day> 12:30 Uhr avisiert. (Art: Telefon)"), as German wall clocks. DHL's window field stays empty then.
+ */
+export function agreedSlot(text: string): { from: string; to: string } | null {
+  const match = /\bfür den zeitraum (\d{2})\.(\d{2})\.(\d{4}) (\d{2}:\d{2}) uhr bis (\d{2})\.(\d{2})\.(\d{4}) (\d{2}:\d{2}) uhr avisiert\b/i.exec(text);
+  const from = match && namedDay(match[1], match[2], match[3]);
+  const to = match && namedDay(match[5], match[6], match[7]);
+  return from && to ? { from: `${from}T${match[4]}:00`, to: `${to}T${match[8]}:00` } : null;
 }
 
 /**
@@ -132,11 +205,11 @@ export function movedParcel(text: string): boolean {
 
 /**
  * The return starting or under way: "The shipment is returned to the sender" after a failed round,
- * the English of "wird … an den Absender zurückgesandt", "is returning to sender" and "auf dem Weg
- * zurück zum Absender", or "auf dem Weg zum Absender" after DHL repacked a damaged parcel. The parcel
+ * the English of "wird … an den Absender zurückgesandt", "is returning to sender" and "is on its way back to the
+ * sender" ("auf dem Weg zurück zum Absender"), or "auf dem Weg zum Absender" after DHL repacked a damaged parcel. The parcel
  * goes back from here, so it is returned, as the scans after it that carry it back are (`returnTrip`).
  */
-const RETURN_UNDER_WAY = /\bis (?:being )?returned to (?:the )?sender\b|\bis returning to (?:the )?sender\b|\bis now on (?:its|the) way to (?:the )?sender\b|\bauf dem weg (?:zurück )?zum absender\b|\bwird\b[^.]*\bzurück(?:gesandt|geschickt)\b/;
+const RETURN_UNDER_WAY = /\bis (?:being )?returned to (?:the )?sender\b|\bis returning to (?:the )?sender\b|\bis (?:now )?on (?:its|the) way (?:back )?to (?:the )?sender\b|\bauf dem weg (?:zurück )?zum absender\b|\bwird\b[^.]*\bzurück(?:gesandt|geschickt)\b/;
 
 export function stageForText(text: string, fallback = 'in_transit'): string {
   const value = text.toLowerCase().replace(/\b(\d{1,2})\.(?=\s*(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\b)/g, '$1');
@@ -144,11 +217,19 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   if (RETURN_UNDER_WAY.test(value)) return 'returned';
   // A return still to come, such as a parcel left uncollected past its storage period: the parcel
   // has not started back yet, so it is an exception, never its acceptance or the return itself.
+  if (storageEnded(value)) return 'exception';
   if (nonterminalEnglishReturn(text) || /\bwill be (?:returned|sent back)\b|\bnot (?:been )?picked up\b|\bwird\b[^.]*\bzurück|auf dem weg zurück|\bnicht\b[^.]*\babgeholt\b/.test(value)) return 'exception';
   // "Shipment returned - storage period exceeded.": the return after an uncollected parcel's storage period started.
   if (/returned to (?:the )?sender|^shipment returned\b|zurück.*absender|rücksendung|retour/.test(value)) return 'returned';
-  // A round DHL missed for its own reasons (`missedRound`): a delay, not an attempt at the door.
-  if (missedRound(value)) return 'in_transit';
+  // A round DHL missed for its own reasons, a full Packstation or a parcel left for the next round (`putOffToNextDay`): a
+  // delay, not an attempt at the door. So is a round whose access point did not take the parcel ("The shipment couldn't
+  // be handed over to the access point"), which goes out again the next day.
+  if (putOffToNextDay(value) || /\bcould(?: not|n't) be handed over to the access point\b/.test(value)) return 'in_transit';
+  // An import DHL still holds after its own clearance ended and is about to hand to the recipient's customs office: "This
+  // shipment will be handed over the local Customs Office. The consignee will be notified …". The handover follows.
+  if (/\bwill be handed over (?:to )?the local customs office\b/.test(value)) return 'customs';
+  // A parcel DHL stores because nobody by that name is known at the address, after the failed round: it waits for the sender.
+  if (/^the recipient of the shipment is unknown\. the shipment will be stored\b/.test(value)) return 'exception';
   // A parcel sorted to the wrong place, which DHL readdresses and sends on: "The shipment was misrouted and could not be
   // delivered. The shipment will be readdressed and forwarded to the recipient." In German it only says the delivery may
   // be late ("wurde leider fehlgeleitet"). A delay on the way, not an attempt at the door. DHL heads such a history
@@ -169,8 +250,9 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   // Still at the delivery base, "processed in the delivery base" in English: not yet on the vehicle.
   if (/für die verladung ins zustellfahrzeug vorbereitet/.test(value)) return 'in_transit';
   // On the way to the outlet after "Weiterleitung an Filiale", not there yet: "In Kürze in Filiale abholbereit" and its
-  // English "Available for pickup shortly". The outlet's own scan says when it is ready.
-  if (/\bin kürze\b[^.]*\babholbereit\b|\bavailable for (?:pick-?up|collection) shortly\b/.test(value)) return 'in_transit';
+  // English "Available for pickup shortly". The outlet's own scan says when it is ready. So does the one after "Angekommen
+  // und in Kürze abholbereit", in English "Arrived and ready for pickup soon".
+  if (/\bin kürze\b[^.]*\babholbereit\b|\bavailable for (?:pick-?up|collection) shortly\b|\bready for (?:pick-?up|collection) (?:soon|shortly)\b/.test(value)) return 'in_transit';
   // A delivery DHL books at the parcel center for a business customer ("direkt ab Paketzentrum dem Geschäftskunden
   // zugestellt") is also worded "has been sent directly from the parcel center to the business customer" in English,
   // with DHL's delivered flag: the delivery, not a move.
@@ -192,8 +274,9 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   if (/customs clearance process\b[^.]*\bhas been completed\b/.test(value)) return 'in_transit';
   if (/customs|zoll/.test(value)) return 'customs';
   if (/electronically|elektronisch|label created|shipment information|instruction data/.test(value)) return 'registered';
-  // A booked collection precedes "Pick-up was successful.", so it cannot be progress beyond it.
-  if (/^pick-up has been scheduled\b/.test(value)) return 'registered';
+  // A parcel its sender put out for DHL to collect ("Die Sendung wurde vom Absender zur Abholung durch DHL
+  // bereitgestellt."): DHL has not come for it yet.
+  if (/\bvom absender zur abholung durch dhl bereitgestellt\b/.test(value)) return 'registered';
   if (/will be transported to the destination country/.test(value)) return 'in_transit';
   // "Auslands-Sendung an DHL übergeben." sums up the scan that prepares the international shipment
   // for the destination country, which DHL's English summary calls the parcel center of origin: the
@@ -220,12 +303,9 @@ export function statusForStage(stage: string): CarrierStatus {
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => keepsStage(wording) ? undefined : (stageForText(wording, '') || undefined) as Stage | undefined,
   gaps: [],
-  gapNote: (_code, wording) => BOOKED_OPTION.test(wording)
-    ? 'The recipient\'s booked receiving option, left out of the history: a wish, not a movement.'
-    : REFUSED_REDIRECT.test(wording) ? 'A redirect DHL refused, a notice and not a delivery attempt: the parcel keeps the stage it had.'
-      : PACKSTATION_ADDRESS.test(wording) ? 'A Packstation as the delivery address, a notice and not a movement: the parcel keeps the stage it had.'
-        : RECIPIENT_ORDER.test(wording) ? "The recipient's order for the delivery, a wish and not a movement: the parcel keeps the stage it had."
-          : RECIPIENT_REDIRECT.test(wording) ? "The recipient's redirect to another delivery address, a wish and not a movement: the parcel keeps the stage it had."
-            : DELAY_WARNING.test(wording) ? 'A warning that the delivery may come a working day later, a forecast and not a movement: the parcel keeps the stage it had.'
-              : undefined,
+  gapNote: (_code, wording) => {
+    if (BOOKED_OPTION.test(wording)) return 'The recipient\'s booked receiving option, left out of the history: a wish, not a movement.';
+    const kept = notice(wording);
+    return kept && `${kept}: the parcel keeps the stage it had.`;
+  },
 };

@@ -300,6 +300,24 @@ describe('DHL public tracking normalization', () => {
     expect(home.events?.slice(0, 6).map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'returned', 'in_transit']);
   });
 
+  it('reads the way back of a parcel left uncollected past its storage period, once DHL flags it as sent back', () => {
+    const read = (ruecksendung: boolean) => {
+      const payload = shipment({ ruecksendung, istZugestellt: ruecksendung, sendungsverlauf: { status: 'Die Sendung wurde zugestellt.', fortschritt: 5, events: [
+        { datum: '2026-11-19T10:15:00+01:00', status: 'Die Sendung wurde vom Absender in der Filiale eingeliefert.' },
+        { datum: '2026-11-20T01:15:00+01:00', status: 'Die Sendung wurde im Start-Paketzentrum bearbeitet.' },
+        { datum: '2026-11-23T15:11:00+01:00', status: 'Die Sendung liegt in der Packstation zur Abholung bereit.' },
+        { datum: '2026-12-01T09:33:00+01:00', status: 'Lagerfrist überschritten' },
+        { datum: '2026-12-01T09:47:00+01:00', status: 'Die Sendung wurde abgeholt.' },
+        { datum: '2026-12-02T05:25:00+01:00', status: 'Die Sendung ist in der Region des Empfängers angekommen und wird im nächsten Schritt zur Zustellbasis transportiert.' },
+        { datum: '2026-12-02T09:33:00+01:00', status: 'Die Sendung wurde in das Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.' },
+        ...(ruecksendung ? [{ datum: '2026-12-02T11:31:00+01:00', status: 'Die Sendung wurde zugestellt.' }] : []),
+      ] } });
+      return parseDHLTrackingResponse(payload, NUMBER).events?.map((event) => event.stage);
+    };
+    expect(read(true)).toEqual(['returned', 'returned', 'returned', 'returned', 'exception', 'ready_for_pickup', 'in_transit', 'accepted']);
+    expect(read(false)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'exception', 'ready_for_pickup', 'in_transit', 'accepted']);
+  });
+
   it('keeps the correct event order, stages and dates without private recipient data', () => {
     const result = parseDHLTrackingResponse(shipment(), NUMBER);
     expect(result).toMatchObject({
@@ -578,6 +596,8 @@ describe('DHL public tracking normalization', () => {
     // A pickup forecast after a failed round: the outlet's own notice says when the parcel is there.
     ['Ready for pickup next business day', 'in_transit', 'in_transit'],
     ['Vsl. am nächsten Werktag in Filiale abholbereit', 'in_transit', 'in_transit'],
+    ['Arrived and ready for pickup soon', 'in_transit', 'in_transit'],
+    ['Angekommen und in Kürze abholbereit', 'in_transit', 'in_transit'],
     ['The shipment is ready for collection', 'ready_for_pickup', 'out_for_delivery'],
     ['Die Sendung liegt zur Abholung bereit.', 'ready_for_pickup', 'out_for_delivery'],
     ['The shipment is being processed by customs', 'customs', 'in_transit'],
@@ -599,6 +619,11 @@ describe('DHL public tracking normalization', () => {
     ['Die Sendung befindet sich auf dem Weg zurück zum Absender.', 'returned', 'exception'],
     // Repacked after damage to its outer packaging and sent back: the return under way, not a problem.
     ['Aufgrund einer Beschädigung der Umverpackung wurde die Sendung von DHL nachverpackt und befindet sich jetzt auf dem Weg zum Absender.', 'returned', 'exception'],
+    ['The shipment is on its way back to the sender.', 'returned', 'exception'],
+    ['Lagerfrist überschritten', 'exception', 'exception'],
+    ['The recipient of the shipment is unknown. The shipment will be stored. Please find more information here.', 'exception', 'exception'],
+    // An import about to go to the recipient's customs office, whose handover scan follows.
+    ["This shipment will be handed over the local Customs Office. The consignee will be notified by DHL- Deutsche Post in writing with instructions how, and where, the item can be collected.", 'customs', 'in_transit'],
     ['The shipment will be returned.', 'exception', 'exception'],
     ['The shipment has been returned to the sender', 'returned', 'exception'],
     ['Shipment returned - storage period exceeded.', 'returned', 'exception'],
@@ -813,6 +838,79 @@ describe('DHL public tracking normalization', () => {
     ] } }), NUMBER);
     expect(result.events?.map((event) => event.stage)).toEqual(['accepted', 'registered']);
     expect(result.current_stage).toBe('accepted');
+  });
+
+  it.each([
+    // Logged a minute after the sender's announcement, before DHL has the parcel.
+    ['Neue Zustellanschrift: Packstation', '2026-12-07T10:21:00+01:00'],
+    ['New delivery address stated.', '2026-12-07T10:21:00+01:00'],
+    ['Der Abholauftrag wurde zur Durchführung am nächsten Werktag an den Zusteller übermittelt.', '2026-12-08T00:00:00+01:00'],
+    ['Die Abholung war nicht erfolgreich, da der Kunde nicht angetroffen wurde.', '2026-12-08T12:51:00+01:00'],
+    ['Die Sendung wurde vom Absender zur Abholung durch DHL bereitgestellt.', '2026-12-08T23:24:00+01:00'],
+  ])('leaves a parcel announced after "%s"', (status, datum) => {
+    const result = parseDHLTrackingResponse(shipment({ sendungsverlauf: { status, datumAktuellerStatus: datum, fortschritt: 1, events: [
+      { datum: '2026-12-07T10:20:00+01:00', status: 'Die Sendung wurde elektronisch angekündigt. Sobald die Sendung von uns bearbeitet wurde, erhalten Sie weitere Informationen.' },
+      { datum, status },
+    ] } }), NUMBER);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['registered', 'registered']);
+  });
+
+  it('keeps a parcel ready for pickup when DHL logs its message to the recipient or the order to take the parcel back out', () => {
+    for (const status of ['The notification for delivery has been sent to the recipient', 'Der Abholauftrag wurde zur Durchführung am nächsten Werktag an den Zusteller übermittelt.',
+      'The package rerouting was canceled due to . The shipment will be delivered to the home address.']) {
+      const result = parseDHLTrackingResponse(shipment({ sendungsverlauf: { status, fortschritt: 4, events: [
+        { datum: '2026-12-08T13:33:00+01:00', status: 'Shipment ready for collection from PACKSTATION.' }, { datum: '2026-12-08T13:37:00+01:00', status },
+      ] } }), NUMBER);
+      expect(result.current_stage, status).toBe('ready_for_pickup');
+      expect(result.events?.[0], status).toMatchObject({ stage: 'ready_for_pickup', stage_source: 'none' });
+      expect(statusMap.gapNote?.(null, status.toLowerCase()), status).toMatch(/keeps the stage it had\.$/);
+    }
+  });
+
+  it('puts the expected delivery off to the next working day for a parcel left for the next round or refused by the Packstation', () => {
+    const read = (status: string, datum: string) => parseDHLTrackingResponse(shipment({ zustellung: {}, sendungsverlauf: { status, datumAktuellerStatus: datum, fortschritt: 3, events: [
+      { datum: '2026-12-11T18:32:00+01:00', status: 'The shipment has been processed in the parcel center of origin' }, { datum, status },
+    ] } }), NUMBER);
+    // Saturday evening to Monday.
+    expect(read('The shipment has been postponed and will probably be delivered on the next working day', '2026-12-12T22:06:00+01:00'))
+      .toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-12-14' });
+    expect(read('Die Sendung wurde zurückgestellt. Die Zustellung erfolgt vrs. am nächsten Werktag.', '2026-12-12T22:06:00+01:00'))
+      .toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-12-14' });
+    expect(read('Einstellung in Packstation nicht möglich. Erneute Zustellung am nächsten Werktag.', '2026-12-15T16:15:00+01:00'))
+      .toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-12-16' });
+    // The access point did not take the parcel: no acceptance, and no day named.
+    expect(read("The shipment couldn't be handed over to the access point", '2026-12-15T19:13:00+01:00'))
+      .toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
+  });
+
+  it('expects a letter on the day its letter centre sends it out, the newest one named', () => {
+    const read = (...events: Record<string, unknown>[]) => parseDHLTrackingResponse(shipment({ zustellung: {}, sendungsverlauf: { fortschritt: 2, events } }), NUMBER);
+    const german = { datum: '2026-12-04T10:11:00+01:00', status: 'Ihre Sendung wurde am 04.12.2026 in unserem Logistikzentrum Hamm bearbeitet und geht am 05.12.2026 in die Zustellung.' };
+    const english = { datum: '2026-12-08T05:40:00+01:00', status: 'The item was processed on 08.12.2026 at our Logistics Center Halle and is expected to be delivered on 09.12.2026.' };
+    expect(read(german)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-12-05' });
+    expect(read(german, english).expected_delivery).toBe('2026-12-09');
+    expect(read({ datum: '2026-12-08T05:40:00+01:00', status: 'The item was processed on 08.12.2026 at our Logistics Center Halle.' }).expected_delivery).toBeNull();
+    expect(read(german, { datum: '2026-12-05T11:00:00+01:00', status: 'Die Sendung wurde am 05.12.2026 ausgeliefert.' }).expected_delivery).toBeNull();
+  });
+
+  it('expects a parcel two people carry in the slot DHL agreed, the newest one', () => {
+    const slot = (datum: string, from: string, to: string) => ({ datum, status: `Die Zustellung/Abholung der Sendung wurde für den Zeitraum ${from} Uhr bis ${to} Uhr avisiert. (Art: Telefon)` });
+    const read = (...events: Record<string, unknown>[]) => parseDHLTrackingResponse(shipment({ zustellung: {}, sendungsverlauf: { fortschritt: 3, events } }), NUMBER);
+    const first = slot('2026-12-07T08:04:00+01:00', '08.12.2026 08:30', '08.12.2026 12:30');
+    expect(read(first)).toMatchObject({ expected_delivery_from: '2026-12-08T08:30:00+01:00', expected_delivery: '2026-12-08T12:30:00+01:00' });
+    expect(read(first, slot('2026-12-08T10:33:00+01:00', '11.12.2026 07:00', '11.12.2026 11:00')))
+      .toMatchObject({ expected_delivery_from: '2026-12-11T07:00:00+01:00', expected_delivery: '2026-12-11T11:00:00+01:00' });
+  });
+
+  it("dates the answer by its newest scan when DHL's status stays behind it, as on a return", () => {
+    const result = parseDHLTrackingResponse(shipment({ sendungsverlauf: {
+      status: 'Shipment processed at delivery depot.', datumAktuellerStatus: '2026-12-06T20:02:00+01:00', fortschritt: 4, events: [
+        { datum: '2026-12-06T20:02:00+01:00', status: 'The shipment is being prepared for delivery in the delivery depot' },
+        { datum: '2026-12-10T08:55:00+01:00', status: 'The international shipment has been processed in the parcel center of origin' },
+      ],
+    } }), NUMBER);
+    expect(result.last_update).toBe('2026-12-10T08:55:00+01:00');
   });
 
   it('keeps scans of one instant in the carrier\'s order', () => {
