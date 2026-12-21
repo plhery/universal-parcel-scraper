@@ -3127,8 +3127,10 @@ const MARKUP = /<\/?[a-z][a-z0-9]*(?:\s[^<>]*)?\/?>/gi;
 /**
  * ParcelsApp relays some carriers' labels twice over, TIPSA's as
  * "ENTREGADOENTREGADO", and some Chinese rows with themselves in brackets after
- * them, as a translation it lacks: "飞机进港(飞机进港)". Only a label made of two
- * identical halves, or followed by itself in brackets, is collapsed.
+ * them, as a translation it lacks: "飞机进港(飞机进港)", or English ones with the
+ * echo in other capitals: "Released by Customs(Released by customs)". Only a label
+ * made of two identical halves, or followed by itself in brackets whatever its
+ * capitals, is collapsed, to its first copy.
  * A label's markup is left out and the text it marks kept.
  */
 function relayedLabel(value: unknown): string {
@@ -3138,7 +3140,7 @@ function relayedLabel(value: unknown): string {
   const half = label.length / 2;
   if (Number.isInteger(half) && label.slice(0, half) === label.slice(half)) return label.slice(0, half);
   const [, first, again] = /^(.+?) ?[(（](.+)[)）]$/su.exec(label) ?? [];
-  return first !== undefined && first === again ? first : label;
+  return first !== undefined && first.toLowerCase() === again!.toLowerCase() ? first : label;
 }
 
 /**

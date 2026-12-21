@@ -883,6 +883,9 @@ describe('ParcelsApp result parsing', () => {
     // A label with other words in its brackets keeps them.
     expect(parseParcelsAppResponse({ states: [{ date: '2026-05-01T10:00:00Z', status: '配達完了(Delivered)' }] }, number, identity())
       .events?.[0]?.description).toBe('配達完了(Delivered)');
+    // An English row echoed in other capitals keeps its first copy.
+    expect(parseParcelsAppResponse({ states: [{ date: '2026-05-01T10:00:00Z', status: 'Released by Customs(Released by customs)' }] }, number,
+      identity()).events?.[0]?.description).toBe('Released by Customs');
   });
 
   it('collapses only a label made of two identical halves', () => {

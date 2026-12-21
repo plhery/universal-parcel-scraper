@@ -1093,9 +1093,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   India-to-France parcel listed La Poste scans under India Post).
 - Notices are skipped, not events: `require_fields` rows, postcode, sign-in and
   destination-country prompts, and rows rendered with a date but no time.
-- Some carriers' labels arrive written twice (TIPSA's `ENTREGADOENTREGADO`). A label made
-  of two identical halves is read once, in the JSON reply and on the rendered page; any
-  other label is kept as sent.
+- Some carriers' labels arrive written twice (TIPSA's `ENTREGADOENTREGADO`), or followed
+  by themselves in brackets, in the same capitals or not (`飞机进港(飞机进港)`). Such a label
+  is read once, its first copy, in the JSON reply and on the rendered page; any other label
+  is kept as sent.
 - Chronopost's notice to the recipient arrives with its message type and medium appended
   ("… Type du message : …"). It is read as the notice alone, as Chronopost's own tracker
   lists it; the shared event builder does this for every provider.
