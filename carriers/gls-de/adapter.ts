@@ -14,6 +14,7 @@ import {
   glsSwitzerlandDetailApiUrl,
   glsDeliveryReference,
   glsDetailParcelNumber,
+  glsDetailRefusal,
   glsSwitzerlandOverviewApiUrl,
   GLSSwitzerlandTrackingError,
   normalizeGLSSwitzerlandPostcode,
@@ -21,7 +22,7 @@ import {
   parseGLSParcel,
   parseGLSSwitzerlandTrackingResponse,
   selectGLSDetail,
-  selectGLSParcel,
+  selectGLSOverview,
 } from '../gls-ch/adapter.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from '../gls-ch/language.js';
 
@@ -76,7 +77,7 @@ export class GLSGermanyTracker {
     // Validate the overview identity before resolving a Track ID to a parcel number.
     let summary: CarrierResult;
     try {
-      summary = parseGLSSwitzerlandTrackingResponse(overview, number);
+      summary = postcode ? parseGLSParcel(selectGLSOverview(overview, number)) : parseGLSSwitzerlandTrackingResponse(overview, number);
     } catch (error) {
       if (error instanceof GLSSwitzerlandTrackingError) throw new GLSGermanyTrackingError();
       throw error;
@@ -91,7 +92,7 @@ export class GLSGermanyTracker {
     if (!isRecord(overview) || !Array.isArray(overview.tuStatus)) {
       throw new SchemaError(CARRIER, 'GLS Germany returned an invalid overview');
     }
-    const parcel = selectGLSParcel(overview, number);
+    const parcel = selectGLSOverview(overview, number);
     // The parcel number, or the Track ID asked when GLS keeps it as the parcel's own number.
     const parcelNumber = parcel ? glsDetailParcelNumber(parcel, number) : null;
     if (!parcelNumber) {
@@ -101,7 +102,7 @@ export class GLSGermanyTracker {
     const owner = owners.find((row) => row.type === 'REQUEST');
     const detail = await this.request(glsSwitzerlandDetailApiUrl(
       parcelNumber, postcode, this.now(), cleanScalar(owner?.code, 64), 'any',
-    ), budget, true);
+    ), budget, true).catch((error) => { throw glsDetailRefusal(error, parcelNumber, number); });
     try {
       const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, number));
       // Both services use CET/CEST; expose the regional timezone to clients.

@@ -28,9 +28,8 @@ optional for theirs.
   (weights 3, 1, 3, … from the right, plus one). Nine other carriers share
   the 12-digit shape, so detection offers GLS for it only when that digit
   passes. GLS numbers are never 13 or 14 digits. GLS Netherlands' 14-digit
-  parcel numbers reach this adapter when chosen: GLS's overview files them under
-  another GLS number, so the lookup is inconclusive and GLS Netherlands, with
-  the postcode, reads them.
+  parcel numbers reach this adapter for a parcel sent from there, and are read
+  with the postcode as in [gls-ch](../gls-ch/README.md).
 - GLS Denmark prints its own numbers: twelve digits from `0`, ending in a GS1 check digit, the
   same sum without the group's added one, so they never pass the group's check. The group's
   service finds a Danish parcel by one and keeps it under its Track ID, so detection offers GLS

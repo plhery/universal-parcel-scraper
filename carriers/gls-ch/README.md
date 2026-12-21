@@ -54,9 +54,11 @@ upstream error.
   asked by the Track ID and must name the number or its first 11 digits. A row
   naming any other number stays a different shipment.
   Two matches are ambiguous; none is a different shipment, except
-  for a GLS Netherlands parcel number of 14 digits outside the `00` form: the
+  for a GLS Netherlands parcel number of 14 digits outside the `00` form. The
   overview files it under another GLS number without echoing it, so its answer
-  is inconclusive (`filed_under_other_number`).
+  alone is inconclusive (`filed_under_other_number`). The detail of that other
+  number names it as "Netherlands parcel number": with a postcode the parcel is
+  read there, and a detail that does not name it, or a refusal, stays inconclusive.
 - Swiss Post last mile: when the overview names owner `DELIVERY`/`CH01`, the
   result carries `delivery_carrier: 'swiss-post'`. The detail response omits
   the owner, so the overview's reference is merged back in.

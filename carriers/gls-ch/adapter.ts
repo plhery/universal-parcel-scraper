@@ -232,13 +232,41 @@ export function glsDetailParcelNumber(parcel: JsonObject, rawTrackingNumber: str
   return trackIdKind(unit) === 'track_id' && (unit === asked || trackIdUnit([parcel], asked)) ? unit : null;
 }
 
+/** GLS Netherlands' own fourteen-digit parcel numbers, outside the `00` form numbers from abroad take. */
+const NETHERLANDS_NUMBER = /^(?!00)\d{14}$/;
+
+function filedUnderOtherNumber(): IndeterminateError {
+  return new IndeterminateError(PROVIDER, 'GLS filed this number under another parcel number', { reason: 'filed_under_other_number' });
+}
+
+/**
+ * The overview's row to ask the detail of. The overview files a GLS Netherlands parcel number under another GLS number
+ * without echoing it, and the detail names both: a single row is asked for, and `selectGLSDetail` checks it.
+ */
+export function selectGLSOverview(payload: unknown, rawTrackingNumber: string): JsonObject {
+  const parcels = parcelRows(payload);
+  return NETHERLANDS_NUMBER.test(normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber)) && parcels.length === 1
+    && /^\d{11,12}$/.test(normalizedResponseIdentifier(parcels[0]!.tuNo)) ? parcels[0]! : selectGLSParcel(payload, rawTrackingNumber);
+}
+
+/**
+ * GLS's refusal of the detail: a postcode that does not match, or a parcel it no longer shows. For a GLS Netherlands
+ * number it is about the other number the overview named, and says nothing of the one asked.
+ */
+export function glsDetailRefusal(error: unknown, parcelNumber: string, rawTrackingNumber: string): unknown {
+  const asked = normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber);
+  return NETHERLANDS_NUMBER.test(asked) && parcelNumber !== asked && (error instanceof NotFoundError || error instanceof InputRequiredError)
+    ? filedUnderOtherNumber() : error;
+}
+
 /**
  * The detail's row for the number the detail asked for. Asked by the Track ID an overview filed a parcel number under,
- * it has to name that number: else it is another shipment.
+ * it has to name that number: else it is another shipment. So has the row a GLS Netherlands number is filed under.
  */
 export function selectGLSDetail(payload: unknown, parcelNumber: string, rawTrackingNumber: string): JsonObject {
   const parcel = selectGLSParcel(payload, parcelNumber);
   const asked = normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber);
+  if (NETHERLANDS_NUMBER.test(asked) && !namesNumber(parcel, asked)) throw filedUnderOtherNumber();
   if (trackIdKind(parcelNumber) === 'track_id' && /^\d{11,12}$/.test(asked) && !namesNumber(parcel, asked)) {
     throw new SchemaError(PROVIDER, 'GLS returned a different shipment');
   }
@@ -267,12 +295,9 @@ export function selectGLSParcel(payload: unknown, rawTrackingNumber: string): Js
   // asked by the Track ID has to name the number (`selectGLSDetail`).
   if (trackIdUnit(parcels, trackingNumber)) return parcels[0]!;
   if (matching.length > 1) throw new SchemaError(PROVIDER, 'GLS returned an ambiguous shipment');
-  // GLS Netherlands' fourteen-digit parcel numbers, outside the `00` form numbers from abroad take,
-  // are filed in the overview under another GLS number that does not echo them: its row neither
-  // confirms nor rules out the number asked.
-  if (/^\d{14}$/.test(trackingNumber) && !trackingNumber.startsWith('00')) {
-    throw new IndeterminateError(PROVIDER, 'GLS filed this number under another parcel number', { reason: 'filed_under_other_number' });
-  }
+  // GLS Netherlands' parcel numbers are filed in the overview under another GLS number that does not
+  // echo them: its row neither confirms nor rules out the number asked.
+  if (NETHERLANDS_NUMBER.test(trackingNumber)) throw filedUnderOtherNumber();
   throw new SchemaError(PROVIDER, 'GLS returned a different shipment');
 }
 
@@ -626,7 +651,6 @@ export class GLSSwitzerlandTracker {
     // Up to two requests, each with the full request timeout.
     const budget = lookupBudget(context, 2 * this.timeoutMs);
     const overview = await this.request(glsSwitzerlandOverviewApiUrl(trackingNumber, this.now()), budget, GLS_OVERVIEW_NOT_FOUND);
-    const parcel = selectGLSParcel(overview, trackingNumber);
     // Without the postcode the overview's status is the answer. It holds no scans, so a fuller
     // history from another source replaces it; an overview without a status leaves only the
     // postcode to ask for.
@@ -636,6 +660,7 @@ export class GLSSwitzerlandTracker {
       return glsWorded(summary.events?.length ? summary : { ...summary, summary_only: true }, language);
     }
 
+    const parcel = selectGLSOverview(overview, trackingNumber);
     const parcelNumber = glsDetailParcelNumber(parcel, trackingNumber);
     if (!parcelNumber) {
       throw new SchemaError(PROVIDER, 'GLS did not return a numeric parcel number');
@@ -645,10 +670,9 @@ export class GLSSwitzerlandTracker {
       rawPostcode,
       this.now(),
       ownerCode(parcel),
-    ), budget, GLS_DETAIL_NOT_FOUND, GLS_POSTCODE_MISMATCH);
+    ), budget, GLS_DETAIL_NOT_FOUND, GLS_POSTCODE_MISMATCH).catch((error) => { throw glsDetailRefusal(error, parcelNumber, trackingNumber); });
     const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, trackingNumber));
-    const overviewResult = parseGLSSwitzerlandTrackingResponse(overview, trackingNumber);
-    return glsWorded({ ...result, ...glsDeliveryReference(overviewResult) }, language);
+    return glsWorded({ ...result, ...glsDeliveryReference(parseGLSParcel(parcel)) }, language);
   }
 
   /**
