@@ -141,6 +141,14 @@
       "firstSeen": "2026-09-28"
     },
     {
+      "wording": "Not sorted, reason unknown",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The sorting machine set the item aside without a reason; the same center's sort scan followed minutes later."
+    },
+    {
       "wording": "Item is ready for transport",
       "language": "en",
       "stage": "in_transit",

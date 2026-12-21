@@ -710,6 +710,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // The destination post's delivery office processing the item before its round, in Japan Post's English as Track123
   // relays it, which Japan Post's own map reads as transit.
   if (/^processing at (?:the )?delivery post office[.!]?$/i.test(value)) return 'in_transit';
+  // The same office keeping the item before its round, Japan Post's "Retention" as Track123 relays it: transit, as Japan
+  // Post's own map reads it.
+  if (/^retention[.!]?$/i.test(value)) return 'in_transit';
   // Sagawa's status column, each step behind its arrow, "↓" for those done and "⇒" for the last: the collection, the
   // transport, the round and the delivery done.
   const sagawa = /^[↓⇒](集荷|輸送中|配達中|配達完了)$/u.exec(value)?.[1];
@@ -1169,6 +1172,15 @@ function providerWordingStage(description: string): Stage | undefined {
   // China Post's receipt of the mail without its first character ("国邮政已收取邮件"), as ParcelsApp relays it for a
   // Juxi Express parcel: read as the whole wording is.
   if (/^国邮政已收取邮件$/u.test(value)) return 'accepted';
+  // A Chinese forwarder's arrival at its receiving point ("到达收货点") and departure from its operations centre
+  // ("货物离开操作中心") without their first characters, as ParcelsApp relays them for a DHL parcel: read as the whole
+  // wordings are.
+  if (/^达收货点$/u.test(value)) return 'accepted';
+  if (/^物离开操作中心$/u.test(value)) return 'in_transit';
+  // The same forwarder's steps at the airports, its English in brackets before the Chinese, as ParcelsApp relays them: the
+  // parcel passing through the port ("过港中"), released after the export inspection to wait for its flight ("查验已放行")
+  // and picked up once the pallets are broken down at the destination ("拆板提货中").
+  if (/^\[(?:currently passing through the port|inspection completed and released\.?|picking up the goods)\]/i.test(value)) return 'in_transit';
   if (/^(?:(?:the )?(?:parcel|package|shipment) )?leaves (?:the )?processing cent(?:er|re)[.!]?$|^airline received[.!]?$/i.test(unplaced)) return 'in_transit';
   // iMile's scans abroad as a Chinese forwarder copies them, the centre in brackets first: a centre taking
   // the parcel in ("【…】received") and sending it on to the next ("【…】parcel shipped to【…】").
@@ -1300,6 +1312,10 @@ const DPD_PL_NOTICE = /^(?:(?:mail|sms) notification|sent notification|powiadomi
 // handover or the processing in it as a movement.
 const REDIRECT_NOTICE = /^the (?:shipment|parcel|package) (?:was|has been) redirected\b.*\bwill be processed (?:according to (?:the |your )?request|as requested)\b/i;
 
+// Shadowfax's note that the order's destination pin code was changed, with the new one, as Ship24 relays it ("Pin code of
+// the destination updated to 100000"): a change to the order, not a movement.
+const PIN_CODE_UPDATE = /^pin ?code of the destination updated to \d{6}[.!]?$/i;
+
 // Customs refusing the parcel, which the shared rules read as an exception: the provider keeps that reading.
 const CUSTOMS_REFUSAL = /\brefusal\b|\bfailed to clear\b|\breturn allowed\b/i;
 
@@ -1307,7 +1323,7 @@ const CUSTOMS_REFUSAL = /\brefusal\b|\bfailed to clear\b|\breturn allowed\b/i;
 export function isMessageRow(description: string): boolean {
   const wording = description.trim();
   return DPD_DELAY_NOTICE.test(wording) || ADDRESSEE_ALERT.test(wording) || ATTEMPT_POSITION.test(wording) || DELAY_MESSAGE.test(wording)
-    || DPD_PL_NOTICE.test(wording) || REDIRECT_NOTICE.test(wording);
+    || DPD_PL_NOTICE.test(wording) || REDIRECT_NOTICE.test(wording) || PIN_CODE_UPDATE.test(wording);
 }
 
 // A forwarder's feed, as ParcelsApp relays it, gives China Post's scans with the town and its six-digit postcode before
@@ -1362,7 +1378,8 @@ const LOCAL_WALL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 
 // A forwarder's flight booked for a month and day, in Chinese, English or both, as ParcelsApp relays
 // one on a GOFO parcel's Chinese leg: "预计11.4航班/Scheduled flight on November 4st".
-const BOOKED_FLIGHT = /^(?:预计\d{1,2}\.\d{1,2}航班(?:\s*\/\s*scheduled flight on [a-z]+ \d{1,2}(?:st|nd|rd|th)?)?|scheduled flight on [a-z]+ \d{1,2}(?:st|nd|rd|th)?)[.!]?$/i;
+// Another writes the month and day in Chinese behind its English label: "[Expected Flight]预计12月11号航班".
+const BOOKED_FLIGHT = /^(?:预计\d{1,2}\.\d{1,2}航班(?:\s*\/\s*scheduled flight on [a-z]+ \d{1,2}(?:st|nd|rd|th)?)?|scheduled flight on [a-z]+ \d{1,2}(?:st|nd|rd|th)?|\[expected flight\]\s*预计\d{1,2}月\d{1,2}[号日]的?航班)[.!]?$/iu;
 
 // A flight written before it leaves is still to come: no scan, as the lines' own trackers drop it.
 // 17FEIA's estimated departure, and the flight DHLink, Intel-Valley, Mayi Yinfu and other forwarders book.

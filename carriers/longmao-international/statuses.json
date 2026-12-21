@@ -24,6 +24,7 @@
     {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight leaving, an hour after the export clearance was done."},
     {"wording": "DEPART ORIGIN AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
     {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The flight landing in New Zealand, named by its town."},
-    {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight landing in the destination country, hours after its departure, before customs there."}
+    {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight landing in the destination country, hours after its departure, before customs there."},
+    {"wording": "With courier for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "NZ Post's courier taking the parcel out on its round, the day after its depot processed it, as NZ Post words it."}
   ]
 }

@@ -425,6 +425,20 @@
       "note": "Official Taiwan routes opCode; the remark says the shipment is in transit at a place it names, such as an airport, and asks the recipient to wait."
     },
     {
+      "code": "230",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Official routes opCode at the destination after the import clearance; the remark says the shipment is in transit at a town it names, such as Budapest, and asks the recipient to wait."
+    },
+    {
+      "code": "231",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Official routes opCode a quarter of an hour after 230, in the same words at the next town, such as Vecsés."
+    },
+    {
       "code": "1106",
       "stage": "in_transit",
       "confirmedBy": "live",

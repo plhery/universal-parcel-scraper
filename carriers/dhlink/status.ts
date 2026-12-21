@@ -123,6 +123,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['parcel received by local facility.', 'in_transit'],
   ['parcel received by transit facility.', 'in_transit'],
   ['parcel departed from facility.', 'in_transit'],
+  ['parcel departed from local facility.', 'in_transit'],
   // The US line's order, before its warehouse has the parcel.
   ['shipping order created.', 'registered'],
   // A US line's data and label, minutes after DHLink's warehouse receipt: no step back.
@@ -192,6 +193,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // The parcel back at the sorting center after a round that failed, with the promise of another delivery: the
   // failed attempt has its own row before it.
   ['your package has been back to the sorting center, type: other reason. we will arrange delivery again asap. please be patient and keep in touch.', 'in_transit'],
+  // Weeks after that, the parcel waiting at the sorting center to be loaded for its return to the sender: a return
+  // under way, as the shared rules read one.
+  ['package awaiting loading back to the sender', 'exception'],
   // GOFO's last mile getting the parcel ready for its round, hours or days before the round itself.
   ['preparing for delivery', 'in_transit'],
   // Then GOFO's round itself.

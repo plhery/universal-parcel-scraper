@@ -46,6 +46,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   ...['690', '691'].map((code) => [code, TRANSIT] as const),
   // An international leg: departed from or arrived at a transit place on a flight, and waiting at one.
   ...['10', '11', '1105', '1106'].map((code) => [code, TRANSIT] as const),
+  // The destination's delivering partner holding the parcel at its depots after the import clearance, in the same
+  // words as 1105 ("Shipment in transit at 【HU,Budapest】, please wait in patience").
+  ...['230', '231'].map((code) => [code, TRANSIT] as const),
   // A distribution centre's security check passed, logged beside its loading scan (30).
   ['1635', TRANSIT],
   // A drone's hop between two stations, taken off (无人机已起飞) and landed (无人机已降落), between the first

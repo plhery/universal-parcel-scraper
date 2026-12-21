@@ -522,6 +522,22 @@
       "note": "The parcel packed and sent on from the site in China, days after it left for the airport and before the flight's booking."
     },
     {
+      "wording": "Package has been packed and shipped",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The same row without its full stop, at the same minute as the row with it."
+    },
+    {
+      "wording": "The shipment is in transit to DHL",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "DHL's record that the parcel is on its way to it, copied without a place on DHL's clock in Germany, after the sender's instruction data and days before the flight."
+    },
+    {
       "wording": "CN",
       "language": "en",
       "stage": null,

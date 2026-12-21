@@ -640,6 +640,13 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T12:45:00+01:00', 'Parcel received by DPD depot', 'InTransit')?.stage_source).not.toBe('none');
   });
 
+  it("reads Shadowfax's change of the destination's pin code as a message, and leaves out a forwarder's booked flight", () => {
+    const notice = 'Pin code of the destination updated to 100000';
+    expect(event('2026-12-20T10:00:00+05:30', notice, 'InTransit')).toMatchObject({ description: notice, stage: 'pending', stage_source: 'none' });
+    expect(event('2026-12-10T15:47:00+08:00', '[Expected Flight]预计12月11号航班')).toBeNull();
+    expect(event('2026-12-13T13:50:00+08:00', '[Inspection completed and released.]查验已放行，预计12月14号航班')).toMatchObject({ stage: 'in_transit' });
+  });
+
   it("reads China Post's notice that the delivery time may stretch as a message", () => {
     for (const notice of ['受台风天气影响，邮件时限可能有所延长，我们正全力协调资源加快处理，请您耐心等待', '受降雪影响,邮件投递时限可能延长']) {
       expect(event('2026-01-07T12:45:00+08:00', notice, 'InTransit'), notice).toMatchObject({ stage: 'pending', stage_source: 'none' });

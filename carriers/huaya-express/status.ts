@@ -8,6 +8,10 @@ import statuses from './statuses.json' with { type: 'json' };
 export const ENTRIES: readonly { readonly wording: string; readonly stage?: string; readonly note?: string }[] = statuses.entries;
 // The flight row names the day it is due to land: "航班起飞，预计航班落地时间(10.22)".
 const LANDING_DAY = /^(航班起飞[，,] ?预计航班落地时间[(（])\d{1,2}[./]\d{1,2}([)）])$/;
+// The flight rows in Chinese then English name the booked day by its number: "预计11号航班", "The flight is scheduled for
+// the 11th.". The day becomes an ellipsis.
+const BOOKED_DAY_ZH = /(预计)\d{1,2}(号)/gu;
+const BOOKED_DAY_EN = /\b(the )\d{1,2}(?:st|nd|rd|th)\b/g;
 // The page writes some accented letters as "?": "Din leverans ?r bokad med Early Bird.".
 const ACCENTED = /[\u00C0-\u024F]/g;
 // The Greek courier's rows open with its station, the row's place: "ABC DEF STATION Δημιουργία ΣΥ.ΔΕ.ΤΑ.". The page,
@@ -23,12 +27,13 @@ const SENT_TO = /^(pre-shipment info|acceptance,?) +sent to (?:…|\p{L}[\p{L} .
 const CARRIER_REFERENCE = /^carrier tracking number: ?(?:…|[^\s,;]{6,40})$/;
 
 /**
- * The key a row's `normalizeStatusWording` wording is mapped under: the flight's landing day becomes an ellipsis,
+ * The key a row's `normalizeStatusWording` wording is mapped under: the flight's landing or booked day becomes an ellipsis,
  * J&T Express Mexico's towns, sites, courier and phone too, the Greek courier's station, a US partner's facility
  * code, a line's destination country and its carrier's reference too, and an accented Latin letter the "?" the page
  * can write in its place, an accented Greek one the space, so either spelling finds the row.
  */
 export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).replace(LANDING_DAY, '$1…$2')
+  .replace(BOOKED_DAY_ZH, '$1…$2').replace(BOOKED_DAY_EN, '$1…')
   .replace(FACILITY_CODE, '$1….')
   .replace(SENT_TO, (_row, kind: string) => `${kind === 'pre-shipment info' ? kind : 'acceptance,'} sent to …`)
   .replace(CARRIER_REFERENCE, 'carrier tracking number: …')

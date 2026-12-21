@@ -50,6 +50,8 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
   'Returned to Landmark Global (bpost), Incorrect / illegible / incomplete address': { status: 'exception', stage: 'returned' },
   'Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days': { status: 'in_transit', stage: 'in_transit' },
   'Your item has been sorted': { status: 'in_transit', stage: 'in_transit' },
+  // The sorting machine putting the item aside without saying why, minutes before the same center sorts it.
+  'Not sorted, reason unknown': { status: 'in_transit', stage: 'in_transit' },
   // A return label's parcel sorted on its way to the shop that issued the label, which bpost
   // calls the sender: the label's own trip, not a parcel sent back.
   'The return item has been sorted and will be made available for the sender': { status: 'in_transit', stage: 'in_transit' },

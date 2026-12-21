@@ -2501,18 +2501,42 @@ describe('declared status maps', () => {
       ['fsqh', 'votre colis est sur son site de distribution. nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
       ['fsqh', 'votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit'],
       ['fsqh', 'your package is being prepared by the sender and will be handed over to us soon', 'registered'],
+      ['bpost', 'Not sorted, reason unknown', 'in_transit'],
+      ['dhlink', 'Parcel departed from Local Facility.', 'in_transit'],
+      // A return under way, weeks after a failed round, as the shared rules read one.
+      ['dhlink', 'Package awaiting loading back to the sender', 'exception'],
+      ['longmao-international', 'With courier for delivery', 'out_for_delivery'],
+      ['qlgj', 'Package has been packed and shipped', 'in_transit'], ['qlgj', 'The shipment is in transit to DHL', 'in_transit'],
+      // Huaya's flight rows name the booked or landing day by its number.
+      ['huaya-express', '货物已安排航班，预计23号航班The goods have been arranged for shipment. The flight is scheduled for the 23rd.', 'in_transit'],
+      ['huaya-express', '航班起飞，预计24号落地The flight has taken off and is expected to land on the 24th.', 'in_transit'],
+      ['huaya-express', '查验已放行Check the items that have been released', 'customs'],
+      // A Chinese forwarder's rows ParcelsApp relays for a DHL parcel, two without their first character.
+      ['unknown', '达收货点', 'accepted'], ['unknown', '物离开操作中心', 'in_transit'],
+      ['unknown', '[Currently passing through the port]过港中', 'in_transit'],
+      ['unknown', '[Inspection completed and released.]查验已放行，预计12月14号航班', 'in_transit'],
+      ['unknown', '[Picking up the goods]拆板提货中', 'in_transit'],
+      // Japan Post's delivery office keeping the item before its round, as Track123 relays it.
+      ['unknown', 'Retention', 'in_transit'],
     ] as const) expect(answer(carrier, null, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
     for (const [carrier, code, wording, stage] of [
       ['17feia', '运输途中', 'on the way, departed from facility', 'in_transit'],
       ['deppon', 'APPT_REDELIVER', '预计12月12日为您派送，如有疑问可联系派送部门电话', 'in_transit'],
       ['israel-post', '8', '… - בתהליך העברה לנמען', 'in_transit'],
+      // SF's delivering partner abroad holding the parcel after the import clearance.
+      ['sf-express', '230', 'Shipment in transit at 【HU,Example】, please wait in patience', 'in_transit'],
+      ['sf-express', '231', 'Shipment in transit at 【HU,Example】, please wait in patience', 'in_transit'],
     ] as const) expect(answer(carrier, code, wording), `${carrier}: ${code} ${wording}`).toEqual(mapped(stage));
     // iMile's round out for delivery with the hotline a stored wording keeps.
     expect(answer('imile', '1003', 'Our delivery associate is out for delivery. Customer Service Hotline:')).toEqual(mapped('out_for_delivery'));
     // Rows recorded before the providers left them out as no scan: a notice, a booked flight and a bare time.
-    for (const wording of ['DATA PREVISTA DE ENTREGA', '预计11.4航班/Scheduled flight on November 4st', '(10:20)']) {
+    for (const wording of ['DATA PREVISTA DE ENTREGA', '预计11.4航班/Scheduled flight on November 4st', '[Expected Flight]预计12月11号航班', '(10:20)']) {
       expect(answer('unknown', null, wording), wording).toEqual(gap);
     }
+    // Shadowfax's change of the destination's pin code, as Ship24 relays it: a change to the order, not a scan.
+    expect(answer('unknown', null, 'Pin code of the destination updated to 100000')).toEqual(gap);
+    // Huaya's booked flight running late moves nothing.
+    expect(answer('huaya-express', null, '航班延误，预计23号的航班Flight delay. The flight scheduled for the 23rd is expected to be delayed.')).toEqual(gap);
     // A truncated or longer sentence stays unread.
     expect(answer('speedpak', null, 'ITEM ARRIVED AT THE COLLECTION POINT')).toEqual(unknown);
     expect(answer('unknown', null, "La spedizione e' partita dal centro")).toEqual(unknown);

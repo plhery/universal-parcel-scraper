@@ -290,6 +290,10 @@ export const statusMap: CarrierStatusMap = {
     if (/^livraison prévue (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) prochain$/.test(wording)) {
       return 'A delivery planned for a weekday: a forecast, not a scan, so it keeps the stage the parcel already had.';
     }
+    // Shadowfax's note that the order's destination pin code was changed, with the new one, as Ship24 relays it.
+    if (/^pin ?code of the destination updated to \d{6}\.?$/.test(wording)) {
+      return "Shadowfax's note that the order's destination pin code was changed, as Ship24 relays it: a change to the order, not a scan, so it keeps the stage the parcel already had.";
+    }
     // Rows recorded before the providers left them out.
     return relayedRowLeftOut(wording)
       ? 'A notice, a flight or schedule still to come, a bare time or a label without words, which the providers leave out of a history: not a scan, so it keeps the stage the parcel already had.'
