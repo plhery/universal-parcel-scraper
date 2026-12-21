@@ -384,6 +384,36 @@ describe('SF Express public route parsing', () => {
     expect(parse(value, NUMBER)).toMatchObject({ current_stage: 'customs', events: [{ provider_code: '605', stage: 'customs' }, {}] });
   });
 
+  it("reads SF's estimate on the scans' clock while its promise holds, and its service, but not the end of the day it is asked on", () => {
+    const value = copy(); const [shipment] = value.result;
+    shipment!.routes = shipment!.routes.slice(0, 3);
+    Object.assign(shipment!, { signed: false, delay: false, productCode: 'SE0001', productName: 'SF Standard Express' });
+    const ask = (terms: Record<string, unknown> | null, readAt: string) => {
+      Object.assign(shipment!, { pisDeliveryTm: terms });
+      return parse(value, NUMBER, Date.parse(readAt));
+    };
+    const terms = { queryPromise: '2026-01-09 12:00:00', promiseTime: '2026-01-09 06:59:00' };
+    expect(ask(terms, '2026-01-07T09:00:00Z')).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-09T12:00:00+08:00', service_name: 'SF Standard Express' });
+    // SF can add its offset to the time.
+    expect(ask({ ...terms, queryPromise: '2026-01-09 12:00:00+08:00' }, '2026-01-07T09:00:00Z').expected_delivery).toBe('2026-01-09T12:00:00+08:00');
+    // Past the promise, or out for delivery before it, the estimate is the end of whatever day it is asked on.
+    const rolling = { ...terms, queryPromise: '2026-01-14 18:00:00' };
+    expect(ask(rolling, '2026-01-14T02:00:00Z').expected_delivery).toBeNull();
+    expect(ask({ queryPromise: '2026-01-08 18:00:00', promiseTime: '2026-01-10 07:00:00' }, '2026-01-07T21:45:00Z').expected_delivery).toBeNull();
+    expect(ask({ queryPromise: '2026-01-08 18:00:00', promiseTime: '2026-01-08 18:00:00' }, '2026-01-07T21:45:00Z').expected_delivery).toBe('2026-01-08T18:00:00+08:00');
+    expect(ask(terms, '2026-01-12T02:00:00Z').expected_delivery).toBeNull();
+    for (const missing of [null, {}, { ...terms, queryPromise: '' }, { ...terms, queryPromise: '2026-02-30 12:00:00' }, { ...terms, promiseTime: null }]) {
+      expect(ask(missing, '2026-01-07T09:00:00Z').expected_delivery).toBeNull();
+    }
+    // SF is working the estimate out again.
+    Object.assign(shipment!, { delay: true });
+    expect(ask(rolling, '2026-01-14T02:00:00Z')).toMatchObject({ expected_delivery: null, expected_delivery_withdrawn: true });
+    // A parcel on its way back has none, and a shipment without a product no service.
+    Object.assign(shipment!, { delay: false, expressState: '4', productCode: '' });
+    expect(ask(rolling, '2026-01-14T02:00:00Z')).toMatchObject({ current_stage: 'returned', expected_delivery: null });
+    expect(parse(value, NUMBER)).not.toHaveProperty('service_name');
+  });
+
   it('bounds retained and inspected scans, deduplicates exact repeats and sorts like the portal', () => {
     const value = copy(); value.result[0]!.routes.reverse(); value.result[0]!.routes.push(value.result[0]!.routes[0]!);
     expect(parse(value, NUMBER).events).toHaveLength(6);

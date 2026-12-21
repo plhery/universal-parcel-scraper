@@ -64,7 +64,12 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   clocks give on UTC+08:00, hours from the sites' own clocks, and flights between China and those
   countries only take a plausible time on that reading. A scan's instant comes from its own clock
   alone. The newest scan is the last update, and a delivered parcel's newest delivery scan the
-  delivery time. Events sort by their clocks, like the portal. There is no ETA.
+  delivery time. Events sort by their clocks, like the portal.
+- The estimate is `queryPromise`, the time the page says the parcel should arrive before, on the
+  scans' clock. Past SF's promise for the shipment (`promiseTime`), or for a parcel out for delivery
+  before it, that time is 18:00 of the day it is asked on in China, wherever the parcel is and however
+  old its last scan: a placeholder, which is not read. When SF works the estimate out again
+  (`delay`), the earlier one is withdrawn.
 - Universal providers copy SF's scans to the second on that clock, in their own wording. The app
   lets SF's scan take over the copy stored at the same instant when each is the only one there.
 - A scan's `zoneCode` names its site, a three-digit mainland area code (`755` is Shenzhen) with
@@ -123,8 +128,9 @@ search from `No` and runs it, the Taiwan page, with the number in the fragment, 
 - Anonymous access may not cover every shipment class; restricted numbers get `60000`.
 - SF hands international parcels to local partners in some countries, but no reply seen names the
   partner or its number, so there is no hand-off.
-- Weights, facility IDs, estimates and personal detail blocks are not read. At most 100 of 500 scans
-  are kept, and a longer history is marked truncated.
+- The reply gives a weight without its unit, which the page does not show either, so it is not read.
+  Neither are facility IDs and personal detail blocks. At most 100 of 500 scans are kept, and a
+  longer history is marked truncated.
 
 ## Testing
 

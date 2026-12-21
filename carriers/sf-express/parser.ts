@@ -152,8 +152,32 @@ function scanSite(remark: string, code: string): string | undefined {
   return waited && COUNTRY_FIRST.test(place) ? place.split(/[,，]/u).map((part) => part.trim()).filter(Boolean).reverse().join(', ') : place;
 }
 
+/** A promise's instant, on the clock the scans keep. */
+function promised(raw: unknown): { iso: string; timestamp: number } | null {
+  const local = typeof raw === 'string' ? /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:\+.*)?$/.exec(raw) : null;
+  return local ? isoTime(`${local[1]}T${local[2]}`, CLOCK_ZONE) : null;
+}
+
+/**
+ * The delivery estimate SF's page shows as "Estimated to arrive before", or that SF is working it out again, which
+ * withdraws the one before. For a shipment past SF's promise (`promiseTime`), or out for delivery before it, the time
+ * is 18:00 of whatever day it is asked on, UTC+08:00, wherever the parcel is: a placeholder, which gives none.
+ */
+function deliveryEstimate(shipment: Record<string, unknown>, readAt: number): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_withdrawn'> {
+  const terms = shipment.pisDeliveryTm;
+  if (shipment.signed !== false || !isRecord(terms) || !clean(shipment.destination, 100)) return { expected_delivery: null };
+  const estimate = promised(terms.queryPromise);
+  if (!estimate) return { expected_delivery: null };
+  if (shipment.delay === true) return { expected_delivery: null, expected_delivery_withdrawn: true };
+  const promise = promised(terms.promiseTime);
+  const endOfToday = DateTime.fromMillis(readAt, { zone: CLOCK_ZONE }).set({ hour: 18, minute: 0, second: 0, millisecond: 0 }).toMillis();
+  const placeholder = !promise || promise.timestamp <= readAt
+    || (estimate.timestamp === endOfToday && estimate.timestamp !== promise.timestamp);
+  return { expected_delivery: placeholder || estimate.timestamp <= readAt ? null : estimate.iso };
+}
+
 /** Parse the anonymous Taiwan routes endpoint, never a logged-in waybill detail. */
-export function parse(payload: unknown, trackingNumber: string): CarrierResult {
+export function parse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeSfExpressNumber(trackingNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER);
   if ((payload.code === 1 && typeof payload.detailMessage === 'string' && /captcha\s+verification failure/i.test(payload.detailMessage))
@@ -218,12 +242,14 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   // State 99 is broad transit: a mapped delivery-round scan is more precise.
   const status = state === '99' ? latest.status ?? summaryStatus : summaryStatus ?? latest.status;
   const summaryText = new Map([['2', 'Cancelled'], ['3', 'Forwarded'], ['4', 'Returned to sender'], ['5', 'Held'], ['6', 'Lost']]).get(state);
+  const service = clean(shipment.productCode, 32) ? clean(shipment.productName, 80) : '';
   // A delivered parcel's newest delivery scan dates its delivery.
   const delivery = status?.status === 'delivered' ? scans.find((scan) => scan.status?.status === 'delivered') : undefined;
   return { status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
     last_status_text: status?.status === 'delivered' ? delivery?.event.description ?? 'Delivered' : summaryText ?? latest.event.description,
     last_update: latest.time, ...(delivery ? { delivered_at: delivery.time } : {}), ...(delivery?.signer ? { signed_by: delivery.signer } : {}),
-    expected_delivery: null,
+    ...(status?.status === 'delivered' || status?.stage === 'returned' ? { expected_delivery: null } : deliveryEstimate(shipment, readAt)),
+    ...(service ? { service_name: service } : {}),
     events: scans.slice(0, MAX_EVENTS).map((scan) => scan.event),
     ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
