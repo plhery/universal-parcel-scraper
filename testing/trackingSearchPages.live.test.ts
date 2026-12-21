@@ -94,6 +94,18 @@ describe('carrier search pages (rendered at phone size)', () => {
         await page.waitForTimeout(1000);
         fields = await numberFields(page);
       }
+      // A page builder's entrance effect keeps a field below the fold hidden until it scrolls into
+      // view (Suhu's Elementor form), and a reader scrolls down to it.
+      if (fields === 0) {
+        await page.evaluate(async () => {
+          for (let step = 0; step < 40 && scrollY + innerHeight < document.documentElement.scrollHeight; step += 1) {
+            scrollBy(0, innerHeight / 2);
+            await new Promise((resolve) => setTimeout(resolve, 150));
+          }
+        }).catch(() => undefined);
+        await page.waitForTimeout(1000);
+        fields = await numberFields(page);
+      }
       const title = await page.title().catch(() => '');
       const verdict = searchPageVerdict({
         status: documentStatus ?? response?.status() ?? 0, url: page.url(), title,
