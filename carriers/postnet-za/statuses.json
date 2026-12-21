@@ -9,6 +9,52 @@
       "note": "The waybill is created at the PostNet the sender hands the parcel in at."
     },
     {
+      "wording": "Shipment Created (Shipment Created at …)",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "A waybill a business sender creates, naming the business rather than a PostNet: the courier picks the parcel up later."
+    },
+    {
+      "wording": "Shipment Record Created",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "Minutes after a business sender's waybill, before the pickup; the tracker repeats the name as its detail."
+    },
+    {
+      "wording": "Picked Up From Shipper",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The courier's pickup from a business sender, the parcel's first scan."
+    },
+    {
+      "wording": "Departed Operations facility – In Transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18"
+    },
+    {
+      "wording": "Shipment Inbound Received",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "Received at the depot of the destination town, before the round."
+    },
+    {
+      "wording": "Out For Delivery",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21"
+    },
+    {
       "wording": "Ready For Collection (Received at PostNet - Robertson)",
       "stage": "ready_for_pickup",
       "language": "en",

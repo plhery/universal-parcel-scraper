@@ -63,6 +63,23 @@ describe('PostNet tracking adapter', () => {
       .toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2022-03-15T09:07:00+02:00' });
   });
 
+  it('reads a business sender\'s waybill as registered until the pickup, and an event that repeats its name as its detail once', () => {
+    const scan = (time: string, description: string) => ({ date: '17 December 2026', time, description, location: 'Example Town' });
+    const result = postNetResult(parsePostNetEvents(JSON.stringify([
+      scan('02:00 PM', 'Out For Delivery (Out For Delivery)'),
+      scan('01:00 PM', 'Shipment Inbound Received (Shipment Inbound Received)'),
+      scan('12:00 PM', 'Departed Operations facility – In Transit (Departed Operations facility – In Transit)'),
+      scan('11:00 AM', 'Picked Up From Shipper (Picked Up From Shipper)'),
+      scan('10:05 AM', 'Shipment Record Created (Shipment Record Created)'),
+      scan('10:00 AM', 'Shipment Created (Shipment Created at Example Shop)'),
+    ]), 'aramex'));
+    expect(result.events?.map(({ description, stage }) => [description, stage])).toEqual([
+      ['Out For Delivery', 'out_for_delivery'], ['Shipment Inbound Received', 'in_transit'],
+      ['Departed Operations facility – In Transit', 'in_transit'], ['Picked Up From Shipper', 'accepted'],
+      ['Shipment Record Created', 'registered'], ['Shipment Created (Shipment Created at Example Shop)', 'registered']]);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Out For Delivery' });
+  });
+
   it('keeps only the event of Courier IT\'s answer for an older waybill, after the networks before it answer without it', async () => {
     const fetcher = lookup(reply(''), reply(fixture('courier-it.json')));
     await expect(carrier(fetcher).track({ number: LEGACY })).resolves.toMatchObject({ status: 'delivered',

@@ -28,7 +28,9 @@ The answer does not repeat the waybill; the lookup names the whole of it.
 ## Events
 
 An event of PostNet's own names the PostNet in brackets after the event, such as where the waybill was created or
-where it waits for collection. That detail is kept. Courier IT's events name a detail after a dash, such as who
+where it waits for collection. That detail is kept. A business sender's waybill names the business instead, and is
+only registered until the courier's "Picked Up From Shipper"; the courier's events that repeat their name in brackets
+are read once, and a row stored with the repeat keeps its row. Courier IT's events name a detail after a dash, such as who
 signed or which driver loaded the parcel, so only the event is kept, and Courier IT's status map reads it. Courier
 IT's places are branch codes. Courier IT's adapter makes the same lookup for Courier IT's network alone.
 

@@ -98,7 +98,10 @@ export function parsePostNetEvents(body: string, network: PostNetNetwork): Carri
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SchemaError(PROVIDER, 'PostNet returned an invalid event');
     const event = value as Record<string, unknown>;
     const said = text(event, 'description', 200);
-    const description = network === 'cit' ? courierItEventName(said) : said;
+    // Some events repeat their name as their detail, "Out For Delivery (Out For Delivery)": the name is read once.
+    const [, name, detail] = /^(.+?)\s*\((.+)\)$/su.exec(said) ?? [];
+    const description = network === 'cit' ? courierItEventName(said)
+      : name !== undefined && name.toLowerCase() === detail!.trim().toLowerCase() ? name : said;
     if (!description) throw new SchemaError(PROVIDER, 'PostNet returned an event without a description');
     const location = text(event, 'location', 80);
     const stage = postNetStage(description);
