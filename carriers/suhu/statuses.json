@@ -21,6 +21,10 @@
     {"wording": "Electronic notification of order creation received.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A partner line's order data, without a scan code, days before Suhu has the parcel."},
     {"wording": "Item has been collected", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A partner line collecting the parcel, without a scan code, hours after Suhu's sorting centre sent it out: not the parcel's acceptance."},
     {"code": "3009", "wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The last mile's round, two days after its first scan of the parcel."},
-    {"code": "3010", "wording": "Delivered by post man", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The last mile's postman delivering the parcel, two hours after the round started."}
+    {"code": "3010", "wording": "Delivered by post man", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The last mile's postman delivering the parcel, two hours after the round started."},
+    {"code": "3020", "wording": "Initial landing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight landing at its stopover, after it left China (2005) and before its connecting flight (3021)."},
+    {"code": "3021", "wording": "Connecting flights flight takeoff", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The connecting flight leaving the stopover, before the landing at the destination (2006)."},
+    {"wording": "Domestic allocation has begun", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Without a scan code, two days after Suhu's sorting centre sent the parcel out and before the line's export: not the parcel's acceptance."},
+    {"wording": "NOA-Notification of arrival from GHA", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Without a scan code: the destination airport's ground handling agent announcing the flight's arrival, after the landing (2006) and before the clearance (2008)."}
   ]
 }

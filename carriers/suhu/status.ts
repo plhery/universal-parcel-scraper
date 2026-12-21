@@ -3,8 +3,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 
 /**
  * Suhu's scan codes. The first digit is the leg: 1 in China, 2 the export and
- * the flight, 3 the destination's last mile. Another code falls to the shared
- * wording rules.
+ * the flight, 3 the destination's last mile, save a stopover's landing and
+ * connecting flight (3020, 3021). Another code falls to the shared wording rules.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['1004', 'registered'], // Shipment data received.
@@ -22,6 +22,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['2007', 'customs'], // Import clearance start, after the landing.
   // Arrive at the destination and clear the customs: the clearance has started.
   ['2008', 'customs'],
+  ['3020', 'in_transit'], // Initial landing: the flight's stopover, before its connecting flight.
+  ['3021', 'in_transit'], // Connecting flights flight takeoff, from the stopover.
   ['3099', 'in_transit'], // Delivery to local courier.
   ['3041', 'in_transit'], // Prepared for the last mile's hand-over, minutes after the destination's clearance started.
   ['3001', 'in_transit'], // Accepted by last-mile carrier.
@@ -32,11 +34,14 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 
 /**
  * Rows without a scan code, by their `normalizeStatusWording` wording: a partner line's order data, then its
- * collection of the parcel after Suhu's sorting centre sent it out.
+ * collection of the parcel after Suhu's sorting centre sent it out, the line's allocation before its export,
+ * and the destination airport's handling agent announcing the flight's arrival.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Electronic notification of order creation received.', 'registered'],
   ['Item has been collected', 'in_transit'],
+  ['Domestic allocation has begun', 'in_transit'],
+  ['NOA-Notification of arrival from GHA', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /** The stage Suhu's map gives a scan's code, or a row without one by its wording. */
