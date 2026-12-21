@@ -461,6 +461,85 @@
         ]
       },
       "note": "Made-up number in the shape of a parcel barcode GLS Spain's tracker answered for a parcel the app tracked: eighteen digits, with no check digit known."
+    },
+    {
+      "number": "61771001452051",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://github.com/Comunitea/python-asm/blob/14a74605830fb683b84b397781631d32496e961c/doc/Shipment_Example0_Basic_OUT.xml",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "hermes-de",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-es",
+          "gls-nl",
+          "jadlog",
+          "russian-post"
+        ]
+      },
+      "note": "The codbarras in GLS Spain's (then ASM) example reply to a new shipment."
+    },
+    {
+      "number": "61771000788931",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://github.com/Comunitea/python-asm/blob/14a74605830fb683b84b397781631d32496e961c/doc/DOC_Shipment_English-OUT.xml",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-es",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "The codbarras in GLS Spain's (then ASM) English example reply to a new shipment."
     }
   ]
 }

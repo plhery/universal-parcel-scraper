@@ -391,6 +391,29 @@ describe('4PX result projection', () => {
     expect(result.events?.[0]).toMatchObject({ stage, stage_source: source });
   });
 
+  it("reads who signed from GLS Spain's delivery wording without the identity document, and a GLS point's signature as the parcel waiting there", () => {
+    const relayed = (rows: [string, string][]) => {
+      const payload = fixture();
+      const tracks = payload.data[0].tracks;
+      payload.data[0].tracks = [...rows.map(([tkCode, tkDesc]) => ({ ...tracks[0], tkCode, tkDesc })), ...tracks.slice(1)];
+      return normalizeCarrierResult(parse(payload, NUMBER));
+    };
+    const home = relayed([['FPX_S_OK', 'ENTREGADO CON TIPO DE FIRMA (MANUSCRITA) DNI:PRIVATE1 NOMBRE:EXAMPLE PERSON']]);
+    expect(home).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGADO CON TIPO DE FIRMA (MANUSCRITA)',
+      signed_by: 'EXAMPLE PERSON' });
+    expect(home.pickup_point ?? null).toBeNull();
+    const point = relayed([['FPX_S_OK', 'Entregado con tipo de firma (sin firma) DNI: NOMBRE:PS 000001 - PS Example Shop'],
+      ['FPX_D_FD', 'Ausente (anotado 28/03/2026 14:30:03) -- example note'], ['', 'Facilitada solución por el cliente -- example note']]);
+    expect(point).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'PS Example Shop',
+      last_status_text: 'Entregado con tipo de firma (sin firma)' });
+    expect(point.delivered_at ?? null).toBeNull();
+    expect(point.signed_by ?? null).toBeNull();
+    expect(point.events?.slice(0, 3).map(({ description, stage }) => [description, stage])).toEqual([
+      ['Entregado con tipo de firma (sin firma)', 'ready_for_pickup'], ['Ausente (anotado 28/03/2026 14:30:03) -- example note', 'failed_attempt'],
+      ['Facilitada solución por el cliente -- example note', undefined]]);
+    expect(JSON.stringify([home, point])).not.toContain('PRIVATE');
+  });
+
   it('drops a partner\'s qualifier from its wording and reads its pickup-shop record as the pickup point', () => {
     const result = parse(atShop(), NUMBER);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Takeover by pickup parcel shop',

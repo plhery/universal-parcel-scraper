@@ -758,6 +758,23 @@ describe('wave seven courier rules', () => {
     }
   });
 
+  it('suggests GLS Spain for fourteen digits starting 61, and 4PX first for its own barcodes there', () => {
+    const own = detectCarrierMatch('61687300000001');
+    expect(own).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(own.candidates[0]).toBe('four-px');
+    expect(own.candidates).toContain('gls-es');
+    expect(recognitionAskedCarriers('61687300000001')[0]).toBe('four-px');
+    const other = detectCarrierMatch('61771001452051');
+    expect(other).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(other.candidates).toContain('gls-es');
+    expect(other.candidates).not.toContain('four-px');
+    // Fourteen digits from another number stay with the carriers that share the length.
+    for (const number of ['62687300000001', '61687300000001'.slice(1), '616873000000010']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('gls-es');
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('four-px');
+    }
+  });
+
   it('names Tgroup for 3010TGR and fourteen digits', () => {
     expect(detectCarrierMatch('3010TGR00000000000001')).toMatchObject({ carrier: 't-group', confidence: 'high', candidates: ['t-group'] });
     for (const number of ['3010TGR0000000000001', '3011TGR00000000000001']) {

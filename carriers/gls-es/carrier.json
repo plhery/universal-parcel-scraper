@@ -153,6 +153,11 @@
       "id": "gls-es-2",
       "pattern": "^\\d{18}$",
       "confidence": "low"
+    },
+    {
+      "id": "gls-es-3",
+      "pattern": "^61\\d{12}$",
+      "confidence": "low"
     }
   ]
 }

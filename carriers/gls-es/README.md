@@ -57,14 +57,16 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
 ## Numbers
 
 The shipment number is the expedition number (`codexp` in GLS Spain's web service): ten
-digits starting `1`, nine digits on older shipments. Labels also carry the customer's
-14-digit `codbarras` and an 18-digit parcel barcode built on it, and the sender's reference
-works too. None has a check digit, and these lengths are shared with several carriers. Low
-rules suggest GLS Spain for ten digits starting `1`, among the other carriers that take ten
-digits, and for eighteen digits, which GLS Spain's tracker has answered for a parcel barcode
-the app tracked; the user picks it, since recognition cannot ask without the postcode. The
-same counter numbers GLS Portugal's shipments. A universal provider that names GLS Spain for
-fourteen digits names it, though only GLS Netherlands' rule fits that length.
+digits starting `1`, nine digits on older shipments. Labels also carry a 14-digit `codbarras`
+starting `61`, the sender's seven-digit prefix and its own count, and an 18-digit parcel
+barcode built on it, and the sender's reference works too. None has a check digit, and these
+lengths are shared with several carriers. Low rules suggest GLS Spain for ten digits starting
+`1`, for fourteen starting `61`, as in the web service's
+[example replies](https://github.com/Comunitea/python-asm/tree/master/doc), and for eighteen,
+which GLS Spain's tracker has answered for a parcel barcode the app tracked. The user picks
+it, since recognition cannot ask without the postcode. A sender can track its own barcodes,
+as [4PX](../four-px/README.md) does. The same counter numbers GLS Portugal's shipments. A
+universal provider that names GLS Spain for any fourteen digits names it.
 
 ## Links
 

@@ -172,6 +172,13 @@ function shopRecord(description: string): { point?: string } | undefined {
   return shop ? { point: [shop, field('city')].filter(Boolean).join(', ') } : {};
 }
 
+// GLS Spain's delivery row, relayed whole, ends with who signed: an identity document's number, left out, and a name ("… DNI:… NOMBRE:…").
+const SIGNER = /\s*\bdni:.*?(?:\bnombre:\s*(.*))?$/i;
+// A GLS point signs with PS, its number and its name: the parcel waits there for the recipient, whatever 4PX's code says.
+const SIGNED_BY_POINT = /\bdni:.*\bnombre:\s*ps \d+\s*-\s*(.+)$/i;
+const DELIVERED = 'FPX_S_OK';
+const AT_POINT = { status: 'out_for_delivery', stage: 'ready_for_pickup', source: 'carrier_map' } as const;
+
 // 4PX's pickup (`FPX_C_SPLS`) is its taking the parcel from the seller. Listed after its facility sent the
 // parcel on to the partner ("Depart from facility to service provider"), it is the partner collecting it there.
 const PICKED_UP = 'FPX_C_SPLS';
@@ -201,6 +208,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   let pickupPoint: string | undefined;
+  let signedBy: string | undefined;
   const facility = facilityZone(item.tracks);
   const stamped = stampedZone(item.tracks, facility);
   const copies = utcCopies(item.tracks);
@@ -215,7 +223,11 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       pickupPoint ??= shop.point;
       continue;
     }
-    const description = clean(wording.replace(QUALIFIER, ''), 500);
+    const point = clean(SIGNED_BY_POINT.exec(wording)?.[1], 120);
+    if (point) pickupPoint ??= point;
+    else signedBy ||= clean(SIGNER.exec(wording)?.[1], 160);
+    const description = clean(wording.replace(SIGNER, '').replace(QUALIFIER, ''), 500);
+    if (!description) throw new SchemaError('4PX', '4PX returned an empty scan');
     if (INTERNAL_ONLY.test(description)) continue;
     const location = clean(raw.tkLocation, 200).replace(DOUBLED_POSTCODE, '$1$2');
     const code = clean(raw.tkCode, 64);
@@ -229,7 +241,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const key = JSON.stringify([time, description, location, code]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const classified = fourPxStatus(code, description);
+    const classified = point && code === DELIVERED ? AT_POINT : fourPxStatus(code, description);
     events.push({ ...time, description, location, ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   }
@@ -238,6 +250,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   if (!latest) throw new IndeterminateError('4PX', '4PX returned no parcel scans');
   const classified = latest.provider_code === PICKED_UP && latest.stage === 'in_transit'
     ? { status: 'in_transit' as const, stage: 'in_transit' as const, source: 'carrier_map' }
+    : latest.provider_code === DELIVERED && latest.stage === AT_POINT.stage ? AT_POINT
     : fourPxStatus(latest.provider_code ?? '', latest.description);
   // Result normalization keeps only the package number of a USPS routing barcode.
   const deliveryNumber = clean(item.serverCode, 64).toUpperCase();
@@ -250,6 +263,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     ...(classified?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(partner ? { delivery_carrier: partner } : {}),
+    ...(classified?.stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? { delivery_tracking_number: deliveryNumber } : {}),
     events: scans.slice(0, 100),

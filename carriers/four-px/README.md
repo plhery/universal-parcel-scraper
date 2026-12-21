@@ -83,6 +83,10 @@ the pickup point. NZ Post's internal record, relayed with its event code first
 stands as the last status. Its parcel held at the depot until the recipient
 contacts the branch ("Hldfr8 …"), which 4PX files under its in-transit code
 (`FPX_M_IT`), reads as a problem, as the delivering partner's own copy does.
+GLS Spain's delivery row ends with who signed and their identity document: the
+name is the signer and the document's number is left out. A row signed by a GLS
+point (`PS`, its number and name) is the parcel waiting there, though 4PX files
+it as delivered.
 A US partner's postcode that 4PX writes twice at the end of a place
 (`…,CA,90058 90058`) is kept once.
 
@@ -104,7 +108,10 @@ answering and aggregators naming 4PX for. Twelve
 digits are shared by many carriers, so detection suggests 4PX only for the waybills
 starting 311 that parcels in the app showed 4PX's own tracker answering, first even when
 FedEx's or SF Express's check digit also passes, and recognition asks 4PX first for them.
-The range moves on as 4PX issues waybills. It also follows the Cainiao Express `DOFR…HD` numbers of parcels 4PX hands to
+The range moves on as 4PX issues waybills. The feed answers the
+[GLS Spain](../gls-es/README.md) barcodes on 4PX's parcels to Spain too, `616873` and eight
+digits, with GLS Spain's scans and without the postcode GLS Spain asks for, so detection
+suggests 4PX first for them and recognition asks it. It also follows the Cainiao Express `DOFR…HD` numbers of parcels 4PX hands to
 Cainiao Express in France, from the first mile; Cainiao answers them only once Cainiao
 Express has the parcel, without 4PX's leg. Aggregators name 4PX "4PX Express" for those, and
 that name is an alias, so their naming leads to this adapter, which still has to find the parcel.

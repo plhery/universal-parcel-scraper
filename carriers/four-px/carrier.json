@@ -116,6 +116,12 @@
       "id": "four-px-fpx",
       "pattern": "^FPX[A-Z]{2}\\d{10}$",
       "confidence": "low"
+    },
+    {
+      "id": "four-px-gls-es",
+      "pattern": "^616873\\d{8}$",
+      "confidence": "low",
+      "preferred": true
     }
   ]
 }

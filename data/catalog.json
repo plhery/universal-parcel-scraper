@@ -4690,6 +4690,11 @@
       {
         "pattern": "^FPX[A-Z]{2}\\d{10}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^616873\\d{8}$",
+        "confidence": "low",
+        "preferred": true
       }
     ]
   },
@@ -58438,6 +58443,10 @@
       },
       {
         "pattern": "^\\d{18}$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^61\\d{12}$",
         "confidence": "low"
       }
     ]

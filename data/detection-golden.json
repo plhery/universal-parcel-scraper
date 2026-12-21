@@ -68369,6 +68369,7 @@
       "dpd-pl",
       "dpd-pt",
       "dpd-uk",
+      "gls-es",
       "gls-nl",
       "jadlog"
     ],
@@ -68493,6 +68494,7 @@
       "dpd-pl",
       "dpd-pt",
       "dpd-uk",
+      "gls-es",
       "gls-nl",
       "jadlog"
     ],
@@ -68734,6 +68736,7 @@
       "dpd-pl",
       "dpd-pt",
       "dpd-uk",
+      "gls-es",
       "gls-nl",
       "jadlog"
     ],
@@ -68817,6 +68820,7 @@
       "dpd-pl",
       "dpd-pt",
       "dpd-uk",
+      "gls-es",
       "gls-nl",
       "jadlog",
       "russian-post"
@@ -68835,6 +68839,112 @@
     "confidence": "low",
     "candidates": [
       "seur"
+    ]
+  },
+  {
+    "input": "61687399999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "four-px",
+      "dpd",
+      "chronopost",
+      "ciblex",
+      "seur",
+      "brt",
+      "delhivery",
+      "dhl-ecommerce-uk",
+      "dpd-at",
+      "dpd-be",
+      "dpd-de",
+      "dpd-group",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-es",
+      "gls-nl",
+      "jadlog"
+    ],
+    "preferred": [
+      "four-px"
+    ],
+    "asked": [
+      "four-px",
+      "dpd-be",
+      "dpd",
+      "dpd-nl",
+      "dpd-de"
+    ]
+  },
+  {
+    "input": "61771000788931",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd",
+      "chronopost",
+      "ciblex",
+      "seur",
+      "brt",
+      "delhivery",
+      "dhl-ecommerce-uk",
+      "dpd-at",
+      "dpd-be",
+      "dpd-de",
+      "dpd-group",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-es",
+      "gls-nl",
+      "jadlog"
+    ],
+    "asked": [
+      "dpd-be",
+      "dpd",
+      "dpd-nl",
+      "dpd-de",
+      "chronopost"
+    ]
+  },
+  {
+    "input": "61771001452051",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd",
+      "mondial-relay",
+      "chronopost",
+      "ciblex",
+      "hermes-de",
+      "seur",
+      "brt",
+      "delhivery",
+      "dhl-ecommerce-uk",
+      "dpd-at",
+      "dpd-be",
+      "dpd-de",
+      "dpd-group",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-es",
+      "gls-nl",
+      "jadlog",
+      "russian-post"
+    ],
+    "asked": [
+      "hermes-de",
+      "dpd-be",
+      "dpd",
+      "dpd-nl",
+      "dpd-de"
     ]
   },
   {
