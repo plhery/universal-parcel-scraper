@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { carrierDown, clearedQuarantine, main, nextState, parseFailures, plan, readQuarantine, readState, redChecks, renderBody, sections } from './canary-issue.mjs';
+import { JOBS, carrierDown, clearedQuarantine, main, nextState, parseFailures, plan, readQuarantine, readState, redChecks, renderBody, sections } from './canary-issue.mjs';
 
 const runUrl = 'https://github.com/example/carriers/actions/runs/100';
 const link = check => `UI tracking links (rendered public pages) > ${check} opens a tracking page`;
@@ -346,7 +346,7 @@ test('never counts a region-only check with no answer as a carrier down, and sti
 test('lists a check as region-only with a reason, and never beside a quarantine', () => {
   const quarantine = readQuarantine();
   for (const [job, checks] of Object.entries(readQuarantine(new URL('./canary-region.json', import.meta.url)))) {
-    assert.ok(Object.hasOwn({ probe: 1, adapters: 1, 'tracking-links': 1, 'search-pages': 1 }, job), job);
+    assert.ok(Object.hasOwn(JOBS, job), job);
     for (const [check, reason] of Object.entries(checks)) {
       assert.match(reason, /^\S.{20,}\.$/s, check);
       assert.equal(quarantine[job]?.[check], undefined, check);
@@ -356,7 +356,7 @@ test('lists a check as region-only with a reason, and never beside a quarantine'
 
 test('quarantines only checks with a reason', () => {
   for (const [job, checks] of Object.entries(readQuarantine())) {
-    assert.ok(Object.hasOwn({ probe: 1, adapters: 1, 'tracking-links': 1, 'search-pages': 1 }, job), job);
+    assert.ok(Object.hasOwn(JOBS, job), job);
     for (const [check, reason] of Object.entries(checks)) assert.match(reason, /^\S.{20,}\.$/s, check);
   }
 });

@@ -94,5 +94,8 @@
     "carrier search pages (rendered at phone size) > safexpress shows a field for the number": "Safexpress's home page, an Angular app that draws its tracking field from scripts, renders without the field on GitHub's runners while it shows it from European networks.",
     "carrier search pages (rendered at phone size) > shiva-innovatrix shows a field for the number": "SHIVA's tracking host points at a load balancer that no longer has an address, so the page does not load.",
     "carrier search pages (rendered at phone size) > uparcel shows a field for the number": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200."
+  },
+  "help-pages": {
+    "carrier help pages (a plain request, then a browser) > shiva-innovatrix links a help page that answers": "SHIVA's site points at an Amazon load balancer that no longer exists, so its contact page resolves to no address."
   }
 }

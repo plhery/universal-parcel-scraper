@@ -32,5 +32,13 @@
     "carrier search pages (rendered at phone size) > tengxin shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > tuomeida shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
     "carrier search pages (rendered at phone size) > yunda-freight shows a field for the number": "Answers from Europe; GitHub's US runners get no answer."
+  },
+  "help-pages": {
+    "carrier help pages (a plain request, then a browser) > azerpost links a help page that answers": "Answers from Azerbaijan and some European networks; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > imx-logis links a help page that answers": "Answers from Korea and Europe; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > nacex links a help page that answers": "Answers from Spain; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > pakistan-post links a help page that answers": "Answers from Pakistan and Europe; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > ptt links a help page that answers": "Answers from Turkey; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > t-cat links a help page that answers": "Answers from Taiwan; GitHub's US runners get no answer."
   }
 }
