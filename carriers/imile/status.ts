@@ -50,6 +50,8 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // reply does not say, so the receipt that follows is the acceptance. Some parcels word it "Out of stocks".
   ['out of stores', null],
   ['out of stocks', null],
+  // Logged without a code the day after the order, days before iMile's first centre receives the parcel: on its way there.
+  ['the shipment is in transit to imile', 'in_transit'],
   ['your order has been received', 'in_transit'],
   ['received', 'in_transit'],
   ['your order has arrived at', 'in_transit'],
