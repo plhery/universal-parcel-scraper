@@ -48,7 +48,8 @@
     "location",
     "destination_country",
     "service_name",
-    "import_charges"
+    "import_charges",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.poste.it/cerca/index.html#/risultati-spedizioni/{trackingNumber}",
@@ -78,12 +79,12 @@
       "import_charges",
       "recipient_name",
       "recipient_address",
-      "signature"
+      "signature",
+      "pickup_point"
     ],
     "discarded": [
       "sender_name",
-      "weight",
-      "pickup_point"
+      "weight"
     ],
     "unavailable": []
   },

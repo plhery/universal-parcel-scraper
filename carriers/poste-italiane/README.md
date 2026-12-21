@@ -182,12 +182,17 @@ it is its receipt from that post and reads as transit.
   del mittente", after a refusal for instance) is an exception: only the sender's word sends it
   out again or back.
 - Customs release wording maps to `in_transit`.
-- A post-office scan names its office, which becomes the event location; the office's
-  address, postcode and hours are not kept. Other scans keep `luogo` only when it is a town
-  and province, such as `PESCARA (PE)`, or a delivery "dalla sede operativa di" that town.
-  The location adds the country, `PESCARA (PE), IT`, because many provinces share a
-  country's code and a final code reads as the country. Any other `luogo`, such as a post
-  office's street address or a street named with its province, is dropped.
+- A post-office scan names its office, which becomes the event location. Other scans keep `luogo`
+  only when it is a town and province, such as `PESCARA (PE)`, a delivery "dalla sede operativa
+  di" that town, or a point's address, which ends in them. The location adds the country,
+  `PESCARA (PE), IT`, because many provinces share a country's code and a final code reads as
+  the country. Any other `luogo`, such as a street named with its province, is dropped.
+- A parcel ready for collection names the post office, Punto Poste or Kipoint that holds it in
+  that scan's `luogo`, on one line; registered mail also gives its fields one by one. It is read
+  as `pickup_point`, the name before the last word that opens a street. A delivery that names the
+  same place keeps it: the parcel was collected there. The opening hours are not read.
+- "Sono in corso delle verifiche, la spedizione al momento non può essere consegnata" holds the
+  parcel for checks before any round, so it is an exception and not a failed attempt.
 - `tipoProdotto` names the product, such as Poste Delivery Standard. Letter-post items echo
   their own number there, which is not kept.
 - `oneri` lists what an import owes, in euro cents, as `import_charges`: customs duty and VAT,
@@ -204,8 +209,8 @@ it is its receipt from that post and reads as transit.
 - At most 20 events are returned, newest first. Movements come oldest first, so of two
   sharing an instant the later one is newer.
 - The envelope's addressee (`destinatario`) and their address (`indirizzoDestinatario`) are
-  read as Poste writes them, and on a delivery who signed (`firmaDestinatario`). Sender,
-  weight, dimensions and pickup office are not read.
+  read as Poste writes them, and on a delivery who signed (`firmaDestinatario`). Sender, weight
+  and dimensions are not read.
 - Browser recovery captures the tracking API, without rendered recipient details or verification
   tokens. It needs the Poste Italiane helper in the optional TRAWL image.
 
@@ -217,7 +222,6 @@ HTTP recognition and the direct-search pacing remain unchanged. Keep the endpoin
 
 ## Limitations
 
-- No event location for a scan at a post office's street address without its office name.
 - Day-resolution estimate only.
 - Browser recovery needs Google to serve its audio challenge. While Google shows the browser
   service's address its automated-traffic page instead, the step fails at once and only the

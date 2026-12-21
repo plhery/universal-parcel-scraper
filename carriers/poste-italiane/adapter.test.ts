@@ -278,8 +278,8 @@ describe('Poste Italiane response parsing', () => {
       ['in lavorazione per la consegna', 'in_transit', 'in_transit'],
       ['a breve disponibile per il ritiro', 'in_transit', 'in_transit'],
       ["a breve disponibile per il ritiro entro i termini indicati sull'avviso", 'in_transit', 'in_transit'],
-      ['sono in corso delle verifiche sulla spedizione. contatta assistenza', 'exception', 'failed_attempt'],
-      ['Sono in corso delle verifiche, la spedizione al momento non può essere consegnata', 'exception', 'failed_attempt'],
+      ['sono in corso delle verifiche sulla spedizione. contatta assistenza', 'exception', 'exception'],
+      ['Sono in corso delle verifiche, la spedizione al momento non può essere consegnata', 'exception', 'exception'],
     ];
     for (const [wording, status, stage] of cases) {
       expect(classifyPosteItalianeStatus(wording)).toEqual({ status, stage });
@@ -341,6 +341,7 @@ describe('Poste Italiane response parsing', () => {
       current_stage: 'ready_for_pickup',
       last_update: '2026-01-03T08:00:00.000Z',
       service_name: 'RACC. GENERICHE',
+      pickup_point: 'Ufficio Postale PROVA CENTRO\nVIA DI PROVA 3\n00000 PROVA (XX)',
     });
     expect(result.events?.map((event) => [event.stage, event.location, event.time])).toEqual([
       ['ready_for_pickup', 'PROVA CENTRO', '2026-01-03T08:00:00.000Z'],
@@ -354,7 +355,7 @@ describe('Poste Italiane response parsing', () => {
       'Presa in carico da un nostro operatore presso l\'Ufficio Postale',
     ]);
     const serialized = JSON.stringify(result);
-    for (const secret of ['VIA DI PROVA', '00000', '9999', '08:20', 'frazionario']) expect(serialized).not.toContain(secret);
+    for (const secret of ['VIA DI PROVA 1', 'VIA DI PROVA 2', '9999', '08:20', 'frazionario']) expect(serialized).not.toContain(secret);
   });
 
   it('words registered mail\'s movements as the official page heads them, by their box', () => {
@@ -554,7 +555,7 @@ describe('Poste Italiane response parsing', () => {
       ],
     }), TRACKING_NUMBER);
     expect(office.service_name).toBeUndefined();
-    expect(office.events?.[0]?.location).toBe('');
+    expect(office.events?.[0]?.location).toBe('EXAMPLE (XX), IT');
     expect(JSON.stringify(office)).not.toContain('VIA DI PROVA');
     // A street named with its province is an address, not a town.
     for (const street of ['VIA DI PROVA XX', 'PIAZZA EXAMPLE (XX)', 'CORSO EXAMPLE XX', 'LOCALITÀ EXAMPLE (XX)', 'dalla sede operativa di VIALE EXAMPLE (XX)']) {
@@ -563,6 +564,36 @@ describe('Poste Italiane response parsing', () => {
       }), TRACKING_NUMBER);
       expect(scan.events?.[0]?.location).toBe('');
     }
+  });
+
+  it('reads the point that holds the parcel, and keeps it once collected there', () => {
+    const ready = (luogo: string, more: unknown[] = []) => parsePosteItalianeTrackingResponse(parcel({ stato: more.length ? '5' : '4', listaMovimenti: [
+      { ...movement('la spedizione è in transito', 1767225600000), luogo: 'EXAMPLE TOWN (XX)' },
+      { ...movement('disponibile per il ritiro entro i termini indicati su sms/email', 1767312000000), luogo },
+      ...more,
+    ] }), TRACKING_NUMBER);
+    for (const [luogo, point] of [
+      ['TABACCHERIA N. 9 VIA DI PROVA 25, 00000 EXAMPLE TOWN (XX)', 'TABACCHERIA N. 9\nVIA DI PROVA 25\n00000 EXAMPLE TOWN (XX)'],
+      ["Ufficio Postale EXAMPLE EST PIAZZA DELL'ESEMPIO 1, 00000 EXAMPLE TOWN (XX)", "Ufficio Postale EXAMPLE EST\nPIAZZA DELL'ESEMPIO 1\n00000 EXAMPLE TOWN (XX)"],
+      // A Kipoint is named after its street, and a street can hold another street's word.
+      ['KIPOINT VIA PROVA  VIA PROVA 103, 00000 EXAMPLE TOWN (XX)', 'KIPOINT VIA PROVA\nVIA PROVA 103\n00000 EXAMPLE TOWN (XX)'],
+      ['EDICOLA PROVA VIALE DELLA STRADA 3, 00000 EXAMPLE TOWN (XX)', 'EDICOLA PROVA\nVIALE DELLA STRADA 3\n00000 EXAMPLE TOWN (XX)'],
+      ['LOCKER ESEMPIO, 00000 EXAMPLE TOWN (XX)', 'LOCKER ESEMPIO\n00000 EXAMPLE TOWN (XX)'],
+    ] as const) {
+      expect(ready(luogo), luogo).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point, events: [{ location: 'EXAMPLE TOWN (XX), IT' }, {}] });
+      expect(ready(luogo, [{ ...movement('la spedizione è stata consegnata', 1767398400000), luogo }]))
+        .toMatchObject({ status: 'delivered', pickup_point: point });
+    }
+    // A place that is no address names no point, and a delivery elsewhere was not made at the point.
+    expect(ready('EXAMPLE TOWN (XX)')).not.toHaveProperty('pickup_point');
+    expect(ready('TABACCHERIA N. 9 VIA DI PROVA 25, 00000 EXAMPLE TOWN (XX)', [
+      { ...movement('la spedizione è stata consegnata', 1767398400000), luogo: 'dalla sede operativa di EXAMPLE TOWN (XX)' },
+    ])).not.toHaveProperty('pickup_point');
+    // The scan stored before its place was read stays the same one.
+    const at = '2026-01-02T00:00:00.000Z';
+    const wording = 'disponibile per il ritiro entro i termini indicati su sms/email';
+    expect(sameInstantIdentityPolicy.matches({ time: at, description: wording, location: 'EXAMPLE TOWN (XX), IT' } as never,
+      { time: at, description: wording, location: '' } as never)).toBe(true);
   });
 
   it('writes the country after a province that is also a country code', () => {
@@ -631,7 +662,7 @@ describe('Poste Italiane response parsing', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'eta', 'location', 'destination_country', 'service_name', 'import_charges']);
+    expect(CAPABILITIES).toEqual(['history', 'eta', 'location', 'destination_country', 'service_name', 'import_charges', 'pickup_point']);
     const delivered = parsePosteItalianeTrackingResponse(parcel(), TRACKING_NUMBER);
     expect(delivered.events?.length).toBeGreaterThan(0);
     expect(delivered.service_name).toBe('POSTEDELIVERY EUROPE');

@@ -100,11 +100,37 @@ function parsedTime(value: unknown): { iso: string; timestamp: number } | null {
  * its province, stays out. The country follows the province, which would
  * otherwise read as one: "TORINO (TO)" is not in Tonga.
  */
-const STREET = /^(?:VIA|VIALE|VICOLO|PIAZZA|PIAZZALE|PIAZZETTA|CORSO|LARGO|STRADA|LUNGOMARE|LUNGOTEVERE|CONTRADA|LOCALIT(?:À|A'?)|FRAZIONE|SALITA)(?:\s|$)/u;
+const STREET_WORDS = "(?:VIA|VIALE|VICOLO|PIAZZA|PIAZZALE|PIAZZETTA|CORSO|LARGO|STRADA|LUNGOMARE|LUNGOTEVERE|CONTRADA|LOCALIT(?:À|A'?)|FRAZIONE|SALITA)(?=\\s|$)";
+const STREET = new RegExp(`^${STREET_WORDS}`, 'u');
 function townLabel(value: unknown): string {
   const text = clean(value, 120).replace(/^dalla sede operativa di\s+/u, '');
   const match = /^([A-ZÀ-Ý][A-ZÀ-Ý' .-]{1,40}?)\s+(?:\(([A-Z]{2})\)|([A-Z]{2}))$/u.exec(text);
   return match && !STREET.test(match[1]!) ? `${match[1]} (${match[2] ?? match[3]}), IT` : '';
+}
+
+/** A point's `luogo`: its name and street, then its postcode, its town and the province, as "00000 EXAMPLE (XX)". */
+const POINT = /^(.{3,120}?),?\s+(\d{5})\s+([A-ZÀ-Ý][A-ZÀ-Ý' .-]{1,40}?)\s+\(([A-Z]{2})\)\.?$/u;
+const STREET_START = new RegExp(`\\s(?=${STREET_WORDS})`, 'gu');
+/** A name cut inside its street, as "TABACCHERIA VIALE DELLA" would be of "VIALE DELLA STRADA 3". */
+const CUT_SHORT = new RegExp(`(?:^|\\s)(?:DI|DEL|DELLA|DELLE|DEI|DEGLI|DELL'|${STREET_WORDS})$`, 'iu');
+
+/** A post office, a Punto Poste or a Kipoint as a scan writes it: the town it stands in, and its name and address lines. */
+function pointOf(movement: Record<string, unknown>): { town: string; lines: string } | null {
+  const text = clean(movement.luogo, 240);
+  const match = POINT.exec(text);
+  if (match) {
+    const [, head, postcode, town, province] = match as unknown as [string, string, string, string, string];
+    // The street follows the name with nothing between them: it starts at the last word that opens one.
+    const start = [...head.matchAll(STREET_START)].map(({ index }) => index).reverse().find(index => !CUT_SHORT.test(head.slice(0, index)));
+    const name = start === undefined ? [head] : [head.slice(0, start), head.slice(start + 1)];
+    return { town: `${town} (${province}), IT`, lines: [...name, `${postcode} ${town} (${province})`].join('\n') };
+  }
+  // Registered mail lists the office's fields one by one.
+  const [office, street, postcode, town, province] = ['denominazioneUfficio', 'indirizzoUfficio', 'capUfficio', 'comuneUfficio', 'provinciaUfficio']
+    .map(key => clean(movement[key], 80)) as [string, string, string, string, string];
+  if (!office || !street || !/^\d{5}$/.test(postcode) || !town || !/^[A-Z]{2}$/.test(province)) return null;
+  const kind = /^Ufficio Postale\s/iu.test(text) && !/^Ufficio Postale\s/iu.test(office) ? 'Ufficio Postale ' : '';
+  return { town: `${town} (${province}), IT`, lines: [`${kind}${office}`, street, `${postcode} ${town} (${province})`].join('\n') };
 }
 
 /** The product the parcel travels under; letter-post items echo their own number instead. */
@@ -234,7 +260,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   }
   const parsed: Array<{
     event: CarrierEvent; classified: ClassifiedStatus | undefined; returnTrip: boolean | undefined; timestamp: number; index: number;
-    country: string | null;
+    country: string | null; point: string;
   }> = [];
   const seen = new Set<string>();
   // Mail from abroad was accepted by its sending post: Poste's intake is its receipt from that post, on the way.
@@ -257,13 +283,12 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     if (classified?.stage === 'ready_for_pickup') waited = true;
     previous = classified ?? previous;
     const office = clean(rawEvent.denominazioneUfficio, 80);
-    const town = office ? '' : townLabel(rawEvent.luogo);
+    const point = pointOf(rawEvent);
+    const town = office ? '' : point?.town ?? townLabel(rawEvent.luogo);
     const country = office || town ? null : posteItalianeCountryAbroad(clean(rawEvent.luogo, 60));
     parsed.push({
-      // A post-office scan names its office, which becomes the location; the
-      // office's address, postcode and hours are not kept. Other scans keep
-      // luogo only when it is a town and province, or a country abroad. Sender, weight, dimensions
-      // and pickup-office blocks on the envelope are never retained either.
+      // A post-office scan names its office, which becomes the location. Other scans keep the town and
+      // province luogo is or ends in, or a country abroad.
       // Unmapped wording keeps no stage: the sync classifies it and records
       // where the stage came from instead of assuming movement here.
       event: {
@@ -277,6 +302,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
       timestamp: time.timestamp,
       index,
       country,
+      point: point?.lines ?? '',
     });
   });
   // Movements come oldest first, so of two sharing an instant the later one is newer.
@@ -291,6 +317,12 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   if (rawMovements.length > 0 && events.length === 0) {
     throw new SchemaError('Poste Italiane', 'Poste Italiane returned unusable tracking history');
   }
+  // The point that holds the parcel, or that a delivery handed it over at: the delivery then names the same place.
+  const pickupPoint = (scan: (typeof parsed)[number]): Pick<CarrierResult, 'pickup_point'> => {
+    const holds = scan.classified?.stage === 'ready_for_pickup'
+      || (scan.classified?.stage === 'delivered' && parsed.some(({ classified, point }) => classified?.stage === 'ready_for_pickup' && point === scan.point));
+    return holds && scan.point ? { pickup_point: scan.point } : {};
+  };
   // A return after the newest delivery outranks it: a parcel left at a pickup
   // point and not collected goes back to the sender.
   const delivery = parsed.findIndex((item) => item.classified?.stage === 'delivered');
@@ -323,6 +355,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
       expected_delivery: null,
       ...facts,
       ...signerOf(payload),
+      ...(newest ? pickupPoint(newest) : {}),
       events,
     };
   }
@@ -372,6 +405,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     expected_delivery: final ? null : round ?? expectedDeliveryDay(payload.dataPrevistaConsegna),
     ...facts,
     ...(latest.classified!.stage === 'delivered' ? signerOf(payload) : {}),
+    ...pickupPoint(latest),
     events,
   };
 }
