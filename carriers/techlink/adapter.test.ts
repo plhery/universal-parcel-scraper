@@ -335,6 +335,19 @@ describe('Techlink status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'DlvFail_Security', description: 'synthetic wording' })).toEqual({ kind: 'unknown' });
   });
 
+  it('reads InPost\'s hold for the sender\'s details, its new round and locker under the failure code, and the collection from the locker as the delivery', () => {
+    const rows: [string, string, string][] = [
+      ['InTransit_Other', 'Your parcel is at our national hub', 'in_transit'],
+      ['DlvFail_Security', 'We have your parcel but need some additional information from your sender', 'exception'],
+      ['DlvFail_Security', 'Your parcel is with one of our drivers for delivery', 'out_for_delivery'],
+      ['DlvFail_Security', 'Your parcel is ready to collect', 'ready_for_pickup'],
+      ['Delivered_Other', 'Your parcel has been collected', 'delivered'],
+    ];
+    for (const [code, wording, stage] of rows) expect(techlinkStage(code, wording), wording).toEqual({ stage, source: 'carrier_map' });
+    // The collection is the delivery only under the delivered family's code.
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'InTransit_Other', description: 'your parcel has been collected' })).not.toEqual({ kind: 'mapped', stage: 'delivered' });
+  });
+
   it('reads a no-contact failure\'s code by its sentence: the missed round, then the new round under the same code', () => {
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'DlvFail_NoContact',
       description: 'Attempted Delivery:Building Closed/Weekend/Holiday. The package is undeliverable and schedule to redelivery' }))
