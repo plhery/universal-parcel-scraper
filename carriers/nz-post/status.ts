@@ -20,9 +20,10 @@ const COLLECTION = new Set(['141', '6003', '5351', '99', '1099', '2099']);
 // International mail codes. A release from the border agency resumes transit;
 // 144 hands a carded parcel over before it is ready for collection.
 const REGISTERED = new Set(['5303', '6908']);
+// 5214 is another code for the international arrival 591 records; 5341 leaves the parcel at its depot for the courier's run.
 const MOVEMENT = new Set(['142', '144', '591', '595', '5002', '5007', '5015', '5017', '5020', '5023', '5041', '5042',
-  '5064', '5199', '5213', '5280', '5282', '5283', '5284', '5285', '5292', '5360', '6025', '6028', '6049',
-  '6054', '6063', '6068', '6069', '6071']);
+  '5064', '5199', '5213', '5214', '5280', '5282', '5283', '5284', '5285', '5292', '5360', '6025', '6028', '6049',
+  '5341', '6054', '6063', '6068', '6069', '6071']);
 // The border agency's hold, the item presented to it after its arrival, the Ministry of Health's
 // Medsafe assessment of medicines it holds at the border, and the item presented for assessment there.
 const BORDER = new Set(['5016', '5019', '5208', '5188', '5186']);

@@ -96,6 +96,25 @@
       "confirmedBy": "live"
     },
     {
+      "code": "5214",
+      "wording": "International arrival",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The same arrival in New Zealand under another code."
+    },
+    {
+      "code": "5341",
+      "wording": "Ready for courier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The parcel at its local depot waiting for the courier's run, before \"With courier for delivery\".",
+      "sourceUrl": "https://www.trackingmore.com/new-zealand-post-tracking"
+    },
+    {
       "code": "595",
       "wording": "In transit to local depot",
       "language": "en",
