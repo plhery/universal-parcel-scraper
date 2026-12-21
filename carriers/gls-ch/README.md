@@ -122,13 +122,14 @@ upstream error.
   in the parcel center." after it is that hold too; alone it is transit.
 - Scan date and time arrive as separate offset-less fields and are read in
   `Europe/Zurich` (gls-de relabels the timezone only).
-- The estimate is the first date of the `arrivalTime` text, dropped once the parcel is
-  delivered or in exception. For a date range, the last day determines when the estimate expires.
-  The result names the range in `unread_estimates` because only the first day is displayed.
+- The estimate is the `arrivalTime` text: a day, that day's slot ("20-Jun-2026, 09:30 - 11:45")
+  or a range of days. It is dropped once the parcel is delivered, in exception or at a
+  ParcelShop, where the same field holds the moment it came there. `infos` names GLS's product,
+  the service.
 - GLS keeps showing a slot it missed, such as "20-Jun-2026, 11:00 - 12:00" while the parcel
   reaches a parcel centre that evening. A scan after the slot's end, or after its day while the
-  parcel is out for delivery, withdraws the estimate (`expected_delivery_withdrawn`). A date
-  without a slot holds through its day.
+  parcel is out for delivery, withdraws the estimate (`expected_delivery_withdrawn`): a round still
+  out after its slot keeps the day alone. A date without a slot holds through its day.
 - While the parcel waits at a ParcelShop, its `parcelShop` object, the one the
   tracking page prints, gives the pickup point: the shop's name, then its
   street and town on their own lines. Without it, the scan that names the shop

@@ -32,7 +32,7 @@ describe('GLS Austria', () => {
     const answer = await track(fetcher, PRINTED, '9999');
     expect(answer).toMatchObject({ carrier: 'gls-at', source: 'gls-at', result: {
       status: 'delivered', current_stage: 'delivered', canonical_tracking_number: DELIVERED,
-      delivered_at: '2026-09-16T11:05:12+02:00', weight_kg: 1.2, expected_delivery: null,
+      delivered_at: '2026-09-16T11:05:12+02:00', weight_kg: 1.2, service_name: 'EuroBusinessParcel', expected_delivery: null,
     } });
     expect(answer.result.events.map((event) => [event.stage, event.location, event.time])).toEqual([
       ['delivered', 'Austria Hagenbrunn', '2026-09-16T11:05:12+02:00'],
@@ -42,7 +42,7 @@ describe('GLS Austria', () => {
       ['accepted', 'Germany Neuenstein', '2026-09-15T15:22:01+02:00'],
       ['registered', 'Germany Neuenstein', '2026-09-14T18:03:47+02:00'],
     ]);
-    expect(JSON.stringify(answer.result)).not.toMatch(/Private|private|9999|EuroBusinessParcel/);
+    expect(JSON.stringify(answer.result)).not.toMatch(/Private|private|9999/);
     const [overview, detail] = requested(fetcher);
     expect(`${overview!.pathname}?${overview!.searchParams.get('match')}`).toBe(`${SERVICE}/rstt029?${PRINTED}`);
     expect(overview!.searchParams.has('postalCode')).toBe(false);

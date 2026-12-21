@@ -6,6 +6,7 @@ import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/post
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -359,6 +360,12 @@ function parcelWeight(parcel: JsonObject): number | null {
   return null;
 }
 
+/** The product GLS's page names for the parcel ("Product: BusinessSmallParcel"). */
+function productName(parcel: JsonObject): string {
+  const product = records(parcel.infos).find((info) => statusCode(info.type) === 'PRODUCT');
+  return product ? plainText(product.value, 80) : '';
+}
+
 function parseEvents(parcel: JsonObject): ParsedEvent[] {
   const parsed: ParsedEvent[] = [];
   const seen = new Set<string>();
@@ -438,10 +445,10 @@ function arrivalText(parcel: JsonObject): string {
 }
 
 // The slot after that date: "17-Nov-2026, 11:00 - 12:00".
-const ARRIVAL_SLOT = /^\s*,?\s*\d{1,2}:\d{2}\s*[-–]\s*(\d{1,2}):(\d{2})\b/;
+const ARRIVAL_SLOT = /^\s*,?\s*(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\b/;
 
-/** The arrival text's first date, and when its slot ends, or its day without one. */
-interface ArrivalEstimate { day: string; slotEndsAt: number; dayEndsAt: number }
+/** The arrival text's window, its last day, and when its slot ends, or its last day without one. */
+interface ArrivalEstimate { window: WindowEstimate; day: string; slotEndsAt: number; dayEndsAt: number }
 
 function arrivalDay(value: string) {
   const raw = paddedDate(value);
@@ -464,8 +471,19 @@ function expectedDelivery(parcel: JsonObject): ArrivalEstimate | null {
   // An unrecognized suffix can contain a later bound. Keep the estimate open.
   const dayEndsAt = end && end >= start && (!tail || slot || range)
     ? end.plus({ days: 1 }).startOf('day').toMillis() : Infinity;
-  const slotEnd = slot && !range ? start.startOf('day').plus({ hours: Number(slot[1]), minutes: Number(slot[2]) }).toMillis() : dayEndsAt;
-  return { day: start.toISODate(), slotEndsAt: Math.min(slotEnd, dayEndsAt), dayEndsAt };
+  const day = start.toISODate();
+  const lastDay = end && end > start ? end.toISODate() : day;
+  const clock = (value: string) => `${day} ${value.padStart(5, '0')}`;
+  const [opens, closes] = slot && !range ? [clock(slot[1]!), clock(slot[2]!)] : [day, lastDay];
+  const slotEnd = firstOccurrence(DateTime.fromFormat(closes, 'yyyy-MM-dd HH:mm', { zone: 'Europe/Zurich' }));
+  return { window: windowEstimate(opens, closes), day: lastDay, dayEndsAt,
+    slotEndsAt: slotEnd.isValid ? Math.min(slotEnd.toMillis(), dayEndsAt) : dayEndsAt };
+}
+
+/** A round still out after its slot has ended comes later that day: the day is what is left of the estimate. */
+function openEstimate(estimate: ArrivalEstimate, newestScan: string | undefined): WindowEstimate {
+  const scannedAt = newestScan ? Date.parse(newestScan) : NaN;
+  return scannedAt > estimate.slotEndsAt ? { expected_delivery: estimate.day } : estimate.window;
 }
 
 /**
@@ -478,13 +496,11 @@ function missedArrival(estimate: ArrivalEstimate, newestScan: string | undefined
   return scanned.toMillis() > (stage === 'out_for_delivery' ? estimate.dayEndsAt : estimate.slotEndsAt);
 }
 
-/**
- * The estimate reads the arrival text's first date. A text with more dates gives a range whose
- * end is not exposed, so it is named as unread, whatever the parcel's status.
- */
+/** An arrival text with a date the estimate does not read, such as a range whose end is no date. */
 function unreadArrival(parcel: JsonObject): Pick<CarrierResult, 'unread_estimates'> {
   const arrival = arrivalText(parcel);
-  return unreadEstimates({ arrivalTime: (arrival.match(new RegExp(ARRIVAL_DATE, 'g'))?.length ?? 0) > 1 ? arrival : null });
+  const dates = arrival.match(new RegExp(ARRIVAL_DATE, 'g')) ?? [];
+  return unreadEstimates({ arrivalTime: dates.length > 2 || (dates.length > 1 && dates.some((date) => !arrivalDay(date))) ? arrival : null });
 }
 
 export function parseGLSSwitzerlandTrackingResponse(
@@ -542,11 +558,13 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   const stage = isReturnParcel(parcel)
     ? 'returned'
     : headingStage ?? latestKnownEvent?.event.stage ?? 'in_transit';
-  const estimate = ['delivered', 'exception'].includes(status) ? null : expectedDelivery(parcel);
+  // At a ParcelShop the same field holds the moment the parcel came there ("Ready for collection since:").
+  const estimate = ['delivered', 'exception'].includes(status) || stage === 'ready_for_pickup' ? null : expectedDelivery(parcel);
   const missed = estimate !== null && missedArrival(estimate, events[0]?.time ?? undefined, stage);
   const shop = parcelShop(parcel) ?? parcelShopName(parcel);
   const weight = parcelWeight(parcel);
   const pickup = stage === 'ready_for_pickup' && shop ? { pickup_point: shop } : {};
+  const product = productName(parcel);
   return {
     status,
     canonical_tracking_number: normalizedResponseIdentifier(parcel.tuNo),
@@ -555,12 +573,13 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     current_stage: stage,
     last_status_text: newestDescription,
     last_update: events[0]?.time ?? null,
-    expected_delivery: missed ? null : estimate?.day ?? null,
+    ...(missed || !estimate ? { expected_delivery: null } : openEstimate(estimate, events[0]?.time ?? undefined)),
     ...(missed ? { expected_delivery_withdrawn: true as const } : {}),
     ...unreadArrival(parcel),
     timezone: 'Europe/Zurich',
     ...pickup,
     ...(weight != null ? { weight_kg: weight } : {}),
+    ...(product ? { service_name: product } : {}),
     ...(status === 'delivered' && events[0]?.time ? { delivered_at: events[0].time } : {}),
     events,
   };

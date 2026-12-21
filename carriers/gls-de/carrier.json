@@ -64,6 +64,7 @@
     "eta",
     "pickup_point",
     "weight",
+    "service_name",
     "delivered_at",
     "provider_code"
   ],
@@ -79,6 +80,7 @@
       "eta",
       "pickup_point",
       "weight",
+      "service_name",
       "recipient_name",
       "recipient_address",
       "recipient_contact",
@@ -92,6 +94,7 @@
       "eta",
       "pickup_point",
       "weight",
+      "service_name",
       "delivered_at",
       "provider_code"
     ],

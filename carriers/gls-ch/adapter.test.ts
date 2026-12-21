@@ -39,6 +39,11 @@ const detailedFixture = (parcelNumber = OFFICIAL_TEST_PARCEL_NUMBER): JsonObject
   ...fixture('detail-delivered'), tuNo: parcelNumber,
 });
 const parcelShopFixture = () => fixture('detail-parcelshop');
+const movingFixture = (arrival: string): JsonObject => ({
+  tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: { statusInfo: 'INTRANSIT' },
+  arrivalTime: { name: 'Expected delivery:', value: arrival },
+  history: [{ date: '19-Jun-2026', time: '19:40', evtDscr: 'The parcel has reached the parcel center.', evtNo: '1.0' }],
+});
 const capabilities = (JSON.parse(
   readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'),
 ) as { capabilities: string[] }).capabilities;
@@ -184,7 +189,7 @@ describe('GLS Switzerland response normalization', () => {
 
   it('covers every capability declared in carrier.json', () => {
     expect(capabilities).toEqual([
-      'history', 'location', 'eta', 'pickup_point', 'weight', 'delivered_at', 'provider_code',
+      'history', 'location', 'eta', 'pickup_point', 'weight', 'service_name', 'delivered_at', 'provider_code',
     ]);
     const delivered = parseGLSSwitzerlandTrackingResponse(detailedFixture(), OFFICIAL_TEST_PARCEL_NUMBER);
     expect(delivered.events?.length).toBeGreaterThan(0);
@@ -198,8 +203,12 @@ describe('GLS Switzerland response normalization', () => {
       current_stage: 'ready_for_pickup',
       pickup_point: 'Kiosk Altstetten\nBadenerstrasse 100\n8048 Zurich',
       weight_kg: 2.4,
-      expected_delivery: '2026-06-20',
+      service_name: 'BusinessParcel',
+      expected_delivery: null,
     });
+    // At the shop, the arrival field holds the day the parcel came there; on its way, the day it is expected.
+    expect(parseGLSSwitzerlandTrackingResponse(movingFixture('20-Jun-2026'), OFFICIAL_TEST_PARCEL_NUMBER))
+      .toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-06-20' });
     expect(JSON.stringify(waiting)).not.toContain('Private Street');
     expect(JSON.stringify(waiting)).not.toMatch(/2760000000|07:00/);
 
@@ -219,15 +228,18 @@ describe('GLS Switzerland response normalization', () => {
       .toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
   });
 
-  it('keeps the first date of an arrival range and names the range text', () => {
+  it('reads the arrival text as a day, its slot or a range of days, and names a date it cannot read', () => {
     const parse = (payload: JsonObject) => parseGLSSwitzerlandTrackingResponse(payload, OFFICIAL_TEST_PARCEL_NUMBER);
-    for (const payload of [deliveredOverviewFixture(), detailedFixture(), parcelShopFixture()]) {
+    for (const payload of [deliveredOverviewFixture(), detailedFixture(), parcelShopFixture(), movingFixture('20-Jun-2026 - 22-Jun-2026')]) {
       expect(parse(payload)).not.toHaveProperty('unread_estimates');
     }
-    const arrivalTime = { name: 'Expected delivery:', value: '20-Jun-2026 - 22-Jun-2026' };
-    expect(parse({ ...parcelShopFixture(), arrivalTime })).toMatchObject({ expected_delivery: '2026-06-20', unread_estimates: ['arrivalTime'] });
+    expect(parse(movingFixture('20-Jun-2026, 09:30 - 11:45'))).toMatchObject({ expected_delivery: '2026-06-20 09:30–11:45' });
+    expect(parse(movingFixture('20-Jun-2026, 9:30 - 11:45'))).toMatchObject({ expected_delivery: '2026-06-20 09:30–11:45' });
+    expect(parse(movingFixture('20-Jun-2026 - 22-Jun-2026'))).toMatchObject({ expected_delivery_from: '2026-06-20', expected_delivery: '2026-06-22' });
+    const unread = '20-Jun-2026 - 32-Jun-2026';
+    expect(parse(movingFixture(unread))).toMatchObject({ expected_delivery: '2026-06-20', unread_estimates: ['arrivalTime'] });
     // A delivered parcel still shows the text's shape.
-    expect(parse({ ...detailedFixture(), arrivalTime })).toMatchObject({ expected_delivery: null, unread_estimates: ['arrivalTime'] });
+    expect(parse({ ...detailedFixture(), arrivalTime: { value: unread } })).toMatchObject({ expected_delivery: null, unread_estimates: ['arrivalTime'] });
   });
 
   // GLS keeps showing a slot it missed: here the parcel reaches a parcel centre hours after the slot ends.
@@ -240,10 +252,10 @@ describe('GLS Switzerland response normalization', () => {
       history: [{ date: '20-Jun-2026', time, evtDscr, evtNo: '1.0', status, address: { countryName: 'Switzerland', city: 'Zurich' } }],
     });
     const early = parse(parcel('09:30'));
-    expect(early).toMatchObject({ expected_delivery: '2026-06-20' });
+    expect(early).toMatchObject({ expected_delivery: '2026-06-20 11:00–12:00' });
     expect(early).not.toHaveProperty('expected_delivery_withdrawn');
     expect(parse(parcel('17:11'))).toMatchObject({ status: 'in_transit', expected_delivery: null, expected_delivery_withdrawn: true });
-    // Out for delivery after the slot, the round can still come that day; a scan the next day ends it.
+    // Out for delivery after the slot, the round can still come that day, so the day stands alone; a scan the next day ends it.
     const late = parse({ ...parcel('13:05', 'INDELIVERY', 'The parcel is expected to be delivered during the day.') });
     expect(late).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-06-20' });
     const nextDay = parcel('08:10', 'INDELIVERY', 'The parcel is expected to be delivered during the day.');

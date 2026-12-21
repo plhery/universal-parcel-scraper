@@ -53,7 +53,7 @@ describe('GLS Germany', () => {
 
   it('covers every capability declared in carrier.json', async () => {
     expect(capabilities).toEqual([
-      'history', 'location', 'eta', 'pickup_point', 'weight', 'delivered_at', 'provider_code',
+      'history', 'location', 'eta', 'pickup_point', 'weight', 'service_name', 'delivered_at', 'provider_code',
     ]);
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({ tuStatus: [parcel()] })))

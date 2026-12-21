@@ -51,6 +51,7 @@
     "eta",
     "pickup_point",
     "weight",
+    "service_name",
     "delivered_at"
   ],
   "portal": {
@@ -65,6 +66,7 @@
       "eta",
       "pickup_point",
       "weight",
+      "service_name",
       "recipient_name",
       "recipient_address",
       "recipient_contact",
@@ -78,6 +80,7 @@
       "eta",
       "pickup_point",
       "weight",
+      "service_name",
       "delivered_at"
     ],
     "discarded": [
