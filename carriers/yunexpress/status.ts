@@ -211,6 +211,14 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['OUTBOUND SCANNED', { status: 'in_transit', stage: 'in_transit' }],
   ['ORDER EXCEPTION RELEASED', { status: 'in_transit', stage: 'in_transit' }],
   ['DELIVERING, WAIT FOR CONSIGNEE PICK UP', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // Its own hand-over to the airline in China, before the flight.
+  ['Package handover to air transport', { status: 'in_transit', stage: 'in_transit' }],
+  // Speedy's scans in English, as Speedy's map reads them: its arrival scan and its preparation for the next leg; the
+  // round that failed with the parcel sent to an office for the recipient to collect, and that office holding it for them.
+  ['Arrival scan', { status: 'in_transit', stage: 'in_transit' }],
+  ['Preparing for transport', { status: 'in_transit', stage: 'in_transit' }],
+  ['Unsuccessful delivery routed to office, self-collecting recipient', FAILED_ATTEMPT],
+  ['Prepared for self-collecting by consignee', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // A courier partner's acceptance follows the scans of the network that
   // brought the parcel to it: a hand-over, not the parcel's acceptance.
   ['Package accepted at courier partner', { status: 'in_transit', stage: 'in_transit' }],

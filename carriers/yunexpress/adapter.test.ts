@@ -259,6 +259,9 @@ describe('YunExpress captured response projection', () => {
     // The last-mile carrier's intake after that hand-over, and the flight out before it.
     expect(yunExpressStatus('Item accepted')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('Accepted by Evri gateway')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    // Speedy's failed round sending the parcel to an office, and the office holding it for the recipient.
+    expect(yunExpressStatus('Unsuccessful delivery routed to office, self-collecting recipient')).toEqual({ status: 'exception', stage: 'failed_attempt' });
+    expect(yunExpressStatus('Prepared for self-collecting by consignee')).toEqual({ status: 'out_for_delivery', stage: 'ready_for_pickup' });
     expect(yunExpressStatus('Parcel handed to DPD Pick-up (first scan)')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('At delivery centre Inbound = in Transit')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('Out of delivery Out for delivery')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
