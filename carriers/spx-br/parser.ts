@@ -107,6 +107,20 @@ export function spxBrPlacedText(wording: string): { description: string; locatio
   return { description: wording, location: '' };
 }
 
+// Codes that carry no reason fill the reason too: "R00".
+const NO_REASON = /^R\d+$/;
+
+/** A failed delivery's wording with the courier's reason, which SPX gives beside it, as its fleet lines word one. */
+function withReason(description: string, reason: string): string {
+  return /\p{L}/u.test(reason) && !NO_REASON.test(reason) && !description.toLowerCase().includes(reason.toLowerCase())
+    ? `${description.replace(/\.$/, '')}. Motivo: ${reason}` : description;
+}
+
+/** A failed delivery's wording without the reason `withReason` adds. */
+export function spxBrUnreasoned(description: string): string {
+  return description.replace(/\. Motivo: [^:]{1,120}$/, '');
+}
+
 /** An optional text field; anything but a string is a changed reply. */
 function text(row: Record<string, unknown>, key: string): string {
   const value = row[key];
@@ -140,8 +154,10 @@ function projectRow(row: Record<string, unknown>): Scan | null {
   const delivered = staged?.stage === 'delivered';
   // The buyer's line adds who received the parcel, which the page's own line leaves out.
   const signer = delivered ? spxBrSigner(named.description) || spxBrSigner(clean(text(row, 'buyer_description'), 500)) : '';
+  // The page words every failed delivery alike; the reply gives the courier's reason in its own field.
+  const worded = staged?.stage === 'failed_attempt' ? withReason(named.description, clean(text(row, 'reason_desc'), 120)) : named.description;
   return { signer, event: {
-    time, ...(location ? { location } : {}), ...(point ? { point } : {}), description: named.description,
+    time, ...(location ? { location } : {}), ...(point ? { point } : {}), description: worded,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   } };

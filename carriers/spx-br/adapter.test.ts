@@ -671,6 +671,28 @@ it('reads the round’s end once when A106 and F650 both report it, and A106 alo
   expect(history(row('A106', 1_779_170_000), row('F600', 1_779_160_000))).toMatchObject({ current_stage: 'failed_attempt' });
 });
 
+it('adds the reason the reply gives beside a failed delivery, which the page words the same whatever happened', () => {
+  const wording = 'Houve um imprevisto durante a entrega do seu pedido e, por isso, ela não pôde ser concluída hoje. Estamos reorganizando a rota.';
+  const attempt = (reason_code: string, reason_desc: string, over: Row = {}) => parseSpxBr(changed('in-transit', (tracking) => {
+    tracking.records = [{ tracking_code: 'F650', tracking_name: 'Delivery Attempt Failed', description: wording, reason_code, reason_desc,
+      actual_time: 1_779_180_000, display_flag: 1, ...over }];
+  }), IN_TRANSIT).events![0]!;
+  const absent = attempt('R169', 'Cliente Ausente');
+  expect(absent).toMatchObject({ description: `${wording} Motivo: Cliente Ausente`, stage: 'failed_attempt', stage_source: 'carrier_map' });
+  expect(statusMapAnswer({ carrier: 'spx-br', providerCode: 'F650', description: absent.description! })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+  // No reason, SPX's filler for none, or one the wording gives already.
+  for (const [code, reason] of [['', ''], ['R00', 'R00'], ['R140', 'Imprevisto durante a entrega']]) expect(attempt(code!, reason!).description).toBe(wording);
+  // Another scan's reason stays out: a round's or a collection's wording says what there is to say.
+  expect(attempt('R169', 'Cliente Ausente', { tracking_code: 'F600', description: 'Pedido em rota de entrega' }).description).toBe('Pedido em rota de entrega');
+
+  // An attempt stored without its reason keeps its row.
+  const policy = sameInstantIdentityPolicy('spx-br', { supportsScanMatching: true });
+  const incoming = { stage: 'failed_attempt', description: absent.description!, location: '', providerCode: 'F650' };
+  expect(policy?.matches?.(incoming, { ...incoming, description: wording })).toBe(true);
+  expect(policy?.matches?.(incoming, { ...incoming, description: 'Insucesso na entrega por endereço incorreto.' })).toBe(false);
+  expect(policy?.matches?.(incoming, { ...incoming, description: wording, providerCode: 'A106' })).toBe(false);
+});
+
 it('reads the return to the seller from F988 and the sorting scans after it as the way back, until a round', () => {
   expect(['F988', 'F999'].map(code => spxBrStage(code, '')?.stage)).toEqual(['returned', 'returned']);
   const row = (tracking_code: string, actual_time: number, description = 'Sintético') =>
