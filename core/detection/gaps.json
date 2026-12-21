@@ -5055,6 +5055,12 @@
     "reason": "Sixteen digits are shared by several carriers and nothing in the number points to UBI Smart Parcel."
   },
   {
+    "carrier": "ubx-uk",
+    "pattern": "^\\d{10}$",
+    "kind": "collision",
+    "reason": "UBX UK's only public number is ten bare digits, a shape many carriers' numbers share, and the tracker no longer finds it, so the adapter answers explicit selection."
+  },
+  {
     "carrier": "umac-cargo",
     "kind": "open",
     "reason": "The confirmed boxes share a UMTC prefix. Other UMAC box series and collisions need review before detection is assigned."

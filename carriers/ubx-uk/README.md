@@ -41,7 +41,8 @@ and [status.ts](status.ts) holds the platform's status ids.
 
 ## Numbers
 
-No public page shows a UBX UK number, so there is no rule.
+Only TrackShip's example shows a UBX UK number, ten digits that UBX's tracker no longer finds, so
+there is no rule. The example is in [`numbers.json`](numbers.json).
 
 ## Links
 
