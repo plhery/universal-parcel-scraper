@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon';
+import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -77,12 +77,22 @@ export function anjunWording(status: string, details: readonly string[], remark:
 }
 
 /**
- * A scan's clock, to the second. The reply names no zone, and one history goes
- * from China's clocks to the destination's, so the clock stays local; the scans
- * in Brazil are dated afterwards.
+ * A scan's clock, to the second. One history goes from China's clocks to the
+ * destination's, so the clock stays local; the scans in Brazil are dated
+ * afterwards.
  */
 function scanClock(row: Record<string, unknown>): string {
   return wallClock(text(row, 'date', 32));
+}
+
+/**
+ * The instant of a scan whose details state the offset of its clock: `srcOffset`, in seconds, for a `date` that
+ * `dateInSourceZone` 1 says is on it. Scans without them, or with anything but an offset clocks keep, state none.
+ */
+function statedTime(extra: Record<string, unknown> | null, local: string): string | undefined {
+  const seconds = extra?.srcOffset;
+  if (extra?.dateInSourceZone !== 1 || typeof seconds !== 'number' || seconds % 900 !== 0 || Math.abs(seconds) > 14 * 3600) return undefined;
+  return DateTime.fromISO(local, { zone: FixedOffsetZone.instance(seconds / 60) }).toISO({ suppressMilliseconds: true }) ?? undefined;
 }
 
 /** Anjun Express's day-first clock, `dd-MM-yyyy HH:mm:ss`, as the tracker's `yyyy-MM-dd HH:mm:ss`. */
@@ -109,15 +119,16 @@ function wallClock(wall: string): string {
 interface Scan { code: string; status: string; details: string[]; remark: string; local: string; location: string }
 
 /**
- * The tracker's scans in Brazil are on Brasília's clock, São Paulo's, wherever the site is: in a state an hour behind,
- * scans reached the tracker minutes after their time on São Paulo's clock, before their time on the state's. They are
- * the scans it places in a town and a Brazilian state (`Town / UF`), and the Brazilian line's clearance, from the courier
- * terminal's receipt to the release to the last mile, which it words in Portuguese and places nowhere: dated on Anjun's
- * clock in China, the terminal's receipt fell hours before the flight's arrival in Brazil.
+ * The scans in Brazil are on Brasília's clock, São Paulo's, wherever the site is: in a state an hour behind, the tracker
+ * states that offset on them, and Anjun Express's reply gives the same digits. They are the scans placed in a town and a
+ * Brazilian state (`Town / UF`), and the Brazilian line's, from the flight's arrival and the courier terminal's receipt to
+ * the release to the last mile, which are worded in Portuguese and placed nowhere: dated on Anjun's clock in China, the
+ * terminal's receipt fell hours before the flight's arrival in Brazil.
  */
-const BRAZIL_CLEARANCE: ReadonlySet<string> = new Set(['custody_receipt', 'tfk_has_been_scanned', 'customs_detention',
-  'in_customs_clearance', 'customs_clearance_completed_and_released', 'clearance_successful', 'released_for_collection']);
-const PORTUGUESE = /\b(?:recebimento|armaz[ée]m|alf[âa]ndeg|pacote|liberad|coleta|entrada|desembara[çc]|despacho)/i;
+const BRAZIL_CLEARANCE: ReadonlySet<string> = new Set(['arrival_at_destination_airport', 'security_anomaly', 'custody_receipt',
+  'tfk_has_been_scanned', 'customs_detention', 'in_customs_clearance', 'customs_clearance_completed_and_released',
+  'clearance_successful', 'released_for_collection']);
+const PORTUGUESE = /\b(?:recebimento|armaz[ée]m|alf[âa]ndeg|pacote|liberad|coleta|entrada|desembara[çc]|despacho|chegada|aeroporto|inspe[çc]|verifica[çc]|fiscaliza[çc])/i;
 const STATE = / \/ ([A-Z]{2})$/;
 const BRAZIL_CLOCK = 'America/Sao_Paulo';
 
@@ -129,7 +140,7 @@ function inBrazil({ event }: { event: CarrierEvent }): boolean {
 /** The scans in Brazil, dated on Brasília's clock. */
 function brazilOnBrasiliaClock(scans: { key: string; event: CarrierEvent }[]): { key: string; event: CarrierEvent }[] {
   return scans.map((scan) => {
-    const time = inBrazil(scan) ? isoTime(scan.event.local_time, BRAZIL_CLOCK)?.iso : undefined;
+    const time = !scan.event.time && inBrazil(scan) ? isoTime(scan.event.local_time, BRAZIL_CLOCK)?.iso : undefined;
     return time ? { ...scan, event: { ...scan.event, time, time_zone: BRAZIL_CLOCK, time_zone_basis: 'carrier' } } : scan;
   });
 }
@@ -140,14 +151,20 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   // The reason a delivery failed, and a detail the page shows beside the line.
   // The recipient's street, number and district beside them are never read.
   const details = extra ? [text(extra, 'problemType', 120), text(extra, 'statusDetail', 200)] : [];
-  return projectScan({ code: cleanScalar(row.stateCode, 80), status: text(row, 'status', 500), details,
-    remark: text(row, 'remark', 1000), local: scanClock(row), location: text(row, 'address', 120) });
+  const local = scanClock(row);
+  const scan = projectScan({ code: cleanScalar(row.stateCode, 80), status: text(row, 'status', 500), details,
+    remark: text(row, 'remark', 1000), local, location: text(row, 'address', 120) });
+  const time = statedTime(extra ?? null, local);
+  if (!time) return scan;
+  // The offset Brasília keeps then names its zone, as on the scans whose offset the tracker leaves out.
+  const brasilia = isoTime(local, BRAZIL_CLOCK)?.iso === time;
+  return { ...scan, event: { ...scan.event, time, ...(brasilia ? { time_zone: BRAZIL_CLOCK, time_zone_basis: 'carrier' } : {}) } };
 }
 
 /**
  * A scan of Anjun Express's lookup in Brazil. Its place is kept only as a town and a state; the
  * sender's note (`content`), coordinates, the site, the courier, signatures and photos are never read.
- * A place after a street, the sender's at a collection, is not kept, but its state's clock dates the scan.
+ * A place after a street, the sender's at a collection, is not kept, but dates the scan as another place in Brazil does.
  */
 function projectNode(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
   const place = text(row, 'address', 120);
@@ -156,9 +173,9 @@ function projectNode(row: Record<string, unknown>): { key: string; event: Carrie
   const details = [text(row, 'problemType', 120), text(row, 'statusDetail', 200)].filter((detail) => !LINE_TAG.test(detail));
   const scan = projectScan({ code: cleanScalar(row.statusCode, 80), status: text(row, 'status', 500), details,
     remark: '', local, location: TOWN_STATE.test(place) ? place : '' });
-  const zone = TOWN_STATE.test(place) ? null : regionZone('BR', STREET_TOWN_STATE.exec(place)?.[1] ?? '');
-  const time = zone ? isoTime(local, zone)?.iso : undefined;
-  return time ? { ...scan, event: { ...scan.event, time, time_zone: zone!, time_zone_basis: 'place' } } : scan;
+  const collected = !TOWN_STATE.test(place) && regionZone('BR', STREET_TOWN_STATE.exec(place)?.[1] ?? '') !== null;
+  const time = collected ? isoTime(local, BRAZIL_CLOCK)?.iso : undefined;
+  return time ? { ...scan, event: { ...scan.event, time, time_zone: BRAZIL_CLOCK, time_zone_basis: 'carrier' } } : scan;
 }
 
 function projectScan({ code, status, details, remark, local, location }: Scan): { key: string; event: CarrierEvent } {
@@ -228,10 +245,10 @@ export function parseAnjunExpress(payload: unknown, raw: string): CarrierResult 
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Anjun Express returned a history with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Anjun Express returned an oversized history');
   // Anjun Express carries parcels within Brazil: a scan without a place is on one of Brazil's clocks, not Anjun's in China.
-  return history(rows.map((row) => {
+  return history(brazilOnBrasiliaClock(rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Anjun Express returned an invalid scan');
     return projectNode(row);
-  }), 'BR');
+  })), 'BR');
 }
 
 /** Whether the tracker's history has reached Brazil: a scan it places in a Brazilian town and state, or the Brazilian line's clearance. */
@@ -242,19 +259,16 @@ export function anjunReachedBrazil(result: CarrierResult): boolean {
 /**
  * The tracker's history with the scans Anjun Express's lists and the tracker leaves out, for a parcel from
  * abroad: the flight's arrival in Brazil and the customs clearance. A scan whose code the tracker has stays the
- * tracker's. An added scan of the Brazilian line's clearance is dated on Brasília's clock, as the tracker's are;
- * the arrival, which Anjun Express places nowhere, keeps its wall clock. Each goes after the tracker's scans
- * at or after its clock.
+ * tracker's. An added scan is dated on Brasília's clock, as the tracker's are in Brazil. Each goes after the
+ * tracker's scans at or after its clock.
  */
 export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierResult): CarrierResult {
   const events = tracker.events ?? [];
   const codes = new Set(events.map((event) => anjunCodeKey(event.provider_code ?? '')));
-  const added = brazilOnBrasiliaClock((express.events ?? [])
-    .filter((event) => event.provider_code && !codes.has(anjunCodeKey(event.provider_code)))
-    .map((event) => ({ key: '', event })));
+  const added = (express.events ?? []).filter((event) => event.provider_code && !codes.has(anjunCodeKey(event.provider_code)));
   if (!added.length) return tracker;
   const merged = [...events];
-  for (const { event } of added) {
+  for (const event of added) {
     const older = merged.findIndex((scan) => (scan.local_time as string) < (event.local_time as string));
     merged.splice(older < 0 ? merged.length : older, 0, event);
   }

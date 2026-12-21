@@ -115,6 +115,24 @@ describe('Anjun HTTP adapter', () => {
     }
   });
 
+  it('dates a scan at the offset its details state', () => {
+    const stated = (extraData: unknown, change: Partial<Row> = {}) => {
+      const { time, time_zone, time_zone_basis } = parseAnjun(changed('in-transit', (rows, body) => {
+        body.data = [{ ...rows[0]!, status: 'Scan without a known clock', stateCode: 'sample_code', address: '', extraData, ...change }];
+      }), IN_TRANSIT).events![0]!;
+      return [time, time_zone, time_zone_basis];
+    };
+    const brasilia = ['2026-05-21T09:14:27-03:00', 'America/Sao_Paulo', 'carrier'];
+    expect(stated({ srcOffset: -10800, dateInSourceZone: 1 })).toEqual(brasilia);
+    expect(stated({ srcOffset: 28800, dateInSourceZone: 1 })).toEqual(['2026-05-21T09:14:27+08:00', undefined, undefined]);
+    // A stated offset stands over the clock the adapter reads scans in Brazil on.
+    expect(stated({ srcOffset: -14400, dateInSourceZone: 1 }, { address: 'Sample Town / AM' })).toEqual(['2026-05-21T09:14:27-04:00', undefined, undefined]);
+    // Digits that are not on the stated clock, and an offset no clock keeps, say nothing.
+    for (const extra of [{ srcOffset: 28800, dateInSourceZone: 0 }, { srcOffset: 28800 }, { srcOffset: 100, dateInSourceZone: 1 }, { srcOffset: '28800', dateInSourceZone: 1 }]) {
+      expect(stated(extra)).toEqual([undefined, undefined, undefined]);
+    }
+  });
+
   it('keeps the delivery without the recipient, the courier, the proof of delivery, contacts or the repeated scan', () => {
     const result = parseAnjun(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -348,8 +366,8 @@ describe('Anjun HTTP adapter', () => {
     const result = await carrier(fetcher).track({ number: DELIVERED });
     expect(fetcher.mock.calls.map(([url]) => String(url).split('?')[0])).toEqual([ANJUN_API, ANJUN_EXPRESS_API]);
     expect(result).toMatchObject({ status: 'delivered', last_status_text: 'O pacote foi assinado' });
-    // The clearance is on Brasília's clock, as the tracker's own clearance scans are; the arrival, placed nowhere,
-    // keeps its wall clock. A scan the tracker has is not repeated, and the line's tag is not shown.
+    // The arrival and the clearance are on Brasília's clock, as the tracker's own clearance scans are. A scan the
+    // tracker has is not repeated, and the line's tag is not shown.
     const released = result.events!.findIndex((event) => event.provider_code === 'Customs_clearance_completed_and_released');
     expect(result.events!.slice(released, released + 5).map((event) => [event.provider_code, event.local_time, event.time ?? null, event.description]))
       .toEqual([
@@ -357,7 +375,7 @@ describe('Anjun HTTP adapter', () => {
         ['TFK _has_ been_ scanned', '2026-03-11T10:21:40', '2026-03-11T10:21:40-03:00', 'Entrada no armazém alfândegado de TFK'],
         ['clearance_successful', '2026-03-11T10:21:40', '2026-03-11T10:21:40-03:00', 'despacho aduaneiro'],
         ['custody_receipt', '2026-03-10T18:30:00', '2026-03-10T18:30:00-03:00', 'Recebimento de cargas no armazém courier'],
-        ['arrival_at_destination_airport', '2026-03-09T21:10:00', null, 'Chegada ao aeroporto do país de destino'],
+        ['arrival_at_destination_airport', '2026-03-09T21:10:00', '2026-03-09T21:10:00-03:00', 'Chegada ao aeroporto do país de destino'],
       ]);
     expect(result.events!.filter((event) => event.provider_code === 'TFK _has_ been_ scanned')).toHaveLength(1);
     expect(result.events!.map((event) => event.stage)).toContain('in_transit');
@@ -531,18 +549,20 @@ describe('Anjun HTTP adapter', () => {
     });
   });
 
-  it('reads Anjun Express’s scans day first on their wall clocks, with their places as town and state only', () => {
+  it('reads Anjun Express’s scans day first on Brasília’s clock, with their places as town and state only', () => {
     const result = parseAnjunExpress(fixture('express-in-transit'), DOMESTIC.toLowerCase());
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'O pacote chegou ao centro de trânsito', last_update: null, last_update_local: '2026-05-12T21:09:46' });
+      last_status_text: 'O pacote chegou ao centro de trânsito', last_update: '2026-05-12T21:09:46-03:00' });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
       ['2026-05-12T21:09:46', 'transfer_in_storage', 'in_transit', 'Sample Hub / MT'],
       ['2026-05-11T20:19:39', 'transfer_out_storage', 'in_transit', 'Sample Origin / SP'],
       ['2026-05-10T01:10:31', 'transfer_in_storage', 'in_transit', 'Sample Origin / SP'],
       ['2026-05-09T15:31:26', 'collected', 'accepted', null],
     ]);
-    // Only the collection, whose place after the sender's street is not kept, is dated: on its state's clock.
-    expect(result.events!.map((event) => event.time ?? null)).toEqual([null, null, null, '2026-05-09T15:31:26-03:00']);
+    // Also the scan in Mato Grosso, an hour behind, and the collection, whose place after the sender's street is not kept.
+    expect(result.events!.map((event) => event.time)).toEqual(['2026-05-12T21:09:46-03:00', '2026-05-11T20:19:39-03:00',
+      '2026-05-10T01:10:31-03:00', '2026-05-09T15:31:26-03:00']);
+    expect(new Set(result.events!.map((event) => `${event.time_zone} ${event.time_zone_basis}`))).toEqual(new Set(['America/Sao_Paulo carrier']));
     expect(JSON.stringify(result)).not.toMatch(/Sample (?:sender|Courier)|Rua|SP-01|-23\.0|Sample City/);
     expect(result.destination_country).toBe('BR');
     for (const change of [
@@ -560,18 +580,18 @@ describe('Anjun HTTP adapter', () => {
 
   it('dates an Anjun Express scan without a place on Brazil\'s clock, not on Anjun\'s in China', () => {
     // A parcel collected from its sender, with no other scan yet: the collection names the sender's street, which is not kept,
-    // and after it the town and state, whose clock dates the scan.
+    // and after it the town and state, which date the scan on Brasília's clock.
     const collectedIn = (address: string) => parseAnjunExpress(changed('express-in-transit', (rows) => {
       rows[0]!.nodeDataList = (rows[0]!.nodeDataList as Row[]).slice(-1).map((row) => ({ ...row, address }));
     }), DOMESTIC);
     const collected = collectedIn('Rua Sample 100, Sample Origin / SP');
     expect(collected).toMatchObject({ last_update: '2026-05-09T15:31:26-03:00' });
     expect(dateLocalClocks('anjun', collected).events).toMatchObject([
-      { local_time: '2026-05-09T15:31:26', time: '2026-05-09T15:31:26-03:00', time_zone: 'America/Sao_Paulo', time_zone_basis: 'place' },
+      { local_time: '2026-05-09T15:31:26', time: '2026-05-09T15:31:26-03:00', time_zone: 'America/Sao_Paulo', time_zone_basis: 'carrier' },
     ]);
-    // A collection in Rondônia is on its clock, an hour behind São Paulo's.
+    // Also in Rondônia, whose own clock is an hour behind.
     expect(collectedIn('Rua Sample 100, Example Town / RO').events).toMatchObject([
-      { local_time: '2026-05-09T15:31:26', time: '2026-05-09T15:31:26-04:00', time_zone: 'America/Porto_Velho', time_zone_basis: 'place' },
+      { local_time: '2026-05-09T15:31:26', time: '2026-05-09T15:31:26-03:00', time_zone: 'America/Sao_Paulo', time_zone_basis: 'carrier' },
     ]);
     // With no state after the street, it takes the destination's clock.
     const unplaced = collectedIn('Rua Sample 100');

@@ -49,24 +49,22 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
 
 ## Notes
 
-- Each scan's `date` is a wall clock to the second, with no zone. One history goes from China's
-  clocks to Brazil's, so the clocks stay `local_time`, except for the scans in Brazil: those the
-  tracker places in a town and a Brazilian state (`Town / UF`), and the Brazilian line's clearance,
-  from the courier terminal's receipt to the release to the last mile, which it words in
-  Portuguese and places nowhere. They are on Brasília's clock, São Paulo's, wherever the site is:
-  scans in a state an hour behind reached the tracker minutes after their time on São Paulo's
-  clock, before their time on the state's. On Anjun's clock in China, the terminal's receipt fell
+- Each scan's `date` is a wall clock to the second. A scan whose `extraData` states its offset,
+  `srcOffset` in seconds with `dateInSourceZone` 1, is dated on it. One history goes from China's
+  clocks to Brazil's, so the other clocks stay `local_time`, except for the scans in Brazil: those
+  placed in a town and a Brazilian state (`Town / UF`), and the Brazilian line's, from the flight's
+  arrival to the release to the last mile, which are worded in Portuguese and placed nowhere. They
+  are on Brasília's clock, São Paulo's, wherever the site is: the tracker states that offset in
+  states an hour behind too. On Anjun's clock in China, the courier terminal's receipt fell
   before the flight's arrival in Brazil. A reply naming another destination country leaves them
-  local. Anjun Express writes the
-  day first (`dd-MM-yyyy HH:mm:ss`), also on the site's clock, and Brazil has several zones.
+  local. Anjun Express writes the day first (`dd-MM-yyyy HH:mm:ss`) and states no offset; its digits
+  are the tracker's for the same scan, so its scans in Brazil are on Brasília's clock as well.
 - Anjun Express spells its codes apart (`statusCode`, as `transfer_in_storage`); the same map
   reads them. It tags every row of a parcel from abroad `CROSS_BORDER`, which its page does not
-  show. An added clearance scan is dated on Brasília's clock, as the tracker's are; the arrival,
-  which it places nowhere, keeps its wall clock. Its `collected` is the collection from the sender, the first scan of a parcel sent
+  show. Its `collected` is the collection from the sender, the first scan of a parcel sent
   within Brazil. Its place is kept only as the town and state it gives (`Town / UF`); the note it
   shows under a collection, its sites, couriers, coordinates and photos are not read. A
-  collection names the sender's street before the town and state: that place is not kept, but
-  the scan is dated on its state's clock, Rondônia's an hour behind São Paulo's.
+  collection names the sender's street before the town and state: that place is not kept.
 - The `stateCode` stages each scan. The tracker spells codes with stray spaces and mixed case,
   as `LM _has _collected`, so the map reads them in lower case without spaces. A code the map
   does not know falls to the shared wording rules. The codes the page's script sorts parcels by
