@@ -1181,7 +1181,11 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (rest && (looseCountry || coded) && !context.includes(country!) && !worded) {
     // Past a comma or a bracket, only a town known on its own: no hamlet where the parcel is.
     const town = locate(rest, looseCountry ? hints : { carriers });
-    if (town?.place.precision === 'city' && (looseCountry || context.includes(town.place.country))) return town;
+    // Nor, on a parcel in Britain or with Royal Mail, a namesake abroad of a Royal Mail office the gazetteer lacks:
+    // "Castle Example DO" is not in Castle, in the United States, though the parcel came from there.
+    const abroad = royalMail && (context.includes('GB') || carriers.includes('royal-mail'))
+      && town !== null && town.place.country !== country && town.place.country !== 'GB';
+    if (town?.place.precision === 'city' && !abroad && (looseCountry || context.includes(town.place.country))) return town;
     if (royalMail) return regions.some((region) => region.country === 'GB') ? countryPlace(data, 'GB', true) : null;
     if ((looseCountry || bracketed) && context.length) return null;
   }

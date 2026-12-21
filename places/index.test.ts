@@ -971,6 +971,9 @@ describe('placesForEvents', () => {
     // Where the scans stop there is no way to be off, only a distance: a name several towns share is not enough.
     expect(route(['Plymouth MC', 'Cornwall MC'], royalMail)).toEqual(['Plymouth, GB', null]);
     expect(route(['Mount Vernon MC'], royalMail)).toEqual([null]);
+    // Nor a Royal Mail office the gazetteer lacks, on a parcel from the United States, where Castle is a town.
+    expect(route(['Bell, CA', 'Birmingham MC', 'Castle Example DO'], { destinationCountry: 'GB', carriers: ['royal-mail', 'apc-postal-logistics'] }))
+      .toEqual(['Bell, US', 'Birmingham, GB', null]);
     // Its own text, the destination or a scan nearby keeps the town.
     expect(route(['Plymouth MC', 'Cornwall, ON'], royalMail)).toEqual(['Plymouth, GB', 'Cornwall, CA']);
     expect(route(['Plymouth MC', 'Cornwall'], { ...royalMail, destinationCountry: 'CA' })).toEqual(['Plymouth, GB', 'Cornwall, CA']);
