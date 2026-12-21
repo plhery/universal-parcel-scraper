@@ -55,6 +55,14 @@
       "firstSeen": "2026-12-21"
     },
     {
+      "wording": "Shipment delivered to <recipient>",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The delivery, naming who took the parcel, with the sentence repeated in brackets and a full stop: read once."
+    },
+    {
       "wording": "Ready For Collection (Received at PostNet - Robertson)",
       "stage": "ready_for_pickup",
       "language": "en",

@@ -32,6 +32,8 @@ export function postNetStage(name: string): Stage | undefined {
   const stage = NAMES.get(normalizeStatusWording(postNetEventName(name)));
   // A business sender's waybill is only registered until the courier picks the parcel up.
   if (stage === 'accepted' && /^shipment created\s*\(/i.test(name) && !CREATED_AT_POSTNET.test(name)) return 'registered';
+  // The delivery names who took the parcel: "Shipment delivered to Example Person".
+  if (!stage && /^shipment delivered to\s+\S/i.test(name)) return 'delivered';
   return stage ?? courierItStage(name);
 }
 

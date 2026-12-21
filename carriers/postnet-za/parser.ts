@@ -8,6 +8,7 @@ import { furtherAlong } from '../../core/status/progress.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { courierItEventName } from '../courier-it/status.js';
+import { repeatedName } from './identity.js';
 import { postNetStage } from './status.js';
 
 export const PROVIDER = 'PostNet';
@@ -99,9 +100,7 @@ export function parsePostNetEvents(body: string, network: PostNetNetwork): Carri
     const event = value as Record<string, unknown>;
     const said = text(event, 'description', 200);
     // Some events repeat their name as their detail, "Out For Delivery (Out For Delivery)": the name is read once.
-    const [, name, detail] = /^(.+?)\s*\((.+)\)$/su.exec(said) ?? [];
-    const description = network === 'cit' ? courierItEventName(said)
-      : name !== undefined && name.toLowerCase() === detail!.trim().toLowerCase() ? name : said;
+    const description = network === 'cit' ? courierItEventName(said) : repeatedName(said) ?? said;
     if (!description) throw new SchemaError(PROVIDER, 'PostNet returned an event without a description');
     const location = text(event, 'location', 80);
     const stage = postNetStage(description);

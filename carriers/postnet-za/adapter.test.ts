@@ -78,6 +78,11 @@ describe('PostNet tracking adapter', () => {
       ['Departed Operations facility – In Transit', 'in_transit'], ['Picked Up From Shipper', 'accepted'],
       ['Shipment Record Created', 'registered'], ['Shipment Created (Shipment Created at Example Shop)', 'registered']]);
     expect(result).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Out For Delivery' });
+    // Its delivery names who took the parcel, and ends the repeat with a full stop.
+    const delivered = postNetResult(parsePostNetEvents(JSON.stringify([
+      scan('03:00 PM', 'Shipment delivered to Example Person(Shipment delivered to Example Person.)')]), 'aramex'));
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Shipment delivered to Example Person',
+      events: [{ description: 'Shipment delivered to Example Person', stage: 'delivered', stage_source: 'carrier_map' }] });
   });
 
   it('keeps only the event of Courier IT\'s answer for an older waybill, after the networks before it answer without it', async () => {

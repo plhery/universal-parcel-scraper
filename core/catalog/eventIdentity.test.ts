@@ -311,6 +311,8 @@ describe('same-instant identity policies', () => {
     const policy = sameInstantIdentityPolicy('postnet-za', { supportsScanMatching: true });
     const stored = { stage: 'out_for_delivery', description: 'Out For Delivery (Out For Delivery)', location: 'Example Town', providerCode: '' };
     expect(policy?.matches?.({ ...stored, description: 'Out For Delivery' }, stored)).toBe(true);
+    const signed = { ...stored, stage: 'delivered', description: 'Shipment delivered to Example Person(Shipment delivered to Example Person.)' };
+    expect(policy?.matches?.({ ...signed, description: 'Shipment delivered to Example Person' }, signed)).toBe(true);
     for (const different of [{ ...stored, description: 'Out For Delivery', location: 'Other Town' }, { ...stored, description: 'Delivered' }]) {
       expect(policy?.matches?.(different, stored)).toBe(false);
     }
