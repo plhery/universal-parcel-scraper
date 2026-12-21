@@ -131,21 +131,21 @@ export function chinaClock(local: string): Pick<CarrierEvent, 'local_time' | 'ti
 // presentation to import customs (486), customs' hold (493) and release (487),
 // departure from the processing centre (460), arrival at the delivery office
 // (461), out for delivery (462), delivery (463), a failed delivery attempt
-// (542), arrival at and departure from a transit office (488, 489) and arrival
-// at a pickup point (491).
-const DESTINATION_CLOCK = new Set(['459', '460', '461', '462', '463', '485', '486', '487', '488', '489', '491', '493', '542']);
+// (542), arrival at and departure from a transit office (488, 489), arrival at a
+// pickup point (491) and the handover to the carrier that flies the item on (538).
+const DESTINATION_CLOCK = new Set(['459', '460', '461', '462', '463', '485', '486', '487', '488', '489', '491', '493', '538', '542']);
 
 // The arrival in the destination country (516) is China Post's own, on China's clock, unless it
-// falls on the minute and office of the destination post's arrival at its processing centre (459):
-// then it copies that arrival. Read on China's clock, one such arrival in the United States came
-// six hours after the flight left China.
+// falls on the minute of the destination post's arrival at its processing centre (459): then it
+// copies that arrival, though the two can name different offices. Read on China's clock, one such
+// arrival in the United States came six hours after the flight left China.
 const ARRIVED_ABROAD = '516';
 const DESTINATION_ARRIVAL = '459';
 /** The item handed back to its sender (您的邮件已代签收…成功退回至寄件人). */
 const RETURNED_TO_SENDER = '711';
 
-function scanOffice(scan: Record<string, unknown>): string {
-  return JSON.stringify([wallClock(scan.time)?.slice(0, 16) ?? '', cleanScalar(scan.orgCode, 8).toUpperCase(), clean(scan.orgName, 100)]);
+function scanMinute(scan: Record<string, unknown>): string {
+  return wallClock(scan.time)?.slice(0, 16) ?? '';
 }
 
 function scanTime(value: unknown): string {
@@ -257,7 +257,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
   const seen = new Set<string>();
   let signer: string | undefined, pickup: string | undefined;
   const arrivals = new Set(scans.flatMap((scan) => (isRecord(scan) && cleanScalar(scan.operationCode, 16) === DESTINATION_ARRIVAL
-    && atDestination(scan, destination) ? [scanOffice(scan)] : [])));
+    && atDestination(scan, destination) ? [scanMinute(scan)] : [])));
   const returnedAt = scans.findIndex((scan) => isRecord(scan) && cleanScalar(scan.operationCode, 16) === RETURNED_TO_SENDER);
   // Scans arrive oldest first. Reversal keeps the service's order: Chinese
   // and foreign wall clocks cannot be compared to sort them.
@@ -276,7 +276,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
       ? chinaPostStatus(RETURNED_TO_SENDER, '') : coded;
     // The destination post's own scan keeps its wall clock alone, for its place to date.
     const time = scanTime(scan.time);
-    const copied = DESTINATION_CLOCK.has(code) || (code === ARRIVED_ABROAD && arrivals.has(scanOffice(scan)));
+    const copied = DESTINATION_CLOCK.has(code) || (code === ARRIVED_ABROAD && arrivals.has(scanMinute(scan)));
     const clock = local && copied ? { local_time: time } : chinaClock(time);
     // The label shows in English where one is known; the code and state label stage it.
     const text = clean(scan.operation, 1000);

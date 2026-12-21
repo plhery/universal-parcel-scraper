@@ -386,6 +386,7 @@ describe('China Post trace projection', () => {
         { ...base, operationCode: '493', operation: '境外进口海关留存待验(等待提交给边境机构/安全部门)', stateDesc: '清关中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 09:00:00' },
         { ...base, operationCode: '487', operation: '寄达地海关允许进口', stateDesc: '运送中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 17:03:00' },
         { ...base, operationCode: '460', operation: '离开【日本】处理中心', stateDesc: '运送中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 17:04:00' },
+        { ...base, operationCode: '538', operation: '已送交承运商', stateDesc: '运送中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 18:20:00' },
         { ...base, operationCode: '491', operation: '到达境外自提点', stateDesc: '运送中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 20:15:00' },
         { ...base, operationCode: '462', operation: '【日本】安排投递', stateDesc: '派送中', orgCode: 'JP', orgName: '日本', time: '2026-09-03 08:30:00' },
         { ...base, operationCode: '463', operation: '【日本】已妥投', stateDesc: '已签收', orgCode: 'JP', orgName: '日本', time: '2026-09-03 13:10:00' },
@@ -396,6 +397,7 @@ describe('China Post trace projection', () => {
       ['463', '2026-09-03T13:10:00+09:00', 'place'],
       ['462', '2026-09-03T08:30:00+09:00', 'place'],
       ['491', '2026-09-02T20:15:00+09:00', 'place'],
+      ['538', '2026-09-02T18:20:00+09:00', 'place'],
       ['460', '2026-09-02T17:04:00+09:00', 'place'],
       ['487', '2026-09-02T17:03:00+09:00', 'place'],
       ['493', '2026-09-02T09:00:00+09:00', 'place'],
@@ -410,21 +412,23 @@ describe('China Post trace projection', () => {
   });
 
   it("dates the arrival in the destination country by its place when it copies the destination post's arrival", () => {
-    const dated = (arrival: string) => dateLocalClocks('china-post', parseChinaPostTraces(edit('delivered', (mail) => {
+    const dated = (arrival: string, office = { orgCode: 'US', orgName: '美国' }) => dateLocalClocks('china-post', parseChinaPostTraces(edit('delivered', (mail) => {
       mail.receiverCountryName = '美国';
       mail.mailInfoCount = 3;
       const base = scan(mail, 0);
       mail.mailInfos = [
         { ...base, operationCode: '457', operation: '航班起飞', stateDesc: '运送中', orgCode: '', orgName: '', time: '2026-09-01 09:40:56' },
         { ...base, operationCode: '516', operation: '到达寄达地', stateDesc: '到达境外目的地', orgCode: 'US', orgName: '美国', time: arrival },
-        { ...base, operationCode: '459', operation: '到达寄达地处理中心', stateDesc: '到达境外目的地', orgCode: 'US', orgName: '美国', time: '2026-09-01 16:05:00' },
+        { ...base, operationCode: '459', operation: '到达寄达地处理中心', stateDesc: '到达境外目的地', ...office, time: '2026-09-01 16:05:00' },
       ];
     }), NUMBER)).events?.find((event) => event.provider_code === '516');
-    // On the minute and office of the arrival at the processing centre, it is that arrival: on China's clock the item
+    // On the minute of the arrival at the processing centre, it is that arrival: on China's clock the item
     // would have crossed the Pacific in six hours.
     expect(dated('2026-09-01 16:05:00')).toMatchObject({ local_time: '2026-09-01T16:05:00', time_zone_basis: 'place' });
     expect(dated('2026-09-01 16:05:00')?.time).not.toMatch(/\+08:00$/);
     expect(dated('2026-09-01 16:05:01')).toMatchObject({ local_time: '2026-09-01T16:05:01', time_zone_basis: 'place' });
+    // The arrival can name the country where the processing centre names its office of exchange.
+    expect(dated('2026-09-01 16:05:00', { orgCode: 'USLAXA', orgName: '' })).toMatchObject({ local_time: '2026-09-01T16:05:00', time_zone_basis: 'place' });
     expect(dated('2026-09-01 14:05:00')).toMatchObject({ time: '2026-09-01T14:05:00+08:00', time_zone_basis: 'carrier' });
   });
 
