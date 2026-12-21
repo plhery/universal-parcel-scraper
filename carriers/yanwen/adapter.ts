@@ -149,21 +149,31 @@ function onDestinationClock(events: CarrierEvent[], country: string): CarrierEve
 const POST_NOTICE = /^(?:electronic information submitted by shipper|expected delivery date updated|delivery may be delayed\b.*|the shipment is in transit to dhl|time at which your consignment was mailed)\.?$/i;
 const POST_CLOCKS: Readonly<Record<string, string>> = { CA: 'America/Toronto' };
 
+// PostNL's sentences about a parcel on its way through the Netherlands, wherever it is bound, which Yanwen states at
+// +00:00 with the digits PostNL's own tracker gives on Amsterdam's clock. Not all of them name PostNL, so another one of
+// the history has to.
+const POSTNL_NOTICE = /^(?:(?:the item|consignment) .*\bpostnl\b.*|the item is ready for shipment|the freight handler .+|the shipment is handed over in bulk\b.*)$/i;
+
 /**
  * Rows without a place on the clock the scans beside them came to: a row stated at the instant of a scan that
  * `onDestinationClock` read an hour later takes that scan's clock, as Canada Post's new delivery date beside the sorting it
- * follows, and a delivering post's own notice stated an hour ahead of its country's clock keeps its wall clock on that one.
+ * follows, and a delivering post's own notice stated an hour ahead of its country's clock, or PostNL's stated at +00:00,
+ * keeps its wall clock on that one.
  */
 function noticesOnPostClock(events: CarrierEvent[], read: CarrierEvent[], country: string): CarrierEvent[] {
   const moved = new Map(read.flatMap((event, index) => event.time !== events[index]!.time ? [[events[index]!.time, event] as const] : []));
   const zone = POST_CLOCKS[country] ?? countryTimeZone(country);
+  const postNl = events.some((event) => /\bpostnl\b/i.test(event.description ?? ''));
   return read.map((event) => {
     if (event.location || !event.time) return event;
     const beside = moved.get(event.time);
     if (beside) return { ...event, time: beside.time!, ...(beside.time_zone ? { time_zone: beside.time_zone, time_zone_basis: beside.time_zone_basis } : {}) };
-    if (!zone || event.provider_code || !POST_NOTICE.test(event.description ?? '')) return event;
+    if (event.provider_code) return event;
     const wall = DateTime.fromISO(event.time, { setZone: true });
-    const local = isoTime(wall.toISO({ includeOffset: false }), zone);
+    const wallClock = wall.toISO({ includeOffset: false });
+    if (postNl && !wall.offset && POSTNL_NOTICE.test(event.description ?? '')) return { ...event, time: isoTime(wallClock, 'Europe/Amsterdam')?.iso ?? event.time };
+    if (!zone || !POST_NOTICE.test(event.description ?? '')) return event;
+    const local = isoTime(wallClock, zone);
     return local && wall.offset === DateTime.fromISO(local.iso, { setZone: true }).offset + 60 ? { ...event, time: local.iso } : event;
   });
 }

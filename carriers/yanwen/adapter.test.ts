@@ -288,6 +288,19 @@ describe('Yanwen result projection', () => {
       '2026-12-06T07:20:00-05:00', '2026-12-04T05:18:09-05:00']);
     expect(times('DE', [['2026-12-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL'],
       ['2026-07-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL']])).toEqual(['2026-12-16T12:45:19+01:00', '2026-07-16T12:45:19+02:00']);
+    // PostNL's come at +00:00 with the digits PostNL gives on Amsterdam's clock; the hand-over beside them keeps its instant.
+    const postNl: Row[] = [
+      ['2026-12-17', '18:47:00 [GMT+00]', '', 'The item is processed at the PostNL sorting center'],
+      ['2026-12-17', '16:07:00 [GMT+00]', '', 'Consignment received at the PostNL Acceptance Centre'],
+      ['2026-12-16', '19:34:00 [GMT+00]', '', 'The shipment is handed over in bulk, final acceptance of the item to be confirmed'],
+      ['2026-12-16', '17:48:56 [GMT+00]', '', 'Pick up by local carrier at destination port'],
+      ['2026-12-16', '15:24:00 [GMT+00]', '', 'The freight handler collected the shipment at the airport'],
+      ['2026-12-16', '11:44:00 [GMT+00]', '', 'The item is ready for shipment'],
+      ['2026-07-16', '09:44:00 [GMT+00]', '', 'The item is pre-advised to PostnL'],
+    ];
+    expect(times('BA', postNl)).toEqual(['2026-12-17T18:47:00+01:00', '2026-12-17T16:07:00+01:00', '2026-12-16T19:34:00+01:00',
+      '2026-12-16T17:48:56Z', '2026-12-16T15:24:00+01:00', '2026-12-16T11:44:00+01:00', '2026-07-16T09:44:00+02:00']);
+    expect(times('GB', [['2026-12-16', '11:44:00 [GMT+00]', '', 'The item is ready for shipment']])).toEqual(['2026-12-16T11:44:00Z']);
     // Norway under +02:00 in December, after a hand-over on its own offset.
     expect(times('NO', [
       ['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'],
