@@ -415,6 +415,8 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const removal = isRecord(context.removalPoint) ? context.removalPoint : {};
   const pickupPoint = latest?.stage === 'ready_for_pickup' && clean(removal.type, 20) ? clean(removal.name, 200) : '';
   const point = clean(removal.idPoint, 40);
+  // A post office's last day to collect: a midnight without a clock, which stays after the parcel left.
+  const deadline = latest?.stage === 'ready_for_pickup' ? expectedDate(removal.endDepositDate) : null;
   // A Chronopost item names Chronopost, whose own tracking holds the scans after
   // export and the partner references this feed can omit. Its number there is
   // the feed's identity, which only differs from the input by a check character.
@@ -426,8 +428,10 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   // La Poste stops dating a parcel it still has once that day no longer holds, as after its recipient chose a post
   // point or while the parcel waits there: an undelivered answer without a date takes back the one it gave. A parcel
   // another carrier delivers keeps that carrier's day.
+  // An estimate on a waiting parcel's last day to collect is that day, not a delivery's.
+  const depositEnd = deadline !== null && expectedDate(shipment.estimDate) === deadline;
   const withdrawn = undelivered && events.length > 0 && !deliveryCarrier
-    && (shipment.estimDate === undefined || shipment.estimDate === null || shipment.estimDate === '');
+    && (depositEnd || shipment.estimDate === undefined || shipment.estimDate === null || shipment.estimDate === '');
   // The feed gives an import's charges as one amount, La Poste's fee included, so only their payment is read here.
   const charged = (number(context.customTax) ?? 0) > 0;
   const result: CarrierResult = {
@@ -439,11 +443,12 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     last_update: events[0]?.time || (events[0]?.local_time ? null : safeDate(timeline[0]?.date) || null),
     ...(!events[0]?.time && events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     // A delivered item can stay non-final with its delivery time as the estimate.
-    ...(undelivered ? expectedDelivery(shipment) : { expected_delivery: null }),
+    ...(undelivered && !depositEnd ? expectedDelivery(shipment) : { expected_delivery: null }),
     ...(withdrawn ? { expected_delivery_withdrawn: true as const } : {}),
     ...(latest?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(deadline ? { pickup_deadline: deadline } : {}),
     ...(charged && context.customPaid === true ? { import_charges: { currency: 'EUR', paid: true } } : {}),
     ...(shipped !== requested ? { canonical_tracking_number: shipped } : {}),
     timezone: TIMEZONE,

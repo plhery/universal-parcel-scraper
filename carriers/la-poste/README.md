@@ -167,6 +167,8 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   that id, the record's street (`address.line1`) and its postcode and town
   follow the name on their own lines. The point's phone, opening hours and
   coordinates are not read. A delivered parcel has none, collected there or not.
+  A post office also gives the last day to collect (`endDepositDate`), which
+  the feed keeps after the parcel left; a shop or locker gives none.
 - `arrivalCountry` repeats `originCountry` on some international items, inbound
   ones included. Such a pair stands only while every scan stays in that
   country; otherwise a delivery scan's country is the destination. A foreign
@@ -193,7 +195,8 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   after its recipient chose a post point or while the parcel waits there, so an
   undelivered answer without `estimDate` withdraws the earlier day
   (`expected_delivery_withdrawn`). An item another carrier delivers does not:
-  that carrier's tracking dates it.
+  that carrier's tracking dates it. An estimate that is the last day to collect a waiting parcel
+  is not a delivery's, so it counts as none.
 - Recipient blocks and addresses in the feed, on the shipment and its events, are never read;
   events are built from an allowlist of wording, time, country and codes.
 

@@ -563,7 +563,7 @@ describe('La Poste response normalization', () => {
   it('returns every declared capability from a waiting and a delivered fixture', () => {
     const fixture = deliveredFixture();
     Object.assign(fixture[0]!.shipment, { isFinal: false, contextData: {
-      merchantName: 'Example Shop', removalPoint: { type: 'LP', isPickUp: false, name: 'BUREAU EXEMPLE' },
+      merchantName: 'Example Shop', removalPoint: { type: 'LP', isPickUp: false, name: 'BUREAU EXEMPLE', endDepositDate: '2026-01-23T01:00:00.000' },
       partner: { name: 'Posti', reference: 'LOCAL12345' }, customTax: 15, customPaid: true,
     } });
     fixture[0]!.shipment.event[1] = { ...fixture[0]!.shipment.event[1]!, group: 'DISINS', code: 'AG1', label: 'Votre colis est disponible dans votre point de retrait.' };
@@ -571,8 +571,8 @@ describe('La Poste response normalization', () => {
     const delivered = parseLaPosteTrackingResponse(deliveredFixture(), TRACKING_NUMBER);
 
     expect(CAPABILITIES).toEqual([
-      'history', 'location', 'eta', 'sender_name', 'pickup_point', 'delivered_at', 'provider_code',
-      'delivery_partner', 'delivery_tracking_number', 'import_charges',
+      'history', 'location', 'eta', 'sender_name', 'pickup_point', 'pickup_deadline', 'delivered_at', 'provider_code',
+      'delivery_partner', 'delivery_tracking_number', 'import_charges', 'receiver_name', 'receiver_address',
     ]);
     expect(result.import_charges).toEqual({ currency: 'EUR', paid: true });
     expect(result.events?.length).toBeGreaterThan(0);
@@ -580,7 +580,7 @@ describe('La Poste response normalization', () => {
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
     expect(result.expected_delivery).toBe('2026-01-09');
     expect(result.sender_name).toBe('Example Shop');
-    expect(result.pickup_point).toBe('BUREAU EXEMPLE');
+    expect(result).toMatchObject({ pickup_point: 'BUREAU EXEMPLE', pickup_deadline: '2026-01-23' });
     expect(result).toMatchObject({ delivery_carrier: 'posti', delivery_tracking_number: 'LOCAL12345' });
     expect(delivered.delivered_at).toBe('2026-01-08T11:14:50+01:00');
   });
@@ -1017,6 +1017,28 @@ describe('La Poste response normalization', () => {
     Object.assign(delivered[0]!.shipment, { isFinal: false, estimDate: '' });
     expect(parseLaPosteTrackingResponse(delivered, TRACKING_NUMBER)).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
     expect(parseLaPosteTrackingResponse(delivered, TRACKING_NUMBER).expected_delivery_withdrawn).toBeUndefined();
+  });
+
+  it('reads the last day to collect at a post office, which La Poste can also give as its estimate', () => {
+    const reply = (endDepositDate: unknown) => {
+      const data = deliveredFixture();
+      const shipment = data[0]!.shipment;
+      Object.assign(shipment, { isFinal: false, timeline: [], estimDate: '2026-01-27T01:00:00+01:00',
+        contextData: { removalPoint: { type: 'LP', name: 'BUREAU EXEMPLE', endDepositDate } } });
+      shipment.event[1] = { ...shipment.event[1]!, group: 'DISINS', code: 'AG1',
+        label: 'Votre colis est disponible dans votre point de retrait.' };
+      return parseLaPosteTrackingResponse(data, TRACKING_NUMBER);
+    };
+    expect(reply('2026-01-27T01:00:00.000')).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'BUREAU EXEMPLE',
+      pickup_deadline: '2026-01-27', expected_delivery: null, expected_delivery_withdrawn: true });
+    // A shop or locker gives no such day, and the estimate stands.
+    const shop = reply(null);
+    expect(shop).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: '2026-01-27' });
+    expect(shop.pickup_deadline).toBeUndefined();
+    // The day stays in the feed after the parcel left the post office.
+    const collected = deliveredFixture();
+    Object.assign(collected[0]!.shipment, { contextData: { removalPoint: { type: 'LP', name: 'BUREAU EXEMPLE', endDepositDate: '2026-01-27T01:00:00.000' } } });
+    expect(parseLaPosteTrackingResponse(collected, TRACKING_NUMBER).pickup_deadline).toBeUndefined();
   });
 
   it('reads the slot La Poste gives beside its day, whose hours come under another date', () => {
