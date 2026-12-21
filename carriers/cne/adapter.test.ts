@@ -114,6 +114,8 @@ describe('CNE response projection', () => {
       ['Enviado,Te entregaremos tu envío lo antes posible.', '2', 'in_transit'],
       ['En reparto,Tu envío está en reparto, se entregará en el día de hoy.', '2', 'out_for_delivery'],
       ['Entregado,Ya hemos entregado tu envío. ¿Qué te ha parecido nuestro servicio?', '3', 'delivered'],
+      // Its incident on the round whose explanation says the recipient could not be reached.
+      ['Incidencia en el reparto,Lo sentimos.No hemos podido realizar la entrega de tu envío.No pudimos contactar contigo', '9', 'failed_attempt'],
     ] as const) {
       const relayed = handoffFixture();
       relayed.trackingEventList.push({ date: '2026-02-11 09:00:00', details, place: '', state });
