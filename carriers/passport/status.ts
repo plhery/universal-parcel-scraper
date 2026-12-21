@@ -27,6 +27,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['your parcel is being checked by customs. we’ll let you know when it’s cleared.', 'customs'],
   ['all clear! your parcel’s passed customs and is ready for the next leg.', 'in_transit'],
   ['we’ve got your parcel and it’s been sorted for delivery.', 'in_transit'],
+  // The morning of the round, hours before the delivery.
+  ['it’s happening, your parcel will be delivered today. get ready!', 'out_for_delivery'],
   ['your parcel’s left the transfer country and is back on the move.', 'in_transit'],
   ['your parcel’s on its way to you, almost there!', 'out_for_delivery'],
   ['parcel received by uniuni', 'in_transit'],

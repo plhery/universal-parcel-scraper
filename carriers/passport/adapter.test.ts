@@ -277,6 +277,7 @@ describe('Passport status vocabulary', () => {
       expect(statusMap.stage(null, entry.wording.toLowerCase())).toBe(entry.stage);
     }
     expect(passportScanStage('Your parcel\'s on its way to you, almost there!')).toBe('out_for_delivery');
+    expect(passportScanStage('It\'s happening, your parcel will be delivered today. get ready!')).toBe('out_for_delivery');
     expect(statusMapAnswer({ carrier: 'passport', description: 'Shipped from origin processing center' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'passport', description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'passport', description: 'Out for delivery' })).toEqual({ kind: 'unknown' });

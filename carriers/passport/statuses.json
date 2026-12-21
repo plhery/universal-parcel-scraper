@@ -18,6 +18,7 @@
     {"wording": "Your parcel is being checked by customs. We’ll let you know when it’s cleared.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The destination's customs check, in Parcel Right's words."},
     {"wording": "All clear! Your parcel’s passed customs and is ready for the next leg.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The customs release a minute after the check."},
     {"wording": "We’ve got your parcel and it’s been sorted for delivery.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "Parcel Right's sort for the delivery round."},
+    {"wording": "It’s happening, your parcel will be delivered today. Get ready!", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Parcel Right's notice on the morning of the round, after its sort for delivery."},
     {"wording": "Your parcel’s left the transfer country and is back on the move.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Your parcel’s on its way to you, almost there!", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Parcel Right's last scan before its delivery; Passport files it under the partner's delivery."},
     {"wording": "Parcel received by UniUni", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from UniUni."},
