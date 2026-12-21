@@ -407,9 +407,10 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // DobroPost's warehouse in China assembles the goods ("На комплектации"), so nobody has the parcel yet.
   if (/^виртуальная посылка[.!]?$/iu.test(description)) return 'registered';
   // MailAmericas' scans as ParcelsApp relays them, its group before its wording, read as MailAmericas' map reads
-  // their codes: the label (OC-1), the intermediate warehouse in the destination country (WI) and the delivery
-  // office's receipt (LM-1).
+  // their codes: the label (OC-1), the origin warehouse's receipt (WH-1), the intermediate warehouse in the destination
+  // country (WI) and the delivery office's receipt (LM-1).
   if (/^order created\. label generated[.!]?$/i.test(description)) return 'registered';
+  if (/^origin warehouse\. received at origin warehouse[.!]?$/i.test(description)) return 'accepted';
   if (/^wi\s*[–-]\s*intermediate warehouse\. (?:container (?:received|reception)|package (?:received at|reception at) intermediate warehouse|processed)[.!]?$/i
     .test(description)) return 'in_transit';
   if (/^delivery office\. received at branch[.!]?$/i.test(description)) return 'in_transit';
