@@ -3,7 +3,7 @@ import { IndeterminateError, TransportError, UpstreamHttpError } from '../../cor
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf, type TrawlClient } from '../../core/transport/index.js';
-import { jdDomesticBrowser, jdRoute } from './domestic.js';
+import { jdDomesticLookup, jdRoute } from './domestic.js';
 import { normalizeJdNumber, parseJdLogistics } from './parser.js';
 
 // Request builder in the official international Tracking page's proxy client.
@@ -37,7 +37,7 @@ export class JdLogisticsTracker {
       }
     } }, { id: 'trawl', enabled: domestic,
       recovers: error => error instanceof IndeterminateError && error.reason === 'portal_not_found',
-      run: ({ signal, remainingMs }) => jdDomesticBrowser(this.options.trawl!, number, signal, remainingMs),
+      run: ({ signal, remainingMs }) => jdDomesticLookup(this.options.trawl!, number, signal, remainingMs),
     }]);
   }
 }

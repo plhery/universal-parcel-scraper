@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { adapter, JdLogisticsTracker } from './adapter.js';
-import { jdDomesticBrowser, jdDomesticWording, jdRoute, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK, JD_DOMESTIC_TRACK_NEW, parseJdDomestic } from './domestic.js';
+import { jdDomesticBrowser, jdDomesticWording, jdRoute, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK, JD_DOMESTIC_TRACK_NEW, JD_PHONE_REST_MS, parseJdDomestic } from './domestic.js';
 import { TrawlClient } from '../../core/transport/index.js';
+import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -262,6 +263,31 @@ describe('JD domestic recovery boundaries', () => {
       body: null, headers: {}, truncated: false, base64Encoded: false, error: 'jd-domestic-phone_required' }] } as never);
     await expect(jdDomesticBrowser(trawl, NUMBER, new AbortController().signal, 20000))
       .rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
+  });
+
+  it('gives the phone dialog\'s answer again without a browser read for a day, after a restart too', async () => {
+    const asked = 'JDK146283975062', kept = 'JDK257394086173';
+    const { trawl, scrape } = client();
+    scrape.mockResolvedValue({ tier: 3, statusCode: 200, capturedResponses: [{ url: 'https://www.jdl.com/orderSearch/', status: 200,
+      body: null, headers: {}, truncated: false, base64Encoded: false, error: 'jd-domestic-phone_required' }] } as never);
+    const saved: AdapterHold[] = [];
+    const now = vi.spyOn(Date, 'now');
+    try {
+      const start = Date.UTC(2026, 3, 3);
+      now.mockReturnValue(start);
+      // A waybill whose rest the host kept across a restart, by its tag alone.
+      await keepAdapterHolds({ load: async () => [{ key: `jd-logistics-phone-asked/${serviceTag(kept)}`, until: start + 60_000 }],
+        save: async hold => { saved.push(hold); } });
+      const tracker = new JdLogisticsTracker({ trawl, fetcher: async () => empty() });
+      await expect(tracker.fetch(kept)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
+      expect(scrape).not.toHaveBeenCalled();
+      for (const [at, reads] of [[start, 1], [start + JD_PHONE_REST_MS - 1, 1], [start + JD_PHONE_REST_MS, 2]] as const) {
+        now.mockReturnValue(at);
+        await expect(tracker.fetch(asked)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
+        expect(scrape).toHaveBeenCalledTimes(reads);
+      }
+      expect(saved[0]).toEqual({ key: `jd-logistics-phone-asked/${serviceTag(asked)}`, until: start + JD_PHONE_REST_MS });
+    } finally { now.mockRestore(); resetAdapterHolds(); }
   });
 
   it('a matching international answer takes precedence without any browser request', async () => {

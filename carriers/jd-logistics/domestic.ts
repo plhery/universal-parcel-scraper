@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { clean, type TrawlClient } from '../../core/transport/index.js';
@@ -144,6 +145,46 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
     ...(wordless || unique.length > kept.length ? { history_truncated: true } : {}), events: kept };
 }
 
+/** The page asked for the last four digits of a phone, as it does even for a number JD never issued. */
+const phoneAsked = () => new IndeterminateError(PROVIDER, 'JD Logistics shows this waybill only with the last four digits of the recipient’s or sender’s phone',
+  { reason: 'phone_required' });
+
+/** How long a waybill the page asked phone digits for goes without a browser read. */
+export const JD_PHONE_REST_MS = 24 * 3_600_000;
+/** The most waybills kept; the oldest goes first. */
+const PHONE_RESTS_KEPT = 10_000;
+
+/**
+ * Until when each waybill the page asked phone digits for gets that answer again without a browser read, by its
+ * `serviceTag`: the page goes on asking them, each read costs a session and a puzzle, and the providers that can still
+ * answer wait for its end. A restart forgets them unless the host keeps adapters' holds (`keepAdapterHolds`), whose
+ * store then holds no tracking number; a waybill that shares a tag waits that rest out.
+ */
+const phoneRests = new Map<string, number>();
+const phoneHolds = new HoldKind('jd-logistics-phone-asked', rest);
+
+function rest(tag: string, until: number): void {
+  phoneRests.delete(tag);
+  phoneRests.set(tag, Math.min(until, Date.now() + JD_PHONE_REST_MS));
+  if (phoneRests.size > PHONE_RESTS_KEPT) phoneRests.delete(phoneRests.keys().next().value!);
+}
+
+/** The domestic page's answer, without a browser read while the page's last one asked for phone digits. */
+export async function jdDomesticLookup(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+  const tag = serviceTag(number);
+  if ((phoneRests.get(tag) ?? 0) > Date.now()) throw phoneAsked();
+  try {
+    return await jdDomesticBrowser(trawl, number, signal, remainingMs);
+  } catch (error) {
+    if (error instanceof IndeterminateError && error.reason === 'phone_required') {
+      const until = Date.now() + JD_PHONE_REST_MS;
+      rest(tag, until);
+      phoneHolds.save(tag, until);
+    }
+    throw error;
+  }
+}
+
 export async function jdDomesticBrowser(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
   const timeoutMs = Math.min(40_000, Math.floor(remainingMs - 2000));
   if (timeoutMs < 5000) throw new BudgetExceededError(PROVIDER, remainingMs);
@@ -160,10 +201,7 @@ export async function jdDomesticBrowser(trawl: TrawlClient, number: string, sign
     if (marker?.status === 403 || page.statusCode === 403) throw new ChallengeError(PROVIDER);
     // The page asks for the last four digits of the recipient's or sender's phone, even for a number JD never issued:
     // the guest search says nothing about the parcel without them.
-    if (marker?.error === 'jd-domestic-phone_required') {
-      throw new IndeterminateError(PROVIDER, 'JD Logistics shows this waybill only with the last four digits of the recipient’s or sender’s phone',
-        { reason: 'phone_required' });
-    }
+    if (marker?.error === 'jd-domestic-phone_required') throw phoneAsked();
     if (!marker || !['jd-domestic-unreadable', 'jd-domestic-stale_puzzle', 'jd-domestic-guest_session_changed', 'jd-domestic-verification_refused'].includes(marker.error ?? '')) {
       throw new TransportError(PROVIDER, 'JD domestic browser service did not prepare tracking');
     }

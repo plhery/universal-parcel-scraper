@@ -102,9 +102,10 @@ Domestic recovery needs the TRAWL image with the JD helper. Its conservative mat
 one observed image geometry and declines other puzzles; it does not promise verification on
 every lookup. Public unattended history has been observed for JDJ and JDAZ on the older page;
 the current page asked a guest for the last four digits of a phone for every waybill tried, so
-the step answers only for a waybill its check passes. Domestic clocks
-without a stated offset remain unresolved. Other domestic service variants can require
-recipient inputs and are not followed. The international feed's empty
+the step answers only for a waybill its check passes. A waybill the page asked them for gets that
+answer again without a browser read for a day, so the providers that can still answer are asked at
+once. Domestic clocks without a stated offset remain unresolved. Other domestic service variants
+can require recipient inputs and are not followed. The international feed's empty
 answer remains inconclusive with `portal_not_found`, never proof that a parcel does not exist.
 A scan without an epoch is not dated from its declared zone alone.
 
