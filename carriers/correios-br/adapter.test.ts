@@ -72,6 +72,16 @@ describe('Correios parser', () => {
     expect(withdrawn.kind === 'intentional_gap' && withdrawn.note).toContain('the stage the item had before the scan it withdraws');
   });
 
+  it('names who received a delivered item, as the portal does under its scan', () => {
+    const [delivered, ...older] = fixture.eventos;
+    const signed = { ...delivered!, primeiroNomeRecebedor: 'SAMPLE' };
+    expect(parseCorreios({ ...fixture, eventos: [signed, ...older] }, NUMBER)).toMatchObject({ status: 'delivered', signed_by: 'SAMPLE' });
+    expect(parseCorreios({ ...fixture, eventos: [{ ...delivered!, primeiroNomeRecebedor: null }, ...older] }, NUMBER)).not.toHaveProperty('signed_by');
+    // A delivery Correios withdrew was received by no one.
+    const withdrawn = scan('EST', '11', 'Favor desconsiderar a informação anterior', { date: '2026-01-05 16:10:48.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' });
+    expect(parseCorreios({ ...fixture, eventos: [withdrawn, signed, ...older] }, NUMBER)).not.toHaveProperty('signed_by');
+  });
+
   it('puts an item back where it was before a scan Correios withdraws a second later', () => {
     const clock = (time: string) => ({ date: `2026-01-07 ${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
     const history = [
@@ -90,6 +100,27 @@ describe('Correios parser', () => {
     expect(attempted).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     // With nothing before the withdrawn scan, no stage is made up.
     expect(parseCorreios({ codObjeto: NUMBER, eventos: history.slice(0, 2) }, NUMBER).current_stage).toBeUndefined();
+  });
+
+  it('names the unit an item waits at or was collected from, by its name and address', () => {
+    const clock = { date: '2026-01-07 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' };
+    const waiting = (unidade: unknown) => ({ ...scan('LDI', '01', 'Objeto aguardando retirada no endereço indicado', clock), unidade });
+    const endereco = { logradouro: 'Rua Exemplo', numero: '100', complemento: 'Loja 2', bairro: 'Centro Exemplo', cidade: 'Cidade Exemplo', uf: 'SP' };
+    const read = (unidade: unknown) => parseCorreios({ ...fixture, eventos: [waiting(unidade), ...fixture.eventos] }, NUMBER);
+    expect(read({ nome: 'AC Exemplo', endereco })).toMatchObject({ current_stage: 'ready_for_pickup',
+      pickup_point: 'AC Exemplo\nRua Exemplo, 100 - Loja 2, Centro Exemplo, Cidade Exemplo - SP' });
+    expect(read({ nome: '', endereco: { ...endereco, numero: '', complemento: null, bairro: null } }).pickup_point).toBe('Rua Exemplo, Cidade Exemplo - SP');
+    // A unit of which only the town is known is the scan's place, not a pickup point.
+    expect(read({ endereco: { cidade: 'Cidade Exemplo', uf: 'SP' } })).not.toHaveProperty('pickup_point');
+    // The delivery after it is the collection there; after another round, it was brought to the door.
+    const later = (code: string, subtype: string, description: string, day: string) => ({ ...scan(code, subtype, description, { ...clock, date: `2026-01-${day} 10:00:00.000000` }),
+      unidade: { nome: 'CDD Exemplo', endereco: { ...endereco, logradouro: 'Rua do Centro' } } });
+    const after = (...rows: unknown[]) => parseCorreios({ ...fixture, eventos: [...rows, waiting({ nome: 'AC Exemplo', endereco }), ...fixture.eventos] }, NUMBER);
+    const delivered = later('BDE', '01', 'Objeto entregue ao destinatário', '09');
+    expect(after(delivered)).toMatchObject({ current_stage: 'delivered', pickup_point: expect.stringMatching(/^AC Exemplo\nRua Exemplo, 100/) });
+    const round = later('OEC', '01', 'Objeto saiu para entrega ao destinatário', '08');
+    expect(after(round)).not.toHaveProperty('pickup_point');
+    expect(after(delivered, round)).not.toHaveProperty('pickup_point');
   });
 
   it('holds an import in customs while Correios waits for its taxes or fee, whatever code the scan carries', () => {

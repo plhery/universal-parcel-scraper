@@ -11,13 +11,13 @@ const capture = { captureResponses: [endpoint] };
 const body = JSON.stringify({ codObjeto: number, situacao: 'T', dtPrevista: '02/01/2026', atrasado: false, arImagem: 'PRIVATE',
   tipoPostal: { categoria: 'SEDEX', descricao: 'PRIVATE' }, urlFaleComOsCorreios: 'PRIVATE',
   eventos: [{ codigo: 'BDE', tipo: '01', descricao: 'Objeto entregue ao destinatário', token: 'PRIVATE', tokenBase64: 'PRIVATE',
-    destinatario: { nome: 'PRIVATE' }, dtHrCriado: { date: '2026-01-01 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' },
+    primeiroNomeRecebedor: 'SAMPLE', destinatario: { nome: 'PRIVATE' }, dtHrCriado: { date: '2026-01-01 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' },
     unidade: { nome: 'PRIVATE', endereco: { cidade: 'Sampletown', uf: 'SP', logradouro: 'PRIVATE' } } }] });
 const form = (objeto = number) => new URLSearchParams({ objeto, csrf_token: 'PRIVATE', website: '', 'cf-turnstile-response': 'PRIVATE', mqs: 'S' }).toString();
 const response = (status = 200, value = body, sent = form()) => ({ url: () => endpoint, status: () => status,
   request: () => ({ method: () => 'POST', postData: () => sent }),
   headers: () => ({ 'content-type': 'application/json', 'set-cookie': 'PRIVATE' }), body: async () => Buffer.from(value) });
-function fixture() {
+function fixture({ value = body } = {}) {
   const handlers = {}, state = { closed: 0, searches: 0, filled: [], policy: 0, token: 'PRIVATE', field: number, widget: 1, diagnostics: [], waits: [] };
   const page = { on: (name, fn) => { handlers[name] = fn; }, off: name => { delete handlers[name]; }, route: async () => {},
     goto: async () => ({ status: () => 200 }),
@@ -25,7 +25,7 @@ function fixture() {
       count: async () => selector.includes('cf-turnstile') ? state.widget : 1,
       inputValue: async () => selector === '#objeto' ? state.field : typeof state.token === 'function' ? state.token() : state.token,
       fill: async value => { state.filled.push(value); state.field = value; },
-      press: async () => { state.searches++; handlers.response(response()); },
+      press: async () => { state.searches++; handlers.response(response(200, value)); },
     }),
     frames: () => [], waitForTimeout: async ms => { state.waits.push(ms); },
   };
@@ -55,7 +55,7 @@ test('searches once the token is there, binds the request and keeps only the fie
   assert.equal(result.capturedResponses.length, 1);
   assert.equal(result.capturedResponses[0].trackingNumberSubmitted, number);
   assert.deepEqual(JSON.parse(result.capturedResponses[0].body), { codObjeto: number, situacao: 'T', atrasado: false, dtPrevista: '02/01/2026',
-    tipoPostal: { categoria: 'SEDEX' }, eventos: [{ codigo: 'BDE', tipo: '01', descricao: 'Objeto entregue ao destinatário',
+    tipoPostal: { categoria: 'SEDEX' }, eventos: [{ codigo: 'BDE', tipo: '01', descricao: 'Objeto entregue ao destinatário', primeiroNomeRecebedor: 'SAMPLE',
       dtHrCriado: { date: '2026-01-01 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' },
       unidade: { endereco: { cidade: 'Sampletown', uf: 'SP' } } }] });
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
@@ -71,6 +71,19 @@ test('searches once the token is there, binds the request and keeps only the fie
   assert.ok(diagnostic.loadMs <= diagnostic.tokenMs && diagnostic.tokenMs <= diagnostic.replyMs && diagnostic.replyMs <= diagnostic.durationMs);
   // A reply that returned its JSON ends the lookup without a further wait.
   assert.deepEqual(active.state.waits, []);
+});
+
+test('keeps the name and address of the unit an item waits at, and no other unit\'s', async () => {
+  const unidade = { nome: 'AC Sampletown', tipo: 'PRIVATE', codSro: 'PRIVATE', endereco: { cep: 'PRIVATE', logradouro: 'Rua Exemplo', numero: '100',
+    complemento: 'Loja 2', bairro: 'Centro', cidade: 'Sampletown', uf: 'SP' } };
+  const waiting = { codigo: 'LDI', tipo: '01', descricao: 'Objeto aguardando retirada no endereço indicado', token: 'PRIVATE', locker: 'PRIVATE', unidade };
+  const active = fixture({ value: JSON.stringify({ codObjeto: number, locker: 'PRIVATE',
+    eventos: [waiting, { ...waiting, codigo: 'RO', unidade: { ...unidade, nome: 'PRIVATE', endereco: { ...unidade.endereco, logradouro: 'PRIVATE' } } }] }) });
+  const result = await runCorreiosBrowser(active.options);
+  const { cep: _, ...endereco } = unidade.endereco;
+  assert.deepEqual(JSON.parse(result.capturedResponses[0].body).eventos.map(event => event.unidade),
+    [{ nome: 'AC Sampletown', endereco }, { endereco: { cidade: 'Sampletown', uf: 'SP' } }]);
+  assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
 });
 
 test('times the widget\'s clicks and token without waiting on a fixed schedule after the reply', async t => {

@@ -14,17 +14,27 @@ const reportVerification = fields => console.warn(JSON.stringify({ level: 'warn'
 const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const pick = (row, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(row, key)).map(key => [key, row[key]]));
 
-/** The fields the adapter reads. Locker pickup codes, delivery receipts and recipient fields stay out. */
+// The scans of an item waiting for collection, under which the page shows the unit's name and address.
+const WAITING = new Set(['LDI/01', 'LDI/02', 'LDI/03']);
+
+/** A scan's unit: its town, and the name and address of one an item waits at. */
+function unit(event) {
+  const waits = WAITING.has(`${event.codigo}/${event.tipo}`);
+  return { ...(waits ? pick(event.unidade, ['nome']) : {}),
+    endereco: pick(event.unidade.endereco, waits ? ['logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf'] : ['cidade', 'uf']) };
+}
+
+/** The fields the adapter reads. Locker pickup codes, delivery receipts and the recipient's documents stay out. */
 function trackingData(bytes) {
   let payload;
   try { payload = JSON.parse(bytes.toString('utf8')); } catch { return 'null'; }
   if (!isObject(payload)) return 'null';
   const scan = event => isObject(event) ? {
-    ...pick(event, ['codigo', 'tipo', 'descricao']),
+    ...pick(event, ['codigo', 'tipo', 'descricao', 'primeiroNomeRecebedor']),
     ...(Object.hasOwn(event, 'dtHrCriado')
       ? { dtHrCriado: isObject(event.dtHrCriado) ? pick(event.dtHrCriado, ['date', 'timezone_type', 'timezone']) : event.dtHrCriado } : {}),
     ...(isObject(event.unidade) && isObject(event.unidade.endereco)
-      ? { unidade: { endereco: pick(event.unidade.endereco, ['cidade', 'uf']) } } : {}),
+      ? { unidade: unit(event) } : {}),
   } : null;
   return JSON.stringify({ ...pick(payload, ['codObjeto', 'erro', 'mensagem', 'situacao', 'atrasado', 'dtPrevista']),
     ...(isObject(payload.tipoPostal) ? { tipoPostal: pick(payload.tipoPostal, ['categoria']) } : {}),

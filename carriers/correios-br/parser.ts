@@ -2,6 +2,7 @@ import { DateTime, IANAZone } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -75,6 +76,27 @@ function unitPlace(row: JsonObject): string {
   if (!address) return '';
   const state = clean(address.uf, 8);
   return [clean(address.cidade, 100), state, STATES.has(state.toUpperCase()) ? 'BR' : ''].filter(Boolean).join(', ');
+}
+
+// An item waiting to be collected: at the address the scan gives, or in a post office box.
+const WAITING = new Set(['LDI/01', 'LDI/02', 'LDI/03']);
+
+/**
+ * Where an item waits to be collected, or was collected, as the portal shows it under its newest waiting scan:
+ * the unit's name, then its address. Empty when the row names no more than the town, the scan's place already.
+ */
+function pickupPoint(rows: readonly unknown[]): string {
+  const row = rows.find((candidate) => isRecord(candidate) && WAITING.has(`${clean(candidate.codigo, 8)}/${clean(candidate.tipo, 8)}`));
+  if (!isRecord(row) || !isRecord(row.unidade)) return '';
+  const name = clean(row.unidade.nome, 120);
+  const address = isRecord(row.unidade.endereco) ? row.unidade.endereco : {};
+  const road = clean(address.logradouro, 160);
+  if (!name && !road) return '';
+  const street = road ? [road, clean(address.numero, 20)].filter(Boolean).join(', ') : '';
+  const complement = road ? clean(address.complemento, 80) : '';
+  const place = [[street, complement].filter(Boolean).join(' - '), clean(address.bairro, 100),
+    [clean(address.cidade, 100), clean(address.uf, 8)].filter(Boolean).join(' - ')].filter(Boolean).join(', ');
+  return [name, place].filter(Boolean).join('\n');
 }
 
 // The portal shows its delivery forecast only for an object in transit
@@ -189,8 +211,12 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
   const service = isRecord(payload.tipoPostal) ? clean(payload.tipoPostal.categoria, 80) : '';
   const status = latest.stage === 'registered' ? 'pending'
     : mapped?.status ?? (latest.stage ? languageStageStatus(latest.stage as Stage) : 'unknown');
+  const pickup = lastMovement(events) === 'ready_for_pickup' ? pickupPoint(payload.eventos) : '';
+  // The portal writes "Recebido por: <first name>" under the delivery scan.
+  const signer = mapped?.status === 'delivered'
+    ? payload.eventos.map((row) => isRecord(row) ? clean(row.primeiroNomeRecebedor, 100) : '').find(Boolean) : undefined;
   return { status, ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: expectedDay(payload, latest.stage), ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
+    ...(signer ? { signed_by: signer } : {}), ...(pickup ? { pickup_point: pickup } : {}), ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
 }
