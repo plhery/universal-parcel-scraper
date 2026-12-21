@@ -564,6 +564,8 @@ describe('HuaHan status map', () => {
       ['CA', 'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
       [null, 'Votre envoi na pas pu être distribué ce jour en raison dune situation indépendante de notre volonté. Il sera remis en distribution au plus tôt.', 'in_transit'],
       [null, 'Votre envoi na pas pu être distribué ce jour. Un avis de passage a été déposé par le facteur dans votre boîte aux lettres.', 'failed_attempt'],
+      // Its routing error, which it puts right: an exception, as La Poste's own copy of the row reads.
+      [null, 'Une erreur sest produite dans lacheminement de votre envoi. Nous mettons tout en œuvre pour quil reprenne son parcours et vous prions daccepter nos excuses.', 'exception'],
     ] as const) {
       expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
       expect(huahanStage(code ?? '', description), description).toEqual({ stage, source: 'carrier_map' });

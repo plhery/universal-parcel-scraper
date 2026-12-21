@@ -202,6 +202,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['votre envoi est sur son site de distribution. nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
   ['votre envoi na pas pu être distribué ce jour en raison dune situation indépendante de notre volonté. il sera remis en distribution au plus tôt.', 'in_transit'],
   ['votre envoi na pas pu être distribué ce jour. un avis de passage a été déposé par le facteur dans votre boîte aux lettres.', 'failed_attempt'],
+  // La Poste's routing error (ET1), which it puts right: an exception, as La Poste's map reads its own copy.
+  ['une erreur sest produite dans lacheminement de votre envoi. nous mettons tout en œuvre pour quil reprenne son parcours et vous prions daccepter nos excuses.', 'exception'],
   // The last mile planning the parcel on a courier's round, relayed without a code before the courier takes it out, in DHL
   // eCommerce's words, which its own map reads as transit.
   ['delivery planned in the route of the courier', 'in_transit'],
