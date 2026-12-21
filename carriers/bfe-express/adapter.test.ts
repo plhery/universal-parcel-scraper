@@ -91,6 +91,9 @@ describe('BFE Express tracking', () => {
     // Its US origin hub's intake names a city, a state and a ZIP code first.
     value[0].firstLegTrackingDetails[0].trackingDetails[0].description = 'Example City,CA 00000, Arrived at Origin Hub';
     expect(parseBfe(value, NUMBER).events?.at(-1)).toMatchObject({ description: 'Arrived at Origin Hub', location: 'Example City,CA 00000', stage: 'in_transit' });
+    // Its departure from that hub, worded as the destination hub's.
+    value[0].firstLegTrackingDetails[0].trackingDetails[0].description = 'Example City,CA 00000, Departed Destination Hub';
+    expect(parseBfe(value, NUMBER).events?.at(-1)).toMatchObject({ description: 'Departed Destination Hub', location: 'Example City,CA 00000', stage: 'in_transit' });
   });
 
   it("takes BFE's delivered status over a last scan the map does not read, and the newest read scan otherwise", () => {
