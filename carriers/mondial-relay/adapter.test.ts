@@ -454,7 +454,7 @@ describe('Mondial Relay response normalization', () => {
     ((fixture.Expedition as Record<string, unknown>).Evenements as unknown[])
       .push({ Date: '2026-08-29T09:00:00', Libelle: 'Colis expédié depuis le site EXAMPLE TOWN' });
     const result = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'delivered_at']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'pickup_deadline', 'delivered_at']);
     expect(result.pickup_point).toBeTruthy();
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.at(-1)?.location).toBe('EXAMPLE TOWN');
@@ -489,6 +489,25 @@ describe('Mondial Relay response normalization', () => {
       DetailPointRelais: relay('EXAMPLE LOCKER', '1 EXAMPLE STREET', 'EXAMPLE CITY') };
     expect(parse('Colis livré au destinataire', collected, countdown, droppedOff)).toMatchObject({ current_stage: 'delivered' });
     expect(parse('Colis livré au destinataire', collected, countdown, droppedOff).pickup_point).toBeUndefined();
+  });
+
+  it('counts the last day to collect from the day its newest countdown was written', () => {
+    const parse = (headline: string, ...scans: Array<[string, string]>) => {
+      const fixture = syntheticSuccessFixture();
+      Object.assign(fixture.Expedition as Record<string, unknown>, { SuiviContextuel: headline,
+        Evenements: scans.map(([Date, Libelle]) => ({ Date, Libelle })) });
+      return parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL).pickup_deadline;
+    };
+    const locker = (time: string, days: string): [string, string] => [time, `${days} pour retirer le colis en Locker`];
+    // Two countdowns of one evening: the later one stands.
+    expect(parse('Colis disponible au Locker', locker('2026-08-29T20:15:00', '5 jours restants'), locker('2026-08-29T20:00:00', '4 jours restants')))
+      .toBe('2026-09-03');
+    expect(parse('Colis disponible au Locker', locker('2026-08-29T20:15:00', '1 jour restant'))).toBe('2026-08-30');
+    // A parcel sent on leaves its first countdown behind, and a collected one has none.
+    expect(parse('Colis disponible au Locker', ['2026-08-31T09:00:00', 'Colis disponible au Locker'],
+      ['2026-08-30T09:00:00', 'Colis en cours de livraison'], locker('2026-08-27T20:15:00', '5 jours restants'))).toBeUndefined();
+    expect(parse('Colis livré au destinataire', ['2026-08-31T12:00:00', 'Colis livré au destinataire'], locker('2026-08-29T20:15:00', '5 jours restants')))
+      .toBeUndefined();
   });
 
   it('places a scan at the logistics site its wording names, and nowhere else', () => {

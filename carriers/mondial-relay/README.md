@@ -181,6 +181,9 @@ shipment → `SchemaError`.
   reached its pickup point counts: its arrival there and the locker countdown. The app can give the parcel's delivery point
   (`detail.deliveryPointModel`), whose first address line is its name, as the
   app shows it. A delivered parcel has none, collected there or not.
+- The locker or relay countdown ("5 jours restants pour retirer le colis …") is
+  written once, on the parcel's arrival, and never brought up to date. The last
+  day to collect is that scan's day in Paris plus the days it gives.
 - InPost Spain's page carries `trackingDetailsStatus` in its props: 404 for an
   unknown number, 409 when it asks the recipient postcode, 200 with
   `trackingDetails`. Its milestones come newest first, each with coded scans

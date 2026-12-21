@@ -123,6 +123,13 @@ describe('Mondial Relay app service', () => {
     expect(parse('En cours de livraison', locker).pickup_point).toBeUndefined();
   });
 
+  it('counts the last day to collect from the countdown scan, on Paris clocks', () => {
+    const [parcel] = detail(UID, 'Colis disponible au Locker') as unknown as [{ detail: { steps: Array<{ events: unknown[] }> } }];
+    // Past midnight in Paris, the evening before in UTC.
+    parcel.detail.steps[1]!.events.push({ label: '5 jours restants pour retirer le colis en Locker', date: '2026-01-04T23:30:00Z' });
+    expect(parseMondialRelayApp([parcel], UID)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2026-01-10' });
+  });
+
   it('searches the longer forms by their shipment and a label barcode by its brand and shipment alone', async () => {
     const { calls, track } = service();
     await track(`${UID}01`, POSTCODE);

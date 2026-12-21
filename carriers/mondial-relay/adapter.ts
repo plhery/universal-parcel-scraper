@@ -16,6 +16,7 @@ import { firstOccurrence, isoTime, zonedTime, type ParsedTime } from '../../core
 import { cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, trawlBody, userAgentOf, type TrawlClient, type TrawlScrapeRequest, type TrawlScrapeResponse } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { MondialRelayAppClient } from './app.js';
+import { pickupDeadline } from './deadline.js';
 import { inpostSpainTrackingUrl, isInpostSpainNumber, readInpostSpain } from './inpostSpain.js';
 import { MONDIAL_RELAY_LANGUAGES, mondialRelayWorded } from './language.js';
 import { mayHaveInpostLastMile, readInpostHub, withInpostLastMile } from './lastMile.js';
@@ -362,6 +363,7 @@ function parseTrackingResponse(payload: unknown, credential: MondialRelayCredent
   const stay = current?.stage === 'ready_for_pickup' ? parsedEvents : [];
   const arrived = stay.findIndex((event) => event.event.stage !== 'ready_for_pickup');
   const pickup = stay.slice(0, arrived < 0 ? undefined : arrived).find((event) => event.relay)?.relay;
+  const deadline = current?.stage === 'ready_for_pickup' ? pickupDeadline(events) : null;
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const destination = cleanScalar(expedition.DeliveryCountryParcel, 8);
   // The recipient a scan names, and their postcode.
@@ -380,6 +382,7 @@ function parseTrackingResponse(payload: unknown, credential: MondialRelayCredent
       ? null
       : expectedDelivery(expedition.EstimatedDeliveryDate),
     ...(pickup ? { pickup_point: pickup } : {}),
+    ...(deadline ? { pickup_deadline: deadline } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),

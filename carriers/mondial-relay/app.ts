@@ -8,6 +8,7 @@ import type { ClassifiedStatus } from '../../core/status/index.js';
 import { EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
 import { cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { pickupDeadline } from './deadline.js';
 import { classifyScan, classifyStatus, headlineStatus, isRequestReceipt, milestoneNumberStatus, scanSite, scanWording } from './status.js';
 
 export const MONDIAL_RELAY_APP_API = 'https://mobile-app-bff.mondialrelay.app/api/';
@@ -151,7 +152,9 @@ export function parseMondialRelayApp(payload: unknown, uid: string): CarrierResu
     : parsed.find(({ classified }) => classified.status !== 'unknown')?.classified ?? milestoneStatus(steps);
   if (!events.length && !current) throw new IndeterminateError('Mondial Relay', 'Mondial Relay app returned no shipment activity');
   // The delivery point, while the parcel waits there.
-  const pickup = current?.stage === 'ready_for_pickup' ? deliveryPoint(parcel.detail) : '';
+  const waiting = current?.stage === 'ready_for_pickup';
+  const pickup = waiting ? deliveryPoint(parcel.detail) : '';
+  const deadline = waiting ? pickupDeadline(events) : null;
   // As on the website, a delivered parcel takes its delivery scan's clock.
   const deliveredAt = current?.status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   // The code that opens the locker or releases the parcel at the relay.
@@ -163,6 +166,7 @@ export function parseMondialRelayApp(payload: unknown, uid: string): CarrierResu
     last_update: events[0]?.time ?? null,
     expected_delivery: null,
     ...(pickup ? { pickup_point: pickup } : {}),
+    ...(deadline ? { pickup_deadline: deadline } : {}),
     ...(code ? { pickup_code: code } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     timezone: ZONE,
