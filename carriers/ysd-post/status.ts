@@ -1,5 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { straightshipMappedStage, withoutStraightshipPlace } from '../straightship/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
@@ -10,10 +11,12 @@ const CITY = /^[a-z][a-z .'-]{0,40},(?=\S)/;
 /**
  * The stage YSD Post's map gives a row, by its `normalizeStatusWording` wording. The line writes
  * English for its own steps and the destination's, with kind codes that follow no one scheme, so a
- * row's code decides nothing.
+ * row's code decides nothing. On the line to Canada it copies Straightship's rows, town and province
+ * in brackets included: the line's map reads the few it stages otherwise, Straightship's the rest.
  */
 export function ysdPostStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(CITY, '…,'));
+  return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(CITY, '…,')) ?? WORDINGS.get(withoutStraightshipPlace(wording))
+    ?? straightshipMappedStage(wording);
 }
 
 // YanWen's row naming the last-mile carrier's number for the parcel, after its own site and telephone, hours after the

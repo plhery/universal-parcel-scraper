@@ -45,6 +45,8 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // SpeedX's way to the delivering facility and its arrival there, at the same second as its lines coded 57112 and 57101.
   ['in transit to destination facility', 'in_transit'],
   ['arrival at destination facility', 'in_transit'],
+  // Its processing there days later, at the same second as its line coded 57102, before its way on to another facility.
+  ['processing at designated facility', 'in_transit'],
   // USPS's notice of a parcel still moving but behind its expected day.
   ['in transit, arriving late', 'in_transit'],
   // USPS's shipping partner on a line into the United States, after the sorting centre's departure and before the

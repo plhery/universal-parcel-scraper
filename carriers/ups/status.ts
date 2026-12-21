@@ -237,12 +237,21 @@ const HOLD_RESOLVED = /^a hold on your package has been resolved\.?$/i;
 // The import facility's parcel whose shipment data did not come ahead of it (C2): held at import until UPS has it.
 const IMPORT_UNANNOUNCED = /^your package arrived at import without prior notification\b/i;
 
+// UPS's own correction of a P.O. box it cannot deliver to (A6), a minute after the origin scan: the parcel goes on to
+// the updated address.
+const PO_BOX_UPDATED = /^ups cannot deliver to p\.o\. boxes\. we(?:['’]|&#39;)ll deliver the package to the updated address\b/i;
+// A delay UPS puts down to its own processing error (04), the delivery to be rescheduled: nothing is asked of the
+// receiver, and the parcel goes on.
+const PROCESSING_DELAY = /^a ups processing error has delayed delivery\b/i;
+
 /** The stage a scan's `actCode` stands for, or undefined when the code is not mapped. */
 export function upsActivityStage(code: string, description = ''): Stage | undefined {
   if (isUpsReturnStart(code, description)) return 'exception';
   const normalized = code.trim().toUpperCase();
   if (normalized === 'DP' && TO_UPS.test(description.trim())) return 'accepted';
   if (normalized === 'A7' && NEW_ADDRESS.test(description)) return 'in_transit';
+  if (normalized === 'A6' && PO_BOX_UPDATED.test(description.trim())) return 'in_transit';
+  if (normalized === '04' && PROCESSING_DELAY.test(description.trim())) return 'in_transit';
   if (normalized === 'C2') {
     const text = description.trim();
     if (IMPORT_UNANNOUNCED.test(text)) return 'customs';

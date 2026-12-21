@@ -92,6 +92,12 @@
     {"wording": "Case Fail,The recipient was not present during delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The last mile's delivery attempt that failed because nobody was at the address, after the round."},
     {"wording": "ARRIVED AT PICKUP POINT", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "After the failed delivery attempt, the parcel taken to a pickup point that holds it for its recipient, as BYT's other arrivals at a pickup point are."},
     {"wording": "arrived at airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The flight landing in the destination country, before customs."},
-    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20"}
+    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20"},
+    {"wording": "The package has been picked up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A day after the warehouse sent the parcel on: the next leg collects it on the way to export."},
+    {"wording": "The package has arrived at the collection station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "That leg's station, hours later, before the export release."},
+    {"wording": "Weighing & sorting completed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21"},
+    {"wording": "In transit to airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21"},
+    {"wording": "Arrived at airpost security.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airport's security check before the flight, airport misspelt."},
+    {"wording": "Awaiting flight assignment.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "After the hand-over to the airline, before a flight is booked."}
   ]
 }

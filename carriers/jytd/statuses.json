@@ -36,6 +36,10 @@
     {"wording": "Delivery to final service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the courier that delivers: a move, not out for delivery."},
     {"wording": "First parcel scan along Poste Italiane’s logistic network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Poste Italiane's first scan on the line into Italy, days after the hand-over to the courier that delivers: the parcel is already on its way, not accepted again."},
     {"wording": "In transit along Poste Italiane’s logistic network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Poste Italiane moving the parcel towards the office that delivers it, after its first scan."},
-    {"wording": "Delivered by post man", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Poste Italiane's postman delivering the parcel, hours after its last scan in transit along its network."}
+    {"wording": "Delivered by post man", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Poste Italiane's postman delivering the parcel, hours after its last scan in transit along its network."},
+    {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO France, the last mile, taking the parcel in at its sorting centre, two days after the hand-over to it."},
+    {"wording": "The package left sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21"},
+    {"wording": "Arrived at GOFO Regional Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's regional facility near the recipient, minutes before the round."},
+    {"wording": "The driver is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's driver on the round."}
   ]
 }

@@ -1,5 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
+import { straightshipMappedStage } from '../straightship/status.js';
 import { isYsdPostNotice, ysdPostStage } from './status.js';
 
 export const PROVIDER = 'YSD Post';
@@ -19,16 +20,23 @@ const naive = (value: string | undefined): number | undefined => {
 // Canada Post's pickup, after the city the line writes before it ("Toronto,Shipment picked up by Canada Post"). Canada
 // Post's own reply labels the pickup UTC, its other scans with their offsets, and the line copies the digits.
 const CANADA_POST_PICKUP = /^(?:[^,]*,)?Shipment picked up by Canada Post$/;
+// On the line to Canada through Straightship, the line copies Straightship's rows, a station row among them. Straightship's
+// page says every clock is UTC, and the line copies the digits: on Ontario's clock the round's address problems would fall
+// after midnight, and Straightship's record of the shipper's data would come eight hours before the line's pickup in China
+// rather than seconds after it.
+const STRAIGHTSHIP_STATION = /\bstraightship station\b/i;
 
 /**
  * A row's clock. The line's rows in China and at Hong Kong, and any row the platform wrote as it
  * happened (the customs rows without a place, for instance), are on Beijing's. The destination's
  * rows, which the platform imports hours or days later, keep their wall clocks: the airport's and
  * the delivery network's, USPS's in the United States. Canada Post's pickup keeps the UTC digits
- * Canada Post gives it, which on the city's clock would fall hours after Canada Post's instant.
+ * Canada Post gives it, which on the city's clock would fall hours after Canada Post's instant,
+ * and so do Straightship's rows on a record a Straightship station scanned.
  */
-export function ysdPostClock(row: HualeiRow): 'platform' | 'wall' | HualeiOffsetClock {
+export function ysdPostClock(row: HualeiRow, rows: readonly HualeiRow[] = []): 'platform' | 'wall' | HualeiOffsetClock {
   if (CANADA_POST_PICKUP.test(row.content.trim())) return { offset: '+00:00' };
+  if (straightshipMappedStage(row.content) && rows.some((other) => STRAIGHTSHIP_STATION.test(other.content))) return { offset: '+00:00' };
   if (ORIGIN_PLACE.test(row.location.trim())) return 'platform';
   const clock = naive(row.clock);
   const written = naive(row.written);

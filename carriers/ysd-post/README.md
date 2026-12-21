@@ -26,6 +26,9 @@ reads as [GZYL's README](../gzyl/README.md) describes. The site's own tracking b
   destination's rows, which the platform imports hours or days later, keep their wall clocks.
   Canada Post's pickup is the exception: Canada Post's own reply labels it UTC, and the line
   copies those digits, which on the city's clock would fall hours after Canada Post's instant.
+  Straightship's rows are another: its page states UTC, and on a record a Straightship station
+  scanned, the rows Straightship's map knows are read as UTC. On Ontario's clock its round's
+  address problems would fall after midnight.
 - A record keeps YSD's number in its invoice field and the delivery network's in its tracking
   number. Once the delivery network's number has taken over, the tracker can still find a record
   by YSD's number without naming it anywhere: a lone record then answers it, unless its tracking
@@ -33,8 +36,11 @@ reads as [GZYL's README](../gzyl/README.md) describes. The site's own tracking b
 - On the line to the United States the tracking number is USPS's, which USPS's own rule claims
   whole, so the result names USPS with it. The Canadian network is not named.
 - [status.ts](status.ts) maps the line's own English rows and the Canadian network's, such as
-  "Out of Delivery". USPS's rows go through the shared rules. Kind codes follow no one scheme and
-  decide nothing.
+  "Out of Delivery". Straightship's rows, town and province in brackets included, go through
+  [Straightship's map](../straightship/status.ts), except its record of the shipper's data and
+  its first scan in Canada: they come after the line's own pickup in China, so they stay in
+  transit. USPS's rows go through the shared rules. Kind codes follow no one scheme and decide
+  nothing.
 - The record's product name is the service name. The tracker also finds a parcel by the
   shipper's reference.
 

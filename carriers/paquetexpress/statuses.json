@@ -2,6 +2,7 @@
   "carrier": "paquetexpress",
   "entries": [
     {"code": "SWB", "wording": "Documentación De Servicios Web", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A label made through Paquetexpress's web services, before the parcel is handed over. The service appends the user who made it after \"POR\", which the adapter cuts."},
+    {"code": "WBK", "wording": "Documentación En Línea", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The shipment documented online, the parcel's first row: the label, before the parcel is handed over."},
     {"code": "HCR", "wording": "Solicitud De Rad", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A request for a pickup at the sender's address."},
     {"code": "HCP", "wording": "Recolección Planeada", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A pickup is planned; the driver has not collected the parcel yet."},
     {"code": "HCC", "wording": "Rad Cancelación", "language": "es", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The pickup request is cancelled. It moves nothing: the sender can still hand the parcel in."},

@@ -36,6 +36,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['11', 'delivered'],
   ['201', 'delivered'],
   ['214', 'delivered'],
+  ['215', 'delivered'], // Delivered to a safe place, at the second of the delivering post's own scan.
 ]);
 
 /** APC's own scans at its facilities, which it stamps in UTC. */

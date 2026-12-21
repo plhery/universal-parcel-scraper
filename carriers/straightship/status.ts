@@ -18,6 +18,8 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/^customs (?:rejected|held for examination)$/, 'customs'],
   // The delivery stopped on an address problem, the recipient asked to write in to arrange it.
   [/^delivery in progress ?- ?address issue\b/, 'exception'],
+  // The address put right after that problem, before the station scans the parcel for another round.
+  [/^shipment address error has been corrected$/, 'in_transit'],
   // The first scan once the parcel reaches Straightship in Canada; a station row at the same time follows.
   [/^package received with origin scan warehouse$/, 'accepted'],
   [/^package is received at a straightship station$/, 'in_transit'],
@@ -49,9 +51,12 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
 // county in brackets of its own: "(Sampleton (Example County), NB)".
 const PLACE = / \((?:[^()\d@]|\([^()\d@]+\))+\)$/;
 
+/** A `normalizeStatusWording` wording without the town and province a station or delivery row ends with. */
+export const withoutStraightshipPlace = (normalized: string): string => normalized.replace(PLACE, '');
+
 /** The stage the map gives Straightship's wording, if it knows it. */
 export function straightshipMappedStage(wording: string): Stage | undefined {
-  const normalized = normalizeStatusWording(wording).replace(PLACE, '');
+  const normalized = withoutStraightshipPlace(normalizeStatusWording(wording));
   return RULES.find(([pattern]) => pattern.test(normalized))?.[1];
 }
 

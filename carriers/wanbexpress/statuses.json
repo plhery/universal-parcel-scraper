@@ -806,6 +806,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "CTT Express's transit branch, with its promise to deliver soon."
+    },
+    {
+      "wording": "Processing at Designated Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Relayed without a code: SpeedX's scan 57102 at a facility after its arrival there, at the same second as its coded line."
     }
   ]
 }

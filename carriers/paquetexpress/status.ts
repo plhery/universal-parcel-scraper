@@ -3,14 +3,15 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
  * The event codes (`eventoId`) of a parcel's history. A label made through
- * Paquetexpress's web services (SWB) and a pickup request (HCR, HCP) come
- * before the parcel is handed over; a parcel is "documentada" (BOK) when the
- * sender hands it in at a branch's counter, and collected (HCM, HCA) when a
- * driver picks it up. A delivery at the door (HDC), at the branch (BDL) or
+ * Paquetexpress's web services (SWB) or documented online (WBK) and a pickup
+ * request (HCR, HCP) come before the parcel is handed over; a parcel is
+ * "documentada" (BOK) when the sender hands it in at a branch's counter, and
+ * collected (HCM, HCA) when a driver picks it up. A delivery at the door (HDC), at the branch (BDL) or
  * paid there by the recipient (PDC) ends the journey.
  */
 const SCANS: Readonly<Record<string, Stage>> = {
   SWB: 'registered',
+  WBK: 'registered',
   HCR: 'registered',
   HCP: 'registered',
   BOK: 'accepted',
@@ -28,6 +29,7 @@ const SCANS: Readonly<Record<string, Stage>> = {
 /** The wording of each mapped code, without the person it names; used when a row comes without one. */
 const LABELS: Readonly<Record<string, string>> = {
   SWB: 'Documentación De Servicios Web',
+  WBK: 'Documentación En Línea',
   HCR: 'Solicitud De Rad',
   HCP: 'Recolección Planeada',
   BOK: 'Documentada',

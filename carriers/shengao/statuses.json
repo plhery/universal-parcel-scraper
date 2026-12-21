@@ -156,6 +156,7 @@
     {"wording": "Customs clearance completed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The line's row for the destination's customs releasing the parcel, with a full stop."},
     {"wording": "In Transit to Service Provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The parcel on its way to the last-mile partner in the destination country."},
     {"wording": "Arrived at Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The last-mile partner's hub near the recipient taking the parcel in, two days after its origin hub in the destination country sent it on."},
-    {"wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "That hub sending the parcel on, hours later."}
+    {"wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "That hub sending the parcel on, hours later."},
+    {"wording": "清关中（Customs clearance is underway）", "language": "zh", "english": "Customs clearance is underway", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Import clearance under way, hours after the landing, in Chinese and in English in brackets."}
   ]
 }

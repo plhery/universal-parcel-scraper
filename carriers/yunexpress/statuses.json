@@ -1567,6 +1567,8 @@
     {"wording": "Arrival scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Relayed from Speedy: its arrival scan at one of its offices, as Speedy's own map reads it."},
     {"wording": "Preparing for transport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Relayed from Speedy: the parcel prepared for its next leg."},
     {"wording": "Unsuccessful delivery routed to office, self-collecting recipient", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Relayed from Speedy: the round that did not deliver the parcel, which goes to an office for the recipient to collect."},
-    {"wording": "Prepared for self-collecting by consignee", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Relayed from Speedy: that office holding the parcel for the recipient, as Speedy's own map reads it."}
+    {"wording": "Prepared for self-collecting by consignee", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Relayed from Speedy: that office holding the parcel for the recipient, as Speedy's own map reads it."},
+    {"wording": "LOCKER_CHANGED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Relayed from Posti with the locker's street address, minutes after its terminal's sort: the recipient's choice of another parcel locker, not a movement, so it has no stage and the parcel keeps the one it had."},
+    {"wording": "Delivery instructions are provided by the recipient.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Relayed from the Norwegian last mile while the parcel is still in China, before the flight: the recipient's delivery instructions, not a movement, so it has no stage and the parcel keeps the one it had."}
   ]
 }

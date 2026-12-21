@@ -120,6 +120,16 @@ describe('YSD Post tracking adapter', () => {
     // Canada Post's pickup is on the UTC Canada Post labels it with, not the city's clock.
     expect(ysdPostClock({ clock: '2026-12-08 19:20:35', written: '2026-12-09 15:00:00', content: 'Sampleton,Shipment picked up by Canada Post',
       location: 'Sampleton,ON', code: '' })).toEqual({ offset: '+00:00' });
+    // Straightship's rows are on the UTC its page states, once a Straightship station has scanned the parcel; the line's own are not.
+    const station = { clock: '2026-06-18 09:35:57', written: '2026-06-20 09:50:21', content: 'Package is received at a Straightship station (Sampleton, ON)',
+      location: 'Canada,ON,Sampleton', code: '' };
+    const issue = { clock: '2026-06-17 00:31:02', written: '2026-06-18 10:05:58', content: 'Delivery in progress-Address Issue (please e-mail to make arrangement)',
+      location: 'Canada,ON,Sampleton', code: '' };
+    const registration = { clock: '2026-06-08 19:56:14', written: '2026-06-10 10:56:46', content: 'Package information is created in the system', location: '', code: '' };
+    for (const row of [station, issue, registration]) expect(ysdPostClock(row, [registration, station, issue]), row.content).toEqual({ offset: '+00:00' });
+    expect(ysdPostClock(issue, [issue])).toBe('wall');
+    const cleared = { clock: '2026-06-10 12:15:37', written: '2026-06-11 11:00:07', content: 'Released from customs: customs cleared.', location: '', code: '' };
+    expect(ysdPostClock(cleared, [cleared, station])).toBe('wall');
   });
 
   it('maps every wording it lists, and the app reads the map', () => {
@@ -130,6 +140,15 @@ describe('YSD Post tracking adapter', () => {
     // The destination's import clearance, then its warehouse and facility before the last mile.
     for (const [description, stage] of [['Customs clearance is in progress', 'customs'], ['Clearance processing completed - Import', 'in_transit'],
       ['Warehouse pickup', 'in_transit'], ['Arrived at facility', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    // Straightship's rows on the line to Canada, the town and province in brackets: Straightship's map, but for its record of the
+    // shipper's data and its first scan, which come after the line's pickup in China.
+    for (const [description, stage] of [['Package information is created in the system', 'in_transit'],
+      ['Package Received with Origin Scan warehouse (Sampleton, ON)', 'in_transit'], ['Package is received at a Straightship station (Sampleton, ON)', 'in_transit'],
+      ['Package will be delivered before 9:00pm (Sampleton, ON)', 'out_for_delivery'],
+      ['Delivery in progress-Address Issue (please e-mail to make arrangement)', 'exception'], ['Shipment Address error has been corrected', 'in_transit'],
+      ['Delivery Not Completed', 'failed_attempt'], ['Package is being returned to shipper', 'returned']] as const) {
       expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
     // YanWen's, iMile's and SpeedX's records of the last-mile number keep the stage of the scan before them, whatever number they name.
