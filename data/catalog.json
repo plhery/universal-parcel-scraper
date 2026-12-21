@@ -74178,7 +74178,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^JCE[A-Z]{2}\\d{10}YQ$",
+        "pattern": "^JC(?:E[A-Z]{2}|B)\\d{10}YQ$",
         "confidence": "high"
       },
       {

@@ -64,6 +64,18 @@
       "note": "Made-up number in the shape of a parcel a reader looked up: JCE, two letters, ten digits and YQ, which JCEX's tracker answered as the waybill and order number of an order whose information had been sent. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
     },
     {
+      "number": "JCB9900000007YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-21",
+      "expect": {
+        "carrier": "jcex",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel a reader looked up: JCB, ten digits and YQ, which JCEX's tracker answered as the waybill and order number of an order whose information had been received. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "1120000000DH",
       "role": "shipment",
       "evidence": "synthetic",

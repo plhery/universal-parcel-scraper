@@ -21,6 +21,7 @@ const RELAYED = 'JCZ9900000003DH';
 const UNKNOWN = 'JCZ9999999999DH';
 const SEA = 'JCZ9900000004IN';
 const YQ = 'JCEZK9900000004YQ';
+const JCB = 'JCB9900000007YQ';
 const READ = Date.parse('2026-05-01T00:00:00Z');
 
 type Row = Record<string, unknown>;
@@ -38,9 +39,9 @@ const reply = (body: unknown, init: ResponseInit = {}) => new Response(typeof bo
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('JCEX numbers', () => {
-  it('claims JCZ, ten digits and DH or IN, JCE, two letters, ten digits and YQ, and nothing shorter, longer or under another affix', () => {
-    for (const number of [NUMBER, SEA, YQ]) expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'jcex', confidence: 'high', candidates: ['jcex'] });
-    for (const other of ['JCZ990000001DH', 'JCZ99000000011DH', 'JCX9900000001DH', 'JCZ9900000001DE', 'JCZ9900000001IM', 'JCZ990000001IN', 'XJCZ9900000001DH', 'JCZ9900000001DHX', 'JCEZ9900000004YQ', 'JCEZK990000004YQ', 'JCEZK99000000041YQ', 'JCEZK9900000004QQ', 'JCXZK9900000004YQ', 'JCEZ19900000004YQ']) {
+  it('claims JCZ, ten digits and DH or IN, JCE and two letters or JCB, ten digits and YQ, and nothing shorter, longer or under another affix', () => {
+    for (const number of [NUMBER, SEA, YQ, JCB]) expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'jcex', confidence: 'high', candidates: ['jcex'] });
+    for (const other of ['JCZ990000001DH', 'JCZ99000000011DH', 'JCX9900000001DH', 'JCZ9900000001DE', 'JCZ9900000001IM', 'JCZ990000001IN', 'XJCZ9900000001DH', 'JCZ9900000001DHX', 'JCEZ9900000004YQ', 'JCEZK990000004YQ', 'JCEZK99000000041YQ', 'JCEZK9900000004QQ', 'JCXZK9900000004YQ', 'JCEZ19900000004YQ', 'JCB990000007YQ', 'JCB99000000071YQ', 'JCBZ9900000007YQ', 'JCB9900000007YP', 'JCA9900000007YQ']) {
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('jcex');
     }
   });
@@ -101,10 +102,12 @@ describe('JCEX HTTP adapter', () => {
     expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ numberList: [SEA] });
   });
 
-  it('tracks a waybill of JCE, two letters, ten digits and YQ, which JCEX names as the shipment\'s waybill and order number', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(fixture('delivered')).replaceAll(NUMBER, YQ)));
-    await expect(carrier(fetcher).track({ number: YQ.toLowerCase() })).resolves.toMatchObject({ current_stage: 'delivered' });
-    expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ numberList: [YQ] });
+  it('tracks a waybill of JCE and two letters or JCB, ten digits and YQ, which JCEX names as the shipment\'s waybill and order number', async () => {
+    for (const waybill of [YQ, JCB]) {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(fixture('delivered')).replaceAll(NUMBER, waybill)));
+      await expect(carrier(fetcher).track({ number: waybill.toLowerCase() })).resolves.toMatchObject({ current_stage: 'delivered' });
+      expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ numberList: [waybill] });
+    }
   });
 
   it('reads back the quotes and ampersands the tracker escapes for HTML in wordings and places', () => {
