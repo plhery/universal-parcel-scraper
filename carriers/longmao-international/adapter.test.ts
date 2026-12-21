@@ -76,8 +76,9 @@ describe('Longmao International', () => {
     expect(parseKingtransRecord(record(ROWS.slice(2)), UNKNOWN, TENANT)).toMatchObject({ last_update: '2026-03-03T02:48:44+13:00' });
     expect(parseKingtransRecord(record(ROWS.slice(2)), UNKNOWN, TENANT)).not.toHaveProperty('last_update_local');
     expect(parseKingtransRecord(record(ROWS, 'AUSTRALIA'), UNKNOWN, TENANT).events!.some((event) => event.time)).toBe(false);
-    // The partner's arrival at the airport the parcel flies from.
+    // The partner's arrival at the airport the parcel flies from, and the export declaration started before it.
     expect(longmaoStage('Arrived at the origin international airport')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(longmaoStage('The country of origin commences customs declaration.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // The flight, and NZ Post's record of the shipment's data while the parcel waits at that airport, which moves nothing.
     expect(longmaoStage('International flight has departed')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'longmao-international', providerCode: null, description: 'International flight has arrived' }))
