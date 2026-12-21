@@ -38,7 +38,8 @@ post. Tracked through the lookup its tracker page makes.
   They are kept as `local_time`, and the reply's order stands. A scan with another offset keeps
   it.
 - Codes are APC's own and mean the same for every partner. The map reads the code; the wording
-  is APC's.
+  is APC's. A scan that comes without its code is read by that wording, when the catalog files it
+  under one stage whatever the code.
 - Places are kept when they hold no digit, which a street or postcode would. The label's place
   can be the sender's, and a delivery, an attempt or a return can happen at the recipient's
   address, so their places are never kept, nor those of unknown codes worded that way.

@@ -7,7 +7,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode, explicitOffsetTime, mislabeledWallTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { apcOwnScan, apcStage } from './status.js';
+import { apcOwnScan, apcStage, apcWordingStage } from './status.js';
 
 export const PROVIDER = 'APC Postal Logistics';
 export const CARRIER = 'apc-postal-logistics';
@@ -62,7 +62,7 @@ function scanClock(value: unknown, code: string): { time: string } | { local_tim
  * not kept; elsewhere only a name without digits is.
  */
 function place(value: unknown, code: string, stage: Stage | undefined): string {
-  if (code === 'DR' || (stage && AT_ADDRESS.includes(stage))) return '';
+  if (code === 'DR' || stage === 'registered' || (stage && AT_ADDRESS.includes(stage))) return '';
   const text = clean(value, 80);
   return PLACE.test(text) ? text : '';
 }
@@ -77,7 +77,8 @@ function scan(row: unknown, partner: string | undefined): CarrierEvent {
     description = clean(description.replaceAll('{TRACK_NUMBER}', partner ?? ''), 200).replace(/\s+([.,;:])/g, '$1');
   }
   if (!description) throw new SchemaError(PROVIDER, 'APC returned a scan without its description');
-  const stage = code ? apcStage(code) : undefined;
+  // A scan given without its code is read by APC's own wording.
+  const stage = code ? apcStage(code) : apcWordingStage(description);
   // An unknown code's wording still decides whether its place can be an address.
   const worded = stage ?? classifyWording(description).stage;
   const location = place(row.location, code, worded);

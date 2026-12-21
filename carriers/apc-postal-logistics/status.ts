@@ -1,5 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 /**
  * The event codes APC's tracker gives its own scans and the partners' scans it
@@ -50,6 +51,19 @@ export function apcStage(code: string): Stage | undefined {
   return CODES.get(apcCodeKey(code));
 }
 
+// APC's own wordings, each with the one stage its catalog files it under whatever the code, for a scan the tracker
+// or a provider gives without its code. A wording filed under two stages has none.
+const WORDINGS: ReadonlyMap<string, Stage | null> = statuses.entries.reduce((stages, { wording, stage }) => {
+  const key = normalizeStatusWording(wording);
+  const known = stages.get(key);
+  return stages.set(key, known === undefined || known === stage ? stage as Stage : null);
+}, new Map<string, Stage | null>());
+
+/** The stage of one of APC's own wordings given without its code, or nothing for another wording. */
+export function apcWordingStage(wording: string): Stage | undefined {
+  return WORDINGS.get(normalizeStatusWording(wording)) ?? undefined;
+}
+
 /** Whether a code is one of APC's own facility scans. */
 export function apcOwnScan(code: string): boolean {
   return OWN.has(apcCodeKey(code));
@@ -57,7 +71,8 @@ export function apcOwnScan(code: string): boolean {
 
 export const statusMap: CarrierStatusMap = {
   codeKey: apcCodeKey,
-  stage: (code) => (code ? apcStage(code) : undefined),
+  stage: (code, wording) => (code ? apcStage(code) : apcWordingStage(wording)),
+  wholeWording: true,
   gaps: [
     { code: '340', note: 'Names the delivery partner\'s number for the parcel; it moves nothing.' },
   ],

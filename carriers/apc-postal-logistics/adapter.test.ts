@@ -117,6 +117,15 @@ describe('APC Postal Logistics HTTP adapter', () => {
         ['2026-03-04T09:10:00Z', 'Label created.', null, 'DR', 'registered'],
       ]);
     expect(result.events![0]).not.toHaveProperty('stage_source');
+    // A scan the tracker gives without its code is read by APC's own wording.
+    const uncoded = parseApcPostalLogistics(changed('in-transit', (reply) => { for (const event of reply.events) delete event.code; }), TRANSIT);
+    expect(uncoded.events!.map((event) => [event.description, event.location ?? null, event.stage ?? null])).toEqual([
+      ['Synthetic status.', 'Example Depot', null], ['Delivery attempted, recipient not available.', null, null],
+      ['On the way.', 'Exampleville, ON', 'in_transit'], ['Departed APC facility, on the way.', 'East Rutherford, NJ', 'in_transit'],
+      ['Order processed and ready for export at APC.', 'East Rutherford, NJ', 'in_transit'], ['Arrived at APC.', 'East Rutherford, NJ', 'accepted'],
+      // The label's place can be the sender's.
+      ['Label created.', null, 'registered'],
+    ]);
     // The page stops showing the estimate once the parcel arrives.
     expect(parseApcPostalLogistics(changed('in-transit', (reply) => { reply.hasArrived = true; }), TRANSIT)).toMatchObject({ expected_delivery: null });
   });
@@ -318,6 +327,10 @@ describe('APC Postal Logistics status vocabulary', () => {
         .toEqual({ kind: 'intentional_gap', note: gap.note });
     }
     expect(statusMapAnswer({ carrier: 'apc-postal-logistics', providerCode: '998', description: 'Synthetic status.' })).toEqual({ kind: 'unknown' });
-    expect(statusMapAnswer({ carrier: 'apc-postal-logistics', providerCode: null, description: 'Delivered.' })).toEqual({ kind: 'unknown' });
+    // A scan given without its code reads by APC's own wording, and another wording stays unknown.
+    expect(statusMapAnswer({ carrier: 'apc-postal-logistics', providerCode: null, description: 'Order processed and ready for export at APC.' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'apc-postal-logistics', providerCode: null, description: 'Delivered.' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'apc-postal-logistics', providerCode: null, description: 'Synthetic status.' })).toEqual({ kind: 'unknown' });
   });
 });
