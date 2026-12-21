@@ -8,7 +8,7 @@
  * missing here has no known clock: its scans borrow a zone in the adapter, as
  * a guess, or keep their wall time.
  */
-import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_ZONE, cainiaoInChina } from '../../carriers/aliexpress/clock.js';
+import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_ZONE, CAINIAO_HUB_EUROPE, cainiaoInChina } from '../../carriers/aliexpress/clock.js';
 import { royalMailLabelsPartners, royalMailPartnerWall } from '../../carriers/royal-mail/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
@@ -78,7 +78,9 @@ const UTC_SUFFIX = /(?:Z|[+-]00:?00)$/i;
  * at 00:11 British summer time at 22:11, Swiss Post's posting at 10:05 Zurich
  * time at 08:05; an Australian office's departure and DHL's own scans in
  * Germany, read on Berlin's clock, came an hour early. A copy of the postal
- * union's records names its office by UPU code.
+ * union's records names its office by UPU code. These copies are dated to the
+ * minute. The rows of DHL's own feed keep its seconds and are on Berlin's wall
+ * clock already: read back from UTC, they came an hour after DHL's own.
  */
 const BERLIN_UTC_COPIES = 'DHL Germany';
 const BERLIN = 'Europe/Berlin';
@@ -156,12 +158,12 @@ const feedCopy = (service: string, carrier: string | null) => service === SPRING
 
 /**
  * A scan's `dt` as its service's wall clock: without the UTC suffix Postal
- * Ninja writes on some, DHL Germany's back on Berlin's clock; the `dt` itself
+ * Ninja writes on some, DHL Germany's to the minute back on Berlin's clock; the `dt` itself
  * otherwise. A scan of Spring GDS's feed that the feed dates in UTC is its UTC
  * instant instead.
  */
 export function wallClock(service: string, dt: string, location = '', description = '', carrier: string | null = null): string {
-  if (service === BERLIN_UTC_COPIES) {
+  if (service === BERLIN_UTC_COPIES && TO_THE_MINUTE.test(dt)) {
     const written = DateTime.fromISO(dt, { zone: 'UTC' });
     if (written.isValid) return written.setZone(BERLIN).toFormat("yyyy-MM-dd'T'HH:mm:ss");
   }
@@ -410,6 +412,14 @@ const CAINIAO_DESTINATION_LEG = new RegExp(`^(?:${[
 ].join('|')})(?:\\.\\s.*)?$`, 'is');
 
 /**
+ * Cainiao's arrival at the linehaul office is on Central European time on a parcel to Europe, its hub's, and otherwise on
+ * the destination's clock, as ParcelsApp's copy is read: on a parcel to Israel it came two hours after Cainiao's own row
+ * once it was taken for UTC.
+ */
+const CAINIAO_LINEHAUL = /^arrived at the linehaul office(?:\.\s.*)?$/is;
+const CAINIAO_HUB_ZONE = 'Europe/Paris';
+
+/**
  * Anjun's delivery in Brazil, where it delivers every parcel: the round, a failed or completed
  * delivery and a pickup point's hold. Anjun's tracker keeps its Brazilian scans on Brasília's
  * clock, São Paulo's, wherever the site is, and Postal Ninja copies them at that wall clock to
@@ -426,7 +436,8 @@ const anjunLastMile = ({ service, stage }: Pick<Scan, 'service' | 'stage'>): boo
  * destination's clock and lending it to no other step.
  */
 export function destinationLeg(scan: Pick<Scan, 'service' | 'description' | 'stage'>): boolean {
-  return scan.service === CAINIAO ? CAINIAO_DESTINATION_LEG.test(scan.description.trim()) : anjunLastMile(scan);
+  const wording = scan.description.trim();
+  return scan.service === CAINIAO ? CAINIAO_DESTINATION_LEG.test(wording) || CAINIAO_LINEHAUL.test(wording) : anjunLastMile(scan);
 }
 
 /**
@@ -468,6 +479,9 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
   if (MIDNIGHT.test(wall) || (TWELVE_HOUR_CLOCKS.has(service) && wall.slice(11, 13) === '12' && !delivered)) return false;
   if (service === CAINIAO && originLeg(scan, journey.destination)) return at(CAINIAO_CHINA_ZONE, 'carrier');
   if (anjunLastMile(scan)) return at(ANJUN_BRAZIL_ZONE, 'destination');
+  if (service === CAINIAO && journey.destination && CAINIAO_HUB_EUROPE.has(journey.destination) && CAINIAO_LINEHAUL.test(description.trim())) {
+    return at(CAINIAO_HUB_ZONE, 'destination');
+  }
   const arrived = destinationLeg(scan) && journey.destination ? at(countryTimeZone(journey.destination), 'destination') : null;
   if (arrived) return arrived;
   if (service === FOUR_PX && locationCountry(locationParts(location)) === 'CN') return at('UTC', 'carrier');

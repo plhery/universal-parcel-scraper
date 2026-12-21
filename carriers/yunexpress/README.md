@@ -48,7 +48,10 @@ local carrier", "Transport to delivery centre") come on UTC, newest or not:
 the arrival La Poste dates 18:08:37+02:00 came as 16:08:37, and 14:21:33+01:00
 in winter as 13:21:33. Read on Paris time, they showed twice beside La Poste's
 own. The record states Paris's offset for them as well, but its delivery
-office's scans keep the office's clock. Storage timezone fields never supply scan offsets. China's
+office's scans keep the office's clock. CTT Express's rows, relayed for a parcel it delivers in Spain
+or Portugal ("En Transito Internacional", "Delegación de tránsito"), come on UTC too, at the second its
+own tracker gives, the first of them among China's rows; YunExpress's rows between them are on the
+destination's clock. Storage timezone fields never supply scan offsets. China's
 rows name only the country, so a row without a place on China's leg, up to the
 flight out ("International flight has departed" or "Departed from AIRPORT"), is
 dated on China's clock when the nearest row with a place, the older one first, is
@@ -103,8 +106,8 @@ records ("Sender goods issue") name while the parcel is still in China, nor the 
 country DHL's pre-advice ("Shipment in transit to DHL") names before the flight out. The
 pre-advice keeps that country's clock, the offset its latest-scan record states. The other
 notices a last-mile carrier writes among China's rows keep that carrier's digits: DPD's data
-record is on Germany's clock, Canada Post's on Toronto's, and CTT Express's statuses on UTC, as
-the latest-scan record states for them later on. The line's pickup at the sender's warehouse
+record is on Germany's clock and Canada Post's on Toronto's, as the latest-scan record states
+for them later on. The line's pickup at the sender's warehouse
 ("Pick up at shipper's warehouse") names the destination country too, and is on China's clock:
 read on Chile's, it came after the operation hub's scans it precedes. A partner's place can give
 its town twice ("MADRID, MADRID, ES"), which is read once, and the row takes over

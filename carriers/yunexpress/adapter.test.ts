@@ -605,6 +605,22 @@ describe('YunExpress captured response projection', () => {
       '2026-03-19T13:39:00-05:00', '2026-03-18T13:39:00-05:00', undefined, undefined]);
   });
 
+  it("reads CTT Express's rows on UTC wherever they are listed, and YunExpress's own around them on the destination's clock", () => {
+    const payload = placing({ 0: '', 1: '', 2: '', 3: '', 4: '' });
+    const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
+    const info = payload.ResultList[0].TrackInfo;
+    info.DestinationCountryCode = 'ES';
+    Object.assign(info.LastTrackEvent, { ProcessContent: 'Entregado', ProcessLocation: '', GmtProcessTimezone: 'GMT+00:00' });
+    ['Entregado', 'Delegación de tránsito', 'Delivered to local carrier', 'International flight has arrived', 'En Transito Internacional']
+      .forEach((wording, at) => { rows[at].ProcessContent = wording; });
+    expect(parse(payload, NUMBER).events?.slice(0, 5).map((event) => event.time)).toEqual(['2026-03-20T13:39:00Z', '2026-03-19T13:39:00Z',
+      '2026-03-18T13:39:00+01:00', undefined, expect.stringMatching(/T\d{2}:\d{2}:\d{2}Z$/)]);
+    // The same words elsewhere, or without one of CTT Express's own, are another carrier's.
+    rows[1].ProcessContent = 'Departed from facility';
+    rows[4].ProcessContent = 'In Transit';
+    expect(parse(payload, NUMBER).events?.[4]?.time).toBeUndefined();
+  });
+
   it("keeps J&T Express Australia's wall clocks on a parcel bound for Australia, without the Sydney offset the latest-scan record labels one with", () => {
     const payload = placing({});
     const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);

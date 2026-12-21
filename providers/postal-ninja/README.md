@@ -104,7 +104,8 @@ capture failure.
   Mail's customs scans in Milan at 00:01 and 23:06 came at 22:01 and 21:06, its departure from
   Belfast at 00:11 British summer time at 22:11, and Swiss Post's posting at 10:05 Zurich time at
   08:05; an Australian office's departure and DHL's own scans in Germany fit the same reading.
-  Its scans are read back on Berlin's clock. Its copies of
+  Its scans to the minute are read back on Berlin's clock. The rows of DHL's own feed keep their seconds and
+  are on Berlin's wall clock already: read back, they came an hour after DHL's own. Its copies of
   the postal union's records, which name the office by its UPU code (`ITMILR`), are placed on
   that office's clock in any history; a scan that names none borrows a zone like any other.
   Read on a carrier's zone they borrowed, Royal Mail's London time, the copies came hours early
@@ -143,8 +144,9 @@ capture failure.
   delivering carrier's round, are read on the destination's clock when it keeps one: on a PostNL
   item to the UK, read on the Amsterdam clock routing passes for PostNL, they came an hour before
   Royal Mail's own scans. The customs' start on parcels to Australia and New Zealand is on China's
-  clock, as Cainiao's feed states it. Its scans at the transit hub, between the two, borrow no zone from
-  either.
+  clock, as Cainiao's feed states it. Its arrival at the linehaul office is on Central European time on
+  a parcel to Europe and on the destination's clock elsewhere, as ParcelsApp's copy is. Its scans at the
+  transit hub, between the two, borrow no zone from either.
   4PX's scans in China are in UTC: its pickup at 21:08:31 on 4PX's own +08:00 came at
   13:08:31, and read on the Berlin zone routing passes for the DHL Germany parcel it went on,
   an hour early. They are placed by the country their location names, in any history, and its

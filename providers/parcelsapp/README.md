@@ -717,7 +717,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   arrival at the destination's airport or port to the batch handed to the delivering carrier, at
   the destination's offset, so ParcelsApp's copies of those rows take the destination's clock, or
   keep their wall clock when it keeps several: read on China's, a parcel's arrival and clearance
-  in Britain came eight hours before Yanwen's own rows of them. So was "Japan Post" (2026-10-11): Japan Post's portal gives local
+  in Britain came eight hours before Yanwen's own rows of them. The delivering carrier's rows that Yanwen and WanbExpress
+  relay in Yanwen's sentences ("Your shipment has arrived at sorting center") take that clock too: read on
+  China's, a French arrival and sort came seven hours before Cainiao's own. So was "Japan Post" (2026-10-11): Japan Post's portal gives local
   times, 10:27 for a delivery in Japan that Cainiao dates 10:27 GMT+9 and Ship24 01:27Z.
   So were "Yodel" and "InPost UK", InPost's UK network, and "Collect+", PayPoint's
   shop network, on London time: InPost's own offsets give the same instants. So was "XZG", a

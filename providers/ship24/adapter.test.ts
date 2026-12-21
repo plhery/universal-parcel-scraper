@@ -573,6 +573,14 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       .toEqual(['2026-10-20T03:55:00.000Z', '2026-10-17T01:50:00.000Z']);
   });
 
+  it('reads FedEx International Connect\'s rows at Canada Post\'s facility in UTC, as its adapter does', () => {
+    // On Toronto's clock, a hub scan came five hours after FIC's own.
+    expect(feed('fedex-cross-border-tracking', 'FedEx Cross Border', [
+      ['2026-12-18T21:06:00', 'CANADA POST CORPORATION FACILITY, TORONTO-A', 'IN TRANSIT - HUB SCAN'],
+      ['2026-12-10T22:28:38', 'Example, United Kingdom', 'ACCEPTED AT FEDEX PROCESSING CENTRE']], { origin_country_code: 'GB', destination_country_code: 'CA' }))
+      .toEqual(['2026-12-18T21:06:00.000Z', '2026-12-10T22:28:38.000Z']);
+  });
+
   it('turns 4PX\'s instant back into the wall clock it read on China\'s, then places it', () => {
     expect(feed('4px-tracking', '4PX', [['2026-05-26T06:30:03+00:00', 'US  NY  EXAMPLE TOWN 12345'], ['2026-05-24T23:39:05+00:00', 'US     '],
       ['2026-05-21T12:35:30+00:00', 'CN'], ['2026-05-21T09:08:01+00:00', 'US  NY  EXAMPLE TOWN 12345'], ['2026-05-21T09:04:13+00:00', undefined]],

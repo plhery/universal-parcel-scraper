@@ -32,6 +32,7 @@ import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
 import { dpdNetworkZone } from '../../carriers/dpd-uk/clock.js';
 import { ELTA_RELAY_ZONE, eltaRelayedRow } from '../../carriers/elta/clock.js';
 import { epostGlobalCopyZone, epostGlobalOwnRow } from '../../carriers/epost-global/status.js';
+import { ficUtcPlace } from '../../carriers/fedex-international-connect/parser.js';
 import { gofoScanZone } from '../../carriers/gofo/clock.js';
 import { HUAHAN_ZONE, huahanBeijingArrival, huahanRelayZones } from '../../carriers/huahan/clock.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
@@ -375,13 +376,16 @@ function feedOf(scan: Record<string, unknown>): Feed | null {
  * Feeds whose offset-less timestamps are UTC instants, not wall clocks. InPost
  * UK's give the instants InPost's hub dates with an offset, which Collect+'s
  * copies of the same scans date "+01:00" on London's summer clock (2026-10-16).
- * LM Parcel's give the instant of its epoch, whose `datetime` says Z.
+ * LM Parcel's give the instant of its epoch, whose `datetime` says Z. So are the
+ * rows at Canada Post's facility in FedEx International Connect's feed, which its
+ * adapter reads on UTC: on Toronto's clock, a hub scan came five hours late.
  */
 const UTC_FEEDS = new Set(['inpost-uk-tracking', 'lm-parcel-tracking']);
 
 function utcClock(scan: Record<string, unknown>): unknown {
   const code = isRecord(scan.courier) ? scan.courier.crawler_code : null;
-  return typeof code === 'string' && UTC_FEEDS.has(code) && typeof scan.timestamp === 'string'
+  const utc = (typeof code === 'string' && UTC_FEEDS.has(code)) || (typeof scan.location === 'string' && ficUtcPlace(scan.location));
+  return utc && typeof scan.timestamp === 'string'
     && !EXPLICIT_OFFSET_PATTERN.test(scan.timestamp) ? `${scan.timestamp}Z` : scan.timestamp;
 }
 
@@ -840,7 +844,9 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     // Another feed's offset-less scan takes the parcel's named clock at once;
     // a relabelling feed's first borrows from its neighbours (below), and a
     // forwarding job's keeps its wall clock.
-    const unnamed = feed || (forwarding && isRecord(raw.courier) && raw.courier.crawler_code === 'mainfreight-tracking');
+    // So does Korea Post's row outside its Korean leg: another post's, or an office's abroad.
+    const unnamed = feed || (forwarding && isRecord(raw.courier) && raw.courier.crawler_code === 'mainfreight-tracking')
+      || (feedCode(raw) === 'kpost-tracking' && !histories.get(raw));
     // Correos's copy of an origin post's scan takes that post's clock, or keeps its wall clock.
     const sent = wall ? correosOriginCopy(raw, journey) : undefined;
     // A partner's row ePost Global relays after its handover, as ePost Global's adapter reads it: a wall clock, or the

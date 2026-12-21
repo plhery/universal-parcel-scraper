@@ -36,7 +36,7 @@ import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from
 import { countryName, militaryPostOffice } from '../../places/trackingLocation.js';
 import { countryZones, hasSeveralClocks, keepsZone, mainZone, otherRegionZones } from '../../places/zones.js';
 import { captureFailure, capturedBodies, loadCapture, type CaptureSpec } from '../shared/capture.js';
-import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_LEG, CAINIAO_CHINA_ZONE } from '../../carriers/aliexpress/clock.js';
+import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_LEG, CAINIAO_CHINA_ZONE, CAINIAO_HUB_EUROPE } from '../../carriers/aliexpress/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
 import { morningGlobalOffset, morningGlobalPlace } from '../../carriers/morning-global/clock.js';
 import { OMNIPARCEL_DEFAULT_CLOCK, OMNIPARCEL_NUMBER } from '../../carriers/seko/clock.js';
@@ -466,9 +466,6 @@ const uspsAhead = (name: unknown, location: string, zone: string | null, event: 
   nameKey(name) === 'usps' && !!location && !!zone && typeof event.time === 'string' && Date.parse(event.time) > readAt + USPS_AHEAD_MS;
 // Known clocks that are the destination or origin country's (`knownClock`).
 const DESTINATION = 'destination';
-// Destinations in the European Union, the European Economic Area, Switzerland and the UK.
-const EUROPE: ReadonlySet<string> = new Set(['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE',
-  'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'CH', 'GB']);
 const ORIGIN = 'origin';
 const wordings = (list: readonly string[]) => new RegExp(`^(?:${list.join('|')})$`, 'i');
 // EMS's last-mile scans, which happen in the destination.
@@ -609,7 +606,7 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
     { wording: wordings(['import clearance start']), zone: CAINIAO_CHINA_ZONE, among: CAINIAO_CHINA_CUSTOMS_START },
     { wording: CAINIAO_IMPORT_CUSTOMS, zone: 'Europe/Paris', among: HUB_CUSTOMS },
     { wording: CAINIAO_IMPORT_CUSTOMS, zone: DESTINATION, via: { PT: 'ES' }, main: true },
-    { wording: wordings(['arrived at linehaul office']), zone: 'Europe/Paris', among: EUROPE },
+    { wording: wordings(['arrived at linehaul office']), zone: 'Europe/Paris', among: CAINIAO_HUB_EUROPE },
     { wording: wordings(['arrived at linehaul office']), zone: DESTINATION, main: true },
     { wording: wordings(['your shipment has arrived at sorting center', 'your shipment has been processed at sorting center and ready for shipping']),
       zone: 'Europe/Madrid' },
@@ -617,7 +614,7 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
     { wording: wordings(CAINIAO_LAST_MILE), zone: 'UTC', to: 'GB' },
     { wording: wordings(CAINIAO_LAST_MILE), zone: DESTINATION, except: 'GB' },
     { wording: wordings(['arrive at transit country or facility', 'parcel outbound from transit facility', 'depart from transit country or district']),
-      zone: 'Europe/Paris', among: EUROPE },
+      zone: 'Europe/Paris', among: CAINIAO_HUB_EUROPE },
   ]],
   ['mailamericas', [
     { wording: MAILAMERICAS_TRANSSHIPMENT, zone: EMIRATES_HUB_ZONE, from: 'AE' },
@@ -761,6 +758,12 @@ const YANWEN_DESTINATION_LEG = /^(?:arrived at destination airport|port of desti
  * clock, came seven hours before Yanwen's own instant of it.
  */
 const YANWEN_LAST_MILE = /^your shipment (?:has been accepted by delivery carrier|has arrived at sorting center|is in process at sorting center|has been processed at sorting center and ready for shipping|is out for delivery|has been delivered successfully)$/i;
+/**
+ * The delivering carrier's rows WanbExpress relays in Cainiao's step and Yanwen's sentence ("Sorting Center Inbound, Your
+ * shipment has arrived at sorting center") are on the destination's clock: read on WanbExpress's Chinese one, a French
+ * arrival and sort came seven hours before Cainiao's own rows of them, stated +01:00.
+ */
+const WANB_LAST_MILE = /^(?:sorting center (?:inbound|sorting|outbound)|delivery carrier accepted|out for delivery|delivered), your shipment \S/i;
 /**
  * Speedaf's own feed dates each scan on its site's clock: China's up to the
  * departing flight ("Cargo flight departured"), then the destination's.
@@ -2003,6 +2006,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   }
   if (key === 'sunyousytrack' && SUNYOU_DESTINATION_LEG.test(status.trim())) return sunyouDestinationZone(scanLocation(name, state.location), destination);
   if (carrier === 'yanwen' && (YANWEN_DESTINATION_LEG.test(status.trim()) || YANWEN_LAST_MILE.test(status.trim()))) return countryTimeZone(destination);
+  if (carrier === 'wanbexpress' && WANB_LAST_MILE.test(status.trim())) return countryTimeZone(destination) ?? undefined;
   if (carrier === 'imile') {
     const country = countryCode(destination);
     return IMILE_FORWARDER_COPY.test(status.trim()) ? 'Asia/Shanghai' : country ? imileCountryClock(country) : null;

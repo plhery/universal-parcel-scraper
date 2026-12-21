@@ -297,6 +297,9 @@ describe('Postal Ninja result parsing', () => {
     const german = 'RR123456785AU';
     expect(times(parsePostalNinjaResponse(postal(german, 'DE', [{ ds: 'DHL Germany', dt: '2026-11-05T09:40:00', dsc: 'Item at sorting centre' }]),
       german, 'Europe/Berlin'))).toEqual(['2026-11-05T09:40:00.000Z']);
+    // Its own feed's rows keep their seconds, on Berlin's wall clock already.
+    expect(times(parsePostalNinjaResponse(postal(german, 'DE', [{ ds: 'DHL Germany', dt: '2026-11-05T10:40:21', dsc: 'Item at sorting centre' }]),
+      german, 'Europe/Berlin'))).toEqual(['2026-11-05T09:40:21.000Z']);
   });
 
   it('gives Royal Mail\'s Australian and American scans, after it leaves the UK, the wall clock under Royal Mail\'s label', () => {
@@ -397,7 +400,7 @@ describe('Postal Ninja result parsing', () => {
       { ds: 'Cainiao', dt: '2026-08-06T16:39:00', dsc: 'Export customs clearance complete successfully' },
       { ds: 'Cainiao', dt: '2026-08-07T22:30:00', dsc: 'Leaving the origin country or region' },
       { ds: 'Cainiao', dt: '2026-08-08T05:07:00', dsc: 'Departed from the departure country or region' },
-      // On either side's clock, as Cainiao's feed dates it: it borrows routing's zone, not China's.
+      // On Central European time, its European hub's.
       { ds: 'Cainiao', dt: '2026-08-08T15:09:00', dsc: 'Arrived at the linehaul office' },
       { ds: 'Swiss Post', dt: '2026-08-10T09:00:00', dsc: 'Sorting', loc: 'Example, 0000, Switzerland' },
     ]);
@@ -416,10 +419,19 @@ describe('Postal Ninja result parsing', () => {
     // A delay at that sorting centre, which AliExpress's feed dates +08:00 at the same digits.
     expect(times(parsePostalNinjaResponse(postal(item, 'CH', [{ ds: 'Cainiao', dt: '2026-08-06T00:19:51',
       dsc: 'Processing delay at the sorting center', loc: 'Example Town' }]), item, 'Europe/Zurich', 'swiss-post'))).toEqual(['2026-08-05T16:19:51.000Z']);
-    // Without a zone from routing, the step in China keeps its clock and the later scan its wall time.
+    // Without a zone from routing, both keep their clocks; outside Europe the linehaul office's is the destination's.
     expect(times(parsePostalNinjaResponse(postal(item, 'CH', reply.track.events.slice(4, 6)), item))).toEqual([
-      'local 2026-08-08T15:09:00', '2026-08-07T21:07:00.000Z',
+      '2026-08-08T13:09:00.000Z', '2026-08-07T21:07:00.000Z',
     ]);
+    expect(times(parsePostalNinjaResponse(postal(item, 'IL', reply.track.events.slice(4, 6)), item))).toEqual([
+      '2026-08-08T12:09:00.000Z', '2026-08-07T21:07:00.000Z',
+    ]);
+    // The warehouse's steps on a parcel to Brazil, which AliExpress's own rows date +08:00 at the same digits.
+    expect(times(parsePostalNinjaResponse(postal(item, 'BR', [
+      { ds: 'Cainiao', dt: '2026-08-05T16:46:11', dsc: 'Package is ready for shipping from the warehouse' },
+      { ds: 'Cainiao', dt: '2026-08-05T22:14:52', dsc: 'Received by logistics company' },
+      { ds: 'Cainiao', dt: '2026-08-05T23:37:10', dsc: 'Processing at the sorting center' },
+    ]), item, 'America/Sao_Paulo', 'correios-br'))).toEqual(['2026-08-05T15:37:10.000Z', '2026-08-05T14:14:52.000Z', '2026-08-05T08:46:11.000Z']);
   });
 
   it('reads Cainiao\'s steps in the destination on its clock, and lends it to none of its steps at the transit hub', () => {

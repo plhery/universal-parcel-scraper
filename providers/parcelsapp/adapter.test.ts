@@ -4220,6 +4220,11 @@ describe('ParcelsApp result parsing', () => {
       ?.map((event) => event.time ?? event.local_time);
     expect(lastMile('FR')).toEqual(['2026-12-21T08:18:00.000Z', '2026-12-20T19:54:00.000Z']);
     expect(lastMile('US')).toEqual(['2026-12-21T09:18:00.000', '2026-12-20T20:54:00.000']);
+    // So are WanbExpress's relays of them, Cainiao's step before the sentence, at Cainiao's digits +01:00.
+    expect(parseParcelsAppResponse({ carriers: ['WANBExpress'], destinationCode: 'FR', states: [
+      { date: '2026-12-21T03:25:00Z', status: 'Sorting Center Inbound, Your shipment has arrived at sorting center', carrier: 0, location: 'Metz' },
+      { date: '2026-12-14T13:55:00Z', status: 'Parcel Data Received', carrier: 0 }] }, number, identity()).events?.map((event) => event.time))
+      .toEqual(['2026-12-21T02:25:00.000Z', '2026-12-14T05:55:00.000Z']);
     // FAR's tracker states each scan's offset, China's or the last-mile carrier's abroad, and ParcelsApp
     // keeps the digits alone: read on FAR's Chinese clock, an Argentine scan came 11 hours early.
     const far = parseParcelsAppResponse({ carriers: ['FAR'], states: [scan('2026-11-06T06:39:05Z'), scan('2026-11-04T13:19:00Z', 'Example City')] },

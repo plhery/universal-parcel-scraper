@@ -30,6 +30,9 @@ const HANDOVER = /^RECEIVED BY PARTNER CARRIER$/i;
 // match Canada Post's own scans of the parcel only in UTC.
 const CANADIAN_CUSTOMS = /^CANADA POST CORPORATION FACILITY\b/i;
 
+/** Whether an FIC scan's place is Canada Post's facility, whose rows FIC gives in UTC. */
+export const ficUtcPlace = (location: string): boolean => CANADIAN_CUSTOMS.test(location.trim());
+
 /** An FIC tracking number, the one recognition asks about. */
 export function normalizeFicNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -154,7 +157,7 @@ export function parseFic(html: string, raw: string): CarrierResult {
     if (seen.has(key)) return;
     seen.add(key);
     const stage = ficStage(code || null, description);
-    const clock = CANADIAN_CUSTOMS.test(location) ? { time: `${local}Z`, time_zone: 'UTC', time_zone_basis: 'carrier' } : { local_time: local };
+    const clock = ficUtcPlace(location) ? { time: `${local}Z`, time_zone: 'UTC', time_zone_basis: 'carrier' } : { local_time: local };
     parsed.push({ ...clock, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   });

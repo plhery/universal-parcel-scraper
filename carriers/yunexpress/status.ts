@@ -473,7 +473,6 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Scheduled for delivery', { status: 'in_transit', stage: 'in_transit' }],
   ['<DA Lack of capacity>', { status: 'in_transit', stage: 'in_transit' }],
   // Aramex's pickup from the sender, the round in three partners' words, and a delivery that hit a problem it does not name.
-  ['Picked up from sender, Our courier has picked up your parcel from the sender. You will receive updates as your parcel moves through the delivery network.', { status: 'in_transit', stage: 'accepted' }],
   ['Due to be delivered today', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Out for delivery with our courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Onboard for delivery, Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],

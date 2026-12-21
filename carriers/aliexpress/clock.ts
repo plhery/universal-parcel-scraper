@@ -33,7 +33,12 @@ export const CAINIAO_CHINA_LEG: readonly string[] = [
   'inbound processing in sorting center', 'departed from the sorting center', 'forecast of last-mile delivery by carrier',
   'arrived at the departure transport hub', 'export customs clearance complete successfully',
   'leaving the origin country or region', 'departed from the departure country or region',
+  'received by logistics company', 'package is ready for shipping from the warehouse', 'processing at the sorting center',
 ];
+
+/** The countries Cainiao's European hub serves, the UK and Portugal included. */
+export const CAINIAO_HUB_EUROPE: ReadonlySet<string> = new Set(['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE',
+  'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'CH', 'GB']);
 
 // Postal Ninja follows the step's wording with the scan's own text: "… by the warehouse. Order received successfully".
 // Cainiao names the sorting centre's town before some, in brackets: "[Town] Package not accepted by sorting center".

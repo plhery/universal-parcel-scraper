@@ -146,6 +146,12 @@ function facilityWall(raw: Record<string, unknown>): string | null {
   return isRecord(raw.time_raw) && raw.time_raw.timezone === null ? rawClock(raw) : null;
 }
 
+/** Whether a scan's wall clock, read in `zone`, comes more than five minutes after `now`: the clock is another's. */
+function aheadOf(raw: Record<string, unknown>, zone: string, now: DateTime): boolean {
+  const wall = facilityWall(raw);
+  return wall !== null && firstOccurrence(DateTime.fromISO(wall, { zone })).toMillis() > now.toMillis() + 5 * 60_000;
+}
+
 /** The instant 17TRACK's offset gives a scan, as the wall clock of `zone`. */
 function zonedWall(raw: Record<string, unknown>, zone: string): string | null {
   const shown = typeof raw.time_iso === 'string' && EXPLICIT_OFFSET_PATTERN.test(raw.time_iso) ? DateTime.fromISO(raw.time_iso, { setZone: true }) : null;
@@ -1227,7 +1233,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const huahanPartner = huahan && !text(raw.location).trim() ? huahanPartnerZone(text(raw.description)) : null;
       // The delivering carrier's row after the hand-off without a place, on the destination's clock where it keeps one.
       const huahanHanded = huahan && !huahanPartner && !text(raw.location).trim() ? huahanRelay[index] ?? null : null;
-      const huahanZone = huahan ? huahanPartner ?? huahanHanded ?? huahanAbroadZone(text(raw.location), huahanBound, text(raw.description)) : undefined;
+      const huahanPlace = huahan ? huahanPartner ?? huahanHanded ?? huahanAbroadZone(text(raw.location), huahanBound, text(raw.description)) : undefined;
+      // A row its place's clock dates after the read is on Beijing's, as its arrival at the airport is: 17TRACK's reading stays.
+      const huahanZone = huahanPlace && !huahanPartner && aheadOf(raw, huahanPlace, now) ? undefined : huahanPlace;
       // USPS's own row in HuaHan's copy of its feed, on Beijing's clock: 17TRACK's +08:00 gives its instant, kept where no zone places it.
       const beijing = huahanUsps && huahanZone !== undefined && huahanUspsRow(text(raw.description));
       const juxiAbroad = juxi ? juxiExpressAbroadZone(text(raw.location), text(raw.description), juxiBound)

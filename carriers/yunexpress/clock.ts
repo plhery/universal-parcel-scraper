@@ -47,11 +47,26 @@ export function yunExpressOriginLeg(rows: readonly { location: string; wording: 
 const PARTNER_NOTICES = new Map([
   ['sender goods issue', 'Europe/Berlin'], ['electronic information submitted by shipper', 'America/Toronto'], ['en transito internacional', 'UTC'],
 ]);
-// CTT Express's status with its number after it at times, which other partners word their rows with too.
-const IN_TRANSIT = /^in transit(?: \([a-z0-9]+\))?$/;
 
-/** The clock of a row that is a last-mile carrier's notice, given whether CTT Express is that carrier; null for any other row. */
-export function yunExpressNoticeZone(wording: string, cttExpress: boolean): string | null {
-  const words = wording.replace(/\s+/g, ' ').trim().toLowerCase();
-  return PARTNER_NOTICES.get(words) ?? (cttExpress && IN_TRANSIT.test(words) ? 'UTC' : null);
+/** The clock of a row that is a last-mile carrier's notice; null for any other row. */
+export function yunExpressNoticeZone(wording: string): string | null {
+  return PARTNER_NOTICES.get(wording.replace(/\s+/g, ' ').trim().toLowerCase()) ?? null;
 }
+
+/**
+ * CTT Express's rows, relayed for a parcel it delivers in Spain or Portugal: they come on UTC, wherever they are
+ * listed. Its international leg, listed among China's rows, has the second CTT Express's own tracker dates it in UTC,
+ * eight hours after China's clock, and its branches, its round and its delivery have theirs too.
+ */
+const CTT_BRANCHES = new Set(['recepción provisional', 'delegación de tránsito', 'delegación destino']);
+const CTT_ABROAD = 'en transito internacional';
+const CTT_SHARED = /^(?:en reparto|entregado|in transit(?: \([^()]{1,60}\))?)$/;
+
+/**
+ * Whether a row, in lower case, says CTT Express relays its rows here: its branches' wordings do, and its international
+ * leg's where the reply declares no last-mile number, since another carrier's number means another carrier's rows.
+ */
+export const namesCttExpress = (words: string, declared: boolean): boolean => CTT_BRANCHES.has(words) || (!declared && words === CTT_ABROAD);
+
+/** Whether a row, in lower case, is CTT Express's once it relays its rows: its own wordings, and those any carrier uses. */
+export const isCttExpressRow = (words: string): boolean => CTT_BRANCHES.has(words) || words === CTT_ABROAD || CTT_SHARED.test(words);
