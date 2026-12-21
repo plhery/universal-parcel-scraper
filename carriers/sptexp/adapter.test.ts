@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../app.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -66,6 +68,10 @@ describe('SPT Express tracking adapter', () => {
       ['Arrived at GOFO Regional Hub', '2026-03-06T08:12:30-06:00', 'America/Chicago'],
       ['Arrived at the destination airport', '2026-03-06T07:40:00+08:00', undefined],
     ]);
+    // A scan of GOFO's takes over the row an earlier release stored from it on Beijing's clock, which shows its wall clock there.
+    const policy = sameInstantIdentityPolicy('sptexp', { supportsScanMatching: true });
+    expect(policy).toMatchObject({ storedSources: ['sptexp'], requireProviderCode: false, matchEachScan: true, relabelledFrom: 'Asia/Shanghai' });
+    expect(DateTime.fromISO('2026-03-06T00:12:30Z', { zone: policy!.relabelledFrom! }).toFormat("yyyy-MM-dd'T'HH:mm:ss")).toBe(events[1]!.time!.slice(0, 19));
   });
 
   it('reads the rows on Beijing’s clock, rows written after their clocks included, without the parties', () => {

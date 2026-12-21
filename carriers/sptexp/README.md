@@ -27,7 +27,8 @@ is needed.
   that way. Its copies of GOFO's scans, in GOFO's words at a station GOFO names or a town and its
   state's code, keep GOFO's wall clock and are read on the station's zone
   ([clock.ts](../gofo/clock.ts)) or the state's: on Beijing time, the arrival at GOFO's regional hub
-  came fourteen hours before GOFO's own row of it.
+  came fourteen hours before GOFO's own row of it. Such a scan takes over the row an earlier release
+  stored at that instant ([identity.ts](identity.ts)).
 - A row the track interface says was written more than twelve hours before its own clock is a
   forecast, not a scan, and is held back and named in `written_ahead`, as on every tenant of the
   platform; so is a row dated after the lookup. Some rows are written days after their clocks, in

@@ -141,6 +141,11 @@ describe('BYT tracking adapter', () => {
     expect(event('Arrived at GOFO Regional Hub')).toMatchObject({ time: '2026-03-09T02:02:14-05:00', time_zone: 'America/Chicago' });
     expect(event('Shipping Label Created')).toMatchObject({ time: '2026-03-05T00:56:11-08:00', time_zone: 'America/Los_Angeles' });
     expect(event('The flight has landed')).toMatchObject({ time: '2026-03-08T19:21:00+08:00' });
+    // Each takes over the row stored from it on Beijing's clock, which shows its wall clock there.
+    const { relabelledFrom } = sameInstantIdentityPolicy('byt', { supportsScanMatching: true })!;
+    for (const [stored, description] of [['2026-03-08T20:12:40Z', 'Loaded on Vehicle'], ['2026-03-04T16:56:11Z', 'Shipping Label Created']] as const) {
+      expect(DateTime.fromISO(stored, { zone: relabelledFrom! }).toFormat("yyyy-MM-dd'T'HH:mm:ss")).toBe(event(description)!.time!.slice(0, 19));
+    }
   });
 
   it('hands the parcel to GOFO under the number the warehouse gives, and only to a carrier claiming it whole', () => {
