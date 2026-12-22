@@ -62,6 +62,11 @@ describe('Ecoscooting parcel history', () => {
     numeric.statuses[0].description = 'Your shipment has been delivered successfully';
     expect(parseEcoscooting(numeric, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-04T19:00:00Z' });
   });
+  it('reads a delivery partner’s bare "delivered" as a delivery', () => {
+    const numeric = fixture(); delete numeric.statuses[0].status; delete numeric.statuses[0].statusGroup;
+    numeric.statuses[0].description = 'delivered';
+    expect(parseEcoscooting(numeric, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-04T19:00:00Z' });
+  });
   it.each([
     ['another description', { description: 'Your shipment has been collected by consignee at the parcelshop' }],
     ['another status name', { statusName: 'Different' }],
@@ -157,7 +162,15 @@ describe('Ecoscooting parcel history', () => {
     value.statuses.unshift({ ...value.statuses[1], actionCode: 'GTMS_DEL_FAILURE', statusName: 'Delivery Failure',
       description: 'Your shipment has encountered an exception at last mile station [Parcel lost]', opTimestamp: '1767900000000' });
     expect(parseEcoscooting(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // A lost parcel closed under a failed delivery's code, in either family, met no attempt.
+    for (const actionCode of ['GTMS_DEL_FAILURE', 'LM_DELIVERY_FAILURE']) {
+      const lost = 'Your shipment delivery attempt failed [Parcel lost]';
+      expect(ecoscootingStatus(actionCode, lost)).toEqual({ status: 'exception', stage: 'exception' });
+      Object.assign(value.statuses[0], { actionCode, statusName: lost, description: lost });
+      expect(parseEcoscooting(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: lost });
+    }
     // The carrier labels a stolen parcel a failed attempt.
+    value.statuses[0].actionCode = 'GTMS_DEL_FAILURE';
     value.statuses[0].description = 'Package stolen';
     expect(parseEcoscooting(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     value.statuses[0].description = 'Delivery attempt failure, Not at home';

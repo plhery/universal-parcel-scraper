@@ -547,6 +547,68 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live"
+    },
+    {
+      "code": "GTMS_SIGNED",
+      "wording": "delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "template": "delivered"
+    },
+    {
+      "code": "GTMS_DO_DEPART",
+      "wording": "out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "LM_DELIVERY_OUTBOUND",
+      "wording": "Your shipment has been processed at last mile station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The station sends the parcel on, back to the sorting center after a failed round."
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Your shipment delivery attempt failed [Parcel lost]",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "A lost parcel closed under a failed attempt's code: its last round may be weeks old."
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Your shipment delivery attempt failed [Parcel lost]",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "A lost parcel closed under a failed attempt's code: its last round may be weeks old."
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Your shipment delivery attempt failed [Bad weather]",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Your shipment delivery attempt failed [Road closure]",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Your shipment delivery attempt failed [Recipient address unknown/incorrect]",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "template": "wrong_address"
     }
   ]
 }

@@ -11,8 +11,8 @@ const DELIVERED = 'Your shipment has been delivered successfully';
 const COLLECTED = ['PUDO Sign Success', ['Your shipment has been collected by consignee at the parcelshop']] as const;
 /** Status name and descriptions that confirm each completion code. */
 const COMPLETION_LABELS = new Map<string, readonly [string, readonly string[]]>([
-  // GTMS scans come in their own wording or in the last-mile one.
-  ['GTMS_SIGNED', ['Delivery Success', ['Parcel has been delivered successfully', DELIVERED]]],
+  // GTMS scans come in their own wording, in the last-mile one or in a delivery partner's bare word.
+  ['GTMS_SIGNED', ['Delivery Success', ['Parcel has been delivered successfully', DELIVERED, 'delivered']]],
   ['LM_SIGN_SUCCESS', ['Delivery Success', [DELIVERED]]],
   ['GTMS_PUDO_SIGNED', COLLECTED],
   ['PUDO_SIGN_SUCCESS', COLLECTED],

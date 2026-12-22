@@ -54,6 +54,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['RT_SC_OUTBOUND', RETURNING],
   ['RT_SC_INBOUND', RETURNING],
   ['LM_DELIVERY_ARRIVE', { status: 'in_transit', stage: 'in_transit' }],
+  // The last-mile station sending the parcel on, back to the sorting center after a round that failed.
+  ['LM_DELIVERY_OUTBOUND', { status: 'in_transit', stage: 'in_transit' }],
   ['LM_DELIVERY_DEPART', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['LM_DELIVERY_FAILURE', { status: 'exception', stage: 'failed_attempt' }],
   ['LM_PARCEL_EXCEPTION', { status: 'exception', stage: 'exception' }],
@@ -82,14 +84,18 @@ export function isEcoscootingReturn(code: string): boolean {
 
 const PROBLEM: ClassifiedStatus = { status: 'exception', stage: 'exception' };
 
+/** The codes of a failed attempt that also carry a problem no courier's round met. */
+const FAILURES: ReadonlySet<string> = new Set(['GTMS_DEL_FAILURE', 'LM_DELIVERY_FAILURE']);
+
 /**
- * The stage of a scan's code. `GTMS_DEL_FAILURE` also carries the last-mile
- * family's exception wording ("encountered an exception at last mile station
- * [Parcel lost]"), which names that wording as its status too and reports no
- * attempt; `LM_PARCEL_EXCEPTION` reads it as a problem.
+ * The stage of a scan's code. A failed delivery's code also closes a lost
+ * parcel ("Your shipment delivery attempt failed [Parcel lost]"), days or weeks
+ * after its last round, and `GTMS_DEL_FAILURE` the last-mile family's exception
+ * ("encountered an exception at last mile station"): neither is an attempt, so
+ * both are the problem `LM_PARCEL_EXCEPTION` names.
  */
 export function ecoscootingStatus(code: string, description = ''): ClassifiedStatus | undefined {
-  if (code === 'GTMS_DEL_FAILURE' && /encountered an exception/i.test(description)) return PROBLEM;
+  if (FAILURES.has(code) && /encountered an exception|\[Parcel lost\]/i.test(description)) return PROBLEM;
   return CODES.get(code);
 }
 

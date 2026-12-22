@@ -33,9 +33,10 @@ reference (Portuguese `CNPRT`, older Spanish `CNESP`) uses. Either may come
 with or without completion flags, and `GTMS_*` scans may carry either family's
 wording. A delivery or a collection at a pickup point needs its exact code and
 both affirmative labels, and flags, when present, must both affirm it; anything
-else stays inconclusive. `GTMS_DEL_FAILURE` also carries the last-mile
-family's exception wording ("[Parcel lost]"), which reads as a problem rather than a
-failed attempt. The courier leaving the parcel
+else stays inconclusive. A delivery partner's own scans word it as a bare
+"delivered". The codes of a failed delivery also close a lost parcel ("[Parcel
+lost]"), weeks after its last round at times, which reads as a problem rather
+than a failed attempt, as the last-mile family's exception wording does. The courier leaving the parcel
 at a pickup point ("Delivered to PUDO") ends its round: the shop checks the
 parcel in minutes or an hour later, so it reads as out for delivery, and the
 shop's check-in as ready for pickup. A pickup point the courier finds closed
