@@ -71,32 +71,30 @@ const LINK = /(?:signature[:：]?\s*)?https?:\/\/\S+/gi;
  * number's whole layout, and its check digit where `valid` checks one. A number no layout fits gives no hand-off.
  * `countries` keeps a layout other carriers share to the parcels bound where it is the partner's.
  * `beijingClock` marks a partner whose scans DHLink relays on its own
- * Beijing clock rather than the scan's, and `hubClockPickup` one whose pickup
- * DHLink's node copies from the partner's first scan, on its hub's clock.
- * `scanZone` gives the clock of a partner's own scan DHLink copies, by its
- * place and wording, which wins over Beijing's.
+ * Beijing clock rather than the scan's, and `townClock` one whose line also
+ * has rows on their US town's clock, told by how the row writes the town
+ * (`usTown`). `scanZone` gives the clock the partner keeps at such a town, or
+ * for a wording without a place, which wins over Beijing's.
  */
 export const DHLINK_LAST_LEGS: readonly {
   readonly carrier: string; readonly number: RegExp; readonly valid?: (number: string) => boolean; readonly countries?: readonly string[];
-  readonly beijingClock?: true; readonly hubClockPickup?: true;
-  readonly scanZone?: (place: string, description: string) => string | null;
+  readonly beijingClock?: true; readonly townClock?: true;
+  readonly scanZone?: (town: string, description: string) => string | null;
 }[] = [
   // SwiftX's own numbers: SWX and eighteen digits, the layout `swiftx-1` claims. Its
   // relayed rounds and deliveries are recorded before a US reading of their clocks.
   { carrier: 'swiftx', number: /^SWX\d{18}$/, beijingClock: true },
-  // GOFO's US waybills: GFUS and fourteen digits, the layout `gofo-1` claims. DHLink's own
-  // rows of the line are on Beijing time. Its copies of GOFO's scans at a station GOFO
-  // names, and of GOFO's label, keep GOFO's digits on GOFO's clock for them: read on Beijing
-  // time they came 13 and 14 hours before GOFO's own. DHLink's pickup node gives GOFO's
-  // arrival at its regional hub, the same clock and town as GOFO's own scan.
-  { carrier: 'gofo', number: /^GFUS\d{14}$/, beijingClock: true, hubClockPickup: true,
-    scanZone: (place, description) => gofoScanZone(place.split(',')[0] ?? '', description) },
+  // GOFO's US waybills: GFUS and fourteen digits, the layout `gofo-1` claims. DHLink's own rows of
+  // the line are on Beijing time, but its copies of GOFO's scans come from two feeds, one on Beijing
+  // time and one with GOFO's own digits, and the rows of the landing are on their airport's clock.
+  { carrier: 'gofo', number: /^GFUS\d{14}$/, beijingClock: true, townClock: true, scanZone: gofoScanZone },
   // DPD Switzerland's parcel numbers: fourteen digits from its depots 0600 to 0619.
   { carrier: 'dpd', number: /^06[01]\d{11}$/ },
   // USPS's package barcodes (IMpb) with their check digit, as LiBaoTongXu's US line gives the last leg.
   { carrier: 'usps', number: /^(?:9[1-5]\d{20}|9[2-4]\d{24})$/, valid: isValidUspsPackageBarcode },
   // YWE's numbers with their check digit, the layout `ywe-1` claims, as a line to the US gives the last leg.
-  { carrier: 'ywe', number: /^YWE\d{14}$/, valid: hasGs1CheckDigitInDigits },
+  // DHLink copies its scans on Beijing time, under the state alone ("IL, US").
+  { carrier: 'ywe', number: /^YWE\d{14}$/, valid: hasGs1CheckDigitInDigits, beijingClock: true },
   // GOFO's Dutch waybills with their check digit, the layout `gofo-nl-1` claims, as a line to the Netherlands gives it.
   { carrier: 'gofo-nl', number: /^GFNL\d{14}$/, valid: isValidGofoEuropeWaybill },
   // Sameday's `1XL` and eleven digits, the layout `sameday-3` claims, as a line to Bulgaria gives it.
@@ -142,6 +140,13 @@ const CHINA_AIRPORTS = new Set(['PVG', 'SHA', 'PEK', 'PKX', 'CAN', 'SZX', 'HGH',
   'TSN', 'WUH', 'NKG', 'TAO', 'TNA', 'SHE', 'DLC', 'CSX', 'KMG', 'XIY', 'HFE', 'NNG', 'URC', 'HRB', 'SJW', 'TYN', 'WNZ', 'YIW']);
 const chinaAirport = (part: string): boolean => CHINA_AIRPORTS.has(part);
 
+// US towns the lines' feeds cut or write without the state that tells them from others: the airports' towns their
+// landings name, GOFO's hub in Indiana (IND.H) and its station in Missouri.
+const SHORT_TOWNS: Readonly<Record<string, string>> = {
+  YORK: 'New York', 'FRANKLIN PARK': 'Franklin Park, IL', INDH: 'Lebanon, IN', LEBANON: 'Lebanon, IN', 'SAINT LOUIS': 'St. Louis, MO', 'ST LOUIS': 'St. Louis, MO',
+};
+const SHORT_TOWN = /^(?:York|Franklin Park|INDH|Lebanon|Saint Louis|St Louis)(?=, *US$)/i;
+
 /**
  * A row's place without its postcode, placeholder or forwarder's name, and
  * whether it is in China. Feeds append the destination's code to Chinese places
@@ -149,7 +154,7 @@ const chinaAirport = (part: string): boolean => CHINA_AIRPORTS.has(part);
  * code alone names no place.
  */
 function placeOf(raw: string): { location: string; china: boolean } {
-  const parts = withoutPostcodes(raw).split(/[,;]/).map((part) => beforeDigits(part.trim()))
+  const parts = withoutPostcodes(raw.replace(SHORT_TOWN, (name) => SHORT_TOWNS[name.toUpperCase()]!)).split(/[,;]/).map((part) => beforeDigits(part.trim()))
     .filter((part) => !PLACEHOLDERS.has(part.toLowerCase()) && !FORWARDER.test(part.toLowerCase().replace(/\s+/g, '')));
   const china = CJK.test(raw) || parts.some((part) => CHINA_NAMES.test(part.toLowerCase().replace(/\s+/g, '')) || chinaAirport(part));
   const kept = china ? parts.filter((part) => !COUNTRY.test(part)) : parts;
@@ -180,6 +185,26 @@ function withPostcode(location: string, postcode: string | null): string {
 export const dhlinkTown = (location: string): string => withoutPostcodes(location).split(',').map((part) => part.trim())
   .filter((part) => part && !/^\d{4,6}(?:-\d{4})?$/.test(part)).join(', ');
 
+/** A US town as a row writes it: `local` when the row is on the town's clock, else on Beijing's. */
+interface UsTown { name: string; state: string | null; local: boolean }
+
+// A US town of a line's row, DHLink's country behind it: the town alone or with its state right after the comma
+// ("Sampleville,US", "Sampleville,IL,US"), or with a space before its state ("Sampleville, IL,US").
+const US_TOWN = /^([^,;]{3,}?)(?:,( *)([A-Z]{2}))?, *US$/;
+
+/**
+ * The US town of a row's place. The feeds of one line write it differently and keep different clocks: the one that
+ * puts a space before the state writes Beijing's, the others the town's own, as GOFO's own scans at the same towns
+ * show on every row of both.
+ */
+function usTown(place: string): UsTown | null {
+  const [, name, space, state] = US_TOWN.exec(place) ?? [];
+  return name && /\p{L}/u.test(name) ? { name, state: state ?? null, local: !space } : null;
+}
+
+// The towns the lines' landings name without a state: O'Hare's, and New York's.
+const LANDING_ZONES = new Map([['chicago', 'America/Chicago'], ['franklin park', 'America/Chicago'], ['york', 'America/New_York']]);
+
 interface Scan {
   stamp: string;
   /** The scan with the words its stage is read from and a place without its postcode. */
@@ -195,8 +220,8 @@ interface Scan {
   china: boolean;
   /** The zone of the US state a post office's row names, unless the state spans several. */
   state: string | null;
-  /** DHLink's node for the last-mile partner's pickup, naming the partner's US hub by its state. */
-  hub: boolean;
+  /** The US town the row names, and whose clock it is written on. */
+  town: UsTown | null;
   /** When DHLink recorded the row, or the read when it does not say. */
   recorded: number;
 }
@@ -215,20 +240,27 @@ const PACTIC_ZONE = 'Europe/Budapest';
 /**
  * The zone a scan's clock keeps, where DHLink's record shows it. Places in
  * China and every row of a parcel whose last leg relays on Beijing time keep
- * Beijing time, but a pickup that names a hub on the partner's clock. A US
- * post office's row, or that pickup, keeps its state's when the row was
- * recorded after that reading. A row recorded before its clock could have
+ * Beijing time, but a row written on its US town's clock (`townClock`). A US
+ * post office's row, or a pickup that names the partner's hub, keeps its
+ * state's when the row was recorded after that reading. A row recorded before its clock could have
  * struck at the destination, in any of its zones, keeps DHLink's own Beijing
  * time. Null when either clock could be the row's. A partner's own scan
  * outside China keeps the partner's clock (`partner`) when it has struck.
  */
-function scanZone(scan: Scan, destination: string, beijingClock: boolean, partner: string | null): string | null {
+function scanZone(scan: Scan, destination: string, beijingClock: boolean, partner: string | null, townClock: boolean): string | null {
   const fits = (zone: string) => {
     const time = isoTime(scan.stamp, zone);
     return time !== null && time.timestamp <= scan.recorded + CLOCK_SKEW_MS;
   };
   if (PACTIC_ROW.test(scan.event.description ?? '')) return fits(PACTIC_ZONE) ? PACTIC_ZONE : null;
   if (!scan.china && partner && fits(partner)) return partner;
+  if (!scan.china && townClock && scan.town?.local) {
+    const { name, state } = scan.town;
+    const zone = (state && !SPLIT_STATES.has(state) ? usStateTimeZone(state) : null) ?? LANDING_ZONES.get(name.toLowerCase());
+    if (zone && fits(zone)) return zone;
+    // A town whose clock the row does not say keeps its wall clock, unless no US clock had struck when it was recorded.
+    if (!zone && countryZones('US').some(fits)) return null;
+  }
   if (scan.china || beijingClock) return fits(RECORD_ZONE) ? RECORD_ZONE : null;
   if (scan.state && fits(scan.state)) return scan.state;
   const away = scan.state ? [scan.state] : countryZones(destination);
@@ -266,11 +298,11 @@ function projectRow(row: unknown, readAt: number): Scan | 'ahead' | null {
   };
   const rank = [name ? 1 : 0, CJK.test(description) ? 0 : 1, location ? 1 : 0, staged ? 1 : 0, description.length];
   // USPS names the office in the place, or else at the end of its wording; the pickup node names the partner's hub.
-  const hub = code === LAST_MILE_PICKUP ? (US_OFFICE.exec(place.toUpperCase()) ?? US_HUB.exec(place.toUpperCase()))?.[1] : undefined;
+  const hub = code === LAST_MILE_PICKUP ? US_HUB.exec(place.toUpperCase())?.[1] : undefined;
   const office = hub ?? (US_OFFICE.exec(place.toUpperCase()) ?? US_OFFICE.exec(info))?.[1];
   const state = office && !SPLIT_STATES.has(office) ? usStateTimeZone(office) : null;
   return { stamp: local, event, rank, china, state, whole: whole === description ? null : whole,
-    contact: CONTACT.exec(whole)?.[0] ?? null, postcode: location && !china ? postcodeOf(place) : null, hub: usStateTimeZone(hub) !== null,
+    contact: CONTACT.exec(whole)?.[0] ?? null, postcode: location && !china ? postcodeOf(place) : null, town: usTown(place),
     recorded: Math.min(recordedAt(row) ?? readAt, readAt) };
 }
 
@@ -433,7 +465,7 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     // The rows of one scan pool what they show of its clock: a place, and the earliest record.
     const kept = !held || outranks(scan.rank, held.rank) ? scan : held;
     scans.set(scan.stamp, held ? { ...kept, china: held.china || scan.china, state: held.state ?? scan.state,
-      contact: kept.contact ?? held.contact ?? scan.contact, hub: held.hub || scan.hub, recorded: Math.min(held.recorded, scan.recorded) } : kept);
+      contact: kept.contact ?? held.contact ?? scan.contact, town: kept.town ?? held.town ?? scan.town, recorded: Math.min(held.recorded, scan.recorded) } : kept);
   }
   const destination = destinationOf(entry);
   const last = lastLeg(entry);
@@ -442,8 +474,8 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   // Newest first, as the tracking page lists them; the clocks sort as written.
   const dated = [...scans.values()].sort((left, right) => (left.stamp < right.stamp ? 1 : left.stamp > right.stamp ? -1 : 0))
     .map((scan) => {
-      const partner = last?.leg.scanZone?.(scan.event.location ?? '', scan.event.description ?? '') ?? null;
-      const zone = scanZone(scan, destination, last?.leg.beijingClock === true && !(scan.hub && last.leg.hubClockPickup), partner);
+      const partner = scan.event.location && !scan.town?.local ? null : last?.leg.scanZone?.(scan.town?.name ?? '', scan.event.description ?? '') ?? null;
+      const zone = scanZone(scan, destination, last?.leg.beijingClock === true, partner, last?.leg.townClock === true);
       return { scan, place: copyPlace(scan.event), zone, time: zone ? isoTime(scan.stamp, zone) : null,
         station: partner !== null && zone === partner && !!scan.event.location };
     });
@@ -495,22 +527,35 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     const recorded = new Map<string, typeof dated>();
     const key = (event: CarrierEvent, instant: number) => JSON.stringify([event.description, instant]);
     for (const entry of dated) {
-      if (!entry.time || !(last?.leg.beijingClock || entry.zone === RECORD_ZONE)) continue;
+      if (!entry.time || entry.zone !== RECORD_ZONE) continue;
       const id = key(entry.scan.event, entry.time.timestamp);
       const group = recorded.get(id) ?? [];
       group.push(entry);
       recorded.set(id, group);
     }
+    // DHLink's node for the pending delivery repeats, on Beijing's clock, a scan the partner words itself on the town's
+    // ("In Transit to Next Facility"): the partner's words stay, at the node's fuller place.
+    for (const node of dated) {
+      if (node.scan.event.provider_code !== PENDING_DELIVERY || !node.time || !node.scan.town || node.scan.town.local) continue;
+      const own = dated.find((other) => other.scan.town?.local && other.time?.timestamp === node.time!.timestamp
+        && other.scan.town.name.toLowerCase() === node.scan.town!.name.toLowerCase());
+      if (!own || copies.has(own)) continue;
+      own.scan.event = { ...own.scan.event, location: node.scan.event.location! };
+      copies.add(node);
+    }
     // SwiftX's copy can name its town where DHLink's row names the hub, but a scan in another
     // state is another scan, whatever its wording and clock.
     for (const { entry, readings } of rows) {
-      if (readings.some(({ time }) => recorded.get(key(entry.scan.event, time.timestamp))
+      const own = entry.zone && entry.zone !== RECORD_ZONE ? readings.filter(({ time }) => time.timestamp === entry.time?.timestamp) : readings;
+      if (own.some(({ time }) => recorded.get(key(entry.scan.event, time.timestamp))
         ?.some(other => other !== entry && !otherStates(other.scan.event, entry.scan.event)))) copies.add(entry);
     }
   }
   // A place naming only the destination country is the parcel's, not the scan's: a Canada line's
   // airline hand-over in China reads "Canada".
   const kept = dated.filter((entry) => !copies.has(entry));
+  // Rows on Beijing's clock and on their towns' are in order by their instants, once each row has one.
+  if (kept.every((entry) => entry.time)) kept.sort((left, right) => right.time!.timestamp - left.time!.timestamp);
   const events = kept
     .map(({ scan, time }): CarrierEvent => {
       const { location, description = '', ...event } = scan.event;

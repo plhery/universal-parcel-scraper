@@ -100,12 +100,19 @@ page makes.
   can be: the parcel has not left China.
   So is every scan of a parcel whose last-leg number is SwiftX's: DHLink relays its scans on its
   own clock, however late it records them, and its rounds and deliveries are recorded before a
-  US reading of their clocks. On a GOFO line DHLink's own rows are on Beijing time too, but its
-  copies of GOFO's scans keep GOFO's digits: a scan at a station GOFO names is on that station's
-  clock, as GOFO's adapter reads it, GOFO's label on Pacific time, and a scan without a place
-  after the first station row on the clock of the station row nearest it. Read on Beijing time,
-  they came 13 and 14 hours before GOFO's own rows of the same scans. DHLink's own row of GOFO's
-  pickup (`TQ001`) names GOFO's hub: it is GOFO's arrival there, at the hub's wall clock. A partner's copy of a scan DHLink
+  US reading of their clocks, and every scan of a parcel YWE delivers, whose own tracker gives the same
+  scans at the same instants. On a GOFO line DHLink's own rows are on Beijing time too, but its
+  copies of GOFO's scans come from two feeds, on two clocks. How the row writes its town tells them
+  apart, as GOFO's own times for the same scans show: a space before the state ("TOWN, ST,US") is
+  Beijing time, and no space or no state ("TOWN,ST,US", "TOWN,US") GOFO's digits, on the clock of the
+  state or of the station, as GOFO's adapter reads it. DHLink's node rows at such a town follow the
+  same rule. So do the rows of the landing, which name the airport's town: read on Beijing time, a
+  flight from Shanghai would reach Chicago in ten minutes. GOFO's label is on Pacific time, and a scan without a place
+  after the first station row on the clock of the station row nearest it. A town whose clock neither
+  its state nor GOFO's stations tell keeps its wall clock. One scan from both feeds is one row; where DHLink's
+  pending delivery repeats a scan GOFO words itself, GOFO's words stay. The feeds cut or shorten some
+  towns ("York" for New York, "INDH" for GOFO's hub at Lebanon, Indiana), which are shown in full. The rows are
+  in the order of their instants once each has one. A partner's copy of a scan DHLink
   records can come too, on the partner's US clock, as SwiftX's hub scans do; a scan whose US
   reading is the instant of another with the same wording, in no other state, is that copy and is
   dropped. With
@@ -115,7 +122,7 @@ page makes.
   second, with the same wording and compatible places, the pair is one scan on that US clock and the
   UTC copy is dropped. A wording that opens with the town and state its row's place starts with
   too loses them, so the place alone names them. Otherwise a scan a USPS
-  office names with its state and ZIP code, or that pickup, is read on that state's time, unless
+  office names with its state and ZIP code, or a pickup (`TQ001`) that names the partner's hub, is read on that state's time, unless
   the state spans several zones. A scan recorded before its clock could have struck at the
   destination, even in the destination's easternmost zone, keeps DHLink's own Beijing time. A line
   to south-eastern Europe goes through Pactic, a Hungarian shipping platform (see

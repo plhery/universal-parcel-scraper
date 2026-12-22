@@ -340,21 +340,53 @@ describe('DHLink HTTP adapter', () => {
     // GOFO's and SwiftX's relayed scans are on Beijing time however late DHLink records them, a state's office too,
     // but GOFO's label, which GOFO dates on Pacific time.
     const late = [row('2026-03-09 21:30:00', '2026-03-11 14:00:00', 'SAMPLEVILLE, GA 99901', 'Arrived at GOFO Regional Hub'),
-      row('2026-03-09 08:00:00', '2026-03-11 14:00:00', 'none', 'Shipping Label Created')];
-    for (const [lastTurnNo, label] of [['GFUS99000000000001', '2026-03-09T08:00:00-07:00'], ['SWX990000000000000001', '2026-03-09T08:00:00+08:00']]) {
+      row('2026-03-09 05:00:00', '2026-03-11 14:00:00', 'none', 'Shipping Label Created')];
+    for (const [lastTurnNo, label] of [['GFUS99000000000001', '2026-03-09T05:00:00-07:00'], ['SWX990000000000000001', '2026-03-09T05:00:00+08:00']]) {
       expect(timeline(relayed(late, 'US', lastTurnNo).events), lastTurnNo).toEqual([
         ['2026-03-09T21:30:00+08:00', null, 'in_transit', 'SAMPLEVILLE, GA, 99901'], [label, null, 'registered', null]]);
     }
-    // GOFO's scans at a station GOFO names keep that station's clock, and so do its scans without a place after the
-    // first of them, by the station row nearest them. DHLink's own rows before stay on Beijing time.
-    const gofo = [row('2026-03-10 22:47:13', '2026-03-11 14:00:00', 'Detroit, MI, US', 'Departed GOFO Regional Hub'),
+    // A GOFO line has two feeds of GOFO's scans. The one that writes no space before the state, or no state, keeps
+    // GOFO's digits, on the station's clock or the state's, and so do its scans without a place after the first of
+    // them, by the station row nearest them. DHLink's own rows before stay on Beijing time.
+    const gofo = [row('2026-03-10 22:47:13', '2026-03-11 14:00:00', 'Detroit,MI,US', 'Departed GOFO Regional Hub'),
       row('2026-03-10 22:30:02', '2026-03-11 14:00:00', 'none', 'Loaded on Vehicle'),
-      row('2026-03-10 10:56:40', '2026-03-11 14:00:00', 'Melrose Park, IL, US', 'Departed GOFO Regional Hub'),
+      row('2026-03-10 10:56:40', '2026-03-11 14:00:00', 'Melrose Park,US', 'Departed GOFO Regional Hub'),
       row('2026-03-10 10:20:00', '2026-03-11 14:00:00', 'none', 'Customs import clearance completed')];
-    expect(timeline(relayed(gofo, 'US', 'GFUS99000000000001').events).map(([time]) => time)).toEqual([
-      '2026-03-10T22:47:13-04:00', '2026-03-10T22:30:02-04:00', '2026-03-10T10:56:40-05:00', '2026-03-10T10:20:00+08:00']);
+    const gofoTimes = (rows: Row[]) => timeline(relayed(rows, 'US', 'GFUS99000000000001').events).map(([time, , , place]) => [time, place]);
+    expect(gofoTimes(gofo)).toEqual([
+      ['2026-03-10T22:47:13-04:00', 'Detroit, MI, US'], ['2026-03-10T22:30:02-04:00', null], ['2026-03-10T10:56:40-05:00', 'Melrose Park, US'],
+      ['2026-03-10T10:20:00+08:00', null]]);
+    expect(gofoTimes([row('2026-03-10 09:00:00', '2026-03-11 14:00:00', 'Sampleville,GA,US', 'Out for Delivery')])).toEqual([
+      ['2026-03-10T09:00:00-04:00', 'Sampleville, GA, US']]);
+    // The one that writes a space before the state is on Beijing's clock.
+    expect(gofoTimes(gofo.map((scan) => ({ ...scan, place: String(scan.place).replace(/^Detroit,MI|^Melrose Park/, (town) => (town === 'Detroit,MI'
+      ? 'Detroit, MI' : 'Melrose Park, IL')) }))).map(([time]) => time)).toEqual([
+      '2026-03-10T22:47:13+08:00', '2026-03-10T22:30:02+08:00', '2026-03-10T10:56:40+08:00', '2026-03-10T10:20:00+08:00']);
+    // One scan from both feeds is one row, and the rows are in the order of their instants. DHLink's pending delivery
+    // gives way to GOFO's own words for the same scan, at its fuller place.
+    const both = [row('2026-03-11 02:00:00', '2026-03-12 14:00:00', 'Sampleville, GA,US', 'Departed GOFO Regional Hub'),
+      { ...row('2026-03-10 23:30:00', '2026-03-12 14:00:00', 'Sampleville, GA,US', 'Out for delivery'), nodeCode: 'DE002', nodeName: 'Pending delivery' },
+      row('2026-03-10 14:00:00', '2026-03-12 14:00:00', 'Sampleville,GA,US', 'Departed GOFO Regional Hub'),
+      row('2026-03-10 11:30:00', '2026-03-12 14:00:00', 'Sampleville,GA,US', 'In Transit to Next Facility'),
+      row('2026-03-10 20:00:00', '2026-03-12 14:00:00', 'none', 'Customs import clearance completed')];
+    expect(timeline(relayed(both, 'US', 'GFUS99000000000001').events)).toEqual([
+      ['2026-03-11T02:00:00+08:00', null, 'in_transit', 'Sampleville, GA, US'], ['2026-03-10T11:30:00-04:00', null, 'in_transit', 'Sampleville, GA, US'],
+      ['2026-03-10T20:00:00+08:00', null, 'in_transit', null]]);
+    // The landing is on its airport's clock, whose town the line cuts or leaves without its state.
+    expect(gofoTimes([row('2026-03-10 13:00:00', '2026-03-12 14:00:00', 'FRANKLIN PARK,US', 'Package arrived at destination country'),
+      row('2026-03-10 12:00:00', '2026-03-12 14:00:00', 'Chicago,US', 'Package arrived at destination country'),
+      row('2026-03-10 10:00:00', '2026-03-12 14:00:00', 'York,US', 'Package arrived at destination country')])).toEqual([
+      ['2026-03-10T13:00:00-05:00', 'Franklin Park, IL, US'], ['2026-03-10T12:00:00-05:00', 'Chicago, US'], ['2026-03-10T10:00:00-04:00', 'New York, US']]);
+    // A town whose clock is not known keeps its wall clock, but for a row recorded before any US clock had struck.
+    const unknown = row('2026-03-10 09:00:00', '2026-03-12 14:00:00', 'Sampleville,US', 'Out for Delivery');
+    expect(relayed([unknown], 'US', 'GFUS99000000000001')).toMatchObject({ last_update: null, last_update_local: '2026-03-10T09:00:00' });
+    expect(relayed([{ ...unknown, createDate: '2026-03-10 10:00:00' }], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T09:00:00+08:00');
     // A station's clock that has not struck by the record is not the scan's.
     expect(relayed([{ ...gofo[0]!, createDate: '2026-03-10 23:00:00' }], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T22:47:13+08:00');
+    // YWE's scans, which DHLink writes at the state alone, and its own rows of the line are on Beijing time.
+    expect(timeline(relayed([row('2026-03-10 12:50:03', '2026-03-12 14:00:00', 'IL, US,US', 'Parcel received by ORD01.'),
+      row('2026-03-10 01:14:50', '2026-03-12 14:00:00', 'US,US', 'Package picked up by last-mile carrier')], 'US', 'YWE10000000000007').events)).toEqual([
+      ['2026-03-10T12:50:03+08:00', null, 'in_transit', null], ['2026-03-10T01:14:50+08:00', null, 'in_transit', null]]);
     // SwiftX's copy of a scan DHLink records on Beijing time, on its Chicago clock, is the same scan.
     const hub = [row('2026-03-10 16:10:56', '2026-03-10 16:11:30', 'SAMPLE HUB, US', 'Arrived at Origin Hub'),
       row('2026-03-10 03:10:56', '2026-03-10 16:12:00', 'SAMPLEVILLE, US', 'Arrived at Origin Hub'),
@@ -377,20 +409,21 @@ describe('DHLink HTTP adapter', () => {
     // A row whose clock is not known to be Beijing's has no copy.
     expect(relayed([relayedPickup[1]!, row('2026-03-10 14:57:21', '2026-03-11 10:00:00', 'none', 'Package picked up by last-mile carrier')])
       .events).toHaveLength(2);
-    // DHLink's pickup node on a GOFO line gives GOFO's hub scan on the hub's clock; the line's own rows stay on Beijing time.
+    // DHLink's pickup node on a GOFO line is GOFO's hub scan, on the clock its town's writing tells.
     const pickup = (place: string, createDate = '2026-03-11 07:19:00') => ({ ...row('2026-03-10 11:38:05', createDate, place,
       'Package picked up by last-mile carrier'), nodeCode: 'TQ001', nodeName: 'Last mile pickup' });
     const cleared = row('2026-03-10 13:55:22', '2026-03-11 10:02:00', 'none', 'Customs import clearance completed, awaiting pickup by local carrier');
-    expect(timeline(relayed([cleared, pickup('SAMPLEVILLE, IL, US')], 'US', 'GFUS99000000000001').events)).toEqual([
-      ['2026-03-10T13:55:22+08:00', null, 'in_transit', null], ['2026-03-10T11:38:05-05:00', 'TQ001', 'in_transit', 'SAMPLEVILLE, IL, US']]);
-    expect(relayed([pickup('SAMPLEVILLE, IL 99901, US')], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T11:38:05-05:00');
+    expect(timeline(relayed([cleared, pickup('SAMPLEVILLE,IL,US')], 'US', 'GFUS99000000000001').events)).toEqual([
+      ['2026-03-10T11:38:05-05:00', 'TQ001', 'in_transit', 'SAMPLEVILLE, IL, US'], ['2026-03-10T13:55:22+08:00', null, 'in_transit', null]]);
+    expect(relayed([pickup('SAMPLEVILLE, IL,US')], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T11:38:05+08:00');
     // A state split between zones leaves the wall clock, and a pickup recorded before its hub's clock struck is on Beijing time.
-    expect(relayed([pickup('SAMPLEVILLE, IN, US')], 'US', 'GFUS99000000000001'))
+    expect(relayed([pickup('SAMPLEVILLE,IN,US')], 'US', 'GFUS99000000000001'))
       .toMatchObject({ last_update: null, last_update_local: '2026-03-10T11:38:05' });
-    expect(relayed([pickup('SAMPLEVILLE, IL, US', '2026-03-10 11:40:00')], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T11:38:05+08:00');
-    // A pickup naming no hub, and SwiftX's, are on Beijing time.
+    expect(relayed([pickup('SAMPLEVILLE,IL,US', '2026-03-10 11:40:00')], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T11:38:05+08:00');
+    // A pickup naming no hub, and SwiftX's, are on Beijing time. With no partner known, the hub's state gives the clock.
     expect(relayed([pickup('none')], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T11:38:05+08:00');
-    expect(relayed([pickup('SAMPLEVILLE, IL, US')], 'US', 'SWX990000000000000001').last_update).toBe('2026-03-10T11:38:05+08:00');
+    expect(relayed([pickup('SAMPLEVILLE,IL,US')], 'US', 'SWX990000000000000001').last_update).toBe('2026-03-10T11:38:05+08:00');
+    expect(relayed([pickup('SAMPLEVILLE, IL, US')]).last_update).toBe('2026-03-10T11:38:05-05:00');
     // A scan recorded before even Beijing's reading of its clock is no Beijing clock.
     expect(relayed([row('2026-03-10 18:00:00', '2026-03-10 15:00:00', 'none', 'Delivered')], 'US', 'GFUS99000000000001').last_update).toBeNull();
     // Without such a partner, the office's state gives the clock.
