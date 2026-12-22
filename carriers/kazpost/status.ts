@@ -141,8 +141,6 @@ export const KAZPOST_CODES: Readonly<Record<string, Entry>> = {
   TRNPST: ['Прибытие в постамат', 'ready_for_pickup'],
   // Not in the page's dictionary: the payment customs asks of the recipient, before the import clearance goes on.
   PaymentRequired: ['PaymentRequired', 'customs'],
-  // Not in the page's dictionary either, and it names no step.
-  EXCLUDE: ['EXCLUDE'],
 };
 
 /**
@@ -156,6 +154,8 @@ const HIDDEN = new Set([
   'PAY_COD', 'FROM_CUSTOM', 'SRT_CUSTOM', 'UTL', 'STR_EXTEND', 'FPA', 'CORRECT', 'SRTRPOREG', 'TRN_ADD', 'TRNBAG',
   'TRANSITSND', 'TRN', 'BAT_I', 'BAT_O', 'STR_I', 'STR_O', 'STRSC_I', 'STRSC_O', 'SRTRPOREG_I', 'SRTRPOREG_O',
   'PRC_I', 'PRC_O', 'Send_act',
+  // A bare code between two scans on the way, without a wording in the dictionary: there is nothing to show.
+  'EXCLUDE',
 ]);
 // Acts of every kind, which the dictionary lists in part.
 const ACT = /^(?:Act|New_act)(?:_[A-Z])?$/;
@@ -194,6 +194,6 @@ export const statusMap: CarrierStatusMap = {
   gaps: [
     ...['RETSCSTR_I', 'RETSCSTR_O'].map((code) => ({ code,
       note: 'The page words it as waiting at the pickup point, while Kazpost\'s dictionary names a return from storage at a sorting centre.' })),
-    { code: 'EXCLUDE', note: 'A code the dictionary does not have, between two scans on the way: it names no step, so the parcel keeps the stage of the scan before it.' },
+    { code: 'EXCLUDE', note: 'A code the dictionary does not have, between two scans on the way, which the adapter drops: it names no step, so a parcel that kept it keeps the stage of the scan before it.' },
   ],
 };

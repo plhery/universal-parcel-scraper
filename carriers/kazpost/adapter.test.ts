@@ -345,7 +345,7 @@ describe('Kazpost status vocabulary', () => {
       expect(kazpostWording(code), code).toBeUndefined();
     }
     expect(statusMap.stage(null, 'вручено')).toBeUndefined();
-    for (const code of ['Act', 'Act_S', 'New_act_B', 'DLV_UNDO', 'ISSPAY_UNDO_I', 'TRN', 'PRC_I']) expect(isHiddenKazpostCode(code), code).toBe(true);
+    for (const code of ['Act', 'Act_S', 'New_act_B', 'DLV_UNDO', 'ISSPAY_UNDO_I', 'TRN', 'PRC_I', 'EXCLUDE']) expect(isHiddenKazpostCode(code), code).toBe(true);
     for (const code of ['DLV', 'PRC', 'DLV_HAND', 'Registered', 'SAMPLE']) expect(isHiddenKazpostCode(code), code).toBe(false);
   });
 });

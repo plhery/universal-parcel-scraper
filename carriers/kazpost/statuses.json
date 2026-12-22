@@ -131,6 +131,6 @@
     {"code": "New_act_B", "unmapped": true, "language": "ru", "confirmedBy": "live", "note": "Dispatch act paperwork, absent from the dictionary, which the page does not show. The adapter drops it."},
     {"code": "New_act_G", "unmapped": true, "language": "ru", "confirmedBy": "live", "note": "Dispatch act paperwork, absent from the dictionary, which the page does not show. The adapter drops it."},
     {"code": "PaymentRequired", "wording": "PaymentRequired", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The customs payment asked of the recipient."},
-    {"code": "EXCLUDE", "wording": "EXCLUDE", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Absent from the dictionary, between two scans on the way: it names no step, so the parcel keeps the stage of the scan before it."}
+    {"code": "EXCLUDE", "wording": "EXCLUDE", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Absent from the dictionary, between two scans on the way: it names no step, so the adapter drops the row."}
   ]
 }
