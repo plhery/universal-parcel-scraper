@@ -52,6 +52,8 @@ it.
   neither, such as a town and "usa", stays in the sentence, and the map reads the sentence without
   it. The English delivery row ends with the recipient's street and house number, which stay in its
   words and give the delivery address with the row's place.
+- The destination country is the one a row names with the processing facility there, or with the
+  warehouse the parcel goes to after its customs. An airport's row names none: it can be a stop's.
 
 ## Numbers
 

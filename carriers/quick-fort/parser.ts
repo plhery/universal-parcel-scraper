@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { quickFortAddress, quickFortRow } from './row.js';
+import { quickFortAddress, quickFortDestination, quickFortRow } from './row.js';
 import { quickFortStage } from './status.js';
 import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
 
@@ -101,10 +101,12 @@ export function parseQuickFort(html: string, raw: string, readAt = Date.now()): 
   const newest = scans[0];
   if (!newest) throw onlyPlannedDelivery(PROVIDER, PROVIDER, ahead!);
   const staged = quickFortStage(newest.description!);
+  const destination = scans.map(event => quickFortDestination(event.description!)).find(Boolean);
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
     last_status_text: newest.description!, last_update: newest.time, expected_delivery: planned ? planned.time.slice(0, 10) : null,
+    ...(destination ? { destination_country: destination } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),
     events: scans.slice(0, MAX_EVENTS),

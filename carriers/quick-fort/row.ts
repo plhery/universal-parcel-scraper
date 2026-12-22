@@ -1,4 +1,5 @@
 // How Quick Fort writes a row's place, read by its parser and by 17TRACK, which copies its rows whole.
+import { countryCode } from '../../core/time/index.js';
 
 // A place's parts: a postcode, a two-letter region or country code, or a name of at most three words.
 const POSTCODE = /^(?=[A-Z0-9 -]*\d)[A-Z0-9][A-Z0-9 -]{1,9}$/;
@@ -42,4 +43,18 @@ export function quickFortRow(text: string): { description: string; location?: st
   const trailing = after ? placeOf(after[2]!) : undefined;
   if (after && trailing !== undefined) return placed(after[1]!, trailing);
   return placed(text, '');
+}
+
+// The rows that name the destination: the processing facility there, after its town, county or "ALL" ("the Sampleburg UNITED
+// KINGDOM destination processing facility"), and the warehouse the parcel goes to once the destination has cleared it.
+const DESTINATION_FACILITY = /^Shipment arrived at the (.+) destination processing facility\b/i;
+const DESTINATION_WAREHOUSE = /^(?:About to be sent to the|Arrived at) \[([^\]]+)\] warehouse\b/i;
+
+/** The destination country a row names, as an ISO code; undefined for a row of another step. An airport's row can be a stop's. */
+export function quickFortDestination(description: string): string | undefined {
+  const warehouse = countryCode(DESTINATION_WAREHOUSE.exec(description)?.[1]);
+  if (warehouse) return warehouse;
+  const words = DESTINATION_FACILITY.exec(description)?.[1]!.split(' ') ?? [];
+  // The country comes last, in one word or several: the longest ending that names one.
+  return words.map((_, at) => countryCode(words.slice(at).join(' '))).find((code) => code !== null) ?? undefined;
 }

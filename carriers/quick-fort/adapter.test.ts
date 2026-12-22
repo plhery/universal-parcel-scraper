@@ -6,7 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { UniversalTracker } from '../../providers/universal.js';
 import { adapter, QUICK_FORT_ENDPOINT, QuickFortTracker } from './adapter.js';
 import { parseQuickFort } from './parser.js';
-import { quickFortRow } from './row.js';
+import { quickFortDestination, quickFortRow } from './row.js';
 import { quickFortStage, statusMap } from './status.js';
 
 const NUMBER = 'QFT900000000017';
@@ -148,6 +148,20 @@ describe('Quick Fort parser', () => {
       expect(statusMap.stage(null, wording), wording).toBe(stage);
     }
     expect(statusMap.stage(null, 'delivered to the sender')).toBeUndefined();
+  });
+
+  it('names the destination by the processing facility there or the warehouse after its customs, not by an airport', () => {
+    for (const [row, country] of [['Shipment arrived at the DE destination processing facility.', 'DE'],
+      ['Shipment arrived at the ALL UNITED KINGDOM destination processing facility.', 'GB'],
+      ['Shipment arrived at the ON Canada destination processing facility.', 'CA'], ['Shipment arrived at the Sampleburg IT destination processing facility.', 'IT'],
+      ['About to be sent to the [UNITED KINGDOM] warehouse', 'GB'], ['Arrived at [FR] warehouse, Sorting in progress', 'FR'],
+      ['Arrived at overseas warehouse,Sorting in progress', undefined], ['Arrive at Airport [FR]', undefined], ['Shipment arrived at IT Airport', undefined],
+      ['Shipment arrived at the Sampleburg destination processing facility.', undefined]] as const) {
+      expect(quickFortDestination(row), row).toBe(country);
+    }
+    const page = fixture('found').replace('Le traitement à destination est terminé.', 'Shipment arrived at the Sampleburg UNITED KINGDOM destination processing facility.');
+    expect(parseQuickFort(page, NUMBER).destination_country).toBe('GB');
+    expect(parseQuickFort(fixture('found'), NUMBER)).not.toHaveProperty('destination_country');
   });
 
   it('leaves a sentence with commas but no code or postcode whole', () => {
