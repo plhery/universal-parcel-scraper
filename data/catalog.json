@@ -144336,6 +144336,10 @@
       {
         "pattern": "^VEHO[A-Z]{3}\\d{9}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^REI\\d{13}$",
+        "confidence": "low"
       }
     ]
   },

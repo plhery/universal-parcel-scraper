@@ -128719,6 +128719,14 @@
     "candidates": []
   },
   {
+    "input": "REI9999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "veho"
+    ]
+  },
+  {
     "input": "REL000022726MY",
     "carrier": "pos-malaysia",
     "confidence": "high",

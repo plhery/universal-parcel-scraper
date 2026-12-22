@@ -494,11 +494,11 @@ describe('Tusk Logistics labels', () => {
 });
 
 describe('Veho tracking ids and label barcodes', () => {
-  it('suggests Veho for VH tracking ids and VEHO facility barcodes without naming it', () => {
-    for (const number of ['VH199999999980', 'VHA1B2C3D4E5F6', 'VEHOABC100000017']) {
+  it('suggests Veho for VH tracking ids, VEHO facility barcodes and REI’s label barcodes without naming it', () => {
+    for (const number of ['VH199999999980', 'VHA1B2C3D4E5F6', 'VEHOABC100000017', 'REI9999999999980']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['veho'] });
     }
-    for (const number of ['VH10000000017', 'VH1000000000017', 'VEHOAB1100000017', 'VEHOABC10000017']) {
+    for (const number of ['VH10000000017', 'VH1000000000017', 'VEHOAB1100000017', 'VEHOABC10000017', 'REI999999999980', 'REI99999999999980']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('veho');
     }
   });

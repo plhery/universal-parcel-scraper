@@ -37,6 +37,21 @@
         ]
       },
       "note": "A shopper quoted this label barcode for a lost order. Veho's tracker shows the package's delivery in March 2025 under its own VH tracking id."
+    },
+    {
+      "number": "REI9999999999980",
+      "role": "full_barcode",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "veho"
+        ]
+      },
+      "note": "Made-up number in the shape of the barcode on REI's labels: REI and thirteen digits, which Veho's tracker answered with the package's scans, REI as its sender and its own VH tracking id. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
     }
   ]
 }
