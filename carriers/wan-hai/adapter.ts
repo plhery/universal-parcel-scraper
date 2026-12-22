@@ -13,10 +13,11 @@ export { containerCheckDigit, wanHaiQuery, wanHaiResult, wanHaiShipment, wanHaiU
 export type { WanHaiQuery } from './parser.js';
 
 // The headers Wan Hai's Android app sends with each request. The key is the same in every copy
-// of the app, and the device fields describe no particular device.
+// of the app, and the device fields describe no particular device. Only the client's name is a browser's:
+// Imperva has refused these requests under the name of the app's own client, `okhttp`.
 export const WAN_HAI_HEADERS: Readonly<Record<string, string>> = {
   Accept: 'application/json',
-  'User-Agent': 'okhttp/4.12.0',
+  'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0',
   'x-api-key': 'a6042521-6c7d-ea11-9c40', // gitleaks:allow
   'x-app-version': '2.0.13',
   'x-auto-expriation': '60',

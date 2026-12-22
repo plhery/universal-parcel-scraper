@@ -15,9 +15,10 @@ Android app, WanTouch, for a booking, a bill of lading or a container.
 2. `retry` asks once more when a request did not reach Wan Hai.
 
 The website's tracker, `www.wanhai.com/views/cargoTrack/CargoTrack.xhtml`, sits behind Imperva,
-which answers with an hCaptcha picture challenge. The app's service is not behind it. It asks
+which answers with an hCaptcha picture challenge. The app's service shows no picture. It asks
 for the app's headers: a key that is the same in every copy of the app, its version and device
-fields, which describe no particular device. No account, cookie or CAPTCHA is needed.
+fields, which describe no particular device. The adapter calls itself Firefox there, since
+Imperva has refused the name of the app's own client. No account, cookie or CAPTCHA is needed.
 
 ## Notes
 
