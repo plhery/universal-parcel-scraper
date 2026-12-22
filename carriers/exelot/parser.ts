@@ -2,7 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
+import { explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { exelotCodeKey, exelotStage } from './status.js';
@@ -55,7 +55,16 @@ function place(value: unknown, code: string, stage: Stage | undefined): string {
   return PLACE.test(text) ? text : '';
 }
 
-function scan(row: unknown): { timestamp: number; event: CarrierEvent } {
+const CHINA_ZONE = 'Asia/Shanghai';
+/**
+ * On a parcel to China, the scans of the partner that carries it there, placed "CN" or under its codes 430 and 435, which
+ * come under "UK": their UTC label is on China's wall clock. Read as UTC, a journey and a delivery round came an hour after
+ * the lookups that first listed them; on China's clock, the round leaves at nine, three hours after the local depot's scan.
+ */
+const inChina = (destination: string, code: string, location: string): boolean =>
+  destination === 'CN' && (location === 'CN' || /^43\d$/.test(code));
+
+function scan(row: unknown, destination: string): { timestamp: number; event: CarrierEvent } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Exelot returned an invalid scan');
   const status = clean(row.statusText, 200);
   if (!status) throw new SchemaError(PROVIDER, 'Exelot returned a scan without its status');
@@ -71,9 +80,12 @@ function scan(row: unknown): { timestamp: number; event: CarrierEvent } {
   const code = sub ? `${main}_${sub}` : main;
   const stage = code ? exelotStage(code) : undefined;
   const location = place(row.statusLocations, code, stage);
-  const { iso, timestamp } = scanTime(row);
+  const stated = scanTime(row);
+  const chinese = inChina(destination, code, location) && /[+-]00:00$|Z$/.test(stated.iso) ? mislabeledLocalTime(stated.iso, CHINA_ZONE) : null;
+  const { iso, timestamp } = chinese ?? stated;
   return { timestamp, event: {
     time: iso,
+    ...(chinese ? { local_time: mislabeledWallTime(stated.iso)!, time_zone: CHINA_ZONE, time_zone_basis: 'carrier' as const } : {}),
     description,
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
@@ -118,14 +130,14 @@ export function parseExelot(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(history)) throw new SchemaError(PROVIDER, 'Exelot returned a parcel without its history');
   if (history.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Exelot returned an oversized history');
   if (!history.length) throw new NoHistoryError(PROVIDER, 'Exelot has no scans for the parcel yet', { reason: 'listed' });
+  const destination = clean(parcel.destinationCountry, 3).toUpperCase();
   // Newest first; scans at the same instant keep the reply's order.
-  const events = history.map((row, index) => ({ ...scan(row), index }))
+  const events = history.map((row, index) => ({ ...scan(row, destination), index }))
     .sort((a, b) => b.timestamp - a.timestamp || a.index - b.index)
     .map(({ event }) => event);
   const newest = events[0]!;
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
   const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
-  const destination = clean(parcel.destinationCountry, 3).toUpperCase();
   const pickup = pickupPoint(parcel.pudoPoint);
   const address = events.find((event) => event.location && atRecipient(event.provider_code, event.stage ?? undefined))?.location;
   return {

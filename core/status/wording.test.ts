@@ -307,7 +307,7 @@ describe('classifyWording', () => {
   });
 
   it('reads the data registered, and a collection from the sender that failed, as registered', () => {
-    for (const wording of ['Data registered', 'Shipment data has been registered', 'Pickup failed: parcel not ready',
+    for (const wording of ['Data registered', 'DATA REGISTERED TO DHL', 'Shipment data has been registered', 'Pickup failed: parcel not ready',
       'Pick-up failed - parcel not ready', 'Collection unsuccessful, the parcel was not ready for collection', 'Pickup failed: business closed']) {
       expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'registered', source: 'wording:language' });
       expect(trackingLanguageStage(wording), wording).toBe('registered');

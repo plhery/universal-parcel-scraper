@@ -1148,6 +1148,10 @@ describe('shared provider result', () => {
   });
 
   it("reads Aramex New Zealand's courier scanning the parcel on board, as ParcelsApp relays it, as out for delivery", () => {
+    // Track123's heading before a postal item's last scans gives way to the scan after it.
+    expect(event('2026-11-18T13:54:23+01:00', 'OUT FOR DELIVERY - ATTEMPTED DELIVERY')).toMatchObject({ stage: 'failed_attempt' });
+    expect(event('2026-11-18T08:45:06+01:00', 'OUT FOR DELIVERY - ARRIVED AT DELIVERY OFFICE')).toMatchObject({ stage: 'in_transit' });
+    expect(event('2026-11-18T09:45:06+01:00', 'OUT FOR DELIVERY - OUT FOR DELIVERY-LOADED ONTO VEHICLE')).toMatchObject({ stage: 'out_for_delivery' });
     expect(event('2026-01-07T08:12:00+13:00', 'On Board. Scanned in area Sample Town by Courier 12. Your home branch is Sample Town'))
       .toMatchObject({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
   });

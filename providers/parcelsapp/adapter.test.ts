@@ -4274,6 +4274,16 @@ describe('ParcelsApp result parsing', () => {
       { date: '2026-12-21T03:25:00Z', status: 'Sorting Center Inbound, Your shipment has arrived at sorting center', carrier: 0, location: 'Metz' },
       { date: '2026-12-14T13:55:00Z', status: 'Parcel Data Received', carrier: 0 }] }, number, identity()).events?.map((event) => event.time))
       .toEqual(['2026-12-21T02:25:00.000Z', '2026-12-14T05:55:00.000Z']);
+    // And its relays of Cainiao's own steps after the flight, in Cainiao's words: AliExpress's own rows of them state +01:00.
+    const wanb = (destinationCode: string) => parseParcelsAppResponse({ carriers: ['WANBExpress'], destinationCode, states: [
+      { date: '2026-12-21T10:29:24Z', status: '[Example] Received by local delivery company', carrier: 0 },
+      { date: '2026-12-20T23:17:00Z', status: 'Departed from transit country/region', carrier: 0 },
+      { date: '2026-12-20T14:28:10Z', status: 'Import customs clearance started', carrier: 0 },
+      { date: '2026-12-20T13:06:00Z', status: 'Arrived at linehaul office', carrier: 0 },
+      { date: '2026-12-14T13:55:00Z', status: 'Parcel Data Received', carrier: 0 }] }, number, identity()).events?.map((event) => event.time ?? event.local_time);
+    expect(wanb('FR')).toEqual(['2026-12-21T09:29:24.000Z', '2026-12-20T22:17:00.000Z', '2026-12-20T13:28:10.000Z', '2026-12-20T12:06:00.000Z',
+      '2026-12-14T05:55:00.000Z']);
+    expect(wanb('US')?.slice(1, 4)).toEqual(['2026-12-20T23:17:00.000Z', '2026-12-20T14:28:10.000Z', '2026-12-20T13:06:00.000Z']);
     // FAR's tracker states each scan's offset, China's or the last-mile carrier's abroad, and ParcelsApp
     // keeps the digits alone: read on FAR's Chinese clock, an Argentine scan came 11 hours early.
     const far = parseParcelsAppResponse({ carriers: ['FAR'], states: [scan('2026-11-06T06:39:05Z'), scan('2026-11-04T13:19:00Z', 'Example City')] },

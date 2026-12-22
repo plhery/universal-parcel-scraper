@@ -872,8 +872,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/shipment (?:information|details) (?:received|sent to)|\binformation about the (?:shipment|parcel|package) (?:has been |was )?received\b|\bdata received\b|^(?:transferred|received) data$|(?:package|parcel|shipment) data (?:was |has been )?sent to|\bpre ?notification\b|informations d'expedition recues|sendungsinformationen erhalten|informazioni.*spedizione ricevute|(?:consignment|shipment|parcel|package) recorded by|envoi enregistre par|sendung.*absender.*erfasst|spedizione registrata dal/.test(text)) return 'registered';
   // wnDirect's first scan as Ship24 relays it, the sender's manifest: the data, before the parcel.
   if (/^manifest received$/.test(text)) return 'registered';
-  // The shipment's data recorded, the whole scan, as a provider relays it with no carrier: "Data registered".
-  if (/^(?:(?:shipment|parcel|package|order) )?data (?:(?:has been|was) )?registered$/.test(text)) return 'registered';
+  // The shipment's data recorded, the whole scan, as a provider relays it with no carrier: "Data registered", "Data registered to DHL".
+  if (/^(?:(?:shipment|parcel|package|order) )?data (?:(?:has been|was) )?registered(?: to dhl)?$/.test(text)) return 'registered';
   // DPD's notice that the sender's parcel data reached it, before the parcel: "Parcelinfo handed to DPD", as ParcelsApp relays it.
   if (/^parcel ?info(?:rmation)? (?:(?:has been|was) )?handed (?:over )?to\b/.test(text)) return 'registered';
   // A carrier's notice before it has the parcel: "We're expecting your parcel to arrive with us", or

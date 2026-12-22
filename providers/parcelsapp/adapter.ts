@@ -766,6 +766,13 @@ const YANWEN_LAST_MILE = /^your shipment (?:has been accepted by delivery carrie
  */
 const WANB_LAST_MILE = /^(?:sorting center (?:inbound|sorting|outbound)|delivery carrier accepted|out for delivery|delivered), your shipment \S/i;
 /**
+ * Cainiao's own steps after the flight, which WanbExpress relays on an AliExpress parcel in Cainiao's words and digits:
+ * its European hub's, on Central European time, and the last-mile company's receipt, on the destination's clock. Read on
+ * WanbExpress's Chinese one, each came seven hours before AliExpress's own row of it in France, stated +01:00.
+ */
+const WANB_CAINIAO_HUB = /^(?:arrived at linehaul office|handed over from linehaul office|import customs clearance (?:started|completed?)|departed from customs|(?:arrived in|departed from) transit country\/region)$/i;
+const WANB_CAINIAO_LAST_MILE = /^(?:awaiting for transit to final delivery office|(?:\[[^[\]]{1,60}\]\s*)?received by local delivery company)$/i;
+/**
  * Speedaf's own feed dates each scan on its site's clock: China's up to the
  * departing flight ("Cargo flight departured"), then the destination's.
  * ParcelsApp keeps the digits under a UTC label, and its Cainiao copies of the
@@ -2018,7 +2025,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   }
   if (key === 'sunyousytrack' && SUNYOU_DESTINATION_LEG.test(status.trim())) return sunyouDestinationZone(scanLocation(name, state.location), destination);
   if (carrier === 'yanwen' && (YANWEN_DESTINATION_LEG.test(status.trim()) || YANWEN_LAST_MILE.test(status.trim()))) return countryTimeZone(destination);
-  if (carrier === 'wanbexpress' && WANB_LAST_MILE.test(status.trim())) return countryTimeZone(destination) ?? undefined;
+  if (carrier === 'wanbexpress') {
+    if (WANB_LAST_MILE.test(status.trim()) || WANB_CAINIAO_LAST_MILE.test(status.trim())) return countryTimeZone(destination) ?? undefined;
+    if (WANB_CAINIAO_HUB.test(status.trim())) return CAINIAO_HUB_EUROPE.has(countryCode(destination) ?? '') ? 'Europe/Paris' : null;
+  }
   if (carrier === 'imile') {
     const country = countryCode(destination);
     return IMILE_FORWARDER_COPY.test(status.trim()) ? 'Asia/Shanghai' : country ? imileCountryClock(country) : null;

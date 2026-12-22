@@ -464,6 +464,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Correos Express's way to the destination town, as Ship24 words it: "now out for delivery to
   // the destination facilities on one of our vehicles". Its own map reads it as transit.
   if (/^en route to the destination location\b/i.test(description)) return 'in_transit';
+  // Track123 puts the round's heading before each of a postal item's last scans: "OUT FOR DELIVERY - ATTEMPTED DELIVERY" is the attempt.
+  const underRound = /^out for delivery - (attempted delivery|arrived at delivery office)$/i.exec(description)?.[1]?.toLowerCase();
+  if (underRound) return underRound === 'attempted delivery' ? 'failed_attempt' : 'in_transit';
   // "The status will be updated once shipment is out for delivery" is not the round itself, nor are Evri's "we'll let
   // you know when it's out for delivery" and Apple Express's "Parcel Received, Out for Delivery Soon".
   if (/out for delivery/i.test(description)
