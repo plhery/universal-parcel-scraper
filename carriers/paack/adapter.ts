@@ -20,9 +20,9 @@
  * `variables` that repeat them. Each event is rebuilt from its timestamp, our
  * own description and the mapped stage. The order-level fields read are the
  * recipient's name, street and delivery postcode, which must also agree with
- * the requested one, the delivery country, which picks the window's clock,
- * the delivery window, and the PaackGo Point's name, address and pickup code
- * while the parcel waits there.
+ * the requested one, the delivery country, which is the destination and picks
+ * the window's clock, the delivery window, and the PaackGo Point's name,
+ * address and pickup code while the parcel waits there.
  */
 import { load } from 'cheerio';
 import { DateTime } from 'luxon';
@@ -375,6 +375,7 @@ export function parsePaackTrackingResponse(
   const street = clean(order.address, 200);
   const deliveryPostcode = typeof address?.post_code === 'string' && !pointPostcode ? clean(address.post_code, 16) : '';
   const recipientAddress = [street, deliveryPostcode].filter(Boolean).join('\n');
+  const destination = countryCode(address?.country);
   return {
     status: current.status,
     current_stage: current.stage,
@@ -386,6 +387,7 @@ export function parsePaackTrackingResponse(
     ...(code ? { pickup_code: code } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(recipientAddress ? { receiver_address: recipientAddress } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     timezone: zone,
     events,
   };

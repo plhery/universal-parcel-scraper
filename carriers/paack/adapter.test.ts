@@ -84,6 +84,7 @@ function producedCapabilities(...results: CarrierResult[]): Set<string> {
     if (result.sender_name) produced.add('sender_name');
     if (result.pickup_point) produced.add('pickup_point');
     if (result.pickup_deadline) produced.add('pickup_deadline');
+    if (result.destination_country) produced.add('destination_country');
     if (result.weight_kg != null) produced.add('weight');
     if (result.dimensions_text) produced.add('dimensions');
     if (result.delivered_at) produced.add('delivered_at');
@@ -525,6 +526,7 @@ describe('Paack label barcode lookup', () => {
       expected_delivery: '2024-07-28 09:00–22:00',
       // The reply names no recipient; its delivery postcode is the address.
       receiver_address: LABEL_POSTCODE,
+      destination_country: 'FR',
       timezone: 'Europe/Paris',
       // The steps still to come carry no timestamp and are not history.
       events: [
