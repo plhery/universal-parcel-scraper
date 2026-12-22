@@ -6,7 +6,8 @@ import { CookieJar } from 'tough-cookie';
 import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import {
   countryCode, countryTimeZone, isoTime, mislabeledLocalTime, timeZoneCountry, type ParsedTime,
@@ -369,7 +370,6 @@ const INBOUND = /\(Inb\)/i;
 const OUTBOUND = /\(Otb\)/i;
 // India Post's code for a transfer to the office of exchange, in either reply.
 const TRANSFER_CODE = 'ItemTransfered';
-const RETURN_LEG_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
 // The codes of a bag's arrival, with the flight's route in the remark.
 const ARRIVAL_CODES = new Set(['MailArrived', 'BagUnloaded']);
 
@@ -759,14 +759,21 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
   // After the destination office sends the item back, its ordinary rows, its round to the sender
   // included, are the return under way until the sender has it.
   let returning = false;
-  for (const item of [...parsed].reverse()) {
-    if (item.event.provider_code === RETURN_START && item.classified.stage === 'exception') returning = true;
-    if (!returning) continue;
+  [...parsed].reverse().forEach((item, index, oldestFirst) => {
+    returning ||= item.event.provider_code === RETURN_START && (item.classified.stage === 'exception'
+      // "Item Return" alone can be the postman bringing it back to the office for another round. It is
+      // the way back once the item has left that office for another.
+      || (/^Item Return(?: \(|$)/.test(item.event.description ?? '')
+        && oldestFirst.slice(index + 1).some(({ event }) => event.location && event.location !== item.event.location)));
+    if (!returning) return;
     item.event.provider_leg = 'return';
-    if (!RETURN_LEG_STAGES.has(item.classified.stage)) continue;
-    item.classified = { status: 'exception', stage: 'exception' };
-    item.event.stage = 'exception';
-  }
+    const { stage } = item.classified;
+    // A delivery that names nobody is the sender's; one to the addressee stands.
+    const back = stage === 'delivered' && /addressee/i.test(item.event.description ?? '') ? stage : returnLegStage(stage);
+    if (back === stage) return;
+    item.classified = { status: 'exception', stage: back };
+    item.event.stage = back;
+  });
   const latest = parsed[0];
   if (!latest) throw new SchemaError('India Post', 'India Post returned no usable tracking events');
   const classified = latest.classified.status === 'unknown'
