@@ -96,6 +96,167 @@
         ]
       },
       "note": "The recipient reports a Jetizz delivery. The number is partner Aras Kargo's, and Jetizz's tracker answers it with the history of its own ten-digit waybill for the parcel."
+    },
+    {
+      "number": "2500787090",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/jetizz/jetizz-kargo-ile-surekli-teslimat-sorunu-ve-yetersiz-musteri-hizmetleri",
+        "date": "2025-09-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "A public complaint gives this number. Jetizz's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "2600133238",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/jetizz/musteri-hizmetleri",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "A public complaint gives this number. Jetizz's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "2500904202",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/jetizz/jetizz-kargo-valiz-kaybi-ve-teslimat-gecikmesi",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "A public complaint gives this number. Jetizz's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "2600130115",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/jetizz/jetizz-kargo-gecikmeli-teslimat-ve-iletisimsizlik",
+        "date": "2026-10-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "A public complaint gives this number. Jetizz's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "2600803096",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/jetizz/musteri-hizmetleri",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "aramex",
+          "acs-courier",
+          "blue-express",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "fukuyama",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "A public complaint gives this number. Jetizz's own tracker shows the parcel returned to its sender."
     }
   ]
 }

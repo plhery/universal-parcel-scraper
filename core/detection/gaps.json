@@ -2773,6 +2773,12 @@
   },
   {
     "carrier": "kolay-gelsin",
+    "pattern": "^\\d{9}$",
+    "kind": "by_design",
+    "reason": "Nine digits are shared by many carriers and nothing in the number points to Kolay Gelsin."
+  },
+  {
+    "carrier": "kolay-gelsin",
     "pattern": "^\\d{12}$",
     "kind": "by_design",
     "reason": "Twelve digits are shared by several Turkish carriers and nothing in the number points to Kolay Gelsin."
@@ -6085,7 +6091,7 @@
   },
   {
     "carrier": "jetizz",
-    "pattern": "^26[0-9]{8}$",
+    "pattern": "^2[56][0-9]{8}$",
     "kind": "open",
     "reason": "Jetizz customers report this family of ten-digit waybills. Other carriers share the numeric length and detection does not offer Jetizz."
   },

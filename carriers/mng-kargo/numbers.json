@@ -295,6 +295,183 @@
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
+    },
+    {
+      "number": "330941692247",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/dhl-ecommerce-turkiye/dhl-kargo-kadirli-subesinde-gonderi-iptali-ve-bilgi-eksikligi",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "purolator",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "194313952408",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/dhl-ecommerce-turkiye/dhl-gonderi-takip-sistemi-cokusu-ve-musteri-hizmetlerine-ulasilamamasi",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "fedex",
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "738770642580",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/dhl-ecommerce-turkiye/adres-degisikligi",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "345044197239",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/dhl-ecommerce-turkiye/dhl-eksik-adres-nedeniyle-teslim-edilmeyen-kargo-icin-aciklama-istegi",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows a failed delivery."
+    },
+    {
+      "number": "227869754254",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/dhl-ecommerce-turkiye/dhl-diyarbakir-subesinin-gecikmis-teslimati-ve-gida-kargosunun-bozulma-riski",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending",
+          "smsa-express"
+        ]
+      },
+      "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows the parcel under way."
     }
   ]
 }

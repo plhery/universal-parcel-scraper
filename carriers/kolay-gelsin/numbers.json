@@ -468,6 +468,105 @@
         ]
       },
       "note": "Customer complaint on Şikayetvar's Sendeo page quoting it as the tracking number of a Sendeo parcel; Sendeo's network now runs under Kolay Gelsin."
+    },
+    {
+      "number": "224403437",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/kolay-gelsin/adres-degisikligi",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie",
+          "jadlog",
+          "nationex"
+        ]
+      },
+      "note": "A public complaint calls it the parcel's Kolay Gelsin tracking number."
+    },
+    {
+      "number": "240115733",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/kolay-gelsin/dagitim-saatleri",
+        "date": "2026-12-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie",
+          "jadlog",
+          "nationex"
+        ]
+      },
+      "note": "A public complaint calls it the parcel's Kolay Gelsin tracking number."
+    },
+    {
+      "number": "237542399",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/kolay-gelsin/kargo-takibi",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie",
+          "jadlog",
+          "nationex"
+        ]
+      },
+      "note": "A public complaint calls it the parcel's Kolay Gelsin tracking number."
+    },
+    {
+      "number": "211488513",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/kolay-gelsin/teslim-edildi-gorunen-siparis-baskasina-gitti-ve-musteri-hizmetlerinden-yanit-alinamadi",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "jadlog",
+          "nationex",
+          "tforce-freight",
+          "xpo-ltl"
+        ]
+      },
+      "note": "A public complaint calls it the parcel's Kolay Gelsin tracking number."
     }
   ]
 }
