@@ -190,6 +190,8 @@ describe('Hermes Germany', () => {
     // Saturday's round is repeated on Monday; midnight is Berlin's.
     expect(missed('DELIVERY_FAILED_NOT_MET_2X', '2026-10-31T14:00:00Z')).toBe('2026-11-02');
     expect(missed('DELIVERY_ABORTED_LACK_OF_TIME', '2026-11-02T23:30:00Z')).toBe('2026-11-04');
+    // Over Christmas and the Sunday after it.
+    expect(missed('DELIVERY_FAILED_NOT_MET_1X', '2026-12-24T14:00:00Z')).toBe('2026-12-28');
     expect(missed('DELIVERY_FAILED_NOT_MET_1X', '2026-10-30T14:00:00Z', forecast('2026-10-30'))).toBe('2026-10-31');
     expect(missed('DELIVERY_FAILED_NOT_MET_1X', '2026-10-30T14:00:00Z', forecast('2026-11-03'))).toBe('2026-11-03T14:00:00+01:00');
     expect(missed('DELIVERY_FAILED_NOT_MET_3X', '2026-10-30T14:00:00Z')).toBeNull();

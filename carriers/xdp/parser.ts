@@ -87,7 +87,9 @@ function roundWindow(events: readonly CarrierEvent[]): WindowEstimate {
   const [from, to] = [clock24(match[1]!, match[2]!, match[3]!), clock24(match[4]!, match[5]!, match[6]!)];
   const [day, clock] = [round!.local_time!.slice(0, 10), round!.local_time!.slice(11, 16)];
   if (events[0]!.local_time!.slice(0, 10) > day || (to && to <= clock)) return { expected_delivery: null };
-  return from && to ? windowEstimate(`${day} ${from}`, `${day} ${to}`) : { expected_delivery: null };
+  if (!from || !to) return { expected_delivery: null };
+  // Late, the vehicle comes after its window: the day stands alone.
+  return events[0]!.local_time!.slice(11, 16) > to ? { expected_delivery: day } : windowEstimate(`${day} ${from}`, `${day} ${to}`);
 }
 
 /** The text after one of the consignment block's labels, up to the next one. */

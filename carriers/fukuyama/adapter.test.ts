@@ -105,6 +105,8 @@ describe('Fukuyama Transporting tracking page', () => {
     const expected = (text: string) => parseFukuyama(edited('in-transit', line(text)), IN_TRANSIT).expected_delivery;
     expect(expected('2026/03/22')).toBe('2026-03-22');
     expect(expected('2026/03/22 14:05 配達完了')).toBeNull();
+    // The newest scan is of the 19th.
+    expect([expected('2026/03/19'), expected('2026/03/18')]).toEqual(['2026-03-19', null]);
     expect(expected('2026/02/30 午前中')).toBeNull();
     expect(expected('')).toBeNull();
     expect(parseFukuyama(edited('in-transit', ($) => { $('p.u-red').text('配達完了です'); }), IN_TRANSIT).expected_delivery).toBeNull();

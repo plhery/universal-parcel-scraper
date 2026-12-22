@@ -287,7 +287,7 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(handedIn ? { sender_name: null } : sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}), ...(signer ? { signed_by: signer } : {}),
-    ...(estimate ? { expected_delivery: estimate } : {}),
+    ...(estimate ? { expected_delivery: estimate } : stated === undefined && !past ? { expected_delivery_withdrawn: true } : {}),
     ...(past ? {} : unreadEstimates({ estimatedDeliveryDate: named ? null : detail.estimatedDeliveryDate, 'issueDetails.issueDelayDays': issue.issueDelayDays })),
     ...(current.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), events: retained };
 }

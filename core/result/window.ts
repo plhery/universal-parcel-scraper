@@ -5,6 +5,14 @@ export interface WindowEstimate {
   expected_delivery_from?: string;
 }
 
+/**
+ * Whether a day the carrier still names is ahead of its newest scan, made on `scanned`: that day or later, and a later
+ * one once the scan is a missed round. A carrier can leave the day it planned on its page after either. Without a
+ * scan's day nothing says it has passed.
+ */
+export const isDayAhead = (day: string, scanned: string | undefined, missed: boolean): boolean =>
+  !scanned || (missed ? day.slice(0, 10) > scanned.slice(0, 10) : day.slice(0, 10) >= scanned.slice(0, 10));
+
 // A day, a wall-clock time on it, or an instant with its offset: "2026-11-04", "2026-11-04 08:00",
 // "2026-11-04T08:00:00+01:00".
 const MOMENT = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?)?(Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?$/;

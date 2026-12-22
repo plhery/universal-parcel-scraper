@@ -59,10 +59,12 @@ describe('XDP direct tracking', () => {
   it('reads the window of the round a consignment is out on as its expected delivery', () => {
     const scan = (day: string, clock: string, type: string, data: string): Scan => [at(day, clock), 'All Barcodes', type, data];
     const round = (day: string, clock: string, window: string) => scan(day, clock, 'DELIVERY', `Spirit Status: "Scheduled for Delivery - Route 07 - ETA: ${window}"`);
-    const out = [scan('5 Mar 2026', '14:31PM', 'NEXT STOP', 'Late by 4 minutes'), round('5 Mar 2026', '08:05AM', '11:25am to 1:25pm'),
+    const out = [scan('5 Mar 2026', '13:11PM', 'NEXT STOP', 'Late by 4 minutes'), round('5 Mar 2026', '08:05AM', '11:25am to 1:25pm'),
       scan('5 Mar 2026', '05:12AM', 'DELIVERY', 'At Delivery Depot'), scan('4 Mar 2026', '18:20PM', 'EXCEPTION', 'Carded'),
       round('4 Mar 2026', '09:10AM', '12:05pm to 2:05pm')];
     expect(parseXdp(history(...out), NUMBER)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-05 11:25–13:25' });
+    // Once its hours are over, a late round leaves the day.
+    expect(parseXdp(history(scan('5 Mar 2026', '14:31PM', 'NEXT STOP', 'Late by 64 minutes'), ...out.slice(1)), NUMBER)).toMatchObject({ expected_delivery: '2026-03-05' });
     // A round that ended with the parcel back at the depot or a card left promises nothing more, nor does one without its window.
     expect(parseXdp(history(...out.slice(2)), NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
     expect(parseXdp(history(...out.slice(3)), NUMBER)).toMatchObject({ current_stage: 'exception', expected_delivery: null });

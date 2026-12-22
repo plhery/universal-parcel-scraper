@@ -24,7 +24,7 @@ const IDENTITY = /(?<=\b(?:DNI|documento|CUI[LT])\b\D{0,8})\d[\d.-]{5,}\d|(?<![\
 // The line of a parcel held at a branch: "Ya podés retirar tu envío en sucursal Ejemplo (calle 1). Tenés tiempo hasta el 01/01/2026."
 const HELD_AT = /^ya podés retirar tu envío en (?:la )?sucursal (.+?)\.?(?: Tenés tiempo hasta el (\d{1,2}\/\d{1,2}\/\d{4})\.?)?$/iu;
 // The reply's sentence for a parcel on its way: "Lo recibirás, a más tardar, el 28/12". Of two days, the last counts.
-const PROMISED = /\brecibirás\b[^\d/]*(?:\d{1,2}\/\d{1,2} (?:y|al?) (?:el )?)?(\d{1,2})\/(\d{1,2})(?![\d/])/iu;
+const PROMISED = /\brecibirás\b[^\d/]*(?:\d{1,2}\/\d{1,2} (?:y|al?) (?:el )?(?:\p{L}+ )?)?(\d{1,2})\/(\d{1,2})(?![\d/])/iu;
 const ON_ITS_WAY: ReadonlySet<Stage> = new Set<Stage>(['registered', 'accepted', 'in_transit', 'out_for_delivery']);
 const MAX_MILESTONES = 30;
 const MAX_SCANS = 300;

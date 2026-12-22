@@ -44,6 +44,10 @@ describe('Trendyol Express public browser adapter', () => {
     expect(expected(estimated('Yakında'))).toBeNull();
     expect(expected(estimated('31 Nisan Cuma'))).toBeNull();
     expect(expected(estimated('14 Nisan Salı', page.replaceAll('Gönderi Yolda', 'Teslim Edildi')))).toBeNull();
+    // A parcel on its way back has none, and a missed round leaves only a later day.
+    expect(expected(estimated('14 Nisan Salı', page.replaceAll('Transfer Merkezinde', 'İade Süreci Başladı')))).toBeNull();
+    const missed = page.replaceAll('Gönderi Yolda', 'Tekrar uğrama yapılacak');
+    expect([expected(estimated('12 Nisan Pazar', missed)), expected(estimated('13 Nisan Pazartesi', missed))]).toEqual([null, '2026-04-13']);
   });
 
   it('reads who took a delivered parcel from the acknowledgement on its delivery scan', () => {

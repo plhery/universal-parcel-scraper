@@ -114,6 +114,16 @@ describe('CDEK tracking adapter', () => {
     expect(estimate('courier', COURIER, { agreedCourierDate: null }).expected_delivery).toBeNull();
     expect(estimate('courier', COURIER, { agreedCourierDate: null, tariffDateEnd: '2026-06-06' }).expected_delivery).toBe('2026-06-06');
     expect(estimate('courier', COURIER, { agreedCourierDate: null, tariffDateEnd: '2026-06-06T00:00:00Z' }).expected_delivery).toBe('2026-06-06');
+    // Past its hours the slot is its day alone, and after a failed visit only a later day is ahead.
+    expect(estimate('courier', COURIER, { agreedCourierStartTime: '07:00', agreedCourierEndTime: '08:00' }).expected_delivery).toBe('2026-06-05');
+    expect(estimate('courier', COURIER, { agreedCourierDate: '2026-06-04', tariffDateEnd: '2026-06-04' }).expected_delivery).toBeNull();
+    const failed = (agreedCourierDate: string) => parseCdek(edited('courier', payload => {
+      Object.assign(payload.data, { agreedCourierDate });
+      const rows = payload.data.trackingDetails.flatMap(({ statuses }) => (statuses ?? []).flatMap(({ cityChangelist }) => cityChangelist));
+      rows.find(({ timestamp }) => timestamp.startsWith('2026-06-05T06:10'))!.code = 'COURIER_DELIVERY_FAILED';
+    }), COURIER);
+    expect(failed('2026-06-05')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null });
+    expect(failed('2026-06-06').expected_delivery).toBe('2026-06-06 10:00–14:00');
     const waiting = parseCdek(edited('pickup', payload => { payload.data.trackingDetails.at(-1)!.timestamp = null; }), PICKUP);
     expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: null });
   });

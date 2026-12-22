@@ -2,6 +2,7 @@ import { load, type CheerioAPI } from 'cheerio';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean, decodeText } from '../../core/transport/index.js';
@@ -174,13 +175,14 @@ export function parseFukuyama(html: string, raw: string): CarrierResult {
   if (!newest && !listed) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const weight = weightOf(fields.get('重量'));
   const delivered = stage === 'delivered' && newest?.stage === 'delivered' && typeof newest.time === 'string' ? newest.time : null;
+  const planned = stage === 'delivered' || stage === 'returned' ? null : plannedDay(fields.get('お届け予定日/配達完了日'));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
     last_status_text: summary,
     last_update: typeof newest?.time === 'string' ? newest.time : null,
     last_update_local: typeof newest?.local_time === 'string' ? newest.local_time : null,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : plannedDay(fields.get('お届け予定日/配達完了日')),
+    expected_delivery: planned && isDayAhead(planned, newest?.time ?? newest?.local_time, stage === 'failed_attempt') ? planned : null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     timezone: FUKUYAMA_ZONE,

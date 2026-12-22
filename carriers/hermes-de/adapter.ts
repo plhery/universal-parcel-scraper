@@ -52,10 +52,14 @@ function etaDate(value: unknown): string | null {
 
 type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'>;
 
-/** The first working day after a scan's, on Berlin's clock: Hermes delivers from Monday to Saturday. Public holidays are not known. */
+// All of Germany's holidays on a fixed date. Those that move with Easter and a state's own are not known.
+const HOLIDAYS = new Set(['01-01', '05-01', '10-03', '12-25', '12-26']);
+
+/** The first working day after a scan's, on Berlin's clock: Hermes delivers from Monday to Saturday. */
 function nextWorkingDay(timestamp: number): string {
-  const day = DateTime.fromMillis(timestamp, { zone: 'Europe/Berlin' }).plus({ days: 1 });
-  return (day.weekday === 7 ? day.plus({ days: 1 }) : day).toISODate()!;
+  let day = DateTime.fromMillis(timestamp, { zone: 'Europe/Berlin' });
+  do day = day.plus({ days: 1 }); while (day.weekday === 7 || HOLIDAYS.has(day.toFormat('MM-dd')));
+  return day.toISODate()!;
 }
 
 /**

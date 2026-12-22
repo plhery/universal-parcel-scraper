@@ -129,7 +129,7 @@ export function parseCdekSite(payload: unknown, order: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time! }),
-    expected_delivery: cdekTariffDay(stage, data.tariffDeliveryDate),
+    expected_delivery: cdekTariffDay(stage, data.tariffDeliveryDate, scans[0]!.day),
     ...unreadEstimates({ deliveryAgreementDate: data.deliveryAgreementDate }),
     ...(stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
     ...(initials ? { receiver_name: initials } : {}),

@@ -77,7 +77,7 @@ pickup code; its weight and notes are not read either.
 
 While the order is on its way, the expected delivery is the slot agreed with the recipient for the
 courier, on the recipient's clock, or else the day its tariff has it delivered by, which can be a day
-or two off either way. The site's reply gives the tariff's day; its agreed day
+or two off either way: a day before the newest scan is left out, and after a failed visit only a later one stays. The site's reply gives the tariff's day; its agreed day
 (`deliveryAgreementDate`) was not seen filled and is named as an unread estimate when it is.
 
 ## Limitations

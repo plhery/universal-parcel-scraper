@@ -116,8 +116,11 @@ describe('Yamato parser', () => {
     };
     // The page leaves the year out: the day is the nearest one, over New Year too.
     expect(page('01/02').expected_delivery).toBe('2026-01-02');
-    expect(page('12/31').expected_delivery).toBe('2025-12-31');
-    expect(page('12/31', '輸送中', '2026-01-01T09:00:00Z').expected_delivery).toBe('2025-12-31');
+    expect(page('01/01', '輸送中', '2025-12-31T09:00:00Z').expected_delivery).toBe('2026-01-01');
+    // A day before the newest scan, on 1 January, has passed, and a missed round leaves only a later one.
+    expect(page('12/31').expected_delivery).toBeUndefined();
+    expect(page('01/01 18:00-20:00', '持戻（ご不在）', '2026-01-01T12:00:00Z').expected_delivery).toBeUndefined();
+    expect(page('01/02', '持戻（ご不在）', '2026-01-01T12:00:00Z').expected_delivery).toBe('2026-01-02');
     expect(page('01/02 14:00-16:00').expected_delivery).toBe('2026-01-02 14:00–16:00');
     expect(page('01/02 午前中').expected_delivery).toBe('2026-01-02');
     for (const empty of ['-', '', '02/30']) expect(page(empty).expected_delivery).toBeUndefined();

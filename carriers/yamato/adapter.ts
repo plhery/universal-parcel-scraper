@@ -7,7 +7,7 @@ import {
   ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
+import { isDayAhead, windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -151,9 +151,12 @@ export function parse(html: string, trackingNumber: string, now = Date.now()): C
   };
   const service = detail(/^商品名[：:]?$/);
   const current = returning && mappedCurrent ? { status: 'exception' as const, stage: returnLegStage(mappedCurrent.stage) } : mappedCurrent;
-  // The page keeps the planned day after the delivery, and after the parcel is sent back.
-  const planned = returning || current?.stage === 'delivered' || current?.stage === 'returned' ? null
+  // The page keeps the planned day after the delivery, after the parcel is sent back and after a round that missed it.
+  const window = returning || current?.stage === 'delivered' || current?.stage === 'returned' ? null
     : plannedDelivery(detail(/^お届け予定日時[：:]?$/), DateTime.fromMillis(now, { zone: ZONE }));
+  const newest = events[0];
+  const scanned = newest?.time ? DateTime.fromISO(newest.time).setZone(ZONE).toISODate()! : newest?.local_time;
+  const planned = window?.expected_delivery && isDayAhead(window.expected_delivery, scanned, current?.stage === 'failed_attempt') ? window : null;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: wording, last_update: events[0]?.time ?? null,
     ...(current?.stage === 'delivered' && events[0]?.stage === 'delivered' && events[0].time ? { delivered_at: events[0].time } : {}),

@@ -4,7 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
-import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
+import { isDayAhead, windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -71,16 +71,29 @@ export function cdekCollected(events: readonly CarrierEvent[]): boolean {
 // The stages at which a delivery, or the arrival at the office, is still ahead.
 const AHEAD: ReadonlySet<Stage | undefined> = new Set<Stage | undefined>(['registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery', 'failed_attempt']);
 
-/** The day an order's tariff has it delivered by, while the order is still on its way: a day, or its midnight. */
-export function cdekTariffDay(stage: Stage | undefined, day: unknown): string | null {
-  return AHEAD.has(stage) && typeof day === 'string' ? windowEstimate(day.slice(0, 10), null).expected_delivery : null;
+/** Whether a delivery on that day is still ahead of the newest scan, made on `today`: after a failed visit, only a later day's is. */
+const isAhead = (stage: Stage | undefined, day: string, today: string): boolean =>
+  AHEAD.has(stage) && isDayAhead(day, today, stage === 'failed_attempt');
+
+/** The day an order's tariff has it delivered by, a day or its midnight, while the newest scan, made on `today`, leaves it ahead. */
+export function cdekTariffDay(stage: Stage | undefined, day: unknown, today: string): string | null {
+  const expected = typeof day === 'string' ? windowEstimate(day.slice(0, 10), null).expected_delivery : null;
+  return expected && isAhead(stage, expected, today) ? expected : null;
 }
 
-/** The delivery ahead: the slot agreed with the recipient for the courier, in the recipient's own clock, else the tariff's day. */
-function estimateOf(stage: Stage | undefined, data: JsonObject): WindowEstimate {
-  const day = AHEAD.has(stage) ? clean(data.agreedCourierDate, 10) : '';
-  const slot = windowEstimate(`${day} ${clean(data.agreedCourierStartTime, 8)}`.trim(), `${day} ${clean(data.agreedCourierEndTime, 8)}`.trim());
-  return slot.expected_delivery ? slot : { expected_delivery: cdekTariffDay(stage, data.tariffDateEnd) };
+/**
+ * The delivery ahead: the slot agreed with the recipient for the courier, in the recipient's own clock, or its day alone
+ * once its hours have passed, else the tariff's day. The reply gives the recipient's offset in minutes; Moscow's is read without it.
+ */
+function estimateOf(stage: Stage | undefined, newest: number, data: JsonObject): WindowEstimate {
+  const offset = isRecord(data.receiverOffice) ? data.receiverOffice.timezone : null;
+  const now = DateTime.fromMillis(newest).toUTC(typeof offset === 'number' && Math.abs(offset) <= 14 * 60 ? offset : 180).toFormat('yyyy-MM-dd HH:mm');
+  const today = now.slice(0, 10);
+  const day = clean(data.agreedCourierDate, 10);
+  const end = `${day} ${clean(data.agreedCourierEndTime, 8)}`.trim();
+  const slot = windowEstimate(`${day} ${clean(data.agreedCourierStartTime, 8)}`.trim(), end);
+  if (!slot.expected_delivery || !isAhead(stage, day, today)) return { expected_delivery: cdekTariffDay(stage, data.tariffDateEnd, today) };
+  return end.length > day.length && end < now ? { expected_delivery: day } : slot;
 }
 
 /**
@@ -173,7 +186,7 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    ...estimateOf(stage, data),
+    ...estimateOf(stage, scans[0]!.at, data),
     ...(stage === 'delivered' ? { delivered_at: newest.time! } : {}),
     ...(order !== number ? { canonical_tracking_number: order } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),

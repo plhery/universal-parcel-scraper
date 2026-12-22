@@ -1,6 +1,8 @@
+import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { isDayAhead } from '../../core/result/window.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime, type ParsedTime } from '../../core/time/index.js';
@@ -186,9 +188,12 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   const undated = events.filter(event => !event.time);
   // A freight status can date a later proof-of-delivery audit: its delivered milestone dates the delivery.
   const deliveryTime = deliveredAt ?? updated;
+  const day = mapped?.status === 'delivered' || returning ? null : expectedDay(item);
+  const newest = dated[0]?.time ?? updated?.iso;
+  const scanned = newest ? DateTime.fromISO(newest).setZone('Asia/Kolkata').toISODate()! : undefined;
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest && !returning ? events[0]!.description! : withNote(statusWords(description), instructions), last_update: updated?.iso ?? null,
-    expected_delivery: mapped?.status === 'delivered' || returning ? null : expectedDay(item),
+    expected_delivery: day && isDayAhead(day, scanned, mapped?.stage === 'failed_attempt') ? day : null,
     ...(mapped?.status === 'delivered' && deliveryTime ? { delivered_at: deliveryTime.iso } : {}),
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
     timezone: 'Asia/Kolkata', events: [...dated, ...undated].slice(0, 100) };

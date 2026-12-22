@@ -70,6 +70,8 @@ describe('Delhivery direct tracking', () => {
     expect(reply('3 Jan 2026, Afternoon', 'Delivered on')).toBeNull();
     expect(reply('6 Jan 2026, Evening', undefined, { status: payload().data[0].status })).toBeNull();
     expect(reply('6 Jan 2026, Evening', undefined, { currentFlow: 'Reverse' })).toBeNull();
+    // A day before the newest scan has passed.
+    expect(reply('1 Jan 2026, Evening')).toBeNull();
   });
   it('reads a current status given as a token like its words', () => {
     const value = payload(); value.data[0].status = { status: 'IN_TRANSIT', statusDateTime: '2026-01-03T14:00:00' };

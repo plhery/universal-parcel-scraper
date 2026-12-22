@@ -381,6 +381,7 @@ describe('DPD UK public history projection', () => {
       payload.history.data = [{ eventDate: '2026-07-07 15:30:00', eventLocation: 'DPD', eventText }, round, depot];
       detail.trackingStatusCurrent = eventText;
       expect(project(payload).expected_delivery, eventText).toBe(day);
+      expect(project(payload).expected_delivery_withdrawn, eventText).toBe(day ? undefined : true);
     }
     // A day before the newest scan, no day at all, and a parcel that waits at a shop.
     payload.history.data = [depot];

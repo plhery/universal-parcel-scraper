@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -112,7 +113,10 @@ export function parseTrendyol(html: string, raw: string): CarrierResult {
   const address = clean($('[id=receiver-address-list-item-value]').first().text(), 300);
   // The label and its day stand side by side in the progress card.
   const label = $('span').filter((_, span) => clean($(span).text(), 60) === 'Tahmini Teslim Tarihi:').first();
-  const estimate = stage === 'delivered' || stage === 'returned' ? null : estimatedDay(clean(label.next('span').text(), 60), events[0]!.local_time!);
+  // Not once a return began. The card can keep the day of a missed round.
+  const over = stage === 'delivered' || events.some((event) => event.stage === 'returned' || /(?:^|\s)[iİ]ade(?:\s|$)/i.test(event.description!));
+  const day = over ? null : estimatedDay(clean(label.next('span').text(), 60), events[0]!.local_time!);
+  const estimate = day && (stage !== 'failed_attempt' || isDayAhead(day, events[0]!.local_time, true)) ? day : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
