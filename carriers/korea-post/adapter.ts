@@ -7,7 +7,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, Tran
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { KOREA_ZONE, koreanLeg, officeCountry } from './clock.js';
 import { isKoreaPostNotice, koreaPostStatus } from './status.js';
@@ -21,6 +21,10 @@ const DOMESTIC_HISTORY = '날짜|시간|발생국|처리현황';
 const DOMESTIC_MISSING = '현재 고객님이 신청하신 접수번호에 대하여 배달정보를 찾지 못했습니다.';
 // Who took an international parcel, as its delivery's details name them.
 const RECIPIENT = /^Recipient\s*:\s*(.*)$/i;
+// Where an international item goes, as the details of its posting name it.
+const DESTINATION = /^Transit or Destination country\s*:\s*(.+)$/i;
+// The names Korea Post writes its own way.
+const COUNTRY_NAMES: Readonly<Record<string, string>> = { 'U.S.A': 'US', 'CHINA(PEOPLES REP)': 'CN' };
 // The result a delivery's details repeat beside its status.
 const RESULT = /^Result\s*:/i;
 
@@ -61,12 +65,24 @@ function dateKoreanLeg(events: CarrierEvent[], number: string): void {
 const INWARD = new Set(['Arrival at inward office of exchange', 'Departure from inward office of exchange']);
 
 /**
- * The destination country an inward office of exchange names, for the clock of the scans there: the page states no
- * destination, and its scans abroad carry the office's wall clock (USJECS keeps New York's, not Seoul's).
+ * The destination country an inward office of exchange names, for the clock of the scans there: its scans abroad carry
+ * the office's wall clock (USJECS keeps New York's, not Seoul's).
  */
 function inwardCountry(events: readonly CarrierEvent[]): string | undefined {
   return events.map((event) => (INWARD.has(event.description!) ? officeCountry(event.location ?? '') : null))
     .find((code): code is string => Boolean(code));
+}
+
+/**
+ * The destination: the country of the inward office of exchange the item reached, else the one its posting names. Korea
+ * there settles nothing: it stands on items that left Korea too.
+ */
+function destinationOf(events: readonly CarrierEvent[], stated: string): Pick<CarrierResult, 'destination_country' | 'destination_country_name'> {
+  const reached = inwardCountry(events);
+  if (reached) return { destination_country: reached };
+  if (!stated || /^(?:republic of )?korea\b/i.test(stated)) return {};
+  const code = COUNTRY_NAMES[stated.toUpperCase()] ?? countryCode(stated);
+  return code ? { destination_country: code } : { destination_country_name: stated };
 }
 
 /** A basic-information cell's first line: the name, above the date the page puts under it. */
@@ -100,6 +116,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   const recipients = new Map<CarrierEvent, string>();
   const classes = new Map<CarrierEvent, ReturnType<typeof koreaPostStatus>>();
   const seen = new Set<string>();
+  let stated = '';
   for (const row of rows.toArray().reverse()) {
     const cells = $(row).children('td');
     if (cells.length !== 4 || cells.filter('[colspan]').length) throw new SchemaError('Korea Post');
@@ -112,6 +129,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     // the parcel is read from a delivery's, and a failed delivery keeps what
     // its details say after its words.
     const lines = cells.eq(3).children('p').toArray().map((line) => clean($(line).text(), 200));
+    stated ||= clean(lines.map((line) => DESTINATION.exec(line)?.[1]).find(Boolean) ?? '', 80);
     const failure = classified?.stage !== 'failed_attempt' ? ''
       : (lines.length ? lines : [clean(cells.eq(3).text(), 300)]).filter((line) => line && !RESULT.test(line)).join('; ');
     const description = failure ? `${status} (${failure})` : status;
@@ -133,12 +151,11 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (before) Object.assign(event, { stage: before, stage_source: 'none' });
   });
   const latest = events[0]!;
-  const destination = inwardCountry(events);
   const current = events.find((event) => !isKoreaPostNotice(event.description!)) ?? latest;
   const classified = classes.get(current);
   const signedBy = classified?.stage === 'delivered' ? recipients.get(current) : undefined;
   return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
-    last_status_text: latest.description, last_update: latest.time ?? null, ...(destination ? { destination_country: destination } : {}),
+    last_status_text: latest.description, last_update: latest.time ?? null, ...destinationOf(events, stated),
     ...(addressee ? { receiver_name: addressee } : {}), ...(signedBy ? { signed_by: signedBy } : {}), events: events.slice(0, 100) };
 }
 

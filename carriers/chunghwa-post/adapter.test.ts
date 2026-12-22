@@ -94,6 +94,15 @@ describe('Chunghwa Post international tracking', () => {
     // An item from abroad reaches its destination at Chunghwa Post's own office; one on its way names none yet.
     expect(read([{ ...exported, STATUS: '到達寄達國互換局' }]).destination_country).toBe('TW');
     expect(read([exported])).not.toHaveProperty('destination_country');
+    // The scans in Taiwan state it beside them from the posting on, in a cell of their own; the origin has one too.
+    const posted = { EVCODE: 'A', STATUS: '交寄郵件', DATIME: '20260101160803', BRHNAT: '郵局', BRHNO: '000003', 'NATION-A-TITLE': '寄達國', 'NATION-A': '香港' };
+    const waiting = { EVCODE: 'L', STATUS: '到達出口互換局', DATIME: '20260102085353', BRHNAT: '郵件處理中心', BRHNO: '000002', 'NATION-TITLE': '目的地', 'NATION-L': '大陸地區' };
+    expect(read([posted]).destination_country).toBe('HK');
+    expect(read([waiting, posted]).destination_country).toBe('CN');
+    expect(read([{ ...exported, 'NATION-C-TITLE': '寄達國', 'NATION-C': '秘魯' }, posted]).destination_country).toBe('PE');
+    expect(read([abroad('美國', 'USLAXA'), posted]).destination_country).toBe('US');
+    expect(read([{ ...exported, 'NATION-D-TITLE': '原寄國', 'NATION-D': '日本' }])).not.toHaveProperty('destination_country');
+    expect(read([{ ...posted, 'NATION-A-TITLE': '原寄國' }, { ...posted, 'NATION-A': '' }])).not.toHaveProperty('destination_country');
   });
 
   it('stages the international scans by their wording', () => {

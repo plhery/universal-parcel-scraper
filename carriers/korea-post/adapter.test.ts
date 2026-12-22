@@ -150,6 +150,24 @@ describe('Korea Post international history', () => {
     expect(sailing.destination_country).toBeUndefined();
   });
 
+  it('names the country the posting states until an inward office of exchange names it', () => {
+    const posted = (country: string, office = '') => {
+      const $ = load(fixture());
+      const rows = $('table').last().find('tbody tr');
+      rows.eq(0).find('td').eq(3).html(`<p>Posting office zip code : 00000</p><p>Transit or Destination country : ${country} </p>`);
+      if (office) { rows.eq(1).find('td').eq(1).text('Arrival at inward office of exchange'); rows.eq(1).find('td').eq(2).text(office); }
+      const { destination_country, destination_country_name } = parse($.html(), NUMBER);
+      return { destination_country, destination_country_name };
+    };
+    expect(posted('JAPAN')).toEqual({ destination_country: 'JP' });
+    expect(posted('U.S.A')).toEqual({ destination_country: 'US' });
+    expect(posted('CHINA(PEOPLES REP)')).toEqual({ destination_country: 'CN' });
+    expect(posted('EXAMPLELAND')).toEqual({ destination_country_name: 'EXAMPLELAND' });
+    expect(posted('JAPAN', 'CACEXX')).toEqual({ destination_country: 'CA' });
+    // It stands on items that left Korea too.
+    expect(posted('KOREA')).toEqual({});
+  });
+
   it('does not confuse delivery to a destination operator with final delivery', () => {
     const $ = load(fixture());
     $('table').last().find('tbody tr').slice(2).remove();

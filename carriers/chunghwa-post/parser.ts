@@ -74,11 +74,19 @@ function officeZone(row: Record<string, unknown>): string | null {
 
 // A scan in the destination country, whose office names it: "到達寄達國互換局", "到達寄達地互換局".
 const AT_DESTINATION = /寄達[國地]/u;
-/** The destination country, which the newest scan at an office there names; null before one. */
+// Where a scan at Chunghwa Post's own branch says the item goes, by the key of its title and that of the country. The
+// title is "寄達國", or "目的地" for mainland China; the country of origin has a title and a key of its own.
+const STATED_DESTINATION = [['NATION-C-TITLE', 'NATION-C'], ['NATION-TITLE', 'NATION-L'], ['NATION-A-TITLE', 'NATION-A']] as const;
+const DESTINATION_TITLE = /^(?:寄達[國地]|目的地)$/u;
+const namedCountry = (name: string): string | null => (name && locatePlace(name)?.country) || null;
+
+/** The destination country: that of the newest scan at an office there, else the one the newest scan to state it names. */
 function destination(rows: readonly Record<string, unknown>[], own: readonly boolean[]): string | null {
   const at = rows.findIndex((row) => AT_DESTINATION.test(text(row, 'STATUS')));
-  if (at < 0) return null;
-  return own[at] ? 'TW' : officeCode(rows[at]!)?.[1] ?? locatePlace(text(rows[at]!, 'BRHNAT', 100))?.country ?? null;
+  const reached = at < 0 ? null : own[at] ? 'TW' : officeCode(rows[at]!)?.[1] ?? namedCountry(text(rows[at]!, 'BRHNAT', 100));
+  if (reached) return reached;
+  return rows.flatMap((row) => STATED_DESTINATION.map(([title, key]) => (DESTINATION_TITLE.test(text(row, title, 20)) ? namedCountry(text(row, key, 60)) : null)))
+    .find(Boolean) ?? null;
 }
 
 /**
@@ -186,7 +194,7 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
  * The shorter list the tracker answers UC letter post with: the item and its rows, newest first, each a status, a
  * country and a clock. A row in Taiwan, or naming no country, is dated on Taiwan's clock. A row naming another
  * country keeps its wall clock. A row without a clock, a step still to come, is left out, and so is the forecast
- * arrival in the destination country, which is no scan.
+ * arrival in the destination country, which is no scan; both name that country.
  */
 function parseList(list: unknown[], number: string): CarrierResult {
   if (list.length !== 1 || !isRecord(list[0]) || typeof list[0].mailno !== 'string' || list[0].mailno.trim().toUpperCase() !== number) {
@@ -195,10 +203,12 @@ function parseList(list: unknown[], number: string): CarrierResult {
   const rows = list[0].event;
   if (!Array.isArray(rows) || rows.length > 500) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid history');
   const events: CarrierEvent[] = [];
+  let bound: string | null = null;
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan');
     const description = text(row, 'status');
     if (!description) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan status');
+    if (AT_DESTINATION.test(description)) bound ??= namedCountry(text(row, 'dest', 100));
     const written = text(row, 'proc_datetime', 40);
     if (!written || description === EXPECTED_ARRIVAL) continue;
     const parsed = DateTime.fromFormat(written, 'yyyy/MM/dd HH:mm', { zone: 'UTC' });
@@ -216,5 +226,5 @@ function parseList(list: unknown[], number: string): CarrierResult {
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!, last_update: newest.time ?? null, last_update_local: newest.local_time!,
-    expected_delivery: null, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
+    expected_delivery: null, ...(bound ? { destination_country: bound } : {}), events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

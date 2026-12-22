@@ -45,12 +45,15 @@ on that country's local time. A row at an office of exchange abroad is dated on 
 airport its UPU code names (`USLAXA`), as the place it states is the country alone; another row
 abroad, which names the country and links its post, keeps its wall clock in `local_time`, as does
 a row whose branch code is missing or of another form. The destination country is that of the
-newest scan at an office of the 寄達國, which also settles the clock of a delivery without a place.
+newest scan at an office of the 寄達國, which also settles the clock of a delivery without a place;
+before one, the country the scans in Taiwan state beside them from the posting on, titled 寄達國, or
+目的地 for mainland China.
 
 UC letter post comes back in a shorter list of a status, a country and a clock for each row. A row
 in Taiwan, or naming no country, is dated on `Asia/Taipei`; a row naming another country keeps its
 wall clock. A row without a clock is a step still to come and is left out, and so is the forecast
-arrival in the destination country (`預計抵達寄達國`): it is dated, but it is no scan.
+arrival in the destination country (`預計抵達寄達國`): it is dated, but it is no scan. Both rows
+name the destination country.
 
 ## Returns
 

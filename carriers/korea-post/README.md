@@ -20,9 +20,11 @@ adapter dates them rather than their places because some Korean offices share a
 name with a town abroad, and some are written as codes whose letters name another
 country. Ship24's copy of these rows is read the same way. `last_update` is the newest scan's instant when it is
 one of those, and otherwise stays empty so providers can supply dated history.
-The page names no destination, so the result takes it from the inward office of
-exchange's UPU code, such as US for USJECS, and the scans there keep that
-country's clock rather than borrowing Korea's. 17TRACK labels those scans with
+The destination is the country of the inward office of exchange the item reached,
+by its UPU code, such as US for USJECS, and the scans there keep that country's
+clock rather than borrowing Korea's. Until then it is the one the posting's
+details name ("Transit or Destination country"), except Korea, which stands on
+items that left Korea too. 17TRACK labels those scans with
 Korea's offset; its copies are read on the destination's clock instead.
 Sea mail lists the ship's planned departure and arrival among the scans at their
 dates. They are notices: each keeps the stage of the scan before it, and one
