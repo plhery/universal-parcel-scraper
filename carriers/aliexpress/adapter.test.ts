@@ -458,11 +458,16 @@ describe('Cainiao projection', () => {
       expect(scan(wording).events?.[0]).toMatchObject({ location: '', description: 'Departed from sorting center', original_description: wording });
       expect(scan(wording).last_status_text).toBe('Departed from sorting center');
     }
+    // A bracket can hold the site's whole record: its town and state are the place.
+    const record = '[{facilityCode=SP-R-D000, province=SP, city=São Paulo, facilityname=SPRD000}] Arrived at local delivery center';
+    expect(scan(record).events?.[0]).toMatchObject({ location: 'São Paulo, SP', description: 'Arrived at local delivery center', original_description: record });
+    expect(scan('[{facilityCode=SP-R-D000, facilityname=SPRD000}] Arrived').events?.[0]).toMatchObject({ location: '', description: 'Arrived' });
     // The row stored with the unfilled bracket is the same scan.
     const policy = sameInstantIdentityPolicy('aliexpress', { supportsScanMatching: true });
     const stored = { stage: 'in_transit', description: '[{}] Departed from sorting center', location: '', providerCode: 'GTMS_SC_DEPART' };
     expect(policy?.matches?.({ ...stored, description: 'Departed from sorting center' }, stored)).toBe(true);
     expect(policy?.matches?.({ ...stored, description: 'Arrived at sorting center' }, stored)).toBe(false);
+    expect(policy?.matches?.({ ...stored, description: 'Arrived at local delivery center', location: 'São Paulo, SP' }, { ...stored, description: record })).toBe(true);
   });
 
   it('words a step whose standard wording is the "Carrier update" placeholder with its own', () => {

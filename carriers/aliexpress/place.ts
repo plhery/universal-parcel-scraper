@@ -66,6 +66,18 @@ function bracketPlace(value: string, carriers: ReadonlySet<string>): string {
   return place && country ? `${place}, ${country}` : place;
 }
 
+// The site's record written whole where its town belongs, on arrivals at Brazil's delivery centres:
+// "[{facilityCode=SP-R-D000, province=SP, city=São Paulo, facilityname=SPRD000}] Arrived at local delivery center".
+const SITE_RECORD = /^\s*\[\{([^[\]{}]{1,300})\}\]\s*(\S[\s\S]*)$/;
+
+/** The town and state a site's record names, or ''. */
+function recordPlace(record: string): string {
+  const field = (name: string) => new RegExp(`(?:^|,)\\s*${name}=([^,=]{1,80})(?=,|$)`).exec(record)?.[1]!.trim() ?? '';
+  const town = placeName(field('city'), new Set());
+  const state = field('province');
+  return town && /^[A-Z]{2}$/.test(state) ? `${town}, ${state}` : town;
+}
+
 /**
  * Cainiao's global feed has no place field: it writes a scan's town in front
  * of its standard wording, "[Bordeaux] Out for delivery", in every language,
@@ -73,9 +85,11 @@ function bracketPlace(value: string, carriers: ReadonlySet<string>): string {
  * A bracket that reads as a place becomes the location and the wording keeps the rest;
  * `original` is then the wording as Cainiao wrote it. A bracket with no letter or digit is
  * the town left unfilled, "[{}] Departed from sorting center": the wording keeps the rest
- * and the scan has no place.
+ * and the scan has no place. A bracket can hold the site's whole record instead of its town.
  */
 export function placedWording(wording: string, carriers: ReadonlySet<string>): { description: string; location: string; original?: string } {
+  const site = SITE_RECORD.exec(wording);
+  if (site) return { description: site[2]!.trim(), location: recordPlace(site[1]!), original: wording };
   const match = /^\s*\[([^[\]]{0,80})\]\s*(\S[\s\S]*)$/.exec(wording);
   if (match && !/[\p{L}\p{N}]/u.test(match[1]!)) return { description: match[2]!.trim(), location: '', original: wording };
   const place = match ? bracketPlace(match[1]!, carriers) : '';

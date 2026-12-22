@@ -6,6 +6,9 @@ const OPENING_NAME = /^【\s*<?([^】<>]*?)>?\s*】\s*/;
 const BRACKETED = /【\s*<?([^】<>]*?)>?\s*】|<([^<>]{1,120})>/g;
 // The staff member a hub's handling scan names at its end: "…Trunk UUID ….The Operator is <name>".
 const OPERATOR = /\s*\bThe Operator is\b[\s\S]*$/i;
+// The bag and the trunk run a hub's handling scan numbers: "Bag/Pallet[B0000001]is offloaded.Trunk UUID FM-….",
+// "Offloading finished, Trunk UUID FM-….". They are iMile's own references, the bag's sometimes left empty.
+const HUB_REFERENCES = /(?<=\bBag\/Pallet)\s*\[[^\]]*\]\s*(?=is\b)|[\s,.，。]*\bTrunk UUID\s+[A-Z\d-]+/gi;
 // The flight booked for the parcel with its planned clocks, alone or after the scan it follows.
 const FLIGHT_SCHEDULE = /(?:^|\s*[,，;；]\s*)Flight Schedule ETD\b[\s\S]*$/i;
 
@@ -44,6 +47,7 @@ export function imileDisplayWording(wording: string, location: string): string {
   const name = opening?.[1]!.trim() ?? '';
   const said = clean((opening ? wording.slice(opening[0].length) : wording)
     .replace(BRACKETED, (_, inner = '', reason = '') => ` ${String(inner || reason).trim()} `)
+    .replace(HUB_REFERENCES, (reference) => (reference.includes('[') ? ' ' : ''))
     .replace(/\s+([,，;；.。])/g, '$1'));
   const rest = said.replace(FLIGHT_SCHEDULE, '');
   if (said && !rest) return '';

@@ -18,6 +18,7 @@ import { IMILE_LANGUAGES, IMILE_RECEIVERS, IMILE_SENTENCES, imileEnglish, imileS
 import { imileReceiver, imileSummary, imileWording, normalizeImileNumber, parseImile } from './parser.js';
 import { imileRelayedStage, imileStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { imileDisplayWording } from './wording.js';
 
 const DELIVERED = '6000000000001';
 const IN_TRANSIT = '6000000000002';
@@ -454,6 +455,14 @@ describe('iMile HTTP adapter', () => {
       .toBe('Bag/Pallet[B0000001]is offloaded.Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.');
     expect(imileWording('Offloading finished, Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.The Operator is Sample Person.'))
       .toBe('Offloading finished, Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.');
+    // The bag's and the trunk run's numbers are iMile's own: the scan is shown without them, and takes over the row stored with them.
+    for (const [written, shown] of [['Bag/Pallet[]is offloaded.Trunk UUID 1-EXAMPLE20261201.', 'Bag/Pallet is offloaded.'],
+      ['Bag/Pallet[B0000001]is offloaded.Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.', 'Bag/Pallet is offloaded.'],
+      ['Offloading finished, Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.', 'Offloading finished.']] as const) {
+      expect(imileDisplayWording(written, 'Sample DS')).toBe(shown);
+      const scanned = { stage: 'in_transit', description: shown, location: 'Sample DS', providerCode: '1002' };
+      expect(policy?.matches?.(scanned, { ...scanned, description: written })).toBe(true);
+    }
     expect(imileWording('Your order has been delivered successfully.<div class="viewPic" data-pic="https://example.invalid/a.jpg">View</div>'))
       .toBe('Your order has been delivered successfully.');
     expect(imileWording('Driver called 000 000 0000 , no answer')).toBe('Driver called 000 000 0000, no answer');
