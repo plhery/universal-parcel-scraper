@@ -114,6 +114,11 @@ describe('Latvijas Pasts tracking adapter', () => {
     }), ABROAD);
     expect(transit().destination_country).toBeUndefined();
     expect(transit(payload => { payload.data!.shift(); }).destination_country).toBe('DE');
+    // One that crossed another country before a Latvian office of exchange took it in is bound for Latvia.
+    const crossed = edited('collected', payload => {
+      payload.data!.find(({ event_code, country_code }) => event_code === '3' && country_code === 'DE')!.event_code = '30';
+    });
+    expect(parseLatvijasPasts(crossed, COLLECTED.replace('DE', 'CN')).destination_country).toBe('LV');
   });
 
   it("reads a shop's item carried through a transit location by its named codes, on local clocks without a place", () => {

@@ -141,6 +141,9 @@ describe('Hrvatska pošta tracking adapter', () => {
     const at = (office: string) => parseHrvatskaPosta(page('abroad').replaceAll('ZZXMPA', office), ABROAD).destination_country;
     expect(at('DEXMPA')).toBe('DE');
     for (const office of ['EXAMPLE', 'HRXMPA']) expect(at(office), office).toBeUndefined();
+    // An item sent back arrives in the country that issued it.
+    const issued = ABROAD.replace('HR', 'DE');
+    expect(parseHrvatskaPosta(page('abroad').replaceAll('ZZXMPA', 'DEXMPA').replaceAll(ABROAD, issued), issued).destination_country).toBeUndefined();
   });
 
   it('keeps a home scan the autumn change of clocks makes ambiguous as a local time', () => {

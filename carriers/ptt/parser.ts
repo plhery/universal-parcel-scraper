@@ -174,8 +174,9 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
       : undefined;
   // Abroad a scan names the country alone.
   const point = scans.some(scan => scan.event === waiting && !scan.abroad) ? waiting!.location ?? '' : '';
-  // The country whose post took in an item sent abroad.
-  const destination = scans.find(({ inbound }) => inbound)?.inbound;
+  // The country whose post took in an item sent abroad; the issuer's own is where one sent back arrives.
+  const issuer = isValidS10TrackingNumber(number) ? number.slice(-2) : null;
+  const destination = scans.find(({ inbound }) => inbound && inbound !== issuer)?.inbound;
   const weight = weightKg(payload.GR);
   const recipient = name(payload.ALICI);
   const signer = stage === 'delivered' ? name(payload.TESALAN) : '';

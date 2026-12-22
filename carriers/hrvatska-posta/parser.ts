@@ -208,6 +208,8 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
   const point = waiting?.location ?? '';
   const arrival = events.find(event => normalizeStatusWording(event.description!) === DESTINATION_ARRIVAL && FOREIGN_OFFICE.test(event.location ?? ''));
   const destination = arrival ? countryCode(arrival.location!.slice(0, 2)) : null;
+  // The issuer's own country is where an item sent back arrives.
+  const issuer = isValidS10TrackingNumber(number) ? number.slice(-2) : null;
   // The header's value next to its "Weight" label.
   const weights = header.find('span.Text-Style-4').filter((_, node) => clean($(node).text(), 40) === 'Weight');
   const weight = weights.length === 1 ? weightKg(clean(weights.next('span').text(), 40)) : undefined;
@@ -220,7 +222,7 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
     ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
-    ...(destination && destination !== 'HR' ? { destination_country: destination } : {}),
+    ...(destination && destination !== 'HR' && destination !== issuer ? { destination_country: destination } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     events,
   };

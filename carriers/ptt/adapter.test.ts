@@ -164,6 +164,9 @@ describe('PTT tracking adapter', () => {
     // A foreign row without the incoming leg may be a country the item only passes.
     expect(sentTo('Germany', rows => { rows.splice(0, rows.length, ...rows.filter(row => !row.ISLEM.includes('(Gelen)'))); }).destination_country).toBeUndefined();
     expect(sentTo('Germany').pickup_point).toBeUndefined();
+    // An item PTT turned back arrives in the country that issued it.
+    const returned = JSON.parse(JSON.stringify(fixture('abroad')).replaceAll(ABROAD, 'ZZ000000005DE').replaceAll('Examplestan', 'Germany'));
+    expect(parsePtt(returned, 'ZZ000000005DE').destination_country).toBeUndefined();
   });
 
   it('orders shuffled movements by clock, keeps equal clocks in PTT’s order and reads clocks without seconds', () => {

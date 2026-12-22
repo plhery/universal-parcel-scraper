@@ -139,7 +139,7 @@ export function parseLatvijasPasts(payload: unknown, rawNumber: string): Carrier
   const point = waiting?.office ? waiting.event.location ?? '' : '';
   // The country whose office of exchange took the item in last, unless that one sent it on abroad. The issuer's own
   // is where it left from.
-  const country = (scan: Scan) => scan.office ? null : countryCode(scan.event.location ?? '');
+  const country = (scan: Scan) => scan.office ? 'LV' : countryCode(scan.event.location ?? '');
   const reached = scans.find(scan => [EXCHANGE_ARRIVAL, SENT_ABROAD].includes(scan.event.provider_code!) && ![null, issuer].includes(country(scan)));
   const destination = reached?.event.provider_code === EXCHANGE_ARRIVAL ? country(reached) : null;
 
