@@ -935,7 +935,7 @@
         "confidence": "low"
       },
       {
-        "pattern": "^(?:420\\d{5})?9[23]61\\d{18}$",
+        "pattern": "^(?:420\\d{5}(?:\\d{4})?)?9[23]61\\d{18}$",
         "confidence": "low"
       },
       {
@@ -3708,9 +3708,13 @@
         "confidence": "high"
       },
       {
-        "pattern": "^(?:0[1-9]|[1-4]\\d|5[0-2])\\d{3}0000\\d{9}$",
+        "pattern": "^(?!35)(?:0[1-9]|[1-4]\\d|5[0-2])\\d{3}0000\\d{9}$",
         "confidence": "low",
         "preferred": true
+      },
+      {
+        "pattern": "^35\\d{3}0000\\d{9}$",
+        "confidence": "low"
       },
       {
         "pattern": "^\\d{18}$",
@@ -3878,10 +3882,15 @@
         "checksum": "usps"
       },
       {
-        "pattern": "^9[1-5]\\d{20}(?:\\d{4})?$",
+        "pattern": "^(?!9261\\d{22}$)9[1-5]\\d{20}(?:\\d{4})?$",
         "confidence": "low",
         "checksum": "usps",
         "preferred": true
+      },
+      {
+        "pattern": "^9261\\d{22}$",
+        "confidence": "low",
+        "checksum": "usps"
       },
       {
         "pattern": "^\\d{20}$",
@@ -3898,10 +3907,15 @@
         "checksum": "usps"
       },
       {
-        "pattern": "^420(?:\\d{5}9[1-5]\\d{20}(?:\\d{4})?|\\d{9}9[1-5]\\d{20})$",
+        "pattern": "^420(?:\\d{5}(?!9[23]61)9[1-5]\\d{20}(?:\\d{4})?|\\d{9}(?!9[23]61)9[1-5]\\d{20})$",
         "confidence": "low",
         "checksum": "usps",
         "preferred": true
+      },
+      {
+        "pattern": "^420(?:\\d{5}9[23]61\\d{18}(?:\\d{4})?|\\d{9}9[23]61\\d{18})$",
+        "confidence": "low",
+        "checksum": "usps"
       },
       {
         "pattern": "^(?:C[A-DF-UW-Z]|[ELRU][A-Z])\\d{9}US$",
@@ -4671,8 +4685,7 @@
       },
       {
         "pattern": "^EM\\d{16}CA$",
-        "confidence": "low",
-        "preferred": true
+        "confidence": "low"
       },
       {
         "pattern": "^CN\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{8}$",
@@ -5919,8 +5932,7 @@
       {
         "pattern": "^0037(?:0|3(?!402216))\\d{15}$",
         "confidence": "low",
-        "checksum": "sscc",
-        "preferred": true
+        "checksum": "sscc"
       },
       {
         "pattern": "^(?!3|\\d73402216)\\d7[03]\\d{15}$",
@@ -41873,15 +41885,24 @@
         "confidence": "high"
       },
       {
-        "pattern": "^13\\d{12}$",
+        "pattern": "^13(?!19)[0-6]\\d{11}$",
         "confidence": "low",
+        "preferred": true
+      },
+      {
+        "pattern": "^13\\d{12}$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^13(?!19)[0-6]\\d{11}[0-9A-Z]$",
+        "confidence": "low",
+        "checksum": "dpd",
         "preferred": true
       },
       {
         "pattern": "^13\\d{12}[0-9A-Z]$",
         "confidence": "low",
-        "checksum": "dpd",
-        "preferred": true
+        "checksum": "dpd"
       },
       {
         "pattern": "^\\d{14}$",
@@ -108740,7 +108761,6 @@
       {
         "pattern": "^PHC\\d{9}$",
         "confidence": "low",
-        "preferred": true,
         "servedCountriesOnly": true
       }
     ]

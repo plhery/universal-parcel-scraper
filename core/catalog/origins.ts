@@ -8,10 +8,24 @@
  * parcels to Mexico under the J&T Express waybill of their last mile, and Sunyou
  * parcels to Chile under the Correos Chile number that delivers them. Both
  * carriers then know one number, at different stages of the same journey.
+ * Others do so for one shape of a partner's number, beside numbers of their own.
  * This module imports nothing, so detection can read it.
  */
 const PARTNER_NUMBER_ORIGINS: ReadonlySet<string> = new Set(['360lion', 'aliexpress', 'sengi-express', 'sunyou']);
 
 export function followsPartnerNumbers(carrier: string): boolean {
   return PARTNER_NUMBER_ORIGINS.has(carrier);
+}
+
+/** The shape of a delivery carrier's numbers that a carrier follows from the sender on. */
+const PARTNER_NUMBER_SHAPES: ReadonlyMap<string, RegExp> = new Map([
+  // Emile's barcodes on the parcels 4PX hands over to it in Canada.
+  ['four-px', /^EM\d{16}CA$/],
+  // Post Haste's labels on imports, which Freightways Global's page reads from the day they are allocated abroad.
+  ['freightways-global', /^PHC\d{9}$/],
+]);
+
+/** Whether a carrier that numbers its parcels itself also follows some under this number, which their delivery carrier issues. */
+export function followsPartnerShape(carrier: string, number: string): boolean {
+  return PARTNER_NUMBER_SHAPES.get(carrier)?.test(number) === true;
 }

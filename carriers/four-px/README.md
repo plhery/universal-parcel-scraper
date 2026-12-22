@@ -12,9 +12,10 @@ The thirteen digits close with a GS1 check digit, which both rules ask for. Numb
 4PX306 don't close with it, so a low rule without the check takes that series and recognition
 asks 4PX, while a 4PX300 number whose digit fails stays a typo.
 Emile's barcodes of `EM`, sixteen digits and `CA`, on parcels 4PX hands to Emile in Canada,
-suggest 4PX ahead of [Emile](../emile/README.md): Emile's history names 4PX as the shipper,
+suggest 4PX beside [Emile](../emile/README.md): Emile's history names 4PX as the shipper,
 and 4PX's feed holds the whole journey where Emile's holds the Canadian leg, so recognition
-settles on 4PX when both know the number. Emile's twelve-digit barcodes stay Emile's.
+settles on 4PX when both know the number. Other shippers' parcels carry them too, so detection
+prefers neither. Emile's twelve-digit barcodes stay Emile's.
 References of `CN`, a six-digit date and eight digits are ones 4PX's tracker answers. The shape is
 generic, so `four-px-dated` only suggests 4PX and recognition asks it.
 HTTP recognition uses the same identity-bound feed to confirm matching shipment activity.

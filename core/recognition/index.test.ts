@@ -109,19 +109,21 @@ describe('recognition candidates', () => {
     }
   });
 
-  it('asks 4PX before Emile about Emile\'s sixteen-digit barcodes and settles on 4PX when both know one', () => {
-    // Synthetic: Emile's barcode on a parcel 4PX hands over; 4PX's feed holds the whole journey.
+  it('asks 4PX and Emile about Emile\'s sixteen-digit barcodes, prefers neither and settles on 4PX when both know one', () => {
+    // Synthetic: Emile's barcode, which most often only Emile knows; on a parcel 4PX hands over, 4PX's feed holds the whole journey.
     const number = 'EM9999999999999980CA';
-    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['four-px', 'emile'] });
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: [] });
     expect(recognitionCandidates(number, { countryHint: 'CA' })).toEqual([
-      { carrier: 'four-px', needsInput: null, preferred: true },
       { carrier: 'emile', needsInput: null, preferred: false, countryMatch: 'home' },
+      { carrier: 'four-px', needsInput: null, preferred: false, origin: true },
     ]);
-    for (const country of [undefined, 'CA', 'CN']) expect(recognitionAskedCarriers(number, { countryHint: country })).toEqual(['four-px', 'emile']);
-    expect(settleRecognition([outcome('four-px', 'known', { preferred: true }), outcome('emile', 'known', { countryMatch: 'home' })], now))
+    for (const country of [undefined, 'CN']) expect(recognitionAskedCarriers(number, { countryHint: country })).toEqual(['four-px', 'emile']);
+    expect(settleRecognition([outcome('four-px', 'known', { origin: true }), outcome('emile', 'known', { countryMatch: 'home' })], now))
       .toEqual({ carrier: 'four-px', choices: [] });
-    expect(settleRecognition([outcome('four-px', 'unknown', { preferred: true }), outcome('emile', 'known')], now))
-      .toEqual({ carrier: 'emile', choices: [] });
+    // 4PX missing the number, or not answering, leaves the parcel to Emile.
+    for (const status of ['unknown', 'failed'] as const) {
+      expect(settleRecognition([outcome('four-px', status, { origin: true }), outcome('emile', 'known')], now)).toEqual({ carrier: 'emile', choices: [] });
+    }
     // Twelve digits stay Emile's alone, and Canada Post's EMS items keep nine.
     expect(recognitionAskedCarriers('EM000000000001CA')).toEqual(['emile']);
     expect(detectCarrierMatch('EM123456785CA')).toMatchObject({ carrier: 'canada-post', confidence: 'high' });

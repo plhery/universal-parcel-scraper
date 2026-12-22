@@ -318,10 +318,14 @@ describe('Nordic SSCCs behind the 00 identifier', () => {
     ]));
   });
 
-  it.each(['00370123456789012347', '00373123456789012348'])('keeps Bring first for its parcel SSCC %s', (number) => {
-    const { candidates } = detectCarrierMatch(number);
-    expect(candidates[0]).toBe('bring-posten');
-    expect(candidates).toContain('postnord');
+  it.each(['00370123456789012347', '00373123456789012348'])('offers Bring and PostNord for a Nordic parcel SSCC %s and prefers neither', (number) => {
+    // Either can deliver a sender's own SSCC under a Norwegian or Swedish GS1 prefix.
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', preferred: [], candidates: expect.arrayContaining(['bring-posten', 'postnord']) });
+    for (const [country, first] of [['NO', 'bring-posten'], ['SE', 'postnord']] as const) {
+      const asked = recognitionAskedCarriers(number, { countryHint: country });
+      expect(asked[0], country).toBe(first);
+      expect(asked, country).toEqual(expect.arrayContaining(['bring-posten', 'postnord']));
+    }
   });
 
   it('offers PostNord after Bring for a Nordic consignment id (GSIN), and only with a valid check digit', () => {

@@ -223,11 +223,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
           "swiss-post-cargo",
           "postnord",
           "usps",
           "nz-post",
+          "bring-posten",
           "dsv",
           "matkahuolto"
         ]
@@ -277,11 +277,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
           "swiss-post-cargo",
           "postnord",
           "usps",
           "nz-post",
+          "bring-posten",
           "dsv",
           "matkahuolto"
         ]

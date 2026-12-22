@@ -8,8 +8,8 @@ keeps detection of those labels, and recognition does not ask about them.
 
 Imports labelled for Post Haste, `PHC` and nine digits, are read from the day the label is allocated
 abroad, before the page shows a forwarding marker or a customs leg, and through Post Haste's delivery.
-Post Haste's own lookup knows them only once they reach New Zealand, so recognition asks Post Haste
-first and this page after it. A lookup from another country asks neither. A label printed with the
+Post Haste's own lookup knows them only once they reach New Zealand, so recognition asks both and
+takes this page's answer, which holds the whole journey, when both know the label. A lookup from another country asks neither. A label printed with the
 sender's account number before `PHC`, the page's account alias, is suggested and asked about too;
 the page answers it with the label, and Post Haste's lookup does not take it. A `GSS` alias, `GSS` and
 fourteen digits, is asked about in New Zealand too. GoSweetSpot runs the page and numbers other

@@ -847,8 +847,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "usps",
-          "ups"
+          "ups",
+          "usps"
         ]
       },
       "note": "A 26-digit USPS package number archived from a USPS tracking link."
@@ -963,8 +963,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "usps",
-          "dhl-ecommerce"
+          "dhl-ecommerce",
+          "usps"
         ]
       },
       "note": "Invented routing barcode: the 420 routing code and the placeholder ZIP code 00000 in front of a published example package number."
@@ -993,6 +993,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "dhl-ecommerce",
           "usps"
         ]
       },
@@ -1038,8 +1039,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "usps",
-          "dhl-ecommerce"
+          "dhl-ecommerce",
+          "usps"
         ]
       },
       "note": "Open-source project example, not a real shipment. Full label barcode rather than the number a user types. The source attributes it to USPS; the tracking number after the routing code and ZIP passes the USPS check."
@@ -1060,8 +1061,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "usps",
-          "dhl-ecommerce"
+          "dhl-ecommerce",
+          "usps"
         ]
       },
       "note": "Public sandbox example; not evidence of a consumer shipment."

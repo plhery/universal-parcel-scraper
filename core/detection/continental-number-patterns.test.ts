@@ -122,7 +122,7 @@ describe('continental shipment candidates', () => {
   });
 
   it('lists Bring first for its GS1-checked parcel and consignment numbers and reads its tracking links', () => {
-    for (const number of ['370001000000000003', '373001000000000004', '00370000000000000004', '70000000000000003', '73400014000001233']) {
+    for (const number of ['370001000000000003', '373001000000000004', '70000000000000003', '73400014000001233']) {
       const detected = detectCarrierMatch(number);
       expect(detected).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['bring-posten'] });
       expect(detected.candidates.length).toBeGreaterThan(1);
@@ -131,8 +131,9 @@ describe('continental shipment candidates', () => {
     for (const number of ['370000000000000005', '371000000000000001', '70000000000000004', '71000000000000000', '73400014000001235']) {
       expect(detectCarrierMatch(number).candidates).not.toContain('bring-posten');
     }
-    // A shipper's own SSCC under a Swedish or Norwegian GS1 prefix is suggested beside the others, not first.
-    for (const number of ['473312345678901230', '170123456789012343', '573123456789012342']) {
+    // A shipper's own SSCC under a Swedish or Norwegian GS1 prefix is suggested beside the others, not first, and so is
+    // one starting 370 or 373 typed with its 00 identifier, as PostNord prints it.
+    for (const number of ['473312345678901230', '170123456789012343', '573123456789012342', '00370000000000000004']) {
       const detected = detectCarrierMatch(number);
       expect(detected, number).toMatchObject({ carrier: 'unknown', confidence: 'low' });
       expect(detected.candidates, number).toContain('bring-posten');
@@ -478,8 +479,8 @@ describe('Ecoscooting labels for Las Palmas', () => {
     // Ecoscooting lists Las Palmas labels without scans while AliExpress's tracker holds the parcel.
     const number = '350010000999999980';
     const detected = detectCarrierMatch(number);
-    expect(detected).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['ecoscooting'] });
-    expect(detected.candidates.slice(0, 2)).toEqual(['ecoscooting', 'aliexpress']);
+    expect(detected).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: [] });
+    expect(detected.candidates).toEqual(expect.arrayContaining(['ecoscooting', 'aliexpress']));
     for (const countryHint of ['ES', 'FR', undefined]) {
       expect(recognitionAskedCarriers(number, { countryHint }), countryHint).toEqual(['ecoscooting', 'aliexpress']);
     }

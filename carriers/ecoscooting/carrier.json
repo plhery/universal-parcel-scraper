@@ -78,9 +78,14 @@
     },
     {
       "id": "ecoscooting-postcode",
-      "pattern": "^(?:0[1-9]|[1-4]\\d|5[0-2])\\d{3}0000\\d{9}$",
+      "pattern": "^(?!35)(?:0[1-9]|[1-4]\\d|5[0-2])\\d{3}0000\\d{9}$",
       "confidence": "low",
       "preferred": true
+    },
+    {
+      "id": "ecoscooting-las-palmas",
+      "pattern": "^35\\d{3}0000\\d{9}$",
+      "confidence": "low"
     },
     {
       "id": "ecoscooting-1",

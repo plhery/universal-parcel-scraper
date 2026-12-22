@@ -178,7 +178,7 @@ export function settleRecognition(outcomes: readonly RecognitionOutcome[], now =
   if (known.length === 1) return waits(known[0]!) ? { choices: [] } : { carrier: known[0]!.carrier, choices: [] };
   // The other answers are the delivery leg of the journey this carrier started.
   // It holds the scans before the border, and a hand-off brings the delivery carrier in.
-  const origins = known.filter((outcome) => followsPartnerNumbers(outcome.carrier));
+  const origins = known.filter((outcome) => outcome.origin || followsPartnerNumbers(outcome.carrier));
   if (origins.length === 1) return { carrier: origins[0]!.carrier, choices: [] };
   const backed = known.filter((outcome) => outcome.preferred);
   // A check digit alone backs no answer over one whose own check digit passes:

@@ -266,8 +266,8 @@ describe('Early Bird tracking adapter', () => {
       expect(detectCarrierMatch(number).candidates, number).toContain('postnord');
       expect(recognitionAskedCarriers(number)[0], number).toBe('early-bird');
     }
-    // Under another Swedish prefix, Bring's and PostNord's rules still come first.
-    expect(detectCarrierMatch(FOREIGN).preferred).toEqual(['bring-posten']);
+    // Under another Swedish prefix, PostNord's rule comes first, or none where Bring's own series fits too.
+    expect(detectCarrierMatch(FOREIGN).preferred).toEqual([]);
     expect(detectCarrierMatch('00873402217999999992').preferred).toEqual(['postnord']);
     for (const number of [FOREIGN, LEGACY, '00373402216999999991', DOOR.slice(2)]) {
       expect(recognitionAskedCarriers(number), number).not.toContain('early-bird');

@@ -6,11 +6,13 @@ with several pieces is inconclusive; each piece's own number still tracks that
 piece. Mail from abroad reaches Bring when a caller names it, a provider names
 it, or a result gives Norway as the destination of an S10 item.
 
-Norwegian S10 numbers select Bring. Parcel SSCCs starting 370 or 373, with or
-without their 00 identifier, and 17-digit consignment numbers starting 70 or 73
+Norwegian S10 numbers select Bring. Parcel SSCCs starting 370 or 373 and 17-digit
+consignment numbers starting 70 or 73
 (the series [Bring's label specification](https://developer.bring.com/files/Appendix%20E%2020210601.pdf)
-prints beside its 373 parcel numbers) are suggested with Bring first when their GS1 check digit passes, except a 00 SSCC under Early Bird's
-GS1 company prefix, which is Early Bird's. A shipper's own 18-digit SSCC under a Swedish or
+prints beside its 373 parcel numbers) are suggested with Bring first when their GS1 check digit passes. The same SSCC
+typed with its 00 identifier, as PostNord prints it, is a sender's own number that PostNord and others deliver
+more often than Bring, so it lists Bring among them, and one under Early Bird's
+GS1 company prefix is Early Bird's. A shipper's own 18-digit SSCC under a Swedish or
 Norwegian GS1 prefix other than Early Bird's, which Bring's tracker answers when Bring carries the parcel, is suggested
 with Bring among the others. Other carriers share these lengths, so recognition asks Bring
 through the same lookup. Links

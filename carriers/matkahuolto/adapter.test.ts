@@ -263,8 +263,8 @@ describe('Matkahuolto tracking adapter', () => {
       expect(detectCarrierMatch(number), number).toMatchObject({ confidence: 'low', candidates: expect.arrayContaining(['matkahuolto']) });
       expect(recognitionAskedCarriers(number), number).toContain('matkahuolto');
     }
-    // A Swedish company's SSCC stays first with Bring, which issues its own under that prefix.
-    expect(recognitionAskedCarriers(`00${NORDIC_SSCC}`, { countryHint: 'FI' }).slice(0, 2)).toEqual(['bring-posten', 'matkahuolto']);
+    // Nobody is preferred for a Swedish company's SSCC, so the reader's country decides who is asked first.
+    expect(recognitionAskedCarriers(`00${NORDIC_SSCC}`, { countryHint: 'FI' })[0]).toBe('matkahuolto');
     // A failed check digit or another country's GS1 prefix is not Matkahuolto's.
     for (const number of ['373123456789012340', '00373123456789012340', '376000000000000006', '00376000000000000006']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('matkahuolto');

@@ -16,6 +16,7 @@ import { isPhoneNumber } from '../detection/phone.js';
 import { restsOnCheckDigit, ruleFits } from '../detection/rules.js';
 import { AUTOMATIC_CARRIER_IDS, CARRIER_DEFINITIONS, carrierAdapter, requiredRequirements } from './definitions.js';
 import { carrierBrand, GROUP_LOOKUP_BRANDS } from './networks.js';
+import { followsPartnerShape } from './origins.js';
 import type { CarrierInputField } from './types.js';
 
 /** Carriers asked at once. */
@@ -47,6 +48,11 @@ export interface RecognitionCandidate {
    * `outsideCountry`, or only `lastResort` rules offer it the number. These candidates come last.
    */
   lastResort?: true;
+  /**
+   * It numbers its own parcels but also follows some from the sender under this number, which their
+   * delivery carrier issues. `followsPartnerNumbers` names the carriers that do so for any number.
+   */
+  origin?: true;
 }
 
 export interface RecognitionOptions {
@@ -233,6 +239,7 @@ export function recognitionCandidates(
         ...(match ? { countryMatch: match === 2 ? 'home' : 'served' } : {}),
         ...(outsiders.has(carrier) ? { outsideCountry: true as const } : {}),
         ...(lastResort.has(carrier) ? { lastResort: true as const } : {}),
+        ...(followsPartnerShape(carrier, normalized) ? { origin: true as const } : {}),
       };
     }).filter((candidate) => options.phase !== 'browser' || !candidate.needsInput);
 }

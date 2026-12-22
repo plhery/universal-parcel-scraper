@@ -4362,7 +4362,6 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-pl",
           "dpd",
           "dpd-fr",
           "chronopost",
@@ -4377,6 +4376,7 @@
           "dpd-group",
           "dpd-hu",
           "dpd-nl",
+          "dpd-pl",
           "dpd-pt",
           "dpd-uk",
           "gls-nl",

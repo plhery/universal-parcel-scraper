@@ -96,16 +96,27 @@
     },
     {
       "id": "dpd-pl-2",
-      "pattern": "^13\\d{12}$",
+      "pattern": "^13(?!19)[0-6]\\d{11}$",
       "confidence": "low",
       "preferred": true
     },
     {
+      "id": "dpd-pl-13",
+      "pattern": "^13\\d{12}$",
+      "confidence": "low"
+    },
+    {
       "id": "dpd-pl-3",
-      "pattern": "^13\\d{12}[0-9A-Z]$",
+      "pattern": "^13(?!19)[0-6]\\d{11}[0-9A-Z]$",
       "confidence": "low",
       "checksum": "dpd",
       "preferred": true
+    },
+    {
+      "id": "dpd-pl-13-check",
+      "pattern": "^13\\d{12}[0-9A-Z]$",
+      "confidence": "low",
+      "checksum": "dpd"
     },
     {
       "id": "dpd-pl-4",

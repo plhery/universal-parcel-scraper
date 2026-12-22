@@ -192,8 +192,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "usps",
-          "dhl-ecommerce"
+          "dhl-ecommerce",
+          "usps"
         ]
       },
       "note": "Made-up number in the shape Webtrack answers for a US parcel: the 420 routing prefix and ZIP code in front of the 22 digits. Its serial sits far beyond the range in use."
@@ -455,8 +455,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "usps",
-          "dhl-ecommerce"
+          "dhl-ecommerce",
+          "usps"
         ]
       },
       "note": "Public tracking link; the tracking page returned the history."

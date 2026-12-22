@@ -93,8 +93,7 @@
     {
       "id": "four-px-emile-reference",
       "pattern": "^EM\\d{16}CA$",
-      "confidence": "low",
-      "preferred": true
+      "confidence": "low"
     },
     {
       "id": "four-px-dated",

@@ -67,11 +67,11 @@ answered, make Post Haste a low-confidence candidate in New Zealand, beside
 Recognition asks Post Haste about them, as above. A container number's layout, with `U`, `J` or
 `Z` as its fourth letter, is left out. PHC and nine digits, the layout of New Zealand parcels Post
 Haste's tracker followed to delivery, makes Post Haste a low-confidence candidate in New Zealand
-too (`post-haste-2`), listed first since every such number the app tracked was Post Haste's, with
-Purolator and TNT Australia, whose three letters and nine digits it shares, kept as candidates.
-Recognition asks Post Haste about it first and [Freightways Global](../freightways-global/README.md),
-whose page reads such import labels before they reach New Zealand, after it. A lookup from
-another country asks neither.
+too (`post-haste-2`), beside [Freightways Global](../freightways-global/README.md),
+whose page reads such import labels before they reach New Zealand, and
+Purolator and TNT Australia, whose three letters and nine digits it shares. Most such numbers
+are import labels, so none is preferred, and Freightways Global, which holds the journey from
+abroad, takes a parcel both know. A lookup from another country asks neither.
 
 ## Links
 

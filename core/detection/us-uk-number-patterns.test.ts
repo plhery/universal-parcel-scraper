@@ -38,8 +38,10 @@ describe('USPS whole package barcodes', () => {
       for (const pic of ['9205519999999999999984', '9300190000012345678903', '9100000000000000000002', '9261290000000012345677', '9361200000012345678900']) {
         const raw = `420${zip}${pic}`;
         expect(detectCarrierMatch(raw)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
-        expect(detectCarrierMatch(raw).preferred).toContain('usps');
-        const dhl = zip.length === 5 && /^9[23]61/.test(pic);
+        const dhl = /^9[23]61/.test(pic);
+        // Behind a ZIP code the shared families have been DHL eCommerce's, so USPS is not preferred for them.
+        expect(detectCarrierMatch(raw).preferred).toEqual(dhl ? [] : ['usps']);
+        expect(detectCarrierMatch(raw).candidates).toEqual(dhl ? expect.arrayContaining(['usps', 'dhl-ecommerce']) : ['usps']);
         expect(recognitionCandidates(raw).map(candidate => candidate.carrier)).toEqual(dhl ? ['dhl-ecommerce'] : []);
         expect(recognitionCandidates(raw, { phase: 'browser' }).map(candidate => candidate.carrier)).toContain('usps');
       }
@@ -76,9 +78,9 @@ describe('USPS whole package barcodes', () => {
     expect(detectCarrierMatch('93001000000001234567890125')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['usps'] });
     expect(detectCarrierMatch('92055900000000000123456787')).toMatchObject({ carrier: 'unknown', confidence: 'none' });
     // The 9261 family stays a suggestion, as at 22 digits. UPS Mail Innovations prints it at 26 digits too: UPS's
-    // API is asked over HTTP, after USPS in the candidates, while USPS's page waits for the browser.
+    // API is asked over HTTP, while USPS's page waits for the browser, and neither is preferred.
     const mailInnovations = '92612900000000000123456781';
-    expect(detectCarrierMatch(mailInnovations)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['usps'], candidates: ['usps', 'ups'] });
+    expect(detectCarrierMatch(mailInnovations)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: [], candidates: expect.arrayContaining(['usps', 'ups']) });
     expect(recognitionCandidates(mailInnovations).map(({ carrier }) => carrier)).toEqual(['ups']);
     expect(recognitionCandidates(mailInnovations, { phase: 'browser' }).map(({ carrier }) => carrier)).toEqual(['usps']);
     expect(detectCarrierMatch(`${mailInnovations.slice(0, -1)}2`)).toMatchObject({ confidence: 'none' });

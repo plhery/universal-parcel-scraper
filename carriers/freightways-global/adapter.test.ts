@@ -7,6 +7,7 @@ import { adapter } from './adapter.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { settleRecognition } from '../../core/recognition/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { freightwaysGlobalUrl, OtherShipperJobError, parseFreightwaysGlobal } from './parser.js';
 const NUMBER = 'NZC974682511', GSS = 'GSS97468251036814', ACCOUNT = '0004321-' + NUMBER;
@@ -79,9 +80,12 @@ describe('Freightways Global inbound history', () => {
     const photo = '<div class="event-attachments"><div class="thumbnail"><a href="https://example.invalid/photo"><span class="thumbnail-view-icon">+</span></a></div></div>';
     expect(parseFreightwaysGlobal(fixture().replace('<td>Delivered</td>', `<td> Delivered ${photo}</td>`), NUMBER)).toMatchObject({ status: 'delivered', last_status_text: 'Delivered' });
   });
-  it('asks about a PHC label after Post Haste, whose own lookup knows it only once it reaches New Zealand', () => {
-    const { candidates } = detectCarrierMatch('PHC999000107');
-    expect(candidates[0]).toBe('post-haste'); expect(candidates).toContain('freightways-global');
+  it('asks about a PHC label beside Post Haste, whose own lookup knows it only once it reaches New Zealand, and takes a parcel both know', () => {
+    expect(detectCarrierMatch('PHC999000107')).toMatchObject({ preferred: [], candidates: expect.arrayContaining(['post-haste', 'freightways-global']) });
+    const known = recognitionCandidates('PHC999000107', { countryHint: 'NZ' })
+      .map((candidate) => ({ ...candidate, status: 'known' as const, lastActivityAt: '2026-12-20T00:00:00Z' }));
+    const both = known.filter(({ carrier }) => ['post-haste', 'freightways-global'].includes(carrier));
+    expect(settleRecognition(both, new Date('2026-12-21T00:00:00Z'))).toEqual({ carrier: 'freightways-global', choices: [] });
     for (const countryHint of [undefined, 'NZ']) expect(recognitionAskedCarriers('PHC999000107', { countryHint }).slice(0, 2)).toEqual(['post-haste', 'freightways-global']);
     expect(recognitionAskedCarriers('PHC999000107', { countryHint: 'CA' })[0]).toBe('purolator');
   });

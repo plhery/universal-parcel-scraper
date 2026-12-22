@@ -34,14 +34,15 @@ under the same number.
 
 - Thirteen digits and a letter is DPD Poland's own waybill, so detection
   selects it. Fourteen digits is shared with other DPD networks and carriers;
-  detection suggests DPD Poland first for numbers starting with 13, the range
-  its archived tracking pages show most. Its tracker also holds parcels numbered
+  detection suggests DPD Poland first for numbers starting with 130 to 136, its
+  depots. Jadlog prints 1319 in Brazil, and other DPD networks the rest of 13,
+  so those only list it among the others. Its tracker also holds parcels numbered
   from other depots, such as 03 and 05, so recognition asks it about any
   fourteen digits for a lookup in Poland, and elsewhere only once the others
   have missed.
 - A number typed with the label's check character is looked up by its
   fourteen digits, as in [dpd](../dpd/README.md). Detection suggests DPD
-  Poland first for that form too when the digits start with 13 and the
+  Poland first for that form too when the digits are in the same range and the
   character matches.
 - Tracking links are `parcelDetails` pages on `tracktrace.dpd.com.pl` or
   `tt.dpd.com.pl`, with the number in `p1`. Archived links that name another
