@@ -215,6 +215,30 @@ describe('Wan Hai adapter', () => {
     ]);
   });
 
+  it('keeps the latest event of each container when the moves screen alone is refused', async () => {
+    const refusing = (replies: Record<string, unknown> = {}) => {
+      const screens = site(replies);
+      return vi.fn<typeof fetch>(async (input, init) => String(input).includes('/movement?')
+        ? new Response('<html><iframe src="/_Incapsula_Resource?x=1"></iframe></html>', { status: 403 }) : screens(input, init));
+    };
+    const bill = refusing();
+    const read = await carrier(bill).track({ number: ISTANBUL });
+    expect(read).toMatchObject({ summary_only: true, history_truncated: true, current_stage: 'delivered' });
+    expect(read.events?.length).toBeGreaterThan(0);
+    expect(bill).toHaveBeenCalledTimes(2);
+    await expect(carrier(refusing()).track({ number: NORFOLK_CONTAINER })).resolves.toMatchObject({
+      summary_only: true, current_stage: 'in_transit', last_update_local: '2026-10-30T10:48:00',
+      events: [{ local_time: '2026-10-30T10:48:00', location: 'TAIPEI PORT', stage: 'in_transit' }],
+    });
+    await expect(carrier(refusing()).track({ number: OAKLAND_CONTAINER })).resolves.toMatchObject({ current_stage: 'delivered' });
+    // The same empty container, brought by ship to its next load.
+    const moved = edited(`container-${OAKLAND_CONTAINER}`, reply => { reply.result.information_list[3]!.value = 'W009'; });
+    const empties = await carrier(refusing({ [`container-${OAKLAND_CONTAINER}`]: moved })).track({ number: OAKLAND_CONTAINER });
+    expect(empties).toMatchObject({ status: 'unknown', events: [{ location: expect.stringContaining('OAKLAND') }] });
+    expect(empties).not.toHaveProperty('current_stage');
+    await expect(carrier(refusing({ [`bl-${NORFOLK}`]: empty(NORFOLK) })).track({ number: NORFOLK })).rejects.toMatchObject({ kind: 'challenge' });
+  });
+
   it('reads a number Wan Hai does not hold as not found, and refusals by their kind', async () => {
     await expect(carrier(site()).track({ number: '999Z999990' })).rejects.toMatchObject({ kind: 'not_found' });
     await expect(carrier(site()).track({ number: 'ZZZU9999992' })).rejects.toMatchObject({ kind: 'not_found' });

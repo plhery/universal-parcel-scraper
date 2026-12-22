@@ -1,11 +1,12 @@
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { carrierErrorKind } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded } from '../../core/transport/index.js';
 import {
-  MAX_DETAILS, PROVIDER, WAN_HAI_MAX_BYTES, wanHaiContainerRef, wanHaiJson, wanHaiMoves, wanHaiQuery, wanHaiResult, wanHaiShipment,
+  MAX_DETAILS, PROVIDER, WAN_HAI_MAX_BYTES, wanHaiContainer, wanHaiJson, wanHaiMoves, wanHaiQuery, wanHaiResult, wanHaiShipment,
   wanHaiUrl, type WanHaiQuery, type WanHaiShipment,
 } from './parser.js';
 
@@ -57,22 +58,28 @@ export class WanHaiTracker {
   /**
    * As the app asks: a bill's B/L screen, or its booking screen before the bill is issued, then
    * the moves of its first containers; a container's screen for the booking of its latest cycle,
-   * then its moves under that booking.
+   * then its moves under that booking. When the moves are refused, each container's latest event is
+   * the result.
    */
   private async read(query: WanHaiQuery, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
     const deadline = Date.now() + timeoutMs;
     const get = (url: string) => this.get(url, signal, deadline);
     let shipment: WanHaiShipment | null;
     if (query.kind === 'container') {
-      const refNo = wanHaiContainerRef(await get(wanHaiUrl('ctnr-no', { ctnr_no: query.number })), query.number);
-      shipment = refNo ? { refNo, zones: new Map(), containers: [{ number: query.number, latest: null }] } : null;
+      shipment = wanHaiContainer(await get(wanHaiUrl('ctnr-no', { ctnr_no: query.number })), query.number);
     } else {
       shipment = wanHaiShipment(await get(wanHaiUrl('bl-detail', { ref_no: query.number })), query.number)
         ?? wanHaiShipment(await get(wanHaiUrl('booking-detail', { ref_no: query.number })), query.number);
     }
     const details = new Map<string, ReturnType<typeof wanHaiMoves>>();
     for (const { number } of shipment?.containers.slice(0, MAX_DETAILS) ?? []) {
-      details.set(number, wanHaiMoves(await get(wanHaiUrl('movement', { ref_no: shipment!.refNo, ctnr_no: number })), number, shipment!.zones));
+      try {
+        details.set(number, wanHaiMoves(await get(wanHaiUrl('movement', { ref_no: shipment!.refNo, ctnr_no: number })), number, shipment!.zones));
+      } catch (error) {
+        // Imperva can refuse this screen alone: the latest events the first one gave are kept.
+        if (carrierErrorKind(error) !== 'challenge' || !shipment!.containers.some(container => container.latest)) throw error;
+        return { ...wanHaiResult(shipment, details), summary_only: true };
+      }
     }
     return wanHaiResult(shipment, details);
   }

@@ -12,6 +12,9 @@ Android app, WanTouch, for a booking, a bill of lading or a container.
      containers, `movement?ref_no=&ctnr_no=`;
    - a container: its screen, `ctnr-no?ctnr_no=`, which names the booking of its latest cycle;
      then its moves under that booking.
+   Imperva can refuse the moves, by a rule on that one screen, while the others answer. The
+   result is then each container's latest event, from the B/L or container screen, and
+   says it is a summary. A booking without a bill shows no such event, so the refusal stands.
 2. `retry` asks once more when a request did not reach Wan Hai.
 
 The website's tracker, `www.wanhai.com/views/cargoTrack/CargoTrack.xhtml`, sits behind Imperva,

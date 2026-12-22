@@ -176,6 +176,32 @@ export function wanHaiShipment(reply: unknown, refNo: string): WanHaiShipment | 
   return { refNo, zones, containers };
 }
 
+const SCREEN_DATE = /^(\d{4})(\d{2})(\d{2}) (\d{2}:\d{2})$/;
+
+/**
+ * A container's latest event on the app's container screen: its date, the depot, the status and the
+ * voyage, in that order, under labels whose language the app does not fix. None when the date is
+ * another kind. An empty container that came off a voyage was brought there for its next load, which
+ * is no delivery.
+ */
+function screenMove(rows: readonly Row[]): Move | null {
+  const [date, depot, status, voyage] = rows.slice(0, 4).map(row => text(row, 'value'));
+  const parts = SCREEN_DATE.exec(date ?? '');
+  if (!parts || !status) return null;
+  const event = move(status, `${parts[1]}/${parts[2]}/${parts[3]} ${parts[4]}`, depot ?? '', new Map());
+  if (event.stage === 'delivered' && voyage) {
+    delete (event as CarrierEvent).stage;
+    delete (event as CarrierEvent).stage_source;
+  }
+  return event;
+}
+
+/** A container alone, under the booking of its latest cycle, from the app's container screen, or none. */
+export function wanHaiContainer(reply: unknown, container: string): WanHaiShipment | null {
+  const refNo = wanHaiContainerRef(reply, container);
+  return refNo ? { refNo, zones: new Map(), containers: [{ number: container, latest: screenMove(list(result(reply, container), 'information_list', 50)) }] } : null;
+}
+
 /** The booking a container's latest cycle belongs to, from the app's container screen, or none. */
 export function wanHaiContainerRef(reply: unknown, container: string): string | null {
   const found = result(reply, container);
