@@ -49,7 +49,7 @@ Netherlands' business unit.
 ## Limitations
 
 - Without the postcode the reply has no places, recipient or pickup point.
-- No sender or weight, and the delivery day has no window.
+- No sender or weight. The delivery window comes with DPD's email notice of the round, in a verified reply.
 - The guest service drops older parcels and then answers as for an unknown number.
 
 ## Numbers

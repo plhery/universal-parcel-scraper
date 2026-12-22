@@ -756,6 +756,22 @@ describe('DPD delivery notices', () => {
     }
   });
 
+  it('reads the window an email names without its day as the one of the round it is sent on', () => {
+    const MORNING: Scan = ['2026-07-16', '08:21:00', 'MSDLO', 'We informed you via email that your parcel will be delivered between 9:37 AM and 12:37 PM'];
+    const round = notices([DEPOT, CHANGED, OUT, MORNING], {}, 'OUT_FOR_DELIVERY');
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-07-16 09:37–12:37', last_status_text: OUT[3] });
+    // It stays among the scans, as it names no day.
+    expect(round.events?.[0]).toMatchObject({ provider_code: 'MSDLO', stage: 'out_for_delivery', stage_source: 'none' });
+    // The reply's own day takes the window; another day of its own wins.
+    expect(notices([DEPOT, OUT, MORNING], { deliveryDate: '2026-07-16' }, 'OUT_FOR_DELIVERY').expected_delivery).toBe('2026-07-16 09:37–12:37');
+    expect(notices([DEPOT, OUT, MORNING], { deliveryDate: '2026-07-17' }, 'OUT_FOR_DELIVERY').expected_delivery).toBe('2026-07-17');
+    // It ends with its round, on a later day's one, and promises nothing once its end had passed.
+    const missed: Scan = ['2026-07-16', '11:38:00', 'DEX', "We couldn't deliver your parcel"];
+    expect(notices([DEPOT, OUT, MORNING, missed], {}, 'NOT_DELIVERED').expected_delivery).toBeNull();
+    expect(notices([DEPOT, OUT, MORNING, missed, ['2026-07-17', '07:20:00', 'DLO', OUT[3]]], {}, 'OUT_FOR_DELIVERY').expected_delivery).toBeNull();
+    expect(notices([DEPOT, OUT, ['2026-07-16', '13:00:00', 'MSDLO', MORNING[3]]], {}, 'OUT_FOR_DELIVERY').expected_delivery).toBeNull();
+  });
+
   it('lets the newest notice end an older day when it cannot be read', () => {
     const undated: Scan = ['2026-07-15', '12:30:00', 'SPE', 'Your parcel will be delivered on the next working day'];
     expect(notices([DEPOT, ESTIMATED, undated]).expected_delivery).toBeNull();

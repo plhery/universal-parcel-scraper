@@ -110,7 +110,8 @@ signal.
   scan exists, so it cannot shift the delivery time. Delivery estimates are
   omitted after completion or an exception.
 - Verified scans include notices that state the delivery day, and DPD's email
-  notice adds a window. The newest notice supplies a missing estimate or the
+  notice adds a window. One that names the window alone, sent on the morning of the
+  round, holds for that day while the parcel is out for delivery. The newest notice supplies a missing estimate or the
   window for the reply's own day; a different day in the reply wins. An
   unreadable newest notice leaves no estimate, and a notice lapses at a pickup
   point or once a later scan passes its day. A notice whose day is read is a

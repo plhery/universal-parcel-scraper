@@ -467,6 +467,17 @@ function noticeEstimate(text: string): string | null {
   return from && to && from <= to ? `${day} ${from}–${to}` : day;
 }
 
+/** DPD's email for the round of the day it is sent on: "…will be delivered between 9:37 AM and 11:37 AM", without a day. */
+const ROUND_NOTICE = /\bwill be delivered between (\d{1,2}:\d{2}(?:\s*[AP]M)?) and (\d{1,2}:\d{2}(?:\s*[AP]M)?)/i;
+
+/** The window that email names, on its own day, unless its end had passed when it was sent. */
+function roundWindow(event: CarrierEvent): string | null {
+  const match = ROUND_NOTICE.exec(event.description ?? '');
+  const sent = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(event.time ?? '');
+  const [from, to] = [noticeClock(match?.[1]), noticeClock(match?.[2])];
+  return sent && from && to && from <= to && sent[2]! < to ? `${sent[1]} ${from}–${to}` : null;
+}
+
 /**
  * Newest scan first. The guest API has listed a parcel's scans oldest first,
  * and the summary and freshness watermark read the first event. Equal or
@@ -646,8 +657,10 @@ export function parseDPDTrackingApi(
   // older day behind. A day that a later scan has passed, or a parcel waiting
   // at a pickup point, ends the notice. The payload's own estimate wins; a
   // notice for that same day can only add the email's window.
-  const notice = events.find((event) => DELIVERY_NOTICE.test(event.description ?? ''));
-  const announced = notice ? noticeEstimate(notice.description ?? '') : null;
+  // The email of the round's window, which names no day, holds for its own day while the parcel is on that round.
+  const notice = events.find((event) => DELIVERY_NOTICE.test(event.description ?? '') || ROUND_NOTICE.test(event.description ?? ''));
+  const announced = !notice ? null : DELIVERY_NOTICE.test(notice.description ?? '') ? noticeEstimate(notice.description ?? '')
+    : currentStage === 'out_for_delivery' ? roundWindow(notice) : null;
   const newestDay = /^\d{4}-\d{2}-\d{2}/.exec(events[0]?.time ?? '')?.[0];
   const forecast = announced && stage !== 'ready_for_pickup' && !(newestDay && announced.slice(0, 10) < newestDay)
     ? announced : null;
