@@ -14,8 +14,8 @@ const LAUNCHER = 'node_modules/camoufox-js/dist/index.js';
 const INSTALL_DIR_SOURCE = 'export const INSTALL_DIR = process.env.CAMOUFOX_INSTALL_DIR\n'
   + '    ? path.resolve(process.env.CAMOUFOX_INSTALL_DIR)\n'
   + '    : userCacheDir("camoufox");';
-// TRAWL's pool keeps proxied traffic fail-closed and SOCKS DNS on the proxy; so does this browser.
-const PROXY_SAFETY_PREFS = Object.freeze({
+// TRAWL's pool keeps proxied traffic fail-closed and SOCKS DNS on the proxy; so do the browsers beside it.
+export const PROXY_SAFETY_PREFS = Object.freeze({
   'network.proxy.failover_direct': false,
   'network.proxy.no_proxies_on': '',
   'network.proxy.socks_remote_dns': true,
@@ -82,7 +82,8 @@ const reportLegacy = fields => console.warn(JSON.stringify({ level: 'warn', even
 const message = error => String(error?.message ?? error).slice(0, 200);
 
 /**
- * One browser launched with the legacy identity, shared by the helpers that need it. It starts on first
+ * One browser launched beside the pool with an identity of its own, shared by the helpers that need it: the
+ * legacy identity here, a desktop one in desktop-camoufox.mjs. It starts on first
  * use, gives way to a new one after `maxRuns` lookups or when a helper asks for its replacement, and
  * closes after `idleMs` without a lookup. A lookup runs on the pool's handle when this browser cannot
  * start within its time, so it is never worse off than before.
@@ -122,12 +123,12 @@ export class LegacyCamoufox {
     const current = this.#current;
     if (current && !current.retired && current.browser.isConnected?.() !== false) return current;
     const waitMs = Math.min(this.launchMs, budget.remaining() - this.reserveMs);
-    if (waitMs <= 0) throw new Error('no time to launch the legacy browser');
+    if (waitMs <= 0) throw new Error('no time to launch the browser');
     this.#launching ??= this.#launch().finally(() => { this.#launching = null; });
     let timer, abort;
     try {
       return await Promise.race([this.#launching, new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error('legacy browser launch is still running')), waitMs);
+        timer = setTimeout(() => reject(new Error('browser launch is still running')), waitMs);
         if (budget.signal) {
           abort = () => reject(budget.signal.reason ?? new DOMException('Aborted', 'AbortError'));
           budget.signal.addEventListener('abort', abort, { once: true });

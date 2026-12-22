@@ -234,6 +234,12 @@ which Australia Post and SF Express read more often. The second browser is share
 closes after fifteen idle minutes or forty runs, and a lookup it cannot start in time runs in the pool
 ([legacy-camoufox.mjs](legacy-camoufox.mjs)).
 
+ZTO's helper runs in another browser of its own, which shows Windows or macOS
+([desktop-camoufox.mjs](desktop-camoufox.mjs)). The pool's browsers show Linux, and for hours at a time
+Dingxiang refuses every right answer such a browser gives, while it takes those of a Windows or macOS one
+on the same server and address. It closes after five idle minutes or ten lookups, and a lookup it cannot
+start in time runs in the pool.
+
 ## Fresh contexts
 
 Helpers that read one lookup in one fresh context share its lifecycle through
@@ -345,11 +351,9 @@ worker ends with its request and retains no images. A puzzle the helper cannot r
 swapped for another through Dingxiang's refresh control, at most twice per lookup.
 Dingxiang shows a refused puzzle again unchanged, so the same control asks once for
 another picture after each refusal; the warning counts these refreshes.
-Dingxiang can refuse every slider answer a pool browser gives, and the pool sends each ZTO
-lookup back to the browser that served the last one. When Dingxiang refuses
-every answer of a lookup, at least two and none escalated, the helper asks for that browser's
-replacement so the next lookup gets another fingerprint. A browser holding a verified FedEx
-session is kept, because its replacement would end the session; the warning's `browser`
+When Dingxiang refuses every slider answer of a lookup, at least two and none escalated, the helper asks
+for its browser's replacement so the next lookup gets another fingerprint. A pool browser holding a
+verified FedEx session is kept, because its replacement would end the session; the warning's `browser`
 field says whether the browser was replaced or kept.
 The `zto.verification` warning records how each run ended. For each puzzle it gives the
 kind, the slider's match score or the OCR's confidence, boxes and time, and whether
@@ -566,6 +570,7 @@ to that release. Compare the service's answers with the pinned release before de
 a build does not show a changed deadline or a field missing from a reply.
 camoufox-js 0.13 is pinned apart, by `legacy-camoufox.package.json` and its lockfile, and runs on
 TRAWL's Playwright and Camoufox build: after an upgrade, check that the reCAPTCHA helpers still launch.
+A `camoufox.desktop` or `camoufox.legacy` warning with the outcome `failed` or `pool` says a browser beside the pool did not start.
 
 ## License
 

@@ -148,7 +148,8 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   }
   if (carrierPage && jAndTBrBrowserNumber(url, capture)) return await runJAndTBrBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && ztoBrowserNumber(url, capture)) {
-    return await runZtoBrowser({ ...carrierRun, signal: budget.signal, keepsBrowser: browser => fedexSessions.verifiedOn(browser) })
+    return await desktopCamoufox.run(handle, budget, desktop => runZtoBrowser({ ...carrierRun, handle: desktop,
+      maxTimeout: budget.remaining() - ${reserveMs}, signal: budget.signal, keepsBrowser: browser => fedexSessions.verifiedOn(browser) }))
   }
   if (carrierPage && chinaPostBrowserNumber(url, capture)) return await runChinaPostBrowser({ ...carrierRun, signal: budget.signal })
   // Through a proxy HuaHan's helper sends its requests from a fresh context there.
@@ -211,6 +212,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { solveRecaptchaV2 as solveDhlPolandNative } from "../utils/dhl-poland-native/recaptcha"\n'
     + 'import { dhlPolandBrowserNumber, runDhlPolandBrowser } from "../utils/dhl-poland-browser.mjs"\n'
     + 'import { legacyCamoufox } from "../utils/legacy-camoufox.mjs"\n'
+    + 'import { desktopCamoufox } from "../utils/desktop-camoufox.mjs"\n'
     + 'import { asendiaBrowserNumber, runAsendiaBrowser } from "../utils/asendia-browser.mjs"\n'
     + 'import { costaRicaBrowserNumber, runCostaRicaBrowser } from "../utils/correos-costa-rica-browser.mjs"\n'
     + 'import { pasarexBrowserNumber, runPasarexBrowser } from "../utils/pasarex-browser.mjs"\n'

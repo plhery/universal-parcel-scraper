@@ -29,6 +29,7 @@ COPY tracking-capture.mjs /app/packages/tiers/src/utils/tracking-capture.mjs
 COPY helper-context.mjs /app/packages/tiers/src/utils/helper-context.mjs
 COPY akamai-visit.mjs /app/packages/tiers/src/utils/akamai-visit.mjs
 COPY legacy-camoufox.mjs /app/packages/tiers/src/utils/legacy-camoufox.mjs
+COPY desktop-camoufox.mjs /app/packages/tiers/src/utils/desktop-camoufox.mjs
 COPY legacy-camoufox.package.json /opt/legacy-camoufox/package.json
 COPY legacy-camoufox.bun.lock /opt/legacy-camoufox/bun.lock
 COPY kept-files.mjs /app/packages/tiers/src/utils/kept-files.mjs

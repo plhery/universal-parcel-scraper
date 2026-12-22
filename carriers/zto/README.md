@@ -27,9 +27,11 @@ ZTO's own label instead, which takes over the row stored in English. A trace's s
 (`traceDescText`) names the courier with a mobile, who signed (`signed_by`) and the station or locker
 where the parcel waits (`pickup_point`); it is kept beside the label as `original_description`.
 
-After many lookups close together Dingxiang refuses right answers from the server's address for
-hours. So the catalog asks for a parcel at most every hour, every half hour while it is out for
-delivery, and two hours after a failure.
+For hours at a time Dingxiang refuses every right answer a browser that shows Linux gives, and takes
+those of one that shows Windows or macOS on the same server and address. So the lookup runs in a browser
+of that kind ([desktop-camoufox.mjs](../../trawl/desktop-camoufox.mjs)). The refusals start after many
+lookups close together, so the catalog asks for a parcel at most every hour, every half hour while it is
+out for delivery, and two hours after a failure.
 
 HTTP recognition does not ask ZTO: its gateway challenges a server's probes, and most
 twelve-digit numbers it would be asked about belong to FedEx, which issues the same shape.
