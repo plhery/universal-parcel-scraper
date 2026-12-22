@@ -235,6 +235,15 @@ describe('dateLocalClocks', () => {
     expect(unplaced.events!.map((event) => [event.time_zone, event.time_zone_basis])).toEqual([
       ['Asia/Shanghai', 'carrier'], ['Europe/Madrid', 'neighbour'], ['Europe/Madrid', 'place'],
     ]);
+    // Nor on the clock of the landing itself, in JS Express's words, a synthetic history: its first place is the airport abroad.
+    const flown = dateLocalClocks('js-express', { status: 'in_transit', destination_country: 'DE', events: [
+      { local_time: '2026-10-16T19:00:00', description: 'Released From Export Customs' },
+      { local_time: '2026-10-17T03:30:00', description: 'Item Flight departure' },
+      { local_time: '2026-10-17T10:30:00', description: 'Item Flight landing', location: 'AMS' },
+    ] });
+    expect(flown.events!.map((event) => [event.time_zone, event.time_zone_basis])).toEqual([
+      ['Asia/Shanghai', 'carrier'], ['Asia/Shanghai', 'carrier'], ['Europe/Amsterdam', 'place'],
+    ]);
   });
 
   it('dates a country written by its code alone on that country\'s clock, beside another so written', () => {

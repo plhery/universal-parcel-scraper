@@ -114,7 +114,7 @@ function destinationZone(carrier: string, country: string, home: string | null):
  * it with a zone of its own, or, once a scan since says the parcel landed or
  * reached its destination, or is a customs scan after the export's clearance, the next one after, else the destination's clock unless
  * the last one is on a clock the destination keeps; out for delivery, the next one after once there is one; or with none before, the next
- * one unless the parcel lands on the way there; else from the destination, if the carrier
+ * one unless the parcel lands on the way there or in it; else from the destination, if the carrier
  * delivers there; else from the carrier's home clock. A place that names only
  * a country with several zones, and none of its states, borrows the zone of a
  * town in that country the same way. The zone of a scan does not depend on
@@ -182,7 +182,7 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   };
   // The zone of the leg the parcel was on: the last scan before with a zone of its own,
   // or once a scan since says the parcel landed (`crossed`), the next one after, else what `landing`
-  // makes of the last one. With none before, the next one, unless the parcel lands on the way there.
+  // makes of the last one. With none before, the next one, unless the parcel lands on the way there or in it.
   const leg = (at: number, fits: (place: EventPlace | null) => boolean,
     landing: (zone: string | null) => Zoned | null = neighbour): Zoned | null => {
     const lent = (other: number) => (ahead[other] && !beside(at, other) ? null : own[other]) ?? null;
@@ -198,7 +198,7 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     if (text(scans[at]!.stage) === 'out_for_delivery' && after < scans.length
       && ROUND_ENDS.has(text(scans[after]!.stage))) return neighbour(lent(after));
     if (crossed.slice(before + 1, at + 1).includes(true)) return neighbour(lent(after)) ?? landing(lent(before));
-    return neighbour(lent(before)) ?? (crossed.slice(at + 1, after).includes(true) ? null : neighbour(lent(after)));
+    return neighbour(lent(before)) ?? (crossed.slice(at + 1, after + 1).includes(true) ? null : neighbour(lent(after)));
   };
   const home = carrierHomeZone(carrier, result);
   const destination = destinationZone(carrier, country ?? '', home);
