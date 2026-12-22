@@ -9,11 +9,15 @@
  *
  * Provenance: derived from the prior-art client
  * https://github.com/ha-parcel-integrations/ha-inpost (MIT,
- * `TRACKING_STATUS_MAP`), live-confirmed on IT/PT/GB consignments 2026-08-31.
+ * `TRACKING_STATUS_MAP`), live-confirmed on IT/PT/GB consignments 2026-08-31, and
+ * InPost's published event codes, https://developers.inpost-group.com/tracking-events,
+ * for those no public parcel has shown yet.
  */
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
+
+const each = (codes: readonly string[], reading: ClassifiedStatus) => Object.fromEntries(codes.map((code) => [code, reading]));
 
 const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   // Creation and handover: the sender posts the parcel at a locker or pickup
@@ -70,18 +74,35 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   'EOL.1003': { status: 'delivered', stage: 'delivered' },
   // InPost UK's delivery to a neighbour.
   'EOL.1004': { status: 'delivered', stage: 'delivered' },
-  'EOL.9001': { status: 'exception', stage: 'failed_attempt' },
+  // The parcel is definitively missing, damaged, destroyed or cancelled: the hub words them all
+  // "Delivery issue, contact us", weeks after the last scan and without a round.
+  'EOL.9001': { status: 'exception', stage: 'exception' },
+  'EOL.9002': { status: 'exception', stage: 'exception' },
+  'EOL.9003': { status: 'exception', stage: 'exception' },
+  'EOL.9004': { status: 'exception', stage: 'exception' },
   'RTS.1001': { status: 'exception', stage: 'returned' },
   'RTS.1002': { status: 'exception', stage: 'returned' },
+  // Published codes: another operator's hand-over to InPost, a round with its window, the waits at a
+  // locker, shop or branch, the ways to leave the parcel, and what kept a round from leaving it.
+  'HAN.1002': { status: 'in_transit', stage: 'in_transit' },
+  'LMD.1009': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  ...each(['LMD.1003', 'LMD.1010', 'LMD.3007', 'LMD.9013', 'LMD.9032', 'LMD.9033', 'LMD.9035'], { status: 'out_for_delivery', stage: 'ready_for_pickup' }),
+  ...each(['EOL.1002', 'EOL.1005', 'EOL.1006', 'EOL.1007', 'EOL.1008'], { status: 'delivered', stage: 'delivered' }),
+  ...each(['LMD.9005', 'LMD.9007', 'LMD.9008', 'LMD.9009', 'LMD.9010', 'LMD.9018', 'LMD.9020', 'LMD.9023', 'LMD.9024'],
+    { status: 'exception', stage: 'failed_attempt' }),
+  // Goods InPost may not deliver, and a parcel found damaged.
+  ...each(['LMD.9027', 'LMD.9030'], { status: 'exception', stage: 'exception' }),
 };
 
 /**
  * Codes that say nothing of how far the parcel got, so they keep the stage of
  * the event before it. LMD.3013 and LMD.3014 ("Paczka przekierowana") change where it goes
  * and comes straight after creation as well as later; INF.9001 ("Possible
- * delivery delay") is a notice between two moves.
+ * delivery delay") is a notice between two moves. The others are the published codes of the same
+ * kinds: a redirect ordered, refused or made by InPost, a wish for the round, another delay, a new day.
  */
-const STAGE_KEEPERS = new Set(['LMD.3013', 'LMD.3014', 'INF.9001']);
+const STAGE_KEEPERS = new Set(['LMD.3013', 'LMD.3014', 'INF.9001',
+  'LMD.3001', 'LMD.3012', 'LMD.3015', 'LMD.3016', 'INF.1004', 'INF.1005', 'INF.9004', 'INF.9005', 'INF.9014', 'INF.9016', 'INF.9018']);
 
 /** Whether an InPost hub status code keeps the stage the parcel had before it. */
 export function keepsInpostStage(code: string): boolean {

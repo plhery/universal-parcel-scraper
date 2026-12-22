@@ -55,6 +55,10 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 - A parcel stored in a nearby locker while its own is full is ready for pickup there, since
   the same code opens it. When that storage expires it is in transit again, on its way to
   the chosen locker.
+- InPost [publishes its event codes](https://developers.inpost-group.com/tracking-events), and the map
+  takes the ones no public parcel has shown from there. The hub's wording can say less than the code:
+  "Delivery issue, contact us" is a parcel definitively missing (EOL.9001) or damaged (EOL.9002), an
+  exception and no attempt.
 - An unmapped code gets no stage: the phase prefix does not decide it. The result is
   `unknown` with the raw wording kept, and the sync records it for review.
 - Scans keep their wording and their code (`provider_code`). The parcel app's review asks the

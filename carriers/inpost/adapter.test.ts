@@ -169,7 +169,16 @@ describe('InPost response parsing', () => {
       // Passed to a delivery partner midway, not the sender's hand-over.
       ['HAN.1001', 'in_transit', 'in_transit'],
       ['EOL.1003', 'delivered', 'delivered'],
-      ['EOL.9001', 'exception', 'failed_attempt'],
+      // Published as missing, damaged, destroyed and cancelled: no courier was at the door.
+      ['EOL.9001', 'exception', 'exception'],
+      ['EOL.9002', 'exception', 'exception'],
+      ['EOL.9004', 'exception', 'exception'],
+      ['EOL.1008', 'delivered', 'delivered'],
+      ['HAN.1002', 'in_transit', 'in_transit'],
+      ['LMD.1009', 'out_for_delivery', 'out_for_delivery'],
+      ['LMD.9013', 'out_for_delivery', 'ready_for_pickup'],
+      ['LMD.9008', 'exception', 'failed_attempt'],
+      ['LMD.9030', 'exception', 'exception'],
       ['RTS.1002', 'exception', 'returned'],
     ];
     for (const [code, status, stage] of cases) {
@@ -280,6 +289,9 @@ describe('InPost response parsing', () => {
     }), TRACKING_NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Possible delivery delay' });
     expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit']);
+    // A new day for the round is the same kind of notice.
+    const moved = parseInpostTrackingResponse(parcel({ status: 'INF.9016', trackingDetails: [{ ...delay, status: 'INF.9016' }, moving] }), TRACKING_NUMBER);
+    expect(moved).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
   it('rewords a scan stored in Polish in place, matched by its stage and place', () => {
