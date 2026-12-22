@@ -256,6 +256,19 @@ describe('TNT international public tracking', () => {
     await expect(tracker(nine).track({ number: EXPRESS_NUMBER })).resolves.not.toHaveProperty('canonical_tracking_number');
   });
 
+  it('reads a consignment tnt.com lists under its serial, without the check digit, and no other serial\'s', () => {
+    // tnt.com also names the number it was asked among those it did not find.
+    const listed = (own: string) => {
+      const payload = express();
+      payload['tracker.output'].consignment = [{ ...payload['tracker.output'].consignment[0], consignmentNumber: own }];
+      return { 'tracker.output': { ...payload['tracker.output'], notFound: [{ input: '100000003', hints: { invalidInput: false, carrier: null } }] } };
+    };
+    expect(parseTntExpressResponse(listed('10000000'), '100000003')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // Another check digit, and another serial.
+    expect(() => parseTntExpressResponse(listed('10000000'), '100000004')).toThrow('different shipment');
+    expect(() => parseTntExpressResponse(listed('10000001'), '100000003')).toThrow('different shipment');
+  });
+
   it('recognizes a nine-digit number only from a matching consignment', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(JSON.stringify(express())))
       .mockResolvedValueOnce(new Response(JSON.stringify({ 'tracker.output': { notFound: [{ input: EXPRESS_NUMBER }] } })));

@@ -163,6 +163,12 @@ function heldAfterAttempt(events: CarrierEvent[]): void {
   }
 }
 
+/** Whether a consignment carries the number: whole, or as the serial TNT lists some consignments under, which the check digit completes. */
+function carries(own: unknown, number: string): boolean {
+  const listed = clean(own, 32);
+  return listed === number || (/^\d{8}$/.test(listed) && listed + tntConsignmentCheckDigit(listed) === number);
+}
+
 export function parseTntExpressResponse(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeTntExpressNumber(rawNumber);
   const output = isRecord(payload) ? payload['tracker.output'] : undefined;
@@ -180,7 +186,7 @@ export function parseTntExpressResponse(payload: unknown, rawNumber: string): Ca
   const shipments = consignments.map((consignment) => {
     if (!isRecord(consignment)) throw new SchemaError(EXPRESS_PROVIDER, 'TNT returned an invalid shipment');
     return consignment;
-  }).filter((consignment) => clean(consignment.consignmentNumber, 32) === number)
+  }).filter((consignment) => carries(consignment.consignmentNumber, number))
     .map((consignment) => ({ consignment, history: tntExpressHistory(consignment) }));
   if (!shipments.length) throw new SchemaError(EXPRESS_PROVIDER, 'TNT returned a different shipment');
   const newest = ({ history }: { history: Array<{ timestamp: number }> }) => history[0]?.timestamp ?? -Infinity;
