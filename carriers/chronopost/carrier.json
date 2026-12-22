@@ -119,7 +119,7 @@
     },
     {
       "id": "chronopost-lettered",
-      "pattern": "^(?:X[MNRSUW]|PC|ZM)\\d{12}[0-9A-Z]$",
+      "pattern": "^(?:X[MNRSUW]|FZ|PC|ZM)\\d{12}[0-9A-Z]$",
       "confidence": "high",
       "checksum": "chronopost"
     },

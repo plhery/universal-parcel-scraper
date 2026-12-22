@@ -39,9 +39,9 @@ export function normalizeChronopostNumber(raw: string): string {
   // A DPD parcel number, with its check character or without it as notices often
   // print it: Chronopost answers either form, echoing the number as asked. Its
   // tracker also answers XN, XS or XW and twelve digits, with or without a check character,
-  // and XM, XR, XU, PC or ZM, twelve digits and a check character, a digit or a letter.
-  if (!/^(?:[A-Z]{2}\d{9}[A-Z]{2}|(?:XN|XS|XW)\d{12}[0-9A-Z]?|(?:X[MRU]|PC|ZM)\d{12}[0-9A-Z])$/.test(value) && dpdParcelNumber(value) === null) {
-    throw new InvalidInputError('Chronopost', 'Chronopost requires a postal-shaped identifier, an XM, XN, XR, XS, XU, XW, PC or ZM number or a DPD parcel number');
+  // and XM, XR, XU, FZ, PC or ZM, twelve digits and a check character, a digit or a letter.
+  if (!/^(?:[A-Z]{2}\d{9}[A-Z]{2}|(?:XN|XS|XW)\d{12}[0-9A-Z]?|(?:X[MRU]|FZ|PC|ZM)\d{12}[0-9A-Z])$/.test(value) && dpdParcelNumber(value) === null) {
+    throw new InvalidInputError('Chronopost', 'Chronopost requires a postal-shaped identifier, an XM, XN, XR, XS, XU, XW, FZ, PC or ZM number or a DPD parcel number');
   }
   return value;
 }

@@ -11,7 +11,7 @@ import { classifyPocztaPolskaStatus, settlesPocztaPolskaDuty, startsPocztaPolska
 
 export function normalizePocztaPolskaNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/\s/g, '');
-  if (!/^(?:\d{18,20}|PX\d{10})$/.test(number) && !isValidS10TrackingNumber(number)) {
+  if (!/^(?:\d{18,20}|PX\d{10}|PUH\d{13})$/.test(number) && !isValidS10TrackingNumber(number)) {
     throw new InvalidInputError('poczta-polska', 'Poczta Polska requires a parcel barcode or valid postal tracking number');
   }
   // Eighteen digits are the barcode's SSCC without its GS1 application identifier 00, which the

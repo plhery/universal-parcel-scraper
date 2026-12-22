@@ -113,6 +113,11 @@
       "preferred": true
     },
     {
+      "id": "poczta-polska-hybrid",
+      "pattern": "^PUH\\d{13}$",
+      "confidence": "high"
+    },
+    {
       "id": "poczta-polska-own",
       "pattern": "^(?:C[A-UW-Z]|[ELR][A-Z])\\d{9}PL$",
       "confidence": "high",

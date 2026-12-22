@@ -394,6 +394,18 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. Poczta Polska's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "PUH9999999999999",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "poczta-polska",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a letter Poczta Polska's tracker answered with its own scans and names a PUH item, the public hybrid service: PUH and thirteen digits, which pass no known check. Its serial sits far beyond the range in use."
     }
   ]
 }

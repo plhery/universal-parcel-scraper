@@ -116910,6 +116910,14 @@
     ]
   },
   {
+    "input": "FZ999999999999E",
+    "carrier": "chronopost",
+    "confidence": "high",
+    "candidates": [
+      "chronopost"
+    ]
+  },
+  {
     "input": "FZNO70",
     "carrier": "unknown",
     "confidence": "none",
@@ -134689,6 +134697,14 @@
     "confidence": "high",
     "candidates": [
       "pickupp-sg"
+    ]
+  },
+  {
+    "input": "PUH9999999999999",
+    "carrier": "poczta-polska",
+    "confidence": "high",
+    "candidates": [
+      "poczta-polska"
     ]
   },
   {

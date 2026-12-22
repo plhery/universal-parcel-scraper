@@ -801,6 +801,18 @@
       "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans: XS, twelve digits and an ISO 7064 Mod 37,36 check character, here a letter. Its serial sits far beyond the range in use."
     },
     {
+      "number": "FZ999999999999E",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "chronopost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans: FZ, twelve digits and an ISO 7064 Mod 37,36 check character, here a letter. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "ZM999999999999H",
       "role": "shipment",
       "evidence": "synthetic",

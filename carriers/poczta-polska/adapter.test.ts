@@ -332,7 +332,16 @@ describe('Poczta Polska identity-bound scans', () => {
     expect(parsePocztaPolska(value, '159007739999999986').canonical_tracking_number).toBe('00159007739999999986');
     expect(() => normalizePocztaPolskaNumber('15900773999999998')).toThrowError(expect.objectContaining({ kind: 'invalid_input' }));
     expect(normalizePocztaPolskaNumber('px 0000000001')).toBe('PX0000000001');
+    expect(normalizePocztaPolskaNumber('puh 9999 9999 99999')).toBe('PUH9999999999999');
     expect(normalizePocztaPolskaNumber('rr 000000005 pl')).toBe('RR000000005PL');
+  });
+
+  it('names a letter of the public hybrid service', () => {
+    expect(detectCarrierMatch('PUH9999999999999')).toMatchObject({ carrier: 'poczta-polska', confidence: 'high', candidates: ['poczta-polska'] });
+    for (const other of ['PUH999999999999', 'PUH99999999999999', 'PUG9999999999999']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('poczta-polska');
+      expect(() => normalizePocztaPolskaNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
   });
 
   it('names a PX number whose digit checks and suggests it first when the digit does not', () => {
