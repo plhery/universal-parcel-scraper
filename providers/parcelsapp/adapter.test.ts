@@ -3801,6 +3801,18 @@ describe('ParcelsApp result parsing', () => {
     }
   });
 
+  it('leaves out a copy without a place that writes a placed scan\'s instant in UTC, in the same words in capitals', () => {
+    const states = (copy: string) => [
+      { date: '2026-12-14T07:25:00Z', status: 'Arrival at post office', location: 'Berkeley, CA, US', carrier: 0 },
+      { date: copy, status: 'ARRIVAL AT POST OFFICE', carrier: 1 },
+    ];
+    const carriers = ['DHL eCommerce', 'Example Parcel Co'];
+    expect(parseParcelsAppResponse({ carriers, states: states('2026-12-14T15:25:00Z') }, number, identity()).events
+      ?.map(({ description, time }) => [description, time])).toEqual([['Arrival at post office', '2026-12-14T15:25:00.000Z']]);
+    // Digits that are no other scan's instant are a scan of their own.
+    expect(parseParcelsAppResponse({ carriers, states: states('2026-12-14T15:26:00Z') }, number, identity()).events).toHaveLength(2);
+  });
+
   it("leaves out ParcelsApp's summary of a Russian Post delivery, on the delivery office's wall clock", () => {
     const domestic = '10009999999980';
     // Russian Post's own states come on Moscow's clock; the summary on the office's, here seven hours ahead of UTC.

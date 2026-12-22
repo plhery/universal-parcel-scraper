@@ -27,6 +27,18 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Completion of customs processing', 'in_transit'],
   ['Arrival at transport hub', 'in_transit'],
   ['Delivery attempted - recipient not at home (card left)', 'failed_attempt'],
+  // GXBiQ's rows for a parcel to Canada, then Canada Post's, whose pick-up comes after its depots.
+  ['Electronic information submitted by shipper', 'registered'],
+  ['Order Data Received', 'registered'],
+  ['Label created, expected despatch', 'registered'],
+  ['Received & Processed at Citipost', 'in_transit'],
+  ['Parcel Added to Manifest', 'in_transit'],
+  ['Parcel AvSec Xray', 'in_transit'],
+  ['Parcel Added to MAWB', 'in_transit'],
+  ['Item was released by Customs and is now with Canada Post for processing', 'in_transit'],
+  ['Item processed', 'in_transit'],
+  ['Item departed', 'in_transit'],
+  ['Shipment picked up by Canada Post', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 // A category settles a stage only where it cannot hide another one.

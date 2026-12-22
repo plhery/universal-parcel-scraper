@@ -3076,6 +3076,21 @@ function dropPostalCopies(events: CarrierEvent[], names: ReadonlyMap<CarrierEven
   if (copies.size) events.splice(0, events.length, ...events.filter((event) => !copies.has(event)));
 }
 
+/**
+ * A scan with no place and no known clock whose digits, read as UTC, are the instant of a scan
+ * dated on its own clock, in the same words whatever their case, repeats that scan: a second
+ * feed of DHL eCommerce's American parcels writes "ARRIVAL AT POST OFFICE" at 15:25 for the
+ * arrival in Berkeley at 07:25 local time. Left in, it took that place's clock, eight hours late.
+ */
+function dropUtcCopies(events: CarrierEvent[]): void {
+  const key = (instant: number, { description = '' }: CarrierEvent) => `${instant}|${description.replace(/\s+/g, ' ').trim().toLowerCase()}`;
+  const scans = new Set(events.flatMap((event) => event.time && event.location && event.time_zone_basis && event.time_zone_basis !== 'label'
+    ? [key(Date.parse(event.time), event)] : []));
+  const copies = new Set(events.filter((event) => !event.time && !event.location && event.local_time?.includes('T')
+    && scans.has(key(Date.parse(`${event.local_time}Z`), event))));
+  if (copies.size) events.splice(0, events.length, ...events.filter((event) => !copies.has(event)));
+}
+
 // Russian Post's summary of a delivery, "Вручено 22 октября" (delivered on 22 October).
 const RUSSIAN_POST_SUMMARY = /^вручено \d{1,2} \p{L}+[.!]?$/iu;
 
@@ -3612,6 +3627,7 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
   dropPassed(events, carried, steps);
   dropRussianPostSummaries(events, summaries);
   dropPostalCopies(events, names);
+  dropUtcCopies(events);
   latest.check();
   if (!events.length) {
     const gates = payload.states.filter((raw: unknown): raw is Record<string, unknown> => isRecord(raw)

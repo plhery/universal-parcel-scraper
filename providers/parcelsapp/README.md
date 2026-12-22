@@ -306,6 +306,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   once to the minute, each at the place written its own way. That network's other states at
   00:00:00 keep their day in `local_time`, as does a copy whose timed twin the reply does
   not list yet.
+- A scan without a place or a known clock whose digits, read as UTC, are the instant of a
+  placed scan in the same words is a copy of it and is not read: a second feed of DHL
+  eCommerce's American parcels gives every scan again in capitals, in UTC.
 - Morocco Post's scans keep their day alone too. Barid Al-Maghrib's tracker prints a
   twelve-hour clock without AM or PM, and ParcelsApp copies it: its relay of Australia Post's
   22:21 clearance awaiting departure came at 10:21, on the sending post's day. ParcelsApp's
