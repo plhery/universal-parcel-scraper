@@ -51,7 +51,7 @@ describe('NACEX direct tracking', () => {
     expect(result.last_update_local).toBe('2026-01-16');
     expect(result.delivered_at).toBeUndefined();
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
-    for (const entry of statuses.entries.filter(entry => entry.wording !== 'Sin estado')) expect(classifyNacexStatus(entry.wording)?.stage).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(classifyNacexStatus(entry.wording)?.stage).toBe(entry.stage);
     for (const word of ['constructor', 'toString', 'Sin estado', 'Será entregado']) expect(classifyNacexStatus(word)).toBeUndefined();
   });
 

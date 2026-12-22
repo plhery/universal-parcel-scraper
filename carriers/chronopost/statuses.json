@@ -245,9 +245,8 @@
     },
     {
       "code": "SM",
-      "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Notification after an in-transit scan; inherits the preceding shipment stage rather than establishing a milestone.",
+      "note": "A notice sent to the recipient before, during or after the delivery round. It keeps the stage of the scan before it.",
       "wording": "Destinataire informé par SMS ou mail",
       "language": "fr"
     },

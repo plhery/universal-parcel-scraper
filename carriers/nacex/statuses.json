@@ -13,7 +13,7 @@
     { "wording": "Ausente", "language": "es", "stage": "failed_attempt", "confirmedBy": "live" },
     { "wording": "Contacta con agencia", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The delivering agency asks to be contacted before it delivers." },
     { "wording": "Solucionado sin OK", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "An incident closed without success, for instance by a return or a request to contact the agency." },
-    { "wording": "Sin estado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "An administrative note such as a message sent to the recipient or the attempt limit; it keeps the stage of the scan before it." },
+    { "wording": "Sin estado", "language": "es", "confirmedBy": "live", "note": "An administrative note such as a message sent to the recipient or the attempt limit; it keeps the stage of the scan before it." },
     { "wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live" }
   ]
 }
