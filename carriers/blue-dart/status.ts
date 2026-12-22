@@ -43,6 +43,8 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   // each closes a round minutes after it left. The page writes its dash as a question mark.
   'necessary charges pending from consignee': { status: 'exception', stage: 'failed_attempt' },
   'order cancelled by consignee ? otp not shared': { status: 'exception', stage: 'failed_attempt' },
+  // Once a day while the parcel waits at the delivery office, here for a week after a refusal: no round of its own.
+  'undelivered shipment held at location': { status: 'exception', stage: 'exception' },
   // The shipper asks for the return, here after a week of pickups put off.
   'shipper instructed to rto the shipment': { status: 'exception', stage: 'exception' },
   // The return decided: the shipment goes back under a new waybill.

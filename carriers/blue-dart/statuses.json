@@ -143,6 +143,13 @@
       "note": "The receiver refused the shipment at the door. Another round or the return follows."
     },
     {
+      "wording": "Undelivered Shipment Held At Location",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "Once a day while the parcel waits at the delivery office after a refusal: no round of its own."
+    },
+    {
       "wording": "Shipment Returned Back To Shipper",
       "language": "en",
       "stage": "returned",

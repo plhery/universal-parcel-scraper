@@ -370,6 +370,41 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Blue Dart's own tracker answers it with 11 scans on its way, past a problem on the way."
+    },
+    {
+      "number": "78055042376",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/bluedart/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Blue Dart's own tracker answers it with a closed office, a refusal and days held at the delivery office."
     }
   ]
 }

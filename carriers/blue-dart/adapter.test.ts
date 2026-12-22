@@ -45,6 +45,9 @@ describe('Blue Dart direct tracking', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Consignee Refused To Accept' });
     expect(result.events?.map(e => e.stage)).toEqual(['failed_attempt', 'failed_attempt', 'in_transit']);
     expect(result).not.toHaveProperty('delivered_at');
+    // The days it then waits at the delivery office are no rounds of their own.
+    expect(parseBlueDart(value.replace('<td>Consignee Refused To Accept</td>', '<td>Undelivered Shipment Held At Location</td>'), NUMBER))
+      .toMatchObject({ current_stage: 'exception', last_status_text: 'Undelivered Shipment Held At Location' });
   });
   it('takes the newest scan over a summary that repeats an older row, as a network delay before the hub\'s arrival', () => {
     const delayed = (summary: string, newest: string) => html
