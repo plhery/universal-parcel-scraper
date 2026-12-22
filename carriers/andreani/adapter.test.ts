@@ -169,7 +169,7 @@ describe('Andreani HTTP adapter', () => {
     expect(undated.pickup_point).toBe('Sucursal Destino');
     expect(undated).not.toHaveProperty('pickup_deadline');
     const collected = parseAndreani(changed('delivered', (body) => {
-      body.timelines.flatMap(({ traducciones }) => traducciones).find(({ traduccion }) => /visitaremos/.test(traduccion))!.traduccion = line;
+      body.timelines.flatMap(({ traducciones }) => traducciones).find(({ traduccion }) => /visitaremos/.test(String(traduccion)))!.traduccion = line;
     }), DELIVERED);
     expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Sucursal Destino (calle 1)' });
     expect(collected).not.toHaveProperty('pickup_deadline');

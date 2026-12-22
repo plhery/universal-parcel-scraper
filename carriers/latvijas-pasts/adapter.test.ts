@@ -18,7 +18,7 @@ const text = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, i
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'application/json; charset=UTF-8' } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
-interface Row { event_timestamp?: unknown; event_code?: unknown; event?: unknown; office?: string; country?: string; event_group_sequence_number?: unknown }
+interface Row { event_timestamp?: unknown; event_code?: unknown; event?: unknown; office?: string; country?: string; country_code?: string; event_group_sequence_number?: unknown }
 interface Reply { status?: number; data?: Row[]; info?: string }
 const edited = (name: string, change: (payload: Reply) => void): Reply => {
   const payload = JSON.parse(text(name)) as Reply;

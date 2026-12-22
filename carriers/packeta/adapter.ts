@@ -85,7 +85,7 @@ function branchCountry(name: unknown): string | null {
  * has handed the parcel over, a link counts only for a partner that serves the country of the branch.
  */
 function deliveringLinks(scans: readonly PacketaScan[], country: string | null): PacketaEventLink[] {
-  const handedOver = scans.filter(({ event }) => HANDED_OVER.test(event.description)).flatMap(({ links }) => links);
+  const handedOver = scans.filter(({ event }) => HANDED_OVER.test(event.description ?? '')).flatMap(({ links }) => links);
   if (handedOver.length || !country) return handedOver;
   return scans.flatMap(({ links }) => links).filter(({ url }) => carrierIdsFromPartnerLinks([url], 'packeta')
     .some((partner) => CARRIER_DEFINITIONS[partner as CarrierId].countries?.includes(country)));
