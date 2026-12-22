@@ -203,6 +203,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['preparing for delivery', 'in_transit'],
   // Then GOFO's round itself.
   ['courier is out for delivery', 'out_for_delivery'],
+  // DHL's round in Germany, as DHLink words it: at the second DHL's own tracker loads the parcel onto the delivery vehicle.
+  ['loaded to movement / tour vehicle', 'out_for_delivery'],
   // After the pickup at the destination airport, the consolidation broken down for import clearance: a delay at
   // that step holds the parcel in customs, while the pallets' breakdown itself is handling before clearance.
   ['customs deconsolidation delay', 'customs'],
@@ -255,6 +257,8 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   // flight ("waiting for a flight to be arranged") and the flight's loading ("flight loaded"), before the clearance's end.
   [/^移交出口清关中(?:[,，]|$)/, 'in_transit'],
   [/^等待安排航班$/, 'in_transit'],
+  // The same wait after the export clearance ("arranging a flight").
+  [/^安排航班中$/, 'in_transit'],
   [/^航班已配载$/, 'in_transit'],
   [/^进仓时间[:：]/, 'in_transit'],
   [/^通关放行[;；]/, 'in_transit'],
@@ -276,6 +280,8 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^package has been detained\.?$/, 'customs'],
   [/^清关完成[,，]交仓中/, 'in_transit'],
   [/^货物已交仓[,，]/, 'in_transit'],
+  // The parcel handed to a warehouse after the import clearance, without more words.
+  [/^已交仓$/, 'in_transit'],
   // Import clearance done ("货物已清关完成，Import customs clearance complete"), with a space after the comma or none.
   [/^货物已清关完成[,，] ?import customs clearance complete$/, 'in_transit'],
   [/^包裹交接给本地物流商处理/, 'in_transit'],
@@ -379,6 +385,13 @@ export function dhlinkStage(code: string, name: string, wording: string): Classi
  */
 export const PENDING_DELIVERY = 'DE002';
 
+/**
+ * The rail's "Delivered" (`DE001`). DHLink writes it by the last-mile partner's code, and not only for a delivery: the
+ * partner's arrival at its station, the shop where a parcel waits for its recipient and a scan before the round have
+ * come as "Shipment has delivered". The adapter reads it beside the parcel's other scans.
+ */
+export const DELIVERED_NODE = 'DE001';
+
 /** Whether a pending delivery comes after the round: an older scan already reads out for delivery. */
 export function dhlinkRound(older: readonly { stage?: string | null }[]): boolean {
   return older.some((scan) => scan.stage === 'out_for_delivery');
@@ -394,10 +407,11 @@ const CLOCK_ONLY = /^\(\s*\d{1,2}[:：]\d{2}\s*\)$/;
 const EMPTY_CHINESE = /^\(\s*中文\s*[:：]\s*\)$/;
 
 export const statusMap: CarrierStatusMap = {
-  // The adapter stages a pending delivery by the scans before it, which a row does not keep.
-  stage: (code, wording) => (code === PENDING_DELIVERY ? undefined : (code ? NODE_CODES.get(code) : undefined)
+  // The adapter stages a pending delivery and a delivery by the scans around it, which a row does not keep.
+  stage: (code, wording) => (code === PENDING_DELIVERY || code === DELIVERED_NODE ? undefined : (code ? NODE_CODES.get(code) : undefined)
     ?? (dhlinkNotice(wording) ? undefined : wordingStage(wording))),
-  gaps: [{ code: PENDING_DELIVERY, note: 'Pending delivery, worded "Out for delivery": recorded once the last-mile partner has the parcel, often a day or more before that partner\'s round, so in transit unless the round came before it.' }],
+  gaps: [{ code: PENDING_DELIVERY, note: 'Pending delivery, worded "Out for delivery": recorded once the last-mile partner has the parcel, often a day or more before that partner\'s round, so in transit unless the round came before it.' },
+    { code: DELIVERED_NODE, note: 'Delivered, worded "Shipment has delivered": DHLink also writes it for a partner\'s arrival at its station or at the shop where the parcel waits, so a delivery unless the scans around it say otherwise.' }],
   gapNote: (_code, wording) => (FLIGHT_BOOKED.test(wording)
     ? 'The flight the parcel is booked on, any date, not a movement: the adapter drops the row and the parcel keeps the stage it had.'
     : FLIGHT_DELAY_NOTICE.test(normalizeStatusWording(wording)) ? 'A delayed flight with an estimated departure, without a movement scan.'

@@ -178,6 +178,88 @@ describe('DHLink HTTP adapter', () => {
     expect(timeline(read(pending, round, pickup).events).slice(0, 2).map((entry) => entry[2])).toEqual(['out_for_delivery', 'out_for_delivery']);
   });
 
+  it('reads the pending delivery after the partner’s last depot, or beside the partner’s own round, as the round', () => {
+    const row = (trackTime: string, info: string, nodeCode: string | null = null) =>
+      ({ trackTime, createDate: null, place: null, info, nodeCode, nodeName: null });
+    const read = (...rows: Row[]) => parseDhlink(changed('swiftx-at-warehouse', (parcel) => { parcel.trackinfoList.unshift(...rows); }), WAREHOUSE, LATER);
+    const pending = { ...row('2026-03-05 09:00:00', 'Out for delivery', 'DE002'), nodeName: 'Pending delivery' };
+    for (const depot of ['The shipment has been processed in the delivery base', 'Arrived at GOFO Regional Destination Facility']) {
+      expect(read(pending, row('2026-03-05 05:00:00', depot)).events![0], depot).toMatchObject({ stage: 'out_for_delivery', stage_source: 'carrier_map' });
+    }
+    // The partner's own row of the scan gives its words and stage: its round, or a scan between its hubs.
+    expect(read(pending, row('2026-03-05 09:00:00', 'Loaded to movement / tour vehicle')).events![0])
+      .toMatchObject({ description: 'Loaded to movement / tour vehicle', provider_code: 'DE002', stage: 'out_for_delivery' });
+    const between = read(pending, row('2026-03-05 09:00:00', 'In Transit to Next Facility'), row('2026-03-04 09:00:00', 'Courier is out for delivery'));
+    expect(between.events![0]).toMatchObject({ description: 'In Transit to Next Facility', stage: 'in_transit' });
+    // A row stored as DHLink worded it is the same scan.
+    const stored = { providerCode: 'DE002', stage: 'in_transit', description: 'Out for delivery', location: '' };
+    expect(sameInstantIdentityPolicy.matches!({ ...stored, description: 'In Transit to Next Facility' }, stored)).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!({ ...stored, providerCode: 'DE001' }, stored)).toBe(false);
+  });
+
+  it('reads DHLink’s delivered node as no delivery when the partner’s row or later scans say otherwise', () => {
+    const row = (trackTime: string, info: string, nodeCode: string | null = null, createDate: string | null = null) =>
+      ({ trackTime, createDate, place: null, info, nodeCode, nodeName: null });
+    const read = (...rows: Row[]) => parseDhlink(changed('swiftx-at-warehouse', (parcel) => {
+      Object.assign(parcel, { destCountryCode: 'DE', lastTurnNo: null, state: 3 });
+      parcel.trackinfoList.unshift(...rows);
+    }), WAREHOUSE, LATER);
+    const node = { ...row('2026-03-05 09:00:00', 'Shipment has delivered at 2026-03-05 09:00:00', 'DE001'), nodeName: 'Delivered' };
+    const stages = (...rows: Row[]) => read(...rows).events!.slice(0, rows.length).map((event) => event.stage);
+    expect(read(node)).toMatchObject({ current_stage: 'delivered', last_status_text: 'Shipment has delivered' });
+    // The partner's own row of the scan: its words and stage, whatever DHLink counts.
+    expect(read(node, row('2026-03-05 09:00:00', 'IN TRANSIT'))).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'IN TRANSIT' });
+    expect(read(node, row('2026-03-05 09:00:00', 'The parcel was delivered'))).toMatchObject({ current_stage: 'delivered', last_status_text: 'Shipment has delivered' });
+    // DHL's attempt that sends the parcel to a shop: the shop has it, until the recipient collects it or a new round delivers it.
+    const attempt = row('2026-03-05 07:00:00', 'DELIVERY NOT POSSIBLE. PICKUP INFORMATION WILL FOLLOW BY MAIL');
+    expect(read(node, attempt)).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(stages(row('2026-03-07 15:00:00', 'THE RECIPIENT HAS PICKED UP THE SHIPMENT FROM THE RETAIL OUTLET'), node, attempt))
+      .toEqual(['delivered', 'ready_for_pickup', 'failed_attempt']);
+    expect(stages(node, row('2026-03-05 08:00:00', 'Courier is out for delivery'), attempt)).toEqual(['delivered', 'out_for_delivery', 'failed_attempt']);
+    // The collection comes as the node too, after the shop's or after the shop's own row, or beside DHL's words for it.
+    const collected = { ...row('2026-03-07 15:00:00', 'Shipment has delivered at 2026-03-07 15:00:00', 'DE001'), nodeName: 'Delivered' };
+    expect(stages(collected, node, attempt)).toEqual(['delivered', 'ready_for_pickup', 'failed_attempt']);
+    expect(stages(collected, row('2026-03-05 09:00:00', 'THE SHIPMENT IS READY FOR PICK-UP AT THE RETAIL OUTLET'), attempt)).toEqual(['delivered', 'ready_for_pickup', 'failed_attempt']);
+    expect(read(collected, row('2026-03-07 15:00:00', 'The parcel was delivered'), attempt)).toMatchObject({ current_stage: 'delivered' });
+    // A delivery on the day of its round stands before a line's row days later.
+    expect(stages(row('2026-03-07 10:00:00', 'Package departed from the warehouse'), node, row('2026-03-05 07:00:00', 'Courier is out for delivery')))
+      .toEqual(['in_transit', 'delivered', 'out_for_delivery']);
+    // A scan more than a day later, or a later round when both clocks are known: DHLink's count is of a delivery that was none.
+    const moving = read(row('2026-03-06 10:00:00', 'Package departed from the warehouse'), node);
+    expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(moving.events![1]).toMatchObject({ description: 'Shipment has delivered', stage: 'in_transit' });
+    const round = '2026-03-05 09:10:00';
+    expect(read(row(round, 'Courier is out for delivery', null, '2026-03-05 09:15:00'), { ...node, createDate: '2026-03-05 09:05:00' }))
+      .toMatchObject({ current_stage: 'out_for_delivery' });
+    // Two feeds' clocks can put an earlier scan after the delivery: within a day, it stands.
+    expect(read(row('2026-03-05 20:00:00', 'Package picked up by last-mile carrier'), node)).toMatchObject({ current_stage: 'delivered' });
+    expect(stages(row(round, 'Courier is out for delivery'), node)).toEqual(['out_for_delivery', 'delivered']);
+  });
+
+  it('reads PostNord’s scans, the rows that name a town, on Beijing’s clock', () => {
+    const row = (trackTime: string, place: string, info: string) =>
+      ({ trackTime, createDate: '2026-03-20 12:00:00', place, info, nodeCode: null, nodeName: null });
+    const result = parseDhlink(changed('swiftx-at-warehouse', (parcel) => {
+      Object.assign(parcel, { destCountryCode: 'SE', lastTurnNo: 'UJ990000006SE' });
+      parcel.trackinfoList = [row('2026-03-10 17:54:02', 'Sampleby,SE', 'Delivered'), row('2026-03-08 06:18:00', '', 'Package picked up by last-mile carrier'),
+        row('2026-03-07 05:06:00', 'ARN,SE', 'Package arrived at destination country')];
+    }), WAREHOUSE, LATER);
+    // DHLink's own rows keep their wall clock: Stockholm's or Beijing's could be theirs.
+    expect(timeline(result.events)).toEqual([['2026-03-10T17:54:02+08:00', null, 'delivered', 'Sampleby, SE'],
+      ['2026-03-08T06:18:00', null, 'in_transit', null], ['2026-03-07T05:06:00', null, 'in_transit', 'ARN, SE']]);
+  });
+
+  it('leaves out a destination’s code that names no place, alone twice or after Amsterdam’s airport', () => {
+    const placed = (place: string) => parseDhlink(changed('swiftx-at-warehouse', (parcel) => {
+      parcel.destCountryCode = 'DE';
+      parcel.trackinfoList = [{ trackTime: '2026-03-10 09:00:00', createDate: '2026-03-20 12:00:00', place, info: 'Picked up at destination airport', nodeCode: null, nodeName: null }];
+    }), WAREHOUSE, LATER).events![0]!;
+    expect(placed('DE DE,DE')).not.toHaveProperty('location');
+    expect(placed('AMS,DE')).toMatchObject({ location: 'AMS' });
+    // A Chinese city after its country's code is in China.
+    expect(placed('CN SHANGHAI,DE')).toMatchObject({ time: '2026-03-10T09:00:00+08:00', location: 'CN SHANGHAI' });
+  });
+
   it('shows DHLink’s own nodes in Chinese in English, and a wording in both languages in its English half', () => {
     expect(dhlinkEnglish('国内清关完成')).toBe('Customs export clearance completed');
     expect(dhlinkEnglish('Arriving at the airport - arranging flights/到达机场-安排航班中')).toBe('Arriving at the airport - arranging flights');
@@ -604,7 +686,8 @@ describe('DHLink HTTP adapter', () => {
   it('hands over only through the table, with the whole number in the partner’s layout', () => {
     expect(DHLINK_LAST_LEGS.map((leg) => [leg.carrier, leg.number.source])).toEqual([['swiftx', '^SWX\\d{18}$'], ['gofo', '^GFUS\\d{14}$'], ['dpd', '^06[01]\\d{11}$'],
       ['usps', '^(?:9[1-5]\\d{20}|9[2-4]\\d{24})$'], ['ywe', '^YWE\\d{14}$'], ['gofo-nl', '^GFNL\\d{14}$'], ['sameday', '^1XL\\d{11}$'], ['canada-post', '^\\d{16}$'],
-      ['poste-italiane', '^[139]C\\d{4}[A-Z]\\d{6}$']]);
+      ['poste-italiane', '^[139]C\\d{4}[A-Z]\\d{6}$'], ['poste-italiane', '^5P[A-Z0-9]{11}$'], ['gofo-it', '^GFIT\\d{14}$'], ['gofo-fr', '^GFFR\\d{14}$'],
+      ['dhl', '^0034043[345]\\d{12}$'], ['ctt-express', '^00\\d{4}00\\d{14}$'], ['postnord', '^[A-Z]{2}\\d{9}SE$']]);
     const handoff = (number: unknown) => {
       const result = parseDhlink(changed('swiftx-at-warehouse', (parcel) => { parcel.lastTurnNo = number; }), WAREHOUSE, LATER);
       return [result.delivery_carrier ?? null, result.delivery_tracking_number ?? null];
@@ -632,6 +715,17 @@ describe('DHLink HTTP adapter', () => {
     expect(bound('IT', '9c 9999 j 999990')).toEqual(['poste-italiane', '9C9999J999990']);
     expect(bound('IT', '3C9999A999990')).toEqual(['poste-italiane', '3C9999A999990']);
     expect(handoff('9C9999J999990')).toEqual([null, null]);
+    // So are its international codes, CTT Express's twenty-two digits on a parcel bound for Spain, DHL's shipping codes with
+    // their check digit on one bound for Germany and PostNord's S10 numbers on one bound for Sweden.
+    for (const [country, number, partner] of [['IT', '5P73D99999990', 'poste-italiane'], ['ES', '0099990099999999999990', 'ctt-express'],
+      ['DE', '00340435999999999992', 'dhl'], ['SE', 'UJ990000006SE', 'postnord']] as const) {
+      expect(bound(country, number), number).toEqual([partner, number]);
+      expect(bound('FR', number), number).toEqual([null, null]);
+    }
+    for (const [country, number] of [['DE', '00340435999999999993'], ['SE', 'UJ990000005SE']] as const) expect(bound(country, number), number).toEqual([null, null]);
+    // GOFO's Italian and French waybills need their check digit alone.
+    expect(handoff('gfit 2632 1000 0000 07')).toEqual(['gofo-it', 'GFIT26321000000007']);
+    expect(handoff('gffr 2632 1000 0000 07')).toEqual(['gofo-fr', 'GFFR26321000000007']);
     for (const number of ['2C9999J999990', '9C999J999990', '9C9999J99999', '9C9999JJ99999', '9X9999J999990']) expect(bound('IT', number), number).toEqual([null, null]);
     for (const number of ['06200000000001', '0600000000001', '060000000000001', 'SWX99000000000000001', 'SWX9900000000000000011', 'XSWX990000000000000001', '9400100000000000000001', '9200190000000000000008',
       '4201000192001900000000000000000009',
@@ -776,9 +870,11 @@ describe('DHLink status vocabulary', () => {
       const code = entry.code ?? '';
       const wording = entry.wording ?? '';
       expect(statusMap.stage(code || null, wording.toLowerCase()), `${code} ${wording}`).toBe(entry.stage ?? undefined);
-      // The pending delivery's stage comes from the scans before it, in transit on its own.
-      expect(dhlinkStage(code, '', wording)?.stage, `${code} ${wording}`).toBe(code === 'DE002' ? 'in_transit' : entry.stage);
+      // The pending delivery's stage and the delivery's come from the scans around them, in transit and delivered on their own.
+      expect(dhlinkStage(code, '', wording)?.stage, `${code} ${wording}`).toBe(({ DE001: 'delivered', DE002: 'in_transit' } as Record<string, string>)[code] ?? entry.stage);
     }
+    expect(statusMapAnswer({ carrier: 'dhlink', providerCode: 'DE001', description: 'Shipment has delivered' }))
+      .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('unless the scans around it say otherwise') });
     expect(statusMapAnswer({ carrier: 'dhlink', providerCode: 'DE002', description: 'Out for delivery' }))
       .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('last-mile partner') });
     // A line whose codes the map does not know is read by its node's name: the rail's pending delivery is DHLink's

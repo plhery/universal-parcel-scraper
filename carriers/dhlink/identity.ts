@@ -16,6 +16,9 @@ function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 
+/** DHLink's nodes a partner's own row of the scan can word instead: the round's and the delivery's. */
+const PARTNER_NODES = new Set(['DE001', 'DE002']);
+
 /** The row's own clock at the end of a node's wording ("Shipment has delivered at 2026-01-02 03:04:05"). */
 const STATED_CLOCK = / at \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 
@@ -28,12 +31,14 @@ const STATED_CLOCK = / at \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // once shown with the town alone. A partner's scan stored with its place's
 // town and state before its wording keeps its row once worded without them, and
 // one stored without its postcodes or contact and signature details once shown with them.
+// A node of the round or the delivery keeps its row once shown in the partner's own words.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'dhlink', storedSources: ['dhlink'], requireProviderCode: false,
   matchEachScan: true,
   matches: (read, kept) => {
     const [incoming, stored] = [bare(read), bare(kept)];
     return sameScan(incoming, stored)
+      || (!!incoming.providerCode && PARTNER_NODES.has(incoming.providerCode) && incoming.providerCode === stored.providerCode)
       || (STATED_CLOCK.test(wording(stored)) && sameScan(incoming, { ...stored, description: wording(stored).replace(STATED_CLOCK, '') }))
       || sameScan(incoming, { ...stored, description: dhlinkEnglish(stored.description) ?? '' })
       || sameScan(incoming, { ...stored, description: dhlinkWithoutTown(stored.description, stored.location) })

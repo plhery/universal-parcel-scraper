@@ -1,7 +1,8 @@
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { isValidUspsPackageBarcode, normalizeTrackingNumber } from '../../core/detection/index.js';
-import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
+import { hasGs1CheckDigit, isValidSscc } from '../../core/detection/numericChecksums.js';
 import { hasGs1CheckDigitInDigits, isValidGofoEuropeWaybill } from '../../core/detection/prefixedChecksums.js';
+import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { uspsRoundDelivery } from '../../core/result/round.js';
@@ -12,7 +13,7 @@ import { gofoScanZone } from '../gofo/clock.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { DHLINK_RECORD_ZONE as RECORD_ZONE, usClockReadings } from './clock.js';
-import { CONTACT, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, FLIGHT_BOOKED, PENDING_DELIVERY, withoutPostcodes } from './status.js';
+import { CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, FLIGHT_BOOKED, PENDING_DELIVERY, withoutPostcodes } from './status.js';
 
 export const PROVIDER = 'DHLink';
 // A long history is a few dozen kilobytes.
@@ -42,8 +43,8 @@ const STATE_NOT_FOUND = 1;
 const STATE_DELIVERED = 3;
 const CJK = /[㐀-鿿豈-﫿]/;
 // China's provinces and the cities DHLink's lines leave from, as a place part
-// writes them in Latin letters, spaced or not ("SHENZHEN", "shen zhen").
-const CHINA_NAMES = new RegExp(`^(?:${[
+// writes them in Latin letters, spaced or not ("SHENZHEN", "shen zhen"), after the country's code or not ("CN SHANGHAI").
+const CHINA_NAMES = new RegExp(`^(?:cn)?(?:${[
   'anhui', 'beijing', 'chongqing', 'fujian', 'gansu', 'guangdong', 'guangxi', 'guizhou', 'hainan', 'hebei', 'heilongjiang',
   'henan', 'hubei', 'hunan', 'jiangsu', 'jiangxi', 'jilin', 'liaoning', 'shaanxi', 'shandong', 'shanghai', 'shanxi',
   'sichuan', 'tianjin', 'yunnan', 'zhejiang', 'chengdu', 'dongguan', 'foshan', 'fuzhou', 'guangzhou', 'hangzhou', 'huizhou',
@@ -51,6 +52,11 @@ const CHINA_NAMES = new RegExp(`^(?:${[
   'xiamen', 'yiwu', 'zhengzhou', 'zhongshan', 'zhuhai',
 ].join('|')})(?:shi|city)?$`);
 const COUNTRY = /^[A-Z]{2}$/;
+// A country's code alone, once or twice ("DE DE"), as DHL's scans come on a line to Germany.
+const COUNTRY_ONLY = /^([A-Z]{2})(?: \1)*$/;
+// The airport a line's freight for several countries of the European Union lands at, Amsterdam's: the destination's
+// code after it is not its country's.
+const SHARED_AIRPORT = 'AMS';
 const PLACEHOLDERS = new Set(['', '.', '-', 'none', 'null', 'unknown', 'system']);
 // A forwarder's name a warehouse can write as its place ("SAMPLEEXP", "Sample Logistics"): it names no place.
 const FORWARDER = /(?:exp|express|logistics)$/;
@@ -75,10 +81,12 @@ const LINK = /(?:signature[:：]?\s*)?https?:\/\/\S+/gi;
  * has rows on their US town's clock, told by how the row writes the town
  * (`usTown`). `scanZone` gives the clock the partner keeps at such a town, or
  * for a wording without a place, which wins over Beijing's.
+ * `townsOnBeijing` marks a partner whose scans, the rows that name a town, are on
+ * Beijing's clock while DHLink's own rows of the line keep the destination's.
  */
 export const DHLINK_LAST_LEGS: readonly {
   readonly carrier: string; readonly number: RegExp; readonly valid?: (number: string) => boolean; readonly countries?: readonly string[];
-  readonly beijingClock?: true; readonly townClock?: true;
+  readonly beijingClock?: true; readonly townClock?: true; readonly townsOnBeijing?: true;
   readonly scanZone?: (town: string, description: string) => string | null;
 }[] = [
   // SwiftX's own numbers: SWX and eighteen digits, the layout `swiftx-1` claims. Its
@@ -103,6 +111,17 @@ export const DHLINK_LAST_LEGS: readonly {
   { carrier: 'canada-post', number: /^\d{16}$/, valid: hasGs1CheckDigit, countries: ['CA'] },
   // Poste Italiane's domestic codes, the layout `poste-italiane-sda-domestic` claims, on a parcel bound for Italy.
   { carrier: 'poste-italiane', number: /^[139]C\d{4}[A-Z]\d{6}$/, countries: ['IT'] },
+  // Its international codes, as `poste-italiane-2` claims them: DHLink can hold no scan of Poste's.
+  { carrier: 'poste-italiane', number: /^5P[A-Z0-9]{11}$/, countries: ['IT'] },
+  // GOFO's Italian and French waybills with their check digit, as `gofo-it-1` and `gofo-fr-1` claim them.
+  { carrier: 'gofo-it', number: /^GFIT\d{14}$/, valid: isValidGofoEuropeWaybill },
+  { carrier: 'gofo-fr', number: /^GFFR\d{14}$/, valid: isValidGofoEuropeWaybill },
+  // DHL's German parcel numbers, serial shipping codes under its own prefix, on a parcel bound for Germany.
+  { carrier: 'dhl', number: /^0034043[345]\d{12}$/, valid: isValidSscc, countries: ['DE'] },
+  // CTT Express's twenty-two digits, the layout `ctt-express-3` claims, on a parcel bound for Spain.
+  { carrier: 'ctt-express', number: /^00\d{4}00\d{14}$/, countries: ['ES'] },
+  // The Swedish post's own numbers. DHLink copies PostNord's scans, the rows that name a town, on Beijing's clock.
+  { carrier: 'postnord', number: /^[A-Z]{2}\d{9}SE$/, valid: isValidS10TrackingNumber, countries: ['SE'], townsOnBeijing: true },
 ];
 
 /** A number DHLink's tracker can be asked for; anything else is not sent. */
@@ -139,6 +158,8 @@ function beforeDigits(part: string): string {
 const CHINA_AIRPORTS = new Set(['PVG', 'SHA', 'PEK', 'PKX', 'CAN', 'SZX', 'HGH', 'NGB', 'XMN', 'FOC', 'CTU', 'TFU', 'CKG', 'CGO',
   'TSN', 'WUH', 'NKG', 'TAO', 'TNA', 'SHE', 'DLC', 'CSX', 'KMG', 'XIY', 'HFE', 'NNG', 'URC', 'HRB', 'SJW', 'TYN', 'WNZ', 'YIW']);
 const chinaAirport = (part: string): boolean => CHINA_AIRPORTS.has(part);
+// A place that is an airport's code, with or without a country ("AMS", "LAX, US").
+const AIRPORT = /^[A-Z]{3}(?:,|$)/;
 
 // US towns the lines' feeds cut or write without the state that tells them from others: the airports' towns their
 // landings name, GOFO's hub in Indiana (IND.H) and its station in Missouri.
@@ -157,8 +178,8 @@ function placeOf(raw: string): { location: string; china: boolean } {
   const parts = withoutPostcodes(raw.replace(SHORT_TOWN, (name) => SHORT_TOWNS[name.toUpperCase()]!)).split(/[,;]/).map((part) => beforeDigits(part.trim()))
     .filter((part) => !PLACEHOLDERS.has(part.toLowerCase()) && !FORWARDER.test(part.toLowerCase().replace(/\s+/g, '')));
   const china = CJK.test(raw) || parts.some((part) => CHINA_NAMES.test(part.toLowerCase().replace(/\s+/g, '')) || chinaAirport(part));
-  const kept = china ? parts.filter((part) => !COUNTRY.test(part)) : parts;
-  return { location: kept.every((part) => COUNTRY.test(part)) ? '' : [...new Set(kept)].join(', '), china };
+  const kept = china || parts.includes(SHARED_AIRPORT) ? parts.filter((part) => !COUNTRY.test(part)) : parts;
+  return { location: kept.every((part) => COUNTRY_ONLY.test(part)) ? '' : [...new Set(kept)].join(', '), china };
 }
 
 /** A stored row's place as the parser reads it without its postcode, or nothing for a placeholder or a country alone. */
@@ -362,6 +383,40 @@ function shownWords(scan: Scan, description: string, location: string): Pick<Car
     ...(english ? { original_description: scan.whole! } : {}) };
 }
 
+const DAY_MS = 86_400_000;
+// DHL's words for a failed attempt that takes the parcel to a shop, where it waits for the recipient.
+const TO_THE_SHOP = /\bpickup information will follow\b/i;
+// The partner's last depot before its round: DHL's delivery base, GOFO's regional facility in Europe.
+const LAST_DEPOT = /\bprocessed in the delivery base\b|^arrived at gofo regional destination facility\b/i;
+// Stages after a delivery's node that say the partner still has the parcel, or delivers it later.
+const STILL_OUT = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
+const LATER_LEG = new Set([...STILL_OUT, 'delivered']);
+const LATER_SCAN = new Set([...LATER_LEG, 'accepted', 'in_transit', 'customs']);
+// Stages after an attempt that say the parcel is at the shop already, or came out again.
+const AT_THE_SHOP = new Set<string | null | undefined>(['ready_for_pickup', 'out_for_delivery']);
+
+/**
+ * The stage of a delivery's node that the scans around it show was no delivery, or null when it stands. DHLink writes
+ * it for a partner's arrival at its station or at the shop where the parcel waits too. The first one after DHL's attempt
+ * that sends the parcel to a shop, with no round nor the shop's own row since, is that shop; the next is the collection.
+ * It is on its way when a round or an attempt comes later, or another delivery more than a day later, or any other scan
+ * so late when no round came in the day before it: closer than that, the clocks of two feeds can put a scan before the
+ * delivery after it.
+ */
+function earlyDelivery(events: readonly CarrierEvent[], index: number): Stage | null {
+  const event = events[index]!;
+  if (event.provider_code !== DELIVERED_NODE) return null;
+  const older = events.slice(index + 1);
+  const attempt = older.findIndex((other) => TO_THE_SHOP.test(other.description ?? ''));
+  if (attempt >= 0 && !older.slice(0, attempt).some((other) => AT_THE_SHOP.has(other.stage) || other.provider_code === DELIVERED_NODE)) return 'ready_for_pickup';
+  const wall = (other: CarrierEvent) => Date.parse(`${String(other.time ?? other.local_time).slice(0, 19)}Z`);
+  const rounded = older.some((other) => other.stage === 'out_for_delivery' && wall(event) - wall(other) <= DAY_MS);
+  const later = events.slice(0, index).some((other) => other.stage && other.stage_source !== 'none'
+    && (((rounded ? LATER_LEG : LATER_SCAN).has(other.stage) && wall(other) - wall(event) > DAY_MS)
+      || (STILL_OUT.has(other.stage) && !!event.time && !!other.time && Date.parse(other.time) > Date.parse(event.time))));
+  return later ? 'in_transit' : null;
+}
+
 /** Who took the parcel, as the delivery's row names them. */
 function signerOf(scan: Scan): string | null {
   const signer = SIGNER.exec(scan.contact ?? '')?.[1]?.trim() ?? '';
@@ -456,11 +511,16 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DHLink returned an oversized history');
 
   const scans = new Map<string, Scan>();
+  // The partner's own rows, without a node, by their clock.
+  const partnerRows = new Map<string, Scan>();
   let ahead = false;
   for (const row of rows) {
     const scan = projectRow(row, readAt);
     if (scan === 'ahead') ahead = true;
     if (!scan || scan === 'ahead') continue;
+    if (!scan.event.provider_code && scan.event.stage && !(partnerRows.has(scan.stamp) && outranks(partnerRows.get(scan.stamp)!.rank, scan.rank))) {
+      partnerRows.set(scan.stamp, scan);
+    }
     const held = scans.get(scan.stamp);
     // The rows of one scan pool what they show of its clock: a place, and the earliest record.
     const kept = !held || outranks(scan.rank, held.rank) ? scan : held;
@@ -488,6 +548,11 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     const zone = stations.reduce((near, other) => (gap(other) < gap(near) ? other : near)).zone!;
     const time = isoTime(entry.scan.stamp, zone);
     if (time && time.timestamp <= entry.scan.recorded + CLOCK_SKEW_MS) Object.assign(entry, { zone, time });
+  }
+  for (const entry of last?.leg.townsOnBeijing ? dated : []) {
+    if (!entry.scan.event.location || entry.scan.china || AIRPORT.test(entry.scan.event.location)) continue;
+    const time = isoTime(entry.scan.stamp, RECORD_ZONE);
+    if (time && time.timestamp <= entry.scan.recorded + CLOCK_SKEW_MS) Object.assign(entry, { zone: RECORD_ZONE, time });
   }
   // A row without a place between two rows placed in China is in China too: the parcel has not left yet, as when a
   // line's warehouse bags it for the flight between the warehouse's dispatch and the airline's receipt.
@@ -580,20 +645,39 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     const before = events.slice(index + 1).find((older) => older.stage && older.stage_source !== 'none')?.stage ?? 'registered';
     Object.assign(event, { stage: before, stage_source: 'none' });
   });
-  // A pending delivery after the round keeps the round: no step back.
+  // DHLink words some of a partner's scans as its node for the round or the delivery, and not always rightly. The
+  // partner's own row of the same scan, when it comes, says what it is.
+  const worded = new Set<CarrierEvent>();
   events.forEach((event, index) => {
-    if (event.provider_code === PENDING_DELIVERY && dhlinkRound(events.slice(index + 1))) {
+    const own = partnerRows.get(kept[index]!.scan.stamp);
+    if (!own || !(event.provider_code === PENDING_DELIVERY || (event.provider_code === DELIVERED_NODE && own.event.stage !== 'delivered'))) return;
+    delete event.original_description;
+    Object.assign(event, shownWords(own, own.event.description ?? '', event.location ?? ''),
+      { stage: own.event.stage === 'accepted' || own.event.stage === 'registered' ? 'in_transit' : own.event.stage, stage_source: own.event.stage_source });
+    worded.add(event);
+  });
+  // A pending delivery after the round keeps the round: no step back. One after the partner's last depot is the round.
+  events.forEach((event, index) => {
+    if (event.provider_code === PENDING_DELIVERY && !worded.has(event)
+      && (dhlinkRound(events.slice(index + 1)) || LAST_DEPOT.test(events[index + 1]?.description ?? ''))) {
       Object.assign(event, { stage: 'out_for_delivery', stage_source: 'carrier_map' });
     }
   });
+  // Without that row, the scans around a delivery's node can show that it was none.
+  for (const { event, stage } of events.map((event, index) => ({ event, stage: worded.has(event) || partnerRows.get(kept[index]!.scan.stamp)?.event.stage === 'delivered'
+    ? null : earlyDelivery(events, index) }))) {
+    if (stage) Object.assign(event, { stage, stage_source: 'carrier_map' });
+  }
 
   const newest = events[0]!;
   const current = events.find((event) => event.stage && event.stage_source !== 'none');
   let stage = current?.stage as Stage | undefined;
   let source = current?.stage_source;
   // DHLink counts the parcel delivered even when the last feed's wording says less,
-  // unless rows were written ahead of the read: then the count may be too.
-  if (entry.state === STATE_DELIVERED && !ahead && stage !== 'delivered' && stage !== 'returned') {
+  // unless rows were written ahead of the read, then the count may be too, or the delivery it counts was none.
+  const early = events.some((event) => event.provider_code === DELIVERED_NODE && event.stage !== 'delivered')
+    && !events.some((event) => event.stage === 'delivered');
+  if (entry.state === STATE_DELIVERED && !ahead && !early && stage !== 'delivered' && stage !== 'returned') {
     stage = 'delivered';
     source = 'carrier_map';
   }

@@ -82,8 +82,17 @@ page makes.
   can come a day or more before the partner's first hub scan, beside the partner's scans
   between its hubs a day or more before the round, and after DHLink's own trucking and
   warehouse on a US line it has stood for days with nothing after it. Only the round itself
-  is out for delivery; a `DE002` after it keeps that stage. The status map leaves it to the
-  adapter, since a row does not keep the scans before it.
+  is out for delivery; a `DE002` after it keeps that stage, and one after the scan at the partner's last
+  depot (DHL's delivery base, GOFO's regional facility in Europe) is the round, as those partners' own
+  trackers date it. The status map leaves it to the adapter, since a row does not keep the scans before it.
+- `DE001` ("Shipment has delivered") is not always a delivery either: DHLink writes it by the partner's
+  code, and it has stood for GOFO's arrival at its delivery station, DHL's shop where the parcel waited
+  for days, a CTT Express scan before the round and a scan in China before the flight. When a node
+  comes with the partner's own row of the same scan, that row gives the words and the stage. Without
+  one, the first `DE001` after DHL's attempt that announces a pickup is the shop and the next the
+  collection, and one followed by a round or an attempt, or by any scan more than a day later when no
+  round led to it, is transit; closer scans can be earlier ones on another feed's clock, so the
+  delivery stands. DHLink's delivered count is not trusted over a `DE001` read so.
 - USPS's record of the label a US line makes ("USPS Awaiting Item, Shipping Label Created"),
   relayed with the label's town first while DHLink's warehouse in China still has the parcel, is a
   notice: it keeps the stage of the scan before it, with no source of its own, and has no place, so
@@ -128,7 +137,8 @@ page makes.
   to south-eastern Europe goes through Pactic, a Hungarian shipping platform (see
   [Sameday](../sameday/README.md)): its data record, the arrival at its hub in Hungary ("HU HUB")
   and the line haul from there are read on Budapest's clock, where the destination's would put
-  them an hour early. Any other scan could be on either clock and keeps its wall clock in `local_time`; the newest
+  them an hour early. PostNord's scans, the rows that name a town, are on Beijing time, the
+  instants PostNord's own tracker gives, while DHLink's rows of the landing on the same line are on Sweden's. Any other scan could be on either clock and keeps its wall clock in `local_time`; the newest
   scan's instant, when it has one, is the last update.
 - A row still after the read at UTC+14, the earliest instant it can stand for, is dropped, and
   the delivered count is then not trusted. So is the flight DHLink books the parcel on
@@ -143,7 +153,11 @@ page makes.
   lines to the US, the Netherlands and Bulgaria give them. Sixteen digits with a GS1 check digit
   are Canada Post's PIN only on a parcel bound for Canada, since other carriers share the
   length. A digit (1, 3 or 9), `C`, four digits, a letter and six digits is Poste Italiane's own
-  code only on a parcel bound for Italy. Other numbers give no hand-off. A post's parcels, and USPS's on
+  code only on a parcel bound for Italy, as is `5P` and eleven letters or digits, on a line where DHLink
+  has shown no scan of Poste's, its delivery included. `GFIT` and `GFFR` and fourteen digits with their check digit are GOFO
+  Italy and GOFO France. On a parcel bound there, a shipping code under DHL's prefix is DHL in Germany,
+  `00`, four digits, `00` and fourteen digits is CTT Express in Spain, and an S10 number ending in `SE` is PostNord in
+  Sweden. Other numbers give no hand-off. A post's parcels, and USPS's on
   DHLink's own line, give no last-leg number. The partner is named under its number even when that is the number asked,
   so a host that filed the parcel under the partner reads DHLink's answer as an earlier leg.
   A parcel with no last-leg number whose tracking number has a partner's layout names that
@@ -155,7 +169,8 @@ page makes.
   "Logistics") and the destination code feeds append to Chinese places, whether written in Chinese, as
   a province or city in Latin letters ("SHENZHEN, US") or as an airport's code ("PVG, US"). A place
   naming only the destination country is the parcel's, not the scan's: a Canada line's airline
-  hand-over in China reads "Canada". It is left out, and a scan stored with it, or with a placeholder
+  hand-over in China reads "Canada", and DHL's scans "DE DE". So is the code after `AMS`: lines to several
+  countries land at Amsterdam. It is left out, and a scan stored with it, or with a placeholder
   or forwarder's name ("SYSTEM, US"), keeps its row, as does one stored with a forwarder's name beside
   its town once shown with the town alone. Wordings lose the row's own clock a node's wording ends
   with ("Shipment has delivered at …"); a scan stored with that clock keeps its row.
