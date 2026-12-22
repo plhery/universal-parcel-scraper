@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
@@ -169,6 +170,23 @@ describe('360Lion guest adapter', () => {
     // The status the card shows, else the group's own wording.
     expect(filed('IN_TRANSIT', p => { p.lastTrackStatusEn = '未知'; }).last_status_text).toBe('In transit.');
     expect(filed('IN_TRANSIT', p => { delete p.destinationCountryEn; }).destination_country).toBeUndefined();
+  });
+
+  it("names the last mile's number from the hub's departure, and hands the parcel to J&T", () => {
+    const departed = (number: string, country = 'MEXICO', ...more: string[]) => parseLion(changed(p => {
+      p.destinationCountryEn = country;
+      p.trackItemList = [number, ...more].map(named => scan({ occurDate: '2026-03-02 13:55:54', timeZone: '+8', location: '', oriDescription: '',
+        description: `package left operation hub (lastmile tracking number ${named} )`, trackCode: 'DF' }));
+    }).data, NUMBER);
+    expect(deliveryHandoff('360lion', NUMBER, departed('JMX000000000001'))).toEqual({ carrier: 'j-and-t-mx', number: 'JMX000000000001', basis: 'reference' });
+    expect(deliveryHandoff('360lion', NUMBER, departed('888000000000001', 'BRAZIL'))).toEqual({ carrier: 'j-and-t-br', number: '888000000000001', basis: 'reference' });
+    // Nine digits name no carrier, and the number is still shown.
+    expect(departed('000000001', 'CHILE').delivery_tracking_number).toBe('000000001');
+    expect(deliveryHandoff('360lion', NUMBER, departed('000000001', 'CHILE'))).toBeNull();
+    // The parcel's own number, or two numbers, name nothing.
+    expect(departed(NUMBER)).not.toHaveProperty('delivery_tracking_number');
+    expect(departed('JMX000000000001', 'MEXICO', 'JMX000000000002')).not.toHaveProperty('delivery_tracking_number');
+    expect(parseLion(fixture().data, NUMBER)).not.toHaveProperty('delivery_tracking_number');
   });
 
   it('never reads a proof of delivery, the route rail or the transit days', () => {

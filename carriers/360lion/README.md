@@ -40,6 +40,10 @@ for the same step, a few seconds apart, stays as its own row.
 
 The reply lists the parcel by its number, and must list the requested one.
 
+The scan that takes the parcel out of 360Lion's hub names its last-mile number: J&T Express
+Mexico's `JMX` waybill, J&T Express Brazil's `888…`, nine digits in Chile. The adapter gives it as
+the delivery number, and the shared hand-off asks J&T about the first two.
+
 ## Numbers
 
 Archived lookups on its former tracker show WSH, a two-letter destination country, ten digits and

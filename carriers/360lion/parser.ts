@@ -105,6 +105,18 @@ function townPlace(place: string, description: string, destination: string | nul
   return country ? `${town}, ${country}` : town;
 }
 
+// The hub's departure names the parcel's number at the carrier that delivers it: "package left operation hub (lastmile
+// tracking number JMX… )".
+const LAST_MILE = /\(lastmile tracking number ([A-Z0-9]{6,40}) ?\)/i;
+
+/** The number the delivery carrier knows the parcel by, from the hub's departure; none when it is the parcel's own. */
+function lastMileNumber(listed: readonly Record<string, unknown>[], number: string): string | undefined {
+  const named = new Set(listed.map(({ description }) => folded(LAST_MILE.exec(clean(description, 300))?.[1])));
+  named.delete('');
+  named.delete(number);
+  return named.size === 1 ? [...named][0] : undefined;
+}
+
 export function parseLion(data: unknown, rawNumber: string): CarrierResult {
   const number = normalizeLionNumber(rawNumber);
   if (!isRecord(data) || !Array.isArray(data.trackList) || data.trackList.length > 50) throw new SchemaError(PROVIDER, '360Lion returned no parcel list');
@@ -154,12 +166,13 @@ export function parseLion(data: unknown, rawNumber: string): CarrierResult {
     throw new SchemaError(PROVIDER, filed ? '360Lion filed a parcel under "Pre-alert" without a scan that says where it stands'
       : '360Lion filed a parcel under no group without a scan that says where it stands');
   }
+  const lastMile = lastMileNumber(listed, number);
   const stated = clean(parcel.lastTrackStatusEn, 120);
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
   const summary = { status: stage ? languageStageStatus(stage) : 'unknown' as const,
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: stated && !/^未知$/.test(stated) ? stated : filed?.en ?? events[0]?.description ?? null, ...(group ? { provider_code: group } : {}),
-    ...(destination ? { destination_country: destination } : {}) };
+    ...(destination ? { destination_country: destination } : {}), ...(lastMile ? { delivery_tracking_number: lastMile } : {}) };
   if (!events.length) return { ...summary, last_update: null, expected_delivery: null, summary_only: true, events: [] };
   return { ...summary, last_update: events[0]!.time ?? null, expected_delivery: null, ...(delivered ? { delivered_at: delivered } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
