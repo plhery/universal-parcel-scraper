@@ -229,7 +229,7 @@ function observationClock(observation: JsonObject, destination: string): Observa
   const stated = explicitOffsetTime(observation.observationDate);
   const code = text(observation.observationCode).trim().toUpperCase();
   const stamp = text(observation.observationDate).trim();
-  if (stated && DESTINATION_CLOCK_CODE.test(code)) return destinationClock(stamp, destination) ?? { time: stated };
+  if (stated && DESTINATION_CLOCK_CODE.test(code) && !/\breturn(?:ed)?\b/i.test(text(observation.description))) return destinationClock(stamp, destination) ?? { time: stated };
   const wall = stated && code === 'X01' ? writtenWall(stamp) : null;
   const time = wall ? wallInZone(wall, 'UTC') : null;
   return time ? { time, local_time: wall!.replace(/\.000$/, ''), time_zone: 'UTC', time_zone_basis: 'carrier' } : { time: stated };
@@ -238,7 +238,7 @@ function observationClock(observation: JsonObject, destination: string): Observa
 /**
  * The codes of the destination's scans: its arrival, customs, release and pickup point (X02 to X05), its sorting centres
  * and delivery office (X07, X08, X52), its rounds (Y) and its deliveries (Z). The crossing of the border (X19) and the
- * announcement (X09) are PostNL's own and keep the label.
+ * announcement (X09) are PostNL's own and keep the label, as does a return, whose scans are not the destination's.
  */
 const DESTINATION_CLOCK_CODE = /^(?:X0[234578]|X52|[YZ]\d{2})$/;
 

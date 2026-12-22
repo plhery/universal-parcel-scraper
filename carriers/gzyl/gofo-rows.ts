@@ -24,9 +24,11 @@ const GOFO_WORDING = /\bGOFO\b|^(?:loaded on vehicle|in transit to next facility
 /**
  * GOFO's clock for a row a tracker copies from it beside its own rows in the same words, null for another row: a
  * scan in GOFO's words at a station GOFO names or at a town and its state's code, on that station's zone or else the
- * state's, and GOFO's label, without a place, on Pacific time.
+ * state's, and GOFO's label, without a place, on Pacific time. A row the platform wrote too soon after its digits for
+ * a US clock is on the platform's (`writtenBeforeUsScan`).
  */
-export function hualeiGofoClock({ content, location }: HualeiRow): HualeiZoneClock | null {
+export function hualeiGofoClock({ clock, content, location, written }: HualeiRow): HualeiZoneClock | null {
+  if (writtenBeforeUsScan(clock, written)) return null;
   const [words, place] = [content.trim(), location.trim()];
   if (place ? !GOFO_WORDING.test(words) : !GOFO_LABEL.test(words)) return null;
   const zone = gofoScanZone(hualeiUsTown(place) ?? place, words) ?? usStateTimeZone(US_TOWN_STATE.exec(place)?.[2]);

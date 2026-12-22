@@ -109,6 +109,11 @@ describe('Vinted Go HTTP adapter', () => {
     const unaddressed = fixture('ready');
     rows(unaddressed)[0]!.metadata = {};
     expect(parseVintedGo(unaddressed, READY).pickup_point).toBe('Sample Bakery');
+    // An address that is no text costs the point its address, not the parcel its history.
+    for (const address of [{ street: '2 Sample Road' }, ['2 Sample Road'], true]) {
+      rows(unaddressed)[0]!.metadata = { address };
+      expect(parseVintedGo(unaddressed, READY)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Sample Bakery' });
+    }
     // A neighbourhood point is where the recipient goes too.
     const neighbour = fixture('ready');
     rows(neighbour)[0]!.message = 'Ready to collect at the neighbourhood point';

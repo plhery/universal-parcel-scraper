@@ -349,6 +349,19 @@ describe('Mondial Relay app step', () => {
       .fetch(SHIPMENT, POSTCODE);
     expect(alone.current_stage).toBe('ready_for_pickup');
     expect(alone).not.toHaveProperty('pickup_point');
+    // A point it could not tell is asked again after an hour, not at every read.
+    let clock = Date.parse('2026-01-05T10:00:00Z');
+    const patient = new MondialRelayTracker({ app: service({ detail: [waiting, waiting, waiting] }).client, trawl: new TrawlClient(trawlServiceUrl, failing),
+      fetcher: failing, now: () => clock });
+    failing.mockClear();
+    await patient.fetch(SHIPMENT, POSTCODE);
+    const asked = failing.mock.calls.length;
+    expect(asked).toBeGreaterThan(0);
+    await patient.fetch(SHIPMENT, POSTCODE);
+    expect(failing).toHaveBeenCalledTimes(asked);
+    clock += 61 * 60_000;
+    await patient.fetch(SHIPMENT, POSTCODE);
+    expect(failing).toHaveBeenCalledTimes(2 * asked);
   });
 
   it.each([['2026-01-02', null], ['2026-01-03', '2026-01-03'], ['2026-08-31', '2026-08-31']])(

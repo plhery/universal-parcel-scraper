@@ -1063,7 +1063,9 @@ describe('PostNL domestic tracker', () => {
     ]);
     expect(states).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-11-30T14:20:00' });
     expect(states.delivered_at).toBeUndefined();
-    // Within the Netherlands the label stands.
+    // A return's scan is not the destination's: the label stands, as within the Netherlands.
+    const returned = { observationDate: '2026-12-08T10:00:00+01:00', observationCode: 'Z15', description: 'Shipment returned to sender' };
+    expect(read('GB', [returned, ...abroad]).events?.find((event) => event.provider_code === 'Z15')?.time).toBe('2026-12-08T10:00:00+01:00');
     expect(read('NL')).toMatchObject({ delivered_at: '2026-11-30T14:20:00+01:00' });
     expect(read('NL').destination_country).toBeUndefined();
   });

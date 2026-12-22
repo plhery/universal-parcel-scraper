@@ -127,17 +127,27 @@ function deliveryWindow(delivery: Record<string, unknown>): Pick<CarrierResult, 
   return first ? { expected_delivery: first } : {};
 }
 
+/** Stages that end the round a scan announced: the recipient was missed, or the parcel waits for them or goes back. */
+const ROUND_OVER: ReadonlySet<string> = new Set(['failed_attempt', 'ready_for_pickup', 'exception', 'returned', 'delivered']);
+
 /**
  * The delivery DHL names in its newest scan that does, where its window is empty: the slot agreed for a parcel two people
- * carry, or the day a letter centre sends a letter out on.
+ * carry, or the day a letter centre sends a letter out on. A later scan that ends that round, or that comes after its
+ * day, leaves none.
  */
 function scannedDelivery(events: readonly CarrierEvent[]): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
-  for (const { description = '' } of events) {
+  let latest = '';
+  for (const { description = '', stage, time } of events) {
     const slot = agreedSlot(description);
     const [from, to] = slot ? [isoTime(slot.from, TIMEZONE)?.iso, isoTime(slot.to, TIMEZONE)?.iso] : [];
-    if (from && to) return { expected_delivery_from: from, expected_delivery: to };
-    const day = letterRoundDay(description);
-    if (day) return { expected_delivery: day };
+    const day = from && to ? to.slice(0, 10) : letterRoundDay(description);
+    if (day) {
+      if (latest > day) return {};
+      return from && to ? { expected_delivery_from: from, expected_delivery: to } : { expected_delivery: day };
+    }
+    if (stage && ROUND_OVER.has(stage)) return {};
+    const scanned = isoTime(time, TIMEZONE)?.iso.slice(0, 10) ?? '';
+    if (scanned > latest) latest = scanned;
   }
   return {};
 }

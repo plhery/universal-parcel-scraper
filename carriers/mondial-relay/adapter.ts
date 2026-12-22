@@ -54,6 +54,8 @@ const HUB_TIMEOUT_MS = 5_000;
 const TOKEN_REUSE_MS = 30 * 60_000;
 /** How many waiting parcels' points are remembered. */
 const MAX_POINTS = 500;
+/** How long a point the website could not name yet is left before it is asked again. */
+const POINT_RETRY_MS = 60 * 60_000;
 /** The stages of a parcel on its way, whose app answer the website's estimate completes. */
 const ON_THE_WAY = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
 const ZONE = 'Europe/Paris';
@@ -472,9 +474,9 @@ export class MondialRelayTracker {
   #token: { value: string; at: number } | undefined;
   /**
    * The points the website named for parcels that wait at one, by shipment and the scan before their arrival; empty when
-   * it shows the parcel waiting and names none.
+   * it shows the parcel waiting and names none. One it could not tell yet is asked again after `until`.
    */
-  readonly #points = new Map<string, string>();
+  readonly #points = new Map<string, { point: string; until: number }>();
 
   constructor(options: MondialRelayTrackerOptions = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -551,8 +553,8 @@ export class MondialRelayTracker {
           // answer adds the point to the app's, read once for each arrival.
           const waiting = result.current_stage === 'ready_for_pickup' && !result.pickup_point;
           const arrival = `${credential.canonicalShipment || credential.shipment} ${result.events?.find((event) => event.stage !== 'ready_for_pickup')?.time ?? ''}`;
-          const point = waiting ? this.#points.get(arrival) : undefined;
-          if (point !== undefined) return point ? { ...result, pickup_point: point } : result;
+          const known = waiting ? this.#points.get(arrival) : undefined;
+          if (known && known.until > this.#now()) return known.point ? { ...result, pickup_point: known.point } : result;
           if (!trawl || !(waiting || ON_THE_WAY.has(String(result.current_stage)))) return result;
           // The caller's estimate stands while its day is ahead and the app shows no newer scan.
           const kept = waiting ? null : keptEstimate(context.knownEstimate, result, this.#now());
@@ -568,10 +570,11 @@ export class MondialRelayTracker {
             return null;
           });
           if (waiting) {
-            if (website?.current_stage !== 'ready_for_pickup') return result;
-            const named = website.pickup_point ?? '';
+            const shown = website?.current_stage === 'ready_for_pickup';
+            const named = shown ? website.pickup_point ?? '' : '';
+            this.#points.delete(arrival);
             if (this.#points.size >= MAX_POINTS) this.#points.delete(this.#points.keys().next().value!);
-            this.#points.set(arrival, named);
+            this.#points.set(arrival, { point: named, until: shown ? Infinity : this.#now() + POINT_RETRY_MS });
             return named ? { ...result, pickup_point: named } : result;
           }
           const latestDay = expectedDelivery(result.last_update ?? result.last_update_local);

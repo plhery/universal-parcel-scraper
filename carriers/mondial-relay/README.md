@@ -36,7 +36,7 @@ so only the Spanish names resolve here. InPost Spain's own `FV` numbers are read
      the estimate's `lastUpdate`.
    - The app leaves the delivery point out for most parcels waiting at one, and the
      website names it: it is read the same way for such a parcel, once per arrival,
-     and only the point is added.
+     or again after an hour when it could not tell, and only the point is added.
 2. `trawl`: requests through the browser service, on one solved identity.
    - Load `/suivi-de-colis/` and read the `token` attribute of `#tracking` from
      the captured response body (`trawlBody()`), not the rendered HTML: the Vue

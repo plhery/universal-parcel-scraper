@@ -114,6 +114,14 @@ describe('Correios parser', () => {
     for (const dataLimiteRetirada of ['14/01/2026', '2026-01-14 23:59:59']) {
       expect(parseCorreios({ ...fixture, eventos: [{ ...waiting({ endereco }), dataLimiteRetirada }, ...fixture.eventos] }, NUMBER).pickup_deadline).toBe('2026-01-14');
     }
+    // The limit of an earlier wait is not the current one's.
+    const again = { ...waiting({ endereco }), dtHrCriado: { ...clock, date: '2026-02-20 10:00:00.000000' } };
+    const between = scan('OEC', '01', 'Objeto saiu para entrega ao destinatário', { ...clock, date: '2026-02-19 10:00:00.000000' });
+    const limited = { ...waiting({ endereco }), dataLimiteRetirada: '14/01/2026' };
+    const second = parseCorreios({ ...fixture, eventos: [again, between, limited, ...fixture.eventos] }, NUMBER);
+    expect(second.current_stage).toBe('ready_for_pickup');
+    expect(second).not.toHaveProperty('pickup_deadline');
+    expect(parseCorreios({ ...fixture, eventos: [again, limited, ...fixture.eventos] }, NUMBER).pickup_deadline).toBe('2026-01-14');
     // A unit of which only the town is known is the scan's place, not a pickup point.
     expect(read({ endereco: { cidade: 'Cidade Exemplo', uf: 'SP' } })).not.toHaveProperty('pickup_point');
     // The delivery after it is the collection there; after another round, it was brought to the door.

@@ -117,9 +117,12 @@ function pickupPoint(scans: readonly Scan[], stage: Stage | undefined): string {
   } else if (stage !== 'ready_for_pickup' || ready !== 0) {
     return '';
   }
-  const kind = READY_AT.exec(scans[ready]!.event.description)?.[1];
+  const { event, metadata } = scans[ready]!;
+  const kind = READY_AT.exec(event.description)?.[1];
   if (!kind) return '';
-  return [pointName(scans.slice(ready + 1), kind), text(scans[ready]!.metadata, 'address', 200)].filter(Boolean).join('\n');
+  // The address only adds to the point: one that is no text is left out.
+  const address = typeof metadata.address === 'string' ? text(metadata, 'address', 200) : '';
+  return [pointName(scans.slice(ready + 1), kind), address].filter(Boolean).join('\n');
 }
 
 /** The newest new tracking code the parcel was handed over under, with its network when its link names one. */

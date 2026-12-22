@@ -110,7 +110,8 @@ function pickupPointOf(parcel: Record<string, unknown>, latest: { metadata?: Mil
     || COLLECTED_AT_POINT.has(String(latest.event.provider_code));
   if (!atPoint) return null;
   const line = (...parts: unknown[]) => parts.map((part) => clean(part, 120)).filter(Boolean).join(' ');
-  const name = line(address.firstName, address.lastName);
+  // A box writes its name in two fields; a shop's is in the last name's.
+  const name = address.addressType === 'PARCELBOX' ? line(address.firstName, address.lastName) : line(address.lastName);
   if (!name) return null;
   return [name, line(address.street, address.houseNumber), line(address.zipCode, address.city)].filter(Boolean).join('\n');
 }

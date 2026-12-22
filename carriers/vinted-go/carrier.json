@@ -72,7 +72,6 @@
       "delivery_tracking_number"
     ],
     "discarded": [
-      "pickup_point_address",
       "office_opening_hours",
       "notices"
     ],

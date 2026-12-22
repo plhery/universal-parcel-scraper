@@ -30,9 +30,10 @@ describe('bpost direct history', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|recipient|receiver|sender|actualDeliveryTime|activeStep/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const waiting = payload(); waiting.items[0].events.shift();
+    waiting.items[0].latestAvailableTime = { day: '2026-01-16' };
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.[0]?.location),
       weight: typeof result.weight_kg === 'number', dimensions: Boolean(result.dimensions_text), delivered_at: Boolean(result.delivered_at),
-      pickup_point: Boolean(parseBpost(waiting, NUMBER).pickup_point) };
+      pickup_point: Boolean(parseBpost(waiting, NUMBER).pickup_point), pickup_deadline: Boolean(parseBpost(waiting, NUMBER).pickup_deadline) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 

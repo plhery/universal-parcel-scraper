@@ -88,7 +88,7 @@ export function parseYandexDeliveryPage(html: string, rawNumber: string): Carrie
   if (!rows.length || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Yandex Delivery returned an unreadable history');
 
   const events: CarrierEvent[] = [];
-  // Until when the point keeps the parcel, by its newest scan that says so; a return's point says it too.
+  // Until when the point keeps the parcel, by its newest wait or the notice that extends it; a return's point says it too.
   let deadline: string | null = null;
   rows.each((_index, row) => {
     const content = $(row).children('.track-content');
@@ -106,7 +106,7 @@ export function parseYandexDeliveryPage(html: string, rawNumber: string): Carrie
     const line = clean(lines.text(), 200);
     const location = line && !DETAIL_WORDING.test(description) && !DETAIL_LINE.test(line) ? line : '';
     const stage = scanStage(description);
-    deadline = storedUntil(line, local) ?? deadline;
+    deadline = storedUntil(line, local) ?? (stage ? null : deadline);
     // A scan the page shows without a clock keeps none, in its place among the others.
     events.push({ ...(local ? { local_time: local } : {}), description, ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });

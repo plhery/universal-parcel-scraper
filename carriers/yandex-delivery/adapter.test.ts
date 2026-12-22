@@ -129,6 +129,10 @@ describe('Yandex Delivery page parser', () => {
     // A longer storage replaces the first day, and a day before its scan falls in the next year.
     const longer = parseYandexDeliveryPage(edited(() => `<ul class="order-track">${scan('28.12.2026 12:30', 'Ждёт вручения в пункте выдачи', 'Срок хранения до 31 декабря')}${scan('30.12.2026 09:00', 'Изменён срок хранения в пункте выдачи', 'До 7 января')}</ul>`), NUMBER);
     expect(longer).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2027-01-07' });
+    // A later wait does not keep an earlier one's day.
+    const again = parseYandexDeliveryPage(edited(() => `<ul class="order-track">${scan('01.05.2026 10:00', 'Ждёт вручения в пункте выдачи', 'Срок хранения до 5 мая')}${scan('12.05.2026 10:00', 'Ждёт вручения в пункте выдачи')}</ul>`), NUMBER);
+    expect(again.current_stage).toBe('ready_for_pickup');
+    expect(again).not.toHaveProperty('pickup_deadline');
   });
 
   it('keeps a newer notice without a stage from undoing the stage under it', () => {

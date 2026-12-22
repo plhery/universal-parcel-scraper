@@ -502,6 +502,10 @@ describe('Hermes Germany', () => {
       .toBe('Example Kiosk\nBeispielweg 1\n10115 Beispielstadt');
     expect(parseHermesGermanyResponse(atShop('PARCELSHOP_COLLECTED_BY_CUSTOMER'), NUMBER))
       .toMatchObject({ current_stage: 'delivered', pickup_point: 'Example Kiosk\nBeispielweg 1\n10115 Beispielstadt' });
+    // A first name on a shop's address is a person's, not the shop's.
+    const owned = atShop('PARCELSHOP_READY_FOR_COLLECTION');
+    owned[0]!.address = { ...(owned[0]!.address as object), firstName: 'Alex' };
+    expect(parseHermesGermanyResponse(owned, NUMBER).pickup_point).toBe('Example Kiosk\nBeispielweg 1\n10115 Beispielstadt');
     // A Hermes Box, with its house number in a field of its own as the page reads it.
     const inBox = atShop('HBX_DEPOSITED_BY_DRIVER');
     inBox[0]!.address = { addressType: 'PARCELBOX', firstName: 'Hermes Box', lastName: '0001', street: 'Beispielallee', houseNumber: '7', zipCode: '10115', city: 'Beispielstadt' };

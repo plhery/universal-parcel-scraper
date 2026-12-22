@@ -122,7 +122,7 @@ tracking page shows them in the visitor's zone like Hermes's own.
   `viewParameters.readyForParcelBoxCollection` is true, the flag the page
   shows its pickup-code form for. The delivered flag does not override
   either. A box delivery becomes delivered once a collection row follows it
-  or Hermes sets that flag to false.
+  or, for `DELIVERED_PARCELBOX`, Hermes sets that flag to false.
 - `pickup_point` is the ParcelShop or Hermes Box holding the parcel, or the one
   the recipient collected it from: the point's name, street and town from the
   reply's `address` block, read only when its `addressType` is `PARCELSHOP` or

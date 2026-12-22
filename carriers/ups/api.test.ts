@@ -420,11 +420,12 @@ describe('UPS API reply', () => {
       item.accessPointInformation = point;
       item.activity = codes.map((code) => activity(code, code));
     }), TRACKING_NUMBER).pickup_point;
-    const deadline = (code: string) => parseUPSApiResponse(apiFixture((item) => {
+    const deadline = (...codes: string[]) => parseUPSApiResponse(apiFixture((item) => {
       item.accessPointInformation = accessPointInformation;
-      item.activity = [activity(code, code)];
+      item.activity = codes.map((code) => activity(code, code));
     }), TRACKING_NUMBER).pickup_deadline;
-    expect([deadline('ZP'), deadline('OT')]).toEqual(['2026-08-11', undefined]);
+    // The day is the point's: a reminder after a missed round, or a parcel held elsewhere, has none.
+    expect([deadline('ZP'), deadline('OT'), deadline('5G', '48'), deadline('S7')]).toEqual(['2026-08-11', undefined, undefined, undefined]);
     const kiosk = 'EXAMPLE KIOSK\n1 EXAMPLE STREET\n00000 EXAMPLE CITY';
     expect(read(['ZP', '2Q', 'OT'])).toBe(kiosk);
     expect(read(['5G', 'ZP', '2Q'])).toBe(kiosk);

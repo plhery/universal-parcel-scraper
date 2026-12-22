@@ -892,6 +892,13 @@ describe('DHL public tracking normalization', () => {
     expect(read(german, english).expected_delivery).toBe('2026-12-09');
     expect(read({ datum: '2026-12-08T05:40:00+01:00', status: 'The item was processed on 08.12.2026 at our Logistics Center Halle.' }).expected_delivery).toBeNull();
     expect(read(german, { datum: '2026-12-05T11:00:00+01:00', status: 'Die Sendung wurde am 05.12.2026 ausgeliefert.' }).expected_delivery).toBeNull();
+    // Nor after a round that missed the recipient, at the branch it waits in, or once a scan comes after the day.
+    for (const [datum, status, stage] of [['2026-12-05T11:00:00+01:00', 'Die Sendung konnte nicht zugestellt werden, der Empfänger wurde nicht angetroffen.', 'failed_attempt'],
+      ['2026-12-05T17:00:00+01:00', 'Die Sendung liegt in der Filiale zur Abholung bereit.', 'ready_for_pickup'],
+      ['2026-12-09T06:00:00+01:00', 'Die Sendung wurde im Zustell-Depot bearbeitet.', 'in_transit']] as const) {
+      expect(read(german, { datum, status })).toMatchObject({ current_stage: stage, expected_delivery: null });
+    }
+    expect(read(german, { datum: '2026-12-04T20:00:00+01:00', status: 'Die Sendung wurde im Zustell-Depot bearbeitet.' }).expected_delivery).toBe('2026-12-05');
   });
 
   it('expects a parcel two people carry in the slot DHL agreed, the newest one', () => {

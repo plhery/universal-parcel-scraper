@@ -177,6 +177,10 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
   // Rows are newest first: those after the oldest row naming a Brazilian unit come before the item reached Brazil. A
   // review of the declaration is no such row.
   let inBrazil = -1;
+  // The portal shows a collection limit under the scan that gives one. A limit older than another movement was for an
+  // earlier wait.
+  let waiting = true;
+  let limit = '';
   payload.eventos.forEach((row, index) => {
     if (isRecord(row) && unitPlace(row) && !DECLARATION_REVIEW.has(`${clean(row.codigo, 8)}/${clean(row.tipo, 8)}`)) inBrazil = index;
   });
@@ -192,10 +196,12 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
     const shown = location ? description : description.replace(/\s+em$/, '');
     const sent = !location && index > inBrazil && (ABROAD.test(providerCode) || TRANSFERS.has(providerCode));
     const clock = scanClock(row.dtHrCriado, sent ? originZone : undefined, originBasis);
+    const mapped = classifyCorreiosScan(providerCode, description);
+    if (mapped?.stage && mapped.stage !== 'ready_for_pickup') waiting = false;
+    if (waiting) limit ||= clean(row.dataLimiteRetirada, 40);
     const key = `${clock.time ?? clock.local_time ?? clock.provider_time_text ?? ''}\u0000${providerCode}\u0000${shown}\u0000${location}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const mapped = classifyCorreiosScan(providerCode, description);
     const ahead = providerCode === DECLARATION_SENT && index > inBrazil;
     const stage = ahead ? 'registered' : mapped?.stage;
     const event: CarrierEvent = { description: shown, provider_code: providerCode, ...clock, ...(location ? { location } : {}), ...(stage ? { stage } : {}) };
@@ -212,8 +218,6 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
   const status = latest.stage === 'registered' ? 'pending'
     : mapped?.status ?? (latest.stage ? languageStageStatus(latest.stage as Stage) : 'unknown');
   const pickup = lastMovement(events) === 'ready_for_pickup' ? pickupPoint(payload.eventos) : '';
-  // The portal shows a collection limit under the scan that gives one.
-  const limit = payload.eventos.map((row) => isRecord(row) ? clean(row.dataLimiteRetirada, 40) : '').find(Boolean);
   // The portal writes "Recebido por: <first name>" under the delivery scan.
   const signer = mapped?.status === 'delivered'
     ? payload.eventos.map((row) => isRecord(row) ? clean(row.primeiroNomeRecebedor, 100) : '').find(Boolean) : undefined;

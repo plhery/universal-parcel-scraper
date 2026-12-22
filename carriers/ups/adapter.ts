@@ -920,7 +920,8 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
   const shipTo = postalAddress(destination);
   const taker = delivered && isRecord(detail.deliveryInformation) ? text(detail.deliveryInformation.receivedBy, 120) : '';
   const service = isRecord(detail.service) ? clean(text(detail.service.description, 200).replace(/[®™℠]/g, ' '), 80) : '';
-  const pickupPoint = atAccessPoint(events) ? apiAccessPoint(detail) : '';
+  const waitsThere = atAccessPoint(events);
+  const pickupPoint = waitsThere ? apiAccessPoint(detail) : '';
   const weight = apiWeight(detail);
   const dimensions = apiDimensions(detail);
   // A parcel UPS hands to the U.S. Postal Service names its USPS number among the alternate numbers.
@@ -936,7 +937,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     expected_delivery: delivered ? null : apiEstimate(detail),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
-    ...(isRecord(detail.accessPointInformation) ? collectByDay(stage, detail.accessPointInformation.pickupByDate) : {}),
+    ...(waitsThere && isRecord(detail.accessPointInformation) ? collectByDay(stage, detail.accessPointInformation.pickupByDate) : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(shipTo ? { receiver_address: shipTo } : {}),
