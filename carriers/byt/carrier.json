@@ -35,7 +35,8 @@
     "destination_country",
     "canonical_tracking_number",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://tms.byt56.com.cn/trackIndex.htm?documentCode={trackingNumber}",
@@ -62,7 +63,8 @@
       "signatory",
       "signature",
       "proof_of_delivery",
-      "payment_details"
+      "payment_details",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -77,7 +79,8 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
       "parcel_count",

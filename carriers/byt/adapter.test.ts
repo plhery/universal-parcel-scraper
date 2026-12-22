@@ -257,6 +257,24 @@ describe('BYT tracking adapter', () => {
     expect(read(2)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Arrange delivery in the United States' });
   });
 
+  it('names the post office a parcel waits at, which USPS\'s row gives as its place, until the parcel is delivered', async () => {
+    const office = 'EXAMPLETOWN 1 EXAMPLE ST EXAMPLETOWN IL 60000-9998 Mon-Fri 9:00 AM-4:00 PMSat 9:00 AM-10:00 AM-05:00';
+    const answer = (rows: readonly (readonly [string, string, string])[]) => new BytTracker({ recorder: NOOP_RECORDER,
+      fetcher: vi.fn<typeof fetch>().mockImplementation(async () => json(track((record) => {
+        const template = record.trackDetails[0]!;
+        record.trackDetails = rows.map(([content, date, location]) => ({ ...template, track_content: content, track_date: date,
+          track_location: location, track_createdate: '2026-03-10 08:00:00' }));
+      }))) }).fetch(NUMBER);
+    const waiting = [['Available for Pickup', '2026-03-09 09:15:00', office], ['Arrived at Post Office', '2026-03-09 07:25:00', 'EXAMPLETOWN;IL;00000;-05:00']] as const;
+    const result = await answer(waiting);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'EXAMPLETOWN Post Office\n1 EXAMPLE ST\nEXAMPLETOWN, IL 60000' });
+    expect(result.events!.map((event) => [event.location, event.time])).toEqual([
+      ['EXAMPLETOWN, IL 60000', '2026-03-09T09:15:00-05:00'], ['EXAMPLETOWN, IL, US', '2026-03-09T07:25:00-05:00']]);
+    const delivered = await answer([['Delivered, Front Door/Porch', '2026-03-09 12:58:00', 'EXAMPLETOWN;IL;00000;-05:00'], ...waiting]);
+    expect(delivered).toMatchObject({ current_stage: 'delivered', events: [{}, { location: 'EXAMPLETOWN, IL 60000' }, {}] });
+    expect(delivered).not.toHaveProperty('pickup_point');
+  });
+
   // BYT dates USPS's rows on Beijing's clock at the facility's wall clock, the offset written after USPS's place.
   // The United States went on summer time on 8 March.
   const USPS_ROWS = [

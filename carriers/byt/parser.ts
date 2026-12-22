@@ -5,6 +5,7 @@ import { usStateTimeZone } from '../../core/time/index.js';
 import { countryZones, otherRegionZones } from '../../places/zones.js';
 import { hualeiGofoClock } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
+import { uspsPostOffice } from '../usps/postOffice.js';
 import { bytPlace, OFFSET_PLACE } from './place.js';
 import { bytStage } from './status.js';
 
@@ -130,3 +131,20 @@ export const parseBytTrack = (payload: unknown, number: string, readAt?: number)
   parseHualeiTrack(payload, number, BYT, readAt);
 export const parseBytPage = (html: string, number: string, readAt?: number): CarrierResult =>
   parseHualeiPage(html, number, BYT, readAt);
+
+/**
+ * USPS's "Available for Pickup" as BYT relays it, with the post office's name, address and hours as the row's place:
+ * the row is at the office's town, and the parcel waits at the office. A delivery after it may have been to the door,
+ * so the office is named only while the parcel waits.
+ */
+export function readBytPostOffice(result: CarrierResult): CarrierResult {
+  let point: string | undefined;
+  const events = result.events?.map((event) => {
+    // The platform parts the postcode from the line with commas.
+    const office = event.stage === 'ready_for_pickup' && event.location ? uspsPostOffice(event.location.replaceAll(', ', ' ')) : null;
+    if (!office) return event;
+    point ??= office.point;
+    return { ...event, location: office.location };
+  });
+  return point ? { ...result, ...(result.current_stage === 'ready_for_pickup' ? { pickup_point: point } : {}), events } : result;
+}
