@@ -1,4 +1,24 @@
 {
   "carrier": "epaka",
-  "entries": []
+  "entries": [
+    {
+      "wording": "przesyłka odebrana od nadawcy",
+      "language": "pl",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "DHL's collection from the sender, the first scan of a waybill booked through epaka."
+    },
+    {
+      "wording": "przesyłka w sortowni DHL",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "przesyłka doręczona do odbiorcy",
+      "language": "pl",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    }
+  ]
 }

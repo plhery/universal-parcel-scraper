@@ -1,4 +1,5 @@
 import { statusMap as dexI } from '../../carriers/dex-i/status.js';
+import { statusMap as manzhouliYuanhao } from '../../carriers/manzhouli-yuanhao/status.js';
 import { statusMap as ycex } from '../../carriers/ycex/status.js';
 import { statusMap as jetGlobal } from '../../carriers/jet-global/status.js';
 import { statusMap as srhExpress } from '../../carriers/srh-express/status.js';
@@ -1780,7 +1781,7 @@ import { statusMap as domina } from '../../carriers/domina/parser.js';
 import { statusMap as dyloExpress } from '../../carriers/dylo-express/parser.js';
 import { statusMap as eacCn } from '../../carriers/eac-cn/parser.js';
 import { statusMap as enviopackAr } from '../../carriers/enviopack-ar/parser.js';
-import { statusMap as epaka } from '../../carriers/epaka/parser.js';
+import { statusMap as epaka } from '../../carriers/epaka/status.js';
 import { statusMap as equatorialSupplyChain } from '../../carriers/equatorial-supply-chain/parser.js';
 import { statusMap as fasttrackAr } from '../../carriers/fasttrack-ar/parser.js';
 import { statusMap as globexPost } from '../../carriers/globex-post/parser.js';
@@ -1812,7 +1813,7 @@ import { statusMap as tapCargo } from '../../carriers/tap-cargo/parser.js';
 import { statusMap as tinypack } from '../../carriers/tinypack/parser.js';
 import { statusMap as tracopa } from '../../carriers/tracopa/parser.js';
 import { statusMap as trailerBridge } from '../../carriers/trailer-bridge/parser.js';
-import { statusMap as transExpressLk } from '../../carriers/trans-express-lk/parser.js';
+import { statusMap as transExpressLk } from '../../carriers/trans-express-lk/status.js';
 import { statusMap as transgoMx } from '../../carriers/transgo-mx/parser.js';
 import { statusMap as transnetCouriers } from '../../carriers/transnet-couriers/parser.js';
 import { statusMap as udel } from '../../carriers/udel/parser.js';
@@ -1829,6 +1830,7 @@ import { CARRIER_DEFINITIONS } from './definitions.js';
 export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'interparcel-uk': interparcelUk, 'interparcel-au': interparcelAu, aquantuo, 'hit-cargo-nicaragua': hitCargoNicaragua, 'dragonfly-au': dragonflyAu,
   'ctl-group-pl': ctlGroupPl, 'abuja-errands': abujaErrands,
+  'manzhouli-yuanhao': manzhouliYuanhao,
   szctc,
   'lulu-express': luluExpress,
   chengchain,

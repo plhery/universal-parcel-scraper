@@ -1,27 +1,27 @@
 {
   "traces": [
     {
-      "date": "2026-03-02T09:14:00.000Z",
+      "date": "2026-03-02T10:14:00+01:00",
       "code": "030103",
       "status": "Przesyłka odebrana przez kuriera"
     },
     {
-      "date": "2026-03-02T21:40:00.000Z",
+      "date": "2026-03-02T22:40:00+01:00",
       "code": "040101",
       "status": "Przyjęcie przesyłki w oddziale"
     },
     {
-      "date": "2026-03-03T13:25:00.000Z",
+      "date": "2026-03-03T14:25:00+01:00",
       "code": "190101",
       "status": "Przesyłka doręczona"
     },
     {
-      "date": "2026-03-03T07:02:00.000Z",
+      "date": "2026-03-03T08:02:00+01:00",
       "code": "170304",
       "status": "Wydanie przesyłki do doręczenia"
     },
     {
-      "date": "2026-03-02T21:40:00.000Z",
+      "date": "2026-03-02T22:40:00+01:00",
       "code": "040101",
       "status": "Przyjęcie przesyłki w oddziale"
     }

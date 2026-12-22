@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Śledzenie przesyłek</title></head><body>
+<div class="container"><div id="flashMessage" class="message alert alert-danger alert-dismissible mt-5"><button type="button" class="close">
+<span>×</span>
+</button>Nie udało się odnaleźć przesyłki o podanym numerze lub numer jest błędny.</div></div>
+<div class="container mt-5">
+<form action="/sledzenie-przesylek/epakaid" class="tracking-form" id="formularz-monitoring" method="post"><div><input type="hidden" name="_method" value="POST" /></div>    <div class="row">
+<div class="col-md-8 col-lg-9 pl-lg-0 mb-3 mb-lg-0">
+<input name="data[Zamowienie][numer_przesylki]" type="text" class="monitoring-search-input form-control monitoring-shadow" value="99999999" id="ZamowienieNumerPrzesylki" />        </div>
+<div class="col-md-4 col-lg-3 pr-lg-0">
+<button class="monitoring-search-button w-100 btn btn-lg btn-primary">
+<i class="epaka-icons icon-search mr-2"></i>Szukaj            </button>
+</div>
+</div>
+<div class="row mt-3">
+</div>
+<div class="row">
+<p class="col-lg-11 mt-4 font-size-16px">
+Dzięki systemowi śledzenia przesyłek kurierskich sprawdzisz, gdzie znajduje się Twoja paczka. Śledzenie przesyłek pozwoli Ci przewidzieć datę lub godzinę wizyty kuriera i zaplanować dzień w taki sposób, żeby odebrać zamówienie. Jedyne, co musisz zrobić, to wpisać numer paczki w przeznaczonym do tego miejscu i z listy dostępnej obok wybrać firmę kurierską, z której usług korzystasz. Śledzenie paczki jest bardzo proste!            </p>
+</div>
+</form>
+</body></html>

@@ -1,48 +1,52 @@
 # epaka.pl
 
-epaka.pl waybills are tracked on its public API.
+epaka.pl order numbers and waybills are tracked on its public tracking page, and waybills on its public API when the
+page does not answer.
 
 epaka.pl, from Łuków, books shipments with partner couriers for businesses and private senders, runs its own drop-off
-points and sells its own economy service. Its tracker finds a shipment by epaka's order number or the courier's
-waybill.
+points and sells its own economy service.
 
 ## Numbers
 
-No public page shows an epaka order number, so there is no rule.
+epaka's order number is eight bare digits, a length many carriers share, so there is no rule. A parcel's waybill is its
+courier's own number, which that courier's rules read.
 
 ## How it works
 
-The tracking page renders its answer on the server. epaka's public REST API, documented at `api.epaka.pl`, has a
-tracking call without sign-in: `GET api.epaka.pl/v1/tracking?labelNumber=` with the courier's waybill. It answers the
-scans' time, code and status text, and the courier that carries the parcel. The adapter asks for the waybill alone,
-with the JSON content type the API requires. A lookup that fails to reach the API or hangs gets one more try.
+`GET www.epaka.pl/sledzenie-przesylek/<number>` answers the page rendered on the server, for an order number and for a
+waybill booked through epaka. The page holds a form that repeats the number, with the courier's key in its action, the
+courier's waybill, and a table of scans with the courier's wording and, for some, the depot. A lookup that fails to
+reach the page or hangs gets one more try.
 
-- HTTP 404 with the message "Nie znaleziono trackingu." ("tracking not found") is a waybill epaka does not hold: not
-  found. For an eight-digit number, which the tracking page reads as epaka's own order number, it is inconclusive.
-- A reply without scans has no history yet.
-- HTTP 400 with an error on `labelNumber` is a waybill the API refuses. HTTP 429 is a rate limit, Cloudflare's
-  browser check a challenge, and another HTTP answer, a 404 without that message included, an unavailable API.
+- The form must repeat the number asked. Another number is inconclusive.
+- The notice "Nie udało się odnaleźć przesyłki o podanym numerze" ("the parcel could not be found") is not found.
+- A page with a waybill and no scan has no history yet, and names the courier.
+- After some lookups from one address the page answers its form with a reCAPTCHA ("Musisz potwierdzić, że nie jesteś
+  robotem", "you must confirm that you are not a robot"). That is a challenge, and the adapter does not solve it.
+
+When the page is blocked or out of reach, a waybill is asked of epaka's REST API, documented at `api.epaka.pl`, which
+has a tracking call without sign-in: `GET api.epaka.pl/v1/tracking?labelNumber=`, with the JSON content type it
+requires. It gives the scans' time, code and status text and the courier, and no depot. Its 404 "Nie znaleziono
+trackingu." ("tracking not found") is inconclusive: it also answers it for DHL waybills the page shows with their
+scans. It does not look up order numbers, so those are asked of the page alone.
 
 ## Notes
 
-- epaka relays each courier's own wording and codes, mostly in Polish, so the shared wording rules stage the scans
-  and many stay without a stage.
-- The courier is named by epaka's courier id, from its public courier list, else by its name. The waybill asked is
-  that courier's own number, so the courier is the delivery partner under the same number. epaka's economy and
-  drop-off services name no partner. The courier's logo is dropped.
-- The reply does not repeat the waybill, so it cannot be checked against the one asked.
-- A time without an offset is kept as a wall clock.
-- The order-number lookup of the tracking page renders HTML that no script describes, so it is not used.
-- No public waybill is known, so the found reply is synthetic, in the layout of the API's OpenAPI document, and no
-  rule offers epaka.
+- epaka relays each courier's own wording, in Polish for the Polish ones. Its status map lists what epaka's page showed
+  and then asks the maps of DPD Poland, FedEx Poland, DHL eCommerce Poland and Ambro Express, and the DHL Parcel words
+  Pointpack lists. The shared rules read the English wording.
+- The courier is the delivery partner, by the key in the page's form or by the API's courier id, else its name. An
+  order's result gives the waybill as the partner's number. epaka's economy and drop-off services name no partner.
+- Times are kept as wall clocks. The API writes Warsaw's offset after every scan's time, a FedEx scan in Bulgaria
+  included, where the page shows the same digits, so its offset is dropped.
+- The page writes some depots twice, "SOFIA SOFIA": one is kept.
 
 ## Links
 
-The tracking page opens a lookup at an address that holds a courier key and the number, such as
-`/sledzenie-przesylek/epakaid/` and an order number. No link rule reads it.
+`/sledzenie-przesylek/` followed by the number opens its history, also with a courier's key between the two. The link
+rule reads the number from both.
 
 ## Testing
 
-Set `EPAKA_TRACKING_NUMBER` outside the repository for a found waybill and run
-`npm run test:carriers:live -- carriers/epaka`. The not-found check asks an invented waybill, or `EPAKA_UNKNOWN_NUMBER`
-when set.
+Run `npm run test:carriers:live -- carriers/epaka`. Set `EPAKA_TRACKING_NUMBER` for another found number and
+`EPAKA_UNKNOWN_NUMBER` for another unknown one.

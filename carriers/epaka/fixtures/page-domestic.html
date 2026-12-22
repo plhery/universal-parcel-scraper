@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Śledzenie przesyłek</title></head><body>
+<form action="/sledzenie-przesylek/dhl" class="tracking-form" id="formularz-monitoring" method="post"><div><input type="hidden" name="_method" value="POST" /></div>    <div class="row">
+<div class="col-md-8 col-lg-9 pl-lg-0 mb-3 mb-lg-0">
+<input name="data[Zamowienie][numer_przesylki]" type="text" class="monitoring-search-input form-control monitoring-shadow" value="99990002" id="ZamowienieNumerPrzesylki" />        </div>
+<div class="col-md-4 col-lg-3 pr-lg-0">
+<button class="monitoring-search-button w-100 btn btn-lg btn-primary">
+<i class="epaka-icons icon-search mr-2"></i>Szukaj            </button>
+</div>
+</div>
+<div class="row mt-3">
+</div>
+</form></div>
+<div class="container py-5" id="trackingContainer">
+<div class="container px-0" id="tableEpakaIdInfo">
+<div class="row">
+<div class="card monitoring-card-no-shadow col-lg-12 px-0 mt-5">
+<div class="card-body">
+<table class="table table-striped">
+<thead class="thead">
+<th class="font-size-13px font-weight-900">PRZEWOŹNIK</th>
+<th class="font-size-13px font-weight-900">NUMER LISTU PRZEWOZOWEGO</th>
+</thead>
+<tbody>
+<tr>
+<td class="font-size-15px font-weight-600" id='courierLogo'><img src="/img/kurierIkony/dhl-logo.svg"></td>
+<td class="font-size-15px font-weight-600" id='letterNumber'>30000000002</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="tracking-page-result col-lg-12 px-0">
+<div class="card monitoring-card">
+<div class="card-body">
+<table class="table table-striped">
+<thead class="thead">
+<th></th>
+<th class="font-size-13px font-weight-900">DATA</th>
+<th class="font-size-13px font-weight-900">GODZINA</th>
+<th class="font-size-13px font-weight-900">STATUS</th>
+<th class="font-size-13px font-weight-900">TERMINAL</th>
+</thead>
+<tbody>
+<tr>
+<th><i class="epaka-icons icon-delivery"></i></th>
+<td class="font-size-15px font-weight-600">2026-12-09</td>
+<td class="font-size-15px font-weight-600">10:53</td>
+<td class="font-size-15px font-weight-600">przesyłka doręczona do odbiorcy</td>
+<td class="font-size-15px font-weight-600">Gdańsk</td>
+</tr>
+<tr>
+<th><i class="epaka-icons icon-delivery"></i></th>
+<td class="font-size-15px font-weight-600">2026-12-08</td>
+<td class="font-size-15px font-weight-600">05:35</td>
+<td class="font-size-15px font-weight-600">przesyłka w sortowni DHL</td>
+<td class="font-size-15px font-weight-600">Gdańsk</td>
+</tr>
+<tr>
+<th><i class="epaka-icons icon-delivery"></i></th>
+<td class="font-size-15px font-weight-600">2026-12-07</td>
+<td class="font-size-15px font-weight-600">21:10</td>
+<td class="font-size-15px font-weight-600">przesyłka w sortowni DHL</td>
+<td class="font-size-15px font-weight-600">Warszawa</td>
+</tr>
+<tr>
+<th><i class="epaka-icons icon-delivery"></i></th>
+<td class="font-size-15px font-weight-600">2026-12-07</td>
+<td class="font-size-15px font-weight-600">14:49</td>
+<td class="font-size-15px font-weight-600">przesyłka w sortowni DHL</td>
+<td class="font-size-15px font-weight-600">Łuków</td>
+</tr>
+<tr>
+<th><i class="epaka-icons icon-delivery"></i></th>
+<td class="font-size-15px font-weight-600">2026-12-07</td>
+<td class="font-size-15px font-weight-600">13:15</td>
+<td class="font-size-15px font-weight-600">przesyłka odebrana od nadawcy</td>
+<td class="font-size-15px font-weight-600">Łuków</td>
+</tr>
+</tbody>
+</table></div></div></div></div></div></div>
+</body></html>

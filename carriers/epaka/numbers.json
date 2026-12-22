@@ -1,5 +1,80 @@
 {
   "carrier": "epaka",
-  "gap": "No public page shows a epaka.pl shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "40243930",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a23bbd-6027-7333-aa2c-02c7abf2f52b/",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "service": "epaka order number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "A link to epaka's tracking page names the order; the page shows a FedEx parcel from Siedlce, delivered in Sofia."
+    },
+    {
+      "number": "40244023",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a23bbb-66f3-74a8-9bfe-4fa4e2411c90/",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "service": "epaka order number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "A link to epaka's tracking page names the order; the page shows a DHL parcel, delivered."
+    },
+    {
+      "number": "40244003",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a23b9c-aa15-70e9-85b2-8da9792c2d79/",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "service": "epaka order number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "A link to epaka's tracking page names the order; the page shows a DHL parcel from Siedlce, delivered."
+    }
+  ]
 }

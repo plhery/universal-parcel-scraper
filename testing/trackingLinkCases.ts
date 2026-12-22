@@ -4196,6 +4196,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'pointpack', number: 'PX9999999901',
     route: /^https:\/\/www\.pointpack\.pl\/sledz-przesylke\/PX9999999901$/,
     marker: /Nie znaleziono przesyłki o podanym numerze/ },
+  { carrier: 'epaka', number: '99999999',
+    route: /^https:\/\/www\.epaka\.pl\/sledzenie-przesylek\/99999999$/,
+    marker: /Nie udało się odnaleźć przesyłki o podanym numerze/ },
   { carrier: 'geis-pl', number: '9999999999901',
     route: /^https:\/\/www\.geis\.pl\/pl\/sledzenie-przesylki\?packNumber=9999999999901$/,
     // The page sets the notice in capitals, over two lines.
