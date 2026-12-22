@@ -137,9 +137,10 @@ const RETURNED_TO = /^(ihre sendung ist zu )\[[^\]]*\]( zurückgekehrt\.?)$/;
 // the recipient's refusal: "收件人拒收，投递失败，逾期退回或销毁…".
 const HELD_FOR_RECIPIENT = /^(?:交货异常，投递失败|收件人拒收，投递失败|收件人地址不详或有误，派送失败)，逾期退回或销毁|^unable to access delivery location, delivery failed\. could you please ask the recipient to contact\b/;
 
-// A parcel on its way back: the delivering courier's return centre receiving it ("【Return Center】Arrived."), and USPS's
-// alert that names no attempt ("Alert, Moved, Left no Address -> Your item was returned to the sender on …").
-const SENT_BACK = /^【return center】arrived\b|^alert, .{1,80} -> your item was returned to the sender\b/;
+// A parcel on its way back: the delivering courier sending it to its return centre ("【CADIZ 3】Parcel shipped to
+// 【Return Center】.", "Su paquete ha llegado a Return Center") and receiving it there ("【Return Center】Arrived."), and
+// USPS's alert that names no attempt ("Alert, Moved, Left no Address -> Your item was returned to the sender on …").
+const SENT_BACK = /^【return center】arrived\b|\bshipped to ?【return center】|\bha llegado a return center\b|^alert, .{1,80} -> your item was returned to the sender\b/;
 
 // The posts' IPS scans, which JS Express relays after the office's country in capitals: "CHINA Send item to customs",
 // "PHILIPPINES Enroute to delivery office". China Post's posting there is its receipt of the parcel JS Express

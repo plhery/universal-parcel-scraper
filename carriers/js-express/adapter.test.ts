@@ -407,6 +407,7 @@ describe('JS Express tracking adapter', () => {
     const stages = (...rows: Row[]) => parseJsExpress(withList(rows), DELIVERED).events!.map((event) => [event.stage, event.provider_leg]);
     for (const [wording, code] of [['【AT01】Order delivery failed, returning to sender.', 'DDF'], ['En devolución', 'DRS'],
       ['Die Rücksendung wurde bei 【Teltow-Fläming】【Berlin HUB】 erfasst.', 'DRS'], ['【Return Center】Arrived.', 'DRS'],
+      ['【CADIZ 3】Parcel shipped to【Return Center】.', 'DRS'], ['Su paquete ha llegado a Return Center', 'OIT'],
       ['Alert, Moved, Left no Address -> Your item was returned to the sender on May 7, 2026 at 1:06 pm in SAMPLE TOWN, NJ 00000 because the addressee moved.', 'DDF']] as const) {
       expect(stages(scan('2026-05-08 23:27:00', 'SAMPLE HUB', 'Departed from facility', 'OIT'), scan('2026-05-07 16:05:00', '', wording, code)), wording)
         .toEqual([['exception', 'return'], ['exception', undefined]]);
