@@ -26,6 +26,11 @@
     "browserRecognition": {
       "rank": 800,
       "pattern": "^7[39]\\d{12}$"
+    },
+    "refresh": {
+      "minMinutes": 60,
+      "afterFailureMinutes": 120,
+      "outForDeliveryMinutes": 30
     }
   },
   "capabilities": [

@@ -5187,6 +5187,11 @@
       "adapter": "zto",
       "browserRecognitionRank": 800,
       "browserRecognitionPattern": "^7[39]\\d{12}$",
+      "refresh": {
+        "minMinutes": 60,
+        "afterFailureMinutes": 120,
+        "outForDeliveryMinutes": 30
+      },
       "browser": true
     },
     "canaryUrl": "https://www.zto.com/check",
