@@ -109,6 +109,21 @@ export function brtParcelListPath(html: string, number: string): string {
 }
 
 /**
+ * The shipment number a fourteen-digit number holds after the two digits of its year. BRT's search covers a year,
+ * so the year is this one or the last.
+ */
+export function brtDatedShipment(number: string, now = new Date()): { readonly shipment: string; readonly year: string } | null {
+  const year = `20${number.slice(0, 2)}`;
+  const age = now.getUTCFullYear() - Number(year);
+  return /^\d{14}$/.test(number) && (age === 0 || age === 1) ? { shipment: number.slice(2), year } : null;
+}
+
+/** The year BRT files a shipment under, which its page's link to the shipment's parcels names, or null. */
+export function brtShipmentYear(html: string): string | null {
+  return /^sped_colli_lista\.htm\?(?:[^#\s]*&)?AnnoSpedizione=(\d{4})(?:&|$)/.exec(load(html)('a#aColli').attr('href') ?? '')?.[1] ?? null;
+}
+
+/**
  * Whether a parcel list's cell names the parcel ID. For some shipments BRT masks
  * each ID in the list but its last four characters with asterisks: such a cell
  * names it when its length and visible characters agree.

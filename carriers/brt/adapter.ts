@@ -6,7 +6,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { ChronopostTracker } from '../chronopost/adapter.js';
 import { DPDTracker } from '../dpd/adapter.js';
-import { brtParcelListPath, groupShipment, normalizeBrtNumber, partnerShipment, readBrt, stagedDpdLeg, withOnwardLeg, withOriginLeg, withPartnerEstimate, type BrtOriginPartner } from './parser.js';
+import { brtDatedShipment, brtParcelListPath, brtShipmentYear, groupShipment, normalizeBrtNumber, partnerShipment, readBrt, stagedDpdLeg, withOnwardLeg, withOriginLeg, withPartnerEstimate, type BrtOriginPartner } from './parser.js';
 import { brtEnglishLabel } from './status.js';
 
 const BASE = 'https://vas.brt.it/vas/';
@@ -38,6 +38,8 @@ export class BrtTracker {
     origins?: Partial<Record<BrtOriginPartner, BrtOriginLookup>>;
     /** The DPD group's guest service, read while BRT's tracker is down. */
     group?: BrtOriginLookup;
+    /** The year the shipment number must be of; one of another year is not found. */
+    shipmentYear?: string;
     /** The DPD group's guest service, read for a fourteen-digit code BRT's labels do not carry. */
     relabeled?: BrtRelabelLookup } = {}) {}
 
@@ -49,6 +51,7 @@ export class BrtTracker {
     const number = normalizeBrtNumber(raw);
     const budgetMs = context.budgetMs ?? 15_000;
     const groupRoute = number.length === 14 && Boolean(this.options.group);
+    const dated = brtDatedShipment(number);
     return runSteps({ carrier: 'brt', budgetMs, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
       signal.throwIfAborted();
@@ -83,8 +86,12 @@ export class BrtTracker {
       const shipment = async (lang: BrtLanguage) => {
         if (number.length === 14) return readBrt(await page(`${BASE}sped_det_new.htm?brtCode=${number}&lang=${lang}`), number);
         if (number.length === 12) {
-          return readBrt(await page(`${BASE}sped_det_show.hsm?lang=${lang}`,
-            { Nspediz: number, referer: 'sped_numspe_par.htm', RicercaNumeroSpedizione: 'Ricerca', lang }), number);
+          const detail = await page(`${BASE}sped_det_show.hsm?lang=${lang}`,
+            { Nspediz: number, referer: 'sped_numspe_par.htm', RicercaNumeroSpedizione: 'Ricerca', lang });
+          const answer = readBrt(detail, number);
+          const { shipmentYear } = this.options;
+          if (shipmentYear && brtShipmentYear(detail) !== shipmentYear) throw new NotFoundError('BRT');
+          return answer;
         }
         // A parcel ID goes through the form's customer parcel ID search. Its
         // result does not repeat the ID, so the shipment's parcel list must name it.
@@ -167,6 +174,17 @@ export class BrtTracker {
         return groupShipment(answer);
       },
     }, {
+      id: 'shipment',
+      // Some senders and BRT's own search page write a shipment number after the two digits of its year. The BRTcode
+      // page knows nothing of those fourteen digits; the shipment's page is the parcel's when BRT files it under that
+      // year. A shipment BRT does not find, or one of another year, leaves BRT's negative.
+      enabled: dated !== null,
+      recovers: (error) => error instanceof NotFoundError && error.provider === 'BRT',
+      run: ({ signal, remainingMs, previousError }) => new BrtTracker({ fetcher: this.options.fetcher, userAgent: this.options.userAgent,
+        shipmentYear: dated!.year }).fetch(dated!.shipment, { signal, budgetMs: remainingMs }, language).catch((error: unknown) => {
+        throw error instanceof NotFoundError || (error instanceof IndeterminateError && error.reason === 'portal_not_found') ? previousError : error;
+      }),
+    }, {
       id: 'relabel',
       // BRT labels some parcels again under a BRTcode of its own, and its page then knows nothing of the code the
       // sender printed. The DPD group's guest service files the parcel under that code: BRT's page for the BRTcode it
@@ -204,7 +222,7 @@ export const adapter: AdapterFactory = environment => {
     dpd: (number, context) => dpd.fetch(number, '', context).then(stagedDpdLeg),
   }, group: (number, context) => group.fetch(number, '', context), relabeled });
   // BRT dates a collection or departure by the end of its round, and can enter it before then.
-  return { id: 'brt', recordsSteps: true, plannedScans: true, steps: ['direct', 'partner', 'group', 'relabel'],
+  return { id: 'brt', recordsSteps: true, plannedScans: true, steps: ['direct', 'partner', 'group', 'shipment', 'relabel'],
     track: (input, context) => tracking.fetch(input.number, context, readerLanguage(input, ['it']) ?? 'en'),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeBrtNumber(number))) };
 };

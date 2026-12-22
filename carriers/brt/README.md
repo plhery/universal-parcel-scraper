@@ -188,6 +188,12 @@ one for another parcel of the shipment can, leaves BRT's negative. Recognition r
 for such a code BRT's page for that BRTcode too: DPD binds the code to it, and BRT holds the parcel.
 Another network's lookup need not know a code it printed once BRT has labelled the parcel again.
 
+Fourteen digits can also be a shipment number after the two digits of its year: the code of BRT's
+own [tracking form](https://vas.brt.it/vas/sped_numspe_par.htm?lang=en) takes the shipment number from
+the third digit on. BRT's BRTcode page does not know them, so when they open with this year or the last,
+tracking and recognition then ask for the shipment number, and take the page only when its link to the
+shipment's parcels names that year. The shipment is not found otherwise, as a number can come back in another year.
+
 Links to the shipment pages (`/vas/sped_…`) and the root of vas.brt.it name
 BRT; its other pages, such as pickup orders and help, name none. Any link to
 mybrt.it, the consumer portal, names BRT: La Poste names its partner DPD with

@@ -382,6 +382,37 @@ describe('BRT direct tracking', () => {
     expect(at('5.11.2026', '9.30').last_update).toBe('2026-11-05T09:30:00+01:00');
   });
 
+  it('reads the shipment number after the two digits of its year when the fourteen digits are no BRTcode', async () => {
+    const now = new Date().getUTCFullYear();
+    const dated = (year: number) => `${year % 100}${SHIPMENT}`;
+    const shipmentPage = (year: number) => edit($ => {
+      const identity = $('.table_dati_spedizione tr').eq(1).children('td');
+      identity.first().text('N. spedizione'); identity.last().text(SHIPMENT);
+      $('#box_tool_content').append(`<a id="aColli" href="sped_colli_lista.htm?nspediz=${SHIPMENT}&KSU=&SpeChkCde=123456789&AnnoSpedizione=${year}">Colli</a>`);
+    });
+    const pages = (number: string, page: string) => vi.fn<typeof fetch>(async (url) =>
+      response(String(url).includes(`brtCode=${number}`) ? negative(number) : page));
+    for (const year of [now, now - 1]) {
+      const fetcher = pages(dated(year), shipmentPage(year));
+      expect(await new BrtTracker({ fetcher }).fetch(dated(year))).toEqual(parseBrt(shipmentPage(year), SHIPMENT));
+      expect(Object.fromEntries(new URLSearchParams(String(fetcher.mock.calls[1]![1]?.body)))).toMatchObject({ Nspediz: SHIPMENT });
+    }
+    // The same shipment number in another year, a page that names no year and a shipment BRT does not find leave BRT's negative.
+    const unknown = '<div id="box_tool_content"><h3 class="separatore">Errori riscontrati</h3><div id="box_contenuti">TIS0564 Shipment not found or still being processed in our systems. '
+      + 'Correct the entered parameter or wait and then repeat the search</div></div>';
+    for (const page of [shipmentPage(now - 1), shipmentPage(now).replace('AnnoSpedizione', 'Anno'), unknown]) {
+      await expect(new BrtTracker({ fetcher: pages(dated(now), page) }).fetch(dated(now))).rejects.toMatchObject({ kind: 'not_found' });
+    }
+    // An outage of the second page is no negative, and no other pair of digits asks for it.
+    const outage = vi.fn<typeof fetch>(async (url) => String(url).includes('brtCode') ? response(negative(dated(now))) : new Response('', { status: 500 }));
+    await expect(new BrtTracker({ fetcher: outage }).fetch(dated(now))).rejects.toMatchObject({ kind: 'indeterminate' });
+    const other = pages(dated(now - 2), shipmentPage(now - 2));
+    await expect(new BrtTracker({ fetcher: other }).fetch(dated(now - 2))).rejects.toMatchObject({ kind: 'not_found' });
+    expect(other).toHaveBeenCalledTimes(1);
+    // Recognition reads it too.
+    expect(await adapter(environment(pages(dated(now), shipmentPage(now)))).recognize!(dated(now))).toMatchObject({ known: true });
+  });
+
   it('reads a code BRT labelled again on the page of the BRTcode the DPD group files it under', async () => {
     const pages = (alias: string) => vi.fn<typeof fetch>(async (url) => response(String(url).includes(`brtCode=${OTHER}`) ? alias : negative()));
     const relabeled = vi.fn<BrtRelabelLookup>(async () => OTHER);
