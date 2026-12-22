@@ -444,7 +444,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   if (decider?.stage_source === 'none' && current) current = { status: current.status, stage: decider.stage as ClassifiedStatus['stage'] };
   // A last mile sending the parcel back moves it on with the words of the way out.
   if (readReturnLeg(events, (event) => SENT_BACK.test(event.description ?? '')) && decider && current && !SENT_BACK.test(decider.description ?? '')) {
-    const stage = returnLegStage(current.stage as Stage);
+    const stage = returnLegStage(current.stage);
     current = { status: languageStageStatus(stage), stage };
   }
   if (Array.isArray(info.TrackEventDetails) && info.TrackEventDetails.length > scans) {

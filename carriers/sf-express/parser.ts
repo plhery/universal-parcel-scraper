@@ -192,7 +192,7 @@ function deliveryEstimate(shipment: Record<string, unknown>, readAt: number): Pi
 /** Parse the anonymous Taiwan routes endpoint, never a logged-in waybill detail. */
 /** What a status says once SF turned the parcel back to its sender. */
 const onTheWayBack = ({ stage }: ClassifiedStatus): ClassifiedStatus => {
-  const back = returnLegStage(stage as Stage);
+  const back = returnLegStage(stage);
   return { stage: back, status: languageStageStatus(back) };
 };
 
