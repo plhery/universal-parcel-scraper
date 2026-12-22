@@ -15,20 +15,23 @@ export const MAYIYINFU: HualeiTenant = { carrier: 'mayiyinfu', provider: PROVIDE
 
 // Mayi Yinfu's own rows carry Chinese; the rows it copies from DHL are English only.
 const HAN = /\p{Script=Han}/u;
+// The British line's own steps at the destination airport, in the words of the feed Qilin International copies too, which wrote
+// its landing down hours before Heathrow's clock reached it: they are on Beijing time.
+const LINE_ABROAD = /^(?:arrived at destinated airport|arrived at customs clearance warehouse|customs clearance completed)\.?$/i;
 
 /**
  * The zone a row's wall clock keeps, where the record settles it. A row at a
  * place in China is on Beijing time, the place's clock and the tracker's
- * alike. Once DHL takes the record, a row copied from DHL whose place is a
+ * alike, and so are the British line's own steps abroad. Once DHL takes the record, a row copied from DHL whose place is a
  * country code is DHL's instant on the tracker's Beijing clock, wherever DHL
  * scanned it: DHL's own offset times for those scans are the same instants.
  * Null otherwise: DHL's rows without a place have also come on DHL's German
- * clock, and the forwarder's rows abroad could be on either clock.
+ * clock, and the forwarder's other rows abroad could be on either clock.
  */
 function scanZone(event: CarrierEvent, dhl: boolean): string | null {
   const place = event.location ?? '';
   const country = place ? countryCode(place) : null;
-  if (country === 'CN') return HUALEI_ZONE;
+  if (country === 'CN' || LINE_ABROAD.test(event.description?.trim() ?? '')) return HUALEI_ZONE;
   return dhl && country === place && !event.provider_code && !HAN.test(event.description ?? '') ? HUALEI_ZONE : null;
 }
 

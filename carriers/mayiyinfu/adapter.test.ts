@@ -143,6 +143,12 @@ describe('Mayi Yinfu tracking adapter', () => {
     expect(claimed).not.toHaveProperty('delivered_at');
     expect(clocks(claimed)).toEqual(['2026-03-23T12:15:00', '2026-03-23T08:05:00', '2026-03-22T18:00:00', '2026-03-22T12:00:00',
       '2026-03-21T12:00:00+08:00']);
+    // The British line's own steps at the airport are on Beijing time; the deliverer's rows after them are not.
+    expect(clocks(record([
+      ['2026-03-24 12:59:27', '', 'Out for Delivery'], ['2026-03-23 08:10:59', '', 'Shipment Received in Depot'],
+      ['2026-03-22 17:41:31', 'LHR', 'Customs clearance completed'], ['2026-03-22 13:41:16', 'LHR', 'Arrived at customs clearance warehouse'],
+      ['2026-03-20 21:33:48', 'LHR', 'Arrived at Destinated Airport'],
+    ], 'LX000000005CN'))).toEqual(['2026-03-24T12:59:27', '2026-03-23T08:10:59', '2026-03-22T17:41:31+08:00', '2026-03-22T13:41:16+08:00', '2026-03-20T21:33:48+08:00']);
     // A delivery that is not the newest row gives no delivery time.
     const after = record([
       ['2026-03-24 09:00:00', 'ES', 'The shipment has been processed in the parcel center'],

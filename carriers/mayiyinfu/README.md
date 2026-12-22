@@ -46,7 +46,9 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   on its own Beijing clock: DHL's own offset times for them are the same instants. Once DHL takes
   the record, a copied row whose place is a country code is read on Beijing time, wherever DHL
   scanned it, and so is a row at a place in China, where the place's clock and the tracker's
-  agree. DHL's rows without a place have also come on DHL's German clock, and the forwarder's own
+  agree. The British line's steps at the destination airport ("Arrived at Destinated Airport") are on
+  it too, as in [Qilin International's](../qlgj/README.md) copy of the same feed. DHL's rows without a
+  place have also come on DHL's German clock, and the forwarder's other
   rows abroad could be on either clock, so they keep their wall clocks in `local_time`. The newest
   row's instant, when it has one, is the last update, and the delivery's when it is the newest
   row. A row dated after the lookup on Beijing time is held back.
