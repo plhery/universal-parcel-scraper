@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -67,17 +68,21 @@ export function cdekCollected(events: readonly CarrierEvent[]): boolean {
   return ['ready_for_pickup', 'delivered'].includes(events[0]?.stage ?? '') && lastMovement(events) === 'ready_for_pickup';
 }
 
-/**
- * The tracking service's reply for one order: its number and its milestones
- * in order, each with a code, Russian wording and a UTC clock, and the scans
- * within each milestone grouped by the city they happened in. Milestones the
- * order has not reached yet are listed too, marked as future, and are left
- * out. A milestone without scans, such as the delivery, is an event of its
- * own. The recipient's initials and address, the office the order waits at or
- * was collected from, and the pickup code when the reply gives one, are read.
- * The sender's address and office, the offices' phones and the milestones'
- * comments are not.
- */
+// The stages at which a delivery, or the arrival at the office, is still ahead.
+const AHEAD: ReadonlySet<Stage | undefined> = new Set<Stage | undefined>(['registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery', 'failed_attempt']);
+
+/** The day an order's tariff has it delivered by, while the order is still on its way: a day, or its midnight. */
+export function cdekTariffDay(stage: Stage | undefined, day: unknown): string | null {
+  return AHEAD.has(stage) && typeof day === 'string' ? windowEstimate(day.slice(0, 10), null).expected_delivery : null;
+}
+
+/** The delivery ahead: the slot agreed with the recipient for the courier, in the recipient's own clock, else the tariff's day. */
+function estimateOf(stage: Stage | undefined, data: JsonObject): WindowEstimate {
+  const day = AHEAD.has(stage) ? clean(data.agreedCourierDate, 10) : '';
+  const slot = windowEstimate(`${day} ${clean(data.agreedCourierStartTime, 8)}`.trim(), `${day} ${clean(data.agreedCourierEndTime, 8)}`.trim());
+  return slot.expected_delivery ? slot : { expected_delivery: cdekTariffDay(stage, data.tariffDateEnd) };
+}
+
 /**
  * The last day an office keeps the order: the reply gives the instant that day ends there, and the office's offset in
  * minutes, or the day as a midnight.
@@ -89,6 +94,18 @@ function storageEnd(data: JsonObject): string | null {
   return typeof offset === 'number' && Math.abs(offset) <= 14 * 60 ? DateTime.fromMillis(end.timestamp).toUTC(offset).toISODate() : null;
 }
 
+/**
+ * The tracking service's reply for one order: its number and its milestones
+ * in order, each with a code, Russian wording and a UTC clock, and the scans
+ * within each milestone grouped by the city they happened in. Milestones the
+ * order has not reached yet are listed too, marked as future, and are left
+ * out. A milestone without scans, such as the delivery, is an event of its
+ * own. The recipient's initials and address, the office the order waits at or
+ * was collected from, the pickup code when the reply gives one, and the slot
+ * agreed for the courier or the tariff's delivery day are read.
+ * The sender's address and office, the offices' phones and the milestones'
+ * comments are not.
+ */
 export function parseCdek(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCdekNumber(raw);
   if (!isRecord(payload) || typeof payload.type !== 'string') throw new SchemaError(PROVIDER, 'CDEK returned an unexpected reply');
@@ -156,7 +173,7 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    expected_delivery: null,
+    ...estimateOf(stage, data),
     ...(stage === 'delivered' ? { delivered_at: newest.time! } : {}),
     ...(order !== number ? { canonical_tracking_number: order } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),

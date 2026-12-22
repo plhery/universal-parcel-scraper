@@ -1,12 +1,13 @@
 import { ChallengeError, IndeterminateError, NotFoundError, NoHistoryError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, parseJsonBytes, type TrawlScrapeResponse } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { isRecord } from '../../core/types.js';
-import { cdekCollected, PROVIDER } from './parser.js';
+import { cdekCollected, cdekTariffDay, PROVIDER } from './parser.js';
 import { cdekStage } from './status.js';
 
 /** The tracker on CDEK's site, which its page asks for the order in its address. */
@@ -128,7 +129,8 @@ export function parseCdekSite(payload: unknown, order: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time! }),
-    expected_delivery: null,
+    expected_delivery: cdekTariffDay(stage, data.tariffDeliveryDate),
+    ...unreadEstimates({ deliveryAgreementDate: data.deliveryAgreementDate }),
     ...(stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
     ...(initials ? { receiver_name: initials } : {}),
     ...(address ? { receiver_address: address } : {}),

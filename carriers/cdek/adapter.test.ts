@@ -83,7 +83,7 @@ describe('CDEK tracking adapter', () => {
     for (const [name, number] of [['pickup', PICKUP], ['courier', COURIER]] as const) {
       const serialized = JSON.stringify(parseCdek(fixture(name), number));
       for (const hidden of ['Условн', 'Черов', '+7000', '50.12', 'OBR99', 'Пункт выдачи',
-        'Заказ доставлен', '2026-05-09', '2026-05-14', '2026-06-05T11:00', '"2026-06-05"']) {
+        'Заказ доставлен', '2026-05-09', '2026-05-14', '2026-06-05T11:00']) {
         expect(serialized, `${name} ${hidden}`).not.toContain(hidden);
       }
     }
@@ -104,6 +104,18 @@ describe('CDEK tracking adapter', () => {
     ]);
     // The milestone a courier's order starts with holds its own scan; it is not repeated.
     expect(result.events!.filter(event => event.provider_code === 'CREATED')).toHaveLength(1);
+  });
+
+  it('expects the order in the slot agreed for its courier, else on its tariff’s day, while it is on its way', () => {
+    const estimate = (name: string, number: string, change: Record<string, unknown>) =>
+      parseCdek(edited(name, payload => { Object.assign(payload.data, change); }), number);
+    expect(parseCdek(fixture('courier'), COURIER).expected_delivery).toBe('2026-06-05 10:00–14:00');
+    expect(estimate('courier', COURIER, { agreedCourierStartTime: null }).expected_delivery).toBe('2026-06-05');
+    expect(estimate('courier', COURIER, { agreedCourierDate: null }).expected_delivery).toBeNull();
+    expect(estimate('courier', COURIER, { agreedCourierDate: null, tariffDateEnd: '2026-06-06' }).expected_delivery).toBe('2026-06-06');
+    expect(estimate('courier', COURIER, { agreedCourierDate: null, tariffDateEnd: '2026-06-06T00:00:00Z' }).expected_delivery).toBe('2026-06-06');
+    const waiting = parseCdek(edited('pickup', payload => { payload.data.trackingDetails.at(-1)!.timestamp = null; }), PICKUP);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: null });
   });
 
   it('reads an order that ended without reaching its recipient as an exception', () => {
@@ -324,6 +336,17 @@ describe('CDEK site tracker through TRAWL', () => {
     ]);
     expect(result.events!.every(event => event.time === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('+70000000000');
+  });
+
+  it('expects an order on its way on its tariff’s day, and names an agreed day it cannot read yet', () => {
+    const moving = (change: Record<string, unknown> = {}) => parseCdekSite(site(payload => {
+      Object.assign(payload.data, change);
+      for (const milestone of payload.data.statuses) if (milestone.code === 'READY_FOR_PICK_UP') milestone.completed = false;
+    }), ORDER);
+    expect(moving()).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-05-12' });
+    expect(moving()).not.toHaveProperty('unread_estimates');
+    expect(moving({ deliveryAgreementDate: '2026-05-11' })).toMatchObject({ unread_estimates: ['deliveryAgreementDate'] });
+    expect(parseCdekSite(site(), ORDER).expected_delivery).toBeNull();
   });
 
   it('gives the current milestone without scans the instant the reply sets it at', () => {
