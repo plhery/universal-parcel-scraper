@@ -1,0 +1,72 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { withoutMinuteCopies, withoutRepeatedScans } from '../../core/result/repeats.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withOneWording } from './restated.js';
+import { classifyEvent } from './result.js';
+import { withScopedWording } from './scoped.js';
+
+const answer = (events: CarrierEvent[], over: Partial<CarrierResult> = {}): CarrierResult => ({
+  tracking_provider: 'ParcelsApp', status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:provider',
+  discovered_carrier: 'alibaba-com-logistics', reported_carriers: ['Alibaba.com Logistics'],
+  last_status_text: events[0]?.description, events, ...over,
+});
+const scan = (time: string, description: string): CarrierEvent => ({ time, description, ...classifyEvent(description) });
+const generic = (time: string, description: string): CarrierEvent => ({ time, description, stage: 'in_transit', stage_source: 'carrier_map',
+  provider_code: 'InTransit_Other', reporting_carrier: 'Alibaba.com Logistics' });
+const read = (result: CarrierResult, source: string) => withScopedWording(withOneWording(result, source), source);
+
+describe('withOneWording', () => {
+  it("gives a step of Alibaba.com's feed one wording, whether it comes in Chinese, as a key or in ParcelsApp's English", () => {
+    for (const [relayed, english, stage] of [
+      ['下单成功，等待包裹全部到仓', 'Order successful, waiting for all packages to arrive at the warehouse', 'registered'],
+      ['揽收异常：经客户同意,更改收派时间', 'Pickup exception: the delivery time has been changed with customer approval.', 'registered'],
+      ['服务商回传面单', 'Carrier has returned the waybill', 'in_transit'],
+      ['包裹已出库，国际快递单号 EXAMPLE0000', 'The package has been dispatched from the warehouse, international express waybill number EXAMPLE0000', 'in_transit'],
+      ['ARRIVAL_WAREHOUSE', 'Arrival Warehouse', 'in_transit'],
+      ['LEAVE_WAREHOUSE', 'Leave warehouse', 'in_transit'],
+      ['CENTER_ARRIVED', 'Center has arrived', 'in_transit'],
+      ['CENTER_CHECK_WEIGHT', 'Center check weight', 'in_transit'],
+      ['LINE_DELIVER_MAINLINE_SUCCESS', 'Line delivery main line success', 'in_transit'],
+      ['航班起飞', 'Flight departure', 'in_transit'], ['Flight take off', 'Flight departure', 'in_transit'],
+      ['航班到达', 'Flight arrival', 'in_transit'],
+      ['航班已起飞', 'Flight has taken off', 'in_transit'], ['航班已到达', 'The flight has arrived', 'in_transit'],
+      ['航班已起飞，实际航班号XX000，实际起飞时间2026-03-05，预计到达时间2026-03-06',
+        'The flight has departed. Actual flight number: XX000. Actual departure time: 2026-03-05. Estimated arrival time: 2026-03-06.', 'in_transit'],
+      ['航班已到达，实际航班号XX000，实际起飞时间2026-03-05，实际到达时间2026-03-06',
+        'The flight has arrived; the actual flight number is XX000; the actual departure time is 2026-03-05; the actual arrival time is 2026-03-06', 'in_transit'],
+      ['清关开始', 'Customs clearance begins', 'customs'], ['清关完成', 'Customs clearance completed', 'in_transit'],
+      ['目的地清关开始', 'Customs clearance at the destination has started.', 'customs'],
+      ['目的地清关完成', 'Customs clearance at the destination is complete.', 'in_transit'],
+    ]) {
+      for (const words of [relayed!, english!]) {
+        const own = read(answer([scan('2026-03-05T01:39:00.000Z', words)]), 'ParcelsApp');
+        expect(own.events, words).toMatchObject([{ description: english, stage }]);
+        expect(own.last_status_text, words).toBe(english);
+      }
+      const coded = read(answer([generic('2026-03-05T01:39:24.000Z', relayed!)], { tracking_provider: '17TRACK' }), '17TRACK');
+      expect(coded.events, relayed).toMatchObject([{ description: english, stage }]);
+      expect(coded.current_stage, relayed).toBe(stage);
+    }
+  });
+
+  it('leaves one row of a step an answer lists in two wordings', () => {
+    const both = read(answer([scan('2026-03-05T08:40:00.000Z', '清关开始'), scan('2026-03-05T08:40:00.000Z', 'Customs clearance begins'),
+      scan('2026-03-04T08:08:06.000Z', 'CENTER_CHECK_WEIGHT'), scan('2026-03-04T08:08:00.000Z', 'Center check weight')]), 'ParcelsApp');
+    expect(withoutRepeatedScans(withoutMinuteCopies(both)).events?.map(({ time, description }) => [time, description])).toEqual([
+      ['2026-03-05T08:40:00.000Z', 'Customs clearance begins'], ['2026-03-04T08:08:06.000Z', 'Center check weight']]);
+  });
+
+  it("keeps two steps apart, a stage 17TRACK's own code gives, and other carriers' words", () => {
+    // "Center dispatch" comes hours before the key CENTER_DISPATCH, and a key can share its minute with another step.
+    const steps = answer([scan('2026-03-04T12:22:00.000Z', 'CENTER_DISPATCH'), scan('2026-03-04T09:46:00.000Z', 'Center dispatch')]);
+    expect(withOneWording(steps, 'ParcelsApp')).toBe(steps);
+    const released = answer([{ ...generic('2026-03-05T08:40:00.000Z', '目的地清关完成'), stage: 'in_transit', provider_code: 'InTransit_CustomsReleased' }]);
+    expect(withOneWording(released, '17TRACK').events).toMatchObject([{ description: 'Customs clearance at the destination is complete.',
+      stage: 'in_transit', stage_source: 'carrier_map' }]);
+    const other = answer([scan('2026-03-05T08:40:00.000Z', '清关开始')], { discovered_carrier: 'aliexpress', reported_carriers: ['Cainiao'] });
+    expect(withOneWording(other, 'ParcelsApp')).toBe(other);
+    const lastMile = answer([{ ...scan('2026-03-05T08:40:00.000Z', '清关开始'), reporting_carrier: 'Chronopost' }]);
+    expect(withOneWording(lastMile, 'ParcelsApp')).toBe(lastMile);
+  });
+});

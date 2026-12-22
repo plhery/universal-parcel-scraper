@@ -43,6 +43,7 @@ import { adapter as track123Adapter } from './track123/adapter.js';
 import { adapter as upuAdapter } from './upu/adapter.js';
 import { numberOf, type UniversalSource as Source } from './shared/result.js';
 import { withReturnTrip } from './shared/returnTrip.js';
+import { withOneWording } from './shared/restated.js';
 import { withScopedWording } from './shared/scoped.js';
 import { withoutScriptCopies } from './shared/scripts.js';
 
@@ -232,7 +233,7 @@ export class UniversalTracker {
     if (number.length <= SHORT_NUMBER_LENGTH && !carriersParcel(result, carrier!, number)) {
       throw new NoHistoryError(source, `${source} names another carrier, or none, for a number this short`, { reason: 'unattributed_history' });
     }
-    const history = readUspsRounds(withoutMinuteCopies(withoutScriptCopies(withUspsLabels(withScopedWording(result, source)), source)));
+    const history = readUspsRounds(withoutMinuteCopies(withoutScriptCopies(withUspsLabels(withScopedWording(withOneWording(result, source), source)), source)));
     return withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
       readLateRegistrations(withoutRepeatedScans(history, { distinguishCodes: true })))), carrier);
   }

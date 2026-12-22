@@ -20,6 +20,11 @@ packages to the line's warehouse: a courier assigned to collect them moves nothi
 within the hour, not the buyer's round. The rules read the clocks, courier names and towns these
 notices fill in as ellipses.
 
+ParcelsApp gives a step in Chinese, as a status key or in English from one lookup to the next, and
+17TRACK relays the Chinese and the keys, so a parcel would list the step again each time. The
+answers are read in ParcelsApp's English instead
+([restated.ts](../../providers/shared/restated.ts)).
+
 ## Why there is no adapter
 
 Alibaba's global tracker at track.alibaba.com reads these numbers through 17TRACK, as its channel
