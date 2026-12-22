@@ -9,7 +9,7 @@ import { languageStageStatus, type ClassifiedWording } from '../../core/status/i
 import { zonedTime } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { glsItalyBookedDay, glsItalyEnglish, glsItalyRailStage, glsItalyScanStage, glsItalySentence, type GLSItalyLocale } from './status.js';
+import { glsItalyEnglish, glsItalyPlannedDelivery, glsItalyRailStage, glsItalyScanStage, glsItalySentence, type GLSItalyLocale } from './status.js';
 
 export const PROVIDER = 'GLS Italy';
 const ZONE = 'Europe/Rome';
@@ -215,8 +215,8 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    // The day a redelivery was booked for, until a newer scan.
-    expected_delivery: (current?.stage !== 'delivered' ? glsItalyBookedDay(latest.description!) : undefined) ?? null,
+    // The delivery the newest scan plans, until a newer one.
+    ...(current?.stage === 'in_transit' ? glsItalyPlannedDelivery(latest.description!, (latest.local_time ?? latest.time!).slice(0, 10)) : { expected_delivery: null }),
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),

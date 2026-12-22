@@ -53,7 +53,9 @@ numbers, so this adapter does not share their route.
   pickup until the shop hands it over.
 - A redelivery the recipient books after a failed attempt is a scan in Italian only, "Consegna
   prenotata il dd/mm/yy": the parcel is on its way again, and the booked day is the estimate
-  while that scan is the newest.
+  while that scan is the newest. So are the days the receiving depot counts from its scan: the "first
+  next business day", or "within the next two business days" for an area it serves every other day.
+  Saturdays, Sundays and Italy's holidays on a fixed date are no business days.
 - The national search writes every timed scan in Italian time, a depot's abroad on a parcel
   sent on to another GLS country too, so each is read in Italian time. A scan with only a date
   keeps the date as a local clock, and so does an hour the clocks skip in spring.
@@ -102,7 +104,7 @@ rejects, so the catalog link carries it.
 
 - Parcel numbers, delivery-note references and international searches are not supported.
 - A shipment forwarded or returned under a new number is not followed.
-- No delivery estimate beyond a booked redelivery's day, no sender name.
+- No delivery estimate beyond the days its scans name, no sender name.
 - Older shipments drop out of the tracker and come back not found. A not-found the recheck
   confirms is still the tracker's own answer, so a consumer with saved history keeps it.
 

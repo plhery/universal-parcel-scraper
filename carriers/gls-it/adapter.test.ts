@@ -130,6 +130,21 @@ describe('GLS Italy direct tracking', () => {
     expect(parseGLSItaly(fixture(), NUMBER).expected_delivery).toBeNull();
   });
 
+  it('counts the business days the receiving depot gives from its scan, while that scan is the newest', () => {
+    const planned = (date: string, sentence: string) => parseGLSItaly(shipment((row) => {
+      row.history.splice(0, row.history.length, { time: '17:47:00', date, evtDscr: sentence });
+    }), NUMBER);
+    // A Wednesday, a Friday, and the day before Christmas.
+    expect(planned('2026-03-04', 'Delivery scheduled for first next business day.').expected_delivery).toBe('2026-03-05');
+    expect(planned('2026-03-06', 'Consegna prevista per il giorno lavorativo successivo.').expected_delivery).toBe('2026-03-09');
+    expect(planned('2026-12-24', 'Delivery scheduled for first next business day.').expected_delivery).toBe('2026-12-28');
+    expect(planned('2026-03-04', 'Area served in 48 hours, we will deliver within the next two business days.'))
+      .toMatchObject({ expected_delivery_from: '2026-03-05', expected_delivery: '2026-03-06' });
+    expect(planned('2026-03-06', 'Zona servita in 72 ore, effettueremo la consegna entro i prossimi tre giorni lavorativi.'))
+      .toMatchObject({ expected_delivery_from: '2026-03-09', expected_delivery: '2026-03-11' });
+    expect(planned('2026-03-04', 'Shipment in transit.').expected_delivery).toBeNull();
+  });
+
   it('names the GLS Point a parcel waits at, or was collected from, by the note beside its scan', () => {
     const held = (note: string, ...newer: Record<string, unknown>[]) => normalizeCarrierResult(parseGLSItaly(shipment((row) => {
       row.history.splice(0, 5, ...newer, { time: '15:20:00', date: '2026-03-04', evtDscr: 'Available for collection at GLS POINT.',
