@@ -158,6 +158,24 @@ describe('Andreani HTTP adapter', () => {
     expect(parseAndreani(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('receiver_address');
   });
 
+  it('names the branch that holds the parcel and until when, and keeps the branch once it was collected there', () => {
+    const line = '<p>Ya podés retirar tu envío en sucursal Destino (calle 1). Tenés tiempo hasta el 05/05/2026.</p>';
+    const waiting = parseAndreani(changed('in-transit', (body) => { body.timelines[1]!.traducciones[0]!.traduccion = line; }), IN_TRANSIT);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Sucursal Destino (calle 1)', pickup_deadline: '2026-05-05' });
+    // The branch without a day.
+    const undated = parseAndreani(changed('in-transit', (body) => {
+      body.timelines[1]!.traducciones[0]!.traduccion = 'Ya podés retirar tu envío en la sucursal Destino.';
+    }), IN_TRANSIT);
+    expect(undated.pickup_point).toBe('Sucursal Destino');
+    expect(undated).not.toHaveProperty('pickup_deadline');
+    const collected = parseAndreani(changed('delivered', (body) => {
+      body.timelines.flatMap(({ traducciones }) => traducciones).find(({ traduccion }) => /visitaremos/.test(traduccion))!.traduccion = line;
+    }), DELIVERED);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Sucursal Destino (calle 1)' });
+    expect(collected).not.toHaveProperty('pickup_deadline');
+    expect(parseAndreani(fixture('delivered'), DELIVERED)).not.toHaveProperty('pickup_point');
+  });
+
   it('turns the page’s HTML into text, with its phone numbers and without identity-card numbers', () => {
     expect(andreaniWording('Ya entregamos tu envío.<br>¡Esperamos volver a verte pronto!'))
       .toBe('Ya entregamos tu envío. ¡Esperamos volver a verte pronto!');

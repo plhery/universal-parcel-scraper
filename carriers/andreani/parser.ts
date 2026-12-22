@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -20,6 +21,8 @@ const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 const ZONE = 'America/Argentina/Buenos_Aires';
 // An identity-card number, should a recipient's ever reach the wording: named as one, or seven or eight digits alone.
 const IDENTITY = /(?<=\b(?:DNI|documento|CUI[LT])\b\D{0,8})\d[\d.-]{5,}\d|(?<![\p{L}\d+.()-]|\d )(?:\d{7,8}|\d{1,2}(?:\.\d{3}){2})(?![\p{L}\d()-]|[. ]\d)/giu;
+// The line of a parcel held at a branch: "Ya podés retirar tu envío en sucursal Ejemplo (calle 1). Tenés tiempo hasta el 01/01/2026."
+const HELD_AT = /^ya podés retirar tu envío en (?:la )?sucursal (.+?)\.?(?: Tenés tiempo hasta el (\d{1,2}\/\d{1,2}\/\d{4})\.?)?$/iu;
 const MAX_MILESTONES = 30;
 const MAX_SCANS = 300;
 const MAX_EVENTS = 100;
@@ -71,6 +74,13 @@ function branch(value: unknown): string {
   if (name === null || name === undefined) return '';
   if (typeof name !== 'string') throw new SchemaError(PROVIDER, 'Andreani returned an invalid branch');
   return clean(name, 120);
+}
+
+/** The branch that holds the parcel, with the street it gives in brackets, and until when it does: from the newest line that says so. */
+function heldAt(events: readonly CarrierEvent[], stage: string | undefined): Pick<CarrierResult, 'pickup_point' | 'pickup_deadline'> {
+  if (stage !== 'ready_for_pickup' && stage !== 'delivered') return {};
+  const held = events.map(({ description }) => HELD_AT.exec(description ?? '')).find(Boolean);
+  return held ? { pickup_point: `Sucursal ${held[1]!}`, ...collectByDay(stage, held[2]) } : {};
 }
 
 interface Scan {
@@ -152,6 +162,7 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivery ? { delivered_at: delivery.time! } : {}),
     ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),
+    ...heldAt(events, stage),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

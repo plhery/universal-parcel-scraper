@@ -33,7 +33,9 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "pickup_point",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://www.andreani.com/envio/{trackingNumber}",
@@ -49,14 +51,18 @@
       "sender_name",
       "remarks",
       "driver_name",
-      "coordinates"
+      "coordinates",
+      "pickup_point",
+      "pickup_deadline"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "pickup_point",
+      "pickup_deadline"
     ],
     "discarded": [
       "eta",

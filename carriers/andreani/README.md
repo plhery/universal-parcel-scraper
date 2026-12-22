@@ -36,6 +36,8 @@ lookup its tracking page makes.
 - A current milestone that ends the journey, such as `Entregado`, decides the stage. Otherwise
   the newest scan does.
 - The scan's branch is its location.
+- The line of a parcel held at a branch names it and the last day to collect: `pickup_point` and,
+  while the parcel waits, `pickup_deadline`.
 - A line keeps the names and phone numbers it gives; identity-card numbers are stripped. The
   delivery address the reply gives for the round (`domicilioDestino`) is `receiver_address`.
 - The sender, the merchant's account, the round's driver and coordinates, the help texts and the
