@@ -1,6 +1,6 @@
 
 import { createHash } from 'node:crypto';
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { brandCarrierIds, carrierIdFromName, carrierIdFromPartner, carrierIdsFromPartnerSite } from '../../core/catalog/hints.js';

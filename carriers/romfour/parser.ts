@@ -7,7 +7,7 @@
  * găsit niciun colet cu numărul …"); a number that is not an AWB gets another one, marked as an
  * error.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

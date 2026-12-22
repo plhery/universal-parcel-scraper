@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { isFtdNzReference } from '../../core/detection/ftdNz.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, SchemaError } from '../../core/errors/index.js';

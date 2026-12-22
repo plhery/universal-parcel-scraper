@@ -7,7 +7,7 @@
  * code (`parcel_status：`) and destination country (`dest：`). The origin country, the transit days, the order and
  * last-mile numbers and the Chinese rows are not read.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';

@@ -7,7 +7,7 @@
  * carrier keeps its own tracker address, number rule and status map; this module holds the
  * request and the reader they share.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
 import type { AdapterFactory } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';

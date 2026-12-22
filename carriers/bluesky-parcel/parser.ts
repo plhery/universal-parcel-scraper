@@ -9,7 +9,7 @@
  * The page shows a scan's own words, else the English label of its code from its own table, and no place for
  * code 99. A scan's time without an offset is a wall clock.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';

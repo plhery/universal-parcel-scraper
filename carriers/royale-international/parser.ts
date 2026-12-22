@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { isRoyaleInternationalReference } from '../../core/detection/royaleInternational.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';

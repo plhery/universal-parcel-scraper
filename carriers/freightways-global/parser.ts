@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { isFreightwaysGlobalReference } from '../../core/detection/freightwaysGlobal.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';

@@ -5,7 +5,7 @@
  * Every host reads one SmartKargo backend and answers any firm's air waybills; the waybill's
  * three-letter prefix names the firm, so an adapter refuses a prefix another firm owns.
  */
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';

@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';

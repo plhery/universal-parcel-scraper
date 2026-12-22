@@ -7,7 +7,7 @@
  *
  * The page shows the time as `dd/mm/yyyy hh:mm:ss` without an offset: a wall clock.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import {
   IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
 } from '../../core/errors/index.js';

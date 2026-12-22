@@ -8,7 +8,7 @@
  * The block names the sender's and the recipient's towns and postcodes, and its script the
  * order's key for printing its label. None of it is read.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

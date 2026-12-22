@@ -25,7 +25,7 @@
  */
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { createHash } from 'node:crypto';
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { ChallengeError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';

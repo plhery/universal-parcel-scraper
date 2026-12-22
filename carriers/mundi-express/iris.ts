@@ -11,7 +11,7 @@
  * A number the tenant does not hold gets the platform's alert, `Numero de Seguimiento
  * Inexistente`, and no table. The search matches the whole number only.
  */
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';

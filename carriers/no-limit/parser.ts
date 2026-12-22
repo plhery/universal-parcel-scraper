@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { noLimitPrintedNumber, noLimitShipmentNumber } from '../../core/detection/noLimit.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';

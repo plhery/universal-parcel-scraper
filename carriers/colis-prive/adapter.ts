@@ -14,7 +14,7 @@
  * never logged, put in an issue or written into a fixture.
  */
 
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { colisPrivePostcode, isColisPriveCredential } from '../../core/catalog/postcode.js';
 import { InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';

@@ -14,7 +14,7 @@
  * "tracking not found", which it also answers for DHL waybills the page shows with their scans; a missing number gets
  * HTTP 400 with an error on `labelNumber`.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

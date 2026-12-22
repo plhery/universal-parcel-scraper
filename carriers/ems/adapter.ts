@@ -1,5 +1,5 @@
 
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';

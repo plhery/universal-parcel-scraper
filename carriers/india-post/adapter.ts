@@ -1,5 +1,5 @@
 
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import makeFetchCookie from 'fetch-cookie';
 import { DateTime } from 'luxon';
 import { CookieJar } from 'tough-cookie';

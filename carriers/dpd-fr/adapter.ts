@@ -1,5 +1,5 @@
 
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { accepted, readerLanguage, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';

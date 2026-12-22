@@ -150,6 +150,9 @@ Browser and image dependencies load only when the step that needs them runs. Pac
 workers, models and geographic data resolve against their own module, never the caller's
 working directory.
 
+Adapters parse markup with `load` from [html](core/transport/html.ts), not from cheerio: it refuses a
+page nested deeper than a browser nests one, which would hold the process, as a malformed reply.
+
 An adapter declares its steps, for example `direct` then `trawl`.
 Server-rendered tracking pages can use `trawlPageStep` after an identified browser
 challenge. It opens the same whole-identifier address, rejects redirects and oversized

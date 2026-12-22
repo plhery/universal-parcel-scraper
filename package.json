@@ -92,6 +92,7 @@
   "dependencies": {
     "luxon": "^3.7.2",
     "cheerio": "^1.2.0",
+    "parse5-htmlparser2-tree-adapter": "^7.1.0",
     "tough-cookie": "^6.0.2",
     "fetch-cookie": "^3.2.0",
     "saxes": "^6.0.0",

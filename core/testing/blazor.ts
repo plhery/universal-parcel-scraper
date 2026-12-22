@@ -3,7 +3,7 @@
  * ASP.NET Core's layout, the hub's messages, and a fake app that answers a
  * lookup's requests with its shell, its negotiation and a queue of long polls.
  */
-import { load } from 'cheerio';
+import { load } from '../transport/html.js';
 import type { ChildNode } from 'domhandler';
 import { vi } from 'vitest';
 import { packMessage, unpackMessages, type Frame, type Packed } from '../transport/blazor.js';

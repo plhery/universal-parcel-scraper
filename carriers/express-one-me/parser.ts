@@ -9,7 +9,7 @@
  *
  * The scans' clocks have no zone, so they stay wall clocks.
  */
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';

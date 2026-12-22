@@ -1,5 +1,5 @@
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isValidSscc } from '../../core/detection/numericChecksums.js';

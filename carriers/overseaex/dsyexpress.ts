@@ -3,7 +3,7 @@
  * answers a waybill on its own host; a tenant brings its host, its status map (`dsyStatusMap()` in
  * `dsyexpressStatus.ts`) and the zones of the places its line-haul rows name, and `dsyAdapter()` does the rest.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';

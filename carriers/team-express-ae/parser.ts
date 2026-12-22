@@ -1,4 +1,4 @@
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.js';
 import type { AnyNode } from 'domhandler';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { hasPartnerShape } from '../../core/catalog/partners.js';

@@ -2,7 +2,7 @@ import { envChoice, envPercent } from '../../core/adapter/envChoice.js';
 import { BrowserRouteTrial, retryShare } from '../../core/transport/browserRouteTrial.js';
 import { RetryRouteTrial, type RetryRouteLease, type RetryRouteTrialStore, type TrialRoute } from '../../core/transport/retryRouteTrial.js';
 
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { fillPartialAnswer } from '../../core/result/partial.js';

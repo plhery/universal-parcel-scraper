@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
 import { ChallengeError, SchemaError } from '../../core/errors/index.js';
 import { AAA_COOPER_MAX_BYTES, PROVIDER } from './parser.js';

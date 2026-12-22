@@ -6,7 +6,7 @@
  * for a number it holds nothing under, the web service's exception "Index was out of range". The table does not name
  * the waybill. Its station dates are the stations' wall clocks, written month first on a twelve-hour clock.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';

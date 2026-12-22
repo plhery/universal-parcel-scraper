@@ -8,7 +8,7 @@
  *
  * The summary also names the receiver, an agent number and a phone number. None of it is read.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import type { AnyNode } from 'domhandler';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';

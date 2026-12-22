@@ -1,6 +1,6 @@
 
 import { DateTime } from 'luxon';
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';

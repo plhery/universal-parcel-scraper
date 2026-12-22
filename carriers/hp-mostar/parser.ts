@@ -5,7 +5,7 @@
  * or the notice "Nema podataka za uneseni prijemni broj pošiljke <number>, …" ("no data for the item number entered").
  * The row numbers and the offices' postcodes are not read.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

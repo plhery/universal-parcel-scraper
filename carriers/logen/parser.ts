@@ -1,4 +1,4 @@
-import { load, type Cheerio } from 'cheerio';
+import { load, type Cheerio } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';

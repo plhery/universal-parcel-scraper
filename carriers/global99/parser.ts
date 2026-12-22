@@ -1,4 +1,4 @@
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { isZtoTrackingNumber } from '../../core/detection/zto.js';
 import { ztoFreightWaybill } from '../../core/detection/ztoFreight.js';

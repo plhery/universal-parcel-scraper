@@ -5,7 +5,7 @@
  * leg with that flight's milestones. Each milestone has a Cargo-IMP code, United's wording for it, the station's airport
  * code and its time twice, on the station's clock and in UTC. An unknown waybill gets an `error` instead.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

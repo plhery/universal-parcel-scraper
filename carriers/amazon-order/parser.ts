@@ -1,4 +1,4 @@
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { IANAZone } from 'luxon';
 import { AMAZON_STORE_COUNTRIES } from '../../core/catalog/amazon.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';

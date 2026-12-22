@@ -5,7 +5,7 @@
  * consignment's rows. This module holds the request and the parser a tenant shares; each
  * carrier declares an `EzyFmsTenant`.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {

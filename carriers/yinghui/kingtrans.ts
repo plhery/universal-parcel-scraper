@@ -5,7 +5,7 @@
  * for an XML record per number. The repeat request without that session
  * answers an empty record.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

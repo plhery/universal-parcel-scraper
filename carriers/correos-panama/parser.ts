@@ -1,4 +1,4 @@
-import { load, type Cheerio } from 'cheerio';
+import { load, type Cheerio } from '../../core/transport/html.js';
 import type { AnyNode } from 'domhandler';
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';

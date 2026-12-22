@@ -8,7 +8,7 @@
  * for protocol challenges. Numberless direct replies belong to their single
  * POST; captured replies still require the rendered result's identity.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import timers from 'node:timers/promises';
 import type { AdapterFactory } from '../../core/adapter/index.js';

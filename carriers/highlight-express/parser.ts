@@ -12,7 +12,7 @@
  * The plugin prints a status's time in the site's zone, in the layout the site sets (by default
  * `14-03-2026 10:32:05`), without an offset, so it is a wall clock.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import type { AnyNode } from 'domhandler';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

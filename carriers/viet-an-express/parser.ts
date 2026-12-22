@@ -7,7 +7,7 @@
  * Viet An does not hold gets a block marked `data-trk-status="not_found"` that repeats the number
  * beside a placeholder, "Shipment information received", which is no shipment.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import type { AnyNode } from 'domhandler';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';

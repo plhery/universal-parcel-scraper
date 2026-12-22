@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { isVXpressReference } from '../../core/detection/vXpress.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';

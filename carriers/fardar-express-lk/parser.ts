@@ -4,7 +4,7 @@
  * holds it and the instant of that update, as "Last Update : 2026-06-18 15:48:42". There is no
  * history. A number it does not hold gets "Parcel not found in our system".
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';

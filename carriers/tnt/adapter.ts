@@ -1,5 +1,5 @@
 
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { tntConsignmentCheckDigit } from '../../core/detection/numericChecksums.js';

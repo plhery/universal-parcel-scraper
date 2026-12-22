@@ -4,7 +4,7 @@
  * letters' map (`./status.ts`) are the same on every site, and each site answers only for
  * the references it issued.
  */
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import {

@@ -1,4 +1,4 @@
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.js';
 import { isTag, type AnyNode, type Element } from 'domhandler';
 import { DateTime } from 'luxon';
 import { isValidCpf } from '../../core/detection/index.js';

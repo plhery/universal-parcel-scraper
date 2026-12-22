@@ -4,7 +4,7 @@
  * number with its state in brackets, its transfer number, and its scan rows (`.itemAct`), each a wall clock and a text
  * that starts with the place in brackets. A number it does not hold gets no block.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';

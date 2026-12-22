@@ -14,7 +14,7 @@
  * fixture.
  */
 
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { accepted, lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';

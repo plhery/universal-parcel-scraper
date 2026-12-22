@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { isPostOneReference } from '../../core/detection/postOne.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { isSpsLookup } from '../../core/detection/sps.js';

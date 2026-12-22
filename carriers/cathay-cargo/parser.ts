@@ -3,7 +3,7 @@
  * www.cathaycargoterminal.com/en-us/Shipment-Tracking. It names the waybill and its airports, then has a section a
  * milestone, headed "Departure Flight (DEP)": the flight, its planned and actual clocks in Hong Kong, the pieces and the weight.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import type { CarrierResult } from '../../core/result/index.js';

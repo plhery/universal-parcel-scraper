@@ -13,7 +13,7 @@
  *
  * The page shows an event's date and time unchanged, so they are a wall clock.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';

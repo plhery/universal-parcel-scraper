@@ -7,7 +7,7 @@
  *
  * The tracker serves every courier booked through LivrariOnline and names the courier on the page.
  */
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.js';
 import type { AnyNode } from 'domhandler';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';

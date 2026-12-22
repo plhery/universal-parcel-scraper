@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber, uspsPackageIdentifier } from '../../core/detection/index.js';
 import { USPS_ROUTING_BARCODE } from '../../core/detection/usps.js';

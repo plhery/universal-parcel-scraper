@@ -1,4 +1,4 @@
-import type { CheerioAPI } from 'cheerio';
+import type { CheerioAPI } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
 
 const ID = 'AAACooperMasterPage_bodyContent_';

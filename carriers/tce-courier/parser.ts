@@ -7,7 +7,7 @@
  * wall clock (`2023-10-13 14:55:49`), the status with its code (`Comanda Introdusa (101)`) and a description. An ID the
  * tracker does not hold gets an alert that names no ID.
  */
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.js';
 import type { AnyNode } from 'domhandler';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

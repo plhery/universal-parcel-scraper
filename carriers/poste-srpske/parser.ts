@@ -7,7 +7,7 @@
  * trace, with the offset it states. The office's operator is marked after its name: `PS` for Pošte
  * Srpske, `BH` for BH Pošta.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';

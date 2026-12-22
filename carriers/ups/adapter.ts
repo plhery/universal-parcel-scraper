@@ -1,5 +1,5 @@
 
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime, FixedOffsetZone } from 'luxon';
 import makeFetchCookie from 'fetch-cookie';
 import { CookieJar } from 'tough-cookie';

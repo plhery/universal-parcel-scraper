@@ -5,7 +5,7 @@
  * the firm's logo, and the guide's timeline oldest first, or the platform's sentence for a guide the
  * firm holds nothing for. A host the platform does not know for a firm shows another firm's logo.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import type { AdapterFactory } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';

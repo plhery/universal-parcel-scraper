@@ -3,7 +3,7 @@
  * the waybill, then a table a part lists its history, newest first: a sentence with its status in bold, such as "33 pieces
  * at 775.0 kilos **departed** on flight GF130 on 04DEC from Bahrain, Bahrain to Delhi, India", and a day without a year.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import type { CarrierResult } from '../../core/result/index.js';

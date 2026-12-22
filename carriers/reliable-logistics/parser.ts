@@ -10,7 +10,7 @@
  * The script reads an event's time as the browser's own clock, and the page shows it so: a time without an
  * offset is a wall clock.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';

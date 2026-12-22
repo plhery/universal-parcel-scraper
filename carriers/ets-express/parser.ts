@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, ChallengeError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';

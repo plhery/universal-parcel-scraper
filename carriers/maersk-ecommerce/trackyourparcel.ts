@@ -2,7 +2,7 @@
  * TrackYourParcel, the tracking site of B2C Europe, Maersk's parcel business in Europe. A plain GET of its page
  * answers one parcel, by a shop's link or by the reference with the delivery country and postcode.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import type { TrackingInput } from '../../core/adapter/index.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
 import { readTrackYourParcelUrl } from '../../core/catalog/urls.js';

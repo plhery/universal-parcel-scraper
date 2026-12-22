@@ -10,7 +10,7 @@
  * The page states no zone, so a step keeps its wall clock. The goods, who acted, the map's coordinates and the
  * zone hub's contacts are not read.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';

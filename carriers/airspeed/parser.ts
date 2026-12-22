@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { isAirspeedReference } from '../../core/detection/airspeed.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';

@@ -14,7 +14,7 @@ export { validatePlanzerSharedUrl } from '../../core/catalog/urls.js';
  * already reached, and the `<time datetime>` next to each carries its
  * timestamp.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { lookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { isPlanzerSharedTrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';

@@ -7,7 +7,7 @@
  * the courier's own number it was received under. This module holds the reader the tenants share and the
  * adapter of tenants without a number layout of their own.
  */
-import { load } from 'cheerio';
+import { load } from '../../core/transport/html.js';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError,
