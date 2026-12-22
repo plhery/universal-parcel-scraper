@@ -13,9 +13,10 @@ makes for a container, a booking or a bill of lading, through the browser tracki
    service hands back the containers' moves.
 
 Without a Turnstile token the lookup is refused, and a script outside a browser gets Cloudflare's
-block page, so there is no plain HTTP step. The browser service's Firefox passes both checks;
-Chrome driven by Playwright is refused at the checkbox. No account, cookie or CAPTCHA solver is
-needed.
+block page, so there is no plain HTTP step. The browser service's Firefox passes the first check;
+the Turnstile takes it at some hours and answers "Verification failed" at others, whichever system
+the browser shows. Chrome driven by Playwright is refused at the checkbox. No account, cookie or
+CAPTCHA solver is needed.
 
 ## Notes
 
@@ -33,6 +34,9 @@ needed.
 
 ## Limitations
 
+- While the page's Turnstile refuses the browser service, a lookup fails after about 50 seconds. The
+  older container page the tracker links to, `track-by-container-solution-legacy.html`, is no way
+  round: Cloudflare's check refuses the browser there.
 - A container lookup returns the container's latest booking, which may be another shipment than
   the one asked about.
 - Bookings and bills of lading take the same lookup and reply, but no public one has answered with
