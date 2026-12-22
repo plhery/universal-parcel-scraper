@@ -293,6 +293,20 @@ describe('China Post trace projection', () => {
     expect(scanned('562', '需支付税款和/或关税')).toMatchObject({ description: 'Taxes or duties to pay', stage: 'customs' });
   });
 
+  it("places a scan only the destination post writes there when it names no office yet", () => {
+    const unnamed = (operationCode: string, operation: string, receiverCountryName = '西班牙') => dateLocalClocks('china-post', parseChinaPostTraces(edit('customs', (mail) => {
+      mail.receiverCountryName = receiverCountryName;
+      Object.assign(scan(mail, 2), { operationCode, operation, stateDesc: '运送中', orgCode: '', orgName: null, time: '2026-12-18 08:18:00' });
+    }), NUMBER)).events?.[0];
+    expect(unnamed('487', '到达寄达国')).toMatchObject({ time: '2026-12-18T08:18:00+01:00', local_time: '2026-12-18T08:18:00', location: 'Spain' });
+    expect(unnamed('459', '到达寄达地处理中心')).toMatchObject({ time: '2026-12-18T08:18:00+01:00', location: 'Spain' });
+    // A transit office can stand in another country, and a reply that names no destination places nothing.
+    for (const elsewhere of [unnamed('489', '离开境外经转局'), unnamed('487', '到达寄达国', '')]) {
+      expect(elsewhere).toMatchObject({ time: '2026-12-18T08:18:00+08:00' });
+      expect(elsewhere).not.toHaveProperty('location');
+    }
+  });
+
   it('keeps the wall clock of the destination post\'s failed attempt', () => {
     const attempted = parseChinaPostTraces(edit('delivered', (mail) => {
       mail.receiverCountryName = '哥伦比亚';

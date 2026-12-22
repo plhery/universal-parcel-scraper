@@ -133,6 +133,10 @@ function zoned(local: string, zone: string): { time: string; time_zone: string }
 // pickup point (491) and the handover to the carrier that flies the item on (538).
 const DESTINATION_CLOCK = new Set(['516', '459', '460', '461', '462', '463', '485', '486', '487', '488', '489', '491', '493', '538', '542', '562']);
 
+// Those of them another country's office can write too: a transit office's (488, 489) and the handover to the carrier
+// that flies the item on (538). The others are the destination post's even under a scan that names no office.
+const ALSO_IN_TRANSIT = new Set(['488', '489', '538']);
+
 /** The item handed back to its sender (您的邮件已代签收…成功退回至寄件人). */
 const RETURNED_TO_SENDER = '711';
 
@@ -150,12 +154,18 @@ function scanLocation(value: unknown): string | undefined {
  * Whether one of the destination's own offices made the scan: its code is the
  * country's ("BR") or a UPU office of exchange code that starts with it
  * ("COBOGC"), or its office is named after the country. Airline handovers use
- * codes too ("CF", "HKG"), so no other code counts.
+ * codes too ("CF", "HKG"), so no other code counts. A scan that names no office is the
+ * destination's by its operation, such as the arrival at its processing centre, which the
+ * app lists again under the office later.
  */
 function atDestination(scan: Record<string, unknown>, destination: string | undefined): boolean {
   const office = clean(scan.orgName, 100);
   if (!destination || chinaPostAirline(office)) return false;
   const code = cleanScalar(scan.orgCode, 8).toUpperCase();
+  if (!office && !code) {
+    const operation = cleanScalar(scan.operationCode, 16);
+    return DESTINATION_CLOCK.has(operation) && !ALSO_IN_TRANSIT.has(operation);
+  }
   return code === destination || (/^[A-Z]{5}[A-Z0-9]$/.test(code) && code.startsWith(destination)) || chinaPostCountry(office) === destination;
 }
 
