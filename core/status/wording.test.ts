@@ -796,6 +796,7 @@ describe('classifyWording', () => {
       ['Clasificado', 'in_transit'],
       ['Alta en la unidad de reparto', 'in_transit'],
       ['Registration in the distribution unit. The shipment has entered the unit responsible for its delivery', 'in_transit'],
+      ['Failed locker booking: Redirection to Parcelshop', 'in_transit'],
       ['EN RUTA A LOCALIDAD DE DESTINO', 'in_transit'],
       ['Objeto em transferência - por favor aguarde', 'in_transit'],
       ['Saída do Centro Internacional', 'in_transit'],
