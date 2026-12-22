@@ -31,7 +31,8 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.oca.com.ar/Seguimiento/Paquetes/{trackingNumber}",
@@ -42,14 +43,16 @@
       "status",
       "history",
       "location",
-      "progress_rail"
+      "progress_rail",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "pickup_point"
     ],
     "discarded": [
       "progress_rail"

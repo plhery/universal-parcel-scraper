@@ -133,6 +133,9 @@ export function parseOca(xml: string, raw: string): CarrierResult {
   const ended = events.findIndex((event) => event.stage && event.stage !== 'delivered');
   const delivery = stage === 'delivered'
     ? events.slice(0, ended < 0 ? undefined : ended).reverse().find((event) => event.stage === 'delivered') : undefined;
+  // The branch of the state that leaves the parcel to be collected; one moved on since no longer waits there.
+  const held = events.find((event) => event.stage && event.stage !== 'delivered');
+  const branch = (stage === 'ready_for_pickup' || stage === 'delivered') && held?.stage === 'ready_for_pickup' ? held.location : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -140,6 +143,7 @@ export function parseOca(xml: string, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(delivery ? { delivered_at: delivery.time! } : {}),
+    ...(branch ? { pickup_point: `Sucursal ${branch}` } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

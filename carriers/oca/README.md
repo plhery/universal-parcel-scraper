@@ -31,6 +31,8 @@ method of its e-Pak web service, which shop integrations call.
 - A scan's description is OCA's Spanish state without the branch, which becomes the location.
   A reason other than `Sin Motivo` follows in brackets unless the state already names it, as
   `No entregado (Solicitada por el cliente)` does. The state stages the scan.
+- `En Espera de Retiro por Sucursal` names the branch the parcel waits at: the `pickup_point`, while
+  it waits there and once it is collected.
 - `Acuse digitalizado`, the proof of delivery scanned at OCA's plant days later, has no stage, so
   the delivery decides. The delivery time is the first of the delivered scans the history ends
   with.

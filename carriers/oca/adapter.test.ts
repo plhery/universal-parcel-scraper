@@ -103,6 +103,14 @@ describe('OCA HTTP adapter', () => {
     ]), IN_TRANSIT);
     expect(collected).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-06-08T17:32:14-03:00' });
     expect(collected.events![1]).toMatchObject({ description: 'En Espera de Retiro por Sucursal', stage: 'ready_for_pickup' });
+    // The branch that held it, while it waits and once it is collected, not after it moved on.
+    const branch = `Sucursal ${collected.events![1]!.location}`;
+    expect(collected.pickup_point).toBe(branch);
+    const wait: [string, string, string] = ['2026-06-08 07:05:16.113', 'En Espera de Retiro por Sucursal', 'Sin Motivo'];
+    expect(parseOca(continued([wait]), IN_TRANSIT)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: branch });
+    const moved = parseOca(continued([wait, ['2026-06-09 08:27:16.110', 'Devuelto al Remitente', 'Solicitada por el cliente']]), IN_TRANSIT);
+    expect(moved).toMatchObject({ current_stage: 'returned' });
+    for (const other of [moved, returned]) expect(other).not.toHaveProperty('pickup_point');
   });
 
   it('words a state without the branch, with a reason it does not give already', () => {
