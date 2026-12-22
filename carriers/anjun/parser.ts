@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { isoTime } from '../../core/time/index.js';
+import { firstOccurrence, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { regionZone } from '../../places/zones.js';
@@ -92,7 +92,7 @@ function scanClock(row: Record<string, unknown>): string {
 function statedTime(extra: Record<string, unknown> | null, local: string): string | undefined {
   const seconds = extra?.srcOffset;
   if (extra?.dateInSourceZone !== 1 || typeof seconds !== 'number' || seconds % 900 !== 0 || Math.abs(seconds) > 14 * 3600) return undefined;
-  return DateTime.fromISO(local, { zone: FixedOffsetZone.instance(seconds / 60) }).toISO({ suppressMilliseconds: true }) ?? undefined;
+  return firstOccurrence(DateTime.fromISO(local, { zone: FixedOffsetZone.instance(seconds / 60) })).toISO({ suppressMilliseconds: true }) ?? undefined;
 }
 
 /** Anjun Express's day-first clock, `dd-MM-yyyy HH:mm:ss`, as the tracker's `yyyy-MM-dd HH:mm:ss`. */

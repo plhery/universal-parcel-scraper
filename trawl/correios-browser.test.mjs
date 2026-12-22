@@ -80,7 +80,7 @@ test('keeps the name and address of the unit an item waits at, and no other unit
   const active = fixture({ value: JSON.stringify({ codObjeto: number, locker: 'PRIVATE',
     eventos: [waiting, { ...waiting, codigo: 'RO', unidade: { ...unidade, nome: 'PRIVATE', endereco: { ...unidade.endereco, logradouro: 'PRIVATE' } } }] }) });
   const result = await runCorreiosBrowser(active.options);
-  const { cep: _, ...endereco } = unidade.endereco;
+  const endereco = { logradouro: 'Rua Exemplo', numero: '100', complemento: 'Loja 2', bairro: 'Centro', cidade: 'Sampletown', uf: 'SP' };
   assert.deepEqual(JSON.parse(result.capturedResponses[0].body).eventos.map(event => event.unidade),
     [{ nome: 'AC Sampletown', endereco }, { endereco: { cidade: 'Sampletown', uf: 'SP' } }]);
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
