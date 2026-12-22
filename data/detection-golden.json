@@ -105066,6 +105066,22 @@
     ]
   },
   {
+    "input": "D420352470003115822001",
+    "carrier": "canpar",
+    "confidence": "high",
+    "candidates": [
+      "canpar"
+    ]
+  },
+  {
+    "input": "D420352470003140843001",
+    "carrier": "canpar",
+    "confidence": "high",
+    "candidates": [
+      "canpar"
+    ]
+  },
+  {
     "input": "D421415750000094143001",
     "carrier": "canpar",
     "confidence": "high",
@@ -105099,6 +105115,14 @@
   },
   {
     "input": "D434031340000025200001",
+    "carrier": "canpar",
+    "confidence": "high",
+    "candidates": [
+      "canpar"
+    ]
+  },
+  {
+    "input": "D440000550000020118001",
     "carrier": "canpar",
     "confidence": "high",
     "candidates": [
@@ -117587,6 +117611,14 @@
   },
   {
     "input": "KP06703843678",
+    "carrier": "ptt",
+    "confidence": "high",
+    "candidates": [
+      "ptt"
+    ]
+  },
+  {
+    "input": "KP06748726660",
     "carrier": "ptt",
     "confidence": "high",
     "candidates": [
@@ -136472,6 +136504,17 @@
   },
   {
     "input": "TRKB879BE6E9D8E",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "hywl"
+    ],
+    "asked": [
+      "hywl"
+    ]
+  },
+  {
+    "input": "TRKD532608CB33A",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [

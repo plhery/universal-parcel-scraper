@@ -38,7 +38,10 @@
         "carrier": "correos-chile",
         "confidence": "high"
       },
-      "note": "Publicly reported shipment number; the attribution was not independently verified. Sent from Chile to China."
+      "note": "A registered item from Chile to China, publicly reported; Correos de Chile's own tracker shows it delivered.",
+      "context": {
+        "assessment": "confirmed"
+      }
     },
     {
       "number": "1176213874697",
@@ -195,13 +198,13 @@
         "dateKind": "capture"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "correos-chile",
         "confidence": "high"
       },
-      "note": "A registered item from Chile whose Correos de Chile tracking page the Wayback Machine archived. Its S10 check digit is valid. Not confirmed by the tracker."
+      "note": "A registered item from Chile whose Correos de Chile tracking page the Wayback Machine archived; the tracker shows a failed attempt, then its delivery, and names no reference."
     }
   ]
 }

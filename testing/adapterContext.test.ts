@@ -1127,7 +1127,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   lianyeint: ['TEST0000000001'],
   auhawk: ['TEST0000000001'],
   'freedom-cross-border': ['TEST0000000001'],
-  xinyuanfa: ['TEST0000000001'],
   'xunyue-logistics': ['TEST0000000001'],
   '1j1log': ['TEST0000000001'],
   anyangda: ['TEST0000000001'],
@@ -1779,7 +1778,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'zengyuan-logistics': ['TEST0000000001'],
   zexpress: ['900000000001'],
   'dpd-ar': ['05400000000001'],
-  'dpd-group': ['05300000000001'],
   'amalgamated-distribution': ['0000099'],
   // Braspress tracks by a CPF, a person's tax id: the one ending of 100 whose check digits complete these nine digits,
   // found here and never written down.

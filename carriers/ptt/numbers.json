@@ -2,6 +2,25 @@
   "carrier": "ptt",
   "records": [
     {
+      "number": "KP06748726660",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/turkey-post/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ptt",
+        "confidence": "high"
+      },
+      "note": "Offered as a sample to try on ParcelWILL's Turkey Post page; PTT's own tracking shows it delivered."
+    },
+    {
       "number": "2783745005292",
       "role": "shipment",
       "evidence": "public_shipment_report",

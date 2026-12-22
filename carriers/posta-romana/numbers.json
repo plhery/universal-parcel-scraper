@@ -11,13 +11,13 @@
       },
       "context": {
         "service": "Parcel",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "posta-romana",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Poșta Română page offered it as a sample to try; it is not described as a live shipment."
+      "note": "Offered as a sample to try on ParcelPanel's Poșta Română page; Poșta Română's own tracker follows it in transit."
     },
     {
       "number": "RN766621724RO",
@@ -31,13 +31,13 @@
       },
       "context": {
         "service": "Registered",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "posta-romana",
         "confidence": "high"
       },
-      "note": "A Softpedia forum member in the Poșta Română thread posted it as a real AWB that Poșta Română's tracker shows as returned to the sender."
+      "note": "A Softpedia forum member in the Poșta Română thread posted it; Poșta Română's own tracker shows a registered item returned to its sender."
     },
     {
       "number": "CV09919478246",
@@ -50,7 +50,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -59,7 +59,7 @@
           "la-poste"
         ]
       },
-      "note": "Looked up on Poșta Română's own tracker; the opened capture holds the page that requests the status, not the reply."
+      "note": "Looked up on Poșta Română's own tracker, as an archived address shows; the tracker shows it delivered."
     },
     {
       "number": "lm09999726271",
@@ -94,13 +94,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "posta-romana",
         "confidence": "high"
       },
-      "note": "Looked up on Poșta Română's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Poșta Română's own tracker, as an archived address shows; the tracker still gives its scans."
     },
     {
       "number": "EB803017483US",
@@ -151,13 +151,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "Inbound item from the Philippines looked up on Poșta Română's former tracker, as an archived address shows; the capture was not opened."
+      "note": "Inbound item from the Philippines looked up on Poșta Română's former tracker, as an archived address shows; the tracker of today still gives its scan."
     },
     {
       "number": "RN290267835RO",

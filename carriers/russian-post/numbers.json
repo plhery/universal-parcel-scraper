@@ -67,13 +67,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "russian-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Russian Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Russian Post page offered it as a sample to try; Russian Post's own tracker follows it to the United States and shows it delivered."
     },
     {
       "number": "LS013640798RU",
@@ -86,13 +86,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "russian-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Russian Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Russian Post page offered it as a sample to try; Russian Post's own tracker follows it to the United States and shows it delivered."
     },
     {
       "number": "LS013640784RU",
@@ -105,13 +105,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "russian-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Russian Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Russian Post page offered it as a sample to try; Russian Post's own tracker follows it to the United States."
     },
     {
       "number": "80510917745766",
@@ -162,7 +162,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -190,7 +190,7 @@
           "russian-post"
         ]
       },
-      "note": "A user comment on gdeposylka's Russian Post page gives it as the tracking number."
+      "note": "A user comment on gdeposylka's Russian Post page gives it as the tracking number; Russian Post's own tracker shows it went back to its sender after failed attempts."
     },
     {
       "number": "29014562148754",
@@ -240,7 +240,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -270,7 +270,7 @@
           "xpressbees"
         ]
       },
-      "note": "An open-source Russian Post SDK's README tracks it as its example; its first six digits are the accepting office's postcode."
+      "note": "An open-source Russian Post SDK's README tracks it as its example; Russian Post's own tracker shows it delivered after an attempt and a wait at the post office."
     },
     {
       "number": "10100095140753",

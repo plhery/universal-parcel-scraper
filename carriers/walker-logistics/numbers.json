@@ -1,6 +1,5 @@
 {
   "carrier": "walker-logistics",
-  "gap": "Only an aggregator's example shows a Walker Logistics number.",
   "records": [
     {
       "number": "BYDEZI502002",
@@ -11,13 +10,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "TrackShip's Walkers page gives it as a tracking code example."
+      "note": "TrackShip's Walkers page gives it as a tracking code example; Walker's own tracker shows it delivered."
     }
   ]
 }

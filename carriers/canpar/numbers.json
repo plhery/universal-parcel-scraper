@@ -2,6 +2,63 @@
   "carrier": "canpar",
   "records": [
     {
+      "number": "D420352470003140843001",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/canpar/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "canpar",
+        "confidence": "high"
+      },
+      "note": "Offered as a sample to try on ParcelWILL's Canpar page; Canpar's own tracking shows it delivered."
+    },
+    {
+      "number": "D420352470003115822001",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/canpar/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "canpar",
+        "confidence": "high"
+      },
+      "note": "Offered as a sample to try on ParcelWILL's Canpar page; Canpar's own tracking shows it delivered, after an exception."
+    },
+    {
+      "number": "D440000550000020118001",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/canpar/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "canpar",
+        "confidence": "high"
+      },
+      "note": "Offered as a sample to try on ParcelWILL's Canpar page; Canpar's own tracking shows it in transit."
+    },
+    {
       "number": "D434031340000025200001",
       "role": "shipment",
       "evidence": "public_shipment_report",

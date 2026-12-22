@@ -2,6 +2,28 @@
   "carrier": "hywl",
   "records": [
     {
+      "number": "TRKD532608CB33A",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1fc75b8bb723bdebd913a3",
+        "date": "2026-12-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "hywl"
+        ]
+      },
+      "note": "A shop's review quotes it as the number the shop gave; HYWL's own tracking follows it in transit."
+    },
+    {
       "number": "TRKB879BE6E9D8E",
       "role": "shipment",
       "evidence": "official_documentation_example",
