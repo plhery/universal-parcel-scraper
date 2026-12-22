@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { pplStage } from './status.js';
@@ -114,7 +114,9 @@ export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
   // A ParcelShop or ParcelBox holds the parcel, or held it until the delivery
   // that followed: the recipient collected it there.
   const held = stage === 'ready_for_pickup' || (delivery >= 0 && staged[delivery + 1]?.stage === 'ready_for_pickup');
-  const point = held && isRecord(payload.accessPoint) ? accessPointOf(payload.accessPoint) : '';
+  const holder = held && isRecord(payload.accessPoint) ? payload.accessPoint : {};
+  const point = accessPointOf(holder);
+  const country = countryCode(holder.country);
   const deliveredAt = delivery >= 0 ? staged[delivery]!.event.time : undefined;
   const weight = payload.weight;
   return {
@@ -126,6 +128,7 @@ export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
     ...(typeof deliveredAt === 'string' ? { delivered_at: deliveredAt } : {}),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight < 10_000 ? { weight_kg: weight } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(country ? { destination_country: country } : {}),
     ...partnerHandoff(payload, number),
     ...(events.length > 100 ? { history_truncated: true } : {}),
     events: events.slice(0, 100),

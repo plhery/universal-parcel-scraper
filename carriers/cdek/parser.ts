@@ -5,7 +5,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { cdekStage } from './status.js';
@@ -145,7 +145,9 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
   const receiver = clean(data.receiverInitials, 120);
   const address = clean(data.receiverAddress, 300);
   const code = clean(data.pickupCode, 40);
-  const office = cdekCollected(events) && isRecord(data.receiverOffice) ? data.receiverOffice : {};
+  const receiving = isRecord(data.receiverOffice) ? data.receiverOffice : {};
+  const country = countryCode(receiving.countryIsoCode);
+  const office = cdekCollected(events) ? receiving : {};
   const point = [clean(office.name, 160), [clean(office.city, 120), clean(office.address, 240)].filter(Boolean).join(', ')]
     .filter(Boolean).join('\n');
 
@@ -159,6 +161,7 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
     ...(order !== number ? { canonical_tracking_number: order } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...collectByDay(stage, storageEnd(data)),
     ...(code ? { pickup_code: code } : {}),

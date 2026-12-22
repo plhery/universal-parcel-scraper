@@ -111,7 +111,7 @@ describe('PPL tracking through its tracking page’s service', () => {
       return parsePpl(value, NUMBER);
     };
     expect(point(row('Delivered.Parcelshop', '2026-01-06T10:00:00+01:00'))).toMatchObject({
-      status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'PBOX Example Square\nExample Street 1, 00000 Example Town\nSynthetic note' });
+      status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'PBOX Example Square\nExample Street 1, 00000 Example Town\nSynthetic note', destination_country: 'CZ' });
     // A parcel brought to the door has none, even when the reply names a point.
     const door = point(row('LoadingForDelivery', '2026-01-06T06:05:00+01:00'), row('Delivered', '2026-01-06T15:10:00+01:00'));
     expect(door).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-06T15:10:00+01:00' });
@@ -119,6 +119,7 @@ describe('PPL tracking through its tracking page’s service', () => {
     const outbound = point(row('ShipmentInTransport', '2026-01-05T18:30:00+01:00'));
     expect(outbound).toMatchObject({ current_stage: 'in_transit' });
     expect(outbound).not.toHaveProperty('pickup_point');
+    expect(outbound).not.toHaveProperty('destination_country');
   });
 
   it('lets a payment step or an unknown code leave the last milestone in place, and reads a return to the end', () => {

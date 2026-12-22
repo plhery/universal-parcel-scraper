@@ -30,7 +30,8 @@ the maintainer's approval. A rejected key is a challenge.
 - From a return scan on, the parcel travels back to its sender, so a later delivery leaves it
   returned.
 - The pickup point is given only while the parcel waits there, or once it was collected there:
-  its name, address and PPL's note on how to find it. The reply's hours and position are not kept.
+  its name, address and PPL's note on how to find it. Its country is the parcel's destination; the
+  reply's other country is the sender's. The reply's hours and position are not kept.
 - The expected day is kept only while the page itself shows it and the parcel is still on its
   way, and is dropped when it falls before the latest scan.
 - Scan clocks carry their UTC offset. A clock without one stays unresolved text.

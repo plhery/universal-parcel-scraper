@@ -148,6 +148,12 @@ describe('CDEK tracking adapter', () => {
     expect(parseCdek(fixture('pickup'), PICKUP)).not.toHaveProperty('pickup_deadline');
   });
 
+  it('names the country of the recipient’s office', () => {
+    const to = (countryIsoCode?: string) => parseCdek(edited('pickup', payload => { Object.assign(payload.data.receiverOffice as object, { countryIsoCode }); }), PICKUP);
+    expect(to('KZ').destination_country).toBe('KZ');
+    expect(to()).not.toHaveProperty('destination_country');
+  });
+
   it('keeps a code the map does not know visible without a stage', () => {
     const result = parseCdek(edited('pickup', payload => {
       Object.assign(payload.data.trackingDetails.at(-1)!, { code: 'SYNTHETIC_STATE', name: 'Синтетика' });
@@ -307,7 +313,7 @@ describe('CDEK site tracker through TRAWL', () => {
     const result = parseCdekSite(site(), ORDER);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Поступил. Заберите заказ',
       last_update: null, last_update_local: '2026-05-09', receiver_name: 'Иван П.', receiver_address: 'Образцово, ул. Вымышленная, 7',
-      pickup_point: 'Образцово, ул. Вымышленная, 7', pickup_deadline: '2026-05-17' });
+      pickup_point: 'Образцово, ул. Вымышленная, 7', pickup_deadline: '2026-05-17', destination_country: 'KZ' });
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.location, event.stage])).toEqual([
       ['2026-05-09', 'READY_FOR_PICK_UP', 'Образцово', 'ready_for_pickup'],
       ['2026-05-08', 'SENT_TO_PICK_UP_POINT', 'Образцово', 'in_transit'],

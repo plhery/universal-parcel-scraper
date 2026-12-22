@@ -2,7 +2,7 @@ import { ChallengeError, IndeterminateError, NotFoundError, NoHistoryError, Rate
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, parseJsonBytes, type TrawlScrapeResponse } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { isRecord } from '../../core/types.js';
@@ -119,6 +119,7 @@ export function parseCdekSite(payload: unknown, order: string): CarrierResult {
   const receiver = isRecord(data.receiver) ? data.receiver : {};
   const initials = clean(receiver.initials, 120);
   const address = isRecord(receiver.address) ? clean(receiver.address.title, 300) : '';
+  const country = isRecord(receiver.address) && isRecord(receiver.address.country) ? countryCode(receiver.address.country.code) : null;
   const collected = isRecord(receiver.address) && isRecord(receiver.address.office) && cdekCollected(events);
 
   return {
@@ -131,6 +132,7 @@ export function parseCdekSite(payload: unknown, order: string): CarrierResult {
     ...(stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
     ...(initials ? { receiver_name: initials } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}),
     ...(address && collected ? { pickup_point: address } : {}),
     ...collectByDay(stage, data.storageDateEnd),
     events: events.slice(0, MAX_EVENTS),
