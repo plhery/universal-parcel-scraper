@@ -59,6 +59,14 @@ describe('JETSPEED tracking adapter', () => {
     expect(result.events?.map((event) => event.location).filter(Boolean)).toEqual(['Lyon', 'FR', 'FR', 'Toronto', 'Mississauga, ON, CA', 'Mississauga, ON, CA']);
   });
 
+  it("reads the destination from the country the facility's place ends with, as a code or a name", () => {
+    const boundFor = (place: string) => parseJetspeedPage(rowsPage([
+      ['2026-05-10 02:00:00', `Shipment arrived at the ${place} destination processing facility.`],
+    ]), NUMBER).destination_country;
+    for (const [place, country] of [['DE', 'DE'], ['ALL UNITED KINGDOM', 'GB'], ['Example Area ES', 'ES'], ['Example Town IRELAND', 'IE'],
+      ['Example Town', undefined], ['Ireland', undefined]] as const) expect(boundFor(place), place).toBe(country);
+  });
+
   it('holds back a row the tracker dates after the lookup until it is due', async () => {
     const page = own('track.html').replace(
       /(<div class="timeline-item latest">\s*<div class="time">)[^<]+(<\/div>\s*<div class="context">)[^<]+/,

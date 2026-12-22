@@ -2,7 +2,7 @@ import { load } from 'cheerio';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
-import { isoTime } from '../../core/time/index.js';
+import { countryCode, isoTime } from '../../core/time/index.js';
 import { jetspeedPlace } from './place.js';
 import { jetspeedRowStage } from './status.js';
 import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
@@ -40,7 +40,14 @@ const text = (value: string) => value.replace(/\s+/g, ' ').trim();
 
 export { jetspeedPlace } from './place.js';
 
-const DESTINATION = /^Shipment arrived at the ([A-Z]{2}) destination processing facility\.$/;
+const DESTINATION = /^Shipment arrived at the (\S.{0,80}) destination processing facility\.$/;
+
+/** The country a destination facility's row ends its place with, as a code or a name: "FR", "ALL UNITED KINGDOM", "Girona ES". */
+function facilityCountry(description: string): string | undefined {
+  const words = DESTINATION.exec(description)?.[1]?.split(' ') ?? [];
+  return words.map((_, at) => words.slice(at).join(' ')).filter((name) => name === name.toUpperCase())
+    .map(countryCode).find(Boolean) ?? undefined;
+}
 
 /**
  * The tracker's server-rendered answer for `number`. Its rows carry wall clocks without a zone, all
@@ -82,7 +89,7 @@ export function parseJetspeedPage(html: string, number: string, site: JetspeedSi
   const latest = scans[0];
   if (!latest) throw ahead ? onlyPlannedDelivery(provider, name, ahead) : new NoHistoryError(provider);
   const staged = scans.map((event) => jetspeedRowStage(event.description!)).find(Boolean);
-  const destination = events.map((event) => DESTINATION.exec(event.description!)?.[1]).find(Boolean);
+  const destination = events.map((event) => facilityCountry(event.description!)).find(Boolean);
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
