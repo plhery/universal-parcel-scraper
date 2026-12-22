@@ -17,15 +17,25 @@ const MAX_RESPONSES = 3;
 const MAX_PUZZLES = 4;
 // JD's widget ignores a refresh clicked right after its previous puzzle appeared.
 const REFRESH_DWELL_MS = 1000;
+// The dialog that asks the last four digits of a phone, and the button that sends them; the other one cancels.
+const DIALOG = '.common-dialog:has(.verify-content)';
+export const JD_PHONE_INPUT = `${DIALOG} .verify-content .verify-input input`;
+export const JD_PHONE_CONFIRM = `${DIALOG} button.el-dialog__footer-btn.el-button--primary`;
 const reportVerification = fields => console.warn(JSON.stringify({ level: 'warn', event: 'jd.verification', ...fields }));
+
+/** The phone digits an adapter gives, in the address's fragment, which no request carries. */
+export function jdPhoneDigits(raw) {
+  try { return /^#trawl-phone-digits=(\d{4})$/.exec(new URL(raw).hash)?.[1]; } catch { return undefined; }
+}
 
 export function jdDomesticNumber(raw, capture = {}) {
   let url;
   try { url = new URL(raw); } catch { return null; }
-  const number = url.searchParams.get('waybillCodes');
-  return url.origin === new URL(PAGE).origin && url.pathname === '/orderSearch/' && !url.username && !url.password && !url.hash
+  const number = url.searchParams.get('waybillCodes'), search = newSearch(capture);
+  return url.origin === new URL(PAGE).origin && url.pathname === '/orderSearch/' && !url.username && !url.password
     && [...url.searchParams].length === 1 && NUMBER.test(number ?? '') && !INTERNATIONAL.test(number)
-    && newSearch(capture) !== null ? number : null;
+    // Only the new search takes phone digits.
+    && search !== null && (!url.hash || (search && !!jdPhoneDigits(raw))) ? number : null;
 }
 
 // An adapter that captures the new search lists it third; an older one lists the first two only.
@@ -49,13 +59,22 @@ const waybill = item => ({
       fields(row, ['operateMessage', 'createTime', 'operateTime', 'trackDay', 'trackTime', 'state'])) }),
   })) }),
 });
-/** The old searches list the waybills as `obj`; the new one as `obj.trackData`. */
+const codes = list => Array.isArray(list) && list.length <= 5 ? list.filter(code => typeof code === 'string' && NUMBER.test(code)) : undefined;
+/**
+ * The old searches list the waybills as `obj`; the new one as `obj.trackData`, beside the waybills it showed
+ * (`passedCodes`) and those it kept for other phone digits.
+ */
 export function jdDomesticReply(payload) {
   if (!record(payload)) return null;
   const result = { ...fields(payload, ['code']) };
   if (Array.isArray(payload.obj) && payload.obj.length <= 5) result.obj = payload.obj.map(waybill);
-  else if (record(payload.obj) && Array.isArray(payload.obj.trackData) && payload.obj.trackData.length <= 5) {
-    result.obj = { trackData: payload.obj.trackData.map(waybill) };
+  else if (record(payload.obj)) {
+    const { trackData, allNotPassedByNoData } = payload.obj;
+    const passedCodes = codes(payload.obj.passedCodes), notPassedCodes = codes(payload.obj.notPassedCodes);
+    const kept = { ...(Array.isArray(trackData) && trackData.length <= 5 && { trackData: trackData.map(waybill) }),
+      ...(passedCodes && { passedCodes }), ...(notPassedCodes && { notPassedCodes }),
+      ...(typeof allNotPassedByNoData === 'boolean' && { allNotPassedByNoData }) };
+    if (Object.keys(kept).length) result.obj = kept;
   }
   return result;
 }
@@ -146,19 +165,21 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
   locate = locateJdIcon, onVerification = reportVerification, refreshDwellMs = REFRESH_DWELL_MS }) {
   const number = jdDomesticNumber(url, capture);
   if (!number) return undefined;
-  const capturesNew = newSearch(capture);
+  const capturesNew = newSearch(capture), digits = jdPhoneDigits(url);
+  // The page and the reply see the address without the digits.
+  const address = digits ? url.slice(0, url.indexOf('#')) : url;
   const started = Date.now(), ending = new AbortController();
   const combined = signal ? AbortSignal.any([signal, ending.signal]) : ending.signal;
   const left = () => Math.max(1, maxTimeout - (Date.now() - started));
   const during = (operation, ms, fallback = null) => within(operation, ms, fallback, combined);
-  const entries = [], pending = new Set(), allowed = new WeakSet();
+  const entries = [], pending = new Set(), allowed = new WeakSet(), withDigits = new WeakSet();
   let context, page, timer, navigationStatus = 0, needVerify, session = '', sessionCount = 0;
   let accepting = true, requests = 0, blocked = 0, clicked = false, analysis = 'not_started', outcome = 'unprepared', lastResponse = 0;
-  let foregroundPixels, refreshes = 0, check;
+  let foregroundPixels, refreshes = 0, check, digitsTyped = false;
   const attempts = [];
   const marker = () => ({ url: PAGE, status: navigationStatus, body: null, headers: {}, truncated: false,
     base64Encoded: false, error: `jd-domestic-${outcome}` });
-  const result = () => ({ tier, status: 'success', statusCode: navigationStatus, effectiveUrl: url,
+  const result = () => ({ tier, status: 'success', statusCode: navigationStatus, effectiveUrl: address,
     html: '', body: new Uint8Array(), cookies: [], capturedResponses: entries.length ? entries : [marker()], durationMs: Date.now() - started });
   const onResponse = response => {
     const request = response.request();
@@ -191,7 +212,8 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
     }
     if (!allowed.has(request)) return;
     const entry = { url: endpoint, status: response.status(), body: null, headers: {},
-      truncated: false, base64Encoded: false, error: null, trackingNumberSubmitted: number };
+      truncated: false, base64Encoded: false, error: null, trackingNumberSubmitted: number,
+      ...(withDigits.has(request) && { phoneDigitsSubmitted: true }) };
     entries.push(entry); pending.add(entry);
     void (async () => {
       try {
@@ -209,7 +231,8 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
   const onFailed = request => {
     if (accepting && allowed.has(request)) {
       entries.push({ url: new URL(request.url()).origin + new URL(request.url()).pathname, status: 0, body: null,
-        headers: {}, truncated: false, base64Encoded: false, error: 'JD domestic request failed', trackingNumberSubmitted: number });
+        headers: {}, truncated: false, base64Encoded: false, error: 'JD domestic request failed', trackingNumberSubmitted: number,
+        ...(withDigits.has(request) && { phoneDigitsSubmitted: true }) });
       lastResponse = Date.now();
     }
   };
@@ -232,7 +255,7 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
       outcome = 'budget'; return result();
     }
     await page.route(candidate => [TRACK, PROXY, TRACK_NEW].includes(candidate.origin + candidate.pathname), async route => {
-      const request = route.request(); let permitted = false;
+      const request = route.request(); let permitted = false, digitsSent = false;
       try {
         const target = new URL(request.url()), endpoint = target.origin + target.pathname;
         if (!accepting || combined.aborted || requests >= MAX_RESPONSES || sessionCount > 1) throw new Error('Stopped');
@@ -243,24 +266,26 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
             && sessionCount === 1 && ['sessionId', 'verifyCode', 'type', 'groupFlag'].every(key => q.getAll(key).length === 1)
             && typeof q.get('verifyCode') === 'string' && q.get('verifyCode').length > 0;
         } else if (endpoint === TRACK_NEW && capturesNew && request.method() === 'POST' && needVerify !== false && clicked) {
-          // The search the page sends without a phone: the whole waybill, the original session and the puzzle's proof.
+          // The page's search: the whole waybill, the original session, the puzzle's proof, and no phone digits
+          // unless its dialog was given the caller's.
           const body = request.postDataJSON(), row = Array.isArray(body) && body.length === 1 ? body[0] : null;
           permitted = record(row) && Object.keys(row).every(key => ['waybillCodes', 'sessionId', 'verifyCode', 'phoneLast4', 'groupFlag'].includes(key))
             && row.waybillCodes === number && sessionCount === 1 && row.sessionId === session && row.groupFlag === true
             && typeof row.verifyCode === 'string' && row.verifyCode.length > 0 && row.verifyCode.length < 2000
-            && (row.phoneLast4 === undefined || row.phoneLast4 === null || row.phoneLast4 === '');
+            && (digitsTyped ? row.phoneLast4 === digits : row.phoneLast4 === undefined || row.phoneLast4 === null || row.phoneLast4 === '');
+          digitsSent = permitted && digitsTyped;
         } else if (endpoint === PROXY && request.method() === 'POST' && needVerify === false) {
           const body = request.postDataJSON(), row = Array.isArray(body) && body.length === 1 ? body[0] : null;
           permitted = !!row && row.waybillCodes === number && String(row.type) === '2' && !row.pin;
         }
-        if (permitted) { requests++; allowed.add(request); await route.fallback(); return; }
+        if (permitted) { requests++; allowed.add(request); if (digitsSent) withDigits.add(request); await route.fallback(); return; }
       } catch { /* Issued proof and request data never reach diagnostics. */ }
       blocked++; await route.abort();
     });
     page.on('response', onResponse); page.on('requestfailed', onFailed);
     // The official mounted hook reads this query and starts its own search,
     // guest session and verification callback. No page-state mutation is needed.
-    const navigation = await during(() => page.goto(url, { waitUntil: 'domcontentloaded', timeout: Math.min(20000, left()) }), left());
+    const navigation = await during(() => page.goto(address, { waitUntil: 'domcontentloaded', timeout: Math.min(20000, left()) }), left());
     if (combined.aborted) { outcome = 'budget'; return result(); }
     navigationStatus = navigation?.status() ?? 0;
     if (navigationStatus !== 200) { outcome = 'navigation'; return result(); }
@@ -333,8 +358,17 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
     }
     while (!combined.aborted && left() > 1000) {
       if (blocked) { outcome = 'verification_refused'; return result(); }
-      // The page then asks for the last four digits of a phone and sends no search.
-      if (check === 'phone' && !requests) { outcome = 'phone_required'; return result(); }
+      // The page then asks for the last four digits of a phone and sends no search until it has them.
+      if (check === 'phone' && !requests && !digitsTyped) {
+        if (!digits) { outcome = 'phone_required'; return result(); }
+        digitsTyped = true;
+        const typed = await during(async () => {
+          await page.fill(JD_PHONE_INPUT, digits, { timeout: Math.min(5000, left()) });
+          await page.click(JD_PHONE_CONFIRM, { timeout: Math.min(5000, left()) });
+          return true;
+        }, Math.min(10_000, left()), false);
+        if (!typed && !requests && !combined.aborted) { outcome = 'phone_dialog'; return result(); }
+      }
       if (entries.length && !pending.size && Date.now() - lastResponse >= 250) { outcome = 'response'; return result(); }
       await pause(80, combined);
     }
@@ -351,7 +385,7 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
       if (!closed) handle.requestBrowserReplacement?.('JD domestic context cleanup failed');
     }
     try { onVerification({ outcome, analysis, ...(foregroundPixels === undefined ? {} : { foregroundPixels }),
-      puzzles: attempts.length, refreshes, attempts, clicked, ...(check ? { check } : {}), trackingRequests: requests, blockedRequests: blocked, durationMs: Date.now() - started }); }
+      puzzles: attempts.length, refreshes, attempts, clicked, ...(check ? { check } : {}), ...(digitsTyped ? { digitsTyped } : {}), trackingRequests: requests, blockedRequests: blocked, durationMs: Date.now() - started }); }
     catch { /* Telemetry cannot change the result. */ }
   }
 }

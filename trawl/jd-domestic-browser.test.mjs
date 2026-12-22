@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { jdCheckAnswer, jdDomesticNumber, jdDomesticReply, jdDisplayedPuzzle, jdRefreshGeometry, runJdDomestic } from './jd-domestic-browser.mjs';
+import { jdCheckAnswer, jdDomesticNumber, jdDomesticReply, jdDisplayedPuzzle, jdPhoneDigits, jdRefreshGeometry, JD_PHONE_CONFIRM,
+  JD_PHONE_INPUT, runJdDomestic } from './jd-domestic-browser.mjs';
 import { jdIconGeometry } from './jd-icon.mjs';
 
 const number = 'JDJ146283975062', other = 'JDJ257394086173';
@@ -13,6 +14,7 @@ const trackNew = 'https://www.jdl.com/waybill/trackNoPinNew';
 const checkUrl = 'https://api.jdl.com/batchQueryWaybillCheckResult';
 const url = `${pageUrl}?waybillCodes=${number}`, capture = { captureResponses: [track, proxy] };
 const captureNew = { captureResponses: [track, proxy, trackNew] };
+const digits = '4821', digitsUrl = `${url}#trawl-phone-digits=${digits}`;
 // CHECK's answers: the waybill may be searched without a phone, or the page asks for one.
 const passed = { code: 0, success: true, fail: false, message: '', data: { allNotPassedByNoData: false, allPassed: true, allPassedByOwner: false,
   notPassedCodes: [], passedCodes: [number], traceId: 'PRIVATE' } };
@@ -28,7 +30,7 @@ const payload = () => ({ code: 1, token: 'PRIVATE', obj: [{ rawWaybillCode: numb
     recipientName: 'PRIVATE', phone: 'PRIVATE', attachments: ['PRIVATE'] }] }] }] });
 
 function fixture({ plan = { x: 30, y: 40 }, verified = true, restarted = false, wrongRequest = false, wrongSession = false, proof = 'PRIVATE-PROOF', body, status = 200, stale = false, plans, decline = 'unreadable', refreshStale = false, refreshSession = false,
-  fresh = false, checked = passed, searched = {} } = {}) {
+  fresh = false, checked = passed, searched = {}, dialog = true } = {}) {
   body ??= fresh ? payloadNew() : payload();
   const state = { contexts: 0, closed: 0, plans: 0, clicks: 0, requests: 0, blocked: 0, started: 0, captures: [], refreshes: 0 };
   const listeners = new Map();
@@ -39,11 +41,11 @@ function fixture({ plan = { x: 30, y: 40 }, verified = true, restarted = false, 
     await new Promise(resolve => setImmediate(resolve));
   };
   // The newer page: CHECK after the answer, then the search without a phone when CHECK lets it.
-  const search = async () => {
-    await emit(checkUrl, checked, 200, request(checkUrl, 'POST', [{ waybillCodes: [number] }]));
-    if (checked !== passed) return;
+  const search = async (phoneLast4) => {
+    if (phoneLast4 === undefined) await emit(checkUrl, checked, 200, request(checkUrl, 'POST', [{ waybillCodes: [number] }]));
+    if (checked !== passed && phoneLast4 === undefined) return;
     const req = request(trackNew, 'POST', [{ waybillCodes: wrongRequest ? other : number, sessionId: wrongSession ? 'PRIVATE-OTHER' : 'PRIVATE-SESSION',
-      verifyCode: proof, groupFlag: true, ...searched }]);
+      verifyCode: proof, phoneLast4, groupFlag: true, ...searched }]);
     await state.route({ request: () => req,
       fallback: async () => { state.requests++; await emit(trackNew, body, status, req); },
       abort: async () => { state.blocked++; },
@@ -77,6 +79,12 @@ function fixture({ plan = { x: 30, y: 40 }, verified = true, restarted = false, 
       if (fn === jdIconGeometry) return stale ? null : { x: 30, y: 40 };
       throw new Error('Unexpected page operation');
     },
+    // The dialog that asks the last four digits of a phone.
+    fill: async (selector, value) => {
+      if (!dialog) throw new Error('No dialog');
+      assert.equal(selector, JD_PHONE_INPUT); state.typed = value;
+    },
+    click: async selector => { assert.equal(selector, JD_PHONE_CONFIRM); state.confirmed = (state.confirmed ?? 0) + 1; await search(state.typed); },
     mouse: { click: async x => {
       if (x === 500) {
         state.refreshedAfter ??= Date.now() - state.shown;
@@ -360,4 +368,54 @@ test('CHECK answers only for the request of the whole waybill alone', () => {
   for (const reply of [{ ...passed, success: false }, { success: true, data: { passedCodes: [other], notPassedCodes: [other] } }, null]) {
     assert.equal(jdCheckAnswer([{ waybillCodes: [number] }], reply, number), null);
   }
+});
+
+test('phone digits come only as four digits in the fragment, for the new search alone', () => {
+  assert.equal(jdPhoneDigits(digitsUrl), digits); assert.equal(jdDomesticNumber(digitsUrl, captureNew), number);
+  assert.equal(jdDomesticNumber(digitsUrl, capture), null);
+  for (const hash of ['#trawl-phone-digits=482', '#trawl-phone-digits=48210', '#trawl-phone-digits=48a1', `#trawl-phone-digits=${digits}&x=1`, '#extra']) {
+    assert.equal(jdPhoneDigits(url + hash), undefined, hash); assert.equal(jdDomesticNumber(url + hash, captureNew), null, hash);
+  }
+});
+
+test('given phone digits answer the dialog once, and no log or address keeps them', async () => {
+  const active = fixture({ fresh: true, checked: phone });
+  const result = await runJdDomestic({ ...active.options, url: digitsUrl, maxTimeout: 40000 });
+  assert.equal(active.state.typed, digits); assert.equal(active.state.confirmed, 1);
+  assert.equal(active.state.requests, 1); assert.equal(active.state.blocked, 0); assert.equal(active.state.closed, 1);
+  const [entry] = result.capturedResponses;
+  assert.equal(entry.phoneDigitsSubmitted, true); assert.equal(entry.trackingNumberSubmitted, number);
+  assert.deepEqual(JSON.parse(entry.body).obj.passedCodes, [number]);
+  assert.equal(result.effectiveUrl, url);
+  assert.equal(JSON.stringify(result).includes(digits), false); assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
+  assert.equal(JSON.stringify(active.state.captures).includes(digits), false);
+  assert.deepEqual(active.state.captures.map(x => [x.outcome, x.check, x.digitsTyped]), [['response', 'phone', true]]);
+});
+
+test('refused phone digits end the lookup with the page\'s verdict and no second try', async () => {
+  const active = fixture({ fresh: true, checked: phone, body: { code: 1, msg: 'PRIVATE', obj: { trackData: null, passedCodes: [],
+    notPassedCodes: [number, 'PRIVATE'], allNotPassedByNoData: false, allPassedByOwner: false } } });
+  const result = await runJdDomestic({ ...active.options, url: digitsUrl, maxTimeout: 40000 });
+  assert.equal(active.state.confirmed, 1); assert.equal(active.state.requests, 1);
+  const [entry] = result.capturedResponses;
+  assert.equal(entry.phoneDigitsSubmitted, true);
+  assert.deepEqual(JSON.parse(entry.body), { code: 1, obj: { passedCodes: [], notPassedCodes: [number], allNotPassedByNoData: false } });
+  assert.ok(result.durationMs < 2000);
+});
+
+test('a waybill CHECK lets through is searched without the digits it was given', async () => {
+  const active = fixture({ fresh: true }), result = await runJdDomestic({ ...active.options, url: digitsUrl });
+  assert.equal(active.state.typed, undefined); assert.equal(active.state.requests, 1);
+  assert.equal('phoneDigitsSubmitted' in result.capturedResponses[0], false);
+});
+
+test('a search with other digits than the given ones is aborted, and a missing dialog sends nothing', async () => {
+  const active = fixture({ fresh: true, checked: phone, searched: { phoneLast4: '1111' } });
+  const result = await runJdDomestic({ ...active.options, url: digitsUrl, maxTimeout: 40000 });
+  assert.equal(active.state.requests, 0); assert.equal(active.state.blocked, 1);
+  assert.equal(result.capturedResponses[0].error, 'jd-domestic-verification_refused');
+  const absent = fixture({ fresh: true, checked: phone, dialog: false });
+  const without = await runJdDomestic({ ...absent.options, url: digitsUrl, maxTimeout: 40000 });
+  assert.equal(absent.state.requests, 0); assert.equal(absent.state.closed, 1);
+  assert.equal(without.capturedResponses[0].error, 'jd-domestic-phone_dialog');
 });
