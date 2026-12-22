@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { sharedDpdAppService } from '../dpd-de/service.js';
 import { adapter } from './adapter.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -88,6 +89,24 @@ describe('DPD Netherlands guest tracking', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-07-24T14:09:37+02:00' });
   });
 
+  /** A parcel waiting at a shop, as the reply to the recipient's postcode shows it: the scan names the shop by its id alone. */
+  async function waiting() {
+    const reply = fixture('delivered.json');
+    const fetcher = guest(Response.json({ ...reply, status: { ...reply.status, description: 'AVAILABLE_FOR_COLLECTION' }, parcelHistory: [],
+      receiver: { name: 'Jane Example', address: { streetName: 'Example Street', houseNumber: '1', zipCode: '0000', city: 'Example Town', country: 'NL' } },
+      parcelEvents: [{ date: '2026-01-07', time: '10:12:00', city: 'Example Town', country: 'NL', pudoId: 'NL00001', pudoType: 100,
+        eventType: 'ZZZ', translation: 'Your parcel is ready for collection' }] }));
+    const shops = vi.spyOn(sharedDpdAppService({ fetcher }), 'parcelShop').mockResolvedValue({ name: 'Kiosk Example', address: 'EXAMPLE STREET 2\n0000 EXAMPLE TOWN' });
+    const result = await dpdNl(fetcher).track({ number: NUMBER, postcode: '0000' }, { budgetMs: 15_000 });
+    expect(shops).toHaveBeenCalledWith('NL00001', expect.anything());
+    return result;
+  }
+
+  it('names the shop a parcel waits at from its own record, and the country of the delivery address', async () => {
+    expect(await waiting()).toMatchObject({ current_stage: 'ready_for_pickup', destination_country: 'NL',
+      pickup_point: 'Kiosk Example\nEXAMPLE STREET 2\n0000 EXAMPLE TOWN' });
+  });
+
   it('returns every declared capability across the fixtures', async () => {
     const produced = new Set<string>();
     const replies = ['delivered.json', 'out-for-delivery.json', 'rerouted.json'].map(name => Response.json(fixture(name)));
@@ -99,6 +118,9 @@ describe('DPD Netherlands guest tracking', () => {
       if (result.events?.some(event => event.provider_code)) produced.add('provider_code');
       if (result.delivery_carrier) produced.add('delivery_partner');
     }
+    const verified = await waiting();
+    if (verified.pickup_point) produced.add('pickup_point');
+    if (verified.destination_country) produced.add('destination_country');
     expect([...produced].sort()).toEqual([...CAPABILITIES].sort());
   });
 

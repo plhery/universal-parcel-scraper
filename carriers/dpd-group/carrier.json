@@ -49,7 +49,9 @@
     "eta",
     "delivered_at",
     "provider_code",
-    "delivery_partner"
+    "delivery_partner",
+    "pickup_point",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.dpdgroup.com/be/mydpd/my-parcels/track?lang=en&parcelNumber={trackingNumber}",
@@ -58,7 +60,9 @@
     "canaryUrl": "https://www.dpd.com/be/en/receiving/track-trace/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "pickup_point",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -66,7 +70,9 @@
       "eta",
       "delivered_at",
       "provider_code",
-      "delivery_partner"
+      "delivery_partner",
+      "pickup_point",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": []

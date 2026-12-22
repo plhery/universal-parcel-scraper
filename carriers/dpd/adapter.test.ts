@@ -90,6 +90,7 @@ describe('DPD guest API projection', () => {
       if (result.sender_name) produced.add('sender_name');
       if (result.pickup_point) produced.add('pickup_point');
       if (result.weight_kg) produced.add('weight');
+      if (result.destination_country) produced.add('destination_country');
       if (result.delivered_at) produced.add('delivered_at');
       if (result.events?.some((event) => event.provider_code)) produced.add('provider_code');
     }
@@ -614,6 +615,10 @@ describe('DPD verified guest payload', () => {
       .toEqual({ receiver_name: undefined, receiver_address: '9999 Private Town' });
     // The anonymous reply fills the block with empty values.
     expect(parseDPDTrackingApi(DELIVERED_UNVERIFIED, TRACKING_NUMBER)).not.toHaveProperty('receiver_name');
+    // The address's country is the destination; DPD fills a field it does not know with a word.
+    const destination = (country: unknown) => parseDPDTrackingApi({ ...DELIVERED_VERIFIED,
+      receiver: { ...receiver, address: { ...(receiver.address as object), country } } }, TRACKING_NUMBER, true).destination_country;
+    expect([destination('IT'), destination('UNDEFINED'), destination(null)]).toEqual(['IT', undefined, undefined]);
     expect(parseDPDTrackingApi(DELIVERED_UNVERIFIED, TRACKING_NUMBER)).not.toHaveProperty('receiver_address');
   });
 

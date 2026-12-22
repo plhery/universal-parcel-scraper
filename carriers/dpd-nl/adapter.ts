@@ -1,4 +1,5 @@
 import type { AdapterFactory } from '../../core/adapter/index.js';
+import { sharedDpdAppService } from '../dpd-de/service.js';
 import { DPD_DELIVERY_UNITS, DPDTracker } from '../dpd/adapter.js';
 
 /** The Netherlands reads the myDPD guest protocol with its own business-unit selector. */
@@ -10,6 +11,8 @@ export const adapter: AdapterFactory = (environment) => {
     userAgent: environment.userAgent,
     // The unit of the country DPD delivers in reads the same parcel with its own scans and places.
     handsTo: DPD_DELIVERY_UNITS,
+    // The record of the shop a parcel waits at, which a verified scan names by its id alone.
+    shops: sharedDpdAppService(environment),
   });
   return {
     id: 'dpd-nl', recordsSteps: true, steps: ['direct'],

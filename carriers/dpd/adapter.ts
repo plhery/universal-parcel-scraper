@@ -13,7 +13,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { classifyWording, type Stage } from '../../core/status/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { calendarDay, isoTime, explicitOffsetTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
+import { calendarDay, countryCode, isoTime, explicitOffsetTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { DPD_DE_SESSION_OPENING, DpdOtherCountryError, sharedDpdAppService, type DpdParcelShop } from '../dpd-de/service.js';
@@ -309,9 +309,10 @@ function apiSender(payload: JsonObject, current: JsonObject): string | null {
 /**
  * The recipient of a verified lookup: the name with the company, and the address with its street
  * first, what completes it (`additionalAddress`, the building) and the postcode and town. DPD's
- * delivery postcode (`gttsZipCode`) stands in for an address without one.
+ * delivery postcode (`gttsZipCode`) stands in for an address without one. The address's country is
+ * the parcel's destination.
  */
-function apiRecipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+function apiRecipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
   const receiver = isRecord(payload.receiver) ? payload.receiver : {};
   const address = isRecord(receiver.address) ? receiver.address : {};
   const joined = (values: unknown[], separator: string) => [...new Set(values.map(known))].filter(Boolean).join(separator);
@@ -320,7 +321,9 @@ function apiRecipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' 
     joined([address.streetName, address.houseNumber], ' '), address.additionalAddress, address.additionalInformation, address.building,
     joined([firstText(address.zipCode, payload.gttsZipCode), address.city], ' '),
   ], '\n') || known(payload.receiverAddress);
-  return { ...(name ? { receiver_name: name.slice(0, 200) } : {}), ...(place ? { receiver_address: place.slice(0, 300) } : {}) };
+  const country = countryCode(known(address.country));
+  return { ...(name ? { receiver_name: name.slice(0, 200) } : {}), ...(place ? { receiver_address: place.slice(0, 300) } : {}),
+    ...(country ? { destination_country: country } : {}) };
 }
 
 function apiPickupPoint(payload: JsonObject, current: JsonObject, stage: string | null): string | null {

@@ -121,8 +121,9 @@ operation and the minute of the UTC day. These credentials are compiled into the
 app, the same for every install and independent of any account, and are
 included in the adapter. The app also sends a Firebase App Check token, which
 the service does not require. The client is in [service.ts](service.ts), shared
-with [DPD Switzerland](../dpd/README.md), whose Pickup shops
-`getParcelShopByID` also knows.
+with [DPD Switzerland](../dpd/README.md), [DPD Belgium](../dpd-be/README.md),
+[DPD Netherlands](../dpd-nl/README.md) and the [DPD group](../dpd-group/README.md),
+whose Pickup shops `getParcelShopByID` also knows.
 
 - The service takes tens of seconds to open a session, whatever the device
   data, language or user agent. Sending a session's token back to
@@ -132,7 +133,7 @@ with [DPD Switzerland](../dpd/README.md), whose Pickup shops
   another at twenty-seven hours old, in two checks an hour apart. While slow,
   it can refuse a session that it accepts again later.
 - One session serves the process for each transport and user agent, shared by
-  DPD Germany and DPD Switzerland and by the adapters of every registry and
+  those DPD entries and by the adapters of every registry and
   tracker. A tracker's own fetcher only adds each lookup's signal, so the
   session is that of the fetcher the host gave it. It serves, whatever its
   age, until the service refuses it.

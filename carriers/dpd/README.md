@@ -142,7 +142,8 @@ signal.
   the record the pickup point keeps the reply's name, or stays empty.
 - A verified reply's `receiver` gives the recipient's name and the delivery address
   (`receiver_name`, `receiver_address`); DPD's delivery postcode, `gttsZipCode`, stands in
-  for an address without one. Neither is ever read as the pickup point.
+  for an address without one. Neither is ever read as the pickup point. The address's country is
+  the parcel's destination.
 - Public, app-restricted Firebase identifiers are part of the anonymous app
   protocol and are included in the adapter.
 

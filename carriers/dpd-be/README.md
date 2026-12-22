@@ -47,14 +47,17 @@ through the myDPD guest service with Belgium's business unit.
   A verified scan rewords the milestone given without the postcode at the same second, so the
   parcel app's [identity policy](../dpd/app.ts) lets it take over the row stored from that
   milestone.
+- A verified scan names the shop a parcel waits at by its id alone. The German DPD app's service
+  gives that shop's name and address, as for [DPD Switzerland](../dpd/README.md#notes). The
+  delivery address's country is the destination.
 - A clock DPD names no zone for is read in Belgian time.
 - [DPD's map](../dpd/status.ts) stages the codes, and the codes it leaves unmapped stay so
   ([status.ts](status.ts)).
 
 ## Limitations
 
-- The reply has no places, sender, weight or pickup point, and gives the delivery day without
-  a window.
+- Without the postcode the reply has no places, recipient or pickup point.
+- No sender or weight, and the delivery day has no window.
 - The guest service drops older parcels and then answers as for an unknown number.
 
 ## Numbers

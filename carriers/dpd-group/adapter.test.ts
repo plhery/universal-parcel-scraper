@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { sharedDpdAppService } from '../dpd-de/service.js';
 import { adapter } from './adapter.js';
 
 // Synthetic: a 14-digit number of DPD's shape that was never issued.
@@ -56,6 +57,24 @@ describe('DPD group guest tracking', () => {
     expect(deliveryHandoff('dpd-group', NUMBER, result)).toEqual({ carrier: 'dpd-de', number: NUMBER, basis: 'partner' });
   });
 
+  /** A parcel waiting at a shop, as the reply to the recipient's postcode shows it: the scan names the shop by its id alone. */
+  async function waiting() {
+    const reply = fixture('delivered.json');
+    const fetcher = guest(Response.json({ ...reply, status: { ...reply.status, description: 'AVAILABLE_FOR_COLLECTION' }, parcelHistory: [],
+      receiver: { name: 'Jane Example', address: { streetName: 'Example Street', houseNumber: '1', zipCode: '0000', city: 'Example Town', country: 'SK' } },
+      parcelEvents: [{ date: '2026-01-07', time: '10:12:00', city: 'Example Town', country: 'SK', pudoId: 'SK00001', pudoType: 100,
+        eventType: 'ZZZ', translation: 'Your parcel is ready for collection' }] }));
+    const shops = vi.spyOn(sharedDpdAppService({ fetcher }), 'parcelShop').mockResolvedValue({ name: 'Kiosk Example', address: 'EXAMPLE STREET 2\n0000 EXAMPLE TOWN' });
+    const result = await dpdGroup(fetcher).track({ number: NUMBER, postcode: '0000' }, { budgetMs: 15_000 });
+    expect(shops).toHaveBeenCalledWith('SK00001', expect.anything());
+    return result;
+  }
+
+  it('names the shop a parcel waits at from its own record, and the country of the delivery address', async () => {
+    expect(await waiting()).toMatchObject({ current_stage: 'ready_for_pickup', destination_country: 'SK',
+      pickup_point: 'Kiosk Example\nEXAMPLE STREET 2\n0000 EXAMPLE TOWN' });
+  });
+
   it('returns every declared capability across the fixtures', async () => {
     const produced = new Set<string>();
     for (const reply of [Response.json(fixture('in-transit.json')), Response.json(fixture('delivered.json')), sent('016', 'DE', fixture('delivered.json'))]) {
@@ -66,6 +85,9 @@ describe('DPD group guest tracking', () => {
       if (result.events?.some(event => event.provider_code)) produced.add('provider_code');
       if (result.delivery_carrier) produced.add('delivery_partner');
     }
+    const verified = await waiting();
+    if (verified.pickup_point) produced.add('pickup_point');
+    if (verified.destination_country) produced.add('destination_country');
     expect([...produced].sort()).toEqual([...CAPABILITIES].sort());
   });
 });

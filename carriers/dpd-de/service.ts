@@ -480,8 +480,8 @@ const services = new WeakMap<object, Map<string, DpdAppService>>();
 const GLOBAL_FETCH = {};
 
 /**
- * The process's service for a transport and user agent. DPD Germany and DPD Switzerland share it,
- * and so do the adapters of every registry and tracker, so a session opens once for all of them.
+ * The process's service for a transport and user agent. DPD Germany and the DPD entries that ask it
+ * for a pickup shop share it, and so do the adapters of every registry and tracker, so a session opens once for all of them.
  * A tracker's wrapper only adds each lookup's signal, so the service is that of the fetcher under it.
  */
 export function sharedDpdAppService(options: Pick<AdapterEnvironment, 'fetcher' | 'userAgent'> = {}): DpdAppService {
