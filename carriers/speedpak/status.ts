@@ -28,6 +28,7 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'Delivered to Local Facility': { status: 'in_transit', stage: 'in_transit' },
   // The same hand-over in other words, hours after the destination hub's arrival: to the carrier, not the recipient.
   'Delivered to last mile supplier': { status: 'in_transit', stage: 'in_transit' },
+  'Arrived At The Delivery Company': { status: 'in_transit', stage: 'in_transit' },
   'The item is received by PostNL': { status: 'in_transit', stage: 'in_transit' },
   'The item is at the PostNL sorting center': { status: 'in_transit', stage: 'in_transit' },
   // The destination post's steps in the UPU's English on PostNL's international line: customs' release, the delivery
