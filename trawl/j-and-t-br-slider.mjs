@@ -74,63 +74,33 @@ export async function readJtSlider() {
     geometry:{scale,startX:(p.x-b.x)*scale,expectedY:(p.y-b.y)*scale,knob:k,track:t,piece:p,background:b} };
 }
 
+// The hole is the piece's own picture under one even shade. Where a spot is the piece times one factor,
+// colour for colour, the piece belongs there, however plain or repeated the scenery around it.
 export function locateJtSlider(challenge) {
   const {background:b,piece:p,geometry:g}=challenge;
-  const n=p.width*p.height,mask=new Uint8Array(n);let area=0;
-  for(let i=0;i<n;i++)area+=mask[i]=p.data[i*4+3]>180?1:0;
-  if(area<150||area>n*.92)return {ok:false,reason:'unsupported_alpha'};
-  const gray=new Uint8Array(b.width*b.height);
-  for(let i=0;i<gray.length;i++)gray[i]=.299*b.data[i*4]+.587*b.data[i*4+1]+.114*b.data[i*4+2];
-  const stride=b.width+1,runs=[];
-  for(let y=0;y<p.height;y++)for(let x=0;x<p.width;){if(!mask[y*p.width+x]){x++;continue;}const left=x;while(x<p.width&&mask[y*p.width+x])x++;runs.push([y*stride+left,y*stride+x]);}
-  const mean=area/n,varA=area*(1-mean),candidates=[];
-  const left=Math.max(0,Math.ceil(g.startX+8*g.scale));
-  for(const threshold of [40,70,100,130,160,190,220]){
-    const rows=new Uint32Array(stride*b.height),integral=new Uint32Array(stride*(b.height+1));
-    for(let y=0;y<b.height;y++){let sum=0;for(let x=0;x<b.width;x++){sum+=gray[y*b.width+x]<threshold?1:0;rows[y*stride+x+1]=sum;integral[(y+1)*stride+x+1]=integral[y*stride+x+1]+sum;}}
-    for(let y=Math.max(0,Math.round(g.expectedY)-3);y<=Math.min(b.height-p.height,Math.round(g.expectedY)+3);y++){
-      for(let x=left;x<=b.width-p.width;x++){
-        const origin=y*stride+x,bottom=origin+p.height*stride;
-        const sumB=integral[bottom+p.width]-integral[bottom]-integral[origin+p.width]+integral[origin];
-        const varB=sumB*(1-sumB/n);if(varB<=0)continue;
-        let both=0;for(const [l,r]of runs)both+=rows[origin+r]-rows[origin+l];
-        candidates.push({x,y,threshold,score:(both-sumB*mean)/Math.sqrt(varA*varB)});
-      }
+  const opaque=(x,y)=>x>=0&&y>=0&&x<p.width&&y<p.height&&p.data[(y*p.width+x)*4+3]>240;
+  const points=[],tones=[];let own=0;
+  for(let y=0;y<p.height;y++)for(let x=y%2;x<p.width;x+=2){
+    if(![[0,0],[-1,0],[1,0],[0,-1],[0,1]].every(([dx,dy])=>opaque(x+dx,y+dy)))continue;
+    points.push((y*b.width+x)*4);
+    for(let c=0;c<3;c++){const v=p.data[(y*p.width+x)*4+c];tones.push(v);own+=v*v;}
+  }
+  if(points.length<100||points.length>p.width*p.height*.44||!own)return {ok:false,reason:'unsupported_alpha'};
+  const row=Math.round(g.expectedY),spots=[];
+  for(let y=Math.max(0,row-2);y<=Math.min(b.height-p.height,row+2);y++){
+    for(let x=Math.max(0,Math.ceil(g.startX+8*g.scale));x<=b.width-p.width;x++){
+      const origin=(y*b.width+x)*4;let cross=0,there=0,i=0;
+      for(const point of points)for(let c=0;c<3;c++){const v=b.data[origin+point+c];cross+=v*tones[i++];there+=v*v;}
+      const shade=Math.min(.5,Math.max(.15,cross/own));
+      spots.push({x,y,shade,error:Math.sqrt(Math.max(0,there-2*shade*cross+shade*shade*own)/tones.length)});
     }
   }
-  candidates.sort((a,b)=>b.score-a.score);
-  const best=candidates[0];if(!best)return {ok:false,reason:'no_candidate'};
-  const other=candidates.find(c=>Math.abs(c.x-best.x)>p.width/3);
-  const margin=best.score-(other?.score??0);
-  // A dark cutout preserves the photograph's texture. Correlation on the
-  // opaque interior is independent of the silhouette's binary-dark match.
-  const points=[];let sumA=0,sumAA=0;
-  for(let y=4;y<p.height-4;y+=2)for(let x=4;x<p.width-4;x+=2){
-    if(![[0,0],[-4,0],[4,0],[0,-4],[0,4]].every(([dx,dy])=>p.data[((y+dy)*p.width+x+dx)*4+3]>240))continue;
-    const i=(y*p.width+x)*4,a=.299*p.data[i]+.587*p.data[i+1]+.114*p.data[i+2];
-    points.push([x,y,a]);sumA+=a;sumAA+=a*a;
-  }
-  const texture=[];
-  if(points.length>=100)for(let y=Math.max(0,Math.round(g.expectedY)-3);y<=Math.min(b.height-p.height,Math.round(g.expectedY)+3);y++)for(let x=left;x<=b.width-p.width;x++){
-    let sumB=0,sumBB=0,sumAB=0;
-    for(const [dx,dy,a]of points){const v=gray[(y+dy)*b.width+x+dx];sumB+=v;sumBB+=v*v;sumAB+=a*v;}
-    const den=Math.sqrt((sumAA-sumA*sumA/points.length)*(sumBB-sumB*sumB/points.length));
-    texture.push({x,y,score:den>0?(sumAB-sumA*sumB/points.length)/den:0});
-  }
-  texture.sort((a,b)=>b.score-a.score);
-  const tex=texture[0],runner=tex&&texture.find(c=>Math.abs(c.x-tex.x)>p.width/3);
-  const textureMargin=tex?tex.score-(runner?.score??0):0;
-  const agreement=tex&&Math.abs(tex.x-best.x)<=5&&Math.abs(tex.y-best.y)<=3;
-  // Repeated scenery can make texture alone ambiguous. Agreement is mandatory;
-  // either the texture separates alternatives or the silhouette does so while
-  // the texture is nearly exact. Both ambiguous signals still abstain.
-  const textureUnique=tex?.score>=.85&&textureMargin>=.12&&best.score>=.4&&margin>=.08;
-  const shapeUnique=tex?.score>=.97&&best.score>=.65&&margin>=.20;
-  const supported=agreement&&(textureUnique||shapeUnique);
-  const distance=((tex?.x??best.x)-g.startX)/g.scale;
+  spots.sort((a,b)=>a.error-b.error);
+  const spot=spots[0];if(!spot)return {ok:false,reason:'no_candidate'};
+  // In levels of 255. A second spot that fits nearly as well leaves the puzzle unread.
+  const next=spots.find(s=>Math.abs(s.x-spot.x)>8*g.scale)?.error??255;
+  const distance=(spot.x-g.startX)/g.scale;
   const remaining=g.track.x+g.track.width-g.knob.x-g.knob.width;
-  return {ok:Boolean(supported&&distance>=8&&distance<=remaining),
-    method:textureUnique?'texture_unique':shapeUnique?'shape_unique':'ambiguous',
-    shape:best,shapeMargin:margin,texture:tex,textureMargin,distance,remaining,
+  return {ok:spot.error<=6&&next>=10&&distance>=8&&distance<=remaining,spot,next,distance,remaining,
     start:{x:g.knob.x+g.knob.width/2,y:g.knob.y+g.knob.height/2}};
 }

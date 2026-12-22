@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import {locateJtSlider,readJtDragState} from './j-and-t-br-slider.mjs';
 import {boundJtRequest,summarizeJtBody,runJtGuest,selectJtHistory,jAndTBrBrowserNumber,runJAndTBrBrowser,JT_FIELD} from './j-and-t-br-browser.mjs';
 
-function fixture({target=200,duplicate=null,scale=2}={}) {
+function fixture({target=200,duplicate=null,scale=2,plain=false,shade=.37}={}) {
   const width=360,height=180,size=60,y=55;
   const data=new Uint8ClampedArray(width*height*4),piece=new Uint8ClampedArray(size*size*4);
   let seed=17;
-  for(let i=0;i<width*height;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=100+seed%140;data.set([v,Math.min(255,v+12),Math.max(0,v-10),255],i*4);}
+  for(let i=0;i<width*height;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=plain?118+seed%5:100+seed%140;data.set([v,Math.min(255,v+12),Math.max(0,v-10),255],i*4);}
   for(let py=0;py<size;py++)for(let px=0;px<size;px++){
     const shape=(px>=8&&px<52&&py>=12&&py<52)||((px-30)**2+(py-12)**2<49&&py<12);
     if(!shape||(px-30)**2+(py-52)**2<25)continue;
     const at=((y+py)*width+target+px)*4,pt=(py*size+px)*4;
     piece.set(data.slice(at,at+4),pt);
-    for(let c=0;c<3;c++)data[at+c]=Math.round(piece[pt+c]*.2);
+    for(let c=0;c<3;c++)data[at+c]=Math.round(piece[pt+c]*shade);
   }
   if(duplicate!==null)for(let py=0;py<size;py++)for(let px=0;px<size;px++){
     data.set(data.slice(((y+py)*width+target+px)*4,((y+py)*width+target+px)*4+4),((y+py)*width+duplicate+px)*4);
@@ -26,12 +26,17 @@ test('matches image-derived displacement at different target positions and scale
   for(const [target,scale]of [[180,1],[240,2],[150,1.5]]){
     const result=locateJtSlider(fixture({target,scale}));
     assert.equal(result.ok,true,JSON.stringify(result));
-    assert.equal(result.texture.x,target);
+    assert.equal(result.spot.x,target);
     assert.equal(result.distance,(target-12)/scale);
   }
 });
 test('duplicate matching cutouts abstain instead of choosing the first',()=>{
   assert.equal(locateJtSlider(fixture({target:240,duplicate:130})).ok,false);
+});
+test('a hole in plain scenery is read by its shade, and a spot that is not darker is no hole',()=>{
+  const plain=locateJtSlider(fixture({target:220,plain:true}));
+  assert.equal(plain.ok,true,JSON.stringify(plain));assert.equal(plain.spot.x,220);
+  assert.equal(locateJtSlider(fixture({plain:true,shade:.9})).ok,false);
 });
 test('missing alpha shape cannot produce a drag',()=>{
   const c=fixture();c.piece.data.fill(255);assert.equal(locateJtSlider(c).ok,false);
@@ -129,18 +134,18 @@ test('finds the tracking field by its placeholder before and after it took order
   assert.match('Digite o rastreio ou n° do pedido',JT_FIELD);
   assert.doesNotMatch('Insira nº do conhecimento, chave da fatura ou nº do pedido, separados por vírgulas/ponto e vírgula, máx. 30. Sem consultas mistas.',JT_FIELD);
 });
-function browserHarness({staleAt=Infinity,cancelAt=Infinity,replies,lateContext=false}={}){
+function browserHarness({staleAt=Infinity,cancelAt=Infinity,opening=[],replies,lateContext=false}={}){
   const controller=new AbortController(),frame={},listeners=new Map();
-  let moves=0,ups=0,closed=0,guardCalls=0,replacement=0,routeHandler;
+  let moves=0,ups=0,closed=0,guardCalls=0,reads=0,replacement=0,routeHandler;
   const plan={ok:true,distance:80,start:{x:10,y:100},remaining:200};
   const inspection={signature:'fixture',generation:'g1',plan,geometry:{piece:{x:0},knob:{x:0}}};
   const request={url:()=>API,method:()=> 'POST',frame:()=>frame,postDataJSON:()=>({waybillNos:[TEST_NUMBER],ticket:'synthetic',captcha:'synthetic'})};
-  const page={setDefaultTimeout(){},route:async(_,r)=>{routeHandler=r;},on:(k,v)=>listeners.set(k,v),off:k=>listeners.delete(k),
+  const page={setDefaultTimeout(){},route:async(match,r)=>{if(typeof match==='string')routeHandler=r;},on:(k,v)=>listeners.set(k,v),off:k=>listeners.delete(k),
     goto:async()=>({status:()=>200}),url:()=>PAGE,mainFrame:()=>frame,
     getByPlaceholder:placeholder=>{assert.equal(placeholder,JT_FIELD);return {waitFor:async()=>{},fill:async()=>{},press:async()=>{}};},locator:()=>({isVisible:async()=>true}),
     evaluate:async fn=>{
-      if(typeof fn==='string')return inspection;
-      if(fn.name==='readJtDragState'){guardCalls++;if(guardCalls===cancelAt)controller.abort();return{generation:guardCalls>=staleAt?'g2':'g1',pieceX:moves?12:0,knobX:moves?12:0};}
+      if(typeof fn==='string'){reads++;return inspection;}
+      if(fn.name==='readJtDragState'){guardCalls++;if(guardCalls===cancelAt)controller.abort();return{generation:opening[guardCalls-1]??(guardCalls>=staleAt?'g2':'g1'),pieceX:moves?12:0,knobX:moves?12:0};}
       return 'synthetic browser';
     },mouse:{move:async()=>{moves++;},down:async()=>{},up:async()=>{
       ups++;
@@ -153,17 +158,21 @@ function browserHarness({staleAt=Infinity,cancelAt=Infinity,replies,lateContext=
   const context={newPage:async()=>page,close:async()=>{closed++;}};
   const handle={browser:{newContext:async()=>{if(lateContext)await new Promise(r=>setTimeout(r,30));return context;}},
     requestBrowserReplacement:()=>{replacement++;}};
-  return{handle,controller,state:()=>({moves,ups,closed,guardCalls,replacement,listeners:listeners.size})};
+  return{handle,controller,state:()=>({moves,ups,closed,guardCalls,reads,replacement,listeners:listeners.size})};
 }
+test('a widget still moving as it opens is read once it has held still',async()=>{
+  const h=browserHarness({opening:['o1','o2']});const proof=await runJtGuest({handle:h.handle,number:TEST_NUMBER,maxTimeout:8000});
+  assert.equal(proof.generationChanges,2);assert.equal(h.state().reads,1);assert.equal(h.state().ups,1);
+});
 test('a refresh during calibration, before the drag or immediately before release never submits stale input', async()=>{
-  for(const staleAt of [2,3,4]){
+  for(const staleAt of [4,5,6]){
     const h=browserHarness({staleAt});const proof=await runJtGuest({handle:h.handle,number:TEST_NUMBER,maxTimeout:8000});
     assert.equal(proof.abstention,'stale_generation');assert.equal(h.state().ups,0);
     assert.equal(h.state().closed,1);assert.equal(proof.mouseWasHeldAtCleanup,true);
   }
 });
 test('cancellation while holding the knob closes without release',async()=>{
-  const h=browserHarness({cancelAt:3});const proof=await runJtGuest({handle:h.handle,number:TEST_NUMBER,maxTimeout:8000,signal:h.controller.signal});
+  const h=browserHarness({cancelAt:5});const proof=await runJtGuest({handle:h.handle,number:TEST_NUMBER,maxTimeout:8000,signal:h.controller.signal});
   assert.equal(proof.failure.reason,'cancelled');assert.equal(h.state().ups,0);assert.equal(h.state().closed,1);
   assert.equal(h.state().listeners,0);
 });

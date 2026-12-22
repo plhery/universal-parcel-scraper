@@ -1,3 +1,4 @@
+import { keptFiles } from './kept-files.mjs';
 import { readJtSlider, locateJtSlider, readJtDragState } from './j-and-t-br-slider.mjs';
 
 const PAGE='https://www.jtexpress.com.br/trajectoryQuery';
@@ -8,6 +9,10 @@ const WIDGET='#tcaptcha_transform_dy';
 export const JT_FIELD=/^Digite o (?:código de )?rastreio\b/;
 const CLOCK=/^20\d{2}[-/]\d{2}[-/]\d{2}[ T]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?$/;
 export const JT_BR_API = API;
+// The page is the same empty shell for every visitor, and its server takes most of a second to send it.
+// It names the site's own scripts by release, so a kept one is short-lived.
+const kept = keptFiles({ longest: 10 * 60_000,
+  match: /^https:\/\/(?:www\.jtexpress\.com\.br\/trajectoryQuery|cms\.jtexpress\.com\/[\w./-]{1,200}\.js|ca\.turing\.captcha\.qcloud\.com\/TJNCaptcha-global\.js)$/ });
 export function jAndTBrBrowserNumber(raw, capture = {}) {
   let url;
   try { url = new URL(raw); } catch { return null; }
@@ -93,6 +98,7 @@ export async function runJtGuest({handle,number,maxTimeout=90000,signal,installP
       proof.requests.push({whole:true,ticketPresent:true,captchaPresent:true,elapsedMs:Date.now()-start});return r.continue();
     };
     await page.route('https://official.jtjms-br.com/official/logisticsTracking/**',route);
+    await kept.install(page);
     onResponse=response=>{
       if(!accepting)return;
       const request=response.request();let url;try{url=new URL(response.url());}catch{return;}
@@ -138,29 +144,31 @@ export async function runJtGuest({handle,number,maxTimeout=90000,signal,installP
     proof.browser=await page.evaluate(()=>navigator.userAgent);
     const field=page.getByPlaceholder(JT_FIELD);
     await field.waitFor({state:'visible',timeout:left(15000)});await field.fill(number,{timeout:left(2500)});await field.press('Enter',{timeout:left(2500)});
-    let lastSignature=null;
+    let lastSignature=null,still=null;
     while(!trackingComplete){
       left();
       // The page callback can be delayed. Once verified or a tracking request
       // exists, keep observing it instead of looking for a refreshed widget.
       if(accepted||proof.requests.length){await pause(100);continue;}
       if(proof.actions.length>=2)break;
-      const found=await page.locator(WIDGET).isVisible().catch(()=>false);if(!found){await pause(150);continue;}
-      let a;try{a=await inspect();}catch{proof.inspectionFailed=true;break;}
-      if(!a){await pause(150);continue;}
-      if(a.signature===lastSignature){await pause(150);continue;}
-      await pause(200);const b=await inspect();
-      if(!b||a.signature!==b.signature){proof.generationChanges=(proof.generationChanges??0)+1;continue;}
-      proof.analysis.push({...b.plan,elapsedMs:Date.now()-start});
-      if(!b.plan.ok){proof.abstention='ambiguous_image';break;}
-      lastSignature=b.signature;
-      const current=await inspect();if(!current||current.signature!==b.signature){proof.abstention='stale_generation';break;}
-      const plan=current.plan,base=current.geometry;
+      const found=await page.locator(WIDGET).isVisible().catch(()=>false);if(!found){await pause(100);continue;}
+      // The widget moves as it opens: it is read once it has held still.
+      const state=await page.evaluate(readJtDragState).catch(()=>null);
+      if(!state||state.generation!==still){
+        if(state&&still)proof.generationChanges=(proof.generationChanges??0)+1;
+        still=state?.generation??null;await pause(100);continue;
+      }
+      let read;try{read=await inspect();}catch{proof.inspectionFailed=true;break;}
+      if(!read||read.generation!==still||read.signature===lastSignature){await pause(100);continue;}
+      proof.analysis.push({...read.plan,elapsedMs:Date.now()-start});
+      if(!read.plan.ok){proof.abstention='ambiguous_image';break;}
+      lastSignature=read.signature;
+      const plan=read.plan,base=read.geometry;
       const guard = async () => {
         left();
         const state = await page.evaluate(readJtDragState);
         left();
-        if (!state || state.generation !== current.generation) {
+        if (!state || state.generation !== read.generation) {
           proof.abstention = 'stale_generation';
           throw Error('J&T challenge changed during gesture');
         }

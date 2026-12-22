@@ -14,6 +14,15 @@ test('a file with two lifetimes is kept for the shorter one', async () => {
   assert.equal(files.get(url, 1000 + 600_000), null);
 });
 
+test('a helper can keep its files for less than their headers allow', async () => {
+  const files = keptFiles({ match: /^https:\/\/static\.example\.test\//, longest: 60_000 });
+  for (const [name, age] of [['long', 600], ['short', 30]])
+    await files.keep(reply(`https://static.example.test/${name}`, { 'cache-control': `max-age=${age}` }), 1000);
+  assert.ok(files.get('https://static.example.test/long', 1000 + 59_999));
+  assert.equal(files.get('https://static.example.test/long', 1000 + 60_000), null);
+  assert.equal(files.get('https://static.example.test/short', 1000 + 30_000), null);
+});
+
 test('a file that varies by request, or that its server does not let a cache reuse, stays on the network', async () => {
   const files = keptFiles({ match: /^https:\/\/static\.example\.test\// });
   const cases = [['a.js', { 'cache-control': 'max-age=600', vary: 'Cookie' }], ['b.js', { 'cache-control': 'max-age=600', vary: 'Accept-Encoding, Authorization' }],

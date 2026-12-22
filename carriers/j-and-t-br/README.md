@@ -4,12 +4,13 @@ The domestic Brazil network has its own tracker, separate from the Southeast Asi
 operations and J&T Cargo. Native retrieval uses its public number-only guest form through
 TRAWL. The page owns request signing, Tencent verification and the final tracking POST.
 
-The scoped browser helper matches the jigsaw's native-image texture and silhouette, measures
-the piece's movement against the knob, and keeps generation checks through the held drag.
+The scoped browser helper reads the jigsaw's hole as the one spot that is the piece's own picture
+under an even shade, which holds in plain and repeated scenery alike. It measures the piece's
+movement against the knob and keeps generation checks through the held drag.
 The drag is one cursor move: the service's browser takes most of a second over each move,
 however short.
 An ambiguous image abstains. It permits at most two drags and two bound tracking requests,
-within the caller's deadline, and closes its fresh context. The helper abstains often, within
+within the caller's deadline, and closes its fresh context. The helper abstains within
 seconds and before any drag, so the adapter asks it up to twice more while the budget left still
 holds another solved run: each new context draws another image. No provider
 is asked about a J&T Brazil parcel ([COVERAGE.md](../../providers/COVERAGE.md)). Every answer

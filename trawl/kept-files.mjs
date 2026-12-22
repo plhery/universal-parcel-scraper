@@ -1,8 +1,8 @@
 // Static files a helper serves again from memory in a later lookup's fresh context, as a browser
 // that had made the lookup before would have them in its cache. Each is kept for as long as its own
-// cache headers allow and a day at most, and answers only requests that send the headers it varies by
-// as the first did. Pages, replies, other methods and anything the server marks private, uncacheable
-// or varying by cookie stay on the network.
+// cache headers allow and a day at most, or less where the helper says so, and answers only requests that
+// send the headers it varies by as the first did. Replies, other methods and anything the server marks
+// private, uncacheable or varying by cookie stay on the network.
 const DAY_MS = 24 * 3600_000;
 const HEADERS = ['content-type', 'access-control-allow-origin'];
 // Request headers a file may vary by and still be reused by any request, and the ones that make it personal.
@@ -27,7 +27,7 @@ function lifetime(headers, now) {
 }
 
 /** A bounded store for the files whose address matches `match`, with the route that serves them. */
-export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16 }) {
+export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16, longest = DAY_MS }) {
   const kept = new Map();
   /** The kept copy of a file, while it may still be used. */
   const get = (url, now = Date.now()) => {
@@ -51,7 +51,7 @@ export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16 }) {
     const before = get(url, now);
     if (before && await serves(request, before)) return;
     const headers = response.headers();
-    const ms = lifetime(headers, now);
+    const ms = Math.min(lifetime(headers, now), longest);
     if (ms <= 0) return;
     const names = (headers.vary ?? '').split(',').map(name => name.trim().toLowerCase())
       .filter(name => name && !SHARED.has(name));

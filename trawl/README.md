@@ -525,12 +525,13 @@ The pool's browsers move the cursor along a human path at human speed: each mous
 takes most of a second, however short. Helpers give a gesture the page checks one move, and
 otherwise use a key or the element's own click handler.
 
-Track123, Correios, China Post, ZTO and SF Express wait for static files from far away.
+Track123, Correios, China Post, ZTO, SF Express and J&T Brazil wait for static files from far away.
 Their helpers keep them with `kept-files.mjs` and serve them again in later lookups' fresh contexts, as
 a browser cache would. The lifetime comes from the file's cache headers, or a tenth of the time since it
 changed when they state none, and is one day at most. Files marked private or uncacheable stay on the
 network, as do files that vary by cookie; one that varies by another header, such as the browser's name,
-is served again only to requests that send the same.
+is served again only to requests that send the same. J&T Brazil's page is an empty shell, the same for
+every visitor, that names the site's scripts by release: it is kept for ten minutes at most.
 
 The image sets `LOG_LEVEL=warn`. TRAWL's request log includes the page path, where some
 carriers put the parcel number; `LOG_LEVEL=info` turns that log on. Each tier that fails, is
@@ -684,8 +685,9 @@ lets the lookups already running finish, up to 45 seconds, before it closes thei
 its browsers. Give it a stop grace period above that.
 
 J&T Brazil opens a fresh number-only guest form and solves its supported Tencent jigsaw in
-the page. The match requires texture and shape agreement, stable native-image geometry and
-a measured slider movement. A refreshed challenge cancels the held drag. The helper keeps
+the page. The hole is the piece's own picture under one even shade, so it is read as the one spot
+where the page's image is the piece times a factor; a second spot that fits leaves the puzzle unread.
+The widget must hold still and the slider's movement is measured. A refreshed challenge cancels the held drag. The helper keeps
 verification and tracking separate, waits for the page callback after the widget disappears,
 and captures only the matching whole-waybill POST. It enters no CPF/CNPJ or account/POD
 flow, and retains no images, tokens, remarks, staff or recipient fields.
