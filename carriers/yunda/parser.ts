@@ -42,13 +42,21 @@ const PICKUP_CODE = /[，,]?\s*取件码\s*[：:]?\s*[0-9A-Za-z][0-9A-Za-z-]{0,3
 
 // Where a parcel waits, in the sentence of that scan: "您的快件已暂存至<station>，地址：<address>，请及时领取签收".
 const WAITING_AT = /已暂存至\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
+// The same with its hours, then its address in brackets: "您的快件已暂存至<station>(08点00-19点00)(<address>)，请及时领取签收".
+const WAITING_WITHIN = /已暂存至\s*([^，,。；;：:()（）]{2,80})(?:[(（][^()（）]*\d点[^()（）]*[)）])?[(（]([^()（）]{2,160})[)）]\s*[，,]\s*请/u;
 // Where it was collected, in its delivery's: "收件人凭取件码在【<station>(<address>)】领取".
 const COLLECTED_AT = /在【([^【】()（）]{2,80})[(（]([^【】]{2,160})[)）]】领取/u;
 
+// A station's own notice in place of its address: "快件已暂存至<address>如有疑问请联系<phone>".
+const NOTICE = /^快件已暂存至\s*|\s*如有疑问.*$/gu;
+
 /** The station or locker a scan's sentence names, then its address on the next line when it is not the name again. */
-function pickupPoint(sentence: string, layout: RegExp): string {
-  const [, name = '', address = ''] = (layout.exec(sentence) ?? []).map((part) => part.trim());
-  return [name, address !== name ? address : ''].filter(Boolean).join('\n');
+function pickupPoint(sentence: string, ...layouts: RegExp[]): string {
+  const found = layouts.map((layout) => layout.exec(sentence)).find(Boolean) ?? [];
+  const [, name = '', written = ''] = found.map((part) => part.trim());
+  const address = written.replace(NOTICE, '');
+  // An address that only lengthens the name, such as with the chain the station belongs to, stands for both.
+  return address.startsWith(name) ? address : [name, address].filter(Boolean).join('\n');
 }
 
 /** Who signed for a parcel, "签收人：<name>"; a mark that it was signed for or went back names nobody. */
@@ -107,7 +115,7 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     const sentence = detail.replace(PICKUP_CODE, '').trim();
     // On the way back the point holds the parcel for its sender.
     if (returning) point = '';
-    else if (stage === 'ready_for_pickup') point = pickupPoint(sentence, WAITING_AT);
+    else if (stage === 'ready_for_pickup') point = pickupPoint(sentence, WAITING_AT, WAITING_WITHIN);
     else if (stage === 'delivered') point = pickupPoint(sentence, COLLECTED_AT) || point;
     const location = /^【([\p{Script=Han}]{1,30}(?:市|县|区))】/u.exec(detail)?.[1];
     events.push({ description, ...(sentence && sentence !== description ? { original_description: sentence } : {}), provider_code: label,

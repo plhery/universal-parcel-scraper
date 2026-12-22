@@ -75,6 +75,10 @@ errors and confirmed answers. An unavailable browser fails fast.
   A parcel shop says
   "Ready to collect" (`PSPLA`) and then "Parcel collected" (`PSPLC`), the recipient's
   collection and so the delivery, as a branch's "Collected" (`EVPLC`, `EVYCL`) is.
+- The place of the scan that keeps an item for its recipient is the `pickup_point`: a branch, a locker or a
+  parcel shop, while it waits and once it is collected there, and the delivery office of
+  "Available for redelivery or collection" while it waits, with DO and CSP in full. That office can also
+  send the item to the door, so a delivery names it only on a Customer Service Point's collection.
 - An item leaving a Customer Service Point ("Collected and Signed at",
   "Collected From Your Customer Service Point") gets no stage: these scans came
   just before a booked redelivery's round, and they could as well be the

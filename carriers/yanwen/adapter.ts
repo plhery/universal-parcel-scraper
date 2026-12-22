@@ -264,6 +264,9 @@ function onDayAlone(event: CarrierEvent): CarrierEvent {
   return day;
 }
 
+/** A scan's stage, where the map leaves a partner's row to the shared rules as the consumer reads it. */
+const reading = (event: CarrierEvent) => event.stage ?? classifyWording(event.description ?? '', 'pending').stage;
+
 /**
  * Events newest first, with each notice on the stage of the staged scan before it and without a place. A partner's
  * arrival rows relayed at the second of a registration, before any scan took the parcel in, are that announcement:
@@ -271,8 +274,6 @@ function onDayAlone(event: CarrierEvent): CarrierEvent {
  */
 function withNotices(events: CarrierEvent[]): CarrierEvent[] {
   const read = [...events];
-  // A partner's rows the map leaves to the shared rules are read as the consumer reads them.
-  const reading = (event: CarrierEvent) => event.stage ?? classifyWording(event.description ?? '', 'pending').stage;
   const announced = new Set(read.flatMap((event) => reading(event) === 'registered' && event.time ? [Date.parse(event.time)] : []));
   let taken = false;
   for (let index = read.length - 1; index >= 0; index--) {
@@ -291,6 +292,26 @@ function withNotices(events: CarrierEvent[]): CarrierEvent[] {
     read[index] = { ...read[index]!, location: '', stage: previous, stage_source: 'none' };
   }
   return read;
+}
+
+// GAASH's arrival at a pickup point, relayed with the point's name and address: "->Name:…,CityName:…,StreetName:…,HouseNumber:…,ZipCode:…,OpeningHours:…".
+const GAASH_POINT = /->Name:(.*?),CityName:(.*?),StreetName:(.*?),HouseNumber:(.*?),ZipCode:(.*?)(?:,OpeningHours:|$)/i;
+// A house number, which no town a scan happened in has: "Sample Street 1", "12 SAMPLE RD", unlike a postcode's digits.
+const HOUSE_NUMBER = /(?<![\p{L}\d-])\d{1,3}\p{L}?(?![\p{L}\d-])/u;
+
+/**
+ * The shop, locker or post office a parcel waits at, or was collected from: the last-mile carrier's scan that kept
+ * it there has the point's own name or address for a place, where another scan has a town.
+ */
+function pickupPoint(events: CarrierEvent[]): string {
+  const waiting = events.find((event) => reading(event) === 'ready_for_pickup' && !yanwenNotice(event.description ?? ''));
+  const gaash = GAASH_POINT.exec(waiting?.description ?? '')?.slice(1).map((part) => part.trim());
+  if (gaash) {
+    const [name, city, street, house, postcode] = gaash;
+    return [name, [street, house].filter(Boolean).join(' '), [postcode, city].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  }
+  const place = waiting?.location ?? '';
+  return HOUSE_NUMBER.test(place) ? place : '';
 }
 
 export function parse(html: string, trackingNumber: string): CarrierResult {
@@ -367,13 +388,14 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (parcel !== number && deliveryNumber !== number) throw new SchemaError('Yanwen', 'Yanwen returned a different or ambiguous shipment (another last-mile number)');
     const handoff = deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? deliveryNumber : '';
     const notes = block.find('.addNotes p').toArray().map((line) => clean($(line).text(), 300));
+    const point = ['ready_for_pickup', 'delivered'].includes(stage ?? reading(heading)) ? pickupPoint(events) : '';
     const partner = handoff ? distributor(notes, handoff, events.flatMap((event) => event.location || []), country) : undefined;
     results.push({ status, ...(stage ? { current_stage: stage } : {}),
       last_status_text: (yanwenCodeOnly(latest.description ?? '') ? heading : latest).description, last_update: latest.time ?? null,
       ...(typeof latest.local_time === 'string' ? { last_update_local: latest.local_time } : {}),
       ...(delivery ? { delivered_at: delivery.time } : {}), ...(parcel !== number ? { canonical_tracking_number: parcel } : {}),
       ...(handoff ? { delivery_tracking_number: handoff, ...(partner ? { delivery_carrier: partner } : {}) } : {}),
-      ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), events: events.slice(0, 100) });
+      ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), ...(point ? { pickup_point: point } : {}), events: events.slice(0, 100) });
   }
   // The server renders desktop and mobile copies. Require them to agree so
   // responsive duplicates cannot silently hide a different result.

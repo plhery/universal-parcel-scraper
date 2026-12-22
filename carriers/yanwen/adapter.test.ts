@@ -883,6 +883,21 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("names the point a parcel waits at from the last mile's scan, when the scan gives its address and not a town", () => {
+    const at = (place: string, wording = 'Shipment is ready for collection from the parcel machine', ...before: Parameters<typeof history>[0]) =>
+      normalizeCarrierResult(history([...before, ['2026-07-03', '10:00:00 [GMT+03]', place, wording]]));
+    expect(at('SAMPLE MARKET Sample Street 44')).toMatchObject({ pickup_point: 'SAMPLE MARKET Sample Street 44' });
+    expect(at('Sample Street, 1, Sample Town').pickup_point).toBe('Sample Street, 1, Sample Town');
+    for (const town of ['SAMPLE TOWN, AZ 00000', '0000-SAMPLE, Cyprus', 'Spain', '']) expect(at(town), town).not.toHaveProperty('pickup_point');
+    // Collected there, and brought to the door after all.
+    const delivered: Parameters<typeof history>[0][number] = ['2026-07-05', '10:00:00 [GMT+03]', '', 'Delivered'];
+    expect(at('Sample Street 44', undefined, delivered)).toMatchObject({ current_stage: 'delivered', pickup_point: 'Sample Street 44' });
+    expect(at('Sample Street 44', undefined, delivered, ['2026-07-04', '10:00:00 [GMT+03]', '', 'Out for delivery'])).not.toHaveProperty('pickup_point');
+    // GAASH names the point in the scan's own words.
+    expect(at('TLV', 'Arrived at pickup location->Name:Sample Shop,CityName:Sample Town,StreetName:Sample Street 1,HouseNumber:,ZipCode:0000000,OpeningHours:Mon,Tue: 09:00-13:00').pickup_point)
+      .toBe('Sample Shop\nSample Street 1\n0000000 Sample Town');
+  });
+
   it('reads a listed sentence with its closing full stop or without it', () => {
     expect(yanwenStatus('ITEM HAS BEEN PRESENTED TO CANADA BORDER SERVICES AGENCY FOR CUSTOMS REVIEW.')?.stage).toBe('customs');
     expect(yanwenStatus('Item has been presented to Canada Border Services Agency for customs review')?.stage).toBe('customs');

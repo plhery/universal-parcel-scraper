@@ -27,6 +27,10 @@ const MOVED = new Set<string>(['in_transit', 'customs', 'out_for_delivery', 'fai
 const COLLECTIONS = new Set(['EVNSC', 'EVNCE', 'EVNCO']);
 // The delivery office's hand-over to the Post Office branch that keeps the item for its recipient.
 const TO_BRANCH: ReadonlySet<string> = new Set(['EVKLC', 'EVKLS']);
+// The item kept for its recipient: at a Post Office branch or a locker, or at a parcel shop, whose collection is the
+// delivery, and at the delivery office's Customer Service Point, from which it can also go out again.
+const AT_COLLECTION_POINT = new Set(['EVPLA', 'LOCFP', 'PSPLA']);
+const AT_DELIVERY_OFFICE = new Set(['EVNDA', 'EVNAE']);
 /** A Parcelforce parcel: PB, its consignment number and the parcel's place in it. */
 const PARCELFORCE_PARCEL = /^PB[A-Z]{2}\d{10}$/;
 
@@ -125,6 +129,26 @@ function scanPlace(value: unknown, destination: string | null): string {
 
 /** A scan's office without the postcode after it, which one of two rows can lack. */
 const officeOf = (place: string | null | undefined): string => (place ?? '').replace(/, ([^,]+)$/, (part, code: string) => POSTCODE.test(code) ? '' : part);
+
+// How Royal Mail shortens its own offices' names: "Example DO", "Example CSP".
+const OFFICE_KINDS: ReadonlyArray<readonly [RegExp, string]> = [[/ DO$/, ' Delivery Office'], [/ CSP$/, ' Customer Service Point']];
+
+/**
+ * The place where an item waits, or where it was collected: that of the scan that kept it there, with the postcode
+ * Royal Mail gives a branch or a locker on a line of its own.
+ */
+function pickupPoint(stage: string | undefined, events: readonly CarrierEvent[]): string {
+  if (stage !== 'ready_for_pickup' && stage !== 'delivered') return '';
+  const waiting = events.find(event => event.stage === 'ready_for_pickup');
+  const code = waiting?.provider_code ?? '';
+  // From the delivery office the item can also go to the door without another scan: only its own collection was there.
+  const collected = stage === 'delivered' ? events.find(event => event.stage === 'delivered')?.provider_code ?? '' : '';
+  if (!AT_COLLECTION_POINT.has(code) && !(AT_DELIVERY_OFFICE.has(code) && (stage === 'ready_for_pickup' || COLLECTIONS.has(collected)))) return '';
+  const place = waiting?.location ?? '';
+  const office = officeOf(place);
+  const name = OFFICE_KINDS.reduce((text, [short, whole]) => text.replace(short, whole), office);
+  return office === place ? name : `${name}\n${place.slice(office.length + 2)}`;
+}
 
 // Royal Mail ends some scans where its page shows the place: "Arrived at", "Item received at",
 // "Due to be delivered today by".
@@ -357,6 +381,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const estimate = delivered ? null : expectedDelivery(mailpiece.estimatedDelivery);
   const signer = !delivered ? '' : cleanScalar(SIGNER.exec(trimmed.find(event => event.stage === 'delivered')?.description ?? '')?.[1]
     ?? SIGNER.exec(statusText)?.[1], 120);
+  const point = pickupPoint(stage ?? undefined, trimmed);
   return {
     status: stage ? statusForStage(stage) : 'unknown',
     ...(stage ? { current_stage: stage } : {}),
@@ -368,6 +393,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(destinationCountry ? { destination_country: destinationCountry } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(point ? { pickup_point: point } : {}),
     events: trimmed,
     ...(trimmed.length ? {} : { summary_only: true }),
   };

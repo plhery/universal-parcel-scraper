@@ -65,6 +65,14 @@ describe('Yunda domestic history', () => {
     // The code that releases it is no part of the address.
     last().trackRecord = '【代收点】您的快件已暂存至示例花园1号柜，地址：示例路1号 取件码：0-0-0000，请及时领取签收';
     expect(point()).toBe('示例花园1号柜\n示例路1号');
+    // A station's own notice in place of its address, and one that gives its hours and its address in brackets.
+    last().trackRecord = '【代收点】您的快件已暂存至示例花园1号店，地址：快件已暂存至示例花园1号店示例驿站如有疑问请联系13000000000，请及时领取签收';
+    expect(point()).toBe('示例花园1号店示例驿站');
+    last().trackRecord = '【代收点】您的快件已暂存至示例小区服务站(08点00-19点00)(快件已暂存至示例小区示例店对面如有疑问请联系13000000000)，请及时领取签收，如有取件码问题';
+    expect(point()).toBe('示例小区服务站\n示例小区示例店对面');
+    last().trackRecord = '【代收点】您的快件已暂存至示例小区服务站(示例路1号)，请及时领取签收';
+    expect(point()).toBe('示例小区服务站\n示例路1号');
+    last().trackRecord = '【代收点】您的快件已暂存至示例花园1号柜，地址：示例路1号，请及时领取签收';
     // The courier takes it out again: it waits nowhere, and a delivery to the door names no point.
     rows(value).push({ ...last(), scanTm: '2026-01-04 09:00:00', status: '派送中', trackRecord: '【代收点】快递员取出，提货点：示例花园1号柜(示例花园1号柜)' });
     expect(point()).toBeUndefined();

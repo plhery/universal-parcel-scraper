@@ -5,8 +5,8 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isYtoOverseasCode, YTO_RETURNED, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
-import { ytoCourier, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSigner } from './wording.js';
+import { isYtoOverseasCode, YTO_AT_WAREHOUSE, YTO_RETURNED, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
+import { ytoAtWarehouse, ytoCollectedAt, ytoCourier, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSigner } from './wording.js';
 
 const PROVIDER = 'YTO Express';
 // The domestic client's /ec/apollo/checkWaybillNo rules. Keep them local so a
@@ -61,10 +61,15 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     if (code === '835' || /^退回(?:[一二三四五六七八九十\d]+次)?$/.test(returnType)
       || /(?:收件人|签收人)\s*[:：]\s*退回(?:[，。,]|$)/.test(details)) returning = true;
     const mapped = ytoStatus(code, ext.signType);
-    const stage = returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
-    if (stage === 'delivered') signer = ytoSigner(details) || signer;
+    // The station's code also marks a warehouse checking in the parcel it is addressed to.
+    const checkedIn = mapped?.stage === 'ready_for_pickup' && !returning && ytoAtWarehouse(details);
+    const stage = checkedIn ? 'in_transit' : returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
+    if (stage === 'delivered') {
+      signer = ytoSigner(details) || signer;
+      if (!returning) pickup = ytoCollectedAt(details) || pickup;
+    }
     if (stage === 'ready_for_pickup' && !returning) pickup = ytoPickupPoint(details) || pickup;
-    const wording = chinese ? label : ytoScan(label)?.wording ?? label;
+    const wording = chinese ? label : checkedIn ? YTO_AT_WAREHOUSE : ytoScan(label)?.wording ?? label;
     const description = returning && mapped?.stage === 'delivered' ? YTO_RETURNED
       : returning && mapped?.stage === 'out_for_delivery' ? 'Out for delivery back to the sender'
         : returning && mapped?.stage === 'ready_for_pickup' ? 'In a parcel locker or station on its way back' : wording;

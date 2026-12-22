@@ -11,6 +11,7 @@ import { sameInstantIdentityPolicy } from '../../app.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, YtoTracker } from './adapter.js';
 import { normalizeYtoNumber, parseYto } from './parser.js';
+import { ytoScan } from './status.js';
 import { withoutYtoContacts, ytoRelayedWording } from './wording.js';
 
 const NUMBER = 'YT0000000000001';
@@ -110,6 +111,50 @@ describe('YTO domestic parser', () => {
     expect(parseYto(value, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example驿站' });
     round.description = '快递员正在派件，请保持电话畅通';
     expect(parseYto(value, NUMBER).events?.[1]!.description).toBe('Out for delivery');
+  });
+
+  it('names the point of a waiting or collected parcel in each form its sentence takes', () => {
+    const value = fixture();
+    const [signed, stored] = value[0].waybillProcessInfo;
+    signed.description = '您的快件已签收，签收人: 示例。';
+    const help = '，如有取件码问题或找不到包裹等问题，请联系站点：13000000000，或联系快递员:13000000000，或致电专属客服95000。感谢使用圆通速递，期待再次为您服务！';
+    const point = () => normalizeCarrierResult(parseYto(value, NUMBER)).pickup_point;
+    for (const [description, expected] of [
+      [`您的快件已到达[代收点](示例小店)示例路1号，请及时取件${help}`, '示例小店\n示例路1号'],
+      [`您的快件已到达[代收点](示例驿站)示例驿站，请及时取件${help}`, '示例驿站'],
+      [`您的快件已到达[代收点]示例路1号，2栋，请及时取件${help}`, '示例路1号，2栋'],
+      [`您的快件已到达[示例驿站]示例路1号101室，请您及时取件${help}`, '示例驿站\n示例路1号101室'],
+      [`您的快件已到达[示例驿站]请到示例圆通取件，请您及时取件${help}`, '示例驿站\n示例圆通'],
+      [`您的快件已到达[示例驿站]快递到达示例园区，请您及时取件${help}`, '示例驿站\n示例园区'],
+      ['您的快件已存放至【Example驿站】，请您及时取件', 'Example驿站'],
+    ] as const) {
+      stored.description = description;
+      expect(point(), description).toBe(expected);
+    }
+    // The delivery names where the parcel was collected, or only the kind of point.
+    signed.description = '您的快件已领取，收件人在[示例超市]取件（凭取件码领取），如有疑问请联系站点：13000000000';
+    expect(point()).toBe('示例超市');
+    signed.description = '您的快件已领取，收件人在[代收点]取件（凭取件码领取），如有疑问请联系站点：13000000000';
+    expect(point()).toBe('Example驿站');
+  });
+
+  it("reads a warehouse's check-in, under the station's code, as no parcel to collect", () => {
+    const value = fixture();
+    value[0].waybillProcessInfo.shift();
+    const scan = value[0].waybillProcessInfo[0];
+    scan.description = '您的包裹已到达【示例仓】，仓库正在验收中，请耐心等待，如有疑问请联系13000000000';
+    const result = parseYto(value, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: "At the recipient's warehouse, being checked in" });
+    expect(result).not.toHaveProperty('pickup_point');
+    expect(result.events?.[0]).toMatchObject({ provider_code: '751', stage: 'in_transit', original_description: scan.description });
+    expect(ytoScan('您的包裹即将到达商家仓库，正在验收中')).toMatchObject({ stage: 'in_transit', wording: "At the recipient's warehouse, being checked in" });
+    // It takes over the row stored as a parcel waiting in a locker, and no other scan does.
+    const policy = sameInstantIdentityPolicy('yto', { supportsScanMatching: true })!;
+    const row = (description: string, providerCode = '751') => ({ description, location: '', providerCode, stage: 'in_transit' });
+    const stored = row('In a parcel locker or pickup station');
+    expect(policy.matches!(row(result.events![0]!.description!), stored)).toBe(true);
+    expect(policy.matches!(row(result.events![0]!.description!, '710'), stored)).toBe(false);
+    expect(policy.matches!(row('Out for delivery'), stored)).toBe(false);
   });
 
   it("reads YTO's sentence as 17TRACK relays it, whole or without the courier", () => {

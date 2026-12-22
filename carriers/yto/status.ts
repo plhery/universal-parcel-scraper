@@ -70,6 +70,9 @@ export function ytoCodeLabel(code: string, signType?: unknown): string | undefin
   return LABELS.get(code);
 }
 
+/** The wording of a warehouse checking in a parcel addressed to it, which YTO files under its locker and station code. */
+export const YTO_AT_WAREHOUSE = "At the recipient's warehouse, being checked in";
+
 /** The wording of a signature on the way back: the sender took the parcel. */
 export const YTO_RETURNED = 'Returned to the sender';
 
@@ -113,6 +116,8 @@ const SCANS: ReadonlyArray<readonly [chinese: string, english: string | null, st
   ['已收入', null, 'in_transit', 'Received at a sorting centre'],
   ['派送扫描', null, 'out_for_delivery', 'Out for delivery'],
   ['签收成功', null, 'delivered', 'Delivered'],
+  // 17TRACK's copy of a warehouse's check-in, which it files as available for pickup.
+  ['您的包裹即将到达商家仓库，正在验收中', null, 'in_transit', YTO_AT_WAREHOUSE],
 ];
 
 function key(label: string): string {

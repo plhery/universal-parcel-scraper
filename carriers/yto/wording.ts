@@ -42,9 +42,37 @@ export function ytoSigner(description: string): string {
   return /^(?:退回|(?:已|正常)?签收)$/u.test(signer) ? '' : signer;
 }
 
-/** The station, shop or locker a parcel waits at: "您的快件已存放至【<point>】，请您及时取件", "快件已到代收点 <point>". */
+// The station, shop or locker a parcel waits at, as its scans' descriptions name it: "您的快件已存放至【<point>】，请您及时取件",
+// "快件已到代收点 <point>".
+const POINTS = [/存放[至在于]\s*【([^【】]{1,120})】/u, /已到(?:达)?代收点\s*[:：【]?\s*([^】，,。；;]{1,120})/u];
+// "您的快件已到达[代收点](<shop>)<address>，请及时取件", "您的快件已到达[妈妈驿站]<address>，请您及时取件": the kind of point or its
+// chain, the shop, then where it is, which a shop also words as an errand, "请到<point>取件".
+const POINT_AND_ADDRESS = /已到达\s*\[([^[\]]{1,40})\]\s*(?:[(（]([^()（）]{1,120})[)）])?\s*([^。；;]{0,160}?)[，,]\s*请您?及时取件/u;
+// Where it was collected, in its delivery's description: "您的快件已领取，收件人在[<point>]取件（凭取件码领取）".
+const COLLECTED_AT = /已领取[，,]\s*收件人在\s*\[([^[\]]{1,120})\]\s*取件/u;
+/** What YTO calls any point that keeps parcels, which names none. */
+const UNNAMED = /^(?:代收点|快递柜|驿站|自提点)$/u;
+
+/** The station, shop or locker a waiting parcel's description names, then its address on the next line where it gives one. */
 export function ytoPickupPoint(description: string): string {
-  return (/存放[至在于]\s*【([^【】]{1,120})】/u.exec(description) ?? /已到(?:达)?代收点\s*[:：【]?\s*([^【】，,。；;]{1,120})/u.exec(description))?.[1]!.trim() ?? '';
+  const [, kind = '', shop = '', where = ''] = (POINT_AND_ADDRESS.exec(description) ?? []).map((part) => (part ?? '').trim());
+  if (kind) {
+    const name = shop || (UNNAMED.test(kind) ? '' : kind);
+    const address = where.replace(/^(?:请到|快递到达|快件已到达?)\s*/u, '').replace(/取件$/u, '').trim();
+    return [name, address === name ? '' : address].filter(Boolean).join('\n');
+  }
+  return POINTS.map((point) => point.exec(description)?.[1]!.trim()).find(Boolean) ?? '';
+}
+
+/** Where a delivered parcel was collected, when its description names the point rather than its kind. */
+export function ytoCollectedAt(description: string): string {
+  const point = COLLECTED_AT.exec(description)?.[1]!.trim() ?? '';
+  return UNNAMED.test(point) ? '' : point;
+}
+
+/** A warehouse checking in a parcel addressed to it, "您的包裹已到达【<warehouse>】，仓库正在验收中": nobody has to fetch it. */
+export function ytoAtWarehouse(description: string): boolean {
+  return /仓库\s*(?:正在)?验收/u.test(description);
 }
 
 // An overseas centre's scan names the centre before its label: "<centre>,已收入".

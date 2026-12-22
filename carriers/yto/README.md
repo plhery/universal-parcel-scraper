@@ -30,6 +30,8 @@ whole beside it, without YTO's hotline, as `original_description`; it names the 
 collected or delivers the parcel with their phone, who signed (`signed_by`) and the station or
 locker where the parcel waits (`pickup_point`). A round's label is followed by its courier:
 "Out for delivery (<name>, <phone>)".
+The locker and station code (`751`) also marks a warehouse checking in a parcel addressed to it
+("仓库正在验收中"): nobody has to collect that parcel, so it stays in transit until it is signed for.
 The feed can send a scan with its code and description but no label or depot. Such a scan
 takes the label the website gives its code, and an arrival or departure takes the first
 place its description names unless that bracket gives a contact. City information (`123`),

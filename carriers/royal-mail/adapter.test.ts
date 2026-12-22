@@ -16,6 +16,7 @@ import {
 import { fetchRoyalMailInBrowser } from './browser.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { resolveResult } from '../../core/result/resolve.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { royalMailScanStage, royalMailStage, royalMailStatus, statusMap } from './status.js';
 import { classifyEvent } from '../../providers/shared/result.js';
 
@@ -308,6 +309,29 @@ describe('Royal Mail structured response', () => {
       ['PSPLC', 'delivered'], ['PSPLA', 'ready_for_pickup'], ['EVKLC', 'in_transit'], ['EVGPD', 'out_for_delivery'],
     ]);
     expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-03T14:13:00Z' });
+  });
+
+  it('names the branch, shop, locker or delivery office an item waits at, and the one it was collected from', () => {
+    const scan = (eventCode: string, eventName: string, hour: number, locationName = '') =>
+      ({ eventCode, eventName, eventDateTime: `2026-01-14T${String(hour).padStart(2, '0')}:00:00Z`, locationName });
+    const point = (statusCategory: string, ...events: Array<ReturnType<typeof scan>>) => normalizeCarrierResult(parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: IN_TRANSIT_NUMBER, events,
+      summary: { statusCategory, statusDescription: statusCategory, lastEventCode: events[0]!.eventCode, lastEventDateTime: events[0]!.eventDateTime },
+    } }, IN_TRANSIT_NUMBER)).pickup_point;
+    const branch = scan('EVPLA', 'Available for collection', 11, 'Example Post Office [ZZ9 9ZZ]');
+    expect(point('Ready for collection', branch)).toBe('Example Post Office\nZZ9 9ZZ');
+    expect(point('Ready for collection', scan('LOCFP', 'Available for collection', 11, 'Example RM Parcel Locker'))).toBe('Example RM Parcel Locker');
+    expect(point('Delivered', scan('EVPLC', 'Collected', 15, 'Example Post Office'), branch)).toBe('Example Post Office\nZZ9 9ZZ');
+    // At the delivery office, which can also send the item out again.
+    const office = scan('EVNDA', 'Available for redelivery or collection', 11, 'Example DO');
+    expect(point('Ready for collection', office)).toBe('Example Delivery Office');
+    expect(point('Ready for collection', scan('EVNDA', 'Available for redelivery or collection', 11, 'Example CSP'))).toBe('Example Customer Service Point');
+    expect(point('Collected', scan('EVNSC', 'Collected and Signed at Your Customer Service Point', 15, 'Example DO'), office)).toBe('Example Delivery Office');
+    expect(point('Delivered', scan('EVKSP', 'Delivered', 15, 'Example DO'), office)).toBeUndefined();
+    expect(point('Delivered', scan('EVKSP', 'Delivered', 15, 'Example DO'), scan('EVGPD', 'Due to be delivered today', 13, 'Example DO'), branch)).toBeUndefined();
+    // Going back to its sender, it waits nowhere; without a place, no point is made up.
+    expect(point('Returned to sender', scan('EVKRS', 'Returned to sender', 15, 'Example DO'), branch)).toBeUndefined();
+    expect(point('Ready for collection', scan('EVPLA', 'Available for collection', 11))).toBeUndefined();
   });
 
   it('reads a missed delivery as kept for collection when the summary repeats the scan that says so', () => {
