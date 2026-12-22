@@ -94,6 +94,22 @@ describe('Andreani HTTP adapter', () => {
     expect(empty.events).toHaveLength(4);
   });
 
+  it('reads the last day the sentence promises, on the year nearest the newest scan', () => {
+    const promised = (sentence: string) => parseAndreani(changed('in-transit', (body) => {
+      Object.assign(body, { fechaEstimadaDeEntrega: sentence });
+    }), IN_TRANSIT).expected_delivery;
+    expect(promised('Lo recibirás, a más tardar, el 28/04')).toBe('2026-04-28');
+    expect(promised('Lo recibirás, a más tardar, el <b>21/4</b>')).toBe('2026-04-21');
+    // A day that has passed by the newest scan, an invalid one, and the delivery's own sentence promise nothing.
+    for (const sentence of ['Lo recibirás, a más tardar, el 20/04', 'Lo recibirás, a más tardar, el 31/04',
+      'Tu envío fue entregado el <b>jueves 12 de marzo a las 11:45hs</b>']) expect(promised(sentence), sentence).toBeNull();
+    const held = changed('in-transit', (body) => {
+      Object.assign(body, { fechaEstimadaDeEntrega: 'Lo recibirás, a más tardar, el 28/04' });
+      body.timelines[1]!.traducciones[0]!.traduccion = 'No logramos realizar la entrega de tu envío. Motivo: Sin Retiro De Custodia -.';
+    });
+    expect(parseAndreani(held, IN_TRANSIT).expected_delivery).toBeNull();
+  });
+
   it('reads an uncollected parcel as an exception, and a line the map does not know as its milestone', () => {
     const uncollected = parseAndreani(changed('in-transit', (body) => {
       body.timelines[1]!.traducciones[0]!.traduccion = 'No logramos realizar la entrega de tu envío. Motivo: Sin Retiro De Custodia -.';
