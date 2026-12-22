@@ -358,6 +358,7 @@ describe('the last day to collect a waiting parcel', () => {
     for (const current_stage of ['in_transit', 'out_for_delivery', 'delivered', 'returned']) {
       expect(normalizeCarrierResult({ ...waiting, current_stage, pickup_deadline })).not.toHaveProperty('pickup_deadline');
     }
+    expect(normalizeCarrierResult({ status: 'delivered', events: [], pickup_deadline })).not.toHaveProperty('pickup_deadline');
     // Without a stage of the adapter's own, the newest scan's decides.
     const scan = (stage: string) => ({ status: 'unknown', pickup_deadline, events: [{ time: '2026-03-02T10:00:00+01:00', description: 'Synthetic scan', stage }] });
     expect(resolveResult(scan('ready_for_pickup')).pickup_deadline).toBe(pickup_deadline);

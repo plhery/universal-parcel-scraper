@@ -372,6 +372,9 @@ describe('a reference several carriers could have issued', () => {
     expect(deliveryHandoff('js-express', 'JSE0000000001', result)).toBeNull();
     expect(deliveryHandoff('js-express', 'JSE0000000001', result, 'de')).toEqual({ carrier: 'imile', number: waybill, basis: 'reference' });
     expect(deliveryHandoff('js-express', 'JSE0000000001', { ...result, destination_country: 'FR' }, 'DE')).toBeNull();
+    // The origin's own country is where the parcel comes from, not where it goes.
+    expect(deliveryHandoff('js-express', 'JSE0000000001', { ...result, destination_country: 'CN' })).not.toBeNull();
+    expect(deliveryHandoff('js-express', 'JSE0000000001', result, 'CN')).toBeNull();
   });
   it('asks nobody where none delivers, about a short run of digits, or the origin about its own number', () => {
     const handoff = (delivery_tracking_number: string, destination_country: string, origin = 'js-express') =>

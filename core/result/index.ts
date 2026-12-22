@@ -364,7 +364,7 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     if (typeof normalized[flag] !== 'boolean') delete normalized[flag];
   }
   if (!isPickupDeadline(normalized.pickup_deadline)
-    || normalized.current_stage !== undefined && normalized.current_stage !== 'ready_for_pickup') delete normalized.pickup_deadline;
+    || (normalized.current_stage ?? (normalized.status === 'delivered' ? 'delivered' : 'ready_for_pickup')) !== 'ready_for_pickup') delete normalized.pickup_deadline;
   // A withdrawal stands only beside no estimate.
   if (normalized.expected_delivery_withdrawn !== true || normalized.expected_delivery != null) delete normalized.expected_delivery_withdrawn;
   const ahead = normalized.written_ahead;

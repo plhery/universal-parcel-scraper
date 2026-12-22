@@ -1850,3 +1850,43 @@ it.each([
 ] as const)('reads %s as the carriers that word it so map it', (wording, stage) => {
   expect(trackingLanguageStage(wording)).toBe(stage);
 });
+
+it.each([
+  // A return handed to a hub or a carrier is not back with its sender, nor is one that did not reach the return address.
+  ['RTO delivered to hub', 'in_transit'], ['Return delivered to courier', 'in_transit'], ['Return delivered to post office', 'in_transit'],
+  ['Return delivered to the original sender', 'returned'], ['RTO Delivered on 12 Dec', 'returned'],
+  ['Not delivered to return address', 'exception'], ['Could not be delivered to the return address', 'exception'], ['Being delivered to return address', 'exception'],
+  // A parcel the sender still has to hand over, or one to ask about if it does not come.
+  ['The shipment has not been delivered to DHL yet', 'in_transit'], ['The parcel has not been delivered to the carrier by the sender', 'in_transit'],
+  ['Out for delivery. If your parcel has not been delivered by 8pm, please contact us', 'out_for_delivery'],
+  ["Delivered. If your parcel hasn't been delivered, contact us", 'delivered'], ['The parcel has not been delivered to the recipient', 'failed_attempt'],
+  // Why a delivery has not come yet counts.
+  ['The parcel has not yet been delivered because the recipient was not at home', 'failed_attempt'],
+  ['The parcel has not yet been delivered, it is damaged', 'exception'], ['The parcel has not yet been delivered due to customs hold', 'customs'],
+  // A collection the recipient missed, not the sender's.
+  ['Pickup failed: customer did not collect', 'failed_attempt'], ['Failed collection from pickup point', 'failed_attempt'],
+  ['Failed pickup at post office', 'failed_attempt'], ['Pickup failed - not collected from pickup point', 'exception'],
+  ['Collection failed attempt: Collection not collected (Postponed - Sender Not Available)', 'registered'],
+  // What became of the rest of a shipment delivered in part.
+  ['Partially delivered, remaining pieces refused', 'exception'], ['Partially delivered. Remaining parcels returned to sender', 'returned'],
+  ['Partially delivered. Remaining pieces delivered', 'delivered'], ['Partially delivered: 2 of 3 pieces', 'in_transit'],
+  // Collected from the point the scan names.
+  ['Delivered to locker, collected', 'delivered'], ['Das Paket wurde im DHL Paketshop zugestellt und abgeholt', 'delivered'],
+  ['Consegnata al locker e ritirata', 'delivered'], ['Entregado en PUDO y recogido por el cliente', 'delivered'],
+  ['Delivered to locker, not yet collected', 'ready_for_pickup'], ['Delivered to pickup point, to be collected by 12 May', 'ready_for_pickup'],
+  // A delivery that follows its forecast, and the round whatever else the scan says of it.
+  ['Voraussichtliche Lieferung: 12.12.2026. Die Sendung wurde zugestellt.', 'delivered'], ['Voraussichtliche Ankunft 14:30. Paket zugestellt', 'delivered'],
+  ['Voraussichtliche Lieferung am 12.12. Die Sendung wurde zugestellt.', 'delivered'], ['Die Sendung wird am 12.12. an den Absender zugestellt', 'returned'],
+  ['Die Sendung befindet sich in der Zustellung. Voraussichtliche Zustellung geplant 14:00-16:00 Uhr', 'out_for_delivery'],
+  ['Die Sendung ist in der Zustellung, es kommt zu Verzögerungen', 'out_for_delivery'],
+  ['Die Sendung wurde für die Zustellung vorbereitet und befindet sich in der Zustellung', 'out_for_delivery'],
+] as const)('reads %s by what it reports', (wording, stage) => {
+  expect(classifyWording(wording).stage).toBe(stage);
+});
+
+it('reads a long line of opening hours at once', () => {
+  const hours = `Voraussichtlich ab 12.12. abholbereit, ${'Mo 08.00-12.00, Di 08.00. '.repeat(40)}`;
+  const start = performance.now();
+  classifyWording(hours);
+  expect(performance.now() - start).toBeLessThan(500);
+});

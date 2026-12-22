@@ -227,6 +227,6 @@ describe('OCK status vocabulary', () => {
     const wording = 'Your package has been handed over to the courier supplier';
     expect(scopedWordingStage(wording, { carrier: 'ock-cn', provider: '17TRACK' })).toBe('in_transit');
     expect(scopedWordingStage(wording, { carrier: 'first-line', provider: '17TRACK' })).toBeUndefined();
-    expect(classifyEvent(wording)).toMatchObject({ stage: 'out_for_delivery' });
+    expect(classifyEvent(wording)).toMatchObject({ stage: 'in_transit' });
   });
 });

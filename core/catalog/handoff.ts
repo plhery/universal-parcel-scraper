@@ -214,11 +214,14 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
   }
   // A downstream reference binds the two identities, but does not prove its
   // operator. The carrier whose high-confidence rule claims it may be asked, or
-  // the only one it fits that delivers where the parcel goes.
+  // the only one it fits that delivers where the parcel goes: its destination,
+  // else the country it is looked up from, unless that is the origin's own.
   if (!target && result.delivery_tracking_number) {
     const detected = detectCarrierMatch(reference);
+    const hint = countryHint?.trim().toUpperCase();
+    const looked = hint && hint !== CARRIER_DEFINITIONS[carrier as CarrierId]?.countries?.[0] ? hint : undefined;
     target = detected.confidence === 'high' ? detected.carrier
-      : localReferenceCarrier(carrier, reference, detected, countryCode(destination ?? countryHint?.trim().toUpperCase()));
+      : localReferenceCarrier(carrier, reference, detected, countryCode(destination ?? looked));
     if (target) basis = 'reference';
   }
   // Compatibility with the common AliExpress Swiss letter-post journey. This

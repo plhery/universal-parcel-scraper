@@ -12,6 +12,6 @@
     {"wording": "Custom Clearance in process - Import", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The import clearance after the landing."},
     {"wording": "Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The import release, before the hand-over to the destination's warehouse."},
     {"wording": "Warehouse handover, awaiting scanning, extraction, and internet access", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The destination's warehouse taking the parcel in after the import release, before the hand-over to the delivery company."},
-    {"wording": "Your package has been handed over to the courier supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the delivery company in the destination country, placed by a town of its network; the row can come again a day later from another of its towns. Not the delivery round the shared rules read in a hand-over to a courier."}
+    {"wording": "Your package has been handed over to the courier supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the delivery company in the destination country, placed by a town of its network; the row can come again a day later from another of its towns."}
   ]
 }
