@@ -272,7 +272,9 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     const description = chinaPostDescription(scan.operation, state);
     if (!description) throw new SchemaError(PROVIDER, 'China Post returned a scan without a readable status');
     const local = atDestination(scan, destination);
-    const location = placeOfScan(scan, local ? country : undefined);
+    // The request for its taxes (562) names no office, and a row stored before its clock was the destination's shows none.
+    const unplaced = code === '562' && !clean(scan.orgName, 100) && !cleanScalar(scan.orgCode, 8);
+    const location = placeOfScan(scan, local && !unplaced ? country : undefined);
     const coded = chinaPostStatus(code, state);
     // A delivery logged after the item went back to its sender, as at an office in China for an item bound abroad,
     // is that return delivered, not the item reaching its addressee.
