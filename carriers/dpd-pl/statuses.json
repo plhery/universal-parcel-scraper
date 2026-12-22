@@ -49,9 +49,9 @@
     {"wording": "Zwrot przesyłki exportowej", "stage": "returned", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The Polish of \"Return of an export shipment\"."},
     {"wording": "Przesłanie od innego oddziału za granicą", "stage": "in_transit", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The Polish of \"Redirection to other depot\", for a depot abroad."},
     {"wording": "Przesyłka doręczona", "stage": "delivered", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Parcel delivered\".", "template": "delivered"},
-    {"wording": "Powiadomienie mail", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Mail notification\"; a message to the recipient, with no stage of its own."},
-    {"wording": "Powiadomienie SMS", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"SMS notification\"; a message to the recipient, with no stage of its own."},
-    {"wording": "Wysłano powiadomienie", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Sent notification\"; a message to the recipient, with no stage of its own."},
+    {"wording": "Powiadomienie mail", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Mail notification\"; a message to the recipient, not a movement: it has no stage of its own and the parcel keeps the one it had."},
+    {"wording": "Powiadomienie SMS", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"SMS notification\"; a message to the recipient, not a movement: it has no stage of its own and the parcel keeps the one it had."},
+    {"wording": "Wysłano powiadomienie", "language": "pl", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The Polish of \"Sent notification\"; a message to the recipient, not a movement: it has no stage of its own and the parcel keeps the one it had."},
     {"wording": "Not delivered to pickup point - closed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The pickup point was closed on the round."},
     {"wording": "Parcel stored in pickup point", "stage": "ready_for_pickup", "note": "Written on the mornings after the pickup point took the parcel in, while the recipient has not collected it.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22"}
   ]
