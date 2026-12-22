@@ -153,10 +153,12 @@ function hasCheckedShape(number: string): boolean {
  * A number of ten characters or more pasted twice in a row reads once, unless it
  * repeats one character, which is no number. So does one pasted into itself, as
  * with the cursor before its last letters (EN, nine digits, the number again and
- * JP), when its own shape's check digit holds.
+ * JP), when its own shape's check digit holds. The word COPIED after a number is what a page's copy
+ * button said beside it: no carrier issues a number that ends with it.
  */
 export function normalizeTrackingNumber(raw: string): string {
-  const typed = raw.toUpperCase().replace(/[\s.-]/g, '');
+  const entered = raw.toUpperCase().replace(/[\s.-]/g, '');
+  const typed = /^([A-Z\d]*\d{6}[A-Z]{0,3})COPIED$/.exec(entered)?.[1] ?? entered;
   const read = pastedTwice(typed) ?? typed;
   const misread = /^([A-Z]{5}[\dO]{10})(?:QY|YO)$/.exec(read)
     ?? /^((?!FEI|UTECP|WNB|YTTGJ|ZLX)[A-Z]{5}[\dO]{10})Y[A-Z]$/.exec(read);

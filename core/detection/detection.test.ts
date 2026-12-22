@@ -1606,6 +1606,14 @@ describe('the detection engine', () => {
     expect(parseTrackingInput('Copied!')).toMatchObject({ trackingNumber: '', source: 'none' });
   });
 
+  it('reads a number stored with the word its copy button said as the number alone', () => {
+    expect(normalizeTrackingNumber('01234567890128COPIED')).toBe('01234567890128');
+    expect(normalizeTrackingNumber('rr 123 456 785 de copied')).toBe('RR123456785DE');
+    expect(detectCarrierMatch('01234567890128COPIED')).toEqual(detectCarrierMatch('01234567890128'));
+    // Too few digits before the word for a number.
+    expect(normalizeTrackingNumber('AB123COPIED')).toBe('AB123COPIED');
+  });
+
   it('leaves out a tracking word pasted onto a number only when a carrier confidently claims the rest', () => {
     for (const input of ['SuiviJRT0000000001MM', 'SUIVIJRT0000000001MM', 'Suivi:JRT0000000001MM', 'trackingJRT0000000001MM']) {
       expect(parseTrackingInput(input), input).toMatchObject({ trackingNumber: 'JRT0000000001MM', carrier: 'jrt', confidence: 'high' });

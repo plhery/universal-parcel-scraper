@@ -163,9 +163,8 @@ const holdsWord = (entry: string) => /\s/.test(entry) && WORD.test(entry);
  * colis 12345678" holds no number whole. A label of an order's or a phone's
  * number names no tracking number, and a date after a label is no number.
  */
-function numberEnteredWhole(entry: string): { number: string; labelled: boolean } | undefined {
-  if (entry.includes('://') || isHostName(entry)) return undefined;
-  const input = entry.replace(COPIED, '');
+function numberEnteredWhole(input: string): { number: string; labelled: boolean } | undefined {
+  if (input.includes('://') || isHostName(input)) return undefined;
   const alternatives = input.split(/\s+/).reduce<string[]>((groups, word) => {
     if (ALTERNATIVE.test(word)) groups.push('');
     else groups[groups.length - 1] += word;
@@ -201,7 +200,7 @@ function numberEnteredWhole(entry: string): { number: string; labelled: boolean 
  * only for that carrier's own numbers, and a link no carrier owns names none.
  */
 export function parseTrackingInput(raw: string): TrackingInputMatch {
-  const input = raw.trim();
+  const input = raw.trim().replace(COPIED, '');
   if (!input) {
     return {
       trackingNumber: '',
