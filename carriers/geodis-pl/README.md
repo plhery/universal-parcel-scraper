@@ -32,7 +32,8 @@ the separate [`geodis`](../geodis/README.md) carrier.
 - The history gives wall clocks without an offset, and the page appends a fixed `+0100` for
   display only. Read as UTC or as UTC+1, a scan made just before a read would fall after it. As
   Warsaw summer time it falls just before. Scans at Polish terminals (branch codes starting with
-  `PL`) are therefore read on Warsaw time. A terminal abroad keeps its wall clock.
+  `PL`) are therefore read on Warsaw time. A terminal abroad keeps its wall clock. A delivery at
+  midnight sharp, as a partner abroad can report one, is dated by its day alone.
 - A pseudo-scan (code 300) cancels the delivery, return and claim scans before it, as the page's
   label says. The adapter drops it together with them. A claim (500) records a complaint and
   keeps the stage the shipment had. It never decides the status.

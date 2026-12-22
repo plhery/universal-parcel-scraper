@@ -110,6 +110,19 @@ describe('GEODIS Poland HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('dates a delivery stamped at midnight sharp by its day alone', () => {
+    const rows = history('history-in-transit');
+    rows.push({ TS_SCAN: 100, TS_SCAN_TEXT: 'delivered', TS_SCAN_BRANCH: 'PLCZE', TS_SCAN_PLACE: 'CZECHOWICE-DZ.', TS_TIME: '2026-01-16T00:00:00' });
+    const result = parseGeodisPlHistory(rows, summary, LATER);
+    expect(result.events![0]).toMatchObject({ local_time: '2026-01-16', description: 'Delivered', stage: 'delivered' });
+    expect(result.events![0]).not.toHaveProperty('time');
+    expect(result).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-01-16' });
+    expect(result).not.toHaveProperty('delivered_at');
+    // Any other scan keeps the clock it states.
+    rows.splice(-1, 1, { TS_SCAN: 40, TS_SCAN_TEXT: 'inbound', TS_SCAN_BRANCH: 'PLCZE', TS_SCAN_PLACE: 'CZECHOWICE-DZ.', TS_TIME: '2026-01-16T00:00:00' });
+    expect(parseGeodisPlHistory(rows, summary, LATER).events![0]).toMatchObject({ time: '2026-01-16T00:00:00+01:00' });
+  });
+
   it('reads a history of one scan that comes as that row alone, not in a list', () => {
     const [row] = history('history-in-transit');
     expect(parseGeodisPlHistory(row, summary, LATER)).toEqual(parseGeodisPlHistory([row], summary, LATER));

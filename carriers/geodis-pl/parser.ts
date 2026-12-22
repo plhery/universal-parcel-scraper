@@ -146,13 +146,15 @@ function projectRow(row: unknown): Scan {
   const description = GEODIS_PL_LABELS[code] ?? field(row, 'TS_SCAN_TEXT', 200);
   if (!description) throw new SchemaError(PROVIDER, 'GEODIS Poland returned a scan without its wording');
   const country = BRANCH.exec(branch)?.[1];
-  const instant = country === 'PL' ? zonedTime(wall, "yyyy-MM-dd'T'HH:mm:ss", HOME) : null;
+  // A partner's delivery abroad can give its day alone, at midnight sharp.
+  const day = code === '100' && wall.endsWith('T00:00:00') ? wall.slice(0, 10) : '';
+  const instant = country === 'PL' && !day ? zonedTime(wall, "yyyy-MM-dd'T'HH:mm:ss", HOME) : null;
   const location = place && country && country !== 'PL' ? `${place} - ${country}` : place;
   return {
     code,
     wall,
     event: {
-      ...(instant ? { time: instant.iso } : { local_time: wall }),
+      ...(instant ? { time: instant.iso } : { local_time: day || wall }),
       description,
       ...(location ? { location } : {}),
       provider_code: code,
