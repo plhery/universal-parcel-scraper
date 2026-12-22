@@ -157,6 +157,16 @@
       "id": "chronopost-mk",
       "pattern": "^MK\\d{9}FR$",
       "confidence": "low"
+    },
+    {
+      "id": "chronopost-fl",
+      "pattern": "^FL\\d{9}FR$",
+      "confidence": "low"
+    },
+    {
+      "id": "chronopost-nx",
+      "pattern": "^NX\\d{9}FR$",
+      "confidence": "low"
     }
   ]
 }

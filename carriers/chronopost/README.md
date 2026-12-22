@@ -74,7 +74,7 @@ XM, XN, XR, XS, XU, XW, PC or ZM, twelve digits and a check character select Chr
 tracker answers those numbers, which no public source documents. The character, a digit or a
 letter, follows ISO 7064 Mod 37,36 over the whole number, as in the DPD parcel number. XN, XS or
 XW and twelve digits without it, or with one that fails, only suggest Chronopost, as a failed one
-does behind XM, XR, XU or PC. So do GC, GL, MK or NT, nine digits and FR
+does behind XM, XR, XU or PC. So do FL, GC, GL, MK, NT or NX, nine digits and FR
 without an S10 check digit: Chronopost's own scans answer them, so the failed digit is no typo.
 EL, nine digits and FR with the check digit select Chronopost, not La Poste as other French
 postal numbers do: Chronopost's tracker answers them and La Poste's feed does not know them.
