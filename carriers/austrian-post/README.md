@@ -32,6 +32,13 @@ offset, so the adapter keeps `einzelsendung`, whose timestamps state their
 offset. Both word scans in German, or in English with `Accept-Language: en`;
 the adapter asks in German.
 
+A parcel that waits at a branch, a partner or a pickup station names it by a key
+(`branchkey`). A second keyless read, of the directory the website's redirection
+form uses (`branchservice/core/graphql`), gives that branch's name and address
+as the pickup point; the history stands without it. The reply's own
+`pickupInformation`, with the code and the last day, stays empty without an
+account.
+
 The public read keeps a daily call quota for each address, renewed at midnight
 UTC. Once it is spent, the read answers HTTP 403 with the time left, and the
 adapter reports a rate limit lasting until then. The catalog's `refresh` paces
@@ -65,7 +72,17 @@ delivery. A partner abroad can file a later scan under acceptance, as a parcel
 station abroad taking the parcel in after the round (`ANI`, reason `PSP`), and
 the summary falls back to accepted (`AN`): the result then follows the newest
 scan past acceptance.
-Timestamps carry explicit offsets, which are preserved. A scan place given
+Timestamps carry explicit offsets, which are preserved, except on a partner's
+scans abroad. A post or a EURODIS member reports them to the minute on its own
+wall clock, and Austrian Post gives them Vienna's offset: beside the partner's
+own scans, they came an hour late from Romania, Bulgaria and Lithuania and an hour early from
+Britain. The adapter reads such a scan on the clock of the country it names, or,
+without a place, of the sending post until the item arrives and of the
+destination after that. A dispatch (`EXP`) at an office named by its UPU code
+keeps its instant, which Romania's post confirms. The arrival, the round or the
+delivery abroad names the destination country.
+
+A scan place given
 only as `PLZ` and a postcode, or as `PLZ` and a country code with or without
 part of a postcode (`PLZ DE`), is the delivery area: the scan's place is that
 postcode and country, without the word. A facility keeps its name and the
@@ -123,8 +140,7 @@ posts' other `JJ` plates. No rule suggests Austrian Post for fourteen digits, wh
 Hermes Germany's and DPD's numbers share, so a Hermes number reaches it when
 Hermes Austria's lookup hands the parcel over or the caller names Austrian
 Post. Account-only delivery
-options and recipient details are not retrieved. The estimate follows the
-page's code and has not been checked against a live value. A shipment listed
+options and recipient details are not retrieved. A shipment listed
 without scans is a `NoHistoryError` and GraphQL errors are inconclusive;
 either way another source can help.
 

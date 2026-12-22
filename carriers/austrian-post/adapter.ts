@@ -5,7 +5,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
-import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { austrianPostPlace } from './identity.js';
@@ -16,6 +16,10 @@ const PROVIDER = 'Austrian Post';
 // the official client calls this read without the optional account token.
 const ENDPOINT = 'https://api.post.at/sendungen/sv/graphqlPublic';
 const ZONE = 'Europe/Vienna';
+// The website's public directory of branches, partners and pickup stations, which its redirection form reads.
+const BRANCHES = 'https://api.post.at/branchservice/core/graphql';
+const BRANCH_KEY = /^\d{17}$/;
+const BRANCH_TIMEOUT_MS = 3_000;
 // Austrian Post's wording for an arrival in the destination country (IMP).
 const ARRIVED = 'Sendung im Zielland angekommen';
 // A scan place in Romania, where EURODIS hands Austrian Post's parcels to FAN Courier, as its tracker names
@@ -36,6 +40,30 @@ const PLACEHOLDER = 'unknown';
 const PAGE_LABELS: Readonly<Record<string, string>> = {
   'ANI/PSP': 'Sendung an Paketstation im Ausland angenommen',
 };
+
+// An office named by its UPU code ("PLZ ROBUHB, Rumänien").
+const POSTAL_OFFICE = /^[A-Z]{6}$/;
+// The country alone, for a scan placed by its code ("PLZ IT").
+const COUNTRY_AREA = /^PLZ\s+([A-Z]{2})$/;
+// The scans of a parcel in the country it goes to: its arrival, its round and its delivery.
+const AT_DESTINATION: ReadonlySet<string> = new Set(['IMP', 'AZT', 'IZ']);
+
+/** The country a scan names, by its code or in the place of a delivery area. */
+function scanCountry(raw: Record<string, unknown>): string | null {
+  return countryCode(raw.eventcountry) ?? countryCode(COUNTRY_AREA.exec(clean(raw.eventPlaceName, 200))?.[1]);
+}
+
+/**
+ * The zone of a partner's scan, or null for a scan whose offset stands. A partner abroad, a post or a member of the
+ * EURODIS network, reports its scans to the minute on its own wall clock, and Austrian Post gives them Vienna's offset:
+ * they came an hour late from Romania, Bulgaria and Lithuania and an hour early from Britain, against the partner's own
+ * scans. A dispatch at an office named by its UPU code (`EXP`, "ROBUHB") kept its instant.
+ */
+function partnerZone(raw: Record<string, unknown>, timestamp: number, country: string | null): string | null {
+  if (!country || country === 'AT' || timestamp % 60_000 !== 0) return null;
+  if (clean(raw.status, 32) === 'EXP' && POSTAL_OFFICE.test(clean(raw.eventpostalcode, 32))) return null;
+  return countryTimeZone(country);
+}
 
 /** The time until the address's quota renews, when the refusal says it is spent. */
 function quotaWaitMs(error: UpstreamHttpError): number | undefined {
@@ -93,6 +121,15 @@ export function normalizeAustrianPostNumber(raw: string): string {
   return number;
 }
 
+/** A branch of the directory: its name, then its street and its town. */
+export function austrianPostBranch(payload: unknown, key: string): string | null {
+  const branch = isRecord(payload) && isRecord(payload.data) && isRecord(payload.data.branch) ? payload.data.branch : null;
+  if (!branch || clean(branch.branchkey, 32) !== key) return null;
+  const address = isRecord(branch.address) ? branch.address : {};
+  const join = (...parts: unknown[]) => parts.map((part) => clean(part, 120)).filter(Boolean).join(' ');
+  return [clean(branch.longname, 160), join(address.streetname, address.streetnumber), join(address.postalcode, address.city)].filter(Boolean).join('\n') || null;
+}
+
 export function parseAustrianPostResponse(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeAustrianPostNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER);
@@ -119,15 +156,29 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
   // The tracking page takes the newest scan's reason from the feed's order, oldest first.
   let newestReason = '';
   let inRomania = false;
+  // An item another post sends to Austria, unlike a parcel for Germany under its S10 number there, has no number of Austrian Post's.
+  const sender = isValidS10TrackingNumber(own) && !/^\d{22}$/.test(clean(parcel.originalIdentityCode, 64)) && !own.endsWith('AT') ? own.slice(-2) : null;
+  let arrived = false;
+  let destination: string | null = null;
   parcel.sendungsEvents.forEach((raw, index) => {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'Austrian Post returned an invalid scan');
     if (ROMANIA.test(clean(raw.eventPlaceName, 200))) inRomania = true;
     const reason = clean(raw.reasontypecode, 32);
     newestReason = reason;
-    const time = explicitOffsetTime(raw.timestamp);
-    if (!time) throw new SchemaError(PROVIDER, 'Austrian Post returned an incomplete scan');
+    const stated = explicitOffsetTime(raw.timestamp);
+    if (!stated) throw new SchemaError(PROVIDER, 'Austrian Post returned an incomplete scan');
     const given = clean(raw.trackingDesc, 500);
     const code = clean(raw.status, 32);
+    // A scan with no place is where the parcel was: with the post that sends it, then in the country it arrived in.
+    const country = scanCountry(raw) ?? (clean(raw.eventPlaceName, 200) ? null : sender && code === 'IMP' ? 'AT' : arrived ? destination : sender);
+    if (AT_DESTINATION.has(code)) {
+      if (code === 'IMP') arrived = true;
+      if (sender) destination = 'AT';
+      else if (country && country !== 'AT') destination = country;
+    }
+    const zone = partnerZone(raw, stated.timestamp, country);
+    const read = zone ? isoTime(DateTime.fromMillis(stated.timestamp, { zone: ZONE }).toFormat("yyyy-MM-dd'T'HH:mm:ss"), zone) : null;
+    const time = read && read.timestamp !== stated.timestamp ? read : stated;
     // The placeholder "unknown" is no wording: post.at's own query labels some of those scans by their code and reason.
     const wording = given.toLowerCase() === PLACEHOLDER ? PAGE_LABELS[`${code}/${reason}`] ?? '' : given;
     const providerCode = /^[A-Z0-9]{1,8}$/.test(code) ? code : '';
@@ -181,7 +232,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
   const status = mapped?.status ?? 'unknown';
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   // The newest wording; a scan without any never gives the status text.
-  const text =events.find((event) => event.description)?.description ?? null;
+  const text = events.find((event) => event.description)?.description ?? null;
   return {
     status, ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: text, last_update: events[0]!.time!, expected_delivery: expected?.expected_delivery ?? null,
@@ -189,6 +240,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     ...(weight === null ? {} : { weight_kg: weight }),
     ...(measured ? { dimensions_text: `${sides.join(' × ')} cm` } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(own && own !== number && !secondPlate ? { canonical_tracking_number: own } : {}),
     ...(inRomania && EURODIS_BARCODE.test(own) ? { delivery_carrier: 'fan-courier', delivery_tracking_number: own } : {}),
     events,
@@ -203,7 +255,8 @@ export class AustrianPostTracker {
     const budgetMs = context.budgetMs ?? this.options.timeoutMs ?? 15_000;
     if (!Number.isFinite(budgetMs) || budgetMs <= 0) throw new TypeError('Austrian Post timeout must be positive');
     context.signal?.throwIfAborted();
-    const query = `query { einzelsendung(sendungsnummer: "${number}") { sendungsnummer activeIdentityCode originalIdentityCode status weight dimensions { length width height } estimatedDelivery { startDate endDate startTime endTime } sendungsEvents { timestamp status reasontypecode trackingDesc eventPlaceName } } }`;
+    const deadline = performance.now() + budgetMs;
+    const query = `query { einzelsendung(sendungsnummer: "${number}") { sendungsnummer activeIdentityCode originalIdentityCode status weight dimensions { length width height } estimatedDelivery { startDate endDate startTime endTime } branchkey sendungsEvents { timestamp status reasontypecode trackingDesc eventPlaceName eventcountry eventpostalcode } } }`;
     try {
       const { bytes } = await fetchBounded(ENDPOINT, {
         method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) }, body: JSON.stringify({ query }),
@@ -214,12 +267,42 @@ export class AustrianPostTracker {
         }),
       });
       context.signal?.throwIfAborted();
-      return parseAustrianPostResponse(parseJsonBytes(bytes, PROVIDER), number);
+      const payload = parseJsonBytes(bytes, PROVIDER);
+      const result = parseAustrianPostResponse(payload, number);
+      const point = await this.pickupPoint(payload, result, deadline - performance.now(), context);
+      return point ? { ...result, pickup_point: point } : result;
     } catch (error) {
       if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) throw new TransportError(PROVIDER, 'Austrian Post tracking endpoint is unavailable', { cause: error });
       const wait = error instanceof UpstreamHttpError ? quotaWaitMs(error) : undefined;
       if (wait !== undefined) throw new RateLimitedError(PROVIDER, wait, 'Austrian Post has spent the tracking quota of this address', { cause: error });
       throw error;
+    }
+  }
+
+  /**
+   * The branch, partner or pickup station a parcel waits at or was collected from: the reply gives its key, and the
+   * website's directory its name and address. The history stands without it.
+   */
+  private async pickupPoint(payload: unknown, result: CarrierResult, leftMs: number, context: TrackingContext): Promise<string | null> {
+    const parcel = isRecord(payload) && isRecord(payload.data) && isRecord(payload.data.einzelsendung) ? payload.data.einzelsendung : {};
+    const key = clean(parcel.branchkey, 32);
+    const waited = result.current_stage === 'ready_for_pickup'
+      || (result.current_stage === 'delivered' && result.events?.some((event) => event.stage === 'ready_for_pickup'));
+    if (!BRANCH_KEY.test(key) || !waited || leftMs < 500) return null;
+    try {
+      const { bytes } = await fetchBounded(BRANCHES, {
+        method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
+        body: JSON.stringify({ query: `query { branch(branchKey: "${key}") { branchkey longname address { streetname streetnumber postalcode city } } }` }),
+      }, {
+        provider: PROVIDER, maxBytes: 100_000, timeoutMs: Math.min(BRANCH_TIMEOUT_MS, Math.floor(leftMs)),
+        fetcher: (input, init) => (this.options.fetcher ?? fetch)(input, {
+          ...init, signal: AbortSignal.any([...(context.signal ? [context.signal] : []), ...(init?.signal ? [init.signal] : [])]),
+        }),
+      });
+      return austrianPostBranch(parseJsonBytes(bytes, PROVIDER), key);
+    } catch {
+      context.signal?.throwIfAborted();
+      return null;
     }
   }
 }

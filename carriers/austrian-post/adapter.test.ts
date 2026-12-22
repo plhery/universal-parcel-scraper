@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, AustrianPostTracker, normalizeAustrianPostNumber, parseAustrianPostResponse } from './adapter.js';
+import { adapter, austrianPostBranch, AustrianPostTracker, normalizeAustrianPostNumber, parseAustrianPostResponse } from './adapter.js';
 import type { SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { austrianPostPlace, sameInstantIdentityPolicy } from './identity.js';
 import { austrianPostEventStatus, austrianPostSummaryStatus, statusMap } from './status.js';
@@ -355,6 +355,103 @@ describe('Austrian Post public tracking', () => {
     // Before the network names its barcode, there is no number FAN would answer.
     Object.assign(payload.data.einzelsendung, { sendungsnummer: ABROAD, activeIdentityCode: ABROAD });
     expect(parseAustrianPostResponse(payload, ABROAD)).not.toHaveProperty('delivery_carrier');
+  });
+
+  describe("a partner's scans abroad", () => {
+    const scan = (timestamp: string, status: string, trackingDesc: string, eventPlaceName = '', eventcountry: string | null = null, eventpostalcode = '') => (
+      { timestamp: `${timestamp}.000+00:00`, status, reasontypecode: '', trackingDesc, eventPlaceName, eventcountry, eventpostalcode });
+    const read = (number: string, sendungsEvents: unknown[], original = number) => parseAustrianPostResponse({ data: { einzelsendung: {
+      sendungsnummer: number, activeIdentityCode: number, originalIdentityCode: original, status: 'IV', sendungsEvents } } }, number);
+    const times = (result: ReturnType<typeof read>) => result.events!.map((event) => event.time);
+
+    it("reads them on their country's clock, which Austrian Post gives Vienna's offset, and names the destination", () => {
+      // The EURODIS member's own tracker had these scans at the same wall clock in Romania.
+      const romania = read(EURODIS, [
+        scan('2026-12-01T21:46:56', 'BEI', 'Sendung im Logistikzentrum in Bearbeitung', 'Synthetic logistics centre, PLZ 1000', 'AT', '1000'),
+        scan('2026-12-02T18:18:00', 'TRA', 'Sendung ist bei Logistikpartner∗in in Bearbeitung', 'PLZ Budapest, Ungarn', 'HU', 'Budapest'),
+        scan('2026-12-03T01:54:00', 'IMP', 'Sendung im Zielland angekommen', 'PLZ Eurodis, Rumänien', 'RO', 'Eurodis'),
+        scan('2026-12-03T08:44:00', 'AZT', 'Sendung in Zustellung', 'PLZ Beispielort, Rumänien', 'RO', 'Beispielort'),
+        // To the second, a scan is Austrian Post's own.
+        scan('2026-12-03T09:44:21', 'RU', 'Verzögerung bei der Bearbeitung der Sendung', 'PLZ Beispielort, Rumänien', 'RO', 'Beispielort'),
+      ], ABROAD);
+      expect(times(romania)).toEqual(['2026-12-03T09:44:21Z', '2026-12-03T09:44:00+02:00', '2026-12-03T02:54:00+02:00', '2026-12-02T18:18:00Z', '2026-12-01T21:46:56Z']);
+      expect(romania).toMatchObject({ destination_country: 'RO' });
+      expect(romania).not.toHaveProperty('origin_country');
+      // Parcelforce's own scans had these an hour later, also at its office of exchange and for the one without a place.
+      const britain = read(RETURNED, [
+        scan('2026-12-07T10:47:00', 'EXP', 'Sendung ist am Flughafen angekommen und ins Zielland unterwegs.', 'PLZ ATVIEA', null, 'ATVIEA'),
+        scan('2026-12-09T20:46:00', 'IMP', 'Sendung im Zielland angekommen', 'PLZ GBCVTA, GB', 'GB', 'GBCVTA'),
+        scan('2026-12-10T09:54:00', 'CUS', 'Zollprozess ist abgeschlossen. In Folge wird die Sendung zugestellt.'),
+      ]);
+      expect(times(britain)).toEqual(['2026-12-10T10:54:00+00:00', '2026-12-09T21:46:00+00:00', '2026-12-07T10:47:00Z']);
+      expect(britain).toMatchObject({ destination_country: 'GB' });
+      // The row stored with Vienna's offset is the same scan.
+      expect(sameInstantIdentityPolicy.relabelledFrom).toBe('Europe/Vienna');
+    });
+
+    it("reads the sending post's scans of an item for Austria on that post's clock, but not a dispatch at its office of exchange", () => {
+      const named = read('RR123456785RO', [
+        scan('2026-11-27T10:03:00', 'ANI', 'Sendung wurde im Ausland angenommen', 'PLZ ROB*00001, Rumänien', 'RO', 'ROB*00001'),
+        scan('2026-11-28T13:03:00', 'EXP', 'Sendung ins Zielland unterwegs', 'PLZ ROBUHB, Rumänien', 'RO', 'ROBUHB'),
+      ]);
+      expect(times(named)).toEqual(['2026-11-28T13:03:00Z', '2026-11-27T11:03:00+02:00']);
+      expect(named).not.toHaveProperty('destination_country');
+      // Without a place, the sender's scans are its country's until the item arrives.
+      const unplaced = read('LP123456785LT', [
+        scan('2026-12-08T04:52:00', 'ANI', 'Sendung wurde im Ausland angenommen'),
+        scan('2026-12-08T07:28:00', 'EXP', 'Sendung ins Zielland unterwegs'),
+        scan('2026-12-11T18:55:52', 'IMP', 'Sendung in Österreich im Logistkzentrum eingetroffen'),
+        scan('2026-12-11T19:10:00', 'BNT', 'Sendung in Bearbeitung Österreich'),
+      ]);
+      expect(times(unplaced)).toEqual(['2026-12-11T19:10:00Z', '2026-12-11T18:55:52Z', '2026-12-08T08:28:00+02:00', '2026-12-08T05:52:00+02:00']);
+      expect(unplaced).toMatchObject({ destination_country: 'AT' });
+      // Its arrival in Austria is Austrian Post's own scan, on a whole minute too.
+      expect(times(read('LP123456785LT', [scan('2026-12-11T18:55:00', 'IMP', 'Sendung in Österreich im Logistkzentrum eingetroffen')])))
+        .toEqual(['2026-12-11T18:55:00Z']);
+    });
+  });
+
+  describe('the branch a parcel waits at', () => {
+    const KEY = '10000000000000001';
+    const branch = { data: { branch: { branchkey: KEY, longname: 'Filiale 0000 und bank99',
+      address: { streetname: 'Beispielgasse', streetnumber: '2a', postalcode: '0000', city: 'Beispielort' } } } };
+    // Live shape: the notice after the round, the parcel put at the branch, and the code sent to the recipient.
+    const waiting = (summary = 'EB') => {
+      const payload = fixture();
+      Object.assign(payload.data.einzelsendung, { status: summary, branchkey: KEY, sendungsEvents: [
+        { timestamp: '2026-12-09T07:22:38.000+00:00', status: 'AZT', reasontypecode: 'AT', trackingDesc: 'Sendung in Zustellung', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' },
+        { timestamp: '2026-12-09T09:23:22.000+00:00', status: 'HIA', reasontypecode: 'HO', trackingDesc: 'Sendung in Filiale/Partner/Shop abholbereit', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' },
+        ...(summary === 'ZU' ? [{ timestamp: '2026-12-10T13:24:35.000+00:00', status: 'IZ', reasontypecode: 'ZP', trackingDesc: 'Sendung an Empfänger∗in übergeben', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' }] : [])] });
+      return payload;
+    };
+    const answers = (...bodies: unknown[]) => bodies.reduce<ReturnType<typeof vi.fn<typeof fetch>>>(
+      (fetcher, body) => fetcher.mockResolvedValueOnce(new Response(JSON.stringify(body))), vi.fn<typeof fetch>());
+
+    it.each([['EB', 'ready_for_pickup'], ['ZU', 'delivered']])('names it from the website\'s directory (%s)', async (summary, stage) => {
+      const fetcher = answers(waiting(summary), branch);
+      await expect(new AustrianPostTracker({ fetcher }).fetch(NUMBER)).resolves.toMatchObject({
+        current_stage: stage, pickup_point: 'Filiale 0000 und bank99\nBeispielgasse 2a\n0000 Beispielort' });
+      expect(fetcher.mock.calls[1]![0]).toBe('https://api.post.at/branchservice/core/graphql');
+      expect(JSON.parse(String(fetcher.mock.calls[1]![1]?.body)).query).toContain(`branchKey: "${KEY}"`);
+    });
+
+    it('keeps the history when the directory fails or answers another branch', async () => {
+      const failing = answers(waiting()).mockRejectedValueOnce(new TypeError('synthetic failure'));
+      const result = await new AustrianPostTracker({ fetcher: failing }).fetch(NUMBER);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
+      expect(result).not.toHaveProperty('pickup_point');
+      expect(failing).toHaveBeenCalledTimes(2);
+      expect(austrianPostBranch(branch, '10000000000000002')).toBeNull();
+      expect(austrianPostBranch({ data: { branch: null } }, KEY)).toBeNull();
+    });
+
+    it('is not asked for a parcel that never waited there', async () => {
+      const payload = fixture();
+      payload.data.einzelsendung.branchkey = KEY;
+      const fetcher = answers(payload);
+      await new AustrianPostTracker({ fetcher }).fetch(NUMBER);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('separates positive not-found from missing data, query errors and a shipment without scans', () => {

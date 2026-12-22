@@ -30,6 +30,8 @@ const gainedPostcode = (incoming: string) => (stored: string) => (
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'austrian-post', storedSources: ['austrian-post'], requireProviderCode: false,
   matchEachScan: true,
+  // A partner's scan abroad kept Vienna's offset on its own wall clock until December 2026.
+  relabelledFrom: 'Europe/Vienna',
   matches: (incoming, stored) => matchesLocationEnrichment(incoming, stored)
     || matchesRereadLocation(incoming, stored, austrianPostPlace)
     || matchesRereadLocation(incoming, stored, gainedPostcode(incoming.location)),
