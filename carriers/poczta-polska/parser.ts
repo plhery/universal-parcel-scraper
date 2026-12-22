@@ -100,9 +100,11 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
   const sentAbroad = item.dispatchCountryCode === 'PL' && typeof item.recipientCountryCode === 'string'
     && /^(?!PL$)[A-Z]{2}$/.test(item.recipientCountryCode);
   let left = false;
+  // Missent, it can come back on its way out: only what follows its last departure is the way back.
+  const departure = item.events.reduce((last: number, raw, index) => (isRecord(raw) && leavesPoland(clean(raw.code, 40)) ? index : last), -1);
   const partner = pocztaPolskaPartnerClock(requested, item.recipientCountryCode);
   const offices = new Map<CarrierEvent, unknown>();
-  const projected = item.events.map((raw): CarrierEvent => {
+  const projected = item.events.map((raw, index): CarrierEvent => {
     if (!isRecord(raw)) throw new SchemaError('poczta-polska');
     if (raw.canceled === true) throw new IndeterminateError('poczta-polska', 'Poczta Polska returned an invalidated scan');
     const description = clean(raw.name, 500);
@@ -112,7 +114,7 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     const location = isPocztaPolskaSystemOffice(office) ? '' : office;
     const mapped = classifyPocztaPolskaStatus(code);
     if (startsPocztaPolskaReturn(code, isRecord(raw.state) ? clean(raw.state.code, 16) : '')
-      || (sentAbroad && left && entersPoland(code))) returning = true;
+      || (sentAbroad && left && index > departure && entersPoland(code))) returning = true;
     left ||= leavesPoland(code);
     const stage = returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     const event: CarrierEvent = { ...eventClock(raw.time, polishOffice(raw.postOffice), partner), description, provider_code: code,

@@ -261,6 +261,8 @@ describe('Posti projection', () => {
     expect(back('RETURN_IN_TRANSPORT')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(back('RETURN_DELIVERED')).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(back('RETURN_DELIVERED').events?.map((event) => event.stage)).toEqual(['returned', 'pending', 'exception', 'returned', 'ready_for_pickup']);
+    // A return given up: Posti has the item delivered to its recipient.
+    expect(back('DELIVERED')).toMatchObject({ status: 'delivered', current_stage: 'delivered', events: [{ stage: 'delivered' }, {}, { stage: 'in_transit' }, {}, {}] });
   });
 
   it('does not confuse collection, customs release and return movement with delivery', () => {

@@ -52,7 +52,7 @@ state as its name, so that state does not override the scan. A forwarding after 
 state read on its own is “returned”: from that scan on, the item travels back,
 its movements and rounds are the return under way, an exception, and a final delivery means
 the sender has it again. So does an item sent abroad from its arrival at Poland's office of
-exchange (`P_WEPL`) after it left (`P_WYPL`): the post abroad can send it back without a return
+exchange (`P_WEPL`) after it last left (`P_WYPL`): the post abroad can send it back without a return
 scan here. Weight is provided in
 kilograms. Office names provide locations, except those that name a system or a unit with
 no address: the transshipment terminal of a scan in transport, the sender platform and the

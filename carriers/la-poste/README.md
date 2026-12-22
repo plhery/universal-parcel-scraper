@@ -134,8 +134,9 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   other return wording are an exception, as the shared rules read a return under way, and only
   `DI2` (groups `DESLREXP` and `DESMDREXP`) or wording that has the sender receive it is returned.
   Apps treat a returned parcel as finished.
-- The scans after `RE1` are the parcel's way back once one of them shows it: a parcel that had left France
-  there again after a return decided abroad, or on its way (`ACHORI`), or its sender receiving it. Movements and
+- The scans after `RE1` are the parcel's way back once one of them shows it: a parcel sent from France is
+  there again, or on its way (`ACHORI`), after a return decided abroad, or its sender receives it. An
+  import that passed through France before a wrong country does not count as back. Movements and
   rounds are then an exception and La Poste's ordinary delivery scan is returned. The decision alone does
   not turn them: a depot's return for a wrong address was followed by the round and the recipient's
   letter box, and an import refused at its origin can leave again.

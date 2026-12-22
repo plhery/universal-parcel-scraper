@@ -292,6 +292,8 @@ describe('DHL public tracking normalization', () => {
     expect(back.events?.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'returned', 'failed_attempt', 'out_for_delivery']);
     expect(back.events?.[1]).toMatchObject({ description: refused, local_time: '2026-08-13' });
     expect(back.events?.[1]).not.toHaveProperty('time');
+    // Without a round that day, nothing says the midnight is not the scan's own.
+    expect(read([scans[0]!, scans[3]!]).events?.[1]).toMatchObject({ description: refused, time: '2026-08-13T00:00:00+02:00' });
     // A round of a later day goes to the recipient again.
     const again = read([...scans, { datum: '2026-08-14T08:58:00+02:00', status: scans[1]!.status }]);
     expect(again.events?.slice(0, 3).map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'returned']);

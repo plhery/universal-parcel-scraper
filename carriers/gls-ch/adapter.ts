@@ -502,7 +502,7 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
  * sender.") on, they carry it to its sender, and the delivery is there. Without that row, the newest delivery is.
  */
 function markReturnLeg(newestFirst: ParsedEvent[]): void {
-  const start = newestFirst.findIndex(({ event }) => event.stage === 'returned');
+  const start = newestFirst.reduce((oldest, { event }, index) => (event.stage === 'returned' ? index : oldest), -1);
   const leg = start < 0 ? newestFirst.filter(({ event }) => event.stage === 'delivered').slice(0, 1) : newestFirst.slice(0, start);
   for (const entry of leg) {
     if (entry.event.stage) Object.assign(entry, { status: 'exception', event: { ...entry.event, stage: returnLegStage(entry.event.stage as Stage) } });

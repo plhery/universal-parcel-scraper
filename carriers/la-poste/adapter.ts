@@ -188,8 +188,15 @@ function nextRound(scan: CarrierEvent | undefined): string | null {
 function returnScans(events: readonly CarrierEvent[]): number {
   const isDecision = (event: CarrierEvent) => /(?:^|\/)RE1$/.test(event.provider_code ?? '');
   const received = events.findIndex((event) => event.stage === 'returned');
-  const decision = received < 0 ? -1 : events.findIndex((event, index) => index > received && isDecision(event));
-  // Oldest first: the scan in France, the decision abroad and the scan that brings the parcel back.
+  // The sender's receipt ends the way back that began with the first decision since the last round.
+  let decision = -1;
+  for (let index = received + 1; received >= 0 && index < events.length; index++) {
+    if (isDecision(events[index]!)) decision = index;
+    else if (decision >= 0 && /^(?:out_for_delivery|ready_for_pickup)$/.test(events[index]!.stage ?? '')) break;
+  }
+  // Oldest first: the scan in France, where the parcel set out, the decision abroad and the scan that brings it back.
+  // An import passes through France before it reaches a country it was missent to.
+  const setOut = countryCode([...events].reverse().find((event) => countryCode(event.location) !== '')?.location);
   let left = false;
   let decided = -1;
   for (let index = events.length - 1; index >= 0; index--) {
@@ -198,7 +205,7 @@ function returnScans(events: readonly CarrierEvent[]): number {
     const home = LA_POSTE_COUNTRIES.has(country);
     if (decided >= 0 && (home || (event.provider_code ?? '').startsWith('ACHORI'))) return Math.max(decided, decision);
     if (left && !home && country !== '' && isDecision(event)) decided = index;
-    left ||= home;
+    left ||= home && LA_POSTE_COUNTRIES.has(setOut);
   }
   return Math.max(0, decision);
 }

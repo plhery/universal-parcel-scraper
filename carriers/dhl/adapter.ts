@@ -232,8 +232,9 @@ function datedByDay(scans: readonly { time: string; description: string }[]): bo
 }
 
 /**
- * The return starts DHL dates by the day alone, at midnight, among scans that keep their clock, as a partner abroad
- * reports a refusal, and the instant each comes at: right after that day's last round or failed attempt, which it ends.
+ * The return starts DHL dates by the day alone, at midnight, on the day of a round that keeps its clock, as a partner
+ * abroad reports a refusal, and the instant each comes at: right after that day's last round or failed attempt, which
+ * it ends.
  */
 function dayReturns<Scan extends { time: string; stage?: string }>(scans: readonly Scan[]): Map<Scan, number> {
   const starts = new Map<Scan, number>();
@@ -242,7 +243,7 @@ function dayReturns<Scan extends { time: string; stage?: string }>(scans: readon
     if (!day) continue;
     const rounds = scans.filter(({ time, stage }) => (stage === 'out_for_delivery' || stage === 'failed_attempt')
       && DateTime.fromMillis(millis(time), { zone: TIMEZONE }).toISODate() === day).map(({ time }) => millis(time));
-    starts.set(scan, rounds.length ? Math.max(...rounds) + 1 : millis(scan.time));
+    if (rounds.length) starts.set(scan, Math.max(...rounds) + 1);
   }
   return starts;
 }

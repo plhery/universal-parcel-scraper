@@ -7,6 +7,7 @@
 import { classifyWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { countryCode } from '../../core/time/index.js';
+import { facilityCountry } from './clock.js';
 import { dhlExpressEnglish } from './language.js';
 
 const EXACT: ReadonlyMap<string, Stage> = new Map([
@@ -109,9 +110,6 @@ export function withPieceDeliveries<T extends { description?: string; stage?: st
   return read;
 }
 
-// The country a facility's name ends with: "PORT MELBOURNE - AUSTRALIA".
-const facilityCountry = (location: unknown): string => /\s-\s([^-]+)$/.exec(typeof location === 'string' ? location.trim() : '')?.[1]?.trim().toLowerCase() ?? '';
-
 /**
  * Events newest first, a delivery after the return to the shipper being that return's delivery to the shipper. A
  * shipper can send the parcel again under the same waybill: a delivery in another country than its pickup's is the
@@ -120,10 +118,11 @@ const facilityCountry = (location: unknown): string => /\s-\s([^-]+)$/.exec(type
 export function withReturnDeliveries<T extends { stage?: string; stage_source?: string }>(events: T[], destination?: unknown): T[] {
   let returned = false;
   const country = (event: T | undefined) => facilityCountry((event as { location?: unknown } | undefined)?.location);
+  const consignee = countryCode(destination);
   const origin = country([...events].reverse().find((event) => event.stage === 'accepted'));
   return [...events].reverse().map((event) => {
-    const there = country(event), named = countryCode(there);
-    const abroad = origin && there && there !== origin && !(named && countryCode(destination) && named !== countryCode(destination));
+    const there = country(event);
+    const abroad = origin && there && there !== origin && there === (consignee ?? there);
     if (returned && !abroad && event.stage === 'delivered') return { ...event, stage: 'returned', stage_source: 'carrier_map' };
     if (event.stage === 'returned') returned = true;
     return event;

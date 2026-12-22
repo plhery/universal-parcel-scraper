@@ -218,8 +218,9 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     if (moved && event.stage === 'accepted') event.stage = 'in_transit';
     else if (event.stage && !UNMOVED.has(event.stage)) moved = true;
   }
-  // The item's label for its return comes as it leaves for its sender: what follows is the way back.
-  readReturnLeg(events, (event) => event.stage === 'returned');
+  // The item's label for its return comes as it leaves for its sender: what follows is the way back, while Posti still
+  // has the item as a return.
+  if (hit.status.main.startsWith('RETURN_')) readReturnLeg(events, (event) => event.stage === 'returned');
   const current = currentStatus(postiStatus(hit.status.main, hit.status.subStatus), hit.status.main, events);
   // Not once the parcel waits at a point, is delivered or goes back.
   const awaited = AWAITED.has(current?.stage ?? '') && !hit.status.main.startsWith('RETURN_');

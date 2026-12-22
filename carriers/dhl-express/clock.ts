@@ -1,4 +1,4 @@
-import { canadaProvinceTimeZone, countryTimeZone, regionHasTown, usStateTimeZone } from '../../core/time/index.js';
+import { canadaProvinceTimeZone, countryCode, countryTimeZone, regionHasTown, usStateTimeZone } from '../../core/time/index.js';
 
 // DHL names a US state in full ("Ohio", "New York") or with its code ("VIRGINIA,VA").
 const US_STATES: Readonly<Record<string, string>> = {
@@ -32,14 +32,26 @@ const AUSTRALIA: ReadonlyArray<readonly [code: string, name: string, capital: st
 // DHL's own names for countries the English ones do not cover: the forms on its
 // scans, and those of its country list for the countries whose zone is known.
 const COUNTRIES: Readonly<Record<string, string>> = {
-  UK: 'GB', "PEOPLE'S REPUBLIC OF CHINA": 'CN', 'CHINA, PEOPLES REPUBLIC': 'CN', 'CZECH REPUBLIC': 'CZ',
-  'IRELAND, REPUBLIC OF': 'IE', 'KOREA, REPUBLIC OF (SOUTH K.)': 'KR', TURKEY: 'TR',
+  UK: 'GB', "PEOPLE'S REPUBLIC OF CHINA": 'CN', 'CHINA, PEOPLES REPUBLIC': 'CN', 'CHINA MAINLAND': 'CN', 'CZECH REPUBLIC': 'CZ',
+  'HONG KONG SAR, CHINA': 'HK', 'MACAU SAR, CHINA': 'MO', 'TAIWAN, CHINA': 'TW', 'IRELAND, REPUBLIC OF': 'IE', 'KOREA, REPUBLIC OF (SOUTH K.)': 'KR', TURKEY: 'TR',
 };
 // Island groups an hour behind their mainland, which DHL files under the country.
 const ISLANDS: Readonly<Record<string, { group: string; zone: string }>> = {
   'Europe/Madrid': { group: 'ES-CN', zone: 'Atlantic/Canary' },
   'Europe/Lisbon': { group: 'PT-20', zone: 'Atlantic/Azores' },
 };
+
+/** The country DHL names, which it writes with the article first or last: "THE PEOPLE'S REPUBLIC OF CHINA", "NETHERLANDS, THE". */
+function namedCountry(country: string): string {
+  const name = country.toUpperCase().replace(/^THE /, '').replace(/, THE$/, '');
+  return COUNTRIES[name] ?? name.replaceAll(',', '');
+}
+
+/** The country a DHL Express facility's location ends with, as its ISO code, or in capitals as DHL writes it when it names none this knows. */
+export function facilityCountry(location: unknown): string {
+  const name = typeof location === 'string' && location.includes(' - ') ? namedCountry(location.split(' - ').at(-1)!.trim()) : '';
+  return countryCode(name) ?? name;
+}
 
 function regionCode(region: string, names: Readonly<Record<string, string>>): string {
   const parts = region.toUpperCase().split(',').map((part) => part.trim());
@@ -75,9 +87,7 @@ export function facilityZone(location: string): string | null {
   if (country === 'USA') return usStateTimeZone(regionCode(region, US_STATES));
   if (country === 'CANADA') return canadaProvinceTimeZone(regionCode(region, CANADA_PROVINCES));
   if (country === 'AUSTRALIA') return australiaZone(parts[0]!, region);
-  // DHL writes the article first or last: "THE PEOPLE'S REPUBLIC OF CHINA", "NETHERLANDS, THE".
-  const name = country.replace(/^THE /, '').replace(/, THE$/, '');
-  const zone = countryTimeZone(COUNTRIES[name] ?? name.replaceAll(',', ''));
+  const zone = countryTimeZone(namedCountry(country));
   const islands = zone ? ISLANDS[zone] : undefined;
   return islands && regionHasTown(islands.group, parts[0]!) ? islands.zone : zone;
 }

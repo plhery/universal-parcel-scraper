@@ -1091,6 +1091,13 @@ describe('La Poste response normalization', () => {
       expect(imported.stages).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'exception', 'in_transit']);
       expect(imported.result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     }
+    // So is one that passed France before it was missent to a country that turned it back.
+    expect(history([...delivered, 'FR'], [...sorted, 'FR'], [...decided, 'DE'], [...sorted, 'FR'], [...sorted, 'CN']).result)
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // The sender's receipt ends the way back that began with the first decision since the last round.
+    const receipt = ['DESLREXP', 'DI2', 'Votre envoi a été distribué à son expéditeur suite à un retour.', 'FR'] as const;
+    expect(history([...receipt], [...decided, 'FR'], [...sorted, 'FR'], [...decided, 'FR'], [...round, 'FR'], [...decided, 'FR']).stages)
+      .toEqual(['returned', 'exception', 'exception', 'exception', 'out_for_delivery', 'exception']);
     // Delivered abroad after all, or by the French depot that meant to return it: the recipient has it.
     expect(history([...delivered, 'PT'], [...decided, 'PT'], [...sorted, 'FR']).result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(history([...delivered, 'FR'], [...round, 'FR'], [...decided, 'FR'], [...sorted, 'FR']).stages).toEqual(['delivered', 'out_for_delivery', 'exception', 'in_transit']);

@@ -537,6 +537,9 @@ describe('GLS Switzerland response normalization', () => {
     const result = read([delivered, round, back, ...out]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'failed_attempt', 'out_for_delivery']);
+    // Sent back twice, it goes back from the first.
+    expect(read([delivered, { ...back, date: '2026-06-18' }, { ...round, date: '2026-06-17' }, back, ...out]).events?.map((event) => event.stage))
+      .toEqual(['returned', 'returned', 'exception', 'returned', 'failed_attempt', 'out_for_delivery']);
     // Without the row that sends it back, its delivery is still the sender's.
     expect(read([delivered, ...out]).events?.map((event) => event.stage)).toEqual(['returned', 'failed_attempt', 'out_for_delivery']);
     // A parcel GLS does not flag was delivered.

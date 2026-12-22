@@ -286,6 +286,10 @@ describe('Poczta Polska identity-bound scans', () => {
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception',
       'out_for_delivery', 'in_transit', 'accepted']);
+    // Missent, it left Poland again and reached its recipient abroad.
+    const missent = structuredClone(value);
+    missent.mailInfo.events.splice(4, 0, scan('P_WYPL', 'Departure from Poland', 'WYPL', '2026-01-21T02:00:00'));
+    expect(parsePocztaPolska(missent, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     // An item from abroad enters Poland on its way to its recipient, and so does one that never left.
     value.mailInfo.recipientCountryCode = 'PL';
     expect(parsePocztaPolska(value, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });

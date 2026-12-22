@@ -113,6 +113,15 @@ describe('DHL Express projection', () => {
     // In a third country, neither the pickup's nor the consignee's, it is handed back to the shipper's warehouse there.
     again.results[0]!.consigneeCountryCode = 'NZ';
     expect(parse(again, number)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    // Whatever name DHL writes for a country.
+    const delivery = again.results[0]!.checkpoints.find(({ description }) => description === 'Delivered')!;
+    for (const [name, code] of [['HONG KONG SAR, CHINA', 'HK'], ['UK', 'GB'], ['NETHERLANDS, THE', 'NL'], ['KOREA, REPUBLIC OF (SOUTH K.)', 'KR']] as const) {
+      delivery.location = `SAMPLE CITY - ${name}`;
+      again.results[0]!.consigneeCountryCode = 'NZ';
+      expect(parse(again, number)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+      again.results[0]!.consigneeCountryCode = code;
+      expect(parse(again, number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    }
     expect(parse(payload(), number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     const unified = unifiedPayload();
     unified.shipments[0]!.events.splice(1, 0, { description: 'Returned to shipper', statusCode: 'failure', status: 'RT', timestamp: '2026-10-04T03:04:00+02:00' });
