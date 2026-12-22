@@ -375,7 +375,28 @@ describe('Delhivery direct tracking', () => {
       expect(result.events?.find(event => event.location === 'Example City')?.stage).toBe(stage);
       expect(result.delivered_at).toBeUndefined();
     }
-    for (const entry of statuses.entries) expect(classifyDelhiveryStatus(entry.wording)?.stage, entry.wording).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(null, entry.wording) ?? classifyDelhiveryStatus(entry.wording)?.stage, entry.wording).toBe(entry.stage);
+  });
+  it('reads the remark of a waiting shipment that tells a missed delivery, and the return\'s own round', () => {
+    const value = payload();
+    const scan = (remark: string) => ({ scan: 'Pending', scanType: 'UD', scanDateTime: '', cityLocation: 'Example City', scanNslRemark: remark });
+    Object.assign(value.data[0], { currentFlow: 'Forward', currentTrackIndex: 0, hqStatus: 'Pending',
+      status: { status: 'REACHED_DEST_CITY', statusType: 'UD', statusDateTime: '2026-01-03T14:00:00' },
+      trackingStates: [{ label: 'On the Way', date: '', scans: [scan('Delivery attempt missed: Recipient unavailable')] }] });
+    // Alone, that scan is what the dated status shows.
+    const missed = parseDelhivery(value, NUMBER);
+    expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
+      last_status_text: 'Pending (Delivery attempt missed: Recipient unavailable)', last_update: '2026-01-03T14:00:00+05:30' });
+    expect(missed.events).toHaveLength(1);
+    Object.assign(value.data[0], { currentFlow: 'Returned', currentTrackIndex: 1, hqStatus: 'RTO',
+      status: { status: 'DELIVERED_SELLER', statusType: 'DL', statusDateTime: '2026-01-06T18:12:26' },
+      trackingStates: [{ label: 'Undelivered', date: 'Sat, 3 Jan, 2:00 PM', scans: [scan('Delivery unsuccessful: Closed establishment'), scan('Delayed by a holiday')] },
+        { label: 'Out for Return', date: 'Tue, 6 Jan, 3:14 PM', scans: null }] });
+    const back = parseDelhivery(value, NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back.events!.map(event => [event.description, event.stage])).toEqual([
+      ['Delivered seller', 'returned'], ['Out for Return', 'exception'], ['Undelivered', 'exception'],
+      ['Pending (Delivery unsuccessful: Closed establishment)', 'failed_attempt'], ['Pending (Delayed by a holiday)', 'in_transit']]);
   });
   it('reads a replacement\'s completed reverse pickup as the parcel collected', () => {
     const value = payload();

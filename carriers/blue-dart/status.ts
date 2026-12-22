@@ -24,6 +24,7 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   'delay caused beyond control': { status: 'exception', stage: 'exception' },
   // A delay in Blue Dart's network, and a shipment held for its receiver to call Blue Dart: the scan asks for it.
   'network issues': { status: 'exception', stage: 'exception' },
+  'network issue, will impact delivery': { status: 'exception', stage: 'exception' },
   'network delay, will impact timely delivery': { status: 'exception', stage: 'exception' },
   'network delay, will impact delivery': { status: 'exception', stage: 'exception' },
   // The address's postal code is wrong: the shipment goes on to the right one under the same number.
@@ -42,6 +43,8 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   'consignee refused to accept': { status: 'exception', stage: 'failed_attempt' },
   'delivery attempted-premises closed': { status: 'exception', stage: 'failed_attempt' },
   'office closed; unable to deliver': { status: 'exception', stage: 'failed_attempt' },
+  // A round that ended for want of the receiver's department or extension; the next one leaves the day after.
+  'need department name/extention number': { status: 'exception', stage: 'failed_attempt' },
   // Rounds that ended without the money due on delivery, or with the order refused and the receiver's code not given:
   // each closes a round minutes after it left. The page writes its dash as a question mark.
   'necessary charges pending from consignee': { status: 'exception', stage: 'failed_attempt' },

@@ -57,6 +57,8 @@ const LABEL_STATUS = new Map<string, ReadonlyMap<string, ClassifiedStatus>>([
     // The customs declaration filed ahead of the item, usually before PostNL has it: its data, not a scan.
     ['pre-declaration of the item has been received by customs', { status: 'pending', stage: 'registered' }],
   ])],
+  // Its x-ray found something PostNL does not carry: the item stops there, before any delivery.
+  ['unsuccesfull', new Map([['arrived at postnl – item not allowed (x-ray) and rejected', { status: 'exception', stage: 'exception' }]])],
   // "Will be returned" can still end in a new delivery attempt; these two are the return itself.
   ['undelivered', new Map(['undeliverable item, has been returned to shipper', 'the item has been returned and arrived at postnl',
   ].map((label): [string, ClassifiedStatus] => [label, { status: 'exception', stage: 'returned' }]))],

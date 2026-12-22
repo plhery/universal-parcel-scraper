@@ -158,8 +158,8 @@ function readFirstReceipt(events: readonly CarrierEvent[]): void {
   if (first?.provider_code === RECEIPT && first.stage === 'in_transit') first.stage = 'accepted';
 }
 
-// The end of an attempt: "Delivery attempt finished,return to Local logistics company warehouse.".
-const ATTEMPT_END = /^delivery attempt finished\b/i;
+// The end of an attempt: "Delivery attempt finished,return to Local logistics company warehouse.", or "failure".
+const ATTEMPT_END = /^delivery attempt (?:finished|failure)\b/i;
 
 /**
  * Reads the end of an attempt after the driver's reason for it, a history newest first, as the

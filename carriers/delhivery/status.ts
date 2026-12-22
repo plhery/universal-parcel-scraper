@@ -21,6 +21,8 @@ const statuses: Record<string, ClassifiedStatus> = {
   // The freight milestone after the pickup once the shipment goes back to the seller: Delhivery relabels
   // its "On the Way" so, keeping that milestone's date, and dates no attempt.
   UNDELIVERED: { status: 'exception', stage: 'exception' },
+  // The freight milestone after it, on the day the seller gets the shipment back: the return's own round.
+  'OUT FOR RETURN': { status: 'exception', stage: 'exception' },
   // The status of a returning shipment that reached the seller's city.
   'REACHED SEL CITY': { status: 'in_transit', stage: 'in_transit' },
   MANIFESTED: { status: 'pending', stage: 'registered' },
@@ -41,6 +43,15 @@ export function classifyDelhiveryStatus(value: string): ClassifiedStatus | undef
   return statuses[value.toUpperCase().replaceAll('_', ' ')];
 }
 
+// A round that ended without a delivery is told by the remark alone: "Delivery attempt missed: Recipient unavailable",
+// "Delivery unsuccessful: Closed establishment".
+const MISSED = /^delivery (?:attempt missed|unsuccessful)\b/i;
+
+/** A scan's status: its label's, and a missed delivery where the remark of a waiting shipment tells one. */
+export function classifyDelhiveryScan(label: string, remark: string): ClassifiedStatus | undefined {
+  return label.toUpperCase() === 'PENDING' && MISSED.test(remark) ? { status: 'exception', stage: 'failed_attempt' } : classifyDelhiveryStatus(label);
+}
+
 const gaps = [
   { wording: 'delivered', note: 'Delivered to the recipient, or to the seller when its scan type or the shipment\'s flow is a return: the stored scan does not keep either.' },
   { wording: 'pickup', note: 'The bare "PICKUP" status token, before the next scan: it does not say whether the courier is yet to collect the parcel or has collected it.' },
@@ -55,7 +66,7 @@ const labelOf = (wording: string) => wording.replace(/ \(.*\)$/, '');
  */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => {
-    const stage = classifyDelhiveryStatus(labelOf(wording))?.stage;
+    const stage = classifyDelhiveryScan(labelOf(wording), / \((.*)\)$/.exec(wording)?.[1] ?? '')?.stage;
     return stage === 'delivered' ? undefined : stage;
   },
   gaps,

@@ -26,6 +26,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['19', 'in_transit'], // Processed in a depot.
   ['75', 'out_for_delivery'],
   ['80$$TT', 'failed_attempt'], // Nobody was there to sign.
+  ['85$$HD', 'exception'], // Held in the depot until the sender or the receiver says what to do with it.
   ['85$$HP', 'ready_for_pickup'], // An area the drivers do not serve: held for collection.
   ['90', 'delivered'],
   ['90$$ADP', 'ready_for_pickup'], // Left at a service hub for the receiver to collect.

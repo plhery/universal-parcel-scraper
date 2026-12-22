@@ -102,6 +102,8 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // The destination post's sorting centre in the two minutes after that arrival: the item sorted, and its departure
     // to the delivery network.
     'Item sorted at sorting center', 'Item has been sorted', 'Departure to distribution network',
+    // The post's centre for the region, between the delivering office's arrival scan and the delivery the day after.
+    'Item put in regional distribution center',
     // The delivering office's sorting for its rounds, before the delivery.
     'Distribution',
     // Landmark's facility, or a partner's, grouping the parcel after its processing, then the partner's hub and depot

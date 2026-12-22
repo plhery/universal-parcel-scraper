@@ -705,6 +705,15 @@
       "note": "PostNL moving the delivery to another day."
     },
     {
+      "code": "8005/unsuccesfull",
+      "wording": "Arrived at PostNL – Item not allowed (X-ray) and rejected",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "PostNL's x-ray stopped the item before any delivery."
+    },
+    {
       "code": "1233/pre-advised",
       "wording": "The item is pre-advised to PostNL",
       "language": "en",

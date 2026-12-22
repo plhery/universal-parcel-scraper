@@ -52,7 +52,9 @@ recipient delivery.
 The parcel app's review (`statusMap`) reads the wording alone, so "Delivered" stays open there,
 since the stored scan does not keep its leg.
 A scan keeps Delhivery's remark in brackets after its label, "Pending (Consignee unavailable)", and the
-status its `instructions`. The recipient's name and address are read where a reply gives them.
+status its `instructions`. "Pending" is a shipment waiting near its recipient; a remark that opens with
+"Delivery attempt missed" or "Delivery unsuccessful" makes it a failed round, and the current stage too
+when it is the reply's one scan. The recipient's name and address are read where a reply gives them.
 Coordinates, references and phone fields are excluded.
 
 ## Limitations

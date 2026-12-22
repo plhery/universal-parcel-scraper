@@ -251,6 +251,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "At the delivery office, before the next day's round."
+    },
+    {
+      "wording": "Network Issue, Will Impact Delivery",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Between a hub's departure and the next hub's arrival."
+    },
+    {
+      "wording": "Need Department Name/Extention Number",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A round that ended for want of the receiver's department or extension."
     }
   ]
 }

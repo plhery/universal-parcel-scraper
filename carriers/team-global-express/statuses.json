@@ -40,6 +40,7 @@
     {"wording": "IN TRANSIT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "New Zealand's Fast Tracker."},
     {"wording": "PROCESSING AT DESTINATION BRANCH", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "New Zealand's Fast Tracker: sorted at the branch that delivers it."},
     {"wording": "OUT FOR DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "New Zealand's Fast Tracker."},
-    {"wording": "GOODS DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "New Zealand's Fast Tracker."}
+    {"wording": "GOODS DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "New Zealand's Fast Tracker."},
+    {"code": "85$$HD", "wording": "Awaiting Customer Instructions - Held in Depot", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under the exception \"Held up awaiting instructions\", day after day until the sender or the receiver calls."}
   ]
 }

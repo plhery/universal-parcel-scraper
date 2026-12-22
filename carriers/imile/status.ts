@@ -91,6 +91,7 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['our delivery associate is out for delivery', 'out_for_delivery'],
   ['shipment out for delivery', 'out_for_delivery'],
   ['delivery attempt finished,return to local logistics company warehouse', 'failed_attempt'],
+  ['delivery attempt failure,return to local logistics company warehouse', 'failed_attempt'],
   // The same return to the delivery station, as relayed to WanbExpress's tracker.
   ['back to ds', 'failed_attempt'],
   // Drivers' reasons, each followed by the attempt's end and the return to the centre.

@@ -6,7 +6,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { classifyDelhiveryStatus } from './status.js';
+import { classifyDelhiveryScan, classifyDelhiveryStatus } from './status.js';
 
 function scanTime(value: unknown) {
   const raw = clean(value, 64);
@@ -72,7 +72,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   const snapshotWords = statusWords(snapshotDescription);
   const current = classifyDelhiveryStatus(snapshotDescription);
   // A customer's own return, the reverse flow, is a parcel on its way until the seller has it.
-  const mapped = returning && (item.currentFlow !== 'Reverse' || current?.stage === 'delivered') ? sentBack(current) : current;
+  let mapped = returning && (item.currentFlow !== 'Reverse' || current?.stage === 'delivered') ? sentBack(current) : current;
   const updated = scanTime(item.status.statusDateTime);
   const currentTimeText = clean(item.status.statusDateTime, 64);
   const instructions = noteText(item.status.instructions);
@@ -129,7 +129,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
       const key = `${time?.timestamp ?? timeText}\u0000${label}\u0000${remark}\u0000${location}\u0000${returnScan ? 'return' : ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const scanStatus = classifyDelhiveryStatus(label);
+      const scanStatus = classifyDelhiveryScan(label, remark);
       const classified = returnScan && (item.currentFlow !== 'Reverse' || scanStatus?.stage === 'delivered') ? sentBack(scanStatus) : scanStatus;
       const event: CarrierEvent = { description: withNote(label, remark), ...(time ? { time: time.iso } : timeText ? { provider_time_text: timeText } : {}), ...(location ? { location } : {}),
         ...(classified ? { stage: classified.stage } : {}), ...(returnScan ? { provider_leg: 'return' } : {}) };
@@ -143,6 +143,8 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   // nothing else, in the status's stage and leg, shows the status itself: the dated snapshot
   // takes the scan's words and place, rather than the status token alone.
   const only = events.length === 1 && scanEvents === 1 ? events[0]! : undefined;
+  // The status keeps a shipment waiting near its recipient in transit; its one scan says the round missed them.
+  if (only?.stage === 'failed_attempt' && mapped?.stage === 'in_transit') mapped = { status: 'exception', stage: 'failed_attempt' };
   const latest = only && updated && mapped && !only.time && !only.provider_time_text && only.stage === mapped.stage
     && (only.provider_leg === 'return') === returning ? only : undefined;
   // "Pending" says less than the status it comes with, "Reached dest city".

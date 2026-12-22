@@ -136,6 +136,11 @@ describe('Colis Privé wording classifier', () => {
       .toEqual({ status: 'exception', stage: 'failed_attempt' });
     expect(classifyStatus('Votre colis a été livré en boîte aux lettres'))
       .toEqual({ status: 'delivered', stage: 'delivered' });
+    // The way back, announced then begun: the sender does not have the parcel yet.
+    for (const description of ["Le délai d'instance de 10 jours est échu. Nous allons renvoyer le colis à l'expéditeur.",
+      "Votre colis a été renvoyé à l'expéditeur suite à l expiration de la période d'instance."]) {
+      expect(classifyStatus(description), description).toEqual({ status: 'exception', stage: 'exception' });
+    }
     expect(classifyStatus("Votre colis est retourné à l'expéditeur"))
       .toEqual({ status: 'exception', stage: 'returned' });
   });

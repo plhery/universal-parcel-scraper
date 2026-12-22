@@ -41,6 +41,12 @@ export const RETURNED_PHRASES = [
   'retour expediteur',
 ] as const;
 
+/** The way back to the sender, announced once the relay's ten days are over and then begun: not there yet. */
+export const RETURN_UNDER_WAY_PHRASES = [
+  'allons renvoyer le colis a l expediteur',
+  'a ete renvoye a l expediteur',
+] as const;
+
 export const FAILED_ATTEMPT_PHRASES = [
   'avons tente de livrer',
   'n avons pas pu livrer',
@@ -113,6 +119,7 @@ export const IN_TRANSIT_PHRASES = [
 export function classifyStatus(description: string): ClassifiedStatus {
   const value = comparableText(description);
   if (includesAny(value, RETURNED_PHRASES)) return { status: 'exception', stage: 'returned' };
+  if (includesAny(value, RETURN_UNDER_WAY_PHRASES)) return { status: 'exception', stage: 'exception' };
   if (includesAny(value, EXCEPTION_PHRASES)) return { status: 'exception', stage: 'exception' };
   if (includesAny(value, FAILED_ATTEMPT_PHRASES)) return { status: 'exception', stage: 'failed_attempt' };
   if (includesAny(value, DELIVERED_PHRASES)) return { status: 'delivered', stage: 'delivered' };

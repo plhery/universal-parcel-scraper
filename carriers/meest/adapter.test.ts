@@ -124,6 +124,17 @@ describe('Meest HTTP adapter', () => {
     ]);
   });
 
+  it('keeps a parcel on its way back an exception until its sender has it', () => {
+    const code = (row: string, from: string, to: string) => row.replaceAll(`<StatusCode>${from}</StatusCode>`, `<StatusCode>${to}</StatusCode>`);
+    const under = code(xml('transit'), '203', '1521');
+    expect(parseMeest(under, TRANSIT)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(parseMeest(under, TRANSIT).events!.map(event => [event.provider_code, event.stage, event.provider_leg])).toEqual([
+      ['404', 'exception', 'return'], ['405', 'exception', 'return'], ['303', 'exception', 'return'], ['1521', 'exception', 'return'],
+      ['202', 'in_transit', undefined], ['101', 'accepted', undefined],
+    ]);
+    expect(parseMeest(code(under, '404', '1825'), TRANSIT)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it("names the final-mile partner a partner feed hands the parcel to, with that partner's number", () => {
     const result = parseMeest(xml('partner'), PARTNER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Parcel is DELIVERED',

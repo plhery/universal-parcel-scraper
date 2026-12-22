@@ -418,6 +418,8 @@ describe('official PostNL status categories', () => {
 
   it('leaves an unfamiliar category and the shipment status unknown', () => {
     expect(postNLStatus('Handed to partner')).toBeUndefined();
+    // Under an unsuccessful delivery's category, though no round took the item out.
+    expect(postNLStatus('Unsuccesfull', 'Arrived at PostNL – Item not allowed (X-ray) and rejected', '8005')).toEqual({ status: 'exception', stage: 'exception' });
     const result = parsePostNLTrackingResponse({
       data: {
         items: [{

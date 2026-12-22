@@ -22,7 +22,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['100', 'registered'],
   // At Meest's consolidation warehouse, made up for dispatch.
   ['101', 'accepted'],
-  ['109', 'returned'],
+  // Sent back to its sender: on its way, with 1825 once the sender has it.
+  ['109', 'exception'],
   ['202', 'in_transit'],
   ['203', 'in_transit'],
   ['303', 'in_transit'],
@@ -33,7 +34,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['505', 'in_transit'],
   // Handed in at the sender's branch.
   ['606', 'accepted'],
-  ['707', 'returned'],
+  // At the unit that takes parcels back.
+  ['707', 'exception'],
   ['808', 'in_transit'],
   ['909', 'in_transit'],
   ['1011', 'in_transit'],
@@ -50,7 +52,9 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['1220', 'ready_for_pickup'],
   ['1315', 'out_for_delivery'],
   // Redirected: the parcel goes back to the sender.
-  ['1521', 'returned'],
+  ['1521', 'exception'],
+  // The round found the address wrong or incomplete.
+  ['1601', 'failed_attempt'],
   // The recipient refused the parcel.
   ['1620', 'exception'],
   ['1621', 'failed_attempt'],
@@ -81,8 +85,13 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['2432', 'in_transit'],
   // The parcel did not arrive.
   ['5051', 'exception'],
+  // A partner taking the parcel out of its pickup point once the time to collect it is over, a day before 1521.
+  ['5610', 'exception'],
   ['8081', 'in_transit'],
 ]);
+
+/** The codes that start a parcel's way back to its sender. */
+export const RETURN_START: ReadonlySet<string> = new Set(['109', '707', '1521', '5610']);
 
 /** Codes the map leaves without a stage on purpose. */
 const QUIET: ReadonlyMap<string, string> = new Map([

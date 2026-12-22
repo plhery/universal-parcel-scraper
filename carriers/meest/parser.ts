@@ -6,10 +6,11 @@ import { IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectBy } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
-import { CODE, codelessStage, meestStage } from './status.js';
+import { CODE, codelessStage, meestStage, RETURN_START } from './status.js';
 
 export const PROVIDER = 'Meest';
 /**
@@ -160,6 +161,14 @@ function eventOf(row: Row): CarrierEvent {
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
 }
 
+/** Marks a parcel's way back, a history newest first: its scans from the one that starts it are the return under way. */
+function readReturn(events: readonly CarrierEvent[]): void {
+  const start = events.map(event => RETURN_START.has(event.provider_code ?? '')).lastIndexOf(true);
+  for (const event of events.slice(0, start + 1)) {
+    Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+  }
+}
+
 /** The final-mile partner a partner feed names, newest first, and the number it gave the parcel. */
 function partnerOf(rows: readonly Row[], number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   for (const row of rows) {
@@ -228,6 +237,7 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
   // Newest first; equal clocks keep the reverse of the reply's oldest-first order.
   shown.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index));
   const events = shown.map(eventOf);
+  readReturn(events);
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
   const destination = destinationOf(rows);

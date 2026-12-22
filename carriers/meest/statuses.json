@@ -290,8 +290,9 @@
       "code": "109",
       "wording": "Відправлення повертається відправнику",
       "language": "uk",
-      "stage": "returned",
-      "confirmedBy": "documentation"
+      "stage": "exception",
+      "confirmedBy": "documentation",
+      "note": "The return under way; 1825 is its end."
     },
     {
       "code": "202",
@@ -339,8 +340,9 @@
       "code": "707",
       "wording": "Прибуло на підрозділ повернення",
       "language": "uk",
-      "stage": "returned",
-      "confirmedBy": "documentation"
+      "stage": "exception",
+      "confirmedBy": "documentation",
+      "note": "The unit that takes parcels back: the return under way."
     },
     {
       "code": "808",
@@ -397,8 +399,9 @@
       "code": "1521",
       "wording": "Змінено напрямок (Відправлення буде повернуте відправнику)",
       "language": "uk",
-      "stage": "returned",
-      "confirmedBy": "documentation"
+      "stage": "exception",
+      "confirmedBy": "documentation",
+      "note": "The return's start; the scans after it are its way back, here weeks later at a hub in another country."
     },
     {
       "code": "1620",
@@ -595,6 +598,40 @@
       "firstSeen": "2026-12-20",
       "note": "The same dispatch without a code or a place, an hour before Meest's consolidation in London takes the parcel in."
     },
-    {"code": "323", "wording": "The parcel has been confiscated", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Confiscated by the customs of the sending country, after weeks of export clearance."}
+    {
+      "code": "323",
+      "wording": "The parcel has been confiscated",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "Confiscated by the customs of the sending country, after weeks of export clearance."
+    },
+    {
+      "code": "1601",
+      "wording": "Delivery attempted: address issue.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round found the address wrong or incomplete; the parcel went to a pickup point the same day."
+    },
+    {
+      "code": "5610",
+      "wording": "Parcel process for RETURNING",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A partner taking the parcel out of its pickup point once the time to collect it is over, a day before 1521 under the same words."
+    },
+    {
+      "code": "1521",
+      "wording": "Parcel process for RETURNING",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A partner feed's words for the return's start."
+    }
   ]
 }

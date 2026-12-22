@@ -65,6 +65,8 @@ recipient's postcode.
 - Wording only, no status codes. Exception and return phrases are checked before
   delivery ones, because "nous avons tenté de livrer" contains "livrer".
 - "subi un retard" maps to `failed_attempt`.
+- A relay that kept the parcel for its ten days sends it back: "nous allons renvoyer" and "a été renvoyé à
+  l'expéditeur" are the return under way, an exception, not the parcel back with its sender.
 - "est pris en charge par Colis Privé" is Colis Privé's first scan of the parcel, so it maps to
   `accepted`. A shipping partner's rows before it, and the notice that Colis Privé will take the parcel,
   stay in transit, and so does the same row once the parcel has moved, as after it came back from
