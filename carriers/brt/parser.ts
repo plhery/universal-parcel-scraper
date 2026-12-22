@@ -8,6 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, countryTimeZone, isoTime, sharedClockZone } from '../../core/time/index.js';
@@ -386,10 +387,11 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   // Source order also carries undated scans and clocks of several zones, so scans are never sorted.
   const latest = events[0]!;
   let mapped = staged(String(latest.provider_status), listed[0]!.location);
-  // A shipment sent back reads DELIVERED once it reaches its sender again.
-  if (mapped?.stage === 'delivered' && events.slice(1).some((event) => event.stage === 'returned')) {
-    mapped = { status: 'exception', stage: 'returned' };
-  }
+  // BRT writes RETURNED TO SENDER as the way back starts: the scans above it carry the shipment back, and its
+  // DELIVERED there is the sender's.
+  const sentBack = events.map((event) => event.stage).lastIndexOf('returned');
+  for (const event of events.slice(0, Math.max(0, sentBack))) if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+  if (mapped && sentBack > 0) mapped = { status: 'exception', stage: returnLegStage(mapped.stage) };
   const goodsRows = metadata.find('tr').filter((_, node) => rowLabel($, node) === 'Natura merce');
   const weightText = goodsRows.length === 1 ? clean(goodsRows.children('td').last().text(), 300) : '';
   const weightLabels = weightText.match(/\bPeso \(kg\):/g) ?? [];

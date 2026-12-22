@@ -185,6 +185,18 @@ describe('BRT direct tracking', () => {
     const result = parseBrt(body, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered', last_update: '2026-01-16T21:07:00+01:00' });
     expect(result.delivered_at).toBeUndefined();
+    expect(result.events!.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'returned']);
+  });
+
+  it('reads the scans after a return as the shipment on its way back, not as one still coming', () => {
+    const back = parseBrt(edit($ => {
+      $('.table_stato_dati tr').eq(1).children('td').last().text('ARRIVED AT DEPOT');
+      $('.table_stato_dati tr').eq(2).children('td').last().text('DEPARTED');
+      $('.table_stato_dati tr').eq(3).children('td').last().text('RETURNED TO SENDER');
+      $('.table_stato_dati tr').eq(4).children('td').last().text('DEPARTED');
+    }), NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'ARRIVED AT DEPOT' });
+    expect(back.events!.slice(0, 4).map((event) => event.stage)).toEqual(['exception', 'exception', 'returned', 'in_transit']);
   });
 
   it('reads the patron saint\'s holiday on the way to the delivery depot as transit, not an attempt', () => {
