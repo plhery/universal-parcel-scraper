@@ -76,6 +76,18 @@ describe('PWB tracking adapter', () => {
     ]);
   });
 
+  it('dates DPD’s rows from its hand-over on on the destination’s clock, whose rounds leave at dawn', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(record([row('2026-03-18 16:25:00', 'Delivered'), row('2026-03-18 06:37:00', 'Out of delivery'),
+      row('2026-03-17 06:52:00', 'At delivery centre'), row('2026-03-16 17:11:00', 'Parcel handed to DPD'), ...LINE])));
+    const result = await new PwbTracker({ fetcher, recorder: NOOP_RECORDER }).fetch(NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-03-18T16:25:00+01:00' });
+    expect(result.events!.slice(0, 5).map(({ time, time_zone, time_zone_basis }) => [time, time_zone, time_zone_basis])).toEqual([
+      ['2026-03-18T16:25:00+01:00', 'Europe/Zurich', 'destination'], ['2026-03-18T06:37:00+01:00', 'Europe/Zurich', 'destination'],
+      ['2026-03-17T06:52:00+01:00', 'Europe/Zurich', 'destination'], ['2026-03-16T17:11:00+01:00', 'Europe/Zurich', 'destination'],
+      ['2026-03-16T15:33:00+08:00', undefined, undefined],
+    ]);
+  });
+
   it('keeps the stage before DPD’s hand-over when that is the newest row', () => {
     const result = parseHualeiTrack(record(LINE.slice(7)), NUMBER, PWB, READ_AT)!;
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Order information has been transmitted to DPD.' });

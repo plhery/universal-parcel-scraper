@@ -27,7 +27,9 @@ it.
   at the destination airport, before import clearance, not a delivery.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it, the line's rows abroad too. Royal Mail's
-  scans, under `GB`, are on its own clock: on Beijing's a delivery would come before dawn.
+  scans, under `GB`, are on its own clock: on Beijing's a delivery would come before dawn. DPD's,
+  from `Parcel handed to DPD` on, are on the destination's, as on [JRT's](../jrt/README.md) line: on
+  Beijing's its round would leave before midnight.
 
 ## Limitations
 
