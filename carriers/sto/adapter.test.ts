@@ -61,9 +61,21 @@ describe('STO trace parser', () => {
     expect(statusMap.stage('派件', 'out for delivery')).toBe('out_for_delivery');
   });
 
+  it("reads a partner carrier's round as out for delivery", () => {
+    const value = fixture();
+    value.data = value.data.slice(2);
+    Object.assign(value.data[0], { scanType: '第三方代派', memo: '【示例网点】小件员【示例快递员】正在为您派件，联系电话【13000000000】' });
+    const result = normalizeCarrierResult(parseSto(value, NUMBER));
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    expect(result.events?.[0]).toMatchObject({ stage: 'out_for_delivery', description: 'Out for delivery with a partner carrier (示例快递员, 13000000000)' });
+    expect(statusMap.stage('第三方代派', normalizeStatusWording(result.events![0]!.description!))).toBe('out_for_delivery');
+  });
+
   it('gives the station that holds the parcel, and keeps it once collected', () => {
     const value = fixture();
     expect(normalizeCarrierResult(parseSto(value, NUMBER)).pickup_point).toBe('示例驿站\n示例路1号');
+    value.data[1].memo = '您的包裹已存放至【示例驿站】，取件地址：【示例路1号，2栋】，如有取件码问题，请联系：站点【示例网点】';
+    expect(parseSto(value, NUMBER).pickup_point).toBe('示例驿站\n示例路1号，2栋');
     value.data[1].memo = '快件已到达示例驿站';
     expect(parseSto(value, NUMBER)).not.toHaveProperty('pickup_point');
     value.data = fixture().data.slice(2);

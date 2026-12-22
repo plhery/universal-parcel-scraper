@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isStoReturnScan, STO_RETURN_LEG, STO_RETURN_STARTED, stoScan } from './status.js';
+import { isStoReturnScan, STO_RETURN_LEG, STO_RETURN_STARTED, STO_ROUNDS, stoScan } from './status.js';
 
 export const STO_PROVIDER = 'STO Express';
 const ZONE = 'Asia/Shanghai';
@@ -39,13 +39,14 @@ function scanWeight(value: unknown): number | undefined {
 
 // A station or locker scan's memo gives the code that releases the parcel: "取件码：0-0-0000".
 const PICKUP_CODE = /取件码\s*[：:]\s*([0-9A-Za-z][0-9A-Za-z-]{0,31})/;
-// The same memo names the station or locker and its address: "快件已到达<station>，地址：<address>，取件码：…".
-const PICKUP_POINT = /已到达\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
+// The same memo names the station or locker and its address: "快件已到达<station>，地址：<address>，取件码：…",
+// or "您的包裹已存放至【<station>】，取件地址：【<address>】，…".
+const PICKUP_POINT = /已(?:到达|存放至)\s*【?([^，,。；;：:【】]{2,80})】?[，,]\s*(?:取件)?地址\s*[：:]\s*(?:【([^【】]{2,160})】|([^，,。；;【】]{2,160}))/u;
 
 /** The station or locker a memo names, then its address. */
 function pickupPoint(memo: string): string {
   const match = PICKUP_POINT.exec(memo);
-  return match ? `${match[1]!.trim()}\n${match[2]!.trim()}` : '';
+  return match ? `${match[1]!.trim()}\n${(match[2] ?? match[3])!.trim()}` : '';
 }
 
 /** A memo as STO words it, without the pickup code, which `pickup_code` gives while the parcel waits. */
@@ -110,7 +111,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     // The scan type picks the wording; the memo, STO's own sentence, is kept beside it. A round
     // out for delivery names its courier and their phone.
     const next = type === '发件' ? clean(scan.nextOrgName, 100) : '';
-    const round = type === '派件' && !returning ? courier(scan) : '';
+    const round = STO_ROUNDS.has(type) && !returning ? courier(scan) : '';
     const description = returnScan ? STO_RETURN_STARTED
       : (returning && mapped ? STO_RETURN_LEG[mapped.stage] : undefined)
         ?? (mapped && next ? `${mapped.wording} for ${next}` : mapped && round ? `${mapped.wording} (${round})` : mapped?.wording ?? type);

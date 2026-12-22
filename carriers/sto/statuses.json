@@ -34,6 +34,14 @@
       "note": "Scan type of the getExternalTrace reply; stored as \"Out for delivery\"."
     },
     {
+      "wording": "第三方代派",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Scan type of the getExternalTrace reply, another company's courier delivering; its memo says 正在为您派件. Stored as \"Out for delivery with a partner carrier\"."
+    },
+    {
       "wording": "驿站代收",
       "language": "zh",
       "stage": "ready_for_pickup",

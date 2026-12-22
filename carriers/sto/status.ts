@@ -13,11 +13,16 @@ const SCANS: Readonly<Record<string, StoScan>> = {
   发件: { status: 'in_transit', stage: 'in_transit', wording: 'Departed' },
   到件: { status: 'in_transit', stage: 'in_transit', wording: 'Arrived' },
   派件: { status: 'out_for_delivery', stage: 'out_for_delivery', wording: 'Out for delivery' },
+  // The courier of another company delivers STO's parcel; the memo says the round is under way (正在为您派件).
+  第三方代派: { status: 'out_for_delivery', stage: 'out_for_delivery', wording: 'Out for delivery with a partner carrier' },
   驿站代收: { status: 'in_transit', stage: 'ready_for_pickup', wording: 'At a parcel station for collection' },
   柜机代收: { status: 'in_transit', stage: 'ready_for_pickup', wording: 'In a parcel locker for collection' },
   客户签收: { status: 'delivered', stage: 'delivered', wording: 'Delivered' },
   签收: { status: 'delivered', stage: 'delivered', wording: 'Delivered' },
 };
+
+/** The scan types of a round, whose wording names the courier. */
+export const STO_ROUNDS: ReadonlySet<string> = new Set(['派件', '第三方代派']);
 
 /** The wording of a return scan, which starts the trip back to the sender. */
 export const STO_RETURN_STARTED = 'Return to the sender started';
@@ -50,7 +55,7 @@ export const statusMap: CarrierStatusMap = {
     if (!scan) return code && isStoReturnScan(code) && wording === normalizeStatusWording(STO_RETURN_STARTED) ? 'exception' : undefined;
     const own = normalizeStatusWording(scan.wording);
     if (wording === own || (code === '发件' && wording.startsWith(`${own} for `))
-      || (code === '派件' && wording.startsWith(`${own} (`))) return scan.stage;
+      || (code && STO_ROUNDS.has(code) && wording.startsWith(`${own} (`))) return scan.stage;
     const back = STO_RETURN_LEG[scan.stage];
     if (back && wording === normalizeStatusWording(back)) return scan.stage === 'delivered' ? 'returned' : scan.stage;
     return undefined;
