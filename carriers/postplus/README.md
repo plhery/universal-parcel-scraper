@@ -38,6 +38,8 @@ lookup that fails to reach the tracker or hangs gets one more try.
   so does the adapter: those events and the delivery that ends the return are `returned`.
 - Event times state their offset, which is kept. The page's script also reads a time without one,
   which stays a wall clock.
+- The place of the event that puts the parcel in a locker or shop is its `pickup_point`, while it
+  waits there and once it is collected.
 - `PPLUS` is PostPlus's own hub, which the page names only as a sorting hub, so it gives no place. A
   country code is named in English and the page's airports by their cities.
 - The reply names the delivery carrier and its number. The number is kept when it is not the one

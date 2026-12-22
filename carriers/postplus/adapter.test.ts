@@ -82,6 +82,21 @@ describe('PostPlus', () => {
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Customs clearance completed' });
   });
 
+  it('names the locker or shop a parcel waits at and was collected from', () => {
+    const waiting = scan('ITEM_AT_COLLECTION_POINT', 'LastMileDelivery', '2026-05-06T15:45:11+01:00', 'Dropped off at locker by courier', 'Example Shop Main Street');
+    const point = (...events: unknown[]) => parsePostPlusReply(withParcel({ events: [
+      scan('ITEM_AT_DESTINATION_FACILITY', 'AtDestination', '2026-05-05T21:47:37+01:00', 'Sorted', 'Example Depot'), ...events] }), asked).pickup_point;
+    expect(point()).toBeUndefined();
+    expect(point(waiting)).toBe('Example Shop Main Street');
+    expect(point(waiting, scan('INFO', 'Info', '2026-05-06T16:00:00+01:00', 'Reminder sent'))).toBe('Example Shop Main Street');
+    expect(point(waiting, scan('DELIVERED', 'LastMileDelivery', '2026-05-06T15:59:35+01:00', 'Picked up at locker by customer', 'Example Shop Main Street')))
+      .toBe('Example Shop Main Street');
+    // Not collected in time: the courier takes it back to the depot.
+    expect(point(waiting, scan('IN_LOCAL_TRANSIT', 'Transit', '2026-05-10T11:16:24+01:00', 'Picked up at locker by courier', 'Example Depot'))).toBeUndefined();
+    // A country or a code names no point.
+    for (const place of ['DK', '5412', 'AMS']) expect(point({ ...waiting, eventLocation: place }), place).toBeUndefined();
+  });
+
   it('reads the movements after a return as the trip back to the sender', () => {
     const result = parsePostPlusReply(withParcel({ events: [
       scan('IN_DELIVERY', 'LastMileDelivery', '2026-05-04T08:00:00Z', 'Out for delivery'),

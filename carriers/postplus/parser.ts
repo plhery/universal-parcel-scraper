@@ -79,6 +79,16 @@ function placeOf(value: unknown): string | undefined {
 }
 
 /**
+ * The locker or shop the parcel waits at, or was collected from: the place of the event that put it there, when the
+ * parcel has not moved on since except to be collected. A country, an airport or a bare code is no such place.
+ */
+function pickupPoint(moving: readonly CarrierEvent[]): string | undefined {
+  const waiting = moving[0]?.stage === 'delivered' ? moving[1] : moving[0];
+  const place = waiting?.stage === 'ready_for_pickup' ? waiting.location ?? '' : '';
+  return /\p{Ll}/u.test(place) && !countryCode(place) && ![...AIRPORTS.values()].includes(place) ? place : undefined;
+}
+
+/**
  * The carrier PostPlus hands the parcel to and that carrier's number, when it is not the number asked.
  * The carrier is named only when the reply's name or https link is one catalog carrier's and that
  * carrier's own rule claims the whole number; the number stays without a carrier otherwise.
@@ -178,6 +188,7 @@ export function parsePostPlusReply(body: string, raw: string, status = 200): Car
   const moving = scans.filter(({ notice }) => !notice).map(({ event }) => event);
   const lead = leadingScan(moving, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const point = pickupPoint(moving);
   const country = text(parcel.destinationCountry, 8);
   const destination = /^[A-Z]{2}$/.test(country) ? countryCode(country) : null;
   return {
@@ -188,6 +199,7 @@ export function parsePostPlusReply(body: string, raw: string, status = 200): Car
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...partner,
     events,
   };
