@@ -249,10 +249,24 @@ describe('Posti projection', () => {
     expect(result.events?.[0]).toMatchObject({ time: '', stage: 'pending' });
   });
 
+  it('reads the scans after an item leaves for its sender as its way back', () => {
+    const data = fixture();
+    const back = (main: string) => parse({ data: { consumerSearchShipments: { totalHits: 1, hits: [{ ...hit(data), status: { main, subStatus: [] }, events: [
+      { eventDescription: 'Item is ready for a pick up.', city: 'EXAMPLE CITY', timestamp: '2026-01-10T09:00:00Z' },
+      { eventDescription: 'The item has been returned to the sender.', city: 'EXAMPLE CITY', timestamp: '2026-01-18T09:00:00Z' },
+      { eventDescription: 'The item is in sorting.', city: 'VANTAA', timestamp: '2026-01-19T09:00:00Z' },
+      { eventDescription: 'We sent the recipient an email about the item.', city: '', timestamp: '2026-01-19T10:00:00Z' },
+      { eventDescription: 'The item has been delivered.', city: 'VANTAA', timestamp: '2026-01-20T09:00:00Z' },
+    ] }] } } }, NUMBER);
+    expect(back('RETURN_IN_TRANSPORT')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back('RETURN_DELIVERED')).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back('RETURN_DELIVERED').events?.map((event) => event.stage)).toEqual(['returned', 'pending', 'exception', 'returned', 'ready_for_pickup']);
+  });
+
   it('does not confuse collection, customs release and return movement with delivery', () => {
     expect(postiStatus('READY_FOR_PICKUP', [])?.stage).toBe('ready_for_pickup');
     expect(postiStatus('IN_TRANSPORT', ['UNDECLARED'])?.stage).toBe('customs');
-    expect(postiStatus('RETURN_IN_TRANSPORT', [])?.stage).toBe('in_transit');
+    for (const main of ['RETURN_WAITING', 'RETURN_IN_TRANSPORT', 'RETURN_READY_FOR_PICKUP']) expect(postiStatus(main, [])).toEqual({ status: 'exception', stage: 'exception' });
     expect(postiStatus('RETURN_DELIVERED', [])?.stage).toBe('returned');
     expect(postiEventStage('Item has been released for delivery.')).toBe('in_transit');
     expect(postiEventStage('We sent the recipient an email about the item.')).toBe('pending');

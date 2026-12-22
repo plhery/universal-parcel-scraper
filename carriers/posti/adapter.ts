@@ -5,6 +5,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { CarrierError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { windowEstimate } from '../../core/result/window.js';
@@ -217,6 +218,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     if (moved && event.stage === 'accepted') event.stage = 'in_transit';
     else if (event.stage && !UNMOVED.has(event.stage)) moved = true;
   }
+  // The item's label for its return comes as it leaves for its sender: what follows is the way back.
+  readReturnLeg(events, (event) => event.stage === 'returned');
   const current = currentStatus(postiStatus(hit.status.main, hit.status.subStatus), hit.status.main, events);
   // Not once the parcel waits at a point, is delivered or goes back.
   const awaited = AWAITED.has(current?.stage ?? '') && !hit.status.main.startsWith('RETURN_');

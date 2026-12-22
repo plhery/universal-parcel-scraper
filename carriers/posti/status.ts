@@ -2,7 +2,7 @@ import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 // ConsumerShipmentStatusMain in Posti's public parcels bundle, inspected
-// 2026-09-21. Return movement is not a completed return.
+// 2026-09-21. The way back to the sender is a problem, not the parcel still coming; only its end is a return.
 const MAIN: Record<string, ClassifiedStatus> = {
   ORDER_RECEIVED: { status: 'pending', stage: 'registered' },
   WAITING: { status: 'pending', stage: 'registered' },
@@ -11,9 +11,9 @@ const MAIN: Record<string, ClassifiedStatus> = {
   IN_DELIVERY: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   READY_FOR_PICKUP: { status: 'in_transit', stage: 'ready_for_pickup' },
   DELIVERED: { status: 'delivered', stage: 'delivered' },
-  RETURN_WAITING: { status: 'in_transit', stage: 'in_transit' },
-  RETURN_IN_TRANSPORT: { status: 'in_transit', stage: 'in_transit' },
-  RETURN_READY_FOR_PICKUP: { status: 'in_transit', stage: 'in_transit' },
+  RETURN_WAITING: { status: 'exception', stage: 'exception' },
+  RETURN_IN_TRANSPORT: { status: 'exception', stage: 'exception' },
+  RETURN_READY_FOR_PICKUP: { status: 'exception', stage: 'exception' },
   RETURN_DELIVERED: { status: 'exception', stage: 'returned' },
 };
 
