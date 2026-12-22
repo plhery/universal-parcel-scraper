@@ -54,7 +54,7 @@ for the same code. A parcel handed to another country's carrier arrives under th
 category of a parcel waiting at its point, so that wording, a shorter one saying the parcel
 is in another country, or one saying ORLEN has finished with a parcel whose transport to the
 destination country Vinted organises, keeps it in transit. None of them names the next carrier
-or its number. Code 1200, a collected return parcel, ends a
+or its number, and Vinted Go's service does not know a parcel under ORLEN's number. Code 1200, a collected return parcel, ends a
 customer's return at the merchant's warehouse: ORLEN's
 [API documentation](https://www.orlenpaczka.pl/wp-content/uploads/2026/08/API_ORLENPaczka_v_1_26_004_ENG.pdf)
 gives it only to returns to the sender's warehouse, so it reads as returned under the same short
