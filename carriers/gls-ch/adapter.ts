@@ -588,17 +588,16 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   ));
   const currentCode = statusCode(progress.statusInfo) || statusCode(current?.status);
   const currentMetadata = GLS_STATUSES.get(currentCode);
-  const currentText = withoutPointer(plainText(current?.statusText))
+  const headingText = withoutPointer(plainText(current?.statusText))
     || withoutPointer(plainText(progress.statusText))
-    || plainText(current?.imageText)
-    || 'Tracking information received';
+    || plainText(current?.imageText);
   const parsedEvents = parseEvents(parcel);
   const events = parsedEvents.map(({ event }) => event);
   const latestKnownEvent = parsedEvents.find((event) => event.status !== 'unknown');
   // Newest history wording outranks a stale progress-bar heading (locker
   // drops stick at "Delivered" upstream); the event description is the raw
   // status. A returning parcel overrides any in-transit heading.
-  const newestDescription = events[0]?.description ?? currentText;
+  const newestDescription = events[0]?.description ?? (headingText || 'Tracking information received');
   // GLS's heading can also lag its scans the other way: still in transit, on the way to the final parcel center, after
   // the newest scan put the parcel on the day's round ("The parcel is expected to be delivered during the day."), with
   // that round's slot as the arrival. The scan says where the parcel is.
@@ -622,6 +621,10 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   const stage = isReturnParcel(parcel)
     ? 'returned'
     : headingStage ?? latestKnownEvent?.event.stage ?? 'in_transit';
+  // The heading can tell a problem before any scan does ("Not delivered" over the arrival at the parcel center, before the
+  // round's own scan): the problem in the heading's words, not in the arrival's.
+  const headingAlone = headingText && stage === currentMetadata?.stage && ['failed_attempt', 'exception'].includes(stage)
+    && !events.some((event) => event.stage === 'failed_attempt' || event.stage === 'exception');
   // At a ParcelShop the same field holds the moment the parcel came there ("Ready for collection since:").
   const estimate = ['delivered', 'exception'].includes(status) || stage === 'ready_for_pickup' ? null : expectedDelivery(parcel);
   const missed = estimate !== null && missedArrival(estimate, events[0]?.time ?? undefined, stage);
@@ -638,7 +641,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     ...(records(parcel.owners).some((owner) => statusCode(owner.type) === 'DELIVERY' && statusCode(owner.code) === 'CH01')
       ? { delivery_carrier: 'swiss-post' as const, delivery_tracking_number: normalizedResponseIdentifier(parcel.tuNo) } : {}),
     current_stage: stage,
-    last_status_text: newestDescription,
+    last_status_text: headingAlone ? headingText : newestDescription,
     last_update: events[0]?.time ?? null,
     ...(missed || !estimate ? { expected_delivery: null } : openEstimate(estimate, events[0]?.time ?? undefined)),
     ...(missed ? { expected_delivery_withdrawn: true as const } : {}),

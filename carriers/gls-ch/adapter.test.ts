@@ -236,9 +236,14 @@ describe('GLS Switzerland response normalization', () => {
     expect(parseGLSSwitzerlandTrackingResponse(dropped, OFFICIAL_TEST_PARCEL_NUMBER)).toMatchObject({
       status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Kiosk Altstetten\nBadenerstrasse 100\n8048 Zurich',
       last_status_text: 'The parcel has been delivered at the Parcelshop (see Parcelshop information).' });
-    // Without a scan at the shop, the heading's missed delivery stands.
-    expect(parseGLSSwitzerlandTrackingResponse({ ...left, progressBar: notDelivered, history: history.slice(1) }, OFFICIAL_TEST_PARCEL_NUMBER))
-      .toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    // Without a scan at the shop, the heading's missed delivery stands, in its own words while no scan tells it.
+    const arrived = { date: '20-Jun-2026', time: '06:10', evtDscr: 'The parcel has reached the parcel center.' };
+    const absent = { date: '20-Jun-2026', time: '09:13', evtDscr: 'The parcel could not be delivered as the consignee was absent.' };
+    const missed = (progressBar: JsonObject, rows: JsonObject[]) =>
+      parseGLSSwitzerlandTrackingResponse({ ...left, progressBar, history: rows }, OFFICIAL_TEST_PARCEL_NUMBER);
+    expect(missed(notDelivered, [arrived])).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'The parcel could not be delivered.' });
+    expect(missed(notDelivered, [absent, arrived])).toMatchObject({ current_stage: 'failed_attempt', last_status_text: absent.evtDscr });
+    expect(missed({ statusInfo: 'NOTDELIVERED' }, [arrived])).toMatchObject({ current_stage: 'failed_attempt', last_status_text: arrived.evtDscr });
   });
 
   it('reads the arrival text as a day, its slot or a range of days, and names a date it cannot read', () => {

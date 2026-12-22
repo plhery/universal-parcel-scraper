@@ -81,7 +81,8 @@ upstream error.
   for delivery, as the scan and the round's arrival slot say. After a round that
   could not deliver, the driver can leave the parcel at a ParcelShop. The heading
   then stays `NOTDELIVERED`, but a newest scan at the shop makes the parcel
-  `ready_for_pickup`.
+  `ready_for_pickup`. A heading that tells a problem no scan has yet gives the
+  displayed text itself.
 - `CANCELED` is `exception`, as other carriers file a cancellation: the parcel
   will not be delivered. A collection order GLS calls off because the driver
   found nothing to take never reached GLS, so nothing went back to the sender;
