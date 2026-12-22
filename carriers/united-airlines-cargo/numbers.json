@@ -20,6 +20,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "united-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -34,6 +35,41 @@
         ]
       },
       "note": "United Cargo's own tracking page for this waybill, which a search engine indexes, shows a consolidation from Manchester through London Heathrow and Chicago to Minneapolis, delivered there."
+    },
+    {
+      "number": "016-69827122",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/razizaheer/yamlogistics-website/blob/HEAD/tracking/united-cargo-016-awb-tracking.html",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Air cargo",
+        "reportedRole": "The page gives this waybill as its example of a United Cargo number.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "united-airlines-cargo",
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "dhl-ecommerce-pl",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "paquetexpress"
+        ]
+      },
+      "note": "United Cargo's tracking page shows two pieces flown from Washington through Newark to Athens and delivered there."
     }
   ]
 }

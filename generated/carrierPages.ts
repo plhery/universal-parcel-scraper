@@ -3960,7 +3960,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"unis":{"trackingSearchUrl":"https://www.unisco.com/track","helpUrl":"https://www.unisco.com/contact-us"}',
   '"uniserve":{"helpUrl":"https://uniserve.co.uk/contact/"}',
   '"united-africa-feeder-line":{"trackingSearchUrl":"https://www.uaflshipping.com/Tracking"}',
-  '"united-airlines-cargo":{"trackingSearchUrl":"https://www.unitedcargo.com/en/us/track"}',
+  '"united-airlines-cargo":{"trackingSearchUrl":"https://www.unitedcargo.com/en/us/track","helpUrl":"https://www.unitedcargo.com/en/us/learn/FAQs.html"}',
   '"united-az":{"trackingSearchUrl":"https://cui.united.az/tracking-code","helpUrl":"https://cui.united.az/contact"}',
   '"united-delivery-service":{"trackingSearchUrl":"https://www.uniteddeliveryservice.com/track/"}',
   '"united-pallet-network":{"trackingSearchUrl":"https://www.upn.co.uk/","helpUrl":"https://www.upn.co.uk/get-in-touch"}',

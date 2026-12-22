@@ -2847,6 +2847,7 @@ import { adapter as unionExpress } from '../carriers/union-express/adapter.js';
 import { adapter as unionFreightServices } from '../carriers/union-freight-services/adapter.js';
 import { adapter as unipostExpress } from '../carriers/unipost-express/adapter.js';
 import { adapter as unitedAfricaFeederLine } from '../carriers/united-africa-feeder-line/adapter.js';
+import { adapter as unitedAirlinesCargo } from '../carriers/united-airlines-cargo/adapter.js';
 import { adapter as unitedDeliveryService } from '../carriers/united-delivery-service/adapter.js';
 import { adapter as unitedbox } from '../carriers/unitedbox/adapter.js';
 import { adapter as unitiCourier } from '../carriers/uniti-courier/adapter.js';
@@ -6163,6 +6164,7 @@ export const REGISTRY: RegistryDefinition = {
     "union-freight-services": unionFreightServices,
     "unipost-express": unipostExpress,
     "united-africa-feeder-line": unitedAfricaFeederLine,
+    "united-airlines-cargo": unitedAirlinesCargo,
     "united-delivery-service": unitedDeliveryService,
     "unitedbox": unitedbox,
     "uniti-courier": unitiCourier,
@@ -11396,7 +11398,7 @@ export const REGISTRY: RegistryDefinition = {
     "unis": "universal",
     "uniserve": "universal",
     "united-africa-feeder-line": "united-africa-feeder-line",
-    "united-airlines-cargo": "universal",
+    "united-airlines-cargo": "united-airlines-cargo",
     "united-az": "universal",
     "united-broker": "universal",
     "united-delivery-service": "united-delivery-service",

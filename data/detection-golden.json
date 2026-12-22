@@ -7550,10 +7550,40 @@
     ]
   },
   {
+    "input": "016-69827122",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "united-airlines-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "paquetexpress"
+    ],
+    "preferred": [
+      "united-airlines-cargo"
+    ],
+    "asked": [
+      "united-airlines-cargo",
+      "dhl-ecommerce-pl",
+      "gls-fr",
+      "gls-de",
+      "gls-ch"
+    ]
+  },
+  {
     "input": "016-72916572",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "united-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -7566,7 +7596,11 @@
       "nationex",
       "paquetexpress"
     ],
+    "preferred": [
+      "united-airlines-cargo"
+    ],
     "asked": [
+      "united-airlines-cargo",
       "gls-fr",
       "gls-de",
       "gls-ch",
@@ -7578,6 +7612,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "united-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -7590,7 +7625,11 @@
       "nationex",
       "paquetexpress"
     ],
+    "preferred": [
+      "united-airlines-cargo"
+    ],
     "asked": [
+      "united-airlines-cargo",
       "gls-fr",
       "gls-de",
       "gls-ch",
@@ -7602,6 +7641,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "united-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -7613,7 +7653,11 @@
       "nationex",
       "paquetexpress"
     ],
+    "preferred": [
+      "united-airlines-cargo"
+    ],
     "asked": [
+      "united-airlines-cargo",
       "gls-fr",
       "gls-de",
       "gls-ch",
@@ -7625,6 +7669,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "united-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -7636,7 +7681,11 @@
       "nationex",
       "paquetexpress"
     ],
+    "preferred": [
+      "united-airlines-cargo"
+    ],
     "asked": [
+      "united-airlines-cargo",
       "gls-fr",
       "gls-de",
       "gls-ch",
@@ -38355,6 +38404,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "copa-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -38366,7 +38416,11 @@
       "nationex",
       "ppl"
     ],
+    "preferred": [
+      "copa-airlines-cargo"
+    ],
     "asked": [
+      "copa-airlines-cargo",
       "gls-fr",
       "gls-de",
       "gls-ch",
@@ -38378,6 +38432,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "copa-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -38389,7 +38444,11 @@
       "nationex",
       "ppl"
     ],
+    "preferred": [
+      "copa-airlines-cargo"
+    ],
     "asked": [
+      "copa-airlines-cargo",
       "gls-fr",
       "gls-de",
       "gls-ch",

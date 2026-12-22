@@ -980,11 +980,6 @@
     "reason": "The native tracker confirms one public numeric guide. The carrier is selectable while its numbering and overlaps remain open."
   },
   {
-    "carrier": "copa-airlines-cargo",
-    "kind": "by_design",
-    "reason": "Copa's master air waybills share the eleven-digit airline format with every airline; only the 230 prefix names Copa. Select Copa Airlines Cargo explicitly."
-  },
-  {
     "carrier": "cordelia-shipping",
     "kind": "open",
     "reason": "The guest form verifies Cordelia bills and shared equipment references. Select Cordelia explicitly."
@@ -8288,12 +8283,6 @@
     "pattern": "^(?:057|074|129)\\d{8}$",
     "kind": "by_design",
     "reason": "Air France KLM Martinair Cargo's air waybills are the prefix 057 for Air France, 074 for KLM or 129 for Martinair and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
-  },
-  {
-    "carrier": "united-airlines-cargo",
-    "pattern": "^016\\d{8}$",
-    "kind": "by_design",
-    "reason": "United Cargo's air waybills are its prefix 016 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule. United Cargo's tracking page shows the sample's history."
   },
   {
     "carrier": "akkon-lines",

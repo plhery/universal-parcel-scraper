@@ -32596,13 +32596,20 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "copa-airlines-cargo",
+      "recognitionRank": 124,
       "localClocks": true
     },
     "canaryUrl": "https://copa.smartkargo.com/FrmAWBTracking.aspx",
     "trackingUrlTemplate": "https://copa.smartkargo.com/FrmAWBTracking.aspx",
     "trackingSearchUrl": "https://copa.smartkargo.com/FrmAWBTracking.aspx",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^230\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "copa-courier": {
     "displayName": "Copa Airlines Courier",
@@ -142541,12 +142548,28 @@
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "united-airlines-cargo",
+      "recognitionRank": 123
     },
     "canaryUrl": "https://united.mediaroom.com/",
     "trackingSearchUrl": "https://www.unitedcargo.com/en/us/track",
-    "linkRules": [],
-    "detectionRules": []
+    "helpUrl": "https://www.unitedcargo.com/en/us/learn/FAQs.html",
+    "linkRules": [
+      {
+        "domains": [
+          "www.unitedcargo.com",
+          "unitedcargo.com"
+        ],
+        "pathPattern": "^/[a-z]{2}/[a-z]{2}/track/awb/(016-\\d{8})/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^016\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "united-az": {
     "displayName": "United.az",

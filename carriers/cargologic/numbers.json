@@ -18,6 +18,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "united-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -49,6 +50,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "united-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -81,6 +83,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "united-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

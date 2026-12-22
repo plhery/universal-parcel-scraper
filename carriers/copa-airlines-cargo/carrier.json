@@ -22,6 +22,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 124
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -58,5 +61,12 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "copa-airlines-cargo-230",
+      "pattern": "^230\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

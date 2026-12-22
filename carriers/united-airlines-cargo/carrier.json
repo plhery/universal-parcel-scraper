@@ -18,18 +18,76 @@
   "timezone": "America/Chicago",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "united-airlines-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 123
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "provider_code",
+    "weight",
+    "service_name",
+    "destination_country",
+    "delivered_at"
+  ],
   "portal": {
     "searchUrl": "https://www.unitedcargo.com/en/us/track",
     "canaryUrl": "https://united.mediaroom.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "destination_country",
+      "parcel_count",
+      "weight",
+      "service_name",
+      "flight_schedule",
+      "customs_status",
+      "house_waybills"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "weight",
+      "service_name",
+      "customs_status"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "flight_schedule",
+      "house_waybills"
+    ],
+    "unavailable": [],
+    "helpUrl": "https://www.unitedcargo.com/en/us/learn/FAQs.html"
   },
-  "links": [],
-  "detection": []
+  "links": [
+    {
+      "domains": [
+        "www.unitedcargo.com",
+        "unitedcargo.com"
+      ],
+      "pathPattern": "^/[a-z]{2}/[a-z]{2}/track/awb/(016-\\d{8})/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "united-airlines-cargo-016",
+      "pattern": "^016\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

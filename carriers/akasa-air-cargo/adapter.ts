@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type CarrierAdapter } from '../../core/adapter/index.js';
 import { BudgetExceededError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -7,11 +7,8 @@ import { normalizeSmartKargoNumber, parseSmartKargoTracking, smartKargoFormField
 
 export function smartKargoAdapter(portal: SmartKargoPortal): AdapterFactory {
   const { provider, tracker } = portal;
-  return environment => ({
-    id: provider,
-    recordsSteps: true,
-    steps: ['direct'],
-    async track(input, context = {}) {
+  return environment => {
+    const track: CarrierAdapter['track'] = async (input, context = {}) => {
       const number = normalizeSmartKargoNumber(input.number, portal);
       return runSteps({
         carrier: provider, recorder: environment.recorder, signal: context.signal,
@@ -62,8 +59,12 @@ export function smartKargoAdapter(portal: SmartKargoPortal): AdapterFactory {
           return parseSmartKargoTracking(html, number, portal);
         },
       }]);
-    },
-  });
+    };
+    return {
+      id: provider, recordsSteps: true, steps: ['direct'], track,
+      recognize: (number, context) => recognizeFromLookup(() => track({ number }, context), () => accepted(() => normalizeSmartKargoNumber(number, portal))),
+    };
+  };
 }
 
 export const adapter = smartKargoAdapter(akasaPortal);

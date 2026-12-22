@@ -20,6 +20,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "copa-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

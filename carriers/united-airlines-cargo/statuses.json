@@ -1,4 +1,130 @@
 {
   "carrier": "united-airlines-cargo",
-  "entries": []
+  "entries": [
+    {
+      "code": "BKD",
+      "wording": "Booking confirmed",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "A flight is booked for the waybill."
+    },
+    {
+      "code": "RCS",
+      "wording": "Received from Shipper",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "MAN",
+      "wording": "Manifested",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The goods are on a flight's manifest."
+    },
+    {
+      "code": "DEP",
+      "wording": "Departed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "ARR",
+      "wording": "Arrived",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The flight landed; the goods are still to be unloaded."
+    },
+    {
+      "code": "RCF",
+      "wording": "Received from Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The station took the goods off the flight."
+    },
+    {
+      "code": "NFD",
+      "wording": "Notified",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The consignee was told that the goods wait at the destination."
+    },
+    {
+      "code": "TFD",
+      "wording": "Transferred",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The goods were handed to another airline; the page's script shows it as United's last step."
+    },
+    {
+      "code": "DLV",
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "AWR",
+      "wording": "Documents Received",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The papers reached the station; the goods' own milestones give the stage."
+    },
+    {
+      "code": "AWD",
+      "wording": "Documents Delivered",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The papers were handed over, before or after the goods, so it keeps the stage before it."
+    },
+    {
+      "code": "1C",
+      "wording": "Entry processed:CBP general examination",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "US customs processed the import entry."
+    },
+    {
+      "code": "1D",
+      "wording": "In-bond movement authorized by CBP",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "US customs lets the goods go on to an inland port, sent while the flight is on its way."
+    },
+    {
+      "code": "12",
+      "wording": "In-bond Arrival at Dest by BOL Received",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The goods' arrival at the inland port as reported to US customs, after the flight's own arrival."
+    },
+    {
+      "code": "85",
+      "wording": "BTA FDA Prior Notice data satisfied by FDA",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The food agency has the importer's prior notice, which can come before the flight."
+    },
+    {
+      "code": "88",
+      "wording": "BTA FDA prior Notice data not on file",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The food agency waits for the importer's prior notice, which holds nothing yet."
+    }
+  ]
 }

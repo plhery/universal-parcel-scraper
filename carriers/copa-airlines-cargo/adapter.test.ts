@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
@@ -69,4 +71,17 @@ it('parses a page served without a redirect', async () => {
   const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(notFound));
   const instance = adapter({ fetcher, env: {}, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null });
   await expect(instance.track({ number: '230-48271635' })).rejects.toThrow(NotFoundError);
+});
+
+it('is offered and asked about waybills from 230 whose last digit can be the check digit', async () => {
+  expect(detectCarrierMatch('230-61044093')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+  expect(recognitionCandidates('23061044093').map(({ carrier }) => carrier)).toContain('copa-airlines-cargo');
+  for (const number of ['23061044097', '23161044093', '2306104409']) expect(detectCarrierMatch(number).candidates, number).not.toContain('copa-airlines-cargo');
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(delivered)).mockResolvedValueOnce(new Response(notFound));
+  const instance = adapter({ fetcher, env: {}, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null });
+  await expect(instance.recognize!('23061044093')).resolves.toMatchObject({ known: true });
+  await expect(instance.recognize!('23048271635')).resolves.toEqual({ known: false });
+  // A wrong check digit is asked nowhere.
+  await expect(instance.recognize!('23061044094')).resolves.toEqual({ known: false });
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

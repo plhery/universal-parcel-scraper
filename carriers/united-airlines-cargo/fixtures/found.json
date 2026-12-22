@@ -1,0 +1,399 @@
+{
+  "props": {
+    "pageProps": {
+      "api": {
+        "tracking": [
+          {
+            "master_consignment_dtl": {
+              "awb_prefix": "016",
+              "awb_number": "78756436",
+              "pieces": 1,
+              "origin": {
+                "station": "MANCHESTER INTL",
+                "station_code": "MAN",
+                "city": "MANCHESTER",
+                "city_code": "MAN",
+                "country": "UNITED KINGDOM",
+                "country_code": "GB"
+              },
+              "destination": {
+                "station": "MINNEAPOLIS",
+                "station_code": "MSP",
+                "city": "MINNEAPOLIS-ST. PAUL",
+                "city_code": "MSP",
+                "country": "UNITED STATES OF AMERICA",
+                "country_code": "US"
+              },
+              "product": {
+                "code": "GCR",
+                "description": "General Freight"
+              },
+              "total_booked_weight": 17.8,
+              "weight_unit": "K",
+              "mvt_sts_list": [
+                {
+                  "station": "MSP",
+                  "sts_code": "AWD",
+                  "sts_description": "Documents Delivered",
+                  "sts_date_time_local": "2026-02-27 16:59:00",
+                  "sts_date_time_zulu": "2026-02-27 22:59:00",
+                  "pieces": 1,
+                  "inactive": "N"
+                },
+                {
+                  "station": "MSP",
+                  "sts_code": "DLV",
+                  "sts_description": "Delivered",
+                  "sts_date_time_local": "2026-02-27 07:53:00",
+                  "sts_date_time_zulu": "2026-02-27 13:53:00",
+                  "pieces": 1,
+                  "inactive": "N"
+                },
+                {
+                  "station": "MAN",
+                  "sts_code": "RCS",
+                  "sts_description": "Received from Shipper",
+                  "sts_date_time_local": "2026-02-11 23:22:43",
+                  "sts_date_time_zulu": "2026-02-11 23:22:43",
+                  "pieces": 1,
+                  "inactive": "N"
+                }
+              ],
+              "master_consignment_customs_sts": {
+                "customs_displayed": "Y",
+                "last_sts_code": "1C",
+                "last_sts_code_description": "Entry processed:CBP general examination",
+                "customs_event": [
+                  {
+                    "origin": "LHR",
+                    "destination": "ORD",
+                    "pieces": 1,
+                    "awb_customs_sts_code": "1C",
+                    "awb_customs_sts_description": "Entry processed:CBP general examination",
+                    "customs_date_time_local": "2026-02-18 14:37:00",
+                    "customs_date_time_zulu": "2026-02-18 20:37:00",
+                    "remarks": null,
+                    "flight_number": "0958",
+                    "flight_suffix": "UA",
+                    "airport": "ORD"
+                  },
+                  {
+                    "origin": "LHR",
+                    "destination": "ORD",
+                    "pieces": 1,
+                    "awb_customs_sts_code": "12",
+                    "awb_customs_sts_description": "In-bond Arrival at Dest by BOL Received",
+                    "customs_date_time_local": "2026-02-17 21:29:00",
+                    "customs_date_time_zulu": "2026-02-18 03:29:00",
+                    "remarks": "ARRIVE IN BOND AT DESTINATION   BILL OF LADING",
+                    "flight_number": "0958",
+                    "flight_suffix": "UA",
+                    "airport": "ORD"
+                  },
+                  {
+                    "origin": "LHR",
+                    "destination": "ORD",
+                    "pieces": 1,
+                    "awb_customs_sts_code": "85",
+                    "awb_customs_sts_description": "BTA FDA Prior Notice data satisfied by FDA",
+                    "customs_date_time_local": "2026-02-17 02:36:00",
+                    "customs_date_time_zulu": "2026-02-17 08:36:00",
+                    "remarks": null,
+                    "flight_number": "0958",
+                    "flight_suffix": "UA",
+                    "airport": "ORD"
+                  },
+                  {
+                    "origin": "LHR",
+                    "destination": "ORD",
+                    "pieces": 1,
+                    "awb_customs_sts_code": "88",
+                    "awb_customs_sts_description": "BTA FDA prior Notice data not on file",
+                    "customs_date_time_local": "2026-02-17 02:36:00",
+                    "customs_date_time_zulu": "2026-02-17 08:36:00",
+                    "remarks": "PN DATA MISSING",
+                    "flight_number": "0958",
+                    "flight_suffix": "UA",
+                    "airport": "ORD"
+                  },
+                  {
+                    "origin": "LHR",
+                    "destination": "ORD",
+                    "pieces": 1,
+                    "awb_customs_sts_code": "1D",
+                    "awb_customs_sts_description": "In-bond movement authorized by CBP",
+                    "customs_date_time_local": "2026-02-14 05:13:00",
+                    "customs_date_time_zulu": "2026-02-14 11:13:00",
+                    "remarks": null,
+                    "flight_number": "0958",
+                    "flight_suffix": "UA",
+                    "airport": "ORD"
+                  }
+                ]
+              },
+              "last_leg_in_transit": "ORD-MSP",
+              "summary_sts_code": "DLV",
+              "summary_sts_description": "Delivered",
+              "total_pieces_delivered": 1
+            },
+            "itinerary_list": [
+              {
+                "origin": {
+                  "station": "CHICAGO O'HARE",
+                  "code": "ORD"
+                },
+                "destination": {
+                  "station": "MINNEAPOLIS",
+                  "code": "MSP"
+                },
+                "scheduled_departure": {
+                  "date_time_local": "2026-02-17 18:01:00",
+                  "date_time_zulu": "2026-02-18 00:01:00"
+                },
+                "actual_departure": {
+                  "date_time_local": "2026-02-17 18:34:00",
+                  "date_time_zulu": "2026-02-18 00:34:56"
+                },
+                "scheduled_arrival": {
+                  "date_time_local": "2026-02-17 19:33:00",
+                  "date_time_zulu": "2026-02-18 01:33:00"
+                },
+                "actual_arrival": {
+                  "date_time_local": "2026-02-17 19:39:00",
+                  "date_time_zulu": "2026-02-18 01:39:38"
+                },
+                "flight_number": "0237",
+                "aln_code": "UA",
+                "part_indicator": "N",
+                "itin_mvt_sts_list": [
+                  {
+                    "part_indicator": "N",
+                    "station": "MSP",
+                    "sts_code": "RCF",
+                    "sts_description": "Received from Flight",
+                    "sts_date_time_local": "2026-02-17 20:29:13",
+                    "sts_date_time_zulu": "2026-02-18 02:29:13",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "MSP",
+                    "sts_code": "AWR",
+                    "sts_description": "Documents Received",
+                    "sts_date_time_local": "2026-02-17 20:29:00",
+                    "sts_date_time_zulu": "2026-02-18 02:29:00",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "MSP",
+                    "sts_code": "ARR",
+                    "sts_description": "Arrived",
+                    "sts_date_time_local": "2026-02-17 19:39:38",
+                    "sts_date_time_zulu": "2026-02-18 01:39:38",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "ORD",
+                    "sts_code": "DEP",
+                    "sts_description": "Departed",
+                    "sts_date_time_local": "2026-02-17 18:06:56",
+                    "sts_date_time_zulu": "2026-02-18 00:06:56",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "ORD",
+                    "sts_code": "MAN",
+                    "sts_description": "Manifested",
+                    "sts_date_time_local": "2026-02-17 09:20:00",
+                    "sts_date_time_zulu": "2026-02-17 15:20:00",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "CHI",
+                    "sts_code": "BKD",
+                    "sts_description": "Booking confirmed",
+                    "sts_date_time_local": "2026-02-10 05:19:19",
+                    "sts_date_time_zulu": "2026-02-10 11:19:19",
+                    "pieces": 1,
+                    "inactive": "N"
+                  }
+                ]
+              },
+              {
+                "origin": {
+                  "station": "LONDON HEATHROW",
+                  "code": "LHR"
+                },
+                "destination": {
+                  "station": "CHICAGO O'HARE",
+                  "code": "ORD"
+                },
+                "scheduled_departure": {
+                  "date_time_local": "2026-02-14 07:40:00",
+                  "date_time_zulu": "2026-02-14 07:40:00"
+                },
+                "actual_departure": {
+                  "date_time_local": "2026-02-14 08:09:00",
+                  "date_time_zulu": "2026-02-14 08:09:14"
+                },
+                "scheduled_arrival": {
+                  "date_time_local": "2026-02-14 11:00:00",
+                  "date_time_zulu": "2026-02-14 17:00:00"
+                },
+                "actual_arrival": {
+                  "date_time_local": "2026-02-14 10:38:00",
+                  "date_time_zulu": "2026-02-14 16:38:31"
+                },
+                "flight_number": "0958",
+                "aln_code": "UA",
+                "part_indicator": "N",
+                "itin_mvt_sts_list": [
+                  {
+                    "part_indicator": "N",
+                    "station": "ORD",
+                    "sts_code": "AWR",
+                    "sts_description": "Documents Received",
+                    "sts_date_time_local": "2026-02-14 15:11:00",
+                    "sts_date_time_zulu": "2026-02-14 21:11:00",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "ORD",
+                    "sts_code": "RCF",
+                    "sts_description": "Received from Flight",
+                    "sts_date_time_local": "2026-02-14 12:19:13",
+                    "sts_date_time_zulu": "2026-02-14 18:19:13",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "ORD",
+                    "sts_code": "ARR",
+                    "sts_description": "Arrived",
+                    "sts_date_time_local": "2026-02-14 10:38:32",
+                    "sts_date_time_zulu": "2026-02-14 16:38:32",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "LHR",
+                    "sts_code": "DEP",
+                    "sts_description": "Departed",
+                    "sts_date_time_local": "2026-02-14 07:37:14",
+                    "sts_date_time_zulu": "2026-02-14 07:37:14",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "LHR",
+                    "sts_code": "MAN",
+                    "sts_description": "Manifested",
+                    "sts_date_time_local": "2026-02-14 01:15:00",
+                    "sts_date_time_zulu": "2026-02-14 01:15:00",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "LHR",
+                    "sts_code": "BKD",
+                    "sts_description": "Booking confirmed",
+                    "sts_date_time_local": "2026-02-14 01:13:04",
+                    "sts_date_time_zulu": "2026-02-14 01:13:04",
+                    "pieces": 1,
+                    "inactive": "N"
+                  }
+                ]
+              },
+              {
+                "origin": {
+                  "station": "MANCHESTER INTL",
+                  "code": "MAN"
+                },
+                "destination": {
+                  "station": "LONDON HEATHROW",
+                  "code": "LHR"
+                },
+                "scheduled_departure": {
+                  "date_time_local": "2026-02-12 22:00:00",
+                  "date_time_zulu": "2026-02-12 22:00:00"
+                },
+                "actual_departure": {
+                  "date_time_local": "2026-02-12 07:00:00",
+                  "date_time_zulu": "2026-02-12 07:00:00"
+                },
+                "scheduled_arrival": {
+                  "date_time_local": "2026-02-13 06:00:00",
+                  "date_time_zulu": "2026-02-13 06:00:00"
+                },
+                "actual_arrival": {
+                  "date_time_local": "2026-02-12 12:44:00",
+                  "date_time_zulu": "2026-02-12 12:44:00"
+                },
+                "flight_number": "5494",
+                "aln_code": "UA",
+                "part_indicator": "N",
+                "itin_mvt_sts_list": [
+                  {
+                    "part_indicator": "N",
+                    "station": "LHR",
+                    "sts_code": "AWR",
+                    "sts_description": "Documents Received",
+                    "sts_date_time_local": "2026-02-13 17:01:00",
+                    "sts_date_time_zulu": "2026-02-13 17:01:00",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "LHR",
+                    "sts_code": "RCF",
+                    "sts_description": "Received from Flight",
+                    "sts_date_time_local": "2026-02-13 11:01:13",
+                    "sts_date_time_zulu": "2026-02-13 11:01:13",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "MAN",
+                    "sts_code": "DEP",
+                    "sts_description": "Departed",
+                    "sts_date_time_local": "2026-02-12 07:00:00",
+                    "sts_date_time_zulu": "2026-02-12 07:00:00",
+                    "pieces": 1,
+                    "inactive": "N"
+                  },
+                  {
+                    "part_indicator": "N",
+                    "station": "CHI",
+                    "sts_code": "BKD",
+                    "sts_description": "Booking confirmed",
+                    "sts_date_time_local": "2026-02-10 05:19:19",
+                    "sts_date_time_zulu": "2026-02-10 11:19:19",
+                    "pieces": 1,
+                    "inactive": "N"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
