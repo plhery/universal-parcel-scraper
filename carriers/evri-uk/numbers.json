@@ -576,6 +576,98 @@
         ]
       },
       "note": "A customer review gives this number. Evri UK's own tracker shows the parcel under way after a failed delivery."
+    },
+    {
+      "number": "T00CLA0021262774",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b253acde76d30052bee9dcf",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri"
+        ]
+      },
+      "note": "A customer review gives this number. Evri UK's own tracker shows the parcel on its way back to the sender."
+    },
+    {
+      "number": "T02SHA0850286490",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b239ee9fedb94c2e5abd73f",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri"
+        ]
+      },
+      "note": "A customer review gives this number. Evri UK's own tracker shows a customer's return that reached the retailer."
+    },
+    {
+      "number": "H05IDA0042435392",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b13d1c2ed7a58bf5bb3e24d",
+        "date": "2026-12-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri"
+        ]
+      },
+      "note": "A customer review gives this number. Evri UK's own tracker shows a customer's return that reached the retailer."
+    },
+    {
+      "number": "H04BYA0011945123",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b293fc40cea917f3dac4cde",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri"
+        ]
+      },
+      "note": "A customer review gives this number. Evri UK's own tracker shows the parcel waiting at a pickup point."
     }
   ]
 }

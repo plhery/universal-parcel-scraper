@@ -1131,6 +1131,25 @@
         "confidence": "high"
       },
       "note": "A UPS tracking link archived by the Wayback Machine, with service code NY. UPS tracking needs the browser service, so it was not checked here."
+    },
+    {
+      "number": "1ZC6J7600301938360",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ups/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. UPS's own tracker shows the parcel looked for and not found, then a claim issued for it."
     }
   ]
 }

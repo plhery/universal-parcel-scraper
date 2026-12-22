@@ -434,6 +434,44 @@
       "note": "Made-up number in the shape of the tracking number GOFO's tracker gives a GFUS waybill, MGP and thirteen digits. Its serial sits far beyond the range in use."
     },
     {
+      "number": "GFUS01084778457345",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0a01feb961d4b2fa51ad86",
+        "date": "2026-11-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gofo",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. GOFO Express's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "GFUS01083757538944",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b00a17478520790ea175ca2",
+        "date": "2026-11-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gofo",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. GOFO Express's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
       "number": "GFUS01090208398978",
       "role": "shipment",
       "evidence": "public_shipment_report",

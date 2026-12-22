@@ -98,6 +98,31 @@
         ]
       },
       "note": "The Glama listing of an open-source MCP server for APC Overnight's booking API uses it as the waybill in an example prompt; it is not described as a live shipment. APC's tracker no longer finds it."
+    },
+    {
+      "number": "2026101931174330049025",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad87df63e5456e11196ac87",
+        "date": "2026-10-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "apc-overnight",
+          "austrian-post",
+          "usps",
+          "estafeta"
+        ]
+      },
+      "note": "A customer review gives this number. The APC's own tracker shows the parcel as delivered."
     }
   ]
 }

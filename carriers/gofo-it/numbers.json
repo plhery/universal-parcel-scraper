@@ -218,6 +218,44 @@
         ]
       },
       "note": "Made-up waybill whose check digit fails."
+    },
+    {
+      "number": "GFIT26109073758792",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69f9a80f31d351d4dea6d121",
+        "date": "2026-05-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gofo-it",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. GOFO Italy's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "GFIT25349032520868",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/694c01c3bc1eaad6f5a798bc",
+        "date": "2025-12-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gofo-it",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. GOFO Italy's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

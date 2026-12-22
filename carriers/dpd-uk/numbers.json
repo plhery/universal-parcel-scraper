@@ -794,6 +794,37 @@
         ]
       },
       "note": "A customer review gives this number. DPD UK's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "6576113674",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1ee7eada84ef4baf8048cf",
+        "date": "2026-12-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "A customer review gives this number. DPD UK's own tracker shows the parcel stopped by a problem after a failed delivery."
     }
   ]
 }

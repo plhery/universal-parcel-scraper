@@ -692,6 +692,45 @@
         "confidence": "high"
       },
       "note": "The Internet Archive holds the tracker's link with this number. Landmark Global's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "PS000427L0001329146",
+      "role": "order_reference",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6adfc48124ce56b7bdf5a5ca",
+        "date": "2026-10-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "merchant package reference",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A sports merchant's reference in a customer review. Landmark's tracking page resolves it to an LTN parcel returned to its sender after a stay at customs."
+    },
+    {
+      "number": "LTN418452459",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/695c399a2cb54db13ebb283c",
+        "date": "2026-01-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "landmark-global",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Landmark Global's own tracker shows the parcel as delivered after a stay at customs and a reported problem."
     }
   ]
 }

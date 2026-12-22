@@ -167,6 +167,30 @@
         ]
       },
       "note": "The Internet Archive holds the tracker's link with this number. Aramex Australia's own tracker shows the parcel waiting at a pickup point after a failed delivery."
+    },
+    {
+      "number": "MP9004267987",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69c62f7b8bbb628ffd737a7b",
+        "date": "2026-03-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "A customer review gives this number. Aramex Australia's own tracker shows the parcel as delivered after a failed delivery and a reported problem."
     }
   ]
 }
