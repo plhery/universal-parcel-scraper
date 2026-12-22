@@ -33,6 +33,7 @@ describe('GLS Austria', () => {
     expect(answer).toMatchObject({ carrier: 'gls-at', source: 'gls-at', result: {
       status: 'delivered', current_stage: 'delivered', canonical_tracking_number: DELIVERED,
       delivered_at: '2026-09-16T11:05:12+02:00', weight_kg: 1.2, service_name: 'EuroBusinessParcel', expected_delivery: null,
+      destination_country: 'AT',
     } });
     expect(answer.result.events.map((event) => [event.stage, event.location, event.time])).toEqual([
       ['delivered', 'Austria Hagenbrunn', '2026-09-16T11:05:12+02:00'],
@@ -50,6 +51,24 @@ describe('GLS Austria', () => {
     expect(detail!.pathname).toBe(`${SERVICE}/rstt028/${DELIVERED}`);
     expect(detail!.searchParams.get('postalCode')).toBe('9999');
     expect(detail!.searchParams.has('tuOwnerCode')).toBe(false);
+  });
+
+  it('names the country of the GLS company that delivers, not the one that asks or a parcel sent back reaches', async () => {
+    const detail = (change: Record<string, unknown>) => Response.json({ ...JSON.parse(readFileSync(new URL('./fixtures/detail-in-transit.json', import.meta.url), 'utf8')) as object, ...change });
+    const owners = [{ type: 'REQUEST', code: 'ATNU' }, { type: 'DELIVERY', code: 'ES01' }];
+    const destination = async (change: Record<string, unknown>) =>
+      (await track(replies('overview-in-transit.json', detail(change)), TRACK_ID, '9999')).result.destination_country;
+    await expect(destination({ owners })).resolves.toBe('ES');
+    await expect(destination({ owners: owners.slice(0, 1) })).resolves.toBeUndefined();
+    const { progressBar } = await detail({}).json() as { progressBar: object };
+    await expect(destination({ owners, progressBar: { ...progressBar, retourFlag: true } })).resolves.toBeUndefined();
+  });
+
+  it('reads a parcel its sender got back as returned, not as delivered', async () => {
+    const delivered = JSON.parse(readFileSync(new URL('./fixtures/detail-delivered.json', import.meta.url), 'utf8')) as { progressBar: object };
+    const { result } = await track(replies('overview-delivered.json', Response.json({ ...delivered, progressBar: { ...delivered.progressBar, retourFlag: true } })), PRINTED, '9999');
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result).not.toHaveProperty('delivered_at');
   });
 
   it('reads an in-transit history found by its Track ID, on winter clocks', async () => {

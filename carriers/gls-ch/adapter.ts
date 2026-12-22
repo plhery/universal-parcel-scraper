@@ -9,7 +9,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from './language.js';
@@ -91,12 +91,10 @@ function plainText(value: unknown, maxLength = 500): string {
 }
 
 function isReturnParcel(parcel: JsonObject): boolean {
-  // retourFlag marks an uncollected/returning parcel regardless of heading.
-  for (const key of ['retourFlag', 'returnFlag', 'retour']) {
-    const value = parcel[key];
-    if (value === true || text(value, 8).toLocaleLowerCase('en-US') === 'true') return true;
-  }
-  return false;
+  // retourFlag marks an uncollected/returning parcel regardless of heading, also once its sender has it back
+  // ("DELIVERED"). GLS writes it in the progress bar.
+  return [parcel, isRecord(parcel.progressBar) ? parcel.progressBar : {}].some((record) => ['retourFlag', 'returnFlag', 'retour']
+    .some((key) => record[key] === true || text(record[key], 8).toLocaleLowerCase('en-US') === 'true'));
 }
 
 export function normalizeGLSSwitzerlandTrackingNumber(raw: string): string {
@@ -629,6 +627,8 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   const missed = estimate !== null && missedArrival(estimate, events[0]?.time ?? undefined, stage);
   const shop = parcelShop(parcel) ?? parcelShopName(parcel);
   const weight = parcelWeight(parcel);
+  // A parcel on its way back may be the sender's company's.
+  const destination = stage === 'returned' ? null : destinationCountry(parcel);
   const pickup = stage === 'ready_for_pickup' && shop ? { pickup_point: shop } : {};
   const product = productName(parcel);
   const deliveredAt = status === 'delivered' ? events[0]?.time ?? (events.length ? undefined : deliveredOn(parcel)) : undefined;
@@ -645,12 +645,22 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     ...unreadArrival(parcel),
     timezone: 'Europe/Zurich',
     ...pickup,
+    ...(destination ? { destination_country: destination } : {}),
     ...recipientOf(parcel, status === 'delivered'),
     ...(weight != null ? { weight_kg: weight } : {}),
     ...(product ? { service_name: product } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     events,
   };
+}
+
+/**
+ * The country of the GLS company that delivers the parcel, which the detail names from the pre-advice on by a code
+ * that starts with it: `ES01`, `ATNU`.
+ */
+function destinationCountry(parcel: JsonObject): string | null {
+  const code = records(parcel.owners).filter((owner) => statusCode(owner.type) === 'DELIVERY').map((owner) => statusCode(owner.code))[0];
+  return code && /^[A-Z]{2}[A-Z0-9]{2}$/.test(code) ? countryCode(code.slice(0, 2)) : null;
 }
 
 function ownerCode(parcel: JsonObject): string {
