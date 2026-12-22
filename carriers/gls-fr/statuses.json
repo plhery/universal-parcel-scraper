@@ -1,14 +1,14 @@
 {
   "carrier": "gls-fr",
   "entries": [
-    { "code": "CON", "language": "en", "stage": "registered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Shipment information received; the parcel is announced but not yet handed over.", "template": "shipment_info_received" },
+    { "code": "CON", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-09-12", "note": "Shipment information received; the parcel is announced but not yet handed over.", "template": "shipment_info_received" },
     { "code": "REC", "language": "en", "stage": "accepted", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Parcel received at a GLS depot.", "template": "received_by_carrier" },
-    { "code": "EXP", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "", "template": "on_the_way" },
+    { "code": "EXP", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-09-12", "note": "", "template": "on_the_way" },
     { "code": "PBC", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "code": "DOU", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
-    { "code": "TRV", "language": "en", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "", "template": "out_for_delivery" },
+    { "code": "TRV", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-09-12", "note": "", "template": "out_for_delivery" },
     { "code": "LIV", "stage": "delivered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Also read as typeEvenement: DEL plus typeEvenement LIV is a failed attempt, not a delivery." },
-    { "code": "LTV", "language": "en", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "", "template": "delivered" },
+    { "code": "LTV", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-09-12", "note": "", "template": "delivered" },
     { "code": "LTL", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "code": "LIL", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "code": "LIT", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },

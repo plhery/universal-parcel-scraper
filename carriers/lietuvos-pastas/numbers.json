@@ -290,6 +290,44 @@
         "confidence": "high"
       },
       "note": "A Dutch parcel to Lithuania, looked up on Lietuvos paštas's LP Express tracker, as an archived address shows. The service still knows it under the same number but no longer keeps its rows."
+    },
+    {
+      "number": "HC054979775LT",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261113203855/https://api-esavitarna.post.lt/tracking/HC054979775LT/events",
+        "date": "2026-11-13",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "lietuvos-pastas",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Lietuvos paštas's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "CC119967527LT",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260928115922/https://api-esavitarna.post.lt/tracking/CC119967527LT/events",
+        "date": "2026-09-28",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "lietuvos-pastas",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Lietuvos paštas's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

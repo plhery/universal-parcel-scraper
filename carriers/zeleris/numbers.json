@@ -315,6 +315,25 @@
         ]
       },
       "note": "Made-up reference in the shape of one a reader followed, which Zeleris's lookup answered with the shipment under its own code: P, six digits, D, nine digits and T."
+    },
+    {
+      "number": "19D66B79117440077N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b23e3cfbe4d1e8e3a24e9ad",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "zeleris",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Zeleris's own tracker shows the parcel as delivered."
     }
   ]
 }

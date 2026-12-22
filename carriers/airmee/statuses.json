@@ -14,7 +14,7 @@
       "wording": "Shipment Booked",
       "stage": "registered",
       "language": "en",
-      "confirmedBy": "bundle",
+      "confirmedBy": "live",
       "note": "The page labels WAITING as it labels UNASSIGNED."
     },
     {

@@ -635,6 +635,37 @@
         ]
       },
       "note": "Looked up on BOX NOW's own tracker, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "4196914173",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a5387e2114c104444ec50bb",
+        "date": "2026-07-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "A customer review gives this number. BOX NOW's own tracker shows the parcel as delivered after a wait at a pickup point and a reported problem."
     }
   ]
 }

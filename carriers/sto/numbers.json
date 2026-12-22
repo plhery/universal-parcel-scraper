@@ -225,6 +225,31 @@
         ]
       },
       "note": "Listed as an STO Express waybill on kuaidi.com's public STO page; STO's own trace returns its history. Other carriers' fifteen-digit rules match too, so detection only suggests STO."
+    },
+    {
+      "number": "776241039453323",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261111100357/https://www.sto.cn/pc/service-page/iframe_2_21_776241039453323",
+        "date": "2026-11-11",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "sto",
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. STO Express's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

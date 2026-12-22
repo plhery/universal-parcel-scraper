@@ -155,6 +155,30 @@
         "confidence": "high"
       },
       "note": "Made-up full guide in the shape of one Estafeta's tracker returned: twelve digits, two letters and eight digits. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "8055895301604722163704",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261118023913/https://cs.estafeta.com/es/Tracking/searchByGet?wayBillType=1&wayBill=8055895301604722163704",
+        "date": "2026-11-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "austrian-post",
+          "usps",
+          "estafeta"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Estafeta's own tracker shows the parcel as delivered."
     }
   ]
 }

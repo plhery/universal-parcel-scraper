@@ -220,6 +220,70 @@
         ]
       },
       "note": "Made-up number in the shape of the ten digits from 30 that GLS Hungary's tracker answered for a reader's parcel, beside its 33 and 34 sequence. Its serial sits far below the range in use."
+    },
+    {
+      "number": "3435409439",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261210093329/https://gls-group.com/HU/hu/csomagkovetes?match=3435409439",
+        "date": "2026-12-10",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "gls-hu"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. GLS Hungary's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "3428617794",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261109160855/https://gls-group.com/HU/hu/csomagkovetes?match=3428617794",
+        "date": "2026-11-09",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "gls-hu"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. GLS Hungary's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

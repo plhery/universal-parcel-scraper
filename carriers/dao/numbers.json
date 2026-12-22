@@ -270,6 +270,60 @@
         ]
       },
       "note": "Looked up on DAO's own tracker, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "00057151273942234612",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a297ea-4ae3-750a-83ea-af1107cc8fc9/",
+        "date": "2026-12-21",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postnord",
+          "dao",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. dao's own tracker shows a failed delivery, the parcel redirected to a shop and the wait there."
+    },
+    {
+      "number": "00057151273935929648",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a27427-0f5f-7318-88fe-00f8317914e4/",
+        "date": "2026-12-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postnord",
+          "dao",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. dao's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

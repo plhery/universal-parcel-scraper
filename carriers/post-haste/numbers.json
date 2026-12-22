@@ -184,6 +184,52 @@
         ]
       },
       "note": "Made-up number in the layout of New Zealand parcels Post Haste's tracker followed to delivery: PHC and nine digits; no public page shows one."
+    },
+    {
+      "number": "AOFL0008673",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a299f6-2541-74ef-9310-dca30cb4c971/",
+        "date": "2026-12-21",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "team-global-express"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. Post Haste's own tracker shows the parcel under way."
+    },
+    {
+      "number": "BGPG0014190",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260812000359/https://www.posthaste.co.nz/phl/servlet/ITNG_TAndTServlet?page=1&customer_number=2038828&consignment_id=BGPG0014190&request_id=3",
+        "date": "2026-08-12",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "team-global-express"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Post Haste's own tracker shows the parcel as delivered."
     }
   ]
 }

@@ -363,6 +363,28 @@
         ]
       },
       "note": "Made-up AWB in the layout of parcels the app followed that Sameday's tracker answered: 4, a client code of letters, then LN and nine or twelve digits. No public page shows a whole number in this shape. Its digits sit far beyond the range in use."
+    },
+    {
+      "number": "1YCK2421535037",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261002071024/https://tracking.packeta.com/cs/Z4086962701",
+        "date": "2026-10-02",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "sameday"
+        ]
+      },
+      "note": "Packeta's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Sameday's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

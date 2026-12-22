@@ -354,6 +354,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Asendia's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "996016059200920584",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a99ba311334db57bb38c2fa",
+        "date": "2026-09-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiss-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Asendia's own tracker shows the parcel under way."
     }
   ]
 }

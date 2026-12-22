@@ -707,6 +707,43 @@
         ]
       },
       "note": "Looked up on Geniki Taxydromiki's own tracker, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "5543083416",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261020144400/https://taxydromiki.com/track/5543083416/",
+        "date": "2026-10-20",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "aramex",
+          "acs-courier",
+          "blue-express",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "fukuyama",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Geniki Taxydromiki's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

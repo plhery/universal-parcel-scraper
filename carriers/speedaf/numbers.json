@@ -810,6 +810,44 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a South African one: ZA, twelve digits and T, the layout Speedaf's tracker answers for parcels to South Africa; no public page shows one. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "ZA000527723R",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261216125513/https://speedaf.com/za-en/send-parcel?tradeNo=ZA000527723R",
+        "date": "2026-12-16",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedaf",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Speedaf's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "ZA000528874R",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261218054417/https://speedaf.com/za-en/send-parcel?tradeNo=ZA000528874R",
+        "date": "2026-12-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedaf",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Speedaf's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

@@ -6293,6 +6293,47 @@
         ]
       },
       "note": "A gls-info.nl tracking link archived with its postcode; the parcel is no longer on GLS Netherlands' tracker."
+    },
+    {
+      "number": "00905944512599",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261211111419/https://apm.gls.nl/api/tracktrace/v1/00905944512599/postalcode/1689DR/details/nl-NL",
+        "date": "2026-12-11",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "hermes-de",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. GLS Netherlands's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

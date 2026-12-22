@@ -295,6 +295,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a Kazakh parcel the app tracked: PD, nine digits and KZ, which Kazpost's tracker answered with its scans. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "CR043373999KZ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261030105912/https://post.kz/services/postal/CR043373999KZ",
+        "date": "2026-10-30",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "kazpost",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Kazpost's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

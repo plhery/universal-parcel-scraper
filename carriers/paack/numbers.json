@@ -247,6 +247,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the 23-digit labels Paack's tracker returns with a postcode: 94501369 and fifteen digits. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "534000021267527496",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261029185858/https://paack.co/shipments?redirectTo=%2Ftracking%2Forder%3Ftracking_number%3D534000021267527496%26postal_code%3D08041",
+        "date": "2026-10-29",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "paack",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number and the delivery postcode. Paack's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

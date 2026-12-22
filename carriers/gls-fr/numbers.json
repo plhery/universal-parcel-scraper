@@ -378,6 +378,32 @@
         ]
       },
       "note": "A GLS France review names this parcel after a postponed delivery; GLS France's tracker returns the history."
+    },
+    {
+      "number": "00KQD99D",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261216165140/https://moncolis.gls-france.com/fr/00KQD99D",
+        "date": "2026-12-16",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-fr",
+          "gls-de",
+          "gls-ch",
+          "gls-nl",
+          "loggi"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. GLS France's own tracker shows the parcel as delivered."
     }
   ]
 }

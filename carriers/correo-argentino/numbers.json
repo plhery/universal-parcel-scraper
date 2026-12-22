@@ -343,6 +343,44 @@
         "confidence": "high"
       },
       "note": "The example in Correo Argentino's MiCorreo API documentation, as a shop's integration notes copy it; the tracker does not know it."
+    },
+    {
+      "number": "00005763314A2T30134C601",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261024134326/https://www.correoargentino.com.ar/formularios/e-commerce?id=00005763314A2T30134C601",
+        "date": "2026-10-24",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correo-argentino",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Correo Argentino's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "000097084340GP13543C901",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260915103106/https://www.correoargentino.com.ar/formularios/e-commerce?id=000097084340GP13543C901",
+        "date": "2026-09-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correo-argentino",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Correo Argentino's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

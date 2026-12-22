@@ -1,7 +1,7 @@
 {
   "carrier": "redur",
   "entries": [
-    {"wording": "DOCUMENTACION", "stage": "registered", "language": "es", "confirmedBy": "portal", "note": "The sender's data reached Redur; dated to the day alone, written as midnight."},
+    {"wording": "DOCUMENTACION", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "The sender's data reached Redur; dated to the day alone, written as midnight."},
     {"wording": "DATA ENTERING", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The English tracker's wording for DOCUMENTACION."},
     {"wording": "ENTRADA PLAZA ORIGEN", "stage": "accepted", "language": "es", "confirmedBy": "portal", "note": "The first scan at the origin depot."},
     {"wording": "INBOUND ORIGIN DEPOT", "stage": "accepted", "language": "en", "confirmedBy": "portal"},
@@ -13,7 +13,7 @@
     {"wording": "OUTBOUND TRANSIT DEPOT", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "ENTRADA PLAZA DESTINO", "stage": "in_transit", "language": "es", "confirmedBy": "portal"},
     {"wording": "INBOUND FINAL DEPOT", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
-    {"wording": "CARGA CAMION T. INTERNACIONAL", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "Loaded on an international truck at the origin depot."},
+    {"wording": "CARGA CAMION T. INTERNACIONAL", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Loaded on an international truck at the origin depot."},
     {"wording": "TRUCK LOAD INTERNATIONAL TRAFFIC", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Loaded on an international truck at the origin depot."},
     {"wording": "PENDIENTE DE FECHA CONCERTADA", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "Waiting for a delivery appointment; shown untranslated on the English tracker."},
     {"wording": "BOOKING AGREED DATE", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A delivery day was agreed with the recipient. Seen in archived lookups of the English tracker, whose address carries a client key and is not cited."},

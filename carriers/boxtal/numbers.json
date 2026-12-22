@@ -72,6 +72,63 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a booking the app tracked for a parcel sent to Norway: the date, Chronopost's code, four letters or digits and NO, which Boxtal's tracker answered for. No public page shows a whole reference that ends in another country than FR."
+    },
+    {
+      "number": "2607201211CHRPO537US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a82c23f50042c89d7b48a93",
+        "date": "2026-08-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "boxtal",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Boxtal's own tracker shows a wrong invoice, a return started, failed deliveries, a wait at a pickup point and the delivery."
+    },
+    {
+      "number": "2608031311FEDXRDUSUS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b06ae1666d8a345fcc6c536",
+        "date": "2026-11-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "boxtal",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Boxtal's own tracker shows the parcel under way after a reported problem."
+    },
+    {
+      "number": "2607200836CHRPO08KUS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a82c23f50042c89d7b48a93",
+        "date": "2026-08-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "boxtal",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Boxtal's own tracker shows the parcel as delivered after a failed delivery, a wait at a pickup point and a reported problem."
     }
   ]
 }

@@ -348,6 +348,35 @@
         ]
       },
       "note": "Looked up on Econt's own tracker, as an archived address shows. Econt's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "1055322544434",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261206220258/https://tracking.packeta.com/en/Z3188585530",
+        "date": "2026-12-06",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "Packeta's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Econt's own tracker shows the parcel as delivered."
     }
   ]
 }

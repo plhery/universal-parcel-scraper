@@ -3,7 +3,7 @@
   "entries": [
     {"code": "Registered", "wording": "Принято почтовое отправление", "stage": "accepted", "language": "ru", "confirmedBy": "live", "note": "The first scan of an item from abroad, at the international exchange office."},
     {"code": "BAT", "wording": "Принято почтовое отправление", "stage": "accepted", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
-    {"code": "RCPOPS", "wording": "Принято почтовое отправление для отправки", "stage": "accepted", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
+    {"code": "RCPOPS", "wording": "Принято почтовое отправление для отправки", "stage": "accepted", "language": "ru", "confirmedBy": "live", "note": "In the dictionary the tracking page reads."},
     {"code": "RCP_I", "wording": "Принято почтовое отправление для отправки", "stage": "accepted", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
     {"code": "RCP_O", "wording": "Принято почтовое отправление для отправки", "stage": "accepted", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
     {"code": "RCPOPS_I", "wording": "Принято почтовое отправление для отправки", "stage": "accepted", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
@@ -75,7 +75,7 @@
     {"code": "HandedPVZ", "wording": "Вручено в пункте выдачи заказов", "stage": "delivered", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
     {"code": "DLV_HAND", "wording": "Доставлено курьером", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "The courier delivered it; the handover scan follows."},
     {"code": "DPAY", "wording": "Успешно вручено адресату", "stage": "delivered", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
-    {"code": "ISSPAY", "wording": "Успешно вручено адресату", "stage": "delivered", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
+    {"code": "ISSPAY", "wording": "Успешно вручено адресату", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "In the dictionary the tracking page reads."},
     {"code": "ISSSC", "wording": "Успешно вручено адресату", "stage": "delivered", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
     {"code": "BOXISS", "wording": "Успешно вручено адресату", "stage": "delivered", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},
     {"code": "BOXISS_I", "wording": "Вручено", "stage": "delivered", "language": "ru", "confirmedBy": "bundle", "note": "In the dictionary the tracking page reads."},

@@ -599,6 +599,44 @@
         "confidence": "high"
       },
       "note": "Archived lookup on MRW Portugal's tracking link; MRW's tracker on www.mrw.pt returned its current status in Portuguese without a history."
+    },
+    {
+      "number": "00620F530756",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6affe40e476cf3a779898431",
+        "date": "2026-11-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "mrw",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. MRW's own tracker shows the parcel as delivered after a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "03209A308201",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae5b4bc5d9fc91c2444fe59",
+        "date": "2026-10-31",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "mrw",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. MRW's own tracker shows the parcel as delivered after a reported problem."
     }
   ]
 }

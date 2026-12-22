@@ -13,14 +13,14 @@
       "wording": "Out for Delivery",
       "stage": "out_for_delivery",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "1215",
       "wording": "Processing at Designated Facility",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "1215",
@@ -81,35 +81,35 @@
       "wording": "Delivery to local courier",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "850",
       "wording": "Customs clearance agent received the shipment in destnation country",
       "stage": "customs",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "1000",
       "wording": "Customs clearance completed",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "700",
       "wording": "Flight Depart",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "800",
       "wording": "Flight Arrived",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "670",
@@ -124,35 +124,35 @@
       "wording": "Arrived at AIRPORT of Origin",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "420",
       "wording": "Departed from Facility",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "400",
       "wording": "Departed Facility In processing center",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "300",
       "wording": "Arrived at Sort Facility",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {
       "code": "100",
       "wording": "Item information received.",
       "stage": "registered",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "live"
     },
     {"code": "423", "wording": "Shipping Label Created", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The last-mile label made at the sort facility, between its arrival and departure scans: administrative, so the parcel keeps the stage of the scan before it."}
   ]

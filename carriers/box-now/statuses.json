@@ -11,7 +11,7 @@
     { "code": "in-final-destination", "wording": "Parcel has reached its final destination, waiting for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "The state of a parcel whose newest scan is final-destination." },
     { "code": "delivered", "wording": "Parcel has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The recipient took the parcel out of the locker; the scan has no place." },
     { "code": "returned", "wording": "Parcel has been returned to the sender", "language": "en", "stage": "returned", "confirmedBy": "official-doc" },
-    { "code": "expired", "wording": "Expired", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "The trackers show it in red with the other ended states." },
+    { "code": "expired", "wording": "Expired", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "The trackers show it in red with the other ended states." },
     { "code": "expired-return", "wording": "Delivery has expired", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "note": "Listed among the manual's states; the wording is the trackers' English one." },
     { "code": "missing", "wording": "Parcel search - We will update you shortly", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "note": "A webhook event in the manual; the wording is the Cypriot tracker's English one." },
     { "code": "lost", "wording": "Lost", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "note": "Listed among the manual's states; the wording is the Bulgarian and Croatian trackers' English one." },

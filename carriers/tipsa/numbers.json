@@ -257,6 +257,31 @@
         ]
       },
       "note": "Made-up reference in the shape of a TIPSA one from the province of Barcelona: agency 008765 twice and a ten-digit counter. Its origin agency is not in CTT Express's published list, so both carriers are offered."
+    },
+    {
+      "number": "0460040460048106698354",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/producto-no-entregado-ni-reemb/b5f0ad62fa8a5ee12a",
+        "date": "2026-11-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tipsa",
+          "austrian-post",
+          "usps",
+          "estafeta"
+        ]
+      },
+      "note": "A public complaint gives this number. TIPSA's own tracker shows the parcel as delivered."
     }
   ]
 }

@@ -259,6 +259,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a shop's order the app tracked, which Nova Global's own tracker answered with its history: five letters, ten digits and Nova Global's NPG."
+    },
+    {
+      "number": "NP20000005072142NPG",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b13c9ea41f7ab349b73e292",
+        "date": "2026-12-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "nova-global",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Nova Global's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

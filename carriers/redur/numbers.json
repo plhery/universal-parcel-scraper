@@ -218,6 +218,46 @@
         ]
       },
       "note": "A DECO Proteste complaint addressed to Redur gives it as the tracking number of a parcel Redur reported at an incorrect address."
+    },
+    {
+      "number": "61205001617833",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b2798c4af97794e63dbe12b",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-es",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A customer review gives this number. Redur's own tracker shows the parcel under way."
     }
   ]
 }

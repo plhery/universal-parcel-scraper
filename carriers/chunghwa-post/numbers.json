@@ -303,6 +303,25 @@
         "confidence": "high"
       },
       "note": "The extension uses this Japan-issued EMS item as its international-query example. Chunghwa Post handles its destination tracking."
+    },
+    {
+      "number": "UC933409628TW",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b239ada30946b1f770ea397",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "chunghwa-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Chunghwa Post's own tracker shows the parcel under way."
     }
   ]
 }

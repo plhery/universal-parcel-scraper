@@ -488,6 +488,40 @@
         }
       ],
       "note": "The same Superintendencia de Transporte reply names this internal guide as the remesa's return to its sender."
+    },
+    {
+      "number": "700200949080",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a6d2406cb17ff1bc3d15a65",
+        "date": "2026-08-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A customer review gives this number. Inter Rapidísimo's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

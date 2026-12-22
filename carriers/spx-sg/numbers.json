@@ -63,6 +63,25 @@
         "confidence": "high"
       },
       "note": "An archived lookup on SPX Express Singapore's own tracker; the tracker's reply, archived nine seconds later, shows the parcel received at a drop-off point, picked up and at the east delivery hub."
+    },
+    {
+      "number": "SPXSG06884310525C",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261209043654/https://spx.sg/track?SPXSG06884310525C",
+        "date": "2026-12-09",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-sg",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. SPX Express Singapore's own tracker shows the parcel as delivered."
     }
   ]
 }

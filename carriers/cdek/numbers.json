@@ -419,6 +419,107 @@
         ]
       },
       "note": "Made-up order in the shape of an order CDEK handled in Kazakhstan that a reader tracked: AK and nine digits, which the site's tracker answered with its scans while the app's service did not know it. No public page shows a whole number in this shape."
+    },
+    {
+      "number": "10252039766",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://startpack.ru/application/cdek/reviews",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "cdek",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "A public complaint gives this number. CDEK's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "10212474194",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pikabu.ru/story/_13612470",
+        "date": "2026-01-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "cdek",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "A public complaint gives this number. CDEK's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "10316948025",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260910133856/https://my.cdek.ru/lkfl/order/10316948025/address/to",
+        "date": "2026-09-10",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "cdek",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. CDEK's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

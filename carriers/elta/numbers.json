@@ -266,6 +266,25 @@
         "confidence": "high"
       },
       "note": "A French parcel to Greece, looked up on ELTA's tracker, as an archived address shows. ELTA's tracker answers for it under the same number, through to the delivery."
+    },
+    {
+      "number": "YZ413089461GR",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260708122717/https://tracking.packeta.com/el/Z3300398033",
+        "date": "2026-07-04",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "elta",
+        "confidence": "high"
+      },
+      "note": "Packeta's public tracker names it as the last-mile number of its own parcel, whose public link is the source. ELTA Hellenic Post's own tracker shows the parcel as delivered."
     }
   ]
 }

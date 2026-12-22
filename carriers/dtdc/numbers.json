@@ -817,6 +817,71 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. DTDC's own tracker answers it with 18 scans to its delivery."
+    },
+    {
+      "number": "7D144233451",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b14e4fd7fe64fb1eddd7247",
+        "date": "2026-12-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dtdc",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. DTDC's own tracker shows failed rounds, a return started and the parcel at a hub."
+    },
+    {
+      "number": "H5004149142",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6afec09252fc9e78d74c6755",
+        "date": "2026-11-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dtdc",
+          "gls-it"
+        ]
+      },
+      "note": "A customer review gives this number. DTDC's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "D1019119258",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af7a57949827585a93d8552",
+        "date": "2026-11-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dtdc",
+          "gls-it"
+        ]
+      },
+      "note": "A customer review gives this number. DTDC's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

@@ -244,6 +244,44 @@
         "confidence": "high"
       },
       "note": "Looked up on Helthjem's own tracker, as an archived address shows; Helthjem's tracking service answers for it."
+    },
+    {
+      "number": "370724763653133200",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b23bc773cfe10c813685a4d",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "helthjem",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Helthjem's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "370724763585080160",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261015144354/https://helthjem.no/logg-inn?location=%2Fsporing%2F370724763585080160&_rsc=6vJrKb1ESwgzGd3w",
+        "date": "2026-10-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "helthjem",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Helthjem's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

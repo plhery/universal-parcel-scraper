@@ -36,6 +36,44 @@
         "confidence": "high"
       },
       "note": "A Trustpilot review of J&T Express UK gives it as a Temu order's parcel; J&T's UK tracker answers it with a delivery round that ends on an incomplete address."
+    },
+    {
+      "number": "JTUK100035275996",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b2653eeb448b160cd85710f",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-uk",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. J&T Express UK's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "JTUK100028294718",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b2060a7ffcdf4d8ddd1fcef",
+        "date": "2026-12-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-uk",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. J&T Express UK's own tracker shows the parcel as delivered."
     }
   ]
 }

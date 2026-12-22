@@ -208,6 +208,82 @@
       "note": "A shop-tracking service's page for the carrier gives it as its example. SpeedPAK's own tracker answers it and holds only its label."
     },
     {
+      "number": "ES1003289151182DH0102006000N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261017151015/https://www.orangeconnex.com/tracking?language=en&trackingnumber=ES1003289151182DH0102006000N",
+        "date": "2026-10-17",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. SpeedPAK's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "ES1003290717603DH0102060200N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261016085100/https://www.orangeconnex.com/tracking?language=en&trackingnumber=ES1003290717603DH0102060200N",
+        "date": "2026-10-16",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. SpeedPAK's own tracker shows the parcel as delivered after a reported problem."
+    },
+    {
+      "number": "ES1003315947454DH0102060400D",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261209161349/https://www.orangeconnex.com/tracking?language=en&trackingnumber=ES1003315947454DH0102060400D",
+        "date": "2026-12-09",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. SpeedPAK's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "EX1013105416956DL06020002B0N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261020040733/https://www.orangeconnex.com/tracking?language=en&trackingnumber=EX1013105416956DL06020002B0N",
+        "date": "2026-10-20",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. SpeedPAK's own tracker shows the parcel as delivered after a reported problem."
+    },
+    {
       "number": "ES1003318848673SW0101251600N",
       "role": "shipment",
       "evidence": "public_shipment_report",

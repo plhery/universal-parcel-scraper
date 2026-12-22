@@ -430,6 +430,37 @@
         ]
       },
       "note": "A ProductReview review of Direct Freight Express gives it as the consignment or tracking number."
+    },
+    {
+      "number": "3498689522272",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1607d87be4bb255db54c90",
+        "date": "2026-12-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "direct-freight-express",
+          "econt",
+          "fan-courier",
+          "imile",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A customer review gives this number. Direct Freight Express's own tracker shows the parcel as delivered."
     }
   ]
 }

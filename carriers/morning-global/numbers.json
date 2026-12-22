@@ -93,6 +93,28 @@
         ]
       },
       "note": "Made-up number in the shape of a parcel to Japan that Morning Global's tracker answered: HK, nine digits, the destination's letters and two digits, like the archived waybill to the Philippines. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "BR006749074MG",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261202075118/https://www.morninglobal.com/trace-track/?tracking_number=BR006749074MG",
+        "date": "2026-12-02",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "morning-global"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Morning Global's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

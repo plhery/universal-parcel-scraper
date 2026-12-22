@@ -302,6 +302,39 @@
         "confidence": "none"
       },
       "note": "Looked up through the tracking script of Cargus's former site, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "1216507786",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b217a4862d19354c1b536b9",
+        "date": "2026-12-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "gls-es"
+        ]
+      },
+      "note": "A customer review gives this number. Cargus's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

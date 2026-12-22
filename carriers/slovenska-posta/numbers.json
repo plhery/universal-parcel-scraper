@@ -285,6 +285,44 @@
         "confidence": "high"
       },
       "note": "A Dutch parcel to Slovakia, looked up on Slovenská pošta's tracker, as an archived address shows. Slovenská pošta's tracker answers for it under the same number, through to the delivery."
+    },
+    {
+      "number": "CA025366268SK",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261123124414/https://api.posta.sk/private/web/track?q=CA025366268SK&mmpc=1",
+        "date": "2026-11-23",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "slovenska-posta",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Slovenská pošta's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "EF924683547SK",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261113141602/https://api.posta.sk/private/web/track?q=EF924683547SK&mmpc=1",
+        "date": "2026-11-13",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "slovenska-posta",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Slovenská pošta's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

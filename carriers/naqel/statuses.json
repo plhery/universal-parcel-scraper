@@ -29,7 +29,7 @@
     {"wording": "توصلت", "stage": "delivered", "language": "ar", "confirmedBy": "live", "note": "The Arabic page's wording; the adapter reads the English page."},
     {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "official-doc", "note": "A step of the progress rail in the template of Naqel's tracking page."},
     {"wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "A step of the progress rail in the template of Naqel's tracking page."},
-    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "A step of the progress rail in the template of Naqel's tracking page."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A step of the progress rail in the template of Naqel's tracking page."},
     {"wording": "تم الاستلام", "stage": "accepted", "language": "ar", "confirmedBy": "official-doc", "note": "A step of the progress rail in the template of Naqel's tracking page."},
     {"wording": "في الطريق", "stage": "in_transit", "language": "ar", "confirmedBy": "official-doc", "note": "A step of the progress rail in the template of Naqel's tracking page."},
     {"wording": "تم التوصيل", "stage": "delivered", "language": "ar", "confirmedBy": "official-doc", "note": "A step of the progress rail in the template of Naqel's tracking page."}

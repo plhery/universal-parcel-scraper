@@ -223,6 +223,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a reference CityMail's tracker answered with its own scans. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "BCMYE004909643",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af619328e693c69fe466ce3",
+        "date": "2026-11-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "citymail",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. CityMail's own tracker shows the parcel as delivered."
     }
   ]
 }

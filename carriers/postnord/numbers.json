@@ -308,6 +308,118 @@
         "confidence": "high"
       },
       "note": "A Swiss tracked letter, looked up on PostNord's tracker, as an archived address shows. PostNord's tracker answers for it under the same number, through to the delivery."
+    },
+    {
+      "number": "RR231475086DK",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261123165506/https://api2.postnord.com/rest/shipment/v1/trackingweb/shipmentInformation?shipmentId=RR231475086DK&locale=da&timeZone=Etc%2FUnknown",
+        "date": "2026-11-23",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "postnord",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. PostNord's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "00370581500410128966",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b296bcd3f9c7393fd642cc8",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "bring-posten",
+          "dsv"
+        ]
+      },
+      "note": "A customer review gives this number. PostNord's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "00464300432937284807",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260829074612/https://api2.postnord.com/rest/shipment/v1/trackingweb/shipmentInformation?shipmentId=00464300432937284807&locale=da&timeZone=Etc%2FUnknown",
+        "date": "2026-08-29",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "posti",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. PostNord's own tracker shows the parcel as delivered after a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "93072879921SE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261118081629/https://api2.postnord.com/rest/shipment/v1/trackingweb/shipmentInformation?shipmentId=93072879921SE&locale=en&timeZone=Etc%2FUnknown",
+        "date": "2026-11-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "postnord",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. PostNord's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "LY408021395DK",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261015200825/https://api2.postnord.com/rest/shipment/v1/trackingweb/shipmentInformation?shipmentId=LY408021395DK&locale=en&timeZone=Etc%2FUnknown",
+        "date": "2026-10-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "postnord",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. PostNord's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

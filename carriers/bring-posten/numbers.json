@@ -576,6 +576,58 @@
         ]
       },
       "note": "Made-up number in the shape of a Swedish shipper's own SSCC, without its 00, that Bring's tracker answered for a parcel delivered in Norway: an extension digit other than 3, a Swedish GS1 prefix and a valid check digit. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "473325380199919894",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b245754f478160c2a370019",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bpost",
+          "ecoscooting",
+          "bring-posten",
+          "gls-es",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel as delivered after a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "373165002161574230",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b23131cb9050e506e03052b",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "bpost",
+          "ecoscooting",
+          "gls-es",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel as delivered after a wait at a pickup point and a reported problem."
     }
   ]
 }

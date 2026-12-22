@@ -276,6 +276,28 @@
         ]
       },
       "note": "Made-up SK label code in the shape of a parcel that SPS's own tracker answered with its first registration, while no universal provider gave a history. SPS's tracker validates these codes with the same pattern, but other networks print SK-prefixed labels too, so the shape only suggests SPS."
+    },
+    {
+      "number": "SK0S6875600000T6V7",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260722222805/https://www.sps-sro.sk/moja-zasielka/?shipment_id=SK0S6875600000T6V7",
+        "date": "2026-07-22",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "slovak-parcel-service"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Slovak Parcel Service's own tracker shows the parcel as delivered."
     }
   ]
 }

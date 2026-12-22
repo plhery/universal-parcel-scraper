@@ -250,6 +250,25 @@
         ]
       },
       "note": "Made-up number with the prefix Foxpost's tracking page and help give its home deliveries. No source gives their length; Foxpost's API caps a parcel's barcode at twenty characters. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "CLFOX178284654052657",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260703205559/https://tracking.packeta.com/cs/Z2426877000",
+        "date": "2026-07-03",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "foxpost",
+        "confidence": "high"
+      },
+      "note": "Packeta's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Foxpost's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

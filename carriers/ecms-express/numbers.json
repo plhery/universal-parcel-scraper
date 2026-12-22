@@ -228,6 +228,44 @@
         "confidence": "high"
       },
       "note": "An archived lookup on ECMS's oms tracking page carries this number in its address; the capture holds the page frame only, so no history was visible."
+    },
+    {
+      "number": "APENYUS156872367",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261101154442/https://www.ecmsglobal.com/en-us/tracking.html?number=APENYUS156872367",
+        "date": "2026-11-02",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecms-express",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. ECMS Express's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "ESECMJ1012437982",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260912041024/https://www.ecmsglobal.com/en-us/tracking.html?orderNumber=ESECMJ1012437982",
+        "date": "2026-09-12",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecms-express",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. ECMS Express's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

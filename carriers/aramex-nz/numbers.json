@@ -252,6 +252,25 @@
         "confidence": "high"
       },
       "note": "Looked up on Aramex New Zealand's tracking service, as an archived reply shows; the reply holds one scan."
+    },
+    {
+      "number": "MX0041899805",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261028004225/https://www.aramex.co.nz/tools/track?l=MX0041899805",
+        "date": "2026-10-28",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "aramex-nz",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Aramex New Zealand's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

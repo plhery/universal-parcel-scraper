@@ -89,6 +89,52 @@
         ]
       },
       "note": "The number ParcelPanel's Emile tracking page offered to try, archived by the Wayback Machine. The page rotates its example. Emile's anonymous XML service confirms the whole barcode and Canadian delivery history."
+    },
+    {
+      "number": "EM2000191446470593CA",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261215153049/https://www.emileps.com/tracking?tracking=EM2000191446470593CA",
+        "date": "2026-12-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "four-px",
+          "emile"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Emile Express's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "EM2000169214982519CA",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261014034023/https://www.emileps.com/tracking?tracking=EM2000169214982519CA",
+        "date": "2026-10-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "four-px",
+          "emile"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Emile Express's own tracker shows the parcel as delivered."
     }
   ]
 }

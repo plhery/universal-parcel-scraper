@@ -213,6 +213,44 @@
         "confidence": "high"
       },
       "note": "A Posti tracking page for this number listed in the Wayback Machine's capture index. Posti's tracking returned a China Post item that has left China but not yet reached Posti."
+    },
+    {
+      "number": "JJFI90000560000211243",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261101094254/https://www.posti.fi/en/tracking/JJFI90000560000211243/33175361369",
+        "date": "2026-11-01",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "posti",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Posti's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "JJFI60598200378429101",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261001142252/https://www.posti.fi/en/tracking/JJFI60598200378429101/32747336374",
+        "date": "2026-10-01",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "posti",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Posti's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

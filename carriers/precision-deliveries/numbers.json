@@ -60,6 +60,28 @@
         ]
       },
       "note": "An archived reply of Precision's own tracking API shows this parcel's manifest scan for a shipment handed over by Stallion Express."
+    },
+    {
+      "number": "PRE261212KF461",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a287d0-17f1-70d9-b64e-2903e0a47643/",
+        "date": "2026-12-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "precision-deliveries"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. Precision Deliveries's own tracker shows the parcel as delivered."
     }
   ]
 }

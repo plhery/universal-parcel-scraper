@@ -301,7 +301,7 @@ describe('Ukrposhta status API projection', () => {
     Object.assign(rows[1], { event: '29700', eventName: 'Item arrived at collection point', name: 'TERMINAL', country: 'EXAMPLE COUNTRY' });
     expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).not.toHaveProperty('pickup_point');
     Object.assign(rows[1], branch, { eventName: 'Return: Arrived to the Branch' });
-    expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).toMatchObject({ current_stage: 'exception' });
     expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).not.toHaveProperty('pickup_point');
   });
 

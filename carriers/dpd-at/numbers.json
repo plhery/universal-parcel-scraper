@@ -356,6 +356,45 @@
         ]
       },
       "note": "Archived lookup on DPD Austria's myDPD tracker, under a German depot's code; myDPD's lookup knows it, from German depots to a Pickup station of DPD Austria's Leobendorf depot."
+    },
+    {
+      "number": "06215314458517",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261130171053/https://www.mydpd.at/meine-pakete?ipn=06215314458517",
+        "date": "2026-11-30",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-at",
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DPD Austria's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

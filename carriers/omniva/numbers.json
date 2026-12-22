@@ -233,6 +233,25 @@
         "confidence": "high"
       },
       "note": "Looked up on Omniva's own Lithuanian tracker, as an archived address shows. Omniva's tracking service returns its history."
+    },
+    {
+      "number": "VV010835319EE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260910112426/https://minu.omniva.ee/track/vv010835319ee",
+        "date": "2026-09-10",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Omniva's own tracker shows the parcel returned to its sender."
     }
   ]
 }

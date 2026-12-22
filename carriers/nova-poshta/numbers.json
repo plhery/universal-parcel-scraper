@@ -1058,6 +1058,86 @@
         ]
       },
       "note": "Looked up on Nova Post's international tracker for Ukraine to Poland, as an archived address shows; the capture keeps the page without its answer."
+    },
+    {
+      "number": "20400555038310",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261015170919/https://api.novapost.com/site/v.1.0/shipments/tracking/20400555038310",
+        "date": "2026-10-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "nova-poshta"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Nova Poshta (Ukraine)'s own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "20451562157042",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261016125457/https://api.novapost.com/site/v.1.0/shipments/tracking/20451562157042",
+        "date": "2026-10-16",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "nova-poshta"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Nova Poshta (Ukraine)'s own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

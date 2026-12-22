@@ -9,7 +9,7 @@
     {"code": "origin.vehicle-arrived.road", "wording": "Arrival", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "Before the pickup: the cargo or the truck at the shipper."},
     {"code": "origin.cargo-picked-up.sea", "wording": "Pickup", "language": "en", "stage": "accepted", "confirmedBy": "bundle"},
     {"code": "origin.cargo-picked-up.air", "wording": "Pickup", "language": "en", "stage": "accepted", "confirmedBy": "portal", "note": "Seen in an archived reply of the tracking service."},
-    {"code": "origin.cargo-picked-up.road", "wording": "Pickup", "language": "en", "stage": "accepted", "confirmedBy": "portal", "note": "Seen in an archived reply of the tracking service."},
+    {"code": "origin.cargo-picked-up.road", "wording": "Pickup", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Seen in an archived reply of the tracking service."},
     {"code": "origin-cfs.vehicle-arrived.sea", "wording": "Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "template": "arrived_facility"},
     {"code": "origin-cfs.container-loaded.sea", "wording": "Load on container", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "origin-cfs.vehicle-departed.sea", "wording": "Departure", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "template": "departed_facility"},
