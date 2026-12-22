@@ -9,9 +9,16 @@ const MAX_RESPONSE = 2_000_000;
 const MAX_PNG = 262_144;
 // A visitor asks for another puzzle when one is hard to read; so does the solver.
 const MAX_REFRESHES = 2;
-// The page's scripts, styles and its two dictionaries, which it reads one after the other before it
-// opens the puzzle. SF's edge does not keep them: each dictionary takes over a second.
-const kept = keptFiles({ match: /^https:\/\/htm\.sf-express\.com\/resource\/[\w./-]{1,200}\.(?:js|css|json)(?:\?[\w.=&-]{1,60})?$/, maxBytes: 1_000_000, maxFiles: 40 });
+// The page itself, the same for every number, with its scripts, styles and two dictionaries, which it reads
+// one after the other before it opens the puzzle. SF's edge is far away and its main script weighs three
+// megabytes. Its delivery network keeps them for two hours, and so does this.
+const kept = keptFiles({ match: /^https:\/\/htm\.sf-express\.com\/(?:tw\/en\/dynamic_function\/waybill\/|resource\/[\w./-]{1,200}\.(?:js|css|json)(?:\?[\w.=&-]{1,60})?)$/,
+  maxBytes: 4_000_000, maxFiles: 40, longest: 2 * 3600_000 });
+// Visit counters, a Facebook box and two trade-register seals, which take the browser's time while the puzzle opens.
+const SKIPPED = /^https?:\/\/(?:hm\.baidu\.com|www\.google-analytics\.com|www\.googletagmanager\.com|www\.facebook\.com|webcert\.cnmstl\.net|szcert\.ebs\.org\.cn)\//;
+// The puzzle shows for a moment where it will rest, slides in from the side for half a second and grows into
+// place. It is ready once it has kept still this many looks in a row.
+const LOOK_MS = 50, STILL_LOOKS = 6;
 
 export function sfExpressSessionNumber(url, capture = {}) {
   let page;
@@ -231,6 +238,7 @@ export class SfExpressSessions {
       if (disposed || controller.signal.aborted) { await close(); throw new Error('SF Express setup ended late'); }
       const page = await abortable(context.newPage(), controller.signal);
       await abortable(installPolicy?.(page), controller.signal);
+      await abortable(page.route(SKIPPED, route => route.abort()), controller.signal);
       await abortable(kept.install(page), controller.signal);
       controller.signal.throwIfAborted();
       const result = await this.#lookup({ page, url, number, signal: controller.signal, remaining });
@@ -318,6 +326,18 @@ export class SfExpressSessions {
       const abort = () => { clearTimeout(timer); reject(new Error('SF Express solve stopped')); };
       signal.addEventListener('abort', abort, { once: true });
     });
+    // A puzzle's two pictures, read from the moment it shows, while it moves into place.
+    const pictures = new Map();
+    const picturesOf = widget => {
+      const images = sfExpressImagePair(widget.background.image, widget.piece.image);
+      if (!images) return null;
+      if (!pictures.has(images.bg)) {
+        const reading = Promise.all([images.bg, images.piece].map(async url => this.decodeImage(await this.fetchImage(url, signal), signal)));
+        reading.catch(() => {});
+        pictures.set(images.bg, reading);
+      }
+      return pictures.get(images.bg);
+    };
     // Wait for settled geometry and, after a refresh, for the new puzzle.
     const settle = async replaced => {
       const until = Date.now() + 5_000;
@@ -325,16 +345,18 @@ export class SfExpressSessions {
       for (let stable = 0; ;) {
         const widget = await abortable(page.evaluate(sfExpressWidget), signal);
         signal.throwIfAborted();
-        stable = widget?.background.image !== replaced && sameWidget(previous, widget) ? stable + 1 : 0;
-        if (stable >= 3) return widget;
+        const shown = widget && widget.background.image !== replaced;
+        if (shown) picturesOf(widget);
+        stable = shown && sameWidget(previous, widget) ? stable + 1 : 0;
+        if (stable >= STILL_LOOKS) return widget;
         if (replaced && Date.now() > until) throw new Error('Challenge refresh did not load');
         previous = widget;
-        await pause(200);
+        await pause(LOOK_MS);
       }
     };
     let widget = await settle();
     for (let refreshes = 0; ; refreshes++) {
-      const plan = await this.#plan(widget, signal);
+      const plan = await this.#plan(widget, picturesOf(widget), signal);
       // Recheck after image I/O: a refreshed challenge must never use old geometry.
       const current = await abortable(page.evaluate(sfExpressWidget), signal);
       signal.throwIfAborted();
@@ -366,11 +388,9 @@ export class SfExpressSessions {
   }
 
   // The drag for a settled widget, or null when its puzzle cannot be read.
-  async #plan(widget, signal) {
-    const images = sfExpressImagePair(widget.background.image, widget.piece.image);
-    if (!images) throw new Error('Challenge images changed');
-    const [background, piece] = await abortable(Promise.all([images.bg, images.piece].map(async url =>
-      this.decodeImage(await this.fetchImage(url, signal), signal))), signal);
+  async #plan(widget, pictures, signal) {
+    if (!pictures) throw new Error('Challenge images changed');
+    const [background, piece] = await abortable(pictures, signal);
     signal.throwIfAborted();
     if (piece.width > 256 || piece.height > 256) throw new Error('Challenge piece is too large');
     const renderedScale = widget.background.width / background.width;

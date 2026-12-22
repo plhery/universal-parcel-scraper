@@ -354,7 +354,9 @@ Veho's helper opens the tracker's home page, with no tracking number, in a fresh
 returns only the guest attestation the page obtains: the token and its lifetime, or the
 refusal's status. A request's proxy carries that whole context.
 SF Express solves GeeTest's slider locally and asks for at most two other puzzles when it
-cannot read one.
+cannot read one. It reads a puzzle's pictures while the puzzle slides in, and drags once it has come to
+rest: a puzzle shows for a moment at its place before it slides, so one still look proves nothing. The
+page's visit counters, Facebook box and trade-register seals are not loaded.
 ZTO solves Dingxiang's slider and ordered-character challenge locally, with at most two
 concurrent offline OCR workers; a request waits for a free worker within its deadline. A
 worker reads a picture's characters in parallel, with the scores a serial read gives. Each
@@ -533,7 +535,9 @@ a browser cache would. The lifetime comes from the file's cache headers, or a te
 changed when they state none, and is one day at most. Files marked private or uncacheable stay on the
 network, as do files that vary by cookie; one that varies by another header, such as the browser's name,
 is served again only to requests that send the same. J&T Brazil's page is an empty shell, the same for
-every visitor, that names the site's scripts by release: it is kept for ten minutes at most.
+every visitor, that names the site's scripts by release: it is kept for ten minutes at most. SF Express's
+page is the same for every number, which stands in the address's fragment: page and files are kept for the
+two hours SF's own delivery network keeps them.
 
 The image sets `LOG_LEVEL=warn`. TRAWL's request log includes the page path, where some
 carriers put the parcel number; `LOG_LEVEL=info` turns that log on. Each tier that fails, is

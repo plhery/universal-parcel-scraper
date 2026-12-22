@@ -18,7 +18,7 @@ const body = number => JSON.stringify({ code: 0, result: [{ id: number, routes: 
 function fixture(options = {}) {
   const page = new EventEmitter(), contexts = [], replacements = [];
   const routes = [];
-  page.route = async pattern => { routes.push(pattern); };
+  page.route = async (pattern, handler) => { routes.push({ pattern, handler }); };
   let policies = 0, navigations = 0, solves = 0;
   page.goto = async () => { navigations++; await options.navigation; return { status: () => options.navigationStatus ?? 200 }; };
   page.content = async () => '<html>Official tracking page</html>';
@@ -39,8 +39,9 @@ function fixture(options = {}) {
   const run = (extra = {}) => sessions.run({ url: pageUrl(NUMBER), handle: { browser,
     requestBrowserReplacement: reason => replacements.push(reason) }, tier: 3, maxTimeout: 200,
     capture, installPolicy: async () => { policies++; }, ...extra });
-  // The listener that keeps the page's own files comes with its route and stays with the closed page.
-  const listening = () => page.listenerCount('response') - routes.length;
+  // The listener that keeps the page's own files comes with its route, after the one for what is skipped,
+  // and stays with the closed page.
+  const listening = () => page.listenerCount('response') - routes.slice(1).length;
   return { run, emit, contexts, context, page, routes, listening, replacements, counts: () => ({ policies, navigations, solves }) };
 }
 
@@ -65,9 +66,19 @@ test('preserves exact route response after applying outbound policy and closes i
   assert.deepEqual(f.counts(), { policies: 1, navigations: 1, solves: 1 });
   assert.equal(f.context.closeCount, 1);
   assert.equal(f.listening(), 0);
-  assert.equal(f.routes.length, 1);
-  assert.equal(f.routes[0].test('https://htm.sf-express.com/resource/i18n/i18n_tw.json?lang=en&region=tw&translate='), true);
-  assert.equal(f.routes[0].test(requestUrl(NUMBER)), false);
+  const [skipped, kept] = f.routes.map(route => route.pattern);
+  assert.equal(f.routes.length, 2);
+  for (const url of [pageUrl(NUMBER).split('#')[0], 'https://htm.sf-express.com/resource/scripts/main.js',
+    'https://htm.sf-express.com/resource/i18n/i18n_tw.json?lang=en&region=tw&translate=']) {
+    assert.equal(kept.test(url), true, url); assert.equal(skipped.test(url), false, url);
+  }
+  // Nothing that names a shipment is kept, and the puzzle's own hosts are never skipped.
+  for (const url of [requestUrl(NUMBER), pageUrl(NUMBER)]) assert.equal(kept.test(url), false);
+  for (const url of [requestUrl(NUMBER), 'https://static.geetest.com/v4/gt4.js', 'https://gcaptcha4.geetest.com/load']) assert.equal(skipped.test(url), false);
+  const aborted = [];
+  await f.routes[0].handler({ abort: async () => { aborted.push('visit counter'); } });
+  assert.equal(skipped.test('https://hm.baidu.com/hm.js?0'), true);
+  assert.deepEqual(aborted, ['visit counter']);
 });
 
 test('an automatically arriving route response cancels widget waiting without aborting body reading', async () => {
@@ -206,10 +217,10 @@ function puzzleWidget(n, store = 'picture') {
     slice: rect(0, 50, 60, 60), handle: rect(10, 250, 40, 40), handleReady: true, refresh: { x: 280, y: 260, width: 20, height: 20 } };
 }
 
-function solverFixture(readable, store) {
+function solverFixture(readable, store, moving = () => 0) {
   const page = new EventEmitter(), clicks = [], drags = [], read = [];
   page.route = async () => {};
-  let puzzle = 1, pointer;
+  let puzzle = 1, pointer, looks = 0;
   const reply = () => {
     const req = { url: () => requestUrl(NUMBER), method: () => 'GET' };
     page.emit('request', req);
@@ -218,17 +229,22 @@ function solverFixture(readable, store) {
   };
   page.goto = async () => ({ status: () => 200 });
   page.content = async () => '<html>Official tracking page</html>';
-  page.evaluate = async () => puzzleWidget(puzzle, store);
+  page.evaluate = async () => {
+    const widget = puzzleWidget(puzzle, store), shift = moving(++looks);
+    for (const part of ['background', 'piece', 'slice', 'handle']) widget[part].x += shift;
+    return widget;
+  };
   page.mouse = { async move(x, y) { pointer = { x, y }; }, async down() { drags.push({ from: pointer }); },
     async up() { drags.at(-1).to = pointer; reply(); }, async click(x, y) { clicks.push([x, y]); puzzle++; } };
-  const sessions = new SfExpressSessions({ closeMs: 10, fetchImage: async url => url,
+  const fetched = [];
+  const sessions = new SfExpressSessions({ closeMs: 10, fetchImage: async url => { fetched.push({ url, looks }); return url; },
     decodeImage: async url => ({ url, ...url.includes('/bg/') ? { width: 300, height: 200 } : { width: 60, height: 60 } }),
     detect: background => { read.push(background.url); return readable(background.url)
       ? { accepted: true, x: 150, y: 50 } : { accepted: false, reason: 'Weak or ambiguous contour' }; } });
   const context = { async newPage() { return page; }, async close() {} };
   const run = () => sessions.run({ url: pageUrl(NUMBER), handle: { browser: { async newContext() { return context; } } },
     tier: 3, maxTimeout: 10_000, capture });
-  return { run, clicks, drags, read };
+  return { run, clicks, drags, read, fetched };
 }
 
 test('an unreadable puzzle is replaced through the refresh button and the new one is solved', async () => {
@@ -238,6 +254,15 @@ test('an unreadable puzzle is replaced through the refresh button and the new on
   assert.equal(result.capturedResponses[0].body, body(NUMBER));
   assert.deepEqual(f.clicks, [[290, 270]]);
   assert.equal(f.read.length, 2); assert.notEqual(f.read[0], f.read[1]);
+  assert.deepEqual(f.drags, [{ from: { x: 30, y: 270 }, to: { x: 180, y: 270.6 } }]);
+});
+
+test('a puzzle is read while it slides in and dragged only once it has come to rest', async () => {
+  // It shows where it will rest for three looks, comes in from the side, then stays.
+  const f = solverFixture(() => true, 'policy', look => look < 4 || look > 9 ? 0 : (10 - look) * 40);
+  assert.equal((await f.run()).status, 'success');
+  assert.deepEqual(f.fetched.map(entry => entry.looks), [1, 1]);
+  assert.equal(f.read.length, 1);
   assert.deepEqual(f.drags, [{ from: { x: 30, y: 270 }, to: { x: 180, y: 270.6 } }]);
 });
 

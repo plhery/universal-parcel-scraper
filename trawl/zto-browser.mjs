@@ -5,8 +5,8 @@ import { keptFiles } from './kept-files.mjs';
 
 const API = 'https://hdgateway.zto.com/batchGetTrace';
 const MAX_BODY = 1_000_000;
-// The tracker's own hashed bundle, some fifty files of up to 0.5 MB each fetched from China.
-const kept = keptFiles({ match: /^https:\/\/www\.zto\.com\/_nuxt\/[\w.-]{1,100}\.(?:js|css)$/, maxBytes: 1_000_000, maxFiles: 120 });
+// The tracker's own hashed bundle, some fifty files of up to 1.2 MB each fetched from China.
+const kept = keptFiles({ match: /^https:\/\/www\.zto\.com\/_nuxt\/[\w.-]{1,100}\.(?:js|css)$/, maxBytes: 2_000_000, maxFiles: 120 });
 // Puzzles answered, and those swapped unanswered for another.
 const MAX_ANSWERS = 4, MAX_REPLACEMENTS = 2;
 // What the OCR worker could not read, as opposed to a worker that failed.
