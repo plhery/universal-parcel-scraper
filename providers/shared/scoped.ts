@@ -17,8 +17,9 @@ import { yieldsToWording } from '../seventeentrack/status.js';
 export function withScopedWording(result: CarrierResult, source: string): CarrierResult {
   const events: CarrierEvent[] = Array.isArray(result.events) ? result.events : [];
   const named = Array.isArray(result.reported_carriers) ? result.reported_carriers : [];
-  // With several names the scans can be another leg's.
-  const parcel = typeof result.discovered_carrier === 'string' && named.length <= 1 ? result.discovered_carrier : null;
+  // With several names the scans can be another leg's, except ParcelsApp's: it names each scan's carrier when they have several.
+  const oneCarrier = named.length <= 1 || (source === 'ParcelsApp' && !events.some((event) => event.reporting_carrier));
+  const parcel = typeof result.discovered_carrier === 'string' && oneCarrier ? result.discovered_carrier : null;
   const read = new Set<CarrierEvent>();
   const scoped = events.map((event) => {
     const coded = event.stage_source === 'carrier_map' && !(source === '17TRACK' && yieldsToWording(event.provider_code ?? ''));

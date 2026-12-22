@@ -173,6 +173,17 @@ describe('carrier-scoped wording', () => {
     }, 'ParcelsApp');
     expect(relayed.events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
     expect(relayed).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'wording:provider' });
+    // ParcelsApp can list the last mile's carrier beside Alibaba.com's without a scan of it: it names each scan's carrier when they differ.
+    const listed = (source: string, reporting?: string) => withScopedWording({
+      tracking_provider: source, status: 'in_transit', current_stage: 'in_transit', discovered_carrier: 'alibaba-com-logistics',
+      reported_carriers: ['Alibaba.com Logistics', 'Chronopost'],
+      events: [{ time: '2026-03-04T11:20:00.000Z', description: 'First Mile Pickup: The package has left the Exampletown City transfer station',
+        stage: 'pending', stage_source: 'none' }, { time: '2026-03-03T11:20:00.000Z', description: 'Colis pris en charge', stage: 'accepted',
+        ...(reporting ? { reporting_carrier: reporting } : {}) }],
+    }, source).events?.[0]?.stage;
+    expect(listed('ParcelsApp')).toBe('in_transit');
+    expect(listed('ParcelsApp', 'Chronopost')).toBe('pending');
+    expect(listed('Ship24')).toBe('pending');
   });
 
   it("reads iMile's driver's reason after its round, relayed without its code, as iMile's own map reads it", () => {
@@ -354,7 +365,9 @@ describe('carrier-scoped wording', () => {
     untouched(answer(), 'Ship24');
     untouched(answer({ discovered_carrier: 'la-poste', reported_carriers: ['La Poste'] }), 'ParcelsApp');
     untouched(answer({ discovered_carrier: undefined, reported_carriers: [] }), 'ParcelsApp');
-    untouched(answer({ reported_carriers: ['Buffalo Logistics', 'Some Partner'] }), 'ParcelsApp');
+    // Another leg's scan that names its carrier leaves the one that names none unread.
+    untouched(answer({ reported_carriers: ['Buffalo Logistics', 'Some Partner'], events: [answer().events![0]!,
+      { ...answer().events![1]!, reporting_carrier: 'Some Partner' }] }), 'ParcelsApp');
     untouched(answer({ events: [{ time: '2026-03-03T17:10:00.000Z', description: 'RETURNS', stage: 'returned', stage_source: 'carrier_map' }] }), 'ParcelsApp');
     // A scan that names its own carrier is read by it.
     untouched(answer({ events: [{ time: '2026-03-03T17:10:00.000Z', description: 'RETURNS', stage: 'pending', stage_source: 'none',
