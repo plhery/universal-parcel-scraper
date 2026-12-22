@@ -5,7 +5,7 @@ Indonesia and an international service. Tracked through the lookup its tracking 
 
 ## How it works
 
-1. `direct`: one `GET https://lionparcel.com/api/tracking?q={number}&captcha_token=&country=ID`,
+1. `direct`: one `GET https://lionparcel.com/api/my-tracking?q={number}&captcha_token=&country=ID`,
    as the tracking page's script asks for the numbers in its address. The page sends a
    reCAPTCHA token, which the service does not check, so the token is left empty; the request
    needs no cookie, key or browser. The JSON reply has one entry per number asked, with the

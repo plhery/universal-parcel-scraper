@@ -8,7 +8,7 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { LION_PARCEL_MAX_BYTES, normalizeLionParcelNumber, parseLionParcel, PROVIDER } from './parser.js';
 
 /** The lookup the tracking page on lionparcel.com makes for the numbers in its address. */
-export const LION_PARCEL_API = 'https://lionparcel.com/api/tracking';
+export const LION_PARCEL_API = 'https://lionparcel.com/api/my-tracking';
 const REDIRECTS = [301, 302, 303, 307, 308];
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required)|AwsWafIntegration|g-recaptcha|hcaptcha/i;

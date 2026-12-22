@@ -161,7 +161,7 @@ function ownShipment(payload: unknown, number: string): Record<string, unknown> 
 }
 
 /**
- * The reply of the tracking page's `/api/tracking` for one number. It has one
+ * The reply of the tracking page's `/api/my-tracking` for one number. It has one
  * entry per number asked; an unknown number's entry echoes it with nothing
  * found. The tracker also finds a shipment by its booking code, so an entry
  * counts only when its own STT is the number asked. The recipient's district

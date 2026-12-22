@@ -1,6 +1,6 @@
 # Fixtures
 
-Each file follows the reply of the tracking page's `/api/tracking` for one number, with the
+Each file follows the reply of the tracking page's `/api/my-tracking` for one number, with the
 entry's fields and its scans oldest first. `delivered.json` is a booked pickup delivered in
 another zone: the pickup scans before the agent are in UTC and name no zone, Lion Parcel's own
 scans carry an offset and name the site's zone, the destination's scans are in central
