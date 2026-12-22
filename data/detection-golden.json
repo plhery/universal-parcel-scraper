@@ -57141,9 +57141,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "brt",
       "yunda",
+      "brt",
       "ozon-logistics"
+    ],
+    "preferred": [
+      "yunda"
     ],
     "asked": [
       "brt"
@@ -57199,6 +57202,22 @@
       "dpd-ie",
       "jadlog",
       "nationex"
+    ]
+  },
+  {
+    "input": "435999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "yunda",
+      "brt",
+      "ozon-logistics"
+    ],
+    "preferred": [
+      "yunda"
+    ],
+    "asked": [
+      "brt"
     ]
   },
   {
@@ -58590,6 +58609,22 @@
       "dpd-nl",
       "dpd-de",
       "chronopost"
+    ]
+  },
+  {
+    "input": "465999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "yunda",
+      "brt",
+      "ozon-logistics"
+    ],
+    "preferred": [
+      "yunda"
+    ],
+    "asked": [
+      "brt"
     ]
   },
   {
@@ -99967,6 +100002,17 @@
     "asked": [
       "belpost",
       "chronopost"
+    ]
+  },
+  {
+    "input": "BP9999999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "jrt"
+    ],
+    "asked": [
+      "jrt"
     ]
   },
   {

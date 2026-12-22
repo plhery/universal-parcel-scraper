@@ -2087,3 +2087,30 @@ describe('Jomalls waybills', () => {
     for (const name of ['Jomall', 'Jomalls', '九猫国际物流']) expect(carrierIdFromName(name), name).toBe('jomalls');
   });
 });
+
+describe('Yunda waybills and JRT references', () => {
+  it('lists Yunda first for fifteen digits from 434, 435 and 465, and leaves the other fifteen digits as they were', () => {
+    for (const number of ['434999999999980', '435999999999980', '465999999999980']) {
+      expect(detectCarrierMatch(number), number).toEqual({
+        carrier: 'unknown', confidence: 'low', candidates: ['yunda', 'brt', 'ozon-logistics'], preferred: ['yunda'],
+      });
+      // Outside China Yunda is still asked only once the others have missed the number.
+      expect(recognitionCandidates(number, { countryHint: 'IT' }).find(({ carrier }) => carrier === 'yunda'), number)
+        .toMatchObject({ preferred: true, lastResort: true });
+      expect(recognitionCandidates(number, { countryHint: 'CN' })[0], number).toMatchObject({ carrier: 'yunda', countryMatch: 'home' });
+    }
+    for (const number of ['430999999999980', '464999999999980', '4359999999999', '43599999999998']) {
+      expect(detectCarrierMatch(number).preferred ?? [], number).not.toContain('yunda');
+    }
+  });
+
+  it('suggests JRT for BP and sixteen digits as it does for UP, and only for that layout', () => {
+    for (const number of ['UP9999999999999980', 'BP9999999999999980', 'BP9999999999999981P1']) {
+      expect(detectCarrierMatch(number), number).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['jrt'], preferred: [] });
+      expect(recognitionCandidates(number)[0], number).toMatchObject({ carrier: 'jrt' });
+    }
+    for (const number of ['BP999999999999980', 'BP99999999999999980', 'CP9999999999999980']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('jrt');
+    }
+  });
+});

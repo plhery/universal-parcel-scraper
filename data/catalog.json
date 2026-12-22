@@ -5094,6 +5094,11 @@
     ],
     "detectionRules": [
       {
+        "pattern": "^4(?:3[45]|65)\\d{12}$",
+        "confidence": "low",
+        "preferred": true
+      },
+      {
         "pattern": "^\\d{13}(?:\\d{2})?$",
         "confidence": "low"
       }
@@ -78969,7 +78974,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^UP\\d{16}(?:P\\d)?$",
+        "pattern": "^[BU]P\\d{16}(?:P\\d)?$",
         "confidence": "low"
       }
     ]

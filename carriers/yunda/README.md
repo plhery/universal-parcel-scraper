@@ -19,6 +19,9 @@ Recognition asks Yunda about fifteen-digit waybills only: first when the lookup 
 China, and otherwise once the other carriers have missed the number, as other networks print
 such runs of digits too. Its only thirteen-digit sample is an open-source example. A waybill
 without scans settles nothing either way.
+Fifteen digits from 434, 435 or 465 list Yunda first among the suggestions (`yunda-2`): the
+parcels seen moving under those prefixes are Yunda's. BRT and Ozon print fifteen digits too, so
+the rule suggests and does not decide.
 Recognition gives Yunda six seconds, while the other carriers asked with it keep the caller's
 budget: the slider check takes three requests to China and a solve, which a three-second batch
 cuts short on most numbers.

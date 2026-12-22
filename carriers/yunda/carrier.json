@@ -74,6 +74,12 @@
   ],
   "detection": [
     {
+      "id": "yunda-2",
+      "pattern": "^4(?:3[45]|65)\\d{12}$",
+      "confidence": "low",
+      "preferred": true
+    },
+    {
       "id": "yunda-1",
       "pattern": "^\\d{13}(?:\\d{2})?$",
       "confidence": "low"
