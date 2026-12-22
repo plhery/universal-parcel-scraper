@@ -332,6 +332,9 @@ describe('China Post adapter', () => {
     expect(chinaPostEnglish('离开收寄点【示例】')).toBe('Departed from the office of posting');
     // The destination leg's office of exchange and transit offices abroad.
     expect(chinaPostEnglish('境外进口互换局留存')).toBe('Held at the import office of exchange abroad');
+    expect(chinaPostEnglish('境外进口海关放行')).toBe('Released by import customs abroad');
+    expect(chinaPostEnglish('根据欧盟海关的要求，您的邮件正在预报关（2023年10月2日起，所有入境欧盟的航空物品类邮件需进行预报关）')).toBe("Being declared in advance to the EU's customs");
+    expect(chinaPostEnglish('您的邮件已通过欧盟海关的审核，发往下环节处理')).toBe("Passed the EU customs' review, sent on");
     expect(chinaPostEnglish('到达境外经转局')).toBe('Arrived at a transit office abroad');
   });
 

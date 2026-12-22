@@ -690,7 +690,7 @@ describe('YunExpress captured response projection', () => {
   it("dates China Post's relayed scans on China's clock, abroad too", () => {
     const payload = fixture();
     const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
-    rows[1].ProcessContent = '到达寄达地----日本';
+    rows[1].ProcessContent = '飞机进港----日本';
     rows[2].ProcessContent = '飞机进港----邮政航空';
     rows[3].ProcessContent = '航空公司启运';
     const result = parse(payload, NUMBER);
@@ -730,12 +730,11 @@ describe('YunExpress captured response projection', () => {
       ['2026-03-17T13:39:00+09:00', 'Asia/Tokyo', 'destination'],
       ['2026-03-16T13:39:00+09:00', 'Asia/Tokyo', 'destination'],
       ['2026-03-15T13:39:00+09:00', 'Asia/Tokyo', 'destination'],
-      // China Post's own arrival in the country stays on China's clock.
-      ['2026-03-14T13:39:00+08:00', 'Asia/Shanghai', 'carrier'],
+      ['2026-03-14T13:39:00+09:00', 'Asia/Tokyo', 'destination'],
     ]);
     // A destination with several clocks leaves them to the scans around them.
     payload.ResultList[0].TrackInfo.DestinationCountryCode = 'US';
-    expect(read().slice(0, 5).every(([time]) => time === undefined)).toBe(true);
+    expect(read().every(([time]) => time === undefined)).toBe(true);
     // A departure from a processing centre in China is China Post's own.
     rows[1].ProcessContent = '离开【示例处理中心】处理中心----';
     expect(parse(payload, NUMBER).events?.[1]).toMatchObject({ time: '2026-03-19T13:39:00+08:00', time_zone_basis: 'carrier' });
@@ -750,8 +749,8 @@ describe('YunExpress captured response projection', () => {
     item.TrackInfo.DestinationCountryCode = 'JP';
     expect(parse(payload, NUMBER).events?.[0]).toMatchObject({ time: '2026-03-20T13:39:00+09:00', time_zone: 'Asia/Tokyo', time_zone_basis: 'destination' });
     // China Post's own latest scan keeps the stated offset.
-    rows[0].ProcessContent = '到达寄达地----日本';
-    Object.assign(item.TrackInfo.LastTrackEvent, { ProcessContent: '到达寄达地' });
+    rows[0].ProcessContent = '飞机进港----日本';
+    Object.assign(item.TrackInfo.LastTrackEvent, { ProcessContent: '飞机进港' });
     expect(parse(payload, NUMBER).events?.[0]!.time).toBe('2026-03-20T13:39:00+08:00');
   });
 

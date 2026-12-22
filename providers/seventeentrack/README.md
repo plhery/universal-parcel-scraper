@@ -355,17 +355,17 @@ carrier.
   that clock. Elsewhere, and for its handover scans (`已送交承运商`), whose clock is unknown,
   17TRACK's reading stays.
 - It also copies the destination post's own scans on that post's wall clock, as China Post's
-  adapter reads them (the arrival at its processing centre, import customs, the delivery
-  office's scans), under the same `+08:00`: Correos's arrival at its exchange office showed
+  adapter reads them (the arrival in the country and at its processing centre, import customs,
+  the delivery office's scans), under the same `+08:00`: Correos's arrival at its exchange office showed
   seven hours before Correos's own row of it. When the recipient's country is on one clock
   they are read on it, and in Russia, whose copies name no office, on Moscow's, the clock most
-  of Russia keeps and that of Russian Post's own rows on ParcelsApp; China Post's own arrival
-  in that country stays on China's. Bound for another country of several clocks but the US, they
+  of Russia keeps and that of Russian Post's own rows on ParcelsApp. A landing in Australia or
+  New Zealand is on that country's clock too, by China Post's adapter's rule. Bound for another country of several clocks but the US, they
   keep their wall clock: read on China's, Correios's hold at customs in Curitiba came eleven
   hours before Correios's own row of it. The US's keep 17TRACK's reading. The
   delivery office's scans count when their 【】 names a country, in its short name too
-  (阿联酋); the attempt and the hold at the delivery office (`境外投递点留存`) name none and
-  count once a scan of that post comes before them, until a scan at a Chinese office has the
+  (阿联酋); the attempt, the hold at the delivery office (`境外投递点留存`), a transit office and a
+  pickup point name none and count once a scan of that post comes before them, until a scan at a Chinese office has the
   item home again. La Poste's arrival at its delivery site matched that hold to the minute.
   A copy whose location names the destination post's office in that post's own script, such as
   Russian Post's `Москва 44`, is read on that town's clock, whatever the recipient's country:

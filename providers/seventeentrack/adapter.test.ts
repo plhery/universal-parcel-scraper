@@ -1725,20 +1725,38 @@ describe('17TRACK result parsing', () => {
         row('2026-11-05', '09:26:00', '送交境外进口海关'),
         row('2026-11-05', '09:25:00', '到达寄达地处理中心'),
         row('2026-11-04', '19:37:00', '到达寄达地'),
+        row('2026-11-04', '13:17:00', '飞机进港'),
       ] }] } } }] });
     const times = (recipient: string) => parse17TrackResponse(reply(recipient), number).events?.map((e) => [e.description, e.time]);
-    // Correos dated the arrival at its exchange office 09:25 Madrid time; the landing is China Post's own scan.
+    // Correos dated the arrival at its exchange office 09:25 Madrid time; the landing is on China's clock.
     expect(times('ES')).toEqual([
       ['Presented to import customs abroad', '2026-11-05T08:26:00.000Z'],
       ['Arrival at processing center in the destination country', '2026-11-05T08:25:00.000Z'],
-      ['Arrive at the place of destination', '2026-11-04T11:37:00.000Z'],
+      ['Arrive at the place of destination', '2026-11-04T18:37:00.000Z'],
+      ['Plane has landed', '2026-11-04T05:17:00.000Z'],
     ]);
     expect(parse17TrackResponse(reply('ES'), number).events?.map((e) => [e.time_zone, e.time_zone_basis])).toEqual([
-      ['Europe/Madrid', 'destination'], ['Europe/Madrid', 'destination'], [undefined, undefined]]);
+      ['Europe/Madrid', 'destination'], ['Europe/Madrid', 'destination'], ['Europe/Madrid', 'destination'], [undefined, undefined]]);
+    // An airline dates a landing in Australia or New Zealand on the airport's clock.
+    expect(times('NZ')?.at(-1)).toEqual(['Plane has landed', '2026-11-04T00:17:00.000Z']);
+    expect(times('AU')?.at(-1)).toEqual(['Plane has landed', '2026-11-04T02:17:00.000Z']);
+    // Import customs' release, on the minute Saudi Post cleared the item, and the scans that name no place after it.
+    const cleared = { meta: { code: 200 }, shipments: [{ number, code: 200, shipment: {
+      latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'SA' } },
+      tracking: { providers: [{ provider: { key: 3011, name: 'China Post', country: 'CN' }, events: [
+        row('2026-11-07', '12:10:00', '到达境外自提点'),
+        row('2026-11-06', '13:02:00', '到达境外经转局'),
+        row('2026-11-05', '03:44:00', '境外进口海关放行'),
+      ] }] } } }] };
+    expect(parse17TrackResponse(cleared, number).events?.map((e) => [e.description, e.time])).toEqual([
+      ['Arrived at a pickup point abroad', '2026-11-07T09:10:00.000Z'],
+      ['Arrived at a transit office abroad', '2026-11-06T10:02:00.000Z'],
+      ['Released by import customs abroad', '2026-11-05T00:44:00.000Z'],
+    ]);
     // A destination on several clocks leaves the destination post's wall clock, as China Post's adapter reads it: Correios's
     // hold at customs in Curitiba showed at its Brasília digits under +08:00.
     const local = (recipient: string) => parse17TrackResponse(reply(recipient), number).events?.map((e) => e.time ?? `local ${e.local_time}`);
-    expect(local('BR')).toEqual(['local 2026-11-05T09:26:00', 'local 2026-11-05T09:25:00', '2026-11-04T11:37:00.000Z']);
+    expect(local('BR')).toEqual(['local 2026-11-05T09:26:00', 'local 2026-11-05T09:25:00', 'local 2026-11-04T19:37:00', '2026-11-04T05:17:00.000Z']);
     // The US's keep 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock.
     expect(local('US')?.[1]).toBe('2026-11-05T01:25:00.000Z');
     // Russian Post's copies, which name no office, keep Moscow's clock, as ParcelsApp's copies of its rows do.

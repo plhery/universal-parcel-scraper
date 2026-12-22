@@ -162,9 +162,8 @@ becomes the scan's place, in place of the city the feed gives, and leaves the
 wording. An airline the feed gives as a place (邮政航空) is none, as in China
 Post's own adapter. The scans show the English China Post's adapter gives its labels, and
 stage as their Chinese. These scans are dated on China's clock wherever they happen: China Post
-dates its own scans abroad on Beijing time, and the feed states +08:00 for its
-arrival at the destination (到达寄达地). The destination post's own scans, from
-its processing centre's arrival through import customs to the delivery, carry
+dates its own scans abroad on Beijing time. The destination post's own scans, from
+the arrival in the country (到达寄达地) through import customs to the delivery, carry
 that post's wall clock, as in China Post's adapter: they take the destination's
 clock where it keeps one, else the scans around them date them. The latest-scan
 record states China's offset for them too, so it is not read for them. A line with kana

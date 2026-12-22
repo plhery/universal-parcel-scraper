@@ -1,7 +1,9 @@
+import { DateTime } from 'luxon';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { statusWordings, type WordedStatus } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { countryCode } from '../../core/time/index.js';
+import { mainZone } from '../../places/zones.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const IN_TRANSIT: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
@@ -175,6 +177,13 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['境外进口海关批准，需支付税款和/或关税', 'Approved by import customs abroad, taxes or duties to pay'],
   ['境外进口互换局留存', 'Held at the import office of exchange abroad'],
   ['寄达地海关允许进口', 'Import allowed by destination customs'],
+  // The declaration the EU's customs ask for before the item reaches it, and their approval.
+  ['根据欧盟海关的要求，您的邮件正在预报关', "Being declared in advance to the EU's customs"],
+  ['您的邮件已通过欧盟海关的审核，发往下环节处理', "Passed the EU customs' review, sent on"],
+  ['境外进口海关放行', 'Released by import customs abroad'],
+  // Import customs' approval on condition, and the office it names to clear the item.
+  ['境外海关批准进口，但需转关清关', 'Import approved by customs abroad, to clear at another customs office'],
+  ['到达海关指定机构', 'Arrived at the office customs designated'],
   ['到达寄达地处理中心', 'Arrival at processing center in the destination country'],
   ['离开…处理中心', 'Departure from processing center'],
   ['到达境外经转局', 'Arrived at a transit office abroad'],
@@ -292,6 +301,7 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Approved by import customs abroad, held until its taxes or duties are paid.
   [/^境外进口海关批准，需支付税款和\/或关税$/u, 'customs'],
   [/^寄达地海关允许进口$/u, 'in_transit'],
+  [/^境外进口海关放行$/u, 'in_transit'],
 ];
 
 /** The stage of one of China Post's scans relayed in Chinese, or undefined for other wording. */
@@ -301,11 +311,12 @@ export function chinaPostRelayedStage(wording: string): Stage | undefined {
 }
 
 // The destination post's own scans, which China Post copies on that post's wall
-// clock (its parser reads them by code): the arrival at its processing centre and
-// import customs' presentation, hold and release. Those that bracket a place
-// count when it is a country: the departure from the processing centre, the
+// clock (its parser reads them by code): the arrival in the country and at its
+// processing centre and import customs' presentation, hold, approval and release.
+// Those that bracket a place count when it is a country: the departure from the processing centre, the
 // arrival at the delivery office, the round and the delivery.
-const DESTINATION_LABELS = new Set(['到达寄达地处理中心', '送交境外进口海关', '境外进口海关留存待验', '寄达地海关允许进口']);
+const DESTINATION_LABELS = new Set(['到达寄达地', '到达寄达地处理中心', '送交境外进口海关', '境外进口海关留存待验', '寄达地海关允许进口', '境外进口海关放行',
+  '境外进口海关批准，需支付税款和/或关税', '境外海关批准进口，但需转关清关']);
 const DESTINATION_PLACED_LABELS = new Set(['离开…处理中心', '已到达…投递局', '…安排投递', '…已妥投']);
 
 /** Whether a label, as a forwarder's feed relays it, is one of the destination post's own scans. */
@@ -316,15 +327,17 @@ export function chinaPostDestinationScan(wording: string): boolean {
   return DESTINATION_PLACED_LABELS.has(label) && place !== undefined && chinaPostCountry(place) !== undefined;
 }
 
-// The destination post's attempt and its hold at the delivery office, which China Post words with
-// no place, unlike its round and delivery: "已试投/投递失败（/已通知客户）" and "境外投递点留存".
-const DESTINATION_UNPLACED_LABELS = new Set(['已试投/投递失败', '境外投递点留存']);
+// Scans of the destination post that China Post words with no place, unlike its round and delivery:
+// the attempt, "已试投/投递失败（/已通知客户）", the hold at the delivery office, a transit office, a
+// pickup point, the office of exchange's hold and the office customs sends the item to.
+const DESTINATION_UNPLACED_LABELS = new Set(['已试投/投递失败', '境外投递点留存', '到达境外经转局', '离开境外经转局',
+  '到达境外自提点', '境外进口互换局留存', '到达海关指定机构']);
 
 /**
  * The rows of a forwarder's China Post feed that are the destination post's own scans: those
- * `chinaPostDestinationScan` names, and from the first of them on, by the clock as written, an
- * attempt or a hold at the delivery office, until a scan placed at a Chinese office has the item
- * home again.
+ * `chinaPostDestinationScan` names, and from the first of them on, by the clock as written, those
+ * that name no place, such as an attempt or a pickup point's arrival, until a scan placed at a
+ * Chinese office has the item home again.
  */
 export function chinaPostDestinationRows(rows: readonly { wording: string; wall: number }[]): Set<number> {
   const found = new Set(rows.flatMap((row, index) => (chinaPostDestinationScan(row.wording) ? [index] : [])));
@@ -339,6 +352,34 @@ export function chinaPostDestinationRows(rows: readonly { wording: string; wall:
     else if (abroad && place === undefined && DESTINATION_UNPLACED_LABELS.has(chinaPostLabel(wording))) found.add(index);
   }
   return found;
+}
+
+const LANDING = '飞机进港';
+const AIRLINE_DEPARTURE = '航空公司启运';
+const OCEANIA = new Set(['AU', 'NZ']);
+/** Less than any flight to Australia or New Zealand from China, more than one from China to a stop on the way. */
+const OCEANIA_FLIGHT_MS = 5 * 3_600_000;
+
+/**
+ * The landings of an item bound for Australia or New Zealand that are on that country's clock, with
+ * its zone. Read on China's, hours behind it, one came after the history that already showed it,
+ * and others after a flight hours longer than the direct one. A landing that the country's clock
+ * puts too soon after the departure before it is a stop on the way, as is one noted as a transit
+ * (到达中转地), and stays on China's. For an item bound elsewhere the airlines follow either
+ * clock, so none is returned.
+ */
+export function chinaPostLandings(rows: readonly { wording: string; wall: number }[], destination: string | null | undefined): Map<number, string> {
+  const zone = destination && OCEANIA.has(destination) ? mainZone(destination) : null;
+  if (!zone) return new Map();
+  const instant = (wall: number, clock: string) => DateTime.fromMillis(wall, { zone: 'UTC' }).setZone(clock, { keepLocalTime: true }).toMillis();
+  const labels = rows.map(({ wording, wall }) => (Number.isFinite(wall) ? chinaPostLabel(wording) : ''));
+  const departures = rows.flatMap(({ wall }, index) => (labels[index] === AIRLINE_DEPARTURE ? [wall] : []));
+  return new Map(rows.flatMap(({ wording, wall }, index) => {
+    if (labels[index] !== LANDING || wording.includes('中转')) return [];
+    const departed = departures.filter((departure) => departure <= wall).sort((a, b) => b - a)[0];
+    const stop = departed !== undefined && instant(wall, zone) - instant(departed, 'Asia/Shanghai') < OCEANIA_FLIGHT_MS;
+    return stop ? [] : [[index, zone] as const];
+  }));
 }
 
 // The stages of the destination leg's labels, which China Post's parser reads by code, for a

@@ -158,20 +158,20 @@ window, under China Post's status.
 ## Times
 
 Each scan time is a wall clock without an offset, kept in `local_time`. China
-Post dates its own scans on China's clock, abroad too, and they gain that
-instant (`time_zone_basis: carrier`): read on the destination's clock, a landing
-would come an hour after the flight left China, and YunExpress states +08:00 for
-the same arrival at the destination. The app copies the destination post's
+Post dates its own scans on China's clock, and they gain that instant
+(`time_zone_basis: carrier`). A landing follows the airline, on China's clock or the
+airport's, and nothing in the scan says which: it is read on China's, except for an item
+bound for Australia or New Zealand. There China's clock put a landing after the lookup that
+returned it, so it is read on the destination's (`time_zone_basis: destination`), unless
+that leaves less than five hours since the departure before it, too short for the flight:
+that landing is a stop on the way. The app copies the destination post's
 own scans on that post's wall clock, to the minute of the post's own record or
-UPU's: arrival at and departure from its processing centre, the import office of
+UPU's: arrival in the country, arrival at and departure from its processing centre, the import office of
 exchange's hold, import customs' presentation, hold and release, arrivals at the
 delivery office, rounds, deliveries, failed attempts, arrivals at and departures from a transit
 office, arrivals at a pickup point and the handover to the carrier that flies the item on (codes
-459 to 463, 485 to 489, 491, 493, 538 and 542). Those keep the wall clock alone, which the shared clock step dates by
-the destination it names. The arrival in the destination country (516) stays on
-China's, unless it falls on the minute of that post's arrival at its
-processing centre, which it then copies: on China's clock, one such arrival in
-the United States came six hours after the flight left China. The web preview dates the destination post's scans
+516, 459 to 463, 485 to 489, 491, 493, 538 and 542). Those keep the wall clock alone, which the shared clock step dates by
+the destination it names. The web preview dates the destination post's scans
 on China's clock too: on that post's own, a delivery or a round would fall after
 the preview showed it. Because one history mixes these clocks, the catalog
 timezone stays UTC with local clocks, and `last_update` is set only when the

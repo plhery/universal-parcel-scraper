@@ -370,7 +370,7 @@ describe('China Post trace projection', () => {
     expect(delivered(['EXA', '705', '704'])).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
-  it("dates China Post's own scans abroad on China's clock and the destination post's by their place", () => {
+  it("dates China Post's own scans on China's clock and the destination post's by their place", () => {
     const result = dateLocalClocks('china-post', parseChinaPostTraces(edit('delivered', (mail) => {
       mail.receiverCountryName = '日本';
       mail.mailInfoCount = 5;
@@ -405,31 +405,29 @@ describe('China Post trace projection', () => {
       ['485', '2026-09-01T23:05:00+09:00', 'place'],
       ['459', '2026-09-01T23:04:00+09:00', 'place'],
       ['488', '2026-09-01T22:40:00+09:00', 'place'],
-      ['516', '2026-09-01T07:55:00+08:00', 'carrier'],
+      ['516', '2026-09-01T07:55:00+09:00', 'place'],
       ['505', '2026-09-01T05:00:00+08:00', 'carrier'],
     ]);
     expect(result.last_update).toBe('2026-09-03T13:10:00+09:00');
   });
 
-  it("dates the arrival in the destination country by its place when it copies the destination post's arrival", () => {
-    const dated = (arrival: string, office = { orgCode: 'US', orgName: '美国' }) => dateLocalClocks('china-post', parseChinaPostTraces(edit('delivered', (mail) => {
-      mail.receiverCountryName = '美国';
-      mail.mailInfoCount = 3;
+  it("dates a landing in Australia or New Zealand on that country's clock, and a stop on the way on China's", () => {
+    const landing = (country: string, flights: [string, string][]) => parseChinaPostTraces(edit('delivered', (mail) => {
+      mail.receiverCountryName = country;
+      mail.mailInfoCount = flights.length;
       const base = scan(mail, 0);
-      mail.mailInfos = [
-        { ...base, operationCode: '457', operation: '航班起飞', stateDesc: '运送中', orgCode: '', orgName: '', time: '2026-09-01 09:40:56' },
-        { ...base, operationCode: '516', operation: '到达寄达地', stateDesc: '到达境外目的地', orgCode: 'US', orgName: '美国', time: arrival },
-        { ...base, operationCode: '459', operation: '到达寄达地处理中心', stateDesc: '到达境外目的地', ...office, time: '2026-09-01 16:05:00' },
-      ];
-    }), NUMBER)).events?.find((event) => event.provider_code === '516');
-    // On the minute of the arrival at the processing centre, it is that arrival: on China's clock the item
-    // would have crossed the Pacific in six hours.
-    expect(dated('2026-09-01 16:05:00')).toMatchObject({ local_time: '2026-09-01T16:05:00', time_zone_basis: 'place' });
-    expect(dated('2026-09-01 16:05:00')?.time).not.toMatch(/\+08:00$/);
-    expect(dated('2026-09-01 16:05:01')).toMatchObject({ local_time: '2026-09-01T16:05:01', time_zone_basis: 'place' });
-    // The arrival can name the country where the processing centre names its office of exchange.
-    expect(dated('2026-09-01 16:05:00', { orgCode: 'USLAXA', orgName: '' })).toMatchObject({ local_time: '2026-09-01T16:05:00', time_zone_basis: 'place' });
-    expect(dated('2026-09-01 14:05:00')).toMatchObject({ time: '2026-09-01T14:05:00+08:00', time_zone_basis: 'carrier' });
+      mail.mailInfos = flights.map(([operationCode, time]) => ({ ...base, operationCode, operation: operationCode === '505' ? '飞机进港' : '航空公司启运',
+        stateDesc: '运送中', orgCode: '', orgName: '', time }));
+    }), NUMBER).events?.[0];
+    // Nine hours in flight; on China's clock, twelve.
+    expect(landing('澳大利亚', [['457', '2026-12-02 00:06:00'], ['505', '2026-12-02 12:21:00']])).toMatchObject({
+      local_time: '2026-12-02T12:21:00', time: '2026-12-02T12:21:00+11:00', time_zone: 'Australia/Sydney', time_zone_basis: 'destination' });
+    expect(landing('新西兰', [['457', '2026-12-02 21:21:00'], ['505', '2026-12-03 13:41:00']])).toMatchObject({
+      time: '2026-12-03T13:41:00+13:00', time_zone: 'Pacific/Auckland' });
+    expect(landing('新西兰', [['505', '2026-12-03 13:41:00']])).toMatchObject({ time: '2026-12-03T13:41:00+13:00' });
+    // A stop an hour and a half after the departure by the digits: Sydney's clock would put it before it.
+    expect(landing('澳大利亚', [['457', '2026-12-02 14:14:00'], ['505', '2026-12-02 15:46:00']])).toMatchObject({ time: '2026-12-02T15:46:00+08:00', time_zone_basis: 'carrier' });
+    expect(landing('西班牙', [['457', '2026-12-02 12:25:00'], ['505', '2026-12-02 23:25:00']])).toMatchObject({ time: '2026-12-02T23:25:00+08:00', time_zone_basis: 'carrier' });
   });
 
   it('keeps the receiver country label when it has no ISO code', () => {

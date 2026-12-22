@@ -164,8 +164,7 @@ function chinaPostRelay(description: string): boolean {
 
 /**
  * Dates China Post's scans, which the feed relays in Chinese, on China's clock
- * wherever they happen: China Post dates its own scans abroad on Beijing time,
- * and the feed states +08:00 for its arrival at the destination (到达寄达地).
+ * wherever they happen: China Post dates its own scans abroad on Beijing time.
  * The destination post's own scans, which China Post copies on that post's wall
  * clock, take the destination's where it keeps one, else wait for the scans
  * around them.

@@ -26,7 +26,7 @@ import { dateLocalClocks, locatePlace, placeTimeZone, type ZoneBasis } from '../
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import { mainZone } from '../../places/zones.js';
-import { chinaPostDestinationRows, chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
+import { chinaPostDestinationRows, chinaPostEnglish, chinaPostLabelPlace, chinaPostLandings } from '../../carriers/china-post/status.js';
 import { chronopostOfficeLabel } from './chronopost.js';
 import { agencyIntake, agencyZone, cttSiteZone } from '../../carriers/ctt/clock.js';
 import { correosDeMexicoClock } from '../../carriers/correos-de-mexico/clock.js';
@@ -1125,8 +1125,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     // 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock.
     const chinaPostBound = reported.key === CHINA_POST ? recipientCountry(shipment) : null;
     const inbound = !chinaPostBound ? null : chinaPostBound === 'RU' ? mainZone('RU') : countryTimeZone(chinaPostBound);
-    const destination = chinaPostBound && chinaPostBound !== 'US' && provider.events.length <= MAX_EVENTS ? chinaPostDestinationRows(provider.events.map((raw: unknown) => (
-      isRecord(raw) ? { wording: text(raw.description), wall: wallMillis(raw) } : { wording: '', wall: Number.NaN }))) : new Set<number>();
+    const chinaPostRows = chinaPostBound && chinaPostBound !== 'US' && provider.events.length <= MAX_EVENTS ? provider.events.map((raw: unknown) => (
+      isRecord(raw) ? { wording: text(raw.description), wall: wallMillis(raw) } : { wording: '', wall: Number.NaN })) : [];
+    const destination = chinaPostDestinationRows(chinaPostRows);
+    const landings = chinaPostLandings(chinaPostRows, chinaPostBound);
     const salvador = reported.key === CORREO_EL_SALVADOR;
     const sender = salvador && isValidS10TrackingNumber(number) ? countryTimeZone(number.slice(-2)) : null;
     const bound = reported.key === SWISS_POST ? recipientCountry(shipment) : null;
@@ -1191,6 +1193,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const exchange = scanPlace || (origin && (relay ? originRelayed(relay, number.slice(-2), raw) : ORIGIN_EXCHANGE.test(text(raw.description).trim())));
       const exchangeZone = !scanPlace ? origin : scanPlace.precision === 'city' ? placeTimeZone(scanPlace) : countryTimeZone(scanPlace.country);
       const arrived = destination.has(index);
+      const landed = landings.get(index);
       // China Post's copy of the destination post's row, placed by its office abroad: that town's clock.
       const postOffice = reported.key === CHINA_POST && !arrived ? chinaPostOfficeAbroadZone(text(raw.location)) : undefined;
       // A post's inward scan: on an item it sends, the destination post's that it relays, on that country's clock, or null for its
@@ -1264,7 +1267,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // PostNL's UTC records and copies of the destination post's scans, Aramex's rows and the delivering carrier's rows SDH relays,
       // which 17TRACK labels with its carrier's offset,
       // and DHL Paket's rows abroad, under Germany's.
-      const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || postOffice !== undefined || own || chile
+      const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || landed !== undefined || postOffice !== undefined || own || chile
         || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || sent !== undefined || sending !== undefined || mexican !== undefined
         || copied !== undefined || japanCountry !== undefined || korean !== undefined || postnlUtc || postnlArrived || aramexZone || sdhTown || dhlAbroad !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
@@ -1281,7 +1284,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
         : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
-        : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? at(inbound, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
+        : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? at(inbound, 'destination') : landed ? at(landed, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
         : aramexZone ? at(aramexZone, 'place') : sdhTown ? at(sdhTown, 'place') : dhlAbroad !== undefined ? at(dhlAbroad, 'place')
         : polish ? at(polish, left ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
         : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier')
