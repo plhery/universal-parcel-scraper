@@ -374,6 +374,10 @@ describe('China Post adapter', () => {
   it('shows its relayed transfer within the destination country to readers of other languages as on the way', () => {
     expect(scanTemplate('china-post', { description: '邮件在该国内转运中' })).toEqual({ id: 'on_the_way', language: 'zh' });
     expect(statusMapAnswer({ carrier: 'china-post', description: '邮件在该国内转运中' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // A relayed label's English under 17TRACK's own code.
+    for (const [description, stage] of [['Received by airline', 'in_transit'], ['Presented to export customs', 'customs'], ['Out for delivery', 'out_for_delivery']] as const) {
+      expect(statusMapAnswer({ carrier: 'china-post', providerCode: 'InTransit_Other', description }), description).toEqual({ kind: 'mapped', stage });
+    }
     expect(scanTemplate('china-post', { description: 'In transit' })).toEqual({ id: 'on_the_way', language: 'en' });
   });
 

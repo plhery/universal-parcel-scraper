@@ -272,6 +272,10 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   // received】").
   [/^(?:干线中转|中转站转运中|邮件在该国内转运中|目的地转运(?:【(?:[^【】]|【[^【】]*】)+】)?)$/u, 'in_transit'],
   [/^(?:承运商接收|抵达)$/u, 'in_transit'],
+  // The city a parcel passes, and the estimate of its next arrival, with the distance left and the time of the next
+  // update: between two centres either way.
+  [/^您的邮件正途经【[^【】]+】。?$/u, 'in_transit'],
+  [/^预计【\d{1,2}月\d{1,2}日】到达【[^【】]+】，两地距离\d+(?:\.\d+)?km，将在【[^【】]+】更新(?:邮件|快件)状态，请您放心。?$/iu, 'in_transit'],
   // Leaving the border port, after the dispatch to the carrier, and arriving at a port, as China Post's codes 521 and
   // 520 read them.
   [/^(?:离开|到达)口岸$/u, 'in_transit'],
@@ -379,15 +383,23 @@ const DELIVERY_DAY = /^邮件于(?:\d{4}年)?\d{1,2}月\d{1,2}日投递$/u;
 const DELIVERY_DAY_NOTE = 'A notice of the day the item is to be delivered (705), logged before that delivery: it moves nothing, '
   + 'so the parcel keeps the stage of the scan before it.';
 
+// A scan 17TRACK relays under a code of its own keeps the English shown for its label ("Received by airline"): the
+// label's stage, unless two labels with the same English differ.
+const RELAYED_ENGLISH: ReadonlyMap<string, Stage | undefined> = LABELS.reduce((stages, [label, english]) => {
+  const stage = chinaPostRelayedStage(label.replaceAll('…', '【示例】'));
+  const key = normalizeStatusWording(english);
+  return stage ? stages.set(key, stages.has(key) && stages.get(key) !== stage ? undefined : stage) : stages;
+}, new Map<string, Stage | undefined>());
+
 /**
  * What the map says about one scan by its code and wording. A mapped code
  * decides. Otherwise the scan was staged by its state label, which is its
  * wording, in Chinese or in the English the adapter shows, only when the label
- * replaced the text or dates the acceptance; other wording leaves the stage to
- * the rest of the reply.
+ * replaced the text or dates the acceptance, or by its relayed label; other
+ * wording leaves the stage to the rest of the reply.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => chinaPostCodeStatus(code ?? '')?.stage ?? WORDINGS.stage(wording),
+  stage: (code, wording) => chinaPostCodeStatus(code ?? '')?.stage ?? WORDINGS.stage(wording) ?? RELAYED_ENGLISH.get(wording),
   gaps: [],
   gapNote: (code, wording) => (code === DELIVERY_DAY_CODE && DELIVERY_DAY.test(wording) ? DELIVERY_DAY_NOTE : undefined),
 };

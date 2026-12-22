@@ -108,6 +108,8 @@ const SENT_TO = /^(acceptance, sent to) [a-z][a-z .'-]{1,40}$/;
 // A line partner's sorting centre in China names its town: "Parcel received at … Sorting Centre.", then "Parcel
 // processed at …" and "Parcel departure in …". Read with the town as an ellipsis, they take their entry.
 const SORTING_CENTRE = /^(parcel (?:received at|processed at|departure in)) [a-z][a-z .'-]{0,40} sorting centre\.?$/;
+// The US last mile's facility names its airport code and a number: "Parcel received by JFK01.".
+const FACILITY_RECEIPT = /^(parcel received by) [a-z]{3}\d{1,3}\.?$/;
 
 // J&T Express Germany's scans as the destination courier name its district and sites in 【】, mostly at the start, so
 // each place makes a new wording: emptied of those names, they take their entry.
@@ -151,7 +153,7 @@ const ORIGIN_PORT = /^origin port warehouse receive\s*[,，]\s*flight schedule e
 // Post's labels for the destination leg, in Chinese, take its reading too.
 const mappedStage = (normalized: string): Stage | undefined =>
   WORDINGS.stage(normalized.replace(WAYBILL_REFERENCE, '$1').replace(CARRIER_REFERENCE, '$1').replace(SENT_TO, '$1 …')
-    .replace(RETURNED_TO, '$1[]$2').replace(SORTING_CENTRE, '$1 … sorting centre.')) ?? bracketedStage(normalized)
+    .replace(RETURNED_TO, '$1[]$2').replace(SORTING_CENTRE, '$1 … sorting centre.').replace(FACILITY_RECEIPT, '$1 ….')) ?? bracketedStage(normalized)
     ?? (ORIGIN_PORT.test(normalized) || SEA_LINE.test(normalized) ? 'in_transit' : undefined)
     ?? (ORDER_PLACED.test(normalized) ? 'registered' : undefined)
     ?? (FORWARDED.test(normalized) ? 'in_transit' : undefined)
@@ -215,9 +217,9 @@ const CODE_STAGES: ReadonlyMap<string, Stage> = new Map([
 ]);
 
 // A bare collection or receipt names neither who took the parcel nor where. Under `OIT`, JS Express's code for a parcel
-// on its way, it is a line's agent taking the parcel on a day after its departure from origin; under a code that
+// on its way, it is a line's agent, or the courier it books, taking the parcel on after its departure from origin; under a code that
 // settles the stage alone, such as a delivery's, the code reads it, as a recipient's collection at a pickup point.
-const BARE_IN_TRANSIT = new Set(['collected', 'received']);
+const BARE_IN_TRANSIT = new Set(['collected', 'received', 'picked up', 'parcel received']);
 // USPS's acceptance, after its place, is the last-mile carrier taking over a parcel already on its way under `OIT`.
 const USPS_ACCEPTANCE = /(?:^|, )accepted at usps (?:origin |regional )?facility$/;
 const codeStage = (code: string | null, normalized: string): Stage | undefined => !code ? undefined

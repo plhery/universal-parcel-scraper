@@ -460,6 +460,10 @@ describe('UPS structured response', () => {
       ['ER', 'Your package has been released by a government agency.', 'in_transit'],
       ['Z1', 'A hold on your package has been resolved.', 'in_transit'],
       ['RP', 'Your package is pending release from a Government Agency. Once they release it, your package will be on its way.', 'customs'],
+      ['05', 'Your package is pending release from a Government Agency. Once they release it, your package will be on its way.', 'customs'],
+      // A facility's arrival scan during that hold, and a round the weather ended, with another the next business day.
+      ['F0', 'Arrival Scan', 'in_transit'],
+      ['7W', 'We’re sorry, severe weather has delayed your package. Your delivery has been rescheduled for the next business day.', 'in_transit'],
       // The receiver's request done: the parcel waits at a UPS location.
       ['VM', 'The package is being held for pickup as the receiver requested. Pickup must be made within 5 business days.', 'ready_for_pickup'],
       // UPS's own P.O. box correction and its own processing delay: the parcel goes on.

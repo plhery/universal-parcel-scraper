@@ -86,7 +86,8 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['PT', 'accepted'], ['AG', 'accepted'], ['OR', 'accepted'],
   // Facility scans, export and import scans. OC is worded "Arrived at Facility" too, ZT "Package processed" and ZU
   // "Departed UPS Facility". JY is the transfer to the export processing site, after the facility scans at origin.
-  ['ZT', 'in_transit'], ['ZU', 'in_transit'], ['JY', 'in_transit'],
+  // F0 is an "Arrival Scan" while a government agency holds the parcel at import.
+  ['ZT', 'in_transit'], ['ZU', 'in_transit'], ['JY', 'in_transit'], ['F0', 'in_transit'],
   // UPS Mail Innovations: the order shipped, the parcel on its way to the Mail Innovations facility and its arrival at
   // a UPS facility, in transit after the last one, the post office's receipt, its destination sort facility's
   // acceptance and its arrival at a USPS facility, a hand-over on the way (DQ, ZZ, XA), the departure for USPS (ZR), and
@@ -119,13 +120,14 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // rescheduled for holiday closures (AZ), which can end a round without an attempt, a trailer UPS could not
   // dispatch on time (4K, its departure scan next, and 2Z with a business day's delay), a railroad's mechanical
   // failure delaying the delivery (23), a mechanical failure's delay with the delivery date to follow (CQ), a
-  // possible delay for a required x-ray inspection, a security screening rather than customs (G9), and a missed
-  // transfer time that may delay the package (CL).
+  // possible delay for a required x-ray inspection, a security screening rather than customs (G9), a missed
+  // transfer time that may delay the package (CL), and severe weather ending the round, with a new one the next
+  // business day (7W).
   ['18', 'in_transit'], ['Q5', 'in_transit'], ['E3', 'in_transit'], ['2U', 'in_transit'], ['RF', 'in_transit'],
   ['DJ', 'in_transit'], ['RY', 'in_transit'], ['8Y', 'in_transit'], ['C5', 'in_transit'], ['3C', 'in_transit'], ['UK', 'in_transit'], ['3B', 'in_transit'], ['2Y', 'in_transit'],
   ['08', 'in_transit'], ['C6', 'in_transit'], ['17', 'in_transit'], ['DU', 'in_transit'], ['6E', 'in_transit'], ['AZ', 'in_transit'],
   ['4K', 'in_transit'], ['2Z', 'in_transit'], ['23', 'in_transit'], ['CQ', 'in_transit'], ['G9', 'in_transit'],
-  ['CL', 'in_transit'],
+  ['CL', 'in_transit'], ['7W', 'in_transit'],
   // Address corrections, redirects and receiver requests, including a
   // delivery to an access point that is still pending or only confirmed, and
   // one to the receiver's address instead of the access point, the receiver's request for another day, and the parcel
@@ -143,12 +145,12 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['3P', 'in_transit'], ['6B', 'in_transit'],
   // Prepared for clearance, duties or taxes due, the parcel held until the
   // receiver pays them, the importer's identification number awaited for clearance, a government agency's hold
-  // pending its release (ER, and RP in other words), and the sender's commodity classification
+  // pending its release (ER, and RP and 05 in other words), and the sender's commodity classification
   // awaited for the international documents (XV), a delay for a government agency's hold (E4), and the import licence
   // awaited from the customer for clearance (BJ). Under any of them, the agency's release or the hold resolved
   // moves the parcel on.
   ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'], ['XV', 'customs'], ['E4', 'customs'],
-  ['BJ', 'customs'], ['RP', 'customs'],
+  ['BJ', 'customs'], ['RP', 'customs'], ['05', 'customs'],
   // The import charges collected from the receiver at the door instead, seconds after 7F: the parcel
   // goes on, and nothing is asked of the receiver before it moves. Those charges paid or billed: the parcel goes on.
   ['1C', 'in_transit'], ['1D', 'in_transit'],
@@ -303,7 +305,7 @@ export function isUpsRequest(code: string | undefined): boolean {
  * Facility scans, export and import scans: the parcel at a UPS facility or leaving one. So are the cross-border
  * feed's departure, clearance and arrival.
  */
-const FACILITY_CODES = new Set(['AR', 'OC', 'DP', 'DS', 'YP', 'HL', 'EP', 'IP', 'ZT', 'ZU', '005', '009', '007']);
+const FACILITY_CODES = new Set(['AR', 'OC', 'DP', 'DS', 'YP', 'HL', 'EP', 'IP', 'ZT', 'ZU', 'F0', '005', '009', '007']);
 
 /** Whether a scan's `actCode` is a facility, export or import scan. */
 export function isUpsFacilityScan(code: string | undefined): boolean {

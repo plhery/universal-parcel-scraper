@@ -11,7 +11,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, JS_EXPRESS_PAGE, JS_EXPRESS_TRACKER, JsExpressTracker } from './adapter.js';
 import { jsExpressReceiver, jsExpressReply, jsExpressRowZones, jsExpressScan, normalizeJsExpressNumber, normalizeJsExpressRecognizable, parseJsExpress } from './parser.js';
-import { jsExpressMappedStage, jsExpressStage, statusMap } from './status.js';
+import { jsExpressMappedStage, jsExpressShownEnglish, jsExpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const DELIVERED = 'JSEZZ0000000001YQ';
@@ -597,6 +597,39 @@ describe('JS Express tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(jsExpressMappedStage('Parcel received at the Sample Sorting Centre today')).toBeUndefined();
+  });
+
+  it('reads the last mile of its lines, an exchange office and customs releases as transit, whichever receipt they word', () => {
+    for (const [code, description] of [
+      ['OIT', 'Parcel received by JFK01.'], ['OIT', 'Parcel departed from Facility.'], ['OIT', 'In transit - departure'],
+      ['OIT', 'Taken over by the delivery agent'], ['DOP', 'Received by the delivery company - (A-SCAN)'], ['OIT', 'Pick-up Point delivery requested'],
+      ['OIT', 'Handled by local carrier'], ['OIT', 'Transport to delivery centre'], ['OIT', 'At delivery centre'],
+      ['OIT', 'Office of exchange pre-alert/posting'], ['OIT', 'Received at office of exchange'], ['OIT', 'Departed from office of exchange'],
+      ['OIT', 'Parcel received'], ['OIT', 'The shipment was prepared for onward transport.'], ['DCF', 'CLEARED CUSTOMS'],
+      ['OIT', 'Picked up'], ['OIT', 'Arrived at FedEx hub'], ['DCF', 'International shipment release - Export'],
+      ['DCF', 'International shipment release - Import'],
+    ] as const) {
+      expect(jsExpressStage(description, code), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // Under a code that settles the stage, the code reads a bare pickup or receipt.
+    expect(jsExpressStage('Picked up', 'OPU')).toEqual({ stage: 'accepted', source: 'carrier_map' });
+    expect(jsExpressStage('Parcel received', 'DSD')).toEqual({ stage: 'delivered', source: 'carrier_map' });
+    expect(jsExpressMappedStage('Parcel received by the recipient')).toBeUndefined();
+  });
+
+  it("reads its line to Thailand and China Post's notices between two centres as transit, in English", () => {
+    for (const [description, english] of [
+      ['[中通国际广州快递仓]进行处理：订单已操作入库', 'Received at the Guangzhou warehouse'],
+      ['[中国]进行集包操作', 'Consolidated with other parcels in China'],
+      ['已完成装柜发往泰国，预计6-8天到曼谷分拨仓卸柜分拣', 'Loaded into a container for Thailand, expected at the Bangkok sorting warehouse in 6 to 8 days'],
+      ['您的邮件正途经【示例市】', 'Passing through'],
+      ['预计【1月14日】到达【示例市】，两地距离100km，将在【1月14日上午】更新邮件状态，请您放心。', 'Expected to arrive at the next stop on January 14'],
+    ] as const) {
+      expect(jsExpressStage(description, 'OIT'), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(jsExpressShownEnglish(description), description).toBe(english);
+    }
   });
 
   it("reads FedEx's status between its facilities on the line it delivers", () => {
