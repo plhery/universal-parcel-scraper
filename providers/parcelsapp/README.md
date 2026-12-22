@@ -1130,7 +1130,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   list naming DHL Express beside Yanwen, whose scans they all were, would otherwise give
   DHL Express for ten digits whose DHL check digit holds by chance. The listed carrier
   stays when the number's rules claim it at high confidence, when both share a brand, or
-  when the scanned carrier follows parcels under a partner's number, as Cainiao does.
+  when the scanned carrier follows parcels under a partner's number, as Cainiao does. A
+  customs agent's scans alone name the agent even so: CACESA clears parcels under the
+  Ecoscooting number they carry, days before Ecoscooting scans them.
 - A number ParcelsApp names next for the parcel (`next_tracking_ids`, "Next tracking
   numbers" on its page) becomes `delivery_tracking_number`, with its carrier as
   `delivery_carrier`, when the carrier of the newest scan is a catalog carrier whose own

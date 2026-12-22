@@ -3663,14 +3663,16 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
   // scan, unless the number's rules claim that one at high confidence or the
   // scanned carrier follows parcels under a partner's number, as Cainiao does:
   // ParcelsApp listed DHL Express beside Yanwen, whose rows were all of a
-  // parcel's, for ten digits whose DHL check digit happened to hold.
+  // parcel's, for ten digits whose DHL check digit happened to hold. A customs
+  // agent's rows alone (`CUSTOMS_AGENTS`) make it the hint over the number's own
+  // carrier too, which has not scanned the parcel yet.
   const scanned = scanCarriers.size === 1 ? universalCarrierHints([...scanCarriers], number).discovered_carrier : undefined;
   const detected = detectCarrierMatch(number);
   const partnerRows = scanned !== undefined && partner.delivery_carrier === scanned
     && !(detected.candidates as readonly string[]).includes(scanned);
   const listed = hints.discovered_carrier;
   const unanswered = listed !== undefined && scanned !== undefined && !partnerRows && listed !== scanned
-    && !(detected.confidence === 'high' && detected.carrier === listed)
+    && (CUSTOMS_AGENTS.has(scanned) || !(detected.confidence === 'high' && detected.carrier === listed))
     && !(carrierBrand(listed) !== undefined && carrierBrand(listed) === carrierBrand(scanned))
     && !followsPartnerNumbers(scanned) && !tracksPartnerNumbers(scanned);
   const discovered = unanswered ? scanned : listed ?? (partnerRows ? undefined : scanned);
@@ -3816,6 +3818,13 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
   nameRowCarriers(events, names, hints.reported_carriers);
   return { ...result(events, SOURCE), ...(undated ? { undated_event_count: undated } : {}), ...hints };
 }
+
+/**
+ * Agents that clear a parcel under the number of the carrier they hand it to, and deliver none. CACESA holds
+ * Cainiao's parcels to Portugal through customs for days while Ecoscooting, whose number they carry, lists them
+ * without a scan.
+ */
+const CUSTOMS_AGENTS: ReadonlySet<string> = new Set(['cacesa']);
 
 /**
  * Rows of several carriers can be their parcels' own, as a YunExpress parcel's whole trip beside the

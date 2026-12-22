@@ -1268,6 +1268,16 @@ describe('ParcelsApp result parsing', () => {
     expect(reply(['TNT', 'url'], [scan(0), scan()])).toMatchObject({ reported_carriers: ['TNT'], discovered_carrier: 'tnt' });
   });
 
+  it('takes the customs agent whose rows are the whole history over the number\'s own carrier, which has none yet', () => {
+    const reference = 'CNPRT00000001234000000001';
+    const reply = (rows: number[]) => parseParcelsAppResponse({ carriers: ['Cainiao', 'EcoScooting', 'CACESA Logistics'], destinationCode: 'PT',
+      states: rows.map((carrier, index) => ({ date: `2026-07-0${9 - index}T08:30:00Z`, status: `Example step ${index}`, carrier })) },
+    reference, identity(reference), 'UTC').discovered_carrier;
+    expect(reply([2, 2])).toBe('cacesa');
+    // Once Ecoscooting has a row, or Cainiao's line alone has them, the number's own carrier stays the hint.
+    for (const rows of [[1, 2], [1, 1], [0, 0]]) expect(reply(rows), String(rows)).toBe('ecoscooting');
+  });
+
   it('takes the carrier every scan names over a listed one with no scan whose check digit holds by chance', () => {
     // Ten digits whose DHL Express check digit holds, so the list alone gives DHL Express.
     const digits = '1234567891';
