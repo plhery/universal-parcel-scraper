@@ -8,7 +8,7 @@ import { listsNewestFirst } from '../../core/result/order.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { zonedTime } from '../../core/time/index.js';
+import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isPosMalaysiaStatusOffice } from './identity.js';
@@ -86,6 +86,8 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
   const domestic = isRecord(item.sender_data) && isRecord(item.recipient_data)
     && clean(item.sender_data.sender_country, 8).toUpperCase() === 'MY'
     && clean(item.recipient_data.receipient_country, 8).toUpperCase() === 'MY';
+  // The country's code, blank on some items.
+  const destination = isRecord(item.recipient_data) ? countryCode(item.recipient_data.receipient_country) : null;
   const address = recipientPlace(item.recipient_data);
   if (!Object.hasOwn(item, 'tracking_data')) throw new SchemaError('Pos Malaysia', 'Pos Malaysia omitted tracking history');
   const rawDetails = item.tracking_data;
@@ -152,6 +154,7 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
       ...(latestIsDelivered && events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
       expected_delivery: null,
       ...(domestic ? { timezone: 'Asia/Kuala_Lumpur' } : {}),
+      ...(destination ? { destination_country: destination } : {}),
       ...(address ? { receiver_address: address } : {}),
       events,
     };
@@ -166,6 +169,7 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
     ...(latest.event.local_time ? { last_update_local: latest.event.local_time } : {}),
     expected_delivery: null,
     ...(domestic ? { timezone: 'Asia/Kuala_Lumpur' } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(address ? { receiver_address: address } : {}),
     events,
   };

@@ -16,6 +16,8 @@ The delivered summary is authoritative. If the latest scan does not establish de
 
 Offsetless clocks receive Malaysian time only when both route countries explicitly identify a domestic Malaysian journey. International or unlocated scans keep their clock as a wall clock (`local_time`), since a relayed scan can be on another country's clock; invalid dates remain provider text. The source supplies current scans first; that order is preserved whenever any clock is unresolved.
 
+The recipient's country, when the item names it, is the destination.
+
 ## Limitations
 
 The adapter retains a bounded history, with facility names and a scan's reason in brackets, and the recipient's postcode, city and state. It excludes the sender, phone numbers and proof-of-delivery material. It returns no ETA. An international scan names no zone, so a consumer dates it on a deduced clock (`dateLocalClocks`).

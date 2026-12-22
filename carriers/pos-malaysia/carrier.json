@@ -26,7 +26,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://tracking.pos.com.my/tracking/{trackingNumber}",
@@ -40,13 +41,15 @@
       "eta",
       "sender_name",
       "recipient_name",
-      "signature"
+      "signature",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "destination_country"
     ],
     "discarded": [
       "eta",

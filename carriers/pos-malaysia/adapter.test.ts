@@ -319,6 +319,13 @@ describe('Pos Malaysia response parsing', () => {
       .not.toHaveProperty('receiver_address');
   });
 
+  it('reads the recipient’s country as the destination, and none when it is blank', () => {
+    expect(parsePosMalaysiaTrackingResponse(payload([item()]), TRACKING_NUMBER)).toMatchObject({ destination_country: 'MY' });
+    expect(parsePosMalaysiaTrackingResponse(payload([INTERNATIONAL]), 'RR000000005MY')).toMatchObject({ destination_country: 'BD' });
+    const blank = { ...structuredClone(INTERNATIONAL), sender_data: { sender_country: '' }, recipient_data: { receipient_country: '' } };
+    expect(parsePosMalaysiaTrackingResponse(payload([blank]), 'RR000000005MY')).not.toHaveProperty('destination_country');
+  });
+
   it('never retains the sender, phone numbers or proof-of-delivery data', () => {
     const withEpod = item();
     (withEpod.tracking_data as Record<string, unknown>[])[0]!['epod'] = 'https://example.invalid/epod?token=secret';
@@ -330,7 +337,7 @@ describe('Pos Malaysia response parsing', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'destination_country']);
     const result = parsePosMalaysiaTrackingResponse(payload([item()]), TRACKING_NUMBER);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
