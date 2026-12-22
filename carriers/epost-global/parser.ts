@@ -33,7 +33,8 @@ const SPLIT_STATES = new Set(['AK', 'FL', 'ID', 'IN', 'KS', 'KY', 'MI', 'ND', 'N
 // Partners whose names the catalog does not know. Spring's PostNL service is
 // tracked by spring-gds under the same number. DPD's European network takes a
 // DPD parcel number, which ePost Global links to DPD Germany's tracker; that
-// tracker follows the parcel into the country whose DPD unit delivers it.
+// tracker follows the parcel into the country whose DPD unit delivers it. GLS's
+// takes a GLS parcel number, which GLS Germany's reads through the group's service.
 const VENDORS: ReadonlyMap<string, string> = new Map([['SPRING POST NL', 'spring-gds'], ['DPD EU', 'dpd-de']]);
 // GLS's European network, whose tracking runs on Central European time wherever the depot is.
 const GLS_EUROPE = /^GLS ?EU(?:ROPE)?$/i;
@@ -131,7 +132,7 @@ function projectScan(row: unknown, origin: string | null, partnerZone: string | 
 
 /** The delivering partner: one the catalog knows by name, whose link, if any, is its own. */
 function deliveryPartner(vendor: string, url: string): string | undefined {
-  const mapped = VENDORS.get(vendor.toUpperCase());
+  const mapped = GLS_EUROPE.test(vendor) ? 'gls-de' : VENDORS.get(vendor.toUpperCase());
   if (mapped) return mapped;
   const named = vendor ? carrierIdFromName(vendor) : undefined;
   return named && named !== 'epost-global' && carrierIdFromPartner(vendor, url) === named ? named : undefined;

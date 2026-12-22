@@ -405,6 +405,12 @@ describe('a reference several carriers could have issued', () => {
         .toEqual({ carrier, number, basis: 'reference' });
     }
   });
+  it('asks Freightways Global about the labels it imports for Post Haste, which knows them only on arrival', () => {
+    const handoff = (delivery_tracking_number: string, destination_country: string) =>
+      deliveryHandoff('js-express', 'JSE0000000001', { delivery_tracking_number, destination_country });
+    expect(handoff('PHC000000001', 'NZ')).toEqual({ carrier: 'freightways-global', number: 'PHC000000001', basis: 'reference' });
+    expect(handoff('PHC000000001', 'CA')?.carrier).not.toBe('freightways-global');
+  });
   it('leaves a partner the origin names', () => {
     expect(deliveryHandoff('js-express', 'JSE0000000001', { delivery_carrier: 'gofo', delivery_tracking_number: waybill, destination_country: 'DE' }))
       .toEqual({ carrier: 'gofo', number: waybill, basis: 'partner' });

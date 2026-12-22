@@ -61,9 +61,9 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   ParcelsApp's copies, filed under "EasyShip", are read the same way, a partner's by the handover.
 - The delivering partner is named for Spring's PostNL service, which spring-gds tracks under the
   same number, for DPD's European network ("DPD EU"), whose DPD parcel number ePost Global links to
-  DPD Germany's tracker, and for partners the catalog knows by name whose link, if any, is their own. The
-  partner's number is the delivery tracking number. GLS's European network is not named, since
-  the reply does not say which national GLS company delivers.
+  DPD Germany's tracker, for GLS's ("GLSEU"), whose parcels GLS Germany's tracker reads in any country
+  through the group's service, once the recipient's postcode is given for a parcel number, and for partners the catalog knows by name whose link, if any, is their
+  own. The partner's number is the delivery tracking number.
 - Places are cut at their first word holding a digit, where partners put postcodes, depot
   numbers or street addresses; the scan's ZIP code, or a British postcode at the end, follows as
   its own part. The recipient's postcode is `receiver_address`. The master air waybill and the

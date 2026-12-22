@@ -64,7 +64,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   country the parcel goes to, and the tracker then asks that carrier's adapter. DHL Paket's
   twelve digits and JJD with sixteen are shapes other couriers use too, GLS Germany's and
   InPost's among them, so such a number names DHL only on a German parcel whose history holds
-  DHL Paket's own rows. Elsewhere the result names no courier, and the shared hand-over may still
+  DHL Paket's own rows. On an Austrian parcel, 312 and eight digits are GLS Austria's parcel number
+  without its check digit. Elsewhere the result names no courier, and the shared hand-over may still
   ask the carrier the number names at high confidence, or the only one it fits that delivers in
   that country, to confirm it: a Colissimo number on a parcel to Belgium asks La Poste, and
   thirteen digits on one to Germany ask iMile.

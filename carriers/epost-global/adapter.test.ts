@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -308,10 +309,14 @@ describe('ePost Global HTTP adapter', () => {
     }), ROYAL);
     expect(elsewhere.delivery_carrier).toBeUndefined();
     const gls = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
-      Object.assign(details, { Vendor: 'GLSEU', VendorTrackingUrl: '', VendorBaseUrl: 'https://gls-group.com/GROUP/en/parcel-tracking' });
+      Object.assign(details, { Vendor: 'GLSEU', Track: '000000000019', VendorTrackingUrl: '', VendorBaseUrl: 'https://gls-group.com/GROUP/en/parcel-tracking' });
     }), ROYAL);
-    expect(gls.delivery_carrier).toBeUndefined();
-    expect(gls.delivery_tracking_number).toBe('GB000000005GB');
+    // GLS's European network: the group's service, which GLS Germany's tracker reads, follows the parcel in any country.
+    expect(gls).toMatchObject({ delivery_carrier: 'gls-de', delivery_tracking_number: '000000000019' });
+    // GLS opens a parcel number with the recipient's postcode, which only the consumer can give; a Track ID needs none.
+    expect(deliveryHandoff('epost-global', ROYAL, gls)).toBeNull();
+    expect(deliveryHandoff('epost-global', ROYAL, { ...gls, delivery_tracking_number: 'ZZ000019' }))
+      .toEqual({ carrier: 'gls-de', number: 'ZZ000019', basis: 'partner' });
     const dai = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
       Object.assign(details, { Vendor: 'DAI POST', VendorTrackingUrl: 'https://daipost.com/track?tracknbr=NZC999999980', VendorBaseUrl: '' });
     }), ROYAL);

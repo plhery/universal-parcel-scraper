@@ -135,6 +135,15 @@ export function hasDirectHandoffAdapter(carrier: string, number: string): boolea
 }
 
 /**
+ * Labels of a line into one country, which its importer's page follows from the day they are made to the
+ * delivery, while the courier that delivers them there knows them only on arrival: Freightways Global's
+ * `PHC` ones for Post Haste in New Zealand.
+ */
+const IMPORT_LABELS: ReadonlyArray<readonly [country: string, shape: RegExp, carrier: CarrierId]> = [
+  ['NZ', /^PHC\d{9}$/, 'freightways-global'],
+];
+
+/**
  * The carrier to ask about a reference that several could have issued: of those serving the
  * destination whose rule fits it and whose adapter can look it up, the only one, else the only one
  * number evidence backs, else the only one at home there. iMile's dated waybills, which forwarders
@@ -144,6 +153,8 @@ export function hasDirectHandoffAdapter(carrier: string, number: string): boolea
  */
 function localReferenceCarrier(origin: string, reference: string, detected: CarrierDetection, country: string | null): string | undefined {
   if (!country || /^\d{1,12}$/.test(reference)) return undefined;
+  const importer = IMPORT_LABELS.find(([where, shape]) => where === country && shape.test(reference))?.[2];
+  if (importer && importer !== origin) return importer;
   const local = detected.candidates.filter((candidate) => candidate !== origin
     && CARRIER_DEFINITIONS[candidate]?.countries?.includes(country) && hasDirectHandoffAdapter(candidate, reference));
   const backed = local.filter((candidate) => detected.preferred.includes(candidate));

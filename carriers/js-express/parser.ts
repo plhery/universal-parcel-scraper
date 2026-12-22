@@ -321,8 +321,9 @@ export function jsExpressReply(body: string): unknown {
  * The destination courier's number, `trackNo`, and that courier when it works
  * in the country the parcel goes to and the catalog settles the number for it
  * at high confidence, or the number has a shape DHL Paket shares, its twelve
- * digits or JJD and sixteen, and the history holds DHL Paket's own rows. The
- * reply names no courier. A USPS routing barcode gives its package identifier.
+ * digits or JJD and sixteen, and the history holds DHL Paket's own rows. In
+ * Austria 312 and eight digits are GLS's parcel number without its check digit.
+ * The reply names no courier. A USPS routing barcode gives its package identifier.
  */
 function handoff(waybill: Record<string, unknown>, number: string, country: string | null, descriptions: readonly string[]): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const compact = normalizeTrackingNumber(text(waybill, 'trackNo', 64)).toUpperCase();
@@ -330,7 +331,8 @@ function handoff(waybill: Record<string, unknown>, number: string, country: stri
   if (!/^[A-Z0-9]{4,40}$/.test(reference) || reference === number) return {};
   const detected = detectCarrierMatch(reference);
   const named = detected.confidence === 'high' ? detected.carrier
-    : detected.candidates.includes('dhl') && descriptions.some((description) => DHL_PAKET_ROW.test(description)) ? 'dhl' : undefined;
+    : detected.candidates.includes('dhl') && descriptions.some((description) => DHL_PAKET_ROW.test(description)) ? 'dhl'
+      : country === 'AT' && /^312\d{8}$/.test(reference) ? 'gls-at' : undefined;
   const partner = named && named !== 'js-express' && country && CARRIER_DEFINITIONS[named]?.countries?.includes(country) ? named : undefined;
   return { ...(partner ? { delivery_carrier: partner } : {}), delivery_tracking_number: reference };
 }

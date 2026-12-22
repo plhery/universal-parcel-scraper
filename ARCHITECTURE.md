@@ -354,7 +354,8 @@ DHL's number. When none is reported, a consumer may give
 the item. A `delivery_tracking_number` without a partner proposes the carrier whose
 high-confidence rule claims it, else the only carrier serving that same country whose rule fits it
 and whose adapter can look it up, such as iMile for its dated waybills on a forwarder's parcel to
-Germany. Of several, it is the only one number evidence backs, then the only one at home there. A
+Germany. Of several, it is the only one number evidence backs, then the only one at home there. An
+importer's labels go to its own page, which follows them before the courier that delivers them. A
 bare run of up to twelve digits proposes nobody that way, as too many carriers count that far.
 AliExpress follows some parcels under the delivery carrier's own number and
 names no partner for them. The partner is then the carrier that delivers in the destination

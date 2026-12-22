@@ -1310,6 +1310,9 @@ describe('JS Express tracking adapter', () => {
     }
     expect(viaDhl({ trackNo: '000000000016', country: 'Germany' }, [row('2026-05-04 09:00:00', '', 'The shipment is in transit to DHL.'), ...scans]))
       .toEqual({ delivery_carrier: 'dhl', delivery_tracking_number: '000000000016' });
+    // GLS Austria's parcel number without its check digit.
+    expect(viaDhl({ trackNo: '31200000000', country: 'Austria' }, scans)).toEqual({ delivery_carrier: 'gls-at', delivery_tracking_number: '31200000000' });
+    expect(viaDhl({ trackNo: '31200000000', country: 'Hungary' }, scans)).toEqual({ delivery_tracking_number: '31200000000' });
     // A shape DHL does not issue names no courier, whatever the rows.
     expect(viaDhl({ trackNo: '19999999999980', country: 'Germany' })).toEqual({ delivery_tracking_number: '19999999999980' });
     expect(deliveryHandoff('js-express', DELIVERED, parseJsExpress(waybill(dhl, { trackNo: 'JJD0000000000000001', country: 'Germany' }), DELIVERED)))
