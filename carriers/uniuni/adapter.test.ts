@@ -143,6 +143,21 @@ describe('UniUni parcel history', () => {
     expect(parseUniuni(value, NUMBER)).not.toHaveProperty('destination_country');
   });
 
+  it('does not repeat a province the city already names', () => {
+    const place = (city: string, province: string) => {
+      const value = fixture();
+      Object.assign(value.data.valid_tno[0].spath_list.at(-1), { city, province });
+      return parseUniuni(value, NUMBER).events?.[0]?.location;
+    };
+    expect(place('Mississauga ON Canada', 'ON')).toBe('Mississauga ON Canada');
+    expect(place('Regina SK CA', 'SK')).toBe('Regina SK CA');
+    expect(place('Maniwaki QC CA', '')).toBe('Maniwaki QC CA');
+    expect(place('Mississauga', 'ON')).toBe('Mississauga, ON');
+    expect(place('Los Angeles', 'CA')).toBe('Los Angeles, CA');
+    expect(place('Ontario', 'ON')).toBe('Ontario, ON');
+    expect(place('', 'ON')).toBe('ON');
+  });
+
   it('reads code 202 on cross-border shipper scans by their wording', () => {
     const reference = 'ZZ00CAA0U000000001';
     const scan = (pathInfo: string, state: number, localTime: string) => ({ pathInfo, pathAddress: '1 Example Street, Example City', state,

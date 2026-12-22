@@ -30,7 +30,8 @@ images are excluded.
 A delivery or a failed attempt shows UniUni's detailed sentence (`pathInfo`), after the short English
 summary when the sentence does not hold it, and its address (`pathAddress`) becomes `receiver_address`.
 
-A scan's place is its city and province, UniUni's only field for where it was scanned. They
+A scan's place is its city and province, UniUni's only field for where it was scanned. The
+province is not added to a city that already ends with it, as `Mississauga ON Canada`. They
 can name a gateway or a hub's region rather than the warehouse that scanned, so an arrival
 scan can sit hundreds of miles from the delivery round that starts minutes later. The other
 place fields name the destination or the recipient, and never place a scan.

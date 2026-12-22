@@ -73,6 +73,14 @@ function namedZoneTime(raw: unknown, province: unknown, local: string | undefine
   return zone ? isoTime(local, zone) : null;
 }
 
+const COUNTRY_ENDING = /[\s,]+(?:Canada|CA|United States|USA|US)$/i;
+
+/** A scan's city and province. A forwarder's scans carry both and the country in the city, as "Mississauga ON Canada". */
+function scanPlace(city: string, province: string): string {
+  const ending = city.replace(COUNTRY_ENDING, '').split(/[\s,]+/).slice(1).at(-1);
+  return city && province && ending?.toUpperCase() !== province.toUpperCase() ? `${city}, ${province}` : city || province;
+}
+
 export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Date()): CarrierResult {
   const number = normalizeUniuniNumber(rawNumber);
   if (!isRecord(payload) || typeof payload.status !== 'string') throw new SchemaError(PROVIDER);
@@ -120,7 +128,7 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
       throw new SchemaError(PROVIDER, 'UniUni returned a scan without status or public wording');
     }
     const mapped = state === undefined ? uniuniDropOffStage(summary) : partner ? uniuniPartnerStatus(state, summary) : uniuniStatus(state);
-    const location = [clean(scan.city, 100), clean(scan.province, 20)].filter(Boolean).join(', ');
+    const location = scanPlace(clean(scan.city, 100), clean(scan.province, 20));
     // The scan at the recipient's door carries UniUni's detailed sentence and the
     // recipient's address. Operators, coordinates and proof pictures are not read.
     const door = mapped?.stage === 'delivered' || mapped?.stage === 'failed_attempt';
